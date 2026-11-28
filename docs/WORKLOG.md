@@ -173,6 +173,13 @@ stale **eight times**, twice about their own headline. Re-derive before trusting
 
 ## NOW
 
+### ▶▶▶ cdx-03 PROGRESS (agent, 11-28) — the Playground sketch
+
+- ✅ **(a) THE CANVAS BOARD.** `docs/sketches/final/project/Playground.dc.html` shows the problem index and a worked problem page on Region VI's plate. Desktop shows three panes. At 390 px, Problem, Code and Solution switch the visible pane. The problem text and examples are original, and the console shows a sample run.
+- **TECH.** **Wrong:** no coding-practice design was on the canvas. **Mechanism:** the Proving ground's existing practice board covers spoken and written interview drills. **Change:** add a Playground board to the canvas index and mark it `PENDING_LOOK` in the F5 oracle. **Verified:** canvas tests 3 / 3 and Chrome at 1280 and 390, including pane switching, solution disclosure and no horizontal overflow. **Unknown:** owner approval of the layout. The sketch uses sample editor results.
+- **LEFT.** Owner look first. After approval, continue cdx-03b–e in the logged order.
+- **FAST TIER.** 6,349 tests, 6,348 passed, 1 skipped, 0 failed. The first run's three failures were the isolated checkout's missing local `docs/research/PLAYBOOK.md`. The rerun used the existing workspace copy as an untracked test fixture.
+
 ### ▶▶▶ cdx-03 TASK (written by the 47o agent for the cdx agent, 11-28) — Interview → the PLAYGROUND, our own LeetCode-style practice
 **The owner (11-28):** *"im planning on having our own leetcode practice env build it within interview, and rename the section as playground. use the same platesystem, and the traditional leetcode neetcode formate of problem statement code panel nd optimal solution."* · *"you are writing the cdx lines for the agent for the playground work."*
 - **WHO / WHERE.** The cdx agent builds it in its own worktree (`draft-cdx-staging`), commits `cdx-03: …`, pushes to `origin/staging` only. **The 47o agent reviews each cdx commit (the /loop), reconciles it with main, runs both tiers and pushes production** — the cdx agent never pushes `main` / production. The 47o agent owns the Atlas (docs/ATLAS_WIKI_PLAN_47o.md) — don't edit `services/atlas/*`, `shared/atlasText.js`, `shared/atlasLinks.js`, `pages/atlas/*`, `components/AtlasTerm.*`. **Migration 284 is taken (`284_atlas_wiki`); the cdx agent's next free is 285.**
