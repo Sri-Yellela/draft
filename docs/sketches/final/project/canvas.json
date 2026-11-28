@@ -195,6 +195,16 @@
       "x": 4080,
       "y": 12800
     },
+    "Playground.dc.html": {
+      "expand": "fill",
+      "h": 1240,
+      "is_interactive": true,
+      "page": "final",
+      "title": "Playground · problem list and coding practice",
+      "w": 1280,
+      "x": 0,
+      "y": 16300
+    },
     "ProvingGround.dc.html": {
       "expand": "fill",
       "h": 2700,
@@ -329,7 +339,8 @@
     "DrawingsJobs.dc.html",
     "DrawingsPublic.dc.html",
     "Lesson.dc.html",
-    "Shelves.dc.html"
+    "Shelves.dc.html",
+    "Playground.dc.html"
   ],
   "pages": [
     {

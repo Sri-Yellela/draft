@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playground · Proving ground</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;700;800&amp;family=Instrument+Serif&amp;family=JetBrains+Mono&amp;display=swap">
+<style>
+  :root { --paper:#f4efe9; --white:#fbf8f4; --ink:#1b1b1b; --line:#d9cec4; --accent:#20515d; }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px "Inter Tight",sans-serif }
+  a { color:var(--accent) }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:3px }
+  .bar { display:flex; align-items:center; gap:20px; padding:12px max(16px,calc((100% - 1216px) / 2)); background:var(--white); border-bottom:1.5px solid var(--ink) }
+  .bar strong { font:32px "Instrument Serif",Georgia,serif }
+  nav { display:flex; align-items:center; flex-wrap:wrap; gap:6px 13px; font-weight:700; font-size:14px }
+  nav [aria-current] { color:var(--accent); border-bottom:2px solid var(--accent) }
+  main { width:min(1216px,calc(100% - 32px)); margin:24px auto 44px }
+  h1,h2,h3,p { margin:0 }
+  h1,h2 { font:clamp(36px,5vw,58px)/1 "Instrument Serif",Georgia,serif }
+  h3 { font:30px/1.1 "Instrument Serif",Georgia,serif }
+  p { line-height:1.45 }
+  .intro { display:grid; gap:10px; margin-bottom:18px }
+  .card { border:1.5px solid var(--ink); border-radius:12px; background:var(--white); box-shadow:3px 3px 0 var(--accent); min-width:0 }
+  .list { padding:0; margin:0; list-style:none }
+  .list li + li { border-top:1px solid var(--line) }
+  .list-row { display:grid; grid-template-columns:minmax(0,1fr) 110px 130px; align-items:center; gap:8px; min-height:52px; padding:10px 16px; color:var(--ink); text-decoration:none }
+  .list a:hover { background:#e9efeb }
+  .name { display:grid; gap:2px }
+  .name small { color:var(--accent) }
+  .mark,.progress { white-space:nowrap }
+  .mark::before,.progress::before { content:""; display:inline-block; width:6px; height:6px; margin-right:6px; vertical-align:2px; background:var(--mark,#34725e) }
+  .mark::before { border-radius:50% }
+  .medium { --mark:#a16c1a }
+  .hard { --mark:#a84239 }
+  .progress { font-size:13px }
+  .attempted { --mark:#a16c1a }
+  .fresh { --mark:#887f76 }
+  .problem { margin-top:40px; scroll-margin-top:12px }
+  .problem h2 { margin:8px 0 10px }
+  .panes { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr); align-items:start; gap:12px; margin-top:16px }
+  .pane { display:grid; gap:12px; padding:15px; overflow-wrap:anywhere }
+  .mono,pre,textarea { font:13px/1.55 "JetBrains Mono",monospace }
+  pre { margin:0; padding:9px; white-space:pre-wrap; background:#eee8e0; border-radius:6px }
+  .editor { display:flex; background:#fff; border:1px solid var(--line); border-radius:8px; overflow:hidden }
+  .line-numbers { padding:10px 8px; text-align:right; border-right:1px solid var(--line); border-radius:0; color:#57534d }
+  textarea { width:100%; min-height:176px; resize:vertical; border:0; padding:10px; background:#fff; color:var(--ink) }
+  .buttons { display:flex; flex-wrap:wrap; gap:8px }
+  button,select,.solution summary { font:700 14px/1 "Inter Tight",sans-serif; background:var(--white); color:var(--ink); border:1.5px solid var(--ink); border-radius:8px; min-height:40px; padding:8px 12px }
+  button,.solution summary { cursor:pointer }
+  .primary { background:var(--accent); color:#fff; box-shadow:2px 2px 0 var(--ink) }
+  .console { display:grid; gap:7px; border-top:1px solid var(--line); padding-top:10px }
+  .console p { font-size:14px }
+  .pass { color:#235848 }
+  .solution summary { margin-bottom:8px }
+  .solution p,.solution pre { margin-top:8px }
+  .mobile-tabs,.tab-control { display:none }
+  @media (max-width:700px) {
+    .bar { gap:8px 14px; flex-wrap:wrap }
+    .list-row { grid-template-columns:minmax(0,1fr) auto; padding:10px }
+    .list .progress { grid-column:2; grid-row:2 }
+    .mobile-tabs { display:grid; grid-template-columns:repeat(3,1fr); margin-top:16px; border-bottom:1.5px solid var(--ink) }
+    .mobile-tabs label { display:grid; place-items:center; min-height:44px; font-weight:700; cursor:pointer }
+    .tab-control { display:block; position:absolute; width:1px; height:1px; opacity:0 }
+    .panes { display:block; margin-top:10px }
+    .panes .pane { display:none }
+    #statement:checked ~ .panes .statement,#editor:checked ~ .panes .coding,#solution:checked ~ .panes .solution { display:grid }
+    #statement:checked ~ .mobile-tabs [for=statement],#editor:checked ~ .mobile-tabs [for=editor],#solution:checked ~ .mobile-tabs [for=solution] { background:var(--accent); color:#fff }
+    #statement:focus-visible ~ .mobile-tabs [for=statement],#editor:focus-visible ~ .mobile-tabs [for=editor],#solution:focus-visible ~ .mobile-tabs [for=solution] { outline:2px solid var(--accent); outline-offset:2px }
+  }
+</style>
+</helmet>
+<header class="bar">
+  <strong>draft</strong>
+  <nav aria-label="Proving ground">
+    <span>Proving ground</span><span>Coming up</span><span>Prepare</span><span aria-current="page">Playground</span><span>After</span>
+  </nav>
+</header>
+<main>
+  <section aria-labelledby="playground-heading">
+    <div class="intro"><h1 id="playground-heading">Playground</h1><p>Pick a problem by pattern and keep track of what you’ve solved.</p></div>
+    <ul class="list card">
+      <li><a class="list-row" href="#problem"><span class="name"><b>Pair to target</b><small>Arrays and hashing</small></span><span class="mark">Easy</span><span class="progress attempted">Attempted</span></a></li>
+      <li class="list-row"><span class="name"><b>Longest distinct stretch</b><small>Sliding window</small></span><span class="mark medium">Medium</span><span class="progress">Solved</span></li>
+      <li class="list-row"><span class="name"><b>Balanced brackets</b><small>Stack</small></span><span class="mark">Easy</span><span class="progress fresh">New</span></li>
+      <li class="list-row"><span class="name"><b>Merge sorted streams</b><small>Heap</small></span><span class="mark hard">Hard</span><span class="progress fresh">New</span></li>
+    </ul>
+  </section>
+  <section class="problem" id="problem" aria-labelledby="problem-heading">
+    <a href="#playground-heading">← All problems</a>
+    <h2 id="problem-heading">Pair to target</h2>
+    <p><span class="mark">Easy</span> · <a href="./Gazetteer.dc.html">Arrays and hashing ↗</a></p>
+    <input class="tab-control" type="radio" name="pane" id="statement" checked>
+    <input class="tab-control" type="radio" name="pane" id="editor">
+    <input class="tab-control" type="radio" name="pane" id="solution">
+    <div class="mobile-tabs" aria-label="Problem panes"><label for="statement">Problem</label><label for="editor">Code</label><label for="solution">Solution</label></div>
+    <div class="panes">
+      <section class="card pane statement" aria-label="Problem statement">
+        <h3>Problem</h3>
+        <p>You have a row of numbered tiles and a target total. Return the zero-based positions of two different tiles whose numbers add up to the target. Return the earlier position first.</p>
+        <strong>Example</strong>
+        <pre>Input: [4, 8, 2, 7], 11
+Output: [0, 3]</pre>
+        <p>Tiles at positions 0 and 3 carry 4 and 7, which add up to 11.</p>
+        <strong>Constraints</strong>
+        <p>2–10,000 tiles. Each value is an integer between −1,000,000 and 1,000,000. Exactly one pair matches.</p>
+      </section>
+      <section class="card pane coding" aria-label="Code editor">
+        <h3>Code</h3>
+        <label>Language <select><option>JavaScript</option><option>Python</option></select></label>
+        <div class="editor"><pre class="line-numbers" aria-hidden="true">1
+2
+3
+4</pre><textarea aria-label="Your solution" spellcheck="false">function pairToTarget(tiles, target) {
+  // Write your solution here.
+}
+</textarea></div>
+        <div class="buttons"><button type="button">Run examples</button><button class="primary" type="button">Submit</button></div>
+        <div class="console" aria-label="Example result">
+          <strong>Console</strong><p><span class="pass">Example 1 passed</span> · 0.3 ms</p>
+          <pre>Expected: [0, 3]
+Your output: [0, 3]</pre>
+        </div>
+      </section>
+      <section class="card pane solution" aria-label="Optimal solution">
+        <h3>Optimal solution</h3>
+        <details><summary>Show the solution</summary>
+          <p><b>Start with pairs.</b> Check each tile against every tile after it. That takes O(n²) time and O(1) extra space.</p>
+          <p><b>Keep a lookup.</b> For each tile, subtract its value from the target. Look for that number among the tiles you’ve already visited.</p>
+          <p><b>Time</b> O(n) · <b>Space</b> O(n)</p>
+          <pre>const seen = new Map();
+for (const [i, tile] of tiles.entries()) {
+  const other = target - tile;
+  if (seen.has(other)) return [seen.get(other), i];
+  seen.set(tile, i);
+}</pre>
+        </details>
+      </section>
+    </div>
+  </section>
+</main>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1240}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
