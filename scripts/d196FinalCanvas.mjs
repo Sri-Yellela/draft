@@ -27,7 +27,8 @@ export function finalIndex() {
 // 47m: the owner approved all nine row-4 boards on 11-27. 47p: the Playground board approved 11-28, then withdrawn the same day
 // ("i dont like the playground sketch … not upto the standards of what we did with the redesign"), redrawn, and approved
 // ("yeah i like this one") — moved to its own module on the owner's word. AtlasLesson: the 47p course-lesson proposal, pending.
-export const PENDING_LOOK = Object.freeze(["AtlasLesson", "AtlasCourse"]);   // 47p: the course proposal's two boards
+// 47p: AtlasLesson + AtlasCourse approved 11-29 ("approved, go with your recs on the courses questions") — none pending.
+export const PENDING_LOOK = Object.freeze([]);
 
 const onPage = (ix) => ix.order.filter((f) => ix.boards[f]?.page).map((f) => ({ file: f, stem: f.replace(/\.dc\.html$/, ""), ...ix.boards[f] }));
 
