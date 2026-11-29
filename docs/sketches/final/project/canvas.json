@@ -290,6 +290,16 @@
       "w": 1280,
       "x": 5600,
       "y": 16300
+    },
+    "MarketFinder.dc.html": {
+      "expand": "fill",
+      "h": 1460,
+      "is_interactive": true,
+      "page": "final",
+      "title": "The market · a role finder: sectors open into roles, contours = your fit, the cartouche on the map, the sentence, one search, the postings as bubbles, the deck on demand · PROPOSAL 47p, awaiting the owner’s look",
+      "w": 1280,
+      "x": 7000,
+      "y": 16300
     }
   },
   "createdOnFiles": {
@@ -384,7 +394,8 @@
     "AtlasLesson.dc.html",
     "AtlasCourse.dc.html",
     "SkillQuestionnaire.dc.html",
-    "YourProfile.dc.html"
+    "YourProfile.dc.html",
+    "MarketFinder.dc.html"
   ],
   "pages": [
     {
