@@ -4,6 +4,7 @@ const ICON = {
   Home: '<path d="M4 11l8-7 8 7v9H4z M10 20v-5h4v5"></path>',
   Atlas: '<path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18"></path>',
   Interview: '<path d="M9 4h6v8a3 3 0 0 1-6 0z M6 11a6 6 0 0 0 12 0 M12 17v3"></path>',
+  Playground: '<path d="M8 7l-5 5 5 5 M16 7l5 5-5 5 M13.5 4l-3 16"></path>',   // 47p: the Playground, its own module (owner 11-28)
   Network: '<path d="M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16.5 11a2.5 2.5 0 1 0 0-5 M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5 M14.5 15c2.6-.4 4.6.9 5.5 3.5"></path>',
   "Ask draft": '<path d="M5 5h14v10H10l-4 4v-4H5z"></path>',
 };
@@ -16,7 +17,7 @@ export function dock(current) {
   };
   return `<nav aria-label="Main" style="flex: 0 0 auto; width: 84px; align-self: flex-start; margin: 14px 0 0 14px; box-sizing: border-box; background: #F4EFE9; border: 1.5px solid #1B1B1B; border-radius: 20px; box-shadow: 4px 4px 0 #1B1B1B; padding: 8px 7px; display: flex; flex-direction: column; gap: 4px">
 <a href="Market.dc.html" aria-label="draft — the market" style="display: flex; justify-content: center; padding: 6px 0 8px; text-decoration: none"><span aria-hidden="true" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #FFFFFF; display: inline-flex; align-items: center; justify-content: center"><span style="font-family: 'Inter Tight', system-ui, sans-serif; font-weight: 800; font-size: 22px; letter-spacing: -0.04em; color: #1B1B1B; line-height: 1"><span style="color: #C2593A">/</span>d</span></span></a><span aria-hidden="true" style="height: 1.5px; background: #1B1B1B; margin: 0 6px 4px"></span>
-${item("Home", "Ledger.dc.html", "1")}${item("Atlas", "Home.dc.html")}${item("Interview", "ProvingGround.dc.html")}${item("Network", "#top", "3")}${item("Profile", "Passport.dc.html", "9+", true)}
+${item("Home", "Ledger.dc.html", "1")}${item("Atlas", "Home.dc.html")}${item("Interview", "ProvingGround.dc.html")}${item("Playground", "Playground.dc.html")}${item("Network", "#top", "3")}${item("Profile", "Passport.dc.html", "9+", true)}
 <span aria-hidden="true" style="height: 1px; background: #E0D6CF; margin: 4px 6px"></span>
 ${item("Ask draft", "AskRoute.dc.html")}
 </nav>`;

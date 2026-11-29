@@ -116,8 +116,9 @@ ${mono("ON A ROUTE", "#3E6B5A", 9.5)}<span style="display: flex; justify-content
 <div style="display: flex; flex-wrap: wrap; gap: 6px">${["LeetCode ↗", "NeetCode ↗"].map((t) => `<a href="#top" style="display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border-radius: 9px; border: 1.5px solid #1B1B1B; background: #FFFFFF; text-decoration: none; color: #1B1B1B; font-size: 12.5px; font-weight: 700">${t}</a>`).join("")}</div></div>
 </div></div>`, { right: "LIT SQUARES COUNT HERE TOO", id: "atlas", label: "Understand it in the Atlas" });
 
-const views = [["Coming up", "ProvingGround.dc.html"], ["Prepare", "#top"], ["Playground", "Playground.dc.html"], ["After", "#top"]];
-const body = `<div style="max-width: 1180px; margin: 0 auto; padding: 22px 24px 0; box-sizing: border-box"><p style="margin: 0; font-size: 13px; color: #55504C">${mono("CDX-03 · THE PLAYGROUND · REGION VI · EXAMPLE DATA", "#55504C")} One problem, top to bottom: read it, write it, then the optimal solution and the Atlas entries that explain it. The problem text is draft’s own.</p></div>
+// 47p (owner 11-28): "playground needs to be its own thing not to be twirled with interview" — its own dock item and nav
+const views = [["Problems", "Playground.dc.html"], ["By pattern", "#top"], ["Your progress", "#top"]];
+const body = `<div style="max-width: 1180px; margin: 0 auto; padding: 22px 24px 0; box-sizing: border-box"><p style="margin: 0; font-size: 13px; color: #55504C">${mono("CDX-03 · THE PLAYGROUND · ITS OWN MODULE · EXAMPLE DATA", "#55504C")} One problem, top to bottom: read it, write it, then the optimal solution and the Atlas entries that explain it. The problem text is draft’s own.</p></div>
 <div style="max-width: 1180px; margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px">
 ${header}
 ${problem}
@@ -126,5 +127,5 @@ ${solution}
 ${atlas}
 </div>`;
 
-fs.writeFileSync(OUT, `${head("Playground · Region VI")}\n${areaPage({ dockCurrent: "Interview", label: "Interview", views, current: 2, search: "A problem or a pattern…" })}${body}\n${foot(H)}`);
+fs.writeFileSync(OUT, `${head("Playground · Region VI")}\n${areaPage({ dockCurrent: "Playground", label: "Playground", views, current: 0, search: "A problem or a pattern…" })}${body}\n${foot(H)}`);
 console.log("wrote", OUT, fs.statSync(OUT).size);

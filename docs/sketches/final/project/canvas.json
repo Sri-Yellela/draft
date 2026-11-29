@@ -200,7 +200,7 @@
       "h": 1980,
       "is_interactive": true,
       "page": "final",
-      "title": "Playground · one problem top to bottom: the problem, the code window, the optimal solution, the Atlas · REDRAWN 47p, awaiting the owner’s look",
+      "title": "Playground · its own module · one problem top to bottom: the problem, the code window, the optimal solution, the Atlas · approved 11-28",
       "w": 1280,
       "x": 0,
       "y": 16300
@@ -250,6 +250,16 @@
       "w": 1280,
       "x": 10880,
       "y": 12800
+    },
+    "AtlasLesson.dc.html": {
+      "expand": "fill",
+      "h": 1700,
+      "is_interactive": true,
+      "page": "final",
+      "title": "Atlas · a course lesson: numbered sections, a lesson as steps over one drawing, notes, pseudocode · PROPOSAL 47p, awaiting the owner’s look",
+      "w": 1280,
+      "x": 1400,
+      "y": 16300
     }
   },
   "createdOnFiles": {
@@ -340,7 +350,8 @@
     "DrawingsPublic.dc.html",
     "Lesson.dc.html",
     "Shelves.dc.html",
-    "Playground.dc.html"
+    "Playground.dc.html",
+    "AtlasLesson.dc.html"
   ],
   "pages": [
     {

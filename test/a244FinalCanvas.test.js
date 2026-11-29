@@ -10,7 +10,9 @@ import { finalBoards, pendingBoards, PENDING_LOOK, finalIndex, serveFinal, FINAL
 
 const APPROVED = ["Shell", "Market", "Opening", "Ledger", "Survey", "ATSCard", "Home", "Map", "Gazetteer", "YourSurvey", "Library", "Emblem", "Maps", "Explainer", "Storyboard",
   // 47m: row 4, approved by the owner 11-27
-  "GazetteerIndex", "Route", "AskRoute", "Passport", "ProvingGround", "DarkPlate", "DrawingsAtlas", "DrawingsJobs", "DrawingsPublic"];   // 47p: the Playground left this list — redrawn 11-28 after the owner withdrew the approval; PENDING_LOOK until looked at
+  "GazetteerIndex", "Route", "AskRoute", "Passport", "ProvingGround", "DarkPlate", "DrawingsAtlas", "DrawingsJobs", "DrawingsPublic",
+  // 47p: the Playground, redrawn and approved by the owner 11-28 ("yeah i like this one"), its own module
+  "Playground"];
 
 test("A244: every approved board's source is in the snapshot, in the canvas's order; retired boards are not listed", () => {
   const stems = finalBoards().map((b) => b.stem);
