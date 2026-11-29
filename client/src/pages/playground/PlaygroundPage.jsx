@@ -329,7 +329,23 @@ export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, 
   );
 }
 
+// ⭐ 47q (owner 11-29: "the phone gets no playground"): below the shell's rail breakpoint (980 px, the phone's bottom bar) the
+// Playground says where it lives instead of drawing a code editor on a phone.
+const WIDE_QUERY = "(min-width: 980px)";
+function useWide() {
+  const get = () => (typeof window === "undefined" || !window.matchMedia ? true : window.matchMedia(WIDE_QUERY).matches);
+  const [wide, setWide] = useState(get);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const m = window.matchMedia(WIDE_QUERY), on = () => setWide(m.matches);
+    m.addEventListener?.("change", on);
+    return () => m.removeEventListener?.("change", on);
+  }, []);
+  return wide;
+}
+
 export default function PlaygroundPage({ problemId = null }) {
+  const wide = useWide();
   const { search } = useLocation();
   const view = viewOf(search);
   const [list, setList] = useState(null), [err, setErr] = useState(null);
@@ -351,5 +367,8 @@ export default function PlaygroundPage({ problemId = null }) {
       </div>
     );
   }, [problemId, err, list, view, load]);
+  if (!wide) {
+    return <PlateRoot className="pl-playground" data-plate-page="playground" data-region="VI"><div className="pg-page"><Drawer kicker="ON A BIGGER SCREEN" title="The Playground is made for a keyboard" text="Open it on a computer: write the code, run the examples, then read the optimal solution and the Atlas entries that explain it."/></div></PlateRoot>;
+  }
   return <PlateRoot className="pl-playground" data-plate-page="playground" data-region="VI">{body}</PlateRoot>;
 }

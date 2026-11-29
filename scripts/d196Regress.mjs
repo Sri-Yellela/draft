@@ -40,6 +40,7 @@ function ysPair(k) { return { lookAt: { 390: YS_LOOK_390,
 // ✅ OWNER 11-26 (decision 3): the survey sheet's hero / hiring / sponsor / match / tickets and the ledger's tickets at 390
 const SHEET_LOOK_390 = "owner-accepted LOOK (11-26): the board keeps its desktop rail at 390 — not a phone design; the build's 390 layout (16 px gutter, words whole, live-data wording) stands";
 /** The pairs: a board, the element to crop on each side, and the fixture that builds it. */
+const PHONE_47Q_LOOK = "owner decision (11-29): the phone gets no Playground and courses on the phone are the short narrated video form — these desktop boards have no 390 page to compare";
 export const PAIRS = {
   // ⭐ D197 Wave 1 #1 (47i) · THE SHELL against the approved canvas's `Shell` board (source "final"). The build side is the
   // live dock's own component (plate/Shell.jsx's Dock / AreaNav — components/AppNav.jsx renders them) with the board's data.
@@ -116,25 +117,25 @@ export const PAIRS = {
   // ⭐ 47q · THE PLAYGROUND (cdx-03d) — against the approved board `Playground`, the real ProblemView with the board's example
   // data (fixture PlaygroundBoard). Masked on the board, named: the Atlas card's explainer and route cards (no explainer or
   // route names a problem yet — the build draws neither).
-  "play-head": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "header:has(h1)", buildSel: ".pg-head", pad: 0, reduced: true },
-  "play-problem": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#problem", buildSel: "#problem", pad: 0, reduced: true },
-  "play-code": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: 'section[aria-label="Your code"]', buildSel: 'section[aria-label="Your code"]', pad: 0, reduced: true },
-  "play-solution": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#solution", buildSel: "#solution", pad: 0, reduced: true },
-  "play-atlas": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#atlas", buildSel: "#atlas", hideOnBoard: '#atlas a[href="Explainer.dc.html"], #atlas a[href="Route.dc.html"]', pad: 0, reduced: true },
+  "play-head": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "Playground", fixture: "PlaygroundBoard", boardSel: "header:has(h1)", buildSel: ".pg-head", pad: 0, reduced: true },
+  "play-problem": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "Playground", fixture: "PlaygroundBoard", boardSel: "#problem", buildSel: "#problem", pad: 0, reduced: true },
+  "play-code": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "Playground", fixture: "PlaygroundBoard", boardSel: 'section[aria-label="Your code"]', buildSel: 'section[aria-label="Your code"]', pad: 0, reduced: true },
+  "play-solution": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "Playground", fixture: "PlaygroundBoard", boardSel: "#solution", buildSel: "#solution", pad: 0, reduced: true },
+  "play-atlas": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "Playground", fixture: "PlaygroundBoard", boardSel: "#atlas", buildSel: "#atlas", hideOnBoard: '#atlas a[href="Explainer.dc.html"], #atlas a[href="Route.dc.html"]', pad: 0, reduced: true },
   // ⭐ 47q · D204 THE LESSON — against the approved board `AtlasLesson`, the real LessonView with the board's example data
   // (fixture LessonBoard): the outline, the header, the scene, the steps strip, the step card, the pseudocode, the table so far.
   // ⭐ 47q · D204 THE CONTENTS — against the approved board `AtlasCourse` (fixture CourseBoard): the header, the contents, the rail.
-  "co-chead": { source: "final", board: "AtlasCourse", fixture: "CourseBoard", boardSel: "header:has(h1)", buildSel: ".co-chead", pad: 0, reduced: true },
-  "co-contents": { source: "final", board: "AtlasCourse", fixture: "CourseBoard", boardSel: "section[aria-label=\"The contents\"]", buildSel: "section[aria-label=\"The contents\"]", pad: 0, reduced: true },
-  "co-rail": { source: "final", board: "AtlasCourse", fixture: "CourseBoard", boardSel: "aside[aria-label=\"About this course\"]", buildSel: "aside[aria-label=\"About this course\"]", pad: 0, reduced: true },
-  "co-outline": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "aside[aria-label=\"The course\"]", buildSel: "aside[aria-label=\"The course\"]", pad: 0, reduced: true },
-  "co-lhead": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "header:has(h1)", buildSel: ".co-lhead", pad: 0, reduced: true },
-  "co-scene": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The scene\"]", buildSel: "section[aria-label=\"The scene\"]", pad: 0, reduced: true },
-  "co-strip": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "nav[aria-label=\"This lesson's steps\"]", buildSel: "nav[aria-label=\"This lesson's steps\"]", pad: 0, reduced: true },
-  "co-step": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Step 5 of 7\"]", buildSel: "section[aria-label=\"Step 5 of 7\"]", pad: 0, reduced: true },
-  "co-code": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Pseudocode\"]", buildSel: "section[aria-label=\"Pseudocode\"]", pad: 0, reduced: true },
-  "co-onward": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Onward\"]", buildSel: "section[aria-label=\"Onward\"]", pad: 0, reduced: true },
-  "co-sofar": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The table so far\"]", buildSel: "section[aria-label=\"The table so far\"]", pad: 0, reduced: true },
+  "co-chead": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasCourse", fixture: "CourseBoard", boardSel: "header:has(h1)", buildSel: ".co-chead", pad: 0, reduced: true },
+  "co-contents": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasCourse", fixture: "CourseBoard", boardSel: "section[aria-label=\"The contents\"]", buildSel: "section[aria-label=\"The contents\"]", pad: 0, reduced: true },
+  "co-rail": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasCourse", fixture: "CourseBoard", boardSel: "aside[aria-label=\"About this course\"]", buildSel: "aside[aria-label=\"About this course\"]", pad: 0, reduced: true },
+  "co-outline": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "aside[aria-label=\"The course\"]", buildSel: "aside[aria-label=\"The course\"]", pad: 0, reduced: true },
+  "co-lhead": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "header:has(h1)", buildSel: ".co-lhead", pad: 0, reduced: true },
+  "co-scene": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The scene\"]", buildSel: "section[aria-label=\"The scene\"]", pad: 0, reduced: true },
+  "co-strip": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "nav[aria-label=\"This lesson's steps\"]", buildSel: "nav[aria-label=\"This lesson's steps\"]", pad: 0, reduced: true },
+  "co-step": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Step 5 of 7\"]", buildSel: "section[aria-label=\"Step 5 of 7\"]", pad: 0, reduced: true },
+  "co-code": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Pseudocode\"]", buildSel: "section[aria-label=\"Pseudocode\"]", pad: 0, reduced: true },
+  "co-onward": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Onward\"]", buildSel: "section[aria-label=\"Onward\"]", pad: 0, reduced: true },
+  "co-sofar": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The table so far\"]", buildSel: "section[aria-label=\"The table so far\"]", pad: 0, reduced: true },
   "market-finder-terrain": { source: "final", board: "MarketFinder", fixture: "MarketFinderTerrain", boardSel: "#mf-svg", buildSel: ".pl-finder__land svg", hideOnBoard: ".mf-map > aside", pad: 0, reduced: true },
   "market-finder-facts": { source: "final", board: "MarketFinder", fixture: "MarketFinderFacts", boardSel: ".mf-map > aside", buildSel: ".pl-finder__facts", pad: 7, reduced: true },
   "final-market-hero": { source: "final", board: "Market", fixture: "MarketHeroFinal", boardSel: 'section[aria-labelledby="mk-title"]', buildSel: 'section[aria-labelledby="mk-title"]', pad: 0, reduced: true, subpixel: true, waitBuild: 1500,

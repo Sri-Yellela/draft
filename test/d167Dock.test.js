@@ -171,7 +171,7 @@ test("d197ShellPlace (real Chrome): the rail beside the content column at every 
     assert.equal(r.place, "phone", s); assert.equal(r.bar, true);
     assert.equal(Math.round(r.dock.left), 0); assert.equal(Math.round(r.dock.right), r.vw, `${s}: the bar spans the screen`);
     assert.equal(Math.round(r.dock.bottom), r.vh, `${s}: at the foot`);
-    assert.deepEqual(r.labels, ["Market", "Home", "Atlas", "Interview", "Playground", "Profile"], `${s}: the same items (Ask draft by Tiny's bubble)`);
+    assert.deepEqual(r.labels, ["Market", "Home", "Atlas", "Interview", "Profile"], `${s}: the same items (⛔ 47q, owner 11-29: the phone gets no Playground) (Ask draft by Tiny's bubble)`);
     assert.equal(r.shellPadLeft, "0px");
     assert.ok(parseFloat(r.shellPadBottom) >= r.dock.height - 1, `${s}: the shell keeps the bar's height free at its end (${r.shellPadBottom} vs ${r.dock.height})`);
     assert.ok(r.topBar, `${s}: the area nav's top bar (the /d tile, search)`); assert.equal(r.searchButton, true);

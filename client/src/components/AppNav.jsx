@@ -677,7 +677,8 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
   const home = { id: brand.id, href: hrefForTab?.(brand.id) || "/app/jobs", label: "draft — the market",
     attrs: { "data-nav-item": brand.id, "data-nav-brand": "" } };
   const current = isJobs(activeTab) ? brand.id : activeTab;
-  const items = placesOf(tabs, network, netUnread).filter((t) => !isJobs(t.id)).map((t) => {
+  // ⭐ 47q (owner 11-29: "the phone gets no playground"): the phone's bottom bar (below SIDE_MIN_PX) has no Playground item
+  const items = placesOf(tabs, network, netUnread).filter((t) => !isJobs(t.id) && !(bar && t.id === "playground")).map((t) => {
     const href = hrefForTab?.(t.id) || pathOf(t.id);
     return { id: t.id, label: DOCK_NAMES[t.id] || t.label, href, icon: DOCK_ICON[t.id] || "list", badge: t.badge, badgeLabel: t.badgeLabel,
       attrs: { "data-nav-item": t.id } };

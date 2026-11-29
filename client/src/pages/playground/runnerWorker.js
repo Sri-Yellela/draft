@@ -5,9 +5,15 @@
 // checker's (shared/playgroundHarness.js). No model (D190).
 import { runOneJs, PY_HARNESS } from "../../../../shared/playgroundHarness.js";
 
-// the network goes before any person's code is compiled — fetch, XHR, sockets, workers, importScripts
-for (const k of ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "importScripts", "Worker", "SharedWorker", "BroadcastChannel", "indexedDB", "caches"]) {
-  try { Object.defineProperty(self, k, { value: undefined, configurable: false, writable: false }); } catch { /* not present */ }
+// the network goes before any person's code runs — fetch, XHR, sockets, workers, importScripts. Python's runtime needs fetch to
+// load its own files from /pyodide/ first, so the cut happens after that load, and always before the person's code.
+let cut = false;
+function cutNetwork() {
+  if (cut) return;
+  cut = true;
+  for (const k of ["fetch", "XMLHttpRequest", "WebSocket", "EventSource", "importScripts", "Worker", "SharedWorker", "BroadcastChannel", "indexedDB", "caches"]) {
+    try { Object.defineProperty(self, k, { value: undefined, configurable: false, writable: false }); } catch { /* not present */ }
+  }
 }
 
 let pyodide = null;
@@ -20,6 +26,7 @@ async function loadPython() {
 }
 
 function runJs(problem, code, tests) {
+  cutNetwork();
   let entry;
   try {
     // eslint-disable-next-line no-new-func
@@ -33,6 +40,7 @@ function runJs(problem, code, tests) {
 
 async function runPy(problem, code, tests) {
   const py = await loadPython();
+  cutNetwork();
   py.globals.set("_p_json", JSON.stringify(problem));
   py.globals.set("_c", code);
   py.globals.set("_t_json", JSON.stringify(tests));
