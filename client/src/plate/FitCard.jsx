@@ -16,6 +16,7 @@
 // The words: shared/fitCardModel.js (the back) and shared/contextualView.js fieldCardView (the front) — pure, tested.
 // ⛔ No model (D190). ⛔ D60: every box is a 9–12 px corner on a 32–46 px box — no capsule.
 import { useEffect, useMemo, useState } from "react";
+import SkillQuestionnaire from "../components/SkillQuestionnaire.jsx";   // ⭐ 47q cdx-06: a missing skill → the questionnaire
 import { FieldCard } from "./Cards.jsx";
 import { plateState } from "./PlateState.jsx";
 import { api } from "../lib/api.js";
@@ -66,6 +67,7 @@ const pctWords = (m) => (m.pct == null ? null : `${m.pct} %`);
 
 function WordsTab({ model }) {
   const [filter, setFilter] = useState("all");
+  const [quiz, setQuiz] = useState(null);   // ⭐ 47q cdx-06: a missing word opens the skills questionnaire for it
   const keep = FIT_FILTERS.find((f) => f.id === filter)?.keep || (() => true);
   const groups = model.groups.map((g) => ({ ...g, shown: g.words.filter(keep) })).filter((g) => g.shown.length);
   return (
@@ -81,8 +83,10 @@ function WordsTab({ model }) {
           <div className="pl-fit__ghead"><span className="pl-fit__glabel">{g.name}</span><span className="pl-fit__glabel" data-fit-group-count="">{g.have} OF {g.total}</span></div>
           <div className="pl-fit__words">
             {g.shown.map((w) => (
-              <span key={w.key} className="pl-fit__word" data-state={w.state} data-fit-word={w.key} tabIndex={w.state === "on" && w.where ? 0 : undefined}
-                title={w.state === "on" ? `On your résumé${w.where ? `: ${w.where}` : ""}` : "Not on your résumé"}>
+              <span key={w.key} className="pl-fit__word" data-state={w.state} data-fit-word={w.key} tabIndex={(w.state === "on" && w.where) || w.state !== "on" ? 0 : undefined}
+                title={w.state === "on" ? `On your résumé${w.where ? `: ${w.where}` : ""}` : `Not on your résumé — add ${w.label} to it`}
+                {...(w.state !== "on" ? { role: "button", "aria-label": `Add ${w.label} to my résumé`, "data-fit-add": w.key, onClick: () => setQuiz(w.label),
+                  onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setQuiz(w.label); } } } : {})}>
                 <span aria-hidden="true" className="pl-fit__wsq"/>{w.label}
                 {w.state === "on" && w.where ? <span className="pl-fit__where" data-fit-where="">{w.where}</span> : null}
                 <span className="pl-fit__tag"/>{/* the board keeps this slot on every word (its gap is part of the chip) */}
@@ -98,6 +102,7 @@ function WordsTab({ model }) {
       ) : null}
       {model.generic.length ? <p className="pl-fit__small" data-fit-generic="">Read and set aside, not asks: {model.generic.join(", ")}.</p> : null}
       <p className="pl-fit__small">Hover a word on your résumé to see where it is.</p>
+      {quiz ? <SkillQuestionnaire skill={quiz} onClose={() => setQuiz(null)} onAdded={() => setQuiz(null)}/> : null}
     </div>
   );
 }

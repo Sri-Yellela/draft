@@ -29,7 +29,15 @@ function QuizQuestion({ n, title, help, done, children }) {
   );
 }
 
-export default function SkillQuestionnaire({ skill: given = "", roles = [], projects = [], skills = [], onClose, onAdded }) {
+export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn = null, projects: projectsIn = null, skills: skillsIn = null, onClose, onAdded }) {
+  const [read, setRead] = useState(null);
+  useEffect(() => {
+    if (rolesIn) return undefined;
+    let live = true;
+    api("/api/profile/sections").then((r) => live && setRead(r?.sections || {})).catch(() => live && setRead({}));
+    return () => { live = false; };
+  }, [rolesIn]);
+  const roles = rolesIn || read?.experience || [], projects = projectsIn || read?.projects || [], skills = skillsIn || read?.skills || [];
   const [skill, setSkill] = useState(given);
   const [where, setWhere] = useState(null);     // { kind: "role", index } | { kind: "project" } | { kind: "other" }
   const [did, setDid] = useState([]);
