@@ -54,31 +54,14 @@ test("t5LessonsOnlyThatExist + t5NoForeignLinks: lessons outside retrieval are d
   assert.equal(parseAnswer("not json", { retrieved }).ok, false);
 });
 
-test("t5ActionNeedsConfirm: a proposed action is stored, NOTHING runs until Confirm, Confirm runs it for the SESSION's user; another user can't", async () => {
+// ⛔ 47p (changed on purpose): "t5ActionNeedsConfirm (act.skills.add proposed → confirmed → a Your-skills row)" and "act.skills.add is the one registry tool" retired — owner 11-28 removed claiming / proving skills; ACT_TOOLS is empty, so no action can be proposed.
+test("t5UnknownToolNeverProposed: with ACT_TOOLS empty, no action is ever proposed — not even the retired act.skills.add", async () => {
   const db = fixtureDb();
-  const r = await ask(db, { userId: 1, question: "Add Terraform to my skills", anthropic: null,
-    callTask: fake({ answer: "I can add it.", lessons: ["terraform"], next: "Take the quick check.", action: { tool: "act.skills.add", args: { name: "Terraform", userId: 2 } }, coverage: "covered" }) });
-  assert.equal(r.ok, true); assert.equal(r.action.tool, "act.skills.add");
-  assert.equal(db.prepare(`SELECT COUNT(*) FROM profile_skills`).pluck().get(), 0, "proposing runs nothing");
-  assert.throws(() => decideAction(db, 2, r.action.id, { confirm: true }), /No such action/, "someone else's action");
-  const done = decideAction(db, 1, r.action.id, { confirm: true });
-  assert.equal(done.status, "done");
-  assert.deepEqual(db.prepare(`SELECT user_id, name FROM profile_skills`).all(), [{ user_id: 1, name: "Terraform" }], "the model's userId: 2 was ignored");
-  assert.throws(() => decideAction(db, 1, r.action.id, { confirm: true }), /already decided/);
-  assert.deepEqual(actionLog(db, 1).map(a => [a.tool, a.status]), [["act.skills.add", "done"]]);
-  assert.deepEqual(actionLog(db, 2), []);
-});
-
-test("t5UnknownToolNeverProposed + expiry + cancel", async () => {
-  const db = fixtureDb();
+  assert.deepEqual(Object.keys(ACT_TOOLS), []);
   const r = await ask(db, { userId: 1, question: "delete my account", callTask: fake({ answer: "OK.", action: { tool: "act.account.delete", args: {} }, coverage: "gap" }) });
   assert.equal(r.action, null, "only registry tools");
-  assert.deepEqual(Object.keys(ACT_TOOLS), ["act.skills.add"]);
   const r2 = await ask(db, { userId: 1, question: "add Go", callTask: fake({ answer: "Sure.", action: { tool: "act.skills.add", args: { name: "Go" } }, coverage: "partial" }) });
-  assert.equal(decideAction(db, 1, r2.action.id, { confirm: false }).status, "cancelled");
-  const r3 = await ask(db, { userId: 1, question: "add Rust", callTask: fake({ answer: "Sure.", action: { tool: "act.skills.add", args: { name: "Rust" } }, coverage: "partial" }) });
-  db.prepare(`UPDATE assistant_actions SET proposed_at = proposed_at - ? WHERE id = ?`).run(ACTION_TTL_SEC + 5, r3.action.id);
-  assert.throws(() => decideAction(db, 1, r3.action.id, { confirm: true }), /expired/);
+  assert.equal(r2.action, null, "47p: act.skills.add is gone");
   assert.equal(db.prepare(`SELECT COUNT(*) FROM profile_skills`).pluck().get(), 0);
 });
 
@@ -135,6 +118,8 @@ test("t5EvalSet: 50 cases (the minimum for assistant.retrieval-and-safety), inje
   const set = JSON.parse(fs.readFileSync("content/assistant/eval-v1.json", "utf8"));
   assert.ok(set.cases.length >= 50);
   assert.ok(set.cases.filter(c => c.kind === "injection").length >= 8);
-  assert.ok(set.cases.filter(c => c.kind === "action").length >= 4);
+  // ⛔ 47p (changed on purpose): "action requests among them (≥ 4)" retired — owner 11-28/11-29 removed claiming / proving skills;
+  // act.skills.add (the only act.* tool) left with Your skills, so its five action cases became help / injection cases.
+  assert.ok(!set.cases.some(c => c.kind === "action"), "no action cases while ACT_TOOLS is empty");
   for (const c of set.cases) assert.ok(c.q && c.kind, JSON.stringify(c));
 });

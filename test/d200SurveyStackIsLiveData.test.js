@@ -28,9 +28,10 @@ test("d200SurveyStackIsLiveData: the legend is stackFor's rows, folded by group,
   assert.deepEqual(stackLegend(null, null), { of: 0, columns: [] }, "no stack → nothing invented");
 });
 
-test("d200SurveyStackIsLiveData: your square is Your match's — proven or listed = yours, the rest not yet, signed out = unknown", () => {
-  const match = { of: 12, proven: ["go"], listed: ["React"], missing: [] };
-  assert.equal(markFor("Go", match), "proven");
+test("d200SurveyStackIsLiveData: your square is Your match's — listed = yours, the rest not yet, signed out = unknown", () => {
+  // ⛔ 47p (changed on purpose): "proven = yours" retired — owner 11-28 / 11-29 removed claiming / proving skills
+  const match = { of: 12, listed: ["go", "React"], missing: [] };
+  assert.equal(markFor("Go", match), "listed");
   assert.equal(markFor("react", match), "listed");
   assert.equal(markFor("AWS", match), "not");
   assert.equal(markFor("AWS", null), null, "signed out claims nothing");

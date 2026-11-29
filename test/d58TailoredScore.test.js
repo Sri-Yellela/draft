@@ -81,7 +81,8 @@ test("D58 · nothing the user did not claim raises the score: base and tailored 
   const core = server.slice(at(server, "async function coreGenerateResume("), at(server, "function generateResumeForApply"));
   const before = core.slice(at(core, "let atsScoreBefore = null;"), at(core, "let usageEventId = null;"));
   const after = core.slice(at(core, "const runtimeBasis = buildRuntimeAtsBasis({"), at(core, "const atsScore = atsReport.score;"));
-  assert.match(before, /claims: atsClaims\(beforeProfile\)/);
-  assert.match(after, /claims: atsClaims\(activeProfile\)/);
+  // ⛔ 47p (changed on purpose): "both scored with atsClaims(profile)" retired — owner 11-28 / 11-29 removed claiming / proving skills — both pass the same claims: null now.
+  assert.match(before, /claims: null/);
+  assert.match(after, /claims: null/);
   assert.match(after, /termWeights: atsTermWeightsForJob\(job\)/, "same job, same weights");
 });

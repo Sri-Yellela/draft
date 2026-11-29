@@ -15,7 +15,9 @@ test("A149 · the header carries the logo and industry · HQ; the stack says wha
   assert.doesNotMatch(page, /CompanyLogo|className="co\b|co__|useMarketPlate/, "no classic page left");
   assert.match(sheet, /<LetterTile name=\{c\.name\} logo=\{getKnownLogoUrl\(c\.name\)\} region=\{region\}\/>/, "the company's logo (else its letter)");
   assert.match(sheet, /\["SURVEY SHEET", v\.facts\.industry, v\.facts\.hq,/, "industry · HQ in the kicker row");
-  assert.match(model, /return has\(match\.proven\) \? "proven" : has\(match\.listed\) \? "listed" : "not";/, "your mark on each technology");
+  // ⛔ 47p (changed on purpose): "the proven mark" retired — owner 11-28 / 11-29 removed claiming / proving skills
+  assert.match(model, /has\(match\.listed\) \? "listed" : "not"/, "your mark on each technology");
+  assert.doesNotMatch(model, /match\.proven/);
   assert.match(sheet, /Correct or remove this sheet/, "the sketch's correction / removal stays");
 });
 

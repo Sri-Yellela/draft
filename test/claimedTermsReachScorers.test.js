@@ -108,51 +108,15 @@ test("a profile with ONLY claims is still scorable", () => {
   assert.notEqual(rep.score, null, "a claims-only profile must not decline to score");
 });
 
-// ────────────────────────────────────────────────────────────────────────────────────────────────
-// REQUIREMENT 1 / 6 — the claim reaches the BOARD, and every scorer call site
-// ────────────────────────────────────────────────────────────────────────────────────────────────
+// ⛔ 47p (changed on purpose): "every buildRuntimeAtsBasis call site passes claims: atsClaims(…)", "the board's bridge sees
+// claimed skills", "the Saved tab contributes no claims" and "claims reach generation via listProfileClaims" retired — owner
+// 11-28 / 11-29 removed claiming / proving skills ("thats true of me also has to go"). The scorer package still takes a
+// `claims` input (the tests above exercise it); server.js passes null for scoring and, for generation and the BYOM patch
+// guard, the skills the person added BY HAND on their Profile (services/resumeSkills.js handAddedSkills) — no gate.
 
-test("⛔ EVERY buildRuntimeAtsBasis CALL SITE IN server.js PASSES claims", () => {
-  // Same shape of guard as CC3's synonym scan, and for the same reason: the failure mode is a NEW
-  // call site forgetting the argument, which no behavioural test over the existing ones can see.
+test("47p: generation and the BYOM guard read the person's hand-added skills — no ATS-card claims, no gate", () => {
   const server = fs.readFileSync("server.js", "utf8");
-  const missing = [];
-  const re = /buildRuntimeAtsBasis\(\{/g;
-  let m;
-  while ((m = re.exec(server))) {
-    const segment = server.slice(m.index, m.index + 500);
-    if (!/claims\s*:/.test(segment)) missing.push(`server.js:${server.slice(0, m.index).split("\n").length}`);
-  }
-  assert.deepEqual(missing, [],
-    "these basis call sites do not pass `claims`, so a claim cannot affect their score:\n  " +
-    missing.join("\n  ") + "\n\nPass `claims: atsClaims(<profile>)`.");
-});
-
-test("the board's bridge sees claimed skills, and they lead the derived list", () => {
-  // profileFilterBridge caps derived skills at MAX_DERIVED_SKILLS = 6 by taking the FIRST six, so
-  // appending claims would mean a profile with six extracted terms silently drops every one. An
-  // explicit assertion outranks an extraction — CC2 measured that extraction to be largely noise.
-  const server = fs.readFileSync("server.js", "utf8");
-  assert.match(server, /const boardClaims = savedTab \? null : atsClaims\(sessionActiveProfile\)/,
-    "the board must load claims");
-  assert.match(server, /skills: \[\.\.\.boardClaims\.skills, \.\.\.\(signals\?\.skills \|\| \[\]\)\]/,
-    "claims must be PREPENDED, or the 6-term cap drops them");
-  // D186-4 (45s, on purpose): + the semantic layer's weighted terms as the bridge's options.
-  assert.match(server, /deriveProfileFilters\(sessionActiveProfile, curationSignals(?:, \{ rankTerms: boardRankTerms\(sessionActiveProfile\) \})?\)/,
-    "and the bridge must receive the merged object, not the raw signals");
-  // ⛔ `signals` has another reader (the YoE constraint), so it must not be mutated in place.
-  assert.doesNotMatch(server, /signals\.skills\s*=/,
-    "widening `signals` in place for one consumer is how the other starts disagreeing");
-});
-
-test("the Saved tab contributes no claims, because it is not a discovery surface", () => {
-  const server = fs.readFileSync("server.js", "utf8");
-  assert.match(server, /savedTab \? null : atsClaims\(sessionActiveProfile\)/);
-});
-
-test("claims still reach GENERATION — the one consumer that already worked", () => {
-  // CC4 adds consumers; it must not lose the original. AG2's guarantee that a claim never rewrites
-  // an existing artifact depends on this being read per generation.
-  const server = fs.readFileSync("server.js", "utf8");
-  assert.match(server, /listProfileClaims\(db, \{ userId, profileId: activeDomainProfile\.id \}\)/);
+  assert.match(server, /const profileClaims = handAddedSkills\(db, userId\);/);
+  assert.match(server, /claims: handAddedSkills\(db, userId\), allowSummary:/);
+  assert.doesNotMatch(server, /listProfileClaims|gateClaimsForResume|gatedDomainProfile|atsClaims\(/);
 });

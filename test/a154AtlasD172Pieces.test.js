@@ -26,7 +26,7 @@ test("A154 · the map's stop cards say proven / next · N decks, 1 lesson; the Y
   const src = fs.readFileSync("client/src/pages/atlas/TrackBoard.jsx", "utf8");
   const start = src.indexOf("export function stopLine("), end = src.indexOf("\nconst CARD", start);
   const stopLine = new Function(`${src.slice(start, end).replace("export function", "function")}; return stopLine;`)();
-  assert.equal(stopLine({ state: "done", decks: 3 }), "proven");
+  assert.equal(stopLine({ state: "done", decks: 3 }), "on your résumé");   // ⛔ 47p (changed on purpose): "a done stop reads proven" retired — owner 11-28 / 11-29 removed claiming / proving skills
   assert.equal(stopLine({ state: "next", decks: 2, learn: { stepId: "s1" } }), "next · 2 decks, 1 lesson");
   assert.equal(stopLine({ state: "next", decks: 0 }), "next");
   assert.equal(stopLine({ state: "ahead", decks: 1 }), "1 deck");

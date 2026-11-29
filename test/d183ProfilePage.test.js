@@ -188,13 +188,7 @@ test("d183UndoRestores — Undo puts the old résumé's sections back, once, wit
   assert.equal(latestReplacement(db, 1), null, "Looks right puts the summary away");
 });
 
-test("d183ProvenNeverReverts — a skill proven in Atlas stays on the list when the new résumé drops it", () => {
-  const db = resumeDb();
-  db.prepare("INSERT INTO skill_proofs (user_id, skill_key, skill, state, via) VALUES (1, 'excel', 'Excel', 'checked', 'check')").run();
-  const { refill } = replaceWith(db, R2);
-  assert.ok(skillNames(db).includes("Excel"));
-  assert.deepEqual(refill.kept.proven, ["Excel"]);
-});
+// ⛔ 47p (changed on purpose): "d183ProvenNeverReverts — a skill proven in Atlas stays on the list when the new résumé drops it" retired — owner 11-28 removed claiming / proving skills (a hand-added skill is kept by d183HandEditsSurviveReplace).
 
 // ── P3 · the public page /in/<handle> ────────────────────────────────────────────────────────────────
 import express from "express";
@@ -225,7 +219,8 @@ test("d183PublicNoindexByDefault — private says so; public is noindex until th
     assert.equal(r.headers.get("x-robots-tag"), "noindex");
     for (const secret of ["dana@example.test", "617-555-0142", "12 Elm St"]) assert.ok(!html.includes(secret), secret);
     assert.match(html, /data-link-mark="github"/);
-    assert.match(html, /not a certification/);
+    // ⛔ 47p (changed on purpose): "the Proven on draft note (not a certification)" retired — owner 11-28 removed claiming / proving skills
+    assert.doesNotMatch(html, /Proven on draft/);
     setVisibility(db, 1, { searchable: true });
     r = await fetch(`${s.base}/in/dana-example`); html = await r.text();
     assert.ok(!/noindex/.test(html) && r.headers.get("x-robots-tag") == null, "indexed only on the person's yes");

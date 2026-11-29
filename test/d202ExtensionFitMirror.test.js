@@ -56,7 +56,9 @@ test("d202ExtensionFitMirror: the panel draws both faces — the front opens on 
   assert.match(draw, /data-role="fit-card" data-face="back"/);
   assert.match(draw, /\['card', 'The card'\], \['words', `Every word · \$\{fit\.total\}`\]/);
   assert.match(draw, /fitTab === 'words' \? `\$\{fitBar\(fit\)\}\$\{fitWordsHtml\(fit\)\}` : acHtml/, "the back's first tab is today's card, word for word");
-  for (const id of ["all", "missing", "on", "claimed"]) assert.ok(draw.includes(`['${id}', `), `the ${id} filter`);
+  // ⛔ 47p (changed on purpose): "the claimed filter" retired — owner 11-28/11-29 removed claiming / proving skills.
+  for (const id of ["all", "missing", "on"]) assert.ok(draw.includes(`['${id}', `), `the ${id} filter`);
+  assert.ok(!draw.includes("['claimed', "), "no Claimed filter");
   assert.equal((draw.match(/data-role="plausibility"/g) || []).length, 1, "the front carries Does it add up? (the back's is inside today's card)");
   assert.match(src, /fitHtml \? fitHtml : ac \? acHtml : card \?/);
   // the faces' CSS is the panel's tokens only, and the bar keeps D60's corner

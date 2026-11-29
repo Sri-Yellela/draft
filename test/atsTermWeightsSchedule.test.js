@@ -251,7 +251,7 @@ test("a refresh that ran, refused, or failed is RECORDED — the nightly no-op i
 
 test("⛔ consecutive failures are counted, and a REFUSAL neither increments nor resets", () => {
   const fn = SERVER.slice(at(SERVER, "function termWeightRefreshHealth()"),
-                          at(SERVER, "function atsClaims(profile)"));
+                          at(SERVER, "function atsSynonyms()"));   // ⛔ 47p (changed on purpose): "end anchor atsClaims (the function is gone)" retired — owner 11-28 / 11-29 removed claiming / proving skills
   assert.match(fn, /if \(r\.status === "failed"\) consecutiveFailures\+\+/);
   assert.match(fn, /else if \(r\.status === "ok"\) break/,
     "only a success resets the streak");

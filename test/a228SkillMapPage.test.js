@@ -42,15 +42,15 @@ const ask = (id, name, familyName, share, state, jobs) => ({ id, slug: name.toLo
 const ANSWER = (over = {}) => ({
   found: true, role: { id: 9, slug: "data-engineer", name: "Data Engineer", open: 1842, judged: 1800, published: true },
   aim: { id: 9, slug: "data-engineer", name: "Data Engineer", thumb: null }, current: { id: 4, slug: "backend-engineer", name: "Backend Engineer", thumb: null },
-  threshold: 0.6, skills: { proven: 3, claimed: 8 }, applicable: 412,
+  threshold: 0.6, skills: { on: 11 }, applicable: 412,   // ⛔ 47p (changed on purpose): "skills { proven, claimed } and the proven / claimed ask states" retired — owner 11-28 removed claiming / proving skills
   histogram: [20, 40, 80, 160, 300, 420, 380, 250, 100, 50].map((jobs, i) => ({ from: i / 10, to: (i + 1) / 10, jobs })),
   levels: null,
-  asks: [ask(1, "SQL", "Data", 0.91, "proven", 1638), ask(2, "Python", "Backend", 0.84, "proven", 1512), ask(3, "Apache Spark", "Data", 0.58, "missing", 1044),
-    ask(4, "Apache Airflow", "Data", 0.47, "missing", 846), ask(5, "AWS", "Infra", 0.46, "claimed", 828), ask(6, "Kafka", "Data", 0.33, "claimed", 594)],
+  asks: [ask(1, "SQL", "Data", 0.91, "on", 1638), ask(2, "Python", "Backend", 0.84, "on", 1512), ask(3, "Apache Spark", "Data", 0.58, "missing", 1044),
+    ask(4, "Apache Airflow", "Data", 0.47, "missing", 846), ask(5, "AWS", "Infra", 0.46, "on", 828), ask(6, "Kafka", "Data", 0.33, "on", 594)],
   route: { hours: 52, estimated: true, steps: [
     { id: 3, slug: "apache-spark", name: "Apache Spark", kind: "learn", gain: 214, total: 626, hours: 30, estimated: false, published: true, stepId: "o4", thumb: null,
       companies: [{ name: "Kestrel Analytics", iconUrl: null, jobs: 40 }, { name: "Northwind Data", iconUrl: null, jobs: 31 }] },
-    { id: 6, slug: "kafka", name: "Kafka", kind: "prove", gain: 90, total: 716, hours: 20, estimated: true, published: true, stepId: null, thumb: null, companies: [] }] },
+    { id: 6, slug: "kafka", name: "Kafka", kind: "learn", gain: 90, total: 716, hours: 20, estimated: true, published: true, stepId: null, thumb: null, companies: [] }] },
   move: [
     { id: 9, slug: "data-engineer", name: "Data Engineer", open: 1842, judged: 1800, coverage: 0.52, applicable: 412, carries: [], missing: [], hoursTo30: 30, isAim: true, isCurrent: false, isShown: true },
     { id: 4, slug: "backend-engineer", name: "Backend Engineer", open: 3940, judged: 3900, coverage: 0.61, applicable: 1300, carries: [{ id: 1, name: "SQL", thumb: null }], missing: [{ id: 7, name: "Go", thumb: null }], hoursTo30: 0, isAim: false, isCurrent: true, isShown: false },
@@ -121,7 +121,7 @@ test("a228LevelsHidden: the level tiles only when the server sends levels (null 
   const html = u.page(ANSWER({ levels: [{ level: "mid", open: 900, applicable: 200 }, { level: "senior", open: 500, applicable: 60 }] }));
   // ⭐ D200 (a) (47i, on purpose): the board's level cells — "200 of 900" over the level's name
   assert.match(html, /data-skm-level="mid"[\s\S]*200[\s\S]*of 900[\s\S]*Mid-level[\s\S]*data-skm-level="senior"/);
-  assert.match(u.page(ANSWER({ skills: { proven: 0, claimed: 0 } })), /data-skm-no-skills=""/);
+  assert.match(u.page(ANSWER({ skills: { on: 0 } })), /data-skm-no-skills=""/);
 });
 
 test("a228TokensOnly: the skill map's look is theme tokens only, no capsule, reduced motion respected, the chart neutral a token", () => {
@@ -134,7 +134,8 @@ test("a228TokensOnly: the skill map's look is theme tokens only, no capsule, red
     const w = m[1].match(/(?:^|;|\s)width:\s*(\d+)px/), h = m[1].match(/(?:^|;|\s)height:\s*(\d+)px/);
     assert.ok(w && h && w[1] === h[1], `a 50 % radius on a square only: ${m[1].trim().slice(0, 80)}`);
   }
-  assert.match(css, /\.ys-plot--proven \{ fill: var\(--pl-lit\); \}/, "owned = proven, the plate's lit");
+  // ⛔ 47p (changed on purpose): ".ys-plot--proven (owned = the plate's lit)" retired — owner 11-28 removed claiming / proving skills
+  assert.doesNotMatch(css, /--proven/);
   assert.match(css, /\.ys-plot--missing \{[^}]*stroke-dasharray/, "unclaimed = dashed");
   assert.match(css, /@media \(prefers-reduced-motion: no-preference\)/, "motion only when the reader allows it");
   for (const t of ["dusk-light", "dusk-dark", "plain-light", "plain-dark"]) assert.match(read(`client/src/themes/${t}.js`), /CHART_NEUTRAL: +"#[0-9A-F]{6}"/, t);

@@ -27,7 +27,7 @@ test("the hot sites use it, with FIXED SQL text only (no spliced values or IN li
     "services/bestBets.js": /prepared\(db, `SELECT ats_report, ats_score FROM ats_only_reports WHERE user_id = \? AND domain_profile_id IS \? AND job_id = \?/,
     "services/jobEligibility.js": /prepared\(db, `SELECT \* FROM scraped_jobs WHERE job_id = \?`\)/,
     "services/atlas/atlasMe.js": /prepared\(db, `SELECT COUNT\(\*\) \|\| ':' \|\| COALESCE\(MAX\(computed_at\), 0\)/,
-    "services/yourSkills.js": /prepared\(db, `SELECT \* FROM skill_proofs WHERE user_id = \? ORDER BY created_at, id`\)/,
+    // ⛔ 47p (changed on purpose): "services/yourSkills.js's skill_proofs read" retired — owner 11-28 removed claiming / proving skills (the file and the table are gone)
   };
   for (const [f, re] of Object.entries(sites)) {
     const s = fs.readFileSync(f, "utf8");

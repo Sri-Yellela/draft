@@ -45,9 +45,8 @@ function fixture() {
   }
   db.prepare(`DELETE FROM atlas_posting_dirty`).run();   // the triggers queued the inserts; the rows above ARE the reading
   db.prepare(`INSERT INTO atlas_live_state (k, v) VALUES ('version', 'v1') ON CONFLICT(k) DO UPDATE SET v = excluded.v`).run();
-  // Rin: SQL proven (a check passed), Python and Kafka on the résumé only. Hours: Airflow 2, Spark 10, the rest none.
+  // Rin: SQL, Python and Kafka on the résumé (47p: one state — no proven / claimed). Hours: Airflow 2, Spark 10, the rest none.
   for (const [i, s] of ["SQL", "Python", "Kafka"].entries()) db.prepare(`INSERT INTO profile_skills (user_id, name, position) VALUES (7, ?, ?)`).run(s, i);
-  db.prepare(`INSERT INTO skill_proofs (user_id, skill_key, skill, state, via) VALUES (7, 'sql', 'SQL', 'checked', 'check')`).run();
   db.prepare(`INSERT INTO atlas_resources (node_id, url, title, hours) VALUES (?, 'https://example.test/af', 'Airflow course', 2), (?, 'https://example.test/sp', 'Spark course', 10)`).run(id.airflow, id.spark);
   db.prepare(`INSERT INTO navigator_routes (user_id, aim_slug, aim_set_by, aim_at) VALUES (7, 'data-engineer', 'user', 0)`).run();
   resetSkillMapCache(db);
@@ -70,16 +69,17 @@ test("a228ApplyThreshold: one definition — a job is one you can apply for at �
 });
 
 test("a228CreditWeights: proven 1 · on the résumé 1 (owner 11-17, \"counts in full\") · not yet 0; the 'last used before 2024' rule is dropped (no dates)", () => {
-  assert.deepEqual({ ...SKILL_MAP.CREDIT }, { proven: 1, claimed: 1, missing: 0 });
+  // ⛔ 47p (changed on purpose): "proven / claimed credit and states" retired — owner 11-28 removed claiming / proving skills (one state: on your résumé)
+  assert.deepEqual({ ...SKILL_MAP.CREDIT }, { on: 1, missing: 0 });
   const { roles } = buildRoleIndex([{ roleId: 1, asked: [1, 2], company: "A" }, { roleId: 1, asked: [2, 3], company: "A" }]);
   assert.equal(coverageOf(roles.get(1), new Map([[1, 1], [2, 1]])), (1 + 1 * 2) / 4, "Σ asks × credit / Σ asks");
   assert.match(read("services/atlas/skillMap.js"), /"last used before 2024 = 0\.25" rule is DROPPED/);
   const { db } = fixture();
   const r = skillMapFor(db, 7);
   assert.equal(r.role.name, "Data Engineer", "the aim is the default role");
-  assert.deepEqual(r.skills, { proven: 1, claimed: 2 });
+  assert.deepEqual(r.skills, { on: 3 });
   const state = Object.fromEntries(r.asks.map(a => [a.name, a.state]));
-  assert.deepEqual(state, { SQL: "proven", Python: "claimed", Kafka: "claimed", "Apache Spark": "missing", "Apache Airflow": "missing" });
+  assert.deepEqual(state, { SQL: "on", Python: "on", Kafka: "on", "Apache Spark": "missing", "Apache Airflow": "missing" });
   assert.equal(r.applicable, 5, "a résumé skill counts in full: 3 at half credit before owner 11-17");
   assert.deepEqual([r.role.open, r.role.judged], [10, 9], "a job that asks for nothing read is open, not judged");
 });
@@ -133,12 +133,13 @@ test("a228CacheFollowsVersion: the index is built once per live version; an answ
   assert.equal(skillMapIndex(db), a, "the same version reuses the index");
   const r1 = skillMapFor(db, 7);
   assert.equal(skillMapFor(db, 7), r1, "the same person, role and states reuse the answer");
-  // the person proves Python → a new answer without a new version
-  db.prepare(`INSERT INTO skill_proofs (user_id, skill_key, skill, state, via) VALUES (7, 'python', 'Python', 'checked', 'check')`).run();
+  // the person adds Apache Spark to their Profile → a new answer without a new version
+  // ⛔ 47p (changed on purpose): "proven / claimed credit and states" retired — owner 11-28 removed claiming / proving skills (one state: on your résumé)
+  db.prepare(`INSERT INTO profile_skills (user_id, name, position) VALUES (7, 'Apache Spark', 8)`).run();
   const r2 = skillMapFor(db, 7);
   assert.notEqual(r2, r1);
-  assert.equal(r2.applicable, r1.applicable, "owner 11-17: proving a skill on the résumé changes how it's drawn, not the count");
-  assert.equal(r2.asks.find(a => a.name === "Python").state, "proven");
+  assert.ok(r2.applicable >= r1.applicable, "a skill added can only open jobs");
+  assert.equal(r2.asks.find(a => a.name === "Apache Spark").state, "on");
   // a posting closes: its row goes and the version moves → the index is rebuilt
   const pid = db.prepare(`SELECT posting_id FROM atlas_posting_match ORDER BY posting_id LIMIT 1`).pluck().get();
   db.prepare(`UPDATE scraped_jobs SET is_active = 0 WHERE id = ?`).run(pid);
@@ -192,6 +193,6 @@ test("a228HeadingGlued (46s, the owner's production account): 'Languages Java' �
   assert.equal(before.asks.find(a => a.name === "Apache Spark").state, "missing");
   db.prepare(`INSERT INTO profile_skills (user_id, name, position) VALUES (7, 'Data Processing Apache Spark', 9)`).run();
   const after = skillMapFor(db, 7);
-  assert.equal(after.asks.find(a => a.name === "Apache Spark").state, "claimed", "the glued name resolves to its skill");
+  assert.equal(after.asks.find(a => a.name === "Apache Spark").state, "on", "the glued name resolves to its skill");
   assert.ok(after.applicable >= before.applicable);
 });

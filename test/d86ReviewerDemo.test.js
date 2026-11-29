@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
 import { seedReviewerDemo, resetReviewerDemo, DemoError, DEMO_USERNAME, DEMO_EMAIL, DEMO_POSTINGS, DEMO_CLAIMS, DEMO_DAILY_CAP, DEMO_RESUME } from "../services/reviewerDemo.js";
-import { listProfileClaims } from "../services/profileSignalAggregator.js";
+import { handAddedSkills } from "../services/resumeSkills.js";
 import { dailyCap } from "../services/byom/policy.js";
 
 const root = path.resolve(import.meta.dirname, "..");
@@ -19,7 +19,7 @@ function fresh() {
 }
 const count = (db, sql, ...a) => db.prepare(sql).pluck().get(...a);
 
-test("⛔ D86 §6: the reviewer account is created with its résumé, three claims, the plugin on and a cap of 100", () => {
+test("⛔ D86 §6: the reviewer account is created with its résumé, three hand-added skills, the plugin on and a cap of 100", () => {
   const db = fresh();
   assert.throws(() => seedReviewerDemo(db, {}), DemoError, "no password, no account");
   const out = seedReviewerDemo(db, { password: PW });
@@ -30,7 +30,8 @@ test("⛔ D86 §6: the reviewer account is created with its résumé, three clai
   assert.equal(count(db, "SELECT email FROM user_profile WHERE user_id = ?", u.id), DEMO_EMAIL);
   const profileId = count(db, "SELECT id FROM domain_profiles WHERE user_id = ? AND is_active = 1", u.id);
   assert.equal(count(db, "SELECT content FROM profile_base_resumes WHERE user_id = ? AND profile_id = ?", u.id, profileId), DEMO_RESUME);
-  assert.deepEqual(listProfileClaims(db, { userId: u.id, profileId }).skills.sort(), [...DEMO_CLAIMS].sort());
+  // ⛔ 47p (changed on purpose): "three ATS-card claims (listProfileClaims)" retired — owner 11-29 removed claiming; the three are the candidate's hand-added Profile skills now
+  assert.deepEqual(handAddedSkills(db, u.id).skills.sort(), [...DEMO_CLAIMS].sort());
   assert.equal(dailyCap(db, u.id), DEMO_DAILY_CAP);
   assert.notEqual(u.password_hash, PW, "the password is stored hashed");
 });

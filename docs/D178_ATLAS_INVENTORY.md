@@ -18,7 +18,7 @@ circle and the navigator's extras were never unreachable, which is the thing D17
 | `/atlas` (`overview`) | Overview panel | **Folded into Your run** (Atlas's front page); market numbers → This week's market | ✅ signed in → Your run; signed out, the front page (45j) |
 | `/atlas/your-run` | Your run (D172 (3)) | stays — You · first | — |
 | `/atlas/your-map` | the track board (D172 (4)) + the market tree under *See the whole market around you* | stays — the tree moves to **Your skills → Map view**, full width, three states | D178-3 (the tree) |
-| `/atlas/your-skills` (`check` alias) | D169's list + map, D142's readiness check | stays; its Map view becomes the radial tree's home | — |
+| `/atlas/check` (`check` alias) · `/atlas/your-skills` (`your-skills` alias) | D169's list + map, D142's readiness check | **Removed in 47p** (owner 11-28: claiming / proving a skill dumped) | ✅ → Your map (47p) |
 | `/atlas/your-route` (`your-route` alias) | the navigator (D143): aim, route, bridges, progress, elsewhere | **Folded into Your map** (the map IS the route drawn) | ✅ → Your map, the navigator under the track board (45j) |
 | `/atlas/library` | the ladder of guides + the course shelf (D172 (2), (2b)) | stays — Grow · first | — |
 | `/atlas/library/<course>` | a course: modules → lessons | stays; gains **The circle** view and routes (D178-3) | — |

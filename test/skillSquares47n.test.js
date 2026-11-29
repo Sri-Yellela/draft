@@ -7,14 +7,16 @@ import { skillSquares } from "../extension/jobPanelModel.js";
 
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 
-test("skillSquares47n: the first five of the fit card's words, a claimed word counts as yours, the words say how many", () => {
+// ⛔ 47p (changed on purpose): "a claimed word counts as yours" retired — owner 11-28/11-29 removed claiming / proving skills;
+// only a word on the résumé lights a square (a stray "claimed" state is not yours).
+test("skillSquares47n: the first five of the fit card's words, only a word on your résumé is yours, the words say how many", () => {
   const fit = { words: [
     { label: "Python", state: "on" }, { label: "Kubernetes", state: "missing" }, { label: "SQL", state: "claimed" },
     { label: "Go", state: "on" }, { label: "Terraform", state: "missing" }, { label: "Rust", state: "on" } ] };
   const s = skillSquares(fit);
   assert.deepEqual(s.squares.map((x) => x.label), ["Python", "Kubernetes", "SQL", "Go", "Terraform"]);
-  assert.deepEqual(s.squares.map((x) => x.on), [true, false, true, true, false]);
-  assert.equal(s.words, "3 of your 5 top skills");
+  assert.deepEqual(s.squares.map((x) => x.on), [true, false, false, true, false]);
+  assert.equal(s.words, "2 of your 5 top skills");
   assert.equal(skillSquares({ words: [{ label: "SQL", state: "on" }] }).words, "1 of your 1 top skill");
 });
 

@@ -317,8 +317,9 @@ test("D200 · d200H1bStampOpensFilings — the filings card says what the record
 test("D200 · d200LogoOpensTechnographics — the stack from the company's own postings (stackFor), with your marks", () => {
   const page = { company: { name: "Kestrel", slug: "kestrel" }, openJobs: 38, hiringTrend: [{ month: "2026-06", postings: 7 }, { month: "2026-11", postings: 19 }],
     stack: { ofPostings: 38, groups: { lang: [{ tech: "Go", postings: 21 }], data: [{ tech: "PostgreSQL", postings: 18 }, { tech: "Kafka", postings: 12 }] } } };
-  const b = companyBrief(page, { proven: ["Go"], listed: [], missing: [{ tech: "Kafka" }, { tech: "PostgreSQL" }] });
-  assert.deepEqual(b.tech.map((t) => [t.name, t.postings, t.yours]), [["Go", 21, "proven"], ["PostgreSQL", 18, "missing"], ["Kafka", 12, "missing"]]);
+  // ⛔ 47p (changed on purpose): "a proven technology" retired — owner 11-28 / 11-29 removed claiming / proving skills — the match lists yours as `listed`.
+  const b = companyBrief(page, { listed: ["Go"], missing: [{ tech: "Kafka" }, { tech: "PostgreSQL" }] });
+  assert.deepEqual(b.tech.map((t) => [t.name, t.postings, t.yours]), [["Go", 21, "listed"], ["PostgreSQL", 18, "missing"], ["Kafka", 12, "missing"]]);
   assert.deepEqual(hiringTrend(page.hiringTrend), { pct: 171, dir: "up", since: "June" });
   assert.equal(companyBrief(page, null).tech[0].yours, null, "signed out → no marks, never a guess");
   for (const f of ["client/src/lib/companyBrief.js", "client/src/plate/MarkPopover.jsx"]) assert.ok(!/company_technographics/.test(strip(read(f))), `${f}: not the old table`);

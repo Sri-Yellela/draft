@@ -46,6 +46,6 @@ test("d178MarksOnlyForWholes: a mark for a whole module, dated by its last proof
   assert.deepEqual(marksFrom(doc, whole).earned, [{ module: 6, title: "Languages and media", at: 100 + all.length - 1 }]);
   assert.ok(marksFrom(doc, half).next.some(n => n.module === 6 && n.pct > 0), "progress toward the next mark");
   const ui = (fs.readFileSync("client/src/pages/atlas/Logbook.jsx", "utf8")).replace(/\r\n/g, "\n") /* 47m: YourRun.jsx deleted — its home now */;
-  assert.match(ui, /data-run-month=""/); assert.match(ui, /data-run-marks=""/); assert.match(ui, /data-run-proven=""/);
+  assert.match(ui, /data-run-month=""/); assert.match(ui, /data-run-marks=""/); assert.doesNotMatch(ui, /data-run-proven=""/);   // ⛔ 47p (changed on purpose): "the run's proven list" retired — owner 11-28 / 11-29 removed claiming / proving skills
   assert.doesNotMatch(ui.replace(/\/\/[^\n]*|\{\/\*[\s\S]*?\*\/\}/g, ""), /🔥|flame|streak repair|shop|coins/i, "no flames, no shop, no currency (D178)");
 });

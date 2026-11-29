@@ -38,7 +38,8 @@ test("d178NoOldFeatureUnreachable: every reader-facing Atlas and Learn route is 
 
 test("d178EveryOldAddressRedirects: today, every old address still resolves to its own feature (nothing 404s)", () => {
   for (const id of PANEL_IDS) assert.equal(panelFor(id), id, id);
-  assert.equal(panelFor("check"), "your-skills");
+  assert.equal(panelFor("check"), "your-map");   // ⛔ 47p (changed on purpose): "check → your-skills (Your skills is gone; it forwards to Your map)" retired — owner 11-28 / 11-29 removed claiming / proving skills
+  assert.equal(panelFor("your-skills"), "your-map");
   assert.equal(panelFor("family/data"), "your-map");
   assert.equal(panelFor("kafka"), "roles-and-skills");
   assert.equal(panelFor("", "kafka"), "roles-and-skills");

@@ -231,3 +231,12 @@ CREATE TABLE user_entitlement_overrides (
           revoked_by INTEGER
         , set_by_actor TEXT, revoked_by_actor TEXT
         );
+-- 47p: the Profile's skills — the reviewer's three are hand-added (source 'user'), read by the BYOM brief as theirs.
+CREATE TABLE profile_skills (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          name TEXT NOT NULL,
+          category TEXT,
+          position INTEGER NOT NULL DEFAULT 0,
+          source TEXT NOT NULL DEFAULT 'user'
+        );

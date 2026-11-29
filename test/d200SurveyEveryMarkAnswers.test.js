@@ -25,7 +25,7 @@ test("d200SurveyEveryMarkAnswers: the stats cells, the stops, the stamp, NEW THI
   assert.match(html, /<a class="pl-sv-stamp at-stamp" href="https:\/\/www\.dol\.gov[^"]*"[^>]*aria-label="Sponsored in FY2025 — open the source"/);
   assert.equal((html.match(/<button type="button" class="pl-legend__new" aria-expanded="false">NEW THIS QUARTER<\/button>/g) || []).length, 2);
   // the dial is the way to check and prove your skills; every ticket is a link
-  assert.match(html, /<a class="pl-sv-dial"[^>]*href="\/app\/atlas\/your-skills"/);
+  assert.match(html, /<a class="pl-sv-dial"[^>]*href="\/app\/atlas\/your-map"/);   // ⛔ 47p (changed on purpose): "the dial opens Your skills" retired — owner 11-28 / 11-29 removed claiming / proving skills
   const tickets = html.match(/<a class="pl-ticket pl-lift"[^>]*>/g) || [];
   assert.ok(tickets.length >= 5, `2 interchanges + 3 tickets out (got ${tickets.length})`);
   assert.ok(tickets.every((t) => /href="[^"]+"/.test(t)));

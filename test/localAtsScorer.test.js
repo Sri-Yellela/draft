@@ -286,13 +286,8 @@ test("AG2: nothing is pre-selected — only what the candidate claimed reads as 
   const suggestionsLib = fs.readFileSync("client/src/lib/profileSuggestions.js", "utf8");
   const aggregator = fs.readFileSync("services/profileSignalAggregator.js", "utf8");
 
-  // The claim lookup reads the claimed buckets ONLY. Scrape-time aggregation writes 'inactive'
-  // rows with no user involvement, so including those is an auto-opt-in.
-  assert.match(suggestionsLib, /skillKeys: new Set\(keysOf\(suggestions\.claimedSkills\)\)/);
-  assert.match(suggestionsLib, /verbKeys: new Set\(keysOf\(suggestions\.claimedActionVerbs\)\)/);
-  for (const notAClaim of ["inactiveSkills", "selectedSkills", "inactiveActionVerbs", "selectedActionVerbs"]) {
-    assert.doesNotMatch(suggestionsLib, new RegExp(`claimKeys[\\s\\S]{0,200}${notAClaim}`));
-  }
+  // ⛔ 47p (changed on purpose): "the client's claim lookup reads the claimed buckets only" retired — owner 11-29 removed claiming; the client has no claim helpers at all.
+  assert.doesNotMatch(suggestionsLib.replace(/^\s*\/\/.*$/gm, ""), /\/claims\b|setProfileClaim|claimKeys/);
   // Migration 089 moved this off `status` onto its own column, so the constant names the ASSERTION
   // values rather than statuses. The set is unchanged — both still mean the candidate said so.
   assert.match(aggregator, /CLAIM_ASSERTIONS = new Set\(\[ASSERTIONS\.CLAIMED, ASSERTIONS\.APPLIED\]\)/);
@@ -306,42 +301,20 @@ test("AG2: nothing is pre-selected — only what the candidate claimed reads as 
   assert.doesNotMatch(visible, /That's true of me|counts toward this|Claimed · undo|aria-pressed/, "a claim is back in the report");
 });
 
-test("AG2: a claim informs FUTURE generation and never rewrites an existing resume", () => {
+// ⛔ 47p (changed on purpose): "AG2: a claim informs FUTURE generation (listProfileClaims per generation; setProfileSignalClaim never writes the scored lists; a claim is withdrawable)" retired — owner 11-29 removed claiming ("thats true of me also has to go"). What stays: the skills the person added BY HAND are read fresh per generation and reach the request.
+test("47p: the person's hand-added skills inform FUTURE generation and never rewrite an existing resume", () => {
   const server = fs.readFileSync("server.js", "utf8");
-  const aggregator = fs.readFileSync("services/profileSignalAggregator.js", "utf8");
-
-  // Read per generation, from the live table — so a claim made today cannot reach yesterday's
-  // artifact, and tomorrow's generation sees it without anything being replayed.
-  assert.match(server, /listProfileClaims\(db, \{ userId, profileId: activeDomainProfile\.id \}\)/);
-  // A4: the claims block the model reads is rendered by the tools service now
-  // (resume-master src/generation/runtimeInputs.js), and ITS test pins the measured wording by name —
-  // "SKILLS AND VERBS ONLY", "NOT a title, a level or a headline" (6 of 8 real generations adopted a
-  // JD's title under the looser wording). What is draft's is that the fresh claims REACH the request.
   const kernel = server.slice(at(server, "async function coreGenerateResume("), at(server, "function scoreBaseResumeForApply("));
+  assert.match(kernel, /const profileClaims = handAddedSkills\(db, userId\);/, "read per generation, from the live table");
   assert.match(kernel, /toolsGenerateRequest\(\{[\s\S]{0,300}?claims: profileClaims/,
-    "the claims read for this generation must be the ones sent");
+    "the skills read for this generation must be the ones sent");
   const { generateRequest } = requestsModule;
   const body = generateRequest({ profile: {}, job: { title: "E" }, baseResumeText: "x", mode: "GENERATE",
-    claims: { skills: ["Terraform"], actionVerbs: ["Led"] } });
-  assert.deepEqual(body.claims, { skills: ["Terraform"], actionVerbs: ["Led"] });
+    claims: { skills: ["Terraform"], actionVerbs: [] } });
+  assert.deepEqual(body.claims, { skills: ["Terraform"], actionVerbs: [] });
   assert.equal(generateRequest({ profile: {}, job: { title: "E" }, baseResumeText: "x", mode: "GENERATE",
-    claims: { skills: [], actionVerbs: [] } }).claims, null, "no claims means no claims block, as before");
-
-  // The claim store is separate from the profile's own term lists, which are what the ATS scorer
-  // reads. Writing claims there would let a claim inflate its own score.
-  const claimFn = aggregator.slice(at(aggregator, "export function setProfileSignalClaim"),
-    at(aggregator, "export function listProfileClaims"));
-  assert.doesNotMatch(claimFn, /UPDATE domain_profiles/,
-    "claiming must not write the profile's scored term lists");
-  // Withdrawal clears the ASSERTION axis. Since migration 089 that no longer resets the row — its
-  // enhancement queue state is a separate answer to a separate question, and survives.
-  //
-  // That the queue is left alone is asserted BEHAVIOURALLY, in profileSignalClaims.test.js
-  // ("089: withdrawing a claim leaves the queue state alone"), not here. The withdrawal SQL reads
-  // queue_state to compute the legacy status projection, so no source-text rule can tell that read
-  // apart from a write — and a source assertion that cannot make the distinction it claims to make
-  // is worse than none.
-  assert.match(claimFn, /SET assertion = 'none'/, "a claim must be withdrawable");
+    claims: { skills: [], actionVerbs: [] } }).claims, null, "no skills means no claims block, as before");
+  assert.doesNotMatch(fs.readFileSync("services/profileSignalAggregator.js", "utf8"), /export function (setProfileSignalClaim|listProfileClaims)\b/);
 });
 
 test("ProfilePanel still surfaces ATS-suggested action verbs", () => {

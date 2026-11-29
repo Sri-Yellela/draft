@@ -253,7 +253,8 @@ test("D191 (2a) / (2c) / (2d), 46o · the side panel's facts: level, salary, Wor
   assert.equal(f.job.salary, "$140k–$180k a year");
   assert.deepEqual([...f.job.worksWith].sort(), ["Go", "Postgres"]);
   assert.equal(f.job.fit, "Good fit");
-  assert.equal(f.job.proven, null, "no company record → no 'proven N of M' (said only when draft knows it)");
+  // ⛔ 47p (changed on purpose): "proven N of M" renamed — owner 11-28/11-29 removed claiming / proving skills; it is "listed".
+  assert.equal(f.job.listed, null, "no company record → no 'N of their top M on your résumé' (said only when draft knows it)");
   assert.deepEqual(f.application, { state: "Needs you", sendFromHere: true });
   assert.deepEqual(f.company, { logo: "https://logo.test/k.png", about: null, trend: null });
   const quiet = jobFactsForExtension(db, 7, "j2", {});
@@ -295,13 +296,13 @@ test("⭐ 46p · the side panel's facts survive the page read (lookupPage → po
   const { postingFacts } = boardJobModule;
   assert.equal(postingFacts(null), null);
   const f = postingFacts({
-    job: { category: "Engineering", subcategory: "Backend", level: "Senior", salary: "$150k–$190k a year", worksWith: ["Go", "Kafka", 7, ""], fit: "Good fit", proven: { count: 3, of: 8 } },
+    job: { category: "Engineering", subcategory: "Backend", level: "Senior", salary: "$150k–$190k a year", worksWith: ["Go", "Kafka", 7, ""], fit: "Good fit", listed: { count: 3, of: 8 } },   // ⛔ 47p (changed on purpose): was "proven"
     application: { state: "Needs you", sendFromHere: true, extra: "x" },
     company: { logo: "http://insecure.test/x.png", about: "A maker of things.", trend: "sideways" },
     extra: { leaked: true },
   });
   assert.deepEqual(f, {
-    job: { category: "Engineering", subcategory: "Backend", level: "Senior", salary: "$150k–$190k a year", worksWith: ["Go", "Kafka"], fit: "Good fit", proven: { count: 3, of: 8 } },
+    job: { category: "Engineering", subcategory: "Backend", level: "Senior", salary: "$150k–$190k a year", worksWith: ["Go", "Kafka"], fit: "Good fit", listed: { count: 3, of: 8 } },   // ⛔ 47p (changed on purpose): was "proven"
     application: { state: "Needs you", sendFromHere: true },
     company: { logo: null, about: "A maker of things.", trend: null },
   }, "named fields only; an http logo and an unknown trend are dropped");

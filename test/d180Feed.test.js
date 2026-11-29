@@ -52,23 +52,18 @@ test("d180FeedChronologicalDefault: my posts and my connections', newest first b
   assert.doesNotMatch(src.replace(/\/\/.*$/gm, ""), /ORDER BY[^;]*helpful/i, "no ranking by reactions");
 });
 
-test("d180ProofMomentsOptIn: a check passed becomes a post ONLY when 'checks' is on; every kind starts off", () => {
+// ⛔ 47p (changed on purpose): "a check passed becomes a post ONLY when 'checks' is on" retired — owner 11-28 removed claiming / proving skills (skill_proofs, its trigger and the 'checks' kind are gone; migration 286 retired the old check posts).
+test("d180ProofMomentsOptIn: a new role becomes a post ONLY when 'new role' is on; every kind starts off; no 'checks' kind", () => {
   const db = world();
   assert.ok(sharePrefs(db, 2).kinds.every(k => k.on === false), "every kind OFF until turned on");
-  const proof = (uid, skill) => db.prepare(`INSERT INTO skill_proofs (user_id, skill_key, skill, state, via, created_at) VALUES (?, ?, ?, 'checked', 'check', 1)`).run(uid, skill.toLowerCase(), skill);
-  proof(2, "Kafka");
-  assert.equal(myFeed(db, 1).posts.length, 0, "nothing shared while off");
-  assert.equal(recordProofMoment(db, 2, "new_role", "Engineer at Northwind"), null, "new role off too");
-  setSharePref(db, 2, "checks", true);
-  proof(2, "Kubernetes");
+  assert.deepEqual(sharePrefs(db, 2).kinds.map(k => k.key), ["new_role"], "47p: the Atlas-check kind is gone");
+  assert.throws(() => setSharePref(db, 2, "checks", true), /One of: new_role/);
+  assert.equal(recordProofMoment(db, 2, "new_role", "Engineer at Northwind"), null, "new role off");
+  setSharePref(db, 2, "new_role", true);
+  assert.ok(recordProofMoment(db, 2, "new_role", "started as Engineer at Northwind") > 0);
   const posts = myFeed(db, 1).posts;
   assert.equal(posts.length, 1);
-  assert.deepEqual(posts[0].proof, { kind: "check", label: "Kubernetes" });
-  db.prepare(`INSERT INTO skill_proofs (user_id, skill_key, skill, state, via, created_at) VALUES (2, 'go', 'Go', 'claimed', 'self', 1)`).run();
-  assert.equal(myFeed(db, 1).posts.length, 1, "a claim is not a proof");
-  setSharePref(db, 2, "checks", false);
-  proof(2, "Rust");
-  assert.equal(myFeed(db, 1).posts.length, 1, "turned off again → nothing new");
+  assert.deepEqual(posts[0].proof, { kind: "new_role", label: "started as Engineer at Northwind" });
 });
 
 test("d180BlockStopsEverything (feed): a block hides each other's posts and comments and refuses a reaction or comment", () => {

@@ -188,8 +188,7 @@ const ADMIN = new Set([
   // D118 P2: Admin → Atlas → Import content — the owner replaces the Learn content (validated JSON, diffed, applied on
   // Apply). Admin-only: it changes what every reader of /atlas/learn sees.
   "GET /api/admin/ghost-rates",                     // D137 P3: aggregates only
-  "GET /api/admin/readiness",                       // D142: the bank and the most-claimed skills
-  "POST /api/admin/readiness/questions/:id/review",  // D142: a person approves, edits or retires a question
+  // ⛔ 47p (changed on purpose): "GET /api/admin/readiness + its review route (D142)" retired — owner 11-28 removed claiming / proving skills
   "GET /api/admin/questions",                       // D150 T02: the question bank's review desk (every status, stats, flags)
   "POST /api/admin/questions/:id/review",            // D150 T02: ⛔ the only way an item becomes live
   "GET /api/admin/learn/content",
@@ -297,7 +296,7 @@ const AUTHENTICATED = new Set([
   "PUT /api/learn/today/reminder",
   "GET /api/profile/credit-draft",      // D185-7: the person's own "how did you hear" choice
   "PUT /api/profile/credit-draft",
-  "GET /api/atlas/unlocks",             // D185-4: the jobs a proven skill moves THIS person up a tier on
+  // ⛔ 47p (changed on purpose): "GET /api/atlas/unlocks (D185-4)" retired — owner 11-28 removed claiming / proving skills
   "GET /api/alerts/matches/settings",   // D185-2: the person's own new-match alert choice
   "PUT /api/alerts/matches/settings",
   // D179 P4b (45l): Your match on a company page — the person's own skills, signed in.
@@ -376,9 +375,7 @@ const AUTHENTICATED = new Set([
   "GET /api/warm-paths",         // D138: the user's own imported contacts (counts)
   "POST /api/warm-paths/import", // D138: the user's own LinkedIn export / alumni list
   "DELETE /api/warm-paths",      // D138: delete them
-  "GET /api/readiness",                       // D142: the user's own skills and check states
-  "POST /api/readiness/checks",               // D142: start the user's own check
-  "POST /api/readiness/checks/:id/answer",    // D142: answer it (scoped to the user)
+  // ⛔ 47p (changed on purpose): "GET /api/readiness + its check routes (D142)" retired — owner 11-28 removed claiming / proving skills
   "GET /api/warm-paths/job/:jobId", // D138: the people the user knows at this posting's company
   "GET /api/settings/theme",     // follow-up 18: the account's light/dark preference
   "PUT /api/settings/theme",
@@ -517,7 +514,7 @@ const AUTHENTICATED = new Set([
   "GET /api/domain-profiles/:id/suggestions",
   "PUT /api/domain-profiles/:id/suggestions",
   "POST /api/domain-profiles/:id/suggestions",
-  "POST /api/domain-profiles/:id/claims",
+  // ⛔ 47p (changed on purpose): "POST /api/domain-profiles/:id/claims (AG2), owner 11-29" retired — owner 11-28 removed claiming / proving skills
   "GET /api/domain-profiles/:id/enhancement-history",
   "GET /api/domain-profiles/:id/tracked-search",
   "PUT /api/domain-profiles/:id/tracked-search",

@@ -31,7 +31,7 @@ test("A153 · schools carry logos like employers; the public header offers Get s
   assert.match(pub, /\$\{e\.logo \? `<img class="logo" src="\$\{esc\(e\.logo\)\}" alt="">` : ""\}<b>\$\{esc\(e\.school\)\}<\/b>/);
   const run = (fs.readFileSync("client/src/pages/atlas/Logbook.jsx", "utf8")).replace(/\r\n/g, "\n") /* 47m: YourRun.jsx deleted — its home now */;
   assert.doesNotMatch(run, /href=\{`\/p\/\$\{/, "no link to the retired /p/ address");
-  assert.match(run, /href=\{`\/in\/\$\{proofPage\.handle\}`\}/);
+  // ⛔ 47p (changed on purpose): "the Logbook's passport ticket to /in/<handle> (it showed the proven skills)" retired — owner 11-28 removed claiming / proving skills
 });
 
 // ⛔ 47m (changed on purpose): "A153 part 2 · photo on the profile, the page's own replace, edited marks, counts" retired — the surface it pinned was rebuilt in the plate system (47m M5).

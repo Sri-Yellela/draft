@@ -154,8 +154,10 @@ export const PAIRS = {
     ...(i === 7 ? { masks: [[38, 482, 140, 18]] } : {}) }])),
   // ⭐ D202 (47h, the card lane) · THE FIELD CARD ⇄ THE ATS CARD — the final canvas's ATSCard board, each face and each tab.
   // The board's own controls are pressed (Turn over, then the tab); the build opens on the same face and tab.
-  ...Object.fromEntries([["front", null], ["words", "Every word"], ["context", "Context"], ["claim", "You could claim"], ["hist", "History"]].map(([k, tab]) => [`fit-${k}`, {
-    source: "final", board: "ATSCard", fixture: { front: "FitCardFront", words: "FitCardWords", context: "FitCardContext", claim: "FitCardClaim", hist: "FitCardHistory" }[k],
+  // ⛔ 47p (owner 11-29: "thats true of me also has to go"): the fit-claim pair (the board's "You could claim" tab) is removed
+  // with claiming — the build has no such tab any more.
+  ...Object.fromEntries([["front", null], ["words", "Every word"], ["context", "Context"], ["hist", "History"]].map(([k, tab]) => [`fit-${k}`, {
+    source: "final", board: "ATSCard", fixture: { front: "FitCardFront", words: "FitCardWords", context: "FitCardContext", hist: "FitCardHistory" }[k],
     boardSel: tab ? 'article[aria-label="The ATS card: your résumé against this job"]' : 'article[aria-label="Field card: why this opening fits you"]',
     buildSel: tab ? 'article[aria-label="The ATS card: your résumé against this job"]' : 'aside[aria-label="Why this opening fits you"]',
     pad: 6, reduced: true, subpixel: true,
@@ -163,6 +165,11 @@ export const PAIRS = {
     // bullets", "Team leadership not shown — and not asked at mid" — no kind the scorer emits reads like that), and its stack
     // line's count ("FROM 38 KESTREL POSTINGS" over rows that say "of 9") and "Checkout postings" (no team on a stack row)
     ...(k === "context" ? { masks: [[310, 507, 295, 68], [190, 592, 220, 14], [232, 613, 140, 17]] } : {}),
+    // ⛔ 47p (owner 11-29: claiming removed): the board's Every word tab draws a "That's true of me" button on each missing
+    // word, which reflows every group below the filters (board 1057 px vs build 875 px). Compared down to the filter row
+    // (cropTo); masked there: the key's "■ CLAIMED BY YOU", the "You could claim · 13" tab (History sits there in the build)
+    // and the "Claimed · 0" filter — words the build can no longer draw. The groups wait on a board redraw (owner).
+    ...(k === "words" ? { cropTo: { 1280: 270 }, masks: [[135, 136, 100, 18], [226, 160, 236, 48], [324, 226, 100, 36]] } : {}),
     ...(tab ? { boardPrep: async (page) => {
       await page.evaluate(() => [...document.querySelectorAll("button")].find((b) => b.textContent.includes("Turn over"))?.click());
       await new Promise((r) => setTimeout(r, 300));

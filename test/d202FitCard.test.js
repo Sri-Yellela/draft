@@ -13,7 +13,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { fitCardModel, initialClaims, toggleClaim, contextView, FIT_GROUPS, fitGroupOf, filterCount } from "../shared/fitCardModel.js";
+import { fitCardModel, contextView, FIT_GROUPS, fitGroupOf, filterCount } from "../shared/fitCardModel.js";
 import { whereOnResume, fitCardPayload, termMatcher } from "../services/fitCard.js";
 import { at } from "../test-support/sourceAnchors.js";
 
@@ -61,7 +61,9 @@ test("D202 · d202FrontKeepsFieldCard — the front IS the field card (its look 
   const html = B.card({ data: B.BOARD_FIT, ...FRONT });
   const t = text(html);
   for (const w of ["FIELD CARD · WHY IT FITS", "NO AI", "LINES UP", "DOESN’T, YET", "Learn it →", "ROLE FIT", "STACK", "DUTIES", "25 of 38 things", "66 %",
-    "■ ON YOUR RÉSUMÉ", "■ CLAIMED BY YOU", "□ MISSING", "↻ Turn over · the full ATS card"]) assert.ok(t.includes(w), `the front lacks “${w}”`);
+    "■ ON YOUR RÉSUMÉ", "□ MISSING", "↻ Turn over · the full ATS card"]) assert.ok(t.includes(w), `the front lacks “${w}”`);
+  // ⛔ 47p (changed on purpose): "■ CLAIMED BY YOU on the front" retired — owner 11-29 removed claiming ("thats true of me also has to go")
+  assert.ok(!t.includes("CLAIMED BY YOU"));
   assert.match(html, /class="pl-card pl-fieldcard pl-fitcard/, "the front is the field card's own aside");
   // one implementation: FitCard draws the front with Cards.jsx's FieldCard, never a copy of it
   const src = read("client/src/plate/FitCard.jsx");
@@ -75,12 +77,11 @@ test("D202 · d202TurnOverKeepsOptionC — the back is today's ATS card word for
   const B = await load();
   const t = text(B.card({ data: B.BOARD_FIT, face: "back", tab: "words" }));
   for (const w of ["THE ATS CARD · YOUR RÉSUMÉ AGAINST THIS JOB", "↻ Back to the field card", "25 of 38 things this posting asks for",
-    "A 66 % match. The score is still being tuned, so read it with the count.", "■ ON YOUR RÉSUMÉ", "■ CLAIMED BY YOU", "□ MISSING",
-    "Every word · 38", "Context", "You could claim · 13", "History",
-    "Claiming says it’s true of you: it counts toward this score and where jobs rank, and it’s used in résumés made from now on. It never rewrites one you already have, and you can withdraw it any time."])
+    "A 66 % match. The score is still being tuned, so read it with the count.", "■ ON YOUR RÉSUMÉ", "□ MISSING",
+    "Every word · 38", "Context", "History"])
     assert.ok(t.includes(w), `the back lacks “${w}”`);
-  const claim = text(B.card({ data: B.BOARD_FIT, face: "back", tab: "claim" }));
-  assert.ok(claim.includes("Claim only the ones that are true of you") && (claim.match(/That’s true of me/g) || []).length === 13);
+  // ⛔ 47p (changed on purpose): "the back's CLAIMED BY YOU key, the You could claim tab, its That's true of me buttons and the claiming small print" retired — owner 11-29 removed claiming ("thats true of me also has to go")
+  for (const gone of ["CLAIMED BY YOU", "You could claim", "true of me", "Claiming says"]) assert.ok(!t.includes(gone), `the back still says “${gone}”`);
   const hist = text(B.card({ data: B.BOARD_FIT, face: "back", tab: "hist", historyLines: [{ label: "First posted", text: "2 hours ago." }] }));
   assert.ok(hist.includes("First posted 2 hours ago."));
   // a declined report says so in words, never a number
@@ -114,7 +115,7 @@ test("D202 · d202EveryWordListed — every term the scorer read appears, groupe
   for (const term of [...r.tier1_matched, ...r.tier1_missing, ...r.action_verbs_matched, ...r.action_verbs_missing, ...r.competencies_matched, ...r.competencies_missing])
     assert.ok(text(html).includes(term), `the words tab dropped “${term}”`);
   for (const c of ["8 OF 10", "6 OF 10", "6 OF 8", "1 OF 4", "4 OF 6"]) assert.ok(text(html).includes(c), `no group count ${c}`);
-  for (const f of ["All · 38", "Missing · 13", "On your résumé · 25", "Claimed · 0"]) assert.ok(text(html).includes(f), `no filter ${f}`);
+  for (const f of ["All · 38", "Missing · 13", "On your résumé · 25"]) assert.ok(text(html).includes(f), `no filter ${f}`);   // ⛔ 47p (changed on purpose): "the Claimed filter" retired — owner 11-29 removed claiming ("thats true of me also has to go")
 });
 
 test("D202 · d202WordShowsWhereOnResume — a found word says where it sits (“Toast · bullet 2”)", async () => {
@@ -145,28 +146,16 @@ test("D202 · d202WordShowsWhereOnResume — a found word says where it sits (�
   assert.match(server, /fitCardPayload\(\{ scored: r, resumeText: text, profileId: profile\?\.id \?\? null \}\)/);
 });
 
-test("D202 · d202ClaimUpdatesCountBarGroups — a claim moves the count, the bar and the group counts at once", () => {
-  const report = { score: 50, tier1_matched: ["react", "typescript"], tier1_missing: ["vue", "rust"], action_verbs_missing: ["mentor"], claimed_matches: [] };
-  const before = fitCardModel({ report, claimed: initialClaims(report) });
-  assert.deepEqual([before.on, before.claimed, before.missing, before.total], [2, 0, 3, 5]);
-  const lang0 = before.groups.find((g) => g.id === "lang");
-  assert.equal(`${lang0.have} OF ${lang0.total}`, "2 OF 4");
-  const after = fitCardModel({ report, claimed: toggleClaim(initialClaims(report), "vue") });
-  assert.deepEqual([after.on, after.claimed, after.missing], [2, 1, 2], "N of M counts the claim");
-  assert.equal(after.clShare, 20, "the bar's clay segment");
-  assert.equal(after.groups.find((g) => g.id === "lang").have, 3, "the group's N OF M");
-  assert.equal(after.words.find((w) => w.key === "vue").state, "claimed");
-  const undone = fitCardModel({ report, claimed: toggleClaim(toggleClaim(initialClaims(report), "vue"), "vue") });
-  assert.equal(undone.claimed, 0, "undo withdraws it");
-  // a term matched only on the person's word reads CLAIMED, and can be withdrawn
-  const claimedBefore = fitCardModel({ report: { ...report, tier1_matched: ["react", "typescript", "vue"], tier1_missing: ["rust"], claimed_matches: ["vue"] } });
-  assert.equal(claimedBefore.words.find((w) => w.key === "vue").state, "claimed");
-  // the component: the claim set moves BEFORE the request (at once), the reversible AG2 call, then the card reads itself again
+// ⛔ 47p (changed on purpose): "d202ClaimUpdatesCountBarGroups — a claim moves the count, the bar and the group counts" retired — owner 11-29 removed claiming ("thats true of me also has to go")
+test("D202 · 47p d202NoClaims — a word is on the résumé or missing; the card never claims and never posts a claim", () => {
+  const report = { score: 50, tier1_matched: ["react", "typescript"], tier1_missing: ["vue", "rust"], action_verbs_missing: ["mentor"], claimed_matches: ["vue"] };
+  const m = fitCardModel({ report });
+  assert.deepEqual([m.on, m.missing, m.total], [2, 3, 5]);
+  assert.ok(m.words.every((w) => w.state === "on" || w.state === "missing"), "two states only");
+  const lang = m.groups.find((g) => g.id === "lang");
+  assert.equal(`${lang.have} OF ${lang.total}`, "2 OF 4");
   const src = read("client/src/plate/FitCard.jsx");
-  const body = src.slice(at(src, "const onClaim = useCallback"), at(src, "}, [d, jobId]);"));
-  assert.ok(body.indexOf("setClaimed((c) => toggleClaim(c, w.key))") < body.indexOf("await setProfileClaim("), "the count moves before the server answers");
-  assert.match(body, /setNonce\(\(n\) => n \+ 1\)/, "the number follows the claim (a fresh read)");
-  assert.match(src, /import \{ setProfileClaim \} from "\.\.\/lib\/profileSuggestions\.js"/);
+  assert.doesNotMatch(src.replace(/^\s*\/\/.*$/gm, ""), /setProfileClaim|toggleClaim|initialClaims|ClaimTab|true of me/);
 });
 
 test("D202 · d202ContextShowsParts — D192's parts and weights, similarities / dissimilarities, their stack vs yours, plausibility", async () => {

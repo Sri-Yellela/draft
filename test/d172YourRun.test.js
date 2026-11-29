@@ -37,23 +37,19 @@ test("d172RunPointsOnlyFromProof: migration 226 is byte-identical in both runner
   assert.match(read("services/accountService.js"), /proof_points: "keepInto"/, "a merge keeps INTO's row on a clash");
 });
 
-test("d172RunPointsOnlyFromProof: explained, built, checked, built-by-link pay; opening a link and D142's check do not", () => {
+test("d172RunPointsOnlyFromProof: explained and built pay; opening a link does not", () => {
+  // ⛔ 47p (changed on purpose): "a skill checked / built by link pays (skill_checked / skill_built, D169), and D142's check" retired — owner 11-28 removed claiming / proving skills
   const d = db();
   d.prepare("INSERT INTO learn_explanations VALUES (1, 's1#c0', 's1', 'x', 30, ?, ?)").run(NOW - DAY, NOW - DAY);
   d.prepare("INSERT INTO learn_builds VALUES (1, 's2', 'https://example.com/r', 'repository', ?, ?)").run(NOW, NOW);
-  d.prepare("INSERT INTO skill_proofs (user_id, skill_key, skill, state, via, created_at) VALUES (1, 'kafka', 'Kafka', 'checked', 'check', ?)").run(NOW - 2 * DAY);
-  d.prepare("INSERT INTO skill_proofs (user_id, skill_key, skill, state, via, created_at) VALUES (1, 'kafka', 'Kafka', 'checked', 'check', ?)").run(NOW);   // a re-check
-  d.prepare("INSERT INTO skill_proofs (user_id, skill_key, skill, state, via, url, created_at) VALUES (1, 'go', 'Go', 'built', 'link', 'https://example.com/g', ?)").run(NOW);
   d.prepare("INSERT INTO learn_opened VALUES (1, 's1-code', ?)").run(NOW);                        // a click
-  d.prepare("INSERT INTO readiness_checks (user_id, skill_key, mode, started_at, finished_at) VALUES (1, 'sql', 'timed', ?, ?)").run(NOW, NOW);   // not a grade
   const ev = proofEvents(d, 1).map(e => `${e.kind}:${e.ref}:${e.points}`).sort();
-  assert.deepEqual(ev, ["explained:s1#c0:10", "learn_build:s2:60", "skill_built:go:60", "skill_checked:kafka:40"]);
-  assert.equal(syncPoints(d, 1), 4);
+  assert.deepEqual(ev, ["explained:s1#c0:10", "learn_build:s2:60"]);
+  assert.equal(syncPoints(d, 1), 2);
   assert.equal(syncPoints(d, 1), 0, "the same proof never pays twice");
-  assert.equal(d.prepare("SELECT SUM(points) FROM proof_points WHERE user_id = 1").pluck().get(), 170);
-  assert.equal(d.prepare("SELECT earned_at FROM proof_points WHERE kind = 'skill_checked'").pluck().get(), NOW - 2 * DAY, "a skill's FIRST check");
+  assert.equal(d.prepare("SELECT SUM(points) FROM proof_points WHERE user_id = 1").pluck().get(), 70);
   assert.equal(proofEvents(d, 2).length, 0, "another person's proof is theirs");
-  assert.deepEqual(POINTS, { explained: 10, learn_build: 60, skill_checked: 40, skill_built: 60 });
+  assert.deepEqual(POINTS, { explained: 10, learn_build: 60 });
 });
 
 test("d172RunPointsOnlyFromProof: levels on the Library's ladder; the streak counts days in a row with proof", () => {
@@ -81,15 +77,17 @@ test("d172RunPointsOnlyFromProof: yourRun — the total, level, streak, this wee
   // The seed path is read (no learn_content table here): the next idea to explain is s1's second checkpoint.
   const ex = r.quests.find(q => q.id === "explain");
   assert.equal(ex.stepId, "s1"); assert.equal(ex.points, 10); assert.equal(ex.done, true, "an idea was explained today");
-  assert.equal(r.quests.some(q => q.id === "prove"), false, "no skill with a check → no check quest (never invented)");
+  assert.equal(r.quests.some(q => q.id === "prove"), false, "47p: there is no prove quest at all");
+  assert.equal("proven" in r, false, "47p: no proven list on the run");
 });
 
 test("d172RunPointsOnlyFromProof: the words and links (pure)", () => {
-  const run = { total: 340, streak: 4, level: levelOf(340), quests: [{ id: "explain", minutes: 2, done: false }, { id: "prove", minutes: 1, done: false }] };
-  assert.deepEqual(runLines(run), { level: "Level 2: Building blocks", next: "340 of 530 points to Level 3", streak: "day streak", today: "Today · about 3 minutes" });
+  // ⛔ 47p (changed on purpose): "the prove quest in the run's minutes" retired — owner 11-28 removed claiming / proving skills
+  const run = { total: 340, streak: 4, level: levelOf(340), quests: [{ id: "explain", minutes: 2, done: false }, { id: "deck", minutes: 5, done: false }] };
+  assert.deepEqual(runLines(run), { level: "Level 2: Building blocks", next: "340 of 530 points to Level 3", streak: "day streak", today: "Today · about 7 minutes" });
   assert.equal(runLines({ ...run, total: 2000, level: levelOf(2000), streak: 0, quests: [] }).next, "2000 points · the top level");
   assert.equal(questHref("/app/atlas", { id: "explain", stepId: "s1" }), "/app/atlas/learn#step-s1");
-  assert.equal(questHref("/app/atlas", { id: "prove", skill: "Kafka" }), "/app/atlas/your-skills?prove=Kafka");
+  // ⛔ 47p (changed on purpose): "questHref prove → /app/atlas/your-skills?prove=" retired — owner 11-28 removed claiming / proving skills
 });
 
 // ⛔ 47m (changed on purpose): "d172RunPointsOnlyFromProof: GET /api/atlas/run is signed-in and private; the pan" retired — Your run is the Logbook on Your map (D197 #11, pages/atlas/Logbook.jsx).

@@ -31,20 +31,21 @@ test("d178CircleLabelsNeverCropped: every part label, wrapped, fits inside the v
   assert.match(read("client/src/pages/atlas/LearnCircle.jsx"), /<svg className="lrc__svg" viewBox=\{circleViewBox\(\)\}/);
 });
 
-test("d178CountsReadClaims: the family sentence — proven, claimed, learned; never 'you have 0 of N'", () => {
-  assert.equal(familyCountLine({ provenCount: 2, claimedCount: 3, total: 8 }), "2 proven · 3 claimed · of 8");
-  assert.equal(familyCountLine({ claimedCount: 1, learnedCount: 1, total: 4 }), "1 claimed · 1 learned · of 4");
+test("d178CountsReadClaims: the family sentence — on your résumé, learned; never 'you have 0 of N'", () => {
+  // ⛔ 47p (changed on purpose): "2 proven · 3 claimed" retired — owner 11-28 removed claiming / proving skills — one state.
+  assert.equal(familyCountLine({ haveCount: 5, total: 8 }), "5 on your résumé · of 8");
+  assert.equal(familyCountLine({ haveCount: 1, learnedCount: 1, total: 4 }), "1 on your résumé · 1 learned · of 4");
   assert.equal(familyCountLine({ total: 8 }), "none yet · of 8");
-  // One sentence, two readers (the tree's tag and the family list) — and both read the claims Your skills reads.
+  // One sentence, one reader (the tree's tag) — and it reads the same skill list as every other reader.
   assert.match(read("services/atlas/atlasTree.js"), /tag: `\$\{f\.name\.toUpperCase\(\)\} · \$\{familyCountLine\(/);
   // ⭐ A228 (46r, moved on purpose): the family LIST (YourMap.jsx Families) is retired with the market tree; the tree's tag is
-  // the sentence's one reader now, and the skill map reads the same states (yourSkillStates) for its counts.
+  // the sentence's one reader now, and the skill map reads the same list (47p: yourSkillList) for its counts.
   assert.doesNotMatch(read("client/src/pages/atlas/YourMap.jsx"), /you have \{/);
-  assert.match(read("services/atlas/skillMap.js"), /for \(const s of safe\(\(\) => yourSkillStates\(db, userId\), \[\]\)\)/);
+  assert.match(read("services/atlas/skillMap.js"), /for \(const s of safe\(\(\) => yourSkillList\(db, userId\), \[\]\)\)/);
   const me = read("services/atlas/atlasMe.js");
-  assert.match(me, /for \(const s of safeRead\(\(\) => yourSkillStates\(db, userId\), \[\]\)\)/, "Your map reads Your skills' names and states");
-  const ys = read("services/yourSkills.js");
-  assert.match(ys, /skillNames\(db, userId, \{ seed: false \}\)/, "reading Your map never seeds (writes) the Profile");
+  assert.match(me, /for \(const s of safeRead\(\(\) => yourSkillList\(db, userId\), \[\]\)\)/, "Your map reads the one skill list");
+  // ⛔ 47p (changed on purpose): "services/yourSkills.js skillNames seed:false" retired — owner 11-28 removed claiming / proving skills — services/resumeSkills.js reads without seeding by default.
+  assert.match(read("services/resumeSkills.js"), /export function yourSkillList\(db, userId, \{ seed = false \} = \{\}\)/, "reading Your map never seeds (writes) the Profile");
 });
 
 test("d178CircleLabelsNeverCropped: the wheel — round the ring only when wide enough, else a legend under it; the ring laid out above it", async () => {
