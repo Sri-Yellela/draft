@@ -17,10 +17,10 @@ export function GoLink({ href, onGo, className, children, onClick, ...s }) {
 }
 
 /** A Gazetteer card: the mono title strip (+ its right-hand note) over the body. `tone` = the shadow's colour. */
-export function GzCard({ title, right, tone, id, label, children, flush = false, className = "", ...s }) {
+export function GzCard({ title, right, tone, id, label, children, flush = false, split = false, className = "", ...s }) {   // split: a flex strip with no right note (the board draws some)
   return (
     <section id={id} aria-label={label || title} className={`pl-gz-card ${className}`.trim()} data-tone={tone || undefined} {...s}>
-      <div className="pl-gz-card__strip" data-split={right ? "" : undefined}><span className="pl-gz-k">{title}</span>{right ? <span className="pl-gz-k pl-gz-k--muted">{right}</span> : null}</div>
+      <div className="pl-gz-card__strip" data-split={right || split ? "" : undefined}><span className="pl-gz-k">{title}</span>{right ? <span className="pl-gz-k pl-gz-k--muted">{right}</span> : null}</div>
       <div className={flush ? "pl-gz-card__flush" : "pl-gz-card__body"}>{children}</div>
     </section>
   );
@@ -120,9 +120,9 @@ export function GzChip({ on = false, count, href, onGo, onClick, children, ...s 
 export function ShowBrowse({ show = "all", shows = [], counts = {}, onShow, browse = "az", browses = [], onBrowse }) {
   return (
     <div className="pl-gz-filters">
-      <div role="group" aria-label="Show" className="pl-gz-filters__g"><span className="pl-gz-k pl-gz-k--muted">SHOW</span>
+      <div role="group" aria-label="Show" className="pl-gz-filters__g"><span className="pl-gz-k pl-gz-k--xs pl-gz-k--muted">SHOW</span>
         {shows.map((x) => <GzChip key={x.id} on={show === x.id} count={counts[x.id] ? counts[x.id].toLocaleString("en-US") : ""} onClick={() => onShow?.(x.id)} data-show={x.id}>{x.label}</GzChip>)}</div>
-      <div role="group" aria-label="Browse by" className="pl-gz-filters__g"><span className="pl-gz-k pl-gz-k--muted">BROWSE BY</span>
+      <div role="group" aria-label="Browse by" className="pl-gz-filters__g"><span className="pl-gz-k pl-gz-k--xs pl-gz-k--muted">BROWSE BY</span>
         {browses.map((x) => <GzChip key={x.id} on={browse === x.id} onClick={() => onBrowse?.(x.id)} data-browse={x.id}>{x.label}</GzChip>)}</div>
     </div>
   );
@@ -145,8 +145,13 @@ export function DictRow({ word, href, onGo, region, regionHref, squares = 0, lin
   );
 }
 
+/** A letter's heading inside the dictionary columns (47p: the board breaks the column flow with it — G's tail, then H · 214). */
+export function AzLetter({ letter, count }) {
+  return <div className="pl-gz-az__letter"><span className="pl-gz-az__big">{letter}</span><span className="pl-gz-k pl-gz-k--muted">{count} {count === 1 ? "ENTRY" : "ENTRIES"}</span></div>;
+}
+
 /** The A–Z page: the letters (the current one inked; an empty letter is dashed and says so), the two columns, ← / →. */
-export function AzPage({ letter, letters = [], have = new Set(), onLetter, range, count, cols = [[], []], prev, next, empty }) {
+export function AzPage({ letter, letters = [], have = new Set(), onLetter, range, cols = [[], []], prev, next, empty }) {
   return (
     <section id="az" aria-label="A to Z" className="pl-gz-card">
       <div className="pl-gz-card__strip pl-gz-card__strip--az"><span className="pl-gz-k">A – Z · THE DICTIONARY PAGE</span>{range ? <span className="pl-gz-az__range">{range}</span> : null}</div>
@@ -156,7 +161,6 @@ export function AzPage({ letter, letters = [], have = new Set(), onLetter, range
             title={have.has(L) ? `Entries under ${L}` : `Nothing under ${L} yet`} onClick={() => onLetter?.(L)}>{L}</button>
         ))}
       </nav>
-      {count != null ? <div className="pl-gz-az__letter"><span className="pl-gz-az__big">{letter}</span><span className="pl-gz-k pl-gz-k--muted">{count} {count === 1 ? "ENTRY" : "ENTRIES"}</span></div> : null}
       {empty ? <p className="pl-gz-empty">{empty}</p> : (
         <div className="pl-gz-az__cols"><div className="pl-gz-az__col">{cols[0]}</div><div className="pl-gz-az__col pl-gz-az__col--2">{cols[1]}</div></div>
       )}
@@ -189,11 +193,11 @@ export function PlateCards({ regions = [], onPick }) {
 export function RoleRows({ rows = [], onGo, roleHref, surveyHref, signedIn }) {
   if (!rows.length) return <p className="pl-gz-empty">No role has enough openings counted yet.</p>;
   return (
-    <div>
+    <div className="pl-gz-roles">
       {rows.map((r) => (
         <div key={r.slug} className="pl-gz-role" data-gazetteer-role={r.slug}>
           <GoLink href={roleHref(r)} onGo={onGo} className="pl-gz-role__name">{r.name}</GoLink>
-          <span className="pl-gz-k pl-gz-k--muted">{r.asks} ENTRIES THE MARKET ASKS FOR · {r.postings.toLocaleString("en-US")} OPENINGS</span>
+          <span className="pl-gz-role__asks">{r.asks} ENTRIES THE MARKET ASKS FOR</span>
           <span className="pl-gz-bar" role="img" aria-label={`${r.pct}% proven`}><span style={{ width: `${r.pct}%` }}/></span>
           <GoLink href={surveyHref(r)} onGo={onGo} className="pl-gz-role__go">{signedIn ? `${r.pct}% PROVEN → YOUR SURVEY` : "SIGN IN TO SEE YOURS → YOUR SURVEY"}</GoLink>
         </div>
@@ -224,10 +228,10 @@ export function StageBands({ stages = [], onPick }) {
 export function InterviewRows({ rows = [], onPick, empty }) {
   if (!rows.length) return <p className="pl-gz-empty">{empty}</p>;
   return (
-    <div>
+    <div className="pl-gz-roles">
       {rows.map((r) => (
         <button key={r.id} type="button" className="pl-gz-irow" onClick={() => onPick?.(r)} data-gazetteer-interview={r.id}>
-          <span className="pl-gz-irow__t">{r.title}</span><span className="pl-gz-irow__sub">{r.sub}</span><span className="pl-gz-k">{r.entries.length} ENTRIES →</span>
+          <span className="pl-gz-irow__t">{r.title}</span><span className="pl-gz-irow__sub">{r.sub}</span><span className="pl-gz-irow__n">{r.entries.length} ENTRIES →</span>
         </button>
       ))}
     </div>
@@ -256,7 +260,7 @@ export function RouteRow({ name, lit = 0, total = 0, href, onGo, sub }) {
   const pct = total ? Math.round((100 * lit) / total) : 0;
   return (
     <GoLink href={href} onGo={onGo} className="pl-gz-rrow" data-gazetteer-route={name}>
-      <span className="pl-gz-rrow__top"><span className="pl-gz-rrow__n">{name}</span><span className="pl-gz-k pl-gz-k--muted">{lit} / {total}</span></span>
+      <span className="pl-gz-rrow__top"><span className="pl-gz-rrow__n">{name}</span><span className="pl-gz-rrow__at">{lit} / {total}</span></span>
       <span aria-hidden="true" className="pl-gz-bar pl-gz-bar--thin"><span style={{ width: `${pct}%` }}/></span>
       {sub ? <span className="pl-gz-k pl-gz-k--muted">{sub}</span> : null}
     </GoLink>

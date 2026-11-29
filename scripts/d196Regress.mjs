@@ -283,6 +283,24 @@ export const PAIRS = {
   "gz-compass": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "section[aria-label=\"Links in every direction\"]", buildSel: "section[aria-label=\"LINKS IN EVERY DIRECTION · START ANYWHERE\"]", pad: 6, reduced: true, subpixel: true },
   "gz-read": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "article > div:nth-of-type(2) section", buildSel: "section[aria-label=\"READ MORE · FROM THE LIBRARY\"]", pad: 6, reduced: true, subpixel: true },
   "gz-routes": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "section#routes", buildSel: "section[data-gazetteer-routes]", pad: 6, reduced: true, subpixel: true },
+  // ⭐ 47p · the Gazetteer INDEX (Wave 1 #8, built in 47m, never gated) — each part against its own on the approved board,
+  // drawn by the live plate pieces on the board's data (plate/gazetteerFixtures.jsx GazetteerIndexBoard)
+  // the header down to the look-up field (cropTo); the open suggestions are not compared: the board nests each entry's PL. link inside
+  // its row link, so the browser splits every entry row in two (an HTML parse artifact of the sketch, not a design) — the build keeps
+  // the row whole and over the page; the Show / Browse row is its own pair
+  "gzi-head": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "header:has(h1)", buildSel: "header.pl-gz-ihead", pad: 6, reduced: true, subpixel: true, cropTo: { 1280: 150 } },
+  "gzi-filters": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "header:has(h1) > div:last-child", buildSel: ".pl-gz-filters", pad: 6, reduced: true, subpixel: true },
+  "gzi-az": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#az", buildSel: "section#az", pad: 6, reduced: true, subpixel: true },
+  "gzi-regions": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#regions", buildSel: "section#by-region", pad: 6, reduced: true, subpixel: true },
+  "gzi-roles": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#roles", buildSel: "section#by-role", pad: 6, reduced: true, subpixel: true },
+  "gzi-stages": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#stages", buildSel: "section#by-stage", pad: 6, reduced: true, subpixel: true },
+  "gzi-interview": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#interview", buildSel: "section#by-interview", pad: 6, reduced: true, subpixel: true },
+  // down to the lead line only: the board nests each due row's PL. link inside the row link, so the browser drops the chip and the
+  // when-line out of the row (a parse artifact of the sketch) — the build keeps each row whole
+  "gzi-due": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(1)", buildSel: "aside.pl-gz-rail > section:nth-of-type(1)", pad: 6, reduced: true, subpixel: true, cropTo: { 1280: 92 } },
+  "gzi-doors": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(2)", buildSel: "aside.pl-gz-rail > section:nth-of-type(2)", pad: 6, reduced: true, subpixel: true },
+  "gzi-routes": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(3)", buildSel: "aside.pl-gz-rail > section:nth-of-type(3)", pad: 6, reduced: true, subpixel: true },
+  "gzi-recent": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(4)", buildSel: "aside.pl-gz-rail > section:nth-of-type(4)", pad: 6, reduced: true, subpixel: true },
   "askroute-card": { source: "final", board: "AskRoute", fixture: "AskRouteBoard", boardSel: 'aside[aria-label="Ask draft"] li div:has(> svg[aria-label^="The answer as a route"])',
     buildSel: ".pl-askroute", pad: 0, reduced: true, subpixel: true },
 };

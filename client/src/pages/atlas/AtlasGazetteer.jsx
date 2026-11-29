@@ -15,7 +15,7 @@ import PlateRoot from "../../plate/PlateRoot.jsx";
 import RouteMap, { RouteLegend, ProjectRoute } from "../../plate/RouteMap.jsx";
 import { GoLink, GzCard, PlateChip, GzSquares, LookUp, GzChip, ShowBrowse, DictRow, AzPage, PlateCards, RoleRows, StageBands,
   InterviewRows, IndexRail, DueRow, Door, RouteRow, WordChip, EntryHead, WatchIt, WhereItRuns, WhyItWorks, PracticeLadder, Compass, ReadMore,
-  EntryRoutes, EntrySide, HeadPlate, EntryRouteLine, RouteHead, StopsList, StopRow, RouteStamp, RouteFacts } from "../../plate/Gazetteer.jsx";
+  AzLetter, EntryRoutes, EntrySide, HeadPlate, EntryRouteLine, RouteHead, StopsList, StopRow, RouteStamp, RouteFacts } from "../../plate/Gazetteer.jsx";
 import { entriesOf, showCounts, showFilter, searchEntries, matchedPart, byLetter, LETTERS, letterOf, regionCounts, stageCounts, roleRows,
   interviewRows, dueList, dueMinutes, routesOf, stopStates, routeProgress, mapWindow, routesThrough, crossings, readMine, writeMine, joinRoute,
   leaveRoute, copyRoute, dropStop, myCopies, practiceLadder, neighbours, deckFor, flowFor, compassOf, entryHref, routeHref, SHOW,
@@ -192,8 +192,8 @@ export function GazetteerIndexPage({ base, signedIn }) {
               </GzCard>
             ) : null}
             {pick ? <p className="pl-gz-empty">Showing {regionTitle}. <button type="button" className="pl-btn" onClick={() => { const p = new URLSearchParams(location.search); ["region", "stage", "iv"].forEach((k) => p.delete(k)); navigate(`${location.pathname}?${p}`, { replace: true }); }}>Show every entry</button></p> : null}
-            <AzPage letter={letter} letters={LETTERS} have={have} onLetter={(L) => set("letter", L)} range={range} count={page.length}
-              cols={[page.slice(0, half).map(row), page.slice(half).map(row)]}
+            <AzPage letter={letter} letters={LETTERS} have={have} onLetter={(L) => set("letter", L)} range={range}
+              cols={[[<AzLetter key="L" letter={letter} count={page.length}/>, ...page.slice(0, half).map(row)], page.slice(half).map(row)]}
               empty={page.length ? null : show === "due" ? "Nothing is due for review today." : "Nothing here yet."}
               prev={li > 0 ? { letter: sorted[li - 1], onClick: () => set("letter", sorted[li - 1]) } : null}
               next={li >= 0 && li < sorted.length - 1 ? { letter: sorted[li + 1], onClick: () => set("letter", sorted[li + 1]) } : null}/>
@@ -207,7 +207,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
             <GzCard title="BROWSE BY STAGE · ONE SCALE FOR EVERYTHING" right="HEIGHT = WHAT YOU’VE PROVEN" id="by-stage">
               <StageBands stages={stageCounts(entries)} onPick={(s) => { set("stage", s.id); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}/>
             </GzCard>
-            <GzCard title="BROWSE BY INTERVIEW" id="by-interview">
+            <GzCard title="BROWSE BY INTERVIEW" split id="by-interview">
               <InterviewRows rows={interviewRows(entries, d.questions?.questions, entries.filter((e) => e.pattern))} onPick={(r) => { set("iv", r.id); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}
                 empty={signedIn ? "Log a round in Interview → Debrief and its questions file their entries here." : "Sign in: the rounds you log in Interview file their entries here."}/>
             </GzCard>
@@ -235,7 +235,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
             <GzCard title="YOUR ROUTES">
               {yourRoutes.length ? yourRoutes.map((r) => { const p = routeProgress(r.stops); return <RouteRow key={r.id} name={r.name} lit={p.lit} total={p.total} href={routeHref(base, r.id)} onGo={go}/>; })
                 : <p className="pl-gz-empty">No route started yet.</p>}
-              <div className="pl-gz-acts"><GoLink className="pl-btn" href={`${base}/routes`} onGo={go}>All routes →</GoLink></div>
+              <div className="pl-gz-acts pl-gz-acts--tight"><GoLink className="pl-btn" href={`${base}/routes`} onGo={go}>All routes →</GoLink></div>
             </GzCard>
             <GzCard title="RECENTLY LOOKED UP">
               {recent.length ? <div className="pl-gz-words">{recent.map((x) => <WordChip key={x.key} href={x.slug ? `${base}/${encodeURIComponent(x.slug)}` : `${base}/gazetteer/${encodeURIComponent(x.lessonId)}`} onGo={go}>{x.name}</WordChip>)}</div>
