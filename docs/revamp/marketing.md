@@ -1,4 +1,4 @@
-Status: M1–M3 done (47j, lane w2-public) · ⏸ awaiting the owner's M4 look · ⚠ every row here is **PROPOSED — owner to place** (none of these pages is in D197's Wave 2 table)
+Status: M1–M3 done (47j, lane w2-public) · ✅ M4 approved (owner 11-27, "approved all sketches and mockups") · M5 built in 47m (▶▶▶ 47m PROGRESS) · ⚠ every row here is **PROPOSED — owner to place** (none of these pages is in D197's Wave 2 table)
 
 # D197 · public pages NOT in the Wave 2 table — the landing, marketing, the tools, /audit, /survey, /products, /blog, and the in-app Plans and Recruiter · M1 + proposed M2
 

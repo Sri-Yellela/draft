@@ -1,6 +1,6 @@
 # D197 Wave 2 · (not in D197's tables) — JOB PROFILES · M1 inventory + PROPOSED M2
 
-Status: M1–M3 done (47j, lane w2-person) · ⏸ awaiting the owner's M4 look — **M1 + a proposed M2 only; no mock yet**
+Status: M1–M3 done (47j, lane w2-person) · ✅ M4 approved (owner 11-27, "approved all sketches and mockups") · M5 built in 47m (▶▶▶ 47m PROGRESS) — **M1 + a proposed M2 only; no mock yet**
 (the page is not in D197's Wave 2 table; the owner places it first)
 
 Read from the code on 2026-11-26 (47j, lane *w2-person*, from local `main` `a393442e`). Paths under `client/src/`.

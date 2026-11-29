@@ -373,7 +373,7 @@
   --pl-r1: #DF9C88; --pl-r1-tint: color-mix(in srgb, #70311F 42%, #161412); --pl-r1-ring: color-mix(in srgb, #70311F 58%, #161412);
   --pl-r2: #A5A7EB; --pl-r2-tint: color-mix(in srgb, #372D82 42%, #161412); --pl-r2-ring: color-mix(in srgb, #372D82 58%, #161412);
   --pl-r3: #D99C78; --pl-r3-tint: color-mix(in srgb, #6B3119 42%, #161412); --pl-r3-ring: color-mix(in srgb, #6B3119 58%, #161412);
-  --pl-r4: #9FB3CE; --pl-r4-tint: color-mix(in srgb, #16294A 42%, #161412); --pl-r4-ring: color-mix(in srgb, #16294A 58%, #161412);
+  --pl-r4: #9FB3CE; --pl-r4-tint: #1A2433 /* 47p: the DarkPlate board's token table (test/p47NightTokens) */; --pl-r4-ring: color-mix(in srgb, #16294A 58%, #161412);
   --pl-r5: #C0A3C6; --pl-r5-tint: color-mix(in srgb, #502D57 42%, #161412); --pl-r5-ring: color-mix(in srgb, #502D57 58%, #161412);
   --pl-r6: #93B5BF; --pl-r6-tint: color-mix(in srgb, #20515D 42%, #161412); --pl-r6-ring: color-mix(in srgb, #20515D 58%, #161412);
   --pl-r7: #C0AB8E; --pl-r7-tint: color-mix(in srgb, #5D431C 42%, #161412); --pl-r7-ring: color-mix(in srgb, #5D431C 58%, #161412);

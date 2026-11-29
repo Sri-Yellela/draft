@@ -1,4 +1,4 @@
-Status: M4 approved (owner 11-27) · ⭐ M5 built (47m, lane outside) — UNTESTED (no suite / browser run in 47m)
+Status: M4 approved (owner 11-27) · ⭐ M5 built (47m, lane outside) — tested: the full suite 6,630 / 0 in 47o (11-28) ran on it
 
 # D197 Wave 2 #19 — The extension (D191): the floating panel + the `/d` square, in plate tokens
 

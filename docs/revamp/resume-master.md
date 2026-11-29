@@ -1,4 +1,4 @@
-Status: M4 approved (owner 11-27) · ⭐ M2 built in Resume Master (47m, lane outside) on its branch `l47m-rm-plate` — UNTESTED, not pushed, not merged
+Status: M4 approved (owner 11-27) · ⭐ M2 built in Resume Master (47m, lane outside) · M5 (the editor, the ATS card, the home hero) pushed as resume-master `2e1a033` (47o, 11-28), not pushed, not merged
 
 # D197 Wave 2 #20 — Resume Master (D189 / D192): the document workspace in plate tokens
 

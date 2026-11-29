@@ -1,6 +1,6 @@
 # D197 Wave 2 · #9 — PROFILE → *Your passport* · M1 inventory + M2 brief + M3 mock
 
-Status: M1–M3 done (47j, lane w2-person) · ⏸ awaiting the owner's M4 look
+Status: M1–M3 done (47j, lane w2-person) · ✅ M4 approved (owner 11-27, "approved all sketches and mockups") · M5 built in 47m (▶▶▶ 47m PROGRESS)
 
 Read from the code on 2026-11-26 (47j, lane *w2-person*, from local `main` `a393442e`). Paths are under `client/src/` unless
 they start with `routes/` or `services/`. **Nothing live changed** — Wave 2 waits on Wave 1 #8 and on the owner's M4 look.

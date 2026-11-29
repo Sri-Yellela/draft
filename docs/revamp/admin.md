@@ -1,4 +1,4 @@
-Status: M4 approved (owner 11-27) · ⭐ M5 built — the frame and the kit (47m, lane outside) — UNTESTED
+Status: M4 approved (owner 11-27) · ⭐ M5 built — the frame and the kit (47m, lane outside) — tested: the full suite 6,630 / 0 in 47o (11-28) ran on it
 
 # D197 Wave 2 #21 — Admin and `/dev`: tokens and components only (no new art); readable, dense
 

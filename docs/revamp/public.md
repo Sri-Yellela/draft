@@ -1,4 +1,4 @@
-Status: M1–M3 done (47j, lane w2-public) · ⏸ awaiting the owner's M4 look
+Status: M1–M3 done (47j, lane w2-public) · ✅ M4 approved (owner 11-27, "approved all sketches and mockups") · M5 built in 47m (▶▶▶ 47m PROGRESS)
 
 # D197 Wave 2 · #16 — THE PUBLIC PAGES (signed out) · M1 inventory + M2 brief
 
