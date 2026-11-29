@@ -5,6 +5,7 @@ import { useState } from "react";
 import { MemoryRouter } from "react-router-dom";
 import PlateRoot from "./PlateRoot.jsx";
 import { ProfileSheetView, RoleEditor, OnlyYou } from "../pages/profile/ProfileSheet.jsx";
+import SkillQuestionnaire from "../components/SkillQuestionnaire.jsx";
 
 const ROLES = [
   { company: "Halcyon Data", title: "Backend Engineer", start: "2024-01", end: null, current: true, location: "Boston",
@@ -43,4 +44,23 @@ export function ProfileBoard() {
   );
 }
 
-export const PROFILE_FIXTURES = { ProfileBoard };
+// the SkillQuestionnaire board: "Add Kafka to your résumé" with Fennel Health chosen, Built on it + Ran it in production, 1–3 years,
+// the person's own line typed, and the résumé after
+const Q_ROLES = [
+  { company: "Fennel Health", title: "Software Engineer", start: "2022-01", end: "2024-01", bullets: ["Rebuilt the ordering API in Python and PostgreSQL for 1,200 restaurants."] },
+  { company: "Halcyon Data", title: "Backend Engineer", start: "2024-01", end: null, current: true, bullets: [] },
+  { company: "Larkspur Analytics", title: "", start: "2021-01", end: "2022-01", bullets: [] },
+];
+export function QuestionnaireBoard() {
+  return (
+    <MemoryRouter>
+      <PlateRoot className="pl-pp"><div style={{ maxWidth: 711, margin: "0 auto" }}>
+        <SkillQuestionnaire inline skill="Kafka" roles={Q_ROLES} projects={[{ name: "A project" }]} skills={["Python", "PostgreSQL", "TypeScript", "Docker"].map((name) => ({ name }))}
+          initial={{ where: { kind: "role", index: 0 }, did: ["built", "production"], recency: "one_to_three",
+            line: "Moved order events from nightly batches to Kafka streams, so the kitchen screens updated in under a second." }} onClose={noop} onAdded={noop}/>
+      </div></PlateRoot>
+    </MemoryRouter>
+  );
+}
+
+export const PROFILE_FIXTURES = { ProfileBoard, QuestionnaireBoard };

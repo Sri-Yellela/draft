@@ -143,6 +143,13 @@ export const PAIRS = {
     // and the open role's two lines: the board draws the skills bold INSIDE the open fields; a text field holds plain text (the closed
     // piece bolds them, as the board's closed roles do)
     masks: [[96, 662, 110, 18], [100, 872, 760, 66]] },
+  // ⭐ 47q-PROFILE · THE SKILLS QUESTIONNAIRE — against the approved board `SkillQuestionnaire` (fixture QuestionnaireBoard): the sheet
+  // and the résumé after. Masked, named: what-you-did's example notes (the board's are Kafka's — PRODUCERS, CONSUMERS …; the build
+  // writes none it can't say about every skill) and the typed line's caret / count (the board draws a caret and 112 / 160 mid-type).
+  "sq-sheet": { source: "final", board: "SkillQuestionnaire", fixture: "QuestionnaireBoard", boardSel: "section#q", buildSel: "section.sq-sheet", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK },
+    // (the notes set each choice's width, so the whole what-you-did row is masked, and the count line, whose number shifts its words)
+    masks: [[76, 362, 616, 112], [76, 812, 440, 18]] },
+  "sq-after": { source: "final", board: "SkillQuestionnaire", fixture: "QuestionnaireBoard", boardSel: "section[aria-label=\"Your résumé after\"]", buildSel: "section[aria-label=\"Your résumé after\"]", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK } },
   "pf-only": { source: "final", board: "YourProfile", fixture: "ProfileBoard", boardSel: "section[aria-label=\"Only you\"]", buildSel: "section[aria-label=\"Only you\"]", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK } },
   "market-finder-terrain": { source: "final", board: "MarketFinder", fixture: "MarketFinderTerrain", boardSel: "#mf-svg", buildSel: ".pl-finder__land svg", hideOnBoard: ".mf-map > aside", pad: 0, reduced: true },
   "market-finder-facts": { source: "final", board: "MarketFinder", fixture: "MarketFinderFacts", boardSel: ".mf-map > aside", buildSel: ".pl-finder__facts", pad: 7, reduced: true },

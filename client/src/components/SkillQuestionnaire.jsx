@@ -10,7 +10,9 @@ import { composeLine } from "../../../shared/skillQuestionnaireLine.js";
 import "./SkillQuestionnaire.css";
 
 const yr = (ym) => (ym ? String(ym).slice(0, 4) : "");
-const DID_CHOICES = [["built", "Built on it"], ["production", "Ran it in production"], ["setup", "Set it up"], ["used", "Used what others built"], ["learned", "Learned it", "NOT AT WORK YET"]];
+/** "2022–24", "2024–NOW" — a role's years as the board writes them. */
+const span = (r) => [yr(r.start), r.current || !r.end ? "NOW" : yr(r.end).slice(2)].filter(Boolean).join("–");
+const DID_CHOICES = [["built", "Built on it", "MADE THINGS WITH IT"], ["production", "Ran it in production", "ON CALL, SCALING"], ["setup", "Set it up", "INSTALLED, CONFIGURED"], ["used", "Used what others built"], ["learned", "Learned it", "NOT AT WORK YET"]];
 const RECENCY_CHOICES = [["this_year", "This year"], ["one_to_three", "1–3 years ago"], ["longer", "Longer ago"]];
 
 function Choice({ on, onClick, title, sub }) {
@@ -29,7 +31,8 @@ function QuizQuestion({ n, title, help, done, children }) {
   );
 }
 
-export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn = null, projects: projectsIn = null, skills: skillsIn = null, onClose, onAdded }) {
+// `inline` draws it in the page flow (the F5 fixture); `initial` = { where, did, recency, line } to open at a given state.
+export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn = null, projects: projectsIn = null, skills: skillsIn = null, onClose, onAdded, inline = false, initial = {} }) {
   const [read, setRead] = useState(null);
   useEffect(() => {
     if (rolesIn) return undefined;
@@ -39,17 +42,23 @@ export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn =
   }, [rolesIn]);
   const roles = rolesIn || read?.experience || [], projects = projectsIn || read?.projects || [], skills = skillsIn || read?.skills || [];
   const [skill, setSkill] = useState(given);
-  const [where, setWhere] = useState(null);     // { kind: "role", index } | { kind: "project" } | { kind: "other" }
-  const [did, setDid] = useState([]);
-  const [recency, setRecency] = useState(null);
-  const [line, setLine] = useState("");
+  // every place it fits, in the order chosen; the line goes under the FIRST (the board: "It goes under the one you choose first")
+  const [wheres, setWheres] = useState(initial.where ? [initial.where] : []);
+  const where = wheres[0] || null;
+  const sameWhere = (a, b) => a.kind === b.kind && (a.kind !== "role" || a.index === b.index);
+  const toggleWhere = (w) => setWheres(wheres.some((x) => sameWhere(x, w)) ? wheres.filter((x) => !sameWhere(x, w)) : [...wheres, w]);
+  const isWhere = (w) => wheres.some((x) => sameWhere(x, w));
+  const [did, setDid] = useState(initial.did || []);
+  const [recency, setRecency] = useState(initial.recency || null);
+  const [line, setLine] = useState(initial.line || "");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const ref = useRef(null);
-  useEffect(() => { ref.current?.focus?.(); const onKey = (e) => { if (e.key === "Escape") onClose?.(); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [onClose]);
+  useEffect(() => { if (inline) return undefined; ref.current?.focus?.(); const onKey = (e) => { if (e.key === "Escape") onClose?.(); }; window.addEventListener("keydown", onKey); return () => window.removeEventListener("keydown", onKey); }, [onClose, inline]);
   const name = skill.trim();
   const toggleDid = (k) => setDid(did.includes(k) ? did.filter((x) => x !== k) : [...did, k]);
-  const done = [!!where, did.length > 0, !!recency, !!line.trim()];
+  const done = [!!where, did.length > 0, !!recency, false];
+  const current = done.findIndex((d) => !d);
   const bullet = where?.kind === "role" ? composeLine({ skill: name, did, line }) : null;
   const role = where?.kind === "role" ? roles[where.index] : null;
   const after = useMemo(() => [...skills.map((x) => x.name || x).filter((x) => x.toLowerCase() !== name.toLowerCase())], [skills, name]);
@@ -61,7 +70,7 @@ export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn =
     } catch (e) { setErr(e.message || "It couldn't be added."); } finally { setBusy(false); }
   };
   return (
-    <div className="sq-overlay" role="dialog" aria-modal="true" aria-label={`Add ${name || "a skill"} to your résumé`}>
+    <div className={inline ? "sq-inline" : "sq-overlay"} role={inline ? undefined : "dialog"} aria-modal={inline ? undefined : "true"} aria-label={inline ? undefined : `Add ${name || "a skill"} to your résumé`}>
       <div className="sq-stack">
         <section className="sq-sheet" aria-label={`Add ${name || "a skill"} to your résumé`}>
           <div className="sq-sheet__head">
@@ -69,15 +78,15 @@ export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn =
               {given ? <span className="sq-sheet__title">Add {name} to your résumé</span> : (
                 <label className="sq-skill"><span className="sq-sheet__title">Add</span><input ref={ref} className="sq-skill__input" value={skill} placeholder="a skill" aria-label="The skill" maxLength={60} onChange={(e) => setSkill(e.target.value)}/><span className="sq-sheet__title">to your résumé</span></label>
               )}</div>
-            <div role="img" aria-label={`${done.filter(Boolean).length} of 4 answered`} className="sq-strip">{done.map((d, i) => <span key={i} className="sq-strip__cell" data-done={d ? "" : undefined}/>)}</div>
+            <div role="img" aria-label={`Question ${current + 1} of 4`} className="sq-strip">{done.map((d, i) => <span key={i} className="sq-strip__cell" data-s={d ? "done" : i === current ? "here" : undefined}/>)}</div>
           </div>
           <ol className="sq-qs">
-            <QuizQuestion n={1} done={done[0]} title={`Where did you use ${name || "it"}?`} help="From your résumé — pick where it fits. The line goes under the one you choose.">
+            <QuizQuestion n={1} done={done[0]} title={`Where did you use ${name || "it"}?`} help="From your résumé — pick every place it fits. It goes under the one you choose first.">
               <div className="sq-choices">
-                {roles.map((r, i) => <Choice key={`${r.company}-${i}`} on={where?.kind === "role" && where.index === i} onClick={() => setWhere({ kind: "role", index: i })}
-                  title={r.company} sub={[r.title, [yr(r.start), r.current || !r.end ? "NOW" : yr(r.end)].filter(Boolean).join("–")].filter(Boolean).join(" · ").toUpperCase()}/>)}
-                {projects.length ? <Choice on={where?.kind === "project"} onClick={() => setWhere({ kind: "project" })} title="A project" sub="ON YOUR RÉSUMÉ"/> : null}
-                <Choice on={where?.kind === "other"} onClick={() => setWhere({ kind: "other" })} title="Somewhere else" sub="THE SKILL ONLY"/>
+                {roles.map((r, i) => <Choice key={`${r.company}-${i}`} on={isWhere({ kind: "role", index: i })} onClick={() => toggleWhere({ kind: "role", index: i })}
+                  title={r.company} sub={[r.title, span(r)].filter(Boolean).join(" · ").toUpperCase()}/>)}
+                {projects.length ? <Choice on={isWhere({ kind: "project" })} onClick={() => toggleWhere({ kind: "project" })} title="A project" sub="ON YOUR RÉSUMÉ"/> : null}
+                <Choice on={isWhere({ kind: "other" })} onClick={() => toggleWhere({ kind: "other" })} title="Somewhere else" sub="COURSE, SIDE WORK…"/>
               </div>
             </QuizQuestion>
             <QuizQuestion n={2} done={done[1]} title="What did you do with it?" help="As many as are true. These become the verb of your line.">
@@ -93,11 +102,11 @@ export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn =
           </ol>
         </section>
         <section className="sq-after" aria-label="Your résumé after">
-          <div className="sq-after__strip"><span className="sq-k sq-k--ink">YOUR RÉSUMÉ, AFTER</span><span className="sq-k">THE CHANGES, HIGHLIGHTED</span></div>
+          <div className="sq-after__strip"><span className="sq-k sq-k--ink">YOUR RÉSUMÉ, AFTER</span><span className="sq-k">{bullet ? "THE TWO CHANGES, HIGHLIGHTED" : "THE CHANGE, HIGHLIGHTED"}</span></div>
           <div className="sq-after__body">
             <div className="sq-after__part"><span className="sq-k">SKILLS</span><span>{after.join(" · ")}{after.length ? " · " : ""}<mark className="sq-mark sq-mark--b">{name || "…"}</mark></span></div>
             {role ? (
-              <div className="sq-after__part"><span className="sq-k">{[role.company, role.title, [yr(role.start), role.current || !role.end ? "NOW" : yr(role.end)].filter(Boolean).join("–")].filter(Boolean).join(" · ").toUpperCase()}</span>
+              <div className="sq-after__part"><span className="sq-k">{[role.company, role.title, span(role)].filter(Boolean).join(" · ").toUpperCase()}</span>
                 <ul className="sq-after__bullets">{(role.bullets || []).map((b, i) => <li key={i}>{b}</li>)}{bullet ? <li><mark className="sq-mark">{bullet}</mark></li> : null}</ul>
                 {!bullet ? <span className="sq-k">NO LINE — CHOOSE WHAT YOU DID OR WRITE ONE</span> : null}
               </div>
