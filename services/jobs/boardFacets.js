@@ -188,10 +188,33 @@ export function facetClauses({ nowSec, visitSinceSec = null }) {
         const opts = roleOptions();
         if (!opts.length) return {};
         const { joinClause, whereClause, baseArgs } = ctx;
-        const rows = await readerOf(ctx).all(`SELECT jtr.subcategory AS s, COUNT(*) AS n ${joinClause}
-            JOIN job_taxonomy jtr ON jtr.job_id = sj.job_id ${whereClause} GROUP BY jtr.subcategory`, baseArgs);
-        const by = new Map(rows.map(r => [r.s, r.n]));
-        return Object.fromEntries(opts.flatMap((o, i) => [[`c${i}`, by.get(o.value) || 0], [`k${i}`, by.get(o.value) || 0]]));
+        const cutoff = postedSinceSql(nowSec - 86400);
+        const strong = fitBandsSql([FIT_BANDS.options[0].value], { scoreSql: ctx.fitScoreSql ?? FIT_SCORE_SQL });
+        const rows = await readerOf(ctx).all(`
+          WITH role_rows AS (
+            SELECT jtr.subcategory AS role,
+                   CASE WHEN ${cutoff.sql} THEN 1 ELSE 0 END AS fresh,
+                   CASE WHEN ${strong} THEN 1 ELSE 0 END AS strong,
+                   CASE WHEN sj.salary_period = 'annual' THEN
+                     (COALESCE(sj.salary_min_usd, sj.salary_max_usd) + COALESCE(sj.salary_max_usd, sj.salary_min_usd)) / 2.0
+                   END AS pay
+            ${joinClause} JOIN job_taxonomy jtr ON jtr.job_id = sj.job_id ${whereClause}
+          ), paid AS (
+            SELECT role, pay, ROW_NUMBER() OVER (PARTITION BY role ORDER BY pay) AS rn,
+                   COUNT(*) OVER (PARTITION BY role) AS n
+            FROM role_rows WHERE pay > 0
+          ), median AS (
+            SELECT role, AVG(pay) AS pay FROM paid WHERE rn IN ((n + 1) / 2, (n + 2) / 2) GROUP BY role
+          )
+          SELECT r.role AS s, COUNT(*) AS n, SUM(r.fresh) AS fresh, SUM(r.strong) AS strong, m.pay AS medianPay
+          FROM role_rows r LEFT JOIN median m ON m.role = r.role GROUP BY r.role
+        `, [...cutoff.params, ...baseArgs]);
+        const by = new Map(rows.map((row) => [row.s, row]));
+        return Object.fromEntries(opts.flatMap((o, i) => {
+          const row = by.get(o.value);
+          return [[`c${i}`, row?.n ?? 0], [`k${i}`, row?.n ?? 0],
+            [`m${i}`, { newToday: row?.fresh ?? 0, strong: row?.strong ?? 0, medianPay: row?.medianPay ?? null }]];
+        }));
       },
     },
   ];
@@ -255,6 +278,7 @@ function optionColumns(clause, ctx, prefix = "") {
 }
 const optionsFrom = (clause, row, prefix = "") => clause.options.map((o, i) => ({
   value: o.value, label: o.label, count: row[`${prefix}c${i}`], known: row[`${prefix}k${i}`],
+  ...(row[prefix + "m" + i] ? { market: row[prefix + "m" + i] } : {}),
   ...(o.group ? { group: o.group, groupId: o.groupId } : {}),   // D179 (a): a role's category
 }));
 

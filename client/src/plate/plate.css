@@ -1307,3 +1307,17 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
   .pl-finder__land { mask-image: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pl-finder__mountain { transition: none; } }
+.pl-finder__facts { position: absolute; right: 22px; top: 22px; box-sizing: border-box; width: 314px; background: var(--pl-map-card); color: var(--pl-map-ink); border: var(--pl-line) solid var(--pl-map-ink); border-radius: var(--pl-r-q); box-shadow: var(--pl-finder-fact-shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-family: var(--pl-sans); }
+.pl-finder__fact-header { display: contents; }
+.pl-finder__fact-kicker { color: var(--pl-map-muted); font: 700 var(--pl-t-mono-xs) var(--pl-mono); letter-spacing: var(--pl-track-mono); text-transform: uppercase; }
+.pl-finder__fact-role { font: var(--pl-t-num-lg)/1 var(--pl-serif); }
+.pl-finder__listings { margin: 0; display: flex; align-items: baseline; gap: 8px; color: var(--pl-finder-listing-text); font-size: var(--pl-t-small); }
+.pl-finder__listings span { color: var(--pl-map-ink); font: var(--pl-finder-listing-size)/.9 var(--pl-serif); }
+.pl-finder__figures { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; padding-top: 8px; border-top: var(--pl-line-thin) solid var(--pl-finder-fact-rule); }
+.pl-finder__figures div { display: flex; flex-direction: column-reverse; gap: 1px; }
+.pl-finder__figures dt { color: var(--pl-map-muted); font: 700 var(--pl-t-xp-head) var(--pl-mono); }
+.pl-finder__figures dd { margin: 0; font: var(--pl-t-at-26)/1 var(--pl-serif); }
+.pl-finder__show { cursor: pointer; display: flex; justify-content: space-between; align-items: center; min-height: 44px; padding: 0 14px; border-radius: var(--pl-r-btn); border: var(--pl-line) solid var(--pl-map-ink); background: var(--pl-map-ink); color: var(--pl-finder-sea); font: 800 var(--pl-t-small) var(--pl-sans); box-shadow: var(--pl-finder-show-shadow); }
+@media (max-width: 800px) {
+  .pl-finder__facts { position: relative; inset: auto; width: auto; margin: 0 5px 24px 0; }
+}

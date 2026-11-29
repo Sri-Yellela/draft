@@ -47,7 +47,7 @@ import { ALL_FILTERS_ID } from "./components/BoardHeadline.jsx";   // A146: the 
 import PlateBearing from "./plate/PlateBearing.jsx";   // ⭐ D196 P1: the bearing as a cartouche (off until the owner's ok)
 import MarketFinderMap, { terrainFromFacets } from "./plate/MarketFinderMap.jsx";
 import MarketOpenings from "./plate/MarketOpenings.jsx";   // ⭐ D196 P1: Deck · Terrain · Index + the field card
-import { MarketSearchRow, MarketSortButton, MarketFilterRow, MarketStatsBox } from "./plate/MarketControls.jsx";   // ⭐ D199 C2 / C4
+import { MarketSearchRow, MarketSortButton, MarketFilterRow } from "./plate/MarketControls.jsx";   // ⭐ D199 C2 / C4
 import MarketPager from "./plate/MarketPager.jsx";   // ⭐ D199 C3: pages, not endless scroll
 import PlateRoot from "./plate/PlateRoot.jsx";
 import AreaErrorBoundary from "./plate/AreaErrorBoundary.jsx";   // ⭐ 47k: one area failing (a render throw, a missing chunk) never blanks the shell
@@ -56,7 +56,7 @@ import { LegHeader } from "./plate/Plates.jsx";
 import WordPanel                 from "./components/WordPanel.jsx";
 import SortPanel                 from "./components/SortPanel.jsx";
 import { BoardSearch, ImportJobBox } from "./components/BoardBar.jsx";
-import { nextBoardPanel, sortRows, isSortChosen, DEFAULT_SORT, BOARD_PANEL, viewCounts, marketFigures, sentenceParts } from "./lib/filterSentenceModel.js";
+import { nextBoardPanel, sortRows, isSortChosen, DEFAULT_SORT, BOARD_PANEL, viewCounts, sentenceParts } from "./lib/filterSentenceModel.js";
 import { ATSToolPage }           from "./pages/tools/ATSToolPage.jsx";
 import { GenerateToolPage }      from "./pages/tools/GenerateToolPage.jsx";
 import { ApplyToolPage }         from "./pages/tools/ApplyToolPage.jsx";
@@ -234,8 +234,6 @@ function BoardHeadlineSlot() {
         facets={facets} facetsStatus={facetsStatus} otherFilterCount={otherFilterCount}
         onPatch={onPatch} onOpen={(key) => setBoardPanel(key)} onClose={() => setBoardPanel(null)}
         onMoreFilters={onMoreFilters} />
-      <MarketStatsBox figures={marketFigures(facets)} params={params} onPatch={onPatch} loading={facetsStatus === "loading"}
-        onShowAll={() => document.getElementById("openings")?.scrollIntoView?.({ behavior: "smooth", block: "start" })} />
     </PlateBearing>
   );
 }
@@ -526,7 +524,8 @@ function MarketHeroSlot() {
     boardHeadline?.onPatch?.({ category: mountain?.sector || "", subcategory: mountain?.id || "" });
   };
   return <MarketFinderMap mountains={mountains} labels={labels} picked={params.subcategory}
-    currentRole={currentRole} onPick={pick}/>;
+    currentRole={currentRole} onPick={pick} week={isoWeek()}
+    onShow={() => document.getElementById("bearing")?.scrollIntoView({ behavior: "smooth", block: "start" })}/>;
 }
 
 // ⭐ D196 P1 · section 01, the bearing: the board's leg header and lead over the cartouche (BoardHeadlineSlot picks it) and

@@ -114,6 +114,7 @@ export const PAIRS = {
   // piece its own gate (D196: no "look" exemptions). The build side is the app's own components with the board's example
   // data (fixtures MarketHeroFinal / MarketSectionFinal). Masks are the board's example data the build can't back, each named.
   "market-finder-terrain": { source: "final", board: "MarketFinder", fixture: "MarketFinderTerrain", boardSel: "#mf-svg", buildSel: ".pl-finder__land svg", hideOnBoard: ".mf-map > aside", pad: 0, reduced: true },
+  "market-finder-facts": { source: "final", board: "MarketFinder", fixture: "MarketFinderFacts", boardSel: ".mf-map > aside", buildSel: ".pl-finder__facts", pad: 7, reduced: true },
   "final-market-hero": { source: "final", board: "Market", fixture: "MarketHeroFinal", boardSel: 'section[aria-labelledby="mk-title"]', buildSel: 'section[aria-labelledby="mk-title"]', pad: 0, reduced: true, subpixel: true, waitBuild: 1500,
     // the you-are-here ping is an SVG <animate> (not stopped by reduced motion) on both sides — its 24 px ring is masked; the
     // caption's "(BUILD)" is the board's note to the builder, not page text

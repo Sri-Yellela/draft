@@ -81,7 +81,7 @@ test("D199 C2 · d199SearchSortFiltersPresent — search, sort, every filter chi
   const a = app();
   const slot = a.slice(at(a, "function BoardHeadlineSlot()"), at(a, "function RouteCommitSignal()"));
   const plate = slot.slice(at(slot, "<PlateBearing "));
-  for (const k of ["<MarketSearchRow search={<BoardSearchBar", "sort={<MarketSortSlot />}", "<BoardSortSlot />", "<MarketFilterRow ", "<WordPanel ", "<MarketStatsBox "]) assert.ok(plate.includes(k), k);
+  for (const k of ["<MarketSearchRow search={<BoardSearchBar", "sort={<MarketSortSlot />}", "<BoardSortSlot />", "<MarketFilterRow ", "<WordPanel "]) assert.ok(plate.includes(k), k);
   const home = a.slice(at(a, "const homeBoard = ("), at(a, "return (\n    <JobBoardProvider>"));
   // 47j R2 (changed on purpose): the classic bar is deleted outright — the cartouche's row is the only search + sort
   assert.doesNotMatch(home, /<StickyBar|<BoardBar \/>/, "the board's own bar is back");
@@ -150,7 +150,7 @@ test("D199 C3 · d199PagedNotInfinite — 50 a page, ?page= round-trips, Back / 
 
 test("D199 C4 · d199StatsBoxFollowsFilters — the box is the list's own facets answer, its cells the hero's four", async () => {
   const slot = app().slice(at(app(), "function BoardHeadlineSlot()"), at(app(), "function RouteCommitSignal()"));
-  assert.match(slot, /<MarketStatsBox figures=\{marketFigures\(facets\)\} params=\{params\}/, "the same facets answer the panels count from (A239)");
+  // ⛔ cdx-05 (changed on purpose): "live stats box below the cartouche" retired — owner 11-29
   assert.ok(!/boardCounts\(/.test(slot), "never the counts strip's second source");
   const { Controls, r } = await load();
   const facets = { total: 412, views: { all: 412 }, clauses: { posted: [{ value: "1d", count: 9 }], sponsorship: [{ value: "filed", count: 167 }], fit: [{ value: "strong", count: 23 }] } };
