@@ -7,7 +7,7 @@ import { usePlateMotion } from "../motion.js";
 export const PassportIdentityPageLabel = "The passport, open at its identity page: Maya Chen's photo square and printed fields on the left; on the facing visa page three green stamps for proven skills, one dashed stamp not yet earned, and a beacon saying connections can see this page";
 
 /** The passport, open at its identity page: Maya Chen's photo square and printed fields on the left; on the facing visa page three green stamps for proven skills, one dashed stamp not yet earned, and a beacon saying connections can see this page */
-export default function PassportIdentityPage({ label = PassportIdentityPageLabel, className, name = "CHEN, MAYA", handle = "@mayachen", fits = "BACKEND · DATA", place = "BOSTON & REMOTE", years = "4", openTo = "FULL-TIME", mrz = ["P\u003CDRAFT\u003CCHEN\u003C\u003CMAYA\u003C\u003C\u003C\u003C\u003C\u003C\u003C", "3PROVEN\u003C\u003C14LISTED\u003C\u003C\u003C\u003C\u003C\u003C\u003C"], stamps = [{ name: "SQL", sub: "11-12 · 3 SQUARES" }, { name: "Python", sub: "10-30 · 3 SQUARES" }, { name: "HTTP", sub: "11-18 · 3 SQUARES" }], notYet = "TypeScript", seenBy = "your connections" }) {
+export default function PassportIdentityPage({ label = PassportIdentityPageLabel, className, name = "CHEN, MAYA", handle = "@mayachen", fits = "BACKEND · DATA", place = "BOSTON & REMOTE", years = "4", openTo = "FULL-TIME", mrz = ["P\u003CDRAFT\u003CCHEN\u003C\u003CMAYA\u003C\u003C\u003C\u003C\u003C\u003C\u003C", "14LISTED\u003C\u003C4YEARS\u003C\u003C\u003C\u003C\u003C\u003C\u003C"], stamps = [{ name: "Northwind", sub: "2023 – NOW" }, { name: "Kestrel", sub: "2021 – 2023" }, { name: "Fieldwork", sub: "2020 – 2021" }], notYet = "TypeScript", seenBy = "your connections" }) {
   const uid = useId().replace(/:/g, "");
   const motion = usePlateMotion();
   void uid; void motion;
@@ -103,7 +103,7 @@ export default function PassportIdentityPage({ label = PassportIdentityPageLabel
           {mrz[1]}
         </text>
         <text x="326" y="54" fontSize="9" fontWeight="700" letterSpacing="1.6" style={{"fontFamily":"var(--pl-mono)","fill":"var(--pl-r5)"}}>
-          {"VISAS · STAMPS"}
+          {"ROLES · ENTRY STAMPS"}
         </text>
         <g transform="translate(400 112) rotate(-8)" visibility={st(0) ? undefined : "hidden"}>
           <rect x="-62" y="-34" width="124" height="68" rx="8" fillOpacity=".55" strokeWidth="2.6" style={{"fill":"var(--pl-card)","stroke":"var(--pl-lit)"}}>
@@ -111,7 +111,7 @@ export default function PassportIdentityPage({ label = PassportIdentityPageLabel
           <rect x="-56" y="-28" width="112" height="56" rx="5" fill="none" strokeWidth="1" style={{"stroke":"var(--pl-lit)"}}>
           </rect>
           <text y="-8" textAnchor="middle" fontSize="9" fontWeight="700" letterSpacing="1.2" style={{"fontFamily":"var(--pl-mono)","fill":"var(--pl-lit)"}}>
-            {"PROVEN · ATLAS"}
+            {"ENTRY · ROLE"}
           </text>
           <text y="10" textAnchor="middle" fontSize="19" style={{"fontFamily":"var(--pl-serif)","fill":"var(--pl-lit)"}}>
             {st(0)?.name}
@@ -126,7 +126,7 @@ export default function PassportIdentityPage({ label = PassportIdentityPageLabel
           <rect x="-56" y="-28" width="112" height="56" rx="5" fill="none" strokeWidth="1" style={{"stroke":"var(--pl-lit)"}}>
           </rect>
           <text y="-8" textAnchor="middle" fontSize="9" fontWeight="700" letterSpacing="1.2" style={{"fontFamily":"var(--pl-mono)","fill":"var(--pl-lit)"}}>
-            {"PROVEN · ATLAS"}
+            {"ENTRY · ROLE"}
           </text>
           <text y="10" textAnchor="middle" fontSize="19" style={{"fontFamily":"var(--pl-serif)","fill":"var(--pl-lit)"}}>
             {st(1)?.name}
@@ -141,7 +141,7 @@ export default function PassportIdentityPage({ label = PassportIdentityPageLabel
           <rect x="-56" y="-28" width="112" height="56" rx="5" fill="none" strokeWidth="1" style={{"stroke":"var(--pl-lit)"}}>
           </rect>
           <text y="-8" textAnchor="middle" fontSize="9" fontWeight="700" letterSpacing="1.2" style={{"fontFamily":"var(--pl-mono)","fill":"var(--pl-lit)"}}>
-            {"PROVEN · ATLAS"}
+            {"ENTRY · ROLE"}
           </text>
           <text y="10" textAnchor="middle" fontSize="19" style={{"fontFamily":"var(--pl-serif)","fill":"var(--pl-lit)"}}>
             {st(2)?.name}

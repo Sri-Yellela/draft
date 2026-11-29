@@ -28,7 +28,7 @@ export default function NoticeBoardReports({ label = NoticeBoardReportsLabel, cl
           {"FIELD REPORT"}
         </text>
         <text x="8" y="40" fontSize="12.5" style={{"fontFamily":"var(--pl-serif)","fill":"var(--pl-ink)"}}>
-          {"Ana proved SQL"}
+          {"Ana walked Hashing"}
         </text>
       </g>
       <g transform="translate(146 50) rotate(3)">

@@ -22,11 +22,11 @@ ${line(146, 78, "NAME", "CHEN, MAYA")}${line(146, 118, "HANDLE", "@mayachen")}${
 ${line(40, 204, "LOCATION", "BOSTON & REMOTE")}${line(40, 244, "YEARS", "4")}
 ${line(146, 244, "OPEN TO", "FULL-TIME")}
 <text x="40" y="368" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#1B1B1B">P&lt;DRAFT&lt;CHEN&lt;&lt;MAYA&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>
-<text x="40" y="386" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#1B1B1B">3PROVEN&lt;&lt;14LISTED&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>
-<text x="326" y="54" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" letter-spacing="1.6" fill="${V[7]}">VISAS · STAMPS</text>
-${stamp(400, 112, -8, "PROVEN · ATLAS", "SQL", "11-12 · 3 SQUARES", "#3E6B5A")}
-${stamp(520, 150, 6, "PROVEN · ATLAS", "Python", "10-30 · 3 SQUARES", "#3E6B5A")}
-${stamp(420, 226, 4, "PROVEN · ATLAS", "HTTP", "11-18 · 3 SQUARES", "#3E6B5A")}
+<text x="40" y="386" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" letter-spacing="1.4" fill="#1B1B1B">14LISTED&lt;&lt;4YEARS&lt;&lt;&lt;&lt;&lt;&lt;&lt;</text>
+<text x="326" y="54" font-family="JetBrains Mono, monospace" font-size="9" font-weight="700" letter-spacing="1.6" fill="${V[7]}">ROLES · ENTRY STAMPS</text>
+${stamp(400, 112, -8, "ENTRY · ROLE", "Northwind", "2023 – NOW", "#3E6B5A")}
+${stamp(520, 150, 6, "ENTRY · ROLE", "Kestrel", "2021 – 2023", "#3E6B5A")}
+${stamp(420, 226, 4, "ENTRY · ROLE", "Fieldwork", "2020 – 2021", "#3E6B5A")}
 ${stamp(520, 300, -5, "NOT YET", "TypeScript", "ON YOUR RÉSUMÉ", "#6F6964", true)}
 <g><circle cx="388" cy="352" r="16" fill="${V[7]}" stroke="#1B1B1B" stroke-width="1.5"></circle><circle class="at-tick" cx="388" cy="352" r="24" fill="none" stroke="${V[7]}" stroke-width="1.5"></circle><path d="M381 352 a7 5 0 0 1 14 0 a7 5 0 0 1 -14 0 z" fill="#FFFFFF"></path><circle cx="388" cy="352" r="2.4" fill="${V[7]}"></circle><text x="414" y="349" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" letter-spacing="1" fill="#1B1B1B">THIS PAGE IS SEEN BY</text><text x="414" y="364" font-family="Instrument Serif, Georgia, serif" font-size="15" fill="#1B1B1B">your connections</text></g>
 </g></svg>`;
