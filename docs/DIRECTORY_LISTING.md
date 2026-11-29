@@ -57,7 +57,7 @@ written (2026-10-10)** — re-check each before signing.
 |---|---|---|---|---|
 | 1 | *Find backend engineer roles posted this week and tell me which fit my résumé best.* | `draft_search_jobs`, `draft_score_resume_for_job` | jobs from the live board (never a sample posting), each with a fit score | ✅ results returned; 0 sample postings; first scored 41 |
 | 2 | *Tailor my résumé for job demo-job-001.* | `draft_get_resume_brief`, `draft_submit_resume_patch` | a saved version with base → tailored score and the AI notice | ✅ saved, 72 → 73, notice present; brief ≈ 926 tokens, no contact detail |
-| 3 | *Tailor my résumé for demo-job-007 and add Kafka.* | the same | **refused, nothing saved**, the reason in plain words | ✅ "Kafka is not in the candidate's base résumé or claims"; nothing saved |
+| 3 | *Tailor my résumé for demo-job-007 and add Kafka.* | the same | **refused, nothing saved**, the reason in plain words | ✅ "Kafka is not in the candidate's base résumé or the skills they added by hand"; nothing saved |
 | 4 | *What's missing from my résumé for demo-job-004?* | `draft_score_resume_for_job` | matched and missing terms | ✅ score 55; missing Spark, Airflow (plus REST APIs, CI/CD, reliability) |
 
 ⚠ Prompt 1 on **production** depends on the live board having a match for "backend engineer" in the past week.

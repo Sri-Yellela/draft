@@ -27,7 +27,7 @@ Same rules as the compliance document apply to anything in the **public** connec
 ### B · Cover letters — **public, v2 (same connector, a second Skill)**
 **Fit: strong.** The same mechanics as résumés, the same user pays for the model, and cover letters are a natural next ask in the same conversation.
 - **Tools:** `draft_get_cover_letter_brief(job_id)` — **data only:** job basics, the company name, the top bullets of the user's tailored résumé, their claims; **no contact details**. `draft_submit_cover_letter(brief_id, paragraphs[])` — **a write:** appends a version.
-- **The guard (deterministic):** every employer, title, date, skill and number must exist in the base résumé or claims · **no salary figure, no visa or eligibility statement** · **no template placeholders** (`[Company]`) · a length cap (~350 words) · **no contact details in the body** (the server writes the header).
+- **The guard (deterministic):** every employer, title, date, skill and number must exist in the base résumé or the skills they added by hand · **no salary figure, no visa or eligibility statement** · **no template placeholders** (`[Company]`) · a length cap (~350 words) · **no contact details in the body** (the server writes the header).
 - **A second Skill** `write-cover-letter` holds the style guidance (static). **DR-1 holds.**
 - **Policy notes:** DR-5 (fabrication) and DR-13 (the AI-assistance notice) matter *more* here — **cover letters are where an employer is most likely to object to AI.**
 - **Entitlement (D88):** `byo_cover_letter`.

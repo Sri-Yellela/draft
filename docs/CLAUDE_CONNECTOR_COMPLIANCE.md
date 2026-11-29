@@ -217,7 +217,7 @@ D86's original `get_generation_brief` returned "our instructions" on every call.
 | `draft_get_job` | read-only | "Returns one job's structured details: title, company, location, level, workplace, stated pay, required skills and a short summary. Does not return the full posting text unless `include_description` is true." |
 | `draft_score_resume_for_job` | read-only | "Scores the user's base résumé against one job with draft's deterministic ATS scorer. Returns the score and the matched and missing terms." |
 | `draft_get_resume_brief` | read-only | "Returns the data used to tailor a résumé for one job: the user's base résumé as bullets with ids, the user's claimed skills, the terms to emphasise, and the job's basics. Contains no contact details. Returns a brief id valid for 30 minutes." |
-| `draft_submit_resume_patch` | write (non-destructive) | "Saves a tailored résumé from a patch of rewritten bullets keyed by id. Refuses any skill, title, employer or date that is not in the user's base résumé or claims, and returns the reasons. On success saves a new version and returns its ATS score." |
+| `draft_submit_resume_patch` | write (non-destructive) | "Saves a tailored résumé from a patch of rewritten bullets keyed by id. Refuses any skill, title, employer or date that is not in the user's base résumé or the skills they added by hand, and returns the reasons. On success saves a new version and returns its ATS score." |
 | `draft_list_my_resumes` | read-only | "Lists the user's saved résumé versions with job, date and score." |
 
 *(Phase 2: `draft_get_cover_letter_brief`, `draft_submit_cover_letter`, `draft_list_my_applications`, `draft_record_application` — see the expansion document.)*

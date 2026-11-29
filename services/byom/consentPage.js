@@ -104,7 +104,7 @@ ${returnHost ? `<p class="sub" data-return-host=""><span>After you choose, you g
 ${loopback ? `<p class="note" data-loopback-warning=""><b>This returns to an app on this computer.</b> Any program on your computer can ask for this. Continue only if you just started connecting from Claude Code.</p>` : ""}
 <form method="post" action="/oauth/authorize" id="allow">
 <input type="hidden" name="nonce" value="${esc(nonce)}"><input type="hidden" name="decision" value="allow">
-<div class="scope"><span class="ck">✓</span><span><b>Read your base résumé and claims</b><br>So it can tailor a résumé. <i>Required.</i></span></div>
+<div class="scope"><span class="ck">✓</span><span><b>Read your base résumé and the skills you added</b><br>So it can tailor a résumé. <i>Required.</i></span></div>
 ${wantsWrite ? `<div class="scope"><label><input class="ck" type="checkbox" name="allow_write" value="1" checked aria-label="Save résumés to draft"><span><b>Save résumés to draft</b><br>The finished résumé, after draft's checks. Untick to let it read only.</span></label></div>` : ""}
 <div class="scope"><span class="ck n">✕</span><span><b>Never: ${esc(NEVER_LIST.join(", "))}</b></span></div>
 ${userOn ? "" : `<div class="note"><p style="margin:0 0 6px"><b>Writing résumés in ChatGPT or Claude is off</b> in your draft settings. Turn it on to connect.</p>
