@@ -2,6 +2,8 @@
 
 **The owner (11-28):** *"I have a folder with an idea of how i would like the atlas courses to be structured … analyse thoroughly and see how it can be integrated into current setup, what changes are to be made, do a sample sketch based of it and we can make these changes as needed."* · *"the overall atlas and interview modules are becoming confusing."*
 
+**The course list (11-29, the owner: "the list view matches the model i presented rather adopt it and apply our design to it, looks basic"):** board `AtlasCourse` (`scripts/sketches47l/course.mjs`, https://claude.ai/artifact/1YydkqT5gKUcPU7xVFdRtW) — the model kept, drawn as an atlas contents page: a progress map of every lesson, each section a plate row with its own isometric drawing + outlined numeral + one square per lesson, the open section's lessons as a route; the lesson board's outline restyled to match. Claiming / proving skills are gone from both (owner 11-29: a lesson is done when walked; skills are the person's own, logged, never gated).
+
 **The sample sketch:** canvas board `AtlasLesson` (`scripts/sketches47l/lesson.mjs` → `docs/sketches/final/project/AtlasLesson.dc.html`), review copy https://claude.ai/artifact/CHpQUV4pxUB5WxcsEVHSVV — **a proposal, nothing built**.
 
 ## 1 · What the reference is
