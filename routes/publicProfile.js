@@ -34,7 +34,6 @@ export const REPORT_REASONS = Object.freeze([
   ["other", "Something else"],
 ]);
 export const REPORTS_PER_DAY = 5;
-export const PROVEN_NOTE = "“Proven on draft” means a check passed or a build linked, with its date — not a certification.";
 const PRIVATE_LINE = "This profile is private.";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -178,11 +177,9 @@ export function renderPublicProfile({ view, handle }, { origin = "", connect = f
   <div class="role">${x.logo ? `<img class="logo" src="${esc(x.logo)}" alt="">` : ""}<b>${esc(x.title || "")}</b><div>${companyLine(x)}</div>
     <div class="muted">${[ymLabel(x.start), x.current ? "now" : ymLabel(x.end)].filter(Boolean).join(" – ")}${durationLabel(x.start, x.current ? null : x.end) ? ` · ${esc(durationLabel(x.start, x.current ? null : x.end))}` : ""}${x.location ? ` · ${esc(x.location)}` : ""}</div>
     ${(x.bullets || []).length ? `<ul>${x.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</section>`);
-  if (s.skills) parts.push(`<section class="card" data-section="skills"><h2>Skills</h2><div class="cols">
-  <div><b>Proven on draft</b>${s.skills.proven.length ? `<ul>${s.skills.proven.map(p => `<li>${esc(p.name)} <span class="muted">· ${p.how === "built" ? "built something" : "passed a skill check"}${href(p.url) ? ` · <a href="${href(p.url)}" rel="nofollow noopener noreferrer" target="_blank">see it</a>` : ""}${p.at ? ` · ${day(p.at)}` : ""}</span></li>`).join("")}</ul>` : `<p class="muted">Nothing proven on draft yet.</p>`}</div>
-  <div><b>Also lists</b><p>${s.skills.fromResume.map(x => esc(x.name)).join(" · ") || `<span class="muted">—</span>`}</p></div>
-  </div><p class="muted" data-proven-note="">${esc(PROVEN_NOTE)}</p></section>`);
-  if (s.fit && !s.fit.thin && s.fit.ready != null) parts.push(`<section class="card" data-section="fit"><h2>Where they fit</h2><p>${esc(s.fit.ready)}% ready for ${esc(s.fit.role)}</p><p class="muted">${esc(s.fit.scope || "")}</p></section>`);
+  // ⛔ 47p (owner 11-28): one list — the "Proven on draft" column and its note went with proving a skill.
+  if (s.skills) parts.push(`<section class="card" data-section="skills"><h2>Skills</h2><p>${s.skills.fromResume.map(x => esc(x.name)).join(" · ") || `<span class="muted">—</span>`}</p></section>`);
+  if (s.fit && !s.fit.thin && s.fit.ready != null) parts.push(`<section class="card" data-section="fit"><h2>Where they fit</h2><p>${esc(s.fit.ready)}% of what ${esc(s.fit.role)} asks for is on their résumé</p><p class="muted">${esc(s.fit.scope || "")}</p></section>`);
   if (s.projects?.items?.length) parts.push(`<section class="card" data-section="projects"><h2>Projects</h2><ul>${s.projects.items.map(p => `<li><b>${esc(p.name)}</b>${p.description ? ` — ${esc(p.description)}` : ""}${(p.evidence || []).map(e => href(e.url) ? ` · <a href="${href(e.url)}" rel="nofollow noopener noreferrer" target="_blank">${esc(e.label || e.url)}</a>` : "").join("")}</li>`).join("")}</ul></section>`);
   if (s.achievements?.items?.length) parts.push(`<section class="card" data-section="achievements"><h2>Achievements</h2><ul>${s.achievements.items.map(a => `<li>${esc(a.title)}${a.year ? ` · ${esc(a.year)}` : a.at ? ` · ${day(a.at)}` : ""}${a.source === "atlas" ? ` <span class="muted">· finished on draft</span>` : ""}</li>`).join("")}</ul></section>`);
   if (s.education?.items?.length) parts.push(`<section class="card" data-section="education"><h2>Education</h2><ul>${s.education.items.map(e => `<li>${e.logo ? `<img class="logo" src="${esc(e.logo)}" alt="">` : ""}<b>${esc(e.school)}</b>${[e.degree, e.field].filter(Boolean).length ? ` — ${esc([e.degree, e.field].filter(Boolean).join(", "))}` : ""}${e.end ? ` · ${esc(ymLabel(e.end))}` : ""}</li>`).join("")}</ul></section>`);

@@ -24,7 +24,6 @@ import {
   computeEnhancementStatus,
   listProfileEnhancementHistory,
   listProfileSignalSuggestions,
-  setProfileSignalClaim,
   syncSelectedSkillSuggestions,
 } from "../services/profileSignalAggregator.js";
 import { mergeUniqueSignalLabels } from "../shared/profileSignals.js";
@@ -34,7 +33,7 @@ import { readProfile } from "../services/structuredProfile.js";
 import { prefillFromResumeText } from "../shared/resumePrefill.js";   // D184 B-7: the résumé's city for the sentence
 import { snapshotForReplace, pageDigest, refillFromResume, whatChanged, recordReplacement, dealAgain } from "../services/profileReplace.js";
 import { suggestChips } from "../services/chipSuggestions.js";   // D190 (47m): the wizard's suggestions, no model
-import { baseResumeText } from "../services/yourSkills.js";
+import { baseResumeText } from "../services/resumeSkills.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -478,7 +477,7 @@ export function createDomainProfilesRouter(db, anthropic, emitToUser = () => {},
       if (snap?.domainProfile) { try { familyPause = pauseOnFamilyMove(db, req.user.id, profile.id, snap.domainProfile); } catch (e) { console.warn("[b3] pause:", e.message); } }
       if (!isSample) {
         try { fields = followResumeFields(db, req.user.id, oldText, content); } catch (e) { console.warn("[a140] fields follow:", e.message); }
-        // ⭐ D183 P2: EVERY section re-fills, keeping hand edits and proven skills (was useResumeSuggestion, which replaced all).
+        // ⭐ D183 P2: EVERY section re-fills, keeping hand edits (was useResumeSuggestion, which replaced all).
         if (profile.is_active) { try { refill = refillFromResume(db, req.user.id); sections = !!refill.ok; } catch (e) { console.warn("[d183] sections refill:", e.message); } }
         // ⭐ D186-1: current title / company, years, country, portfolio — under the same never-overwrite-a-typed-value rule.
         try { fields = [...fields, ...fillExtras(db, req.user.id, content, { oldText })]; } catch (e) { console.warn("[d186] extras:", e.message); }
@@ -719,32 +718,7 @@ export function createDomainProfilesRouter(db, anthropic, emitToUser = () => {},
     });
   });
 
-  /**
-   * POST /:id/claims — the candidate asserting, or withdrawing, a claim on a suggested term (AG2).
-   *
-   * Distinct from POST /:id/suggestions, which is one-way and writes domain_profiles.selected_*.
-   * A claim is REVERSIBLE and touches only profile_signal_suggestions, so the same click can be
-   * taken back and nothing the user did not ask for is written to their profile.
-   *
-   * Body: { kind: "skill" | "action_verb", label: string, claimed?: boolean }
-   */
-  router.post("/:id/claims", (req, res) => {
-    const profile = db.prepare("SELECT * FROM domain_profiles WHERE id=? AND user_id=?")
-      .get(req.params.id, req.user.id);
-    if (!profile) return res.status(404).json({ error: "Profile not found" });
-    const label = typeof req.body?.label === "string" ? req.body.label : "";
-    if (!label.trim()) return res.status(400).json({ error: "label required" });
-    const kind = req.body?.kind === "action_verb" ? "action_verb" : "skill";
-    // Absent means claim. Withdrawing is the deliberate act and has to say so.
-    const claimed = req.body?.claimed !== false;
-    const suggestions = setProfileSignalClaim(db, {
-      userId: req.user.id, profileId: profile.id, kind, label, claimed,
-    });
-    res.json({
-      ...suggestions,
-      enhancement: computeEnhancementStatus(db, { userId: req.user.id, profileId: profile.id }),
-    });
-  });
+  // ⛔ 47p (owner 11-29): POST /:id/claims (AG2's "That's true of me") is removed — claiming a skill on an ATS card is gone.
 
   router.get("/:id/enhancement-history", (req, res) => {
     const profile = db.prepare("SELECT * FROM domain_profiles WHERE id=? AND user_id=?")

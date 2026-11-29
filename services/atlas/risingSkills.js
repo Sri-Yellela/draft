@@ -4,8 +4,8 @@
 //   • RISING = a technology's share of a subcategory's NEW postings (first seen in the last RECENT_DAYS) against its share
 //     in the BASELINE window before it (RECENT_DAYS … BASELINE_DAYS ago), from D179 (5)'s job_tech — each posting's own text.
 //     Minimum counts on both sides, so a skill named by three postings is never "rising".
-//   • THE BACKLOG ranks the rising skills by growth, lifted when Atlas has NO lesson for the skill (learnStepForNode) and by
-//     how many people hold the skill on their résumé while Atlas lacks it (atlas_skill_holds, D169). D177's unanswered asks
+//   • THE BACKLOG ranks the rising skills by growth, lifted when Atlas has NO lesson for the skill (learnStepForNode).
+//     (47p: the "people holding it" lift read D169's atlas_skill_holds, dropped with Your skills; peopleHolding is null.) D177's unanswered asks
 //     join here once the ask log exists (it waits on the owner: a privacy line + an opt-out) — the field is null until then.
 //   • A DRAFT OUTLINE may be made for a backlog row: steps + the register's sources that cover the term, each marked adapt
 //     (open-reuse / share-alike — with attribution) or link (link-only, gated, to-verify — never copied, D176). It is stored
@@ -85,18 +85,15 @@ export async function risingSkills(read, { now = nowS() } = {}) {
 /** The ranked backlog: rising skills, lifted when Atlas has no lesson and by the people who hold them. */
 export async function contentBacklog(db, read, { now = nowS(), limit = 40 } = {}) {
   const rising = await risingSkills(read, { now });
-  const holds = new Map(safe(() => db.prepare(`SELECT lower(name) AS k, COUNT(DISTINCT user_id) AS n FROM atlas_skill_holds GROUP BY lower(name)`).all(), [])
-    .map(r => [r.k, r.n]));
   const drafts = new Map(safe(() => db.prepare(`SELECT term, subcategory, status, id FROM atlas_backlog`).all(), [])
     .map(r => [`${r.subcategory}|${r.term}`, r]));
   const byTech = new Map();
   const learn = safe(() => learnContent(db), null);
   for (const r of rising) {
     const lesson = learn ? safe(() => learnStepForNode(db, { name: r.tech, term: r.tech.toLowerCase() }, learn), null) : null;
-    const held = holds.get(r.tech.toLowerCase()) || 0;
-    const score = r.pointsUp * (lesson ? 1 : 2) + held * 0.5;
+    const score = r.pointsUp * (lesson ? 1 : 2);
     const row = { ...r, subcategoryName: subName(r.subcategory), hasLesson: !!lesson, lesson: lesson ? (lesson.title || lesson.id || true) : null,
-      peopleHolding: held, unansweredAsks: null, score: Math.round(score * 10) / 10,
+      peopleHolding: null, unansweredAsks: null, score: Math.round(score * 10) / 10,
       draft: drafts.get(`${r.subcategory}|${r.tech}`) || null };
     if (!byTech.has(r.tech) || byTech.get(r.tech).score < row.score) byTech.set(r.tech, row);
   }
@@ -146,8 +143,8 @@ export function outlineFor(row, reg) {
       `What ${row.tech} is and where it sits in ${row.subcategoryName || row.subcategory} work — in our own words, with a neutral source linked.`,
       adapt.length ? `A first hands-on step, adapted from ${adapt[0].publisher} ${adapt[0].name} (${adapt[0].licenceClass}; attribution + licence notice).`
         : `A first hands-on step — no open-licence source covers it yet: write it ourselves, link the vendor docs.`,
-      `A quick check: three questions on when to reach for ${row.tech} and its trade-offs.`,
-      `Prove it: a small build that uses ${row.tech}, linked from the profile.`,
+      `Three practice questions on when to reach for ${row.tech} and its trade-offs.`,
+      `A small build that uses ${row.tech}, linked from the profile.`,
     ],
     sources,
     status: "draft",

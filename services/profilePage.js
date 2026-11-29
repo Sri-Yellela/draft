@@ -11,13 +11,14 @@
 //     is never put in the object, so it can never be sent (d183ServerOmitsHiddenSections).
 //   · THE HEADER — name, headline, location, years, the placement ("Fits <subcategory> · <level> · also <second>") read
 //     from the résumé with D179's taxonomy classifier and the onboarding's level rule, Open to work / referrals welcome.
-//   · SKILLS IN TWO COLUMNS — Proven in Atlas (D169 checked / built, with how and when) and From your résumé (claimed).
-//   · WHERE YOU FIT — D179 P6's subcategory readiness for the placement (only proven counts; claims shown as waiting).
+//   · SKILLS — From your résumé: the Profile's own list (47p, owner 11-28: the Proven column went with proving a skill).
+//   · WHERE YOU FIT — D179 P6's subcategory reading for the placement: the share of its asks that is on your résumé.
 //   · ACHIEVEMENTS — certifications / awards read from the résumé + modules finished in Atlas + hand-added ones.
 //   · LINKS — each with its kind (github / linkedin get their marks in the page; anything else its domain).
 // ⛔ No AI reads a profile for anyone but its owner's own features — nothing here calls a model.
 import { readProfile } from "./structuredProfile.js";
-import { listYourSkills, baseResumeText } from "./yourSkills.js";
+import { yourSkillList, baseResumeText } from "./resumeSkills.js";
+import { resolveTerms } from "./atlas/atlasStore.js";
 import { learningProof } from "./atlas/points.js";
 import { subcategoryReadiness } from "./atlas/roleReadiness.js";
 import { classifyPosting, taxonomy } from "./jobs/taxonomyClassify.js";
@@ -238,23 +239,17 @@ export function profilePage(db, userId, { now = new Date() } = {}) {
   const location = String(row.location || [row.city, row.state].filter(Boolean).join(", ") || "").trim() || null;
   const headline = vis.headline || row.current_job_title || exp[0]?.title || null;
 
-  // Skills: two columns. Proven = D169 checked / built (with how and when); From your résumé = still claimed.
-  const ys = safe(() => listYourSkills(db, userId), { skills: [] });
-  const proof = safe(() => learningProof(db, userId), { modules: [], skills: [], builds: [] });
-  const provenAt = new Map(proof.skills.map(x => [String(x.name).toLowerCase(), x]));
-  const proven = ys.skills.filter(x => x.state === "checked" || x.state === "built").map(x => {
-    const p = provenAt.get(String(x.name).toLowerCase());
-    return { name: x.name, key: x.key, how: x.state === "built" ? "built" : "checked", at: x.proof?.at || p?.at || null,
-      url: x.proof?.url || p?.url || null, slug: x.node?.slug || null };
-  });
-  const fromResume = ys.skills.filter(x => x.state === "claimed" && x.from === "profile")
-    .map(x => ({ name: x.name, key: x.key, slug: x.node?.slug || null, action: x.action }));
+  // Skills: the Profile's own list (one state since 47p — no proven / claimed columns).
+  const mine = safe(() => yourSkillList(db, userId, { seed: true }), []);
+  const proof = safe(() => learningProof(db, userId), { modules: [], builds: [] });
+  const slugs = safe(() => resolveTerms(db, mine.map(x => x.name)), {});
+  const fromResume = mine.map(x => ({ name: x.name, key: x.key, slug: slugs[x.name] || null }));
 
-  // Where you fit: the placement's readiness (only proven counts; claims are shown as waiting).
+  // Where you fit: the placement's reading — the share of its asks that is on your résumé.
   let fit = null;
   if (placement?.subcategory) {
     const r = safe(() => subcategoryReadiness(db, userId, placement.subcategory), null);
-    fit = r?.found ? { role: r.role?.name || placement.subName, thin: !!r.thin, ready: r.ready ?? null, waiting: r.waiting ?? null,
+    fit = r?.found ? { role: r.role?.name || placement.subName, thin: !!r.thin, ready: r.ready ?? null,
       scope: r.scope?.line || null, moves: (r.moves || []).slice(0, 3).map(m => ({ name: m.name, adds: m.adds, action: m.action, slug: m.slug })),
       line: r.line || null } : { role: placement.subName, thin: true, line: "Not enough postings yet to say how ready you are." };
   }
@@ -287,7 +282,7 @@ export function profilePage(db, userId, { now = new Date() } = {}) {
     sections: {
       about: { summary: s.summary || null },
       experience: { items: exp },
-      skills: { proven, fromResume, counts: { proven: proven.length, fromResume: fromResume.length } },
+      skills: { fromResume, counts: { fromResume: fromResume.length } },
       fit: fit ? { ...fit, placement } : null,
       projects: { items: s.projects || [] },
       achievements: { items: achievements },

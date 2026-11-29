@@ -28,7 +28,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import { ANTHROPIC_PRICING } from "../shared/anthropicModels.js";
 import { generateRequest } from "../services/toolsServiceRequests.js";
-import { listProfileClaims } from "../services/profileSignalAggregator.js";
+import { handAddedSkills } from "../services/resumeSkills.js";   // 47p: claims removed — the person's hand-added skills
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const MODEL = "claude-sonnet-5";
@@ -83,7 +83,7 @@ const baseResume = db.prepare("SELECT content FROM profile_base_resumes WHERE pr
   || db.prepare("SELECT content FROM base_resume WHERE user_id=?").get(userId)?.content || "";
 if (!baseResume) { console.error(`User ${userId} has no base résumé.`); process.exit(2); }
 let claims = null;
-try { claims = listProfileClaims(db, { userId, profileId: dp.id }); } catch { claims = null; }
+try { claims = handAddedSkills(db, userId); } catch { claims = null; }
 const includeSummary = dp.include_summary === 1;
 
 // ── the jobs ──────────────────────────────────────────────────────────────────────────────────

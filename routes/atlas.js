@@ -33,7 +33,7 @@
 // ⭐ A111 P3 · ONE ROLE AGAINST THE READER'S RÉSUMÉ (public; signed in, the reader's own have / missing — never stored):
 // ⭐ A228 (46r) · THE SKILL MAP (signed in; private):
 //   GET  /api/atlas/skill-map?role=<id or slug>  → services/atlas/skillMap.js skillMapFor: the jobs the reader can apply for
-//                                         (≥ 60 % of a job's asks, proven 1 · on the résumé 0.5), the histogram, the role's asks,
+//                                         (≥ 60 % of a job's asks, on the résumé 1), the histogram, the role's asks,
 //                                         Learn next (jobs per hour) and the roles to move to. 404 for an unknown role.
 //   GET  /api/atlas/role-fit?role=<slug or title>&job=<job_id>   → services/atlas/atlasRoleFit.js roleFitReading: the role's
 //                                         top 15 from the board, have / missing ("You cover 9 of this role's top 15"), the
@@ -230,7 +230,7 @@ export function createAtlasRouter(db) {
   };
   // ⭐ A111 P3 · the role against the reader's résumé (their Profile's skills, else the parsed résumé). Signed out: the role's
   // top skills with nothing marked as had. Private either way (it can carry the reader's skills), never cached shared.
-  // ⭐ D178-3 · readiness for a role: the share of its demand you have PROVEN (claims shown apart). Signed in; private.
+  // ⭐ D178-3 · a role against your résumé: the share of its demand that is on your résumé (47p: no proven / claimed). Signed in; private.
   // No role named → the person's aim on Your route (D143).
   // ⭐ A228 (46r) · THE SKILL MAP: for the person and a role (?role=<id or slug>; default the aim, else the current role,
   // else the biggest), the jobs they can apply for, how close they are to the rest, what the role asks, Learn next and the

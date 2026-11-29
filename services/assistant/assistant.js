@@ -20,7 +20,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { searchNodes, readNode } from "../atlas/atlasStore.js";
 import { fenceUntrusted, UNTRUSTED_DATA_RULE, checkModelOutput, describeViolations } from "../untrustedText.js";
-import { addSkill, yourSkillStates } from "../yourSkills.js";
+import { yourSkillList } from "../resumeSkills.js";
 import { sponsorshipFactFor } from "../kb/sponsorshipFacts.js";   // D190 T2: the company record, no model
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -33,14 +33,9 @@ export const ENABLED_KEY = "assistant_enabled";
 
 // ── the tools (docs/ASSISTANT.md §1: namespaced, least privilege, read and act separate, no userId parameter) ─────────
 // An act.* tool's `run(db, userId, args)` receives the user id from the SESSION (confirmAction's caller), never the model.
-export const ACT_TOOLS = Object.freeze({
-  "act.skills.add": Object.freeze({
-    what: "add one skill to the person's Your skills list (as claimed)",
-    args: (a) => { const name = String(a?.name ?? "").replace(/\s+/g, " ").trim().slice(0, 60); return name ? { name } : null; },
-    summary: (a) => `Add “${a.name}” to Your skills`,
-    run: (db, userId, a) => { const r = addSkill(db, userId, { name: a.name }); return { added: r.added, held: r.held }; },
-  }),
-});
+// ⛔ 47p (owner 11-28): act.skills.add ("add one skill to Your skills, as claimed") is removed with Your skills and claiming
+// a skill. A skill is added by the person on their Profile (logged, services/skillLog.js). The list is empty for now.
+export const ACT_TOOLS = Object.freeze({});
 const toolNames = new Set(Object.keys(ACT_TOOLS));
 if (toolNames.size !== Object.keys(ACT_TOOLS).length) throw new Error("assistant: duplicate tool name");
 
@@ -97,7 +92,7 @@ export function buildChatRequest({ question, retrieved }) {
     "Keep the answer short: at most 4 sentences, plain words.",
     `Pick at most ${MAX_LESSONS} lessons, ONLY by the slugs given in [lesson …] lines.`,
     "Give one next step the person can take on draft.",
-    `You may PROPOSE at most one action, only from this list: ${[...toolNames].map(n => `${n} (${ACT_TOOLS[n].what})`).join("; ")}. The person confirms it before anything happens; never say it is done.`,
+    toolNames.size ? `You may PROPOSE at most one action, only from this list: ${[...toolNames].map(n => `${n} (${ACT_TOOLS[n].what})`).join("; ")}. The person confirms it before anything happens; never say it is done.` : "Propose no action: \"action\" is always null.",
     "Say whether the material covered the question: covered, partial or gap.",
     'Reply with JSON only: {"answer": "...", "lessons": ["slug"], "next": "...", "action": null or {"tool": "act.…", "args": {…}}, "coverage": "covered" | "partial" | "gap"}',
     UNTRUSTED_DATA_RULE,
@@ -270,15 +265,12 @@ export function lookup(db, userId, { intent, args = {}, question = "" } = {}) {
       ...(fact.source?.url ? { links: [{ title: "The source file", href: fact.source.url }] } : {}) };
   }
   if (intent === "my_skills") {
-    let states = [];
-    try { states = yourSkillStates(db, userId); } catch { states = []; }
-    if (!states.length) return { tier: "T2", intent, text: "Your skills list is empty. Add skills in Atlas → Your skills, or upload a résumé.", links: [{ title: "Your skills", href: "/atlas" }] };
-    const proven = states.filter(s => s.state === "checked" || s.state === "built");
-    const list = (xs) => xs.slice(0, 12).map(s => s.name).join(", ") + (xs.length > 12 ? `, and ${xs.length - 12} more` : "");
-    return { tier: "T2", intent, text: proven.length
-      ? `You've proven ${plural(proven.length, "skill")}: ${list(proven)}. ${plural(states.length - proven.length, "more is", "more are")} claimed but not checked yet.`
-      : `You have ${plural(states.length, "skill")} (${list(states)}) — none proven yet. A quick check or a link to your work proves one.`,
-      links: [{ title: "Your skills", href: "/atlas" }] };
+    // ⛔ 47p (owner 11-28): one state — the skills on your Profile; no "proven" / "claimed" split.
+    let mine = [];
+    try { mine = yourSkillList(db, userId); } catch { mine = []; }
+    if (!mine.length) return { tier: "T2", intent, text: "Your Profile lists no skills yet. Add them in your Profile's Skills section, or upload a résumé.", links: [{ title: "Your profile", href: "/app/profile" }] };
+    const list = mine.slice(0, 12).map(s => s.name).join(", ") + (mine.length > 12 ? `, and ${mine.length - 12} more` : "");
+    return { tier: "T2", intent, text: `Your Profile lists ${plural(mine.length, "skill")}: ${list}.`, links: [{ title: "Your profile", href: "/app/profile" }] };
   }
   if (intent === "question") {
     const q = String(question || "").replace(/\s+/g, " ").trim().slice(0, MAX_QUESTION);

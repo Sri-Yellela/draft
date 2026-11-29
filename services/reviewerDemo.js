@@ -15,7 +15,8 @@
 import crypto from "node:crypto";
 import { hashPassword } from "./authSecurity.js";
 import { saveBaseResumeRecord } from "./simpleApplyProfile.js";
-import { addProfileSignalSuggestions, setProfileSignalClaim } from "./profileSignalAggregator.js";
+import { addProfileSignalSuggestions } from "./profileSignalAggregator.js";
+import { readProfile } from "./structuredProfile.js";
 import { setOverride, clearOverride } from "./userAdmin.js";
 import { liveOverride } from "./entitlementResolver.js";
 
@@ -154,7 +155,15 @@ export function seedReviewerDemo(db, { password = null, actorId = null } = {}) {
     }
     saveBaseResumeRecord(db, { userId, profileId }, DEMO_RESUME, "alex-rivera-resume.txt");
     addProfileSignalSuggestions(db, { userId, profileId, kind: "skill", labels: [...DEMO_CLAIMS] });
-    for (const label of DEMO_CLAIMS) setProfileSignalClaim(db, { userId, profileId, kind: "skill", label, claimed: true });
+    // ⭐ 47p (owner 11-29: claiming on an ATS card removed; "they initiate the skill … they get it"): the three are the
+    // candidate's own HAND-ADDED skills on the Profile (source 'user'), which the BYOM brief and patch guard accept as theirs.
+    try { readProfile(db, userId); } catch { /* the Profile opened from the résumé first, so its seed never wipes the hand-added rows */ }
+    try {
+      const have = new Set(db.prepare(`SELECT LOWER(name) FROM profile_skills WHERE user_id = ?`).pluck().all(userId));
+      let pos = db.prepare(`SELECT COALESCE(MAX(position), -1) + 1 FROM profile_skills WHERE user_id = ?`).pluck().get(userId);
+      for (const label of DEMO_CLAIMS) if (!have.has(label.toLowerCase()))
+        db.prepare(`INSERT INTO profile_skills (user_id, name, category, position, source) VALUES (?, ?, NULL, ?, 'user')`).run(userId, label, pos++);
+    } catch (e) { console.warn("[reviewer-demo] skills:", e.message); }
     if (liveOverride(db, userId, "byo_daily_cap")?.value_json !== JSON.stringify(DEMO_DAILY_CAP)) {
       setOverride(db, { userId, featureKey: "byo_daily_cap", value: DEMO_DAILY_CAP, reason: "reviewer account (D86 §6)", actorId });
     }

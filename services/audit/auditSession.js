@@ -9,15 +9,14 @@
 //       distance = the Learn pieces and Atlas pages linked to the MISSED items only; the open roles that match the bar
 //       (the role card's own count) — signed in, the board filtered to the role.
 // T07 · keep it: a signed-in person claims the token ONCE — the result is theirs, the role becomes the navigator's
-//       destination (setAim), the skills they were strong on become CHECKED on Your skills (skill_proofs via 'audit'),
-//       and the missed ones are what the route then shows (the navigator reads the gaps against the aim).
+//       destination (setAim), and the missed ones are what the route then shows (the navigator reads the gaps against
+//       the aim). (47p: the strong skills no longer become "checked" — proving a skill was removed, owner 11-28.)
 // ⛔ D17: no model. ⛔ Copy: "strong / to work on", never a score out of 100 or a pass / fail.
 import crypto from "node:crypto";
 import { auditRoles, roleCard } from "./auditRoleCard.js";
 import { questions, servedQuestion, recordAnswer, isStructured } from "../learn/learnQuestions.js";
 import { learnContent } from "../learn/learnContent.js";
 import { learnStepInfo, learnStepPath } from "../learn/learnLinks.js";
-import { skillKey } from "../yourSkills.js";
 
 export const AUDIT = Object.freeze({ QUESTIONS: 6, PURGE_DAYS: 30 });
 const bad = (status, code, message) => Object.assign(new Error(message), { status, code });
@@ -135,11 +134,7 @@ export function claimAudit(db, token, userId, { setAim = null, now = Math.floor(
   db.transaction(() => {
     const r = db.prepare(`UPDATE audit_sessions SET claimed_by = ?, claimed_at = ? WHERE token = ? AND claimed_at IS NULL`).run(userId, now, s.token);
     if (!r.changes) throw bad(409, "already_kept", "This result has already been kept.");
-    // The skills they were strong on become CHECKED on Your skills (D169), proven by the audit.
-    for (const sk of result.strong) {
-      db.prepare(`INSERT INTO skill_proofs (user_id, skill_key, skill, state, via, created_at) VALUES (?, ?, ?, 'checked', 'audit', ?)`)
-        .run(userId, skillKey(sk), sk, now);
-    }
+    // ⛔ 47p (owner 11-28): the strong skills no longer become CHECKED on Your skills — proving a skill is gone.
   })();
   // The role becomes the navigator's destination (D143); its route then reads the gaps.
   let aimed = false;

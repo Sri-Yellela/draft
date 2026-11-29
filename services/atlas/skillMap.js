@@ -1,17 +1,16 @@
 // services/atlas/skillMap.js — ⭐ A228 (46r, owner 11-16 "Build it" on docs/sketches/A228-ab-combined.html) · THE SKILL MAP
 // as one reading: for one person and one role, how many of the role's open jobs they can apply for today, how close they
-// are to every other job (a 10-bin histogram), what the role's jobs ask for (by family), the shortest order to learn or
-// prove the next skills (jobs gained per hour), and the neighbouring roles they could move to.
+// are to every other job (a 10-bin histogram), what the role's jobs ask for (by family), the shortest order to learn the
+// next skills (jobs gained per hour), and the neighbouring roles they could move to.
 //
 // ⛔ D190: nothing here calls a model — every number is COUNTED from atlas_posting_match (the ONE matcher's reading of
-// each open posting, services/atlas/atlasLive.js) and the person's own skill states (services/yourSkills.js).
+// each open posting, services/atlas/atlasLive.js) and the person's own skills (services/resumeSkills.js yourSkillList).
 //
 // ONE DEFINITION of "a job you can apply for" (it replaces the three "have for a role" readings A228 found):
-//   a posting's share = Σ credit(ask) / its asks, credit: proven 1 · on the résumé 1 · not yet 0 (⭐ owner 11-17,
-//   46s: "counts in full" — at 0.5 nobody without a proof could ever reach the line; proof is drawn, not counted);
-//   applicable ⇔ share ≥ SKILL_MAP.APPLY_SHARE.
-// The sketch's "last used before 2024 = 0.25" rule is DROPPED: a claimed skill carries no date (profile_skills has no
-// recency column — docs/A228_SKILL_MAP.md §3), so every claim counts the same (in full since owner 11-17).
+//   a posting's share = Σ credit(ask) / its asks, credit: on your résumé 1 · not yet 0 (⭐ owner 11-17 "counts in full";
+//   ⛔ 47p, owner 11-28: one state — there is no claimed / proven split any more); applicable ⇔ share ≥ SKILL_MAP.APPLY_SHARE.
+// The sketch's "last used before 2024 = 0.25" rule is DROPPED: a skill carries no date (profile_skills has no recency
+// column — docs/A228_SKILL_MAP.md §3), so every skill counts the same.
 //
 // ⛔ PERFORMANCE (memory: sync SQL on the one thread froze production — A126, A158, A162, A186). The per-role COMPACT INDEX
 // (posting → its ask node ids, its level, its company; and node → the postings asking for it) is built ONCE per process
@@ -30,7 +29,7 @@ import { aliasesOf, termOf, headingStrippedNames } from "./atlasStore.js";
 import { categoryIndex, roleCategory, registryCached } from "./atlasCategories.js";
 import { familyName } from "../../shared/atlasFamilies.js";
 import { LEVELS_READ } from "../../shared/postingLevel.js";
-import { yourSkillStates } from "../yourSkills.js";
+import { yourSkillList } from "../resumeSkills.js";
 import { aimRoleFor, NAVIGATOR } from "../navigator.js";
 import { learnStepForNode } from "../learn/learnLinks.js";
 
@@ -38,8 +37,8 @@ import { learnStepForNode } from "../learn/learnLinks.js";
 export const SKILL_MAP = Object.freeze({
   /** a job you can apply for: you have at least this share of what it asks (credit-weighted) */
   APPLY_SHARE: 0.6,
-  /** credit per state — proven (a check passed, a build, a proof link) · on the résumé (claimed) · not yet */
-  CREDIT: Object.freeze({ proven: 1, claimed: 1, missing: 0 }),
+  /** credit per state — on your résumé · not yet (one state since 47p) */
+  CREDIT: Object.freeze({ on: 1, missing: 0 }),
   /** the histogram's bins (0–10 %, 10–20 %, … 90–100 %) */
   BINS: 10,
   /** the role's most-asked skills drawn in the map / list */
@@ -48,9 +47,9 @@ export const SKILL_MAP = Object.freeze({
   LEVEL_FILL_MIN: 0.2,
   /** Learn next: at most this many steps */
   ROUTE_STEPS: 5,
-  /** …chosen among the role's this-many most-asked skills not yet proven (keeps a step's arithmetic bounded) */
+  /** …chosen among the role's this-many most-asked skills not yet yours (keeps a step's arithmetic bounded) */
   ROUTE_CANDIDATES: 40,
-  /** ⚠ an ESTIMATE, not a measurement: the hours to prove a skill that has no atlas_resources.hours of its own */
+  /** ⚠ an ESTIMATE, not a measurement: the hours to learn a skill that has no atlas_resources.hours of its own */
   HOURS_FALLBACK: 20,
   /** the companies named under a step (the most frequent among the jobs that step opens) */
   STEP_COMPANIES: 4,
@@ -158,26 +157,23 @@ export function skillMapIndex(db, { clock = () => performance.now() } = {}) {
 // ── the person ──────────────────────────────────────────────────────────────────────────────────
 
 /**
- * The person's credit per Atlas node: proven (checked / built) 1, claimed 1 (owner 11-17) — the same names and states Your skills
- * reads (yourSkillStates), matched to nodes by term and confirmed alias (as Your map does, atlasMe.js).
- * @returns {{ credit: Map(nodeId → 1), proven: Set(nodeId), counts: { proven, claimed }, hash }} — `proven` keeps the state the
- *   map draws (solid vs hatched) now that both count the same
+ * The person's credit per Atlas node: 1 for each of their skills (yourSkillList — the same list Your map reads), matched to
+ * nodes by term and confirmed alias (as Your map does, atlasMe.js). @returns {{ credit: Map(nodeId → 1), counts: { on }, hash }}
  */
 export function personCredit(db, userId, index) {
-  const credit = new Map(), proven = new Set();
-  for (const s of safe(() => yourSkillStates(db, userId), [])) {
+  const credit = new Map();
+  for (const s of safe(() => yourSkillList(db, userId), [])) {
     const t = termOf(s.name);
     if (!t) continue;
-    const isProven = s.state === "checked" || s.state === "built";
-    const c = isProven ? SKILL_MAP.CREDIT.proven : SKILL_MAP.CREDIT.claimed;
+    const c = SKILL_MAP.CREDIT.on;
     const idsOf = (tt) => [tt, ...safe(() => aliasesOf(db, tt), [])].flatMap(term => index.termToIds.get(term) || []);
     let ids = idsOf(t);
     // 46s: "Languages Java" (a heading glued to the first skill of a résumé line) → "Java"
     if (!ids.length) for (const rest of headingStrippedNames(s.name)) { const tt = termOf(rest); ids = tt ? idsOf(tt) : []; if (ids.length) break; }
-    for (const id of ids) { if ((credit.get(id) || 0) < c) credit.set(id, c); if (isProven) proven.add(id); }
+    for (const id of ids) if ((credit.get(id) || 0) < c) credit.set(id, c);
   }
-  const hash = [...credit.entries()].sort((a, b) => a[0] - b[0]).map(([id, c]) => `${id}:${c}${proven.has(id) ? "p" : ""}`).join(",");
-  return { credit, proven, counts: { proven: proven.size, claimed: credit.size - proven.size }, hash };
+  const hash = [...credit.entries()].sort((a, b) => a[0] - b[0]).map(([id, c]) => `${id}:${c}`).join(",");
+  return { credit, counts: { on: credit.size }, hash };
 }
 
 // ── the arithmetic (PURE over the index and a credit map) ──────────────────────────────────────────
@@ -220,8 +216,8 @@ export function coverageOf(r, credit) {
 }
 
 /**
- * ⭐ Learn next — GREEDY: each step the not-yet-proven skill (missing → "Learn", on the résumé only → "Prove") that adds
- * the most applicable jobs per hour; proving it sets its credit to 1. Pure over the role's index.
+ * ⭐ Learn next — GREEDY: each step the skill not yet on the résumé that adds the most applicable jobs per hour; learning
+ * it sets its credit to 1. Pure over the role's index.
  * @param hoursOf (nodeId) → { hours, estimated }
  * @returns [{ id, kind, gain, total, hours, estimated, opened: Int32Array }]
  */
@@ -231,13 +227,13 @@ export function greedyRoute(r, credit, hoursOf, { steps = SKILL_MAP.ROUTE_STEPS,
   const have = new Map(credit);
   let total = 0;
   for (let i = 0; i < r.n; i++) if (meets(cur[i], len[i])) total++;
-  const pool = [...r.askCount.entries()].filter(([id]) => (have.get(id) || 0) < SKILL_MAP.CREDIT.proven)
+  const pool = [...r.askCount.entries()].filter(([id]) => (have.get(id) || 0) < SKILL_MAP.CREDIT.on)
     .sort((a, b) => b[1] - a[1] || a[0] - b[0]).slice(0, candidates).map(([id]) => id);
   const out = [];
   for (let k = 0; k < steps && pool.length; k++) {
     let best = null;
     for (const id of pool) {
-      const add = Math.round(2 * (SKILL_MAP.CREDIT.proven - (have.get(id) || 0)));
+      const add = Math.round(2 * (SKILL_MAP.CREDIT.on - (have.get(id) || 0)));
       let gain = 0;
       for (const i of r.byNode.get(id) || []) if (!meets(cur[i], len[i]) && meets(cur[i] + add, len[i])) gain++;
       const h = hoursOf(id);
@@ -248,8 +244,8 @@ export function greedyRoute(r, credit, hoursOf, { steps = SKILL_MAP.ROUTE_STEPS,
     const opened = [];
     for (const i of r.byNode.get(best.id) || []) { if (!meets(cur[i], len[i]) && meets(cur[i] + best.add, len[i])) opened.push(i); cur[i] += best.add; }
     total += best.gain;
-    out.push({ id: best.id, kind: (have.get(best.id) || 0) > 0 ? "prove" : "learn", gain: best.gain, total, hours: best.h.hours, estimated: best.h.estimated, opened: Int32Array.from(opened) });
-    have.set(best.id, SKILL_MAP.CREDIT.proven);
+    out.push({ id: best.id, kind: "learn", gain: best.gain, total, hours: best.h.hours, estimated: best.h.estimated, opened: Int32Array.from(opened) });
+    have.set(best.id, SKILL_MAP.CREDIT.on);
     pool.splice(pool.indexOf(best.id), 1);
   }
   return out;
@@ -295,7 +291,7 @@ function chooseRole(db, userId, index, asked) {
 }
 
 const nodeOut = (index, id) => { const n = index.idx.byId.get(id); return n ? { id, slug: n.slug, name: n.name, thumb: index.thumbs.get(id) || null } : null; };
-const stateOf = (person, id) => (person.proven?.has(id) ? "proven" : (person.credit.get(id) || 0) > 0 ? "claimed" : "missing");
+const stateOf = (person, id) => ((person.credit.get(id) || 0) > 0 ? "on" : "missing");
 
 /**
  * ⭐ THE SKILL MAP for one person and one role (GET /api/atlas/skill-map).

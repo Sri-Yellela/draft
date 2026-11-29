@@ -20,6 +20,7 @@ import { readAutoSettings } from "../shared/autoSettings.js";
 import { degreeKey } from "../shared/eligibility.js";
 import { evidenceMap, evidenceKey, rekeyEvidence } from "./proofLinks.js";
 import { markBacking } from "./resumeClaimGuard.js";
+import { logSkill, skillChanges } from "./skillLog.js";   // 47p: hand-added / removed skills are logged
 // ⛔ A140 (owner 11-08): a fictional sample résumé (the removed trial's) never fills or is offered as the person's profile.
 import { activeTrialSampleId } from "./sampleResumes.js";
 
@@ -471,11 +472,15 @@ export function saveSection(db, userId, section, body, nowSec = Math.floor(Date.
   }
   if (section === "skills") {
     const items = list(body?.items).map(x => ({ name: str(typeof x === "string" ? x : x?.name, 60), category: str(x?.category, 60) })).filter(x => x.name);
-    const srcOf = keptSource(db.prepare(`SELECT name, category, source FROM profile_skills WHERE user_id = ? ORDER BY position, id`).all(userId),
-      (x) => sig([String(x.name || "").toLowerCase(), x.category || null]));
+    const prior = db.prepare(`SELECT name, category, source FROM profile_skills WHERE user_id = ? ORDER BY position, id`).all(userId);
+    const srcOf = keptSource(prior, (x) => sig([String(x.name || "").toLowerCase(), x.category || null]));
+    // ⭐ 47p (owner 11-29): a skill the person adds or removes by hand is theirs — no gate — and it is LOGGED (who, what, when).
+    const { added, removed } = skillChanges(prior.map(r => r.name), items.map(x => x.name));
     db.transaction(() => {
       db.prepare(`DELETE FROM profile_skills WHERE user_id = ?`).run(userId);
       items.forEach((x, i) => db.prepare(`INSERT INTO profile_skills (user_id, name, category, position, source) VALUES (?, ?, ?, ?, ?)`).run(userId, x.name, x.category, i, srcOf(x)));
+      for (const s of added) logSkill(db, { userId, skill: s, action: "add", source: "profile" });
+      for (const s of removed) logSkill(db, { userId, skill: s, action: "remove", source: "profile" });
     })();
     return;
   }

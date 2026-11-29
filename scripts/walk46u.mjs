@@ -83,7 +83,7 @@ try {
         first: [...document.querySelectorAll("a[data-place-item]")].map(a => a.getAttribute("data-place-item")).slice(0, 3),
         current: document.querySelector("a[data-place-item][aria-current]")?.getAttribute("data-place-item") || null }));
       await shot("atlas");
-      say(`default ${theme} ${w}`, nav.panel === "your-map" && nav.body && nav.drawn && !nav.raw && nav.first.join() === "your-map,your-run,your-skills" && !(await hscroll()) && !errors.length, JSON.stringify({ ...nav, errors: errors.slice(0, 2) }));
+      say(`default ${theme} ${w}`, nav.panel === "your-map" && nav.body && nav.drawn && !nav.raw && nav.first.slice(0, 2).join() === "your-map,your-run" /* 47p: your-skills removed */ && !(await hscroll()) && !errors.length, JSON.stringify({ ...nav, errors: errors.slice(0, 2) }));
 
       // 2 · the Library: books on a shelf
       errors.length = 0;

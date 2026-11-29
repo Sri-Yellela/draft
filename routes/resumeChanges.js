@@ -13,7 +13,7 @@ import express from "express";
 import { compareResumes } from "../services/resumeChanges.js";
 import { getBaseUpload, listBaseUploads } from "../services/baseResumeHistory.js";
 import { readResumeArtifact, SOURCES } from "../services/applicationArtifacts.js";
-import { listProfileClaims } from "../services/profileSignalAggregator.js";
+import { handAddedSkills } from "../services/resumeSkills.js";   // 47p: the person's own hand-added skills, no ATS-card claims
 
 const parseJson = (v) => { try { return v ? JSON.parse(v) : null; } catch { return null; } };
 const sha = (s) => crypto.createHash("sha256").update(String(s ?? ""), "utf8").digest("hex");
@@ -79,7 +79,7 @@ export function createResumeChangesRouter({ db, requireAuth }) {
       if (!from) return { status: 404, body: { error: "That résumé is not one of yours." } };
     }
     const profileId = base?.upload?.profile_id ?? profileOf(userId, jobId);
-    const claims = profileId != null ? listProfileClaims(db, { userId, profileId }) : { skills: [] };
+    const claims = handAddedSkills(db, userId);
     const result = compareResumes({ before: from.content, after: to.content, base: base?.upload?.content ?? from.content, claims, afterReport: to.report });
     const first = versions[0];
     const scores = [

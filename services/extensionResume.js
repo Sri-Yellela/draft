@@ -32,7 +32,7 @@ import { draftSlots, slotsExhausted } from "./draftSlots.js";
 import { hashBase, normaliseUploadHashes } from "./baseResumeHistory.js";
 import { getBaseResumeRecord } from "./simpleApplyProfile.js";
 import { compareResumes } from "./resumeChanges.js";
-import { listProfileClaims } from "./profileSignalAggregator.js";
+import { handAddedSkills } from "./resumeSkills.js";   // 47p: the person's own hand-added skills, no ATS-card claims
 import { jobOnUsersBoard } from "./manualHandoff.js";
 import { USER_HIDDEN_GENERATION_FIELDS } from "./costVisibility.js";
 import { sanitiseResumeHtml } from "./resumePreviewSanitiser.js";
@@ -328,7 +328,7 @@ export function createExtensionResumeService({ db, generate, preflight = () => n
     try {
       const upload = v.base_upload_id ? db.prepare("SELECT content, profile_id FROM base_resume_uploads WHERE id = ? AND user_id = ?").get(v.base_upload_id, g.user_id) : null;
       if (!upload) return null;
-      const claims = upload.profile_id != null ? listProfileClaims(db, { userId: g.user_id, profileId: upload.profile_id }) : { skills: [] };
+      const claims = handAddedSkills(db, g.user_id);
       const out = compareResumes({ before: upload.content, after: v.html, base: upload.content, claims, afterReport: parseJson(v.ats_report) });
       return { summary: out.summary, sections: out.sections, roleChanges: out.roleChanges };
     } catch (e) { log.warn?.("[extension-resume] change set:", e?.message); return null; }

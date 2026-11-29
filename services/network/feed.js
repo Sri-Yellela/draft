@@ -17,7 +17,9 @@ import { jobPath } from "../jobs/publicJobPage.js";
 
 export const POST_MAX = 2000, COMMENT_MAX = 1000, FEED_PAGE = 30;
 export const POSTS_PER_DAY = 20, COMMENTS_PER_DAY = 100;
-export const SHARE_KINDS = Object.freeze({ checks: "An Atlas check you passed", new_role: "A new role you started" });
+// ⛔ 47p (owner 11-28): "checks" (an Atlas check you passed) is gone with proving a skill — migration 286 dropped skill_proofs
+// and its trigger and retired the old check posts; network_share_prefs.checks stays as an unread column.
+export const SHARE_KINDS = Object.freeze({ new_role: "A new role you started" });
 const DAY = 86400;
 const bad = (status, code, message) => Object.assign(new Error(message), { status, code });
 const now0 = () => Math.floor(Date.now() / 1000);
@@ -126,7 +128,7 @@ export function removeOwn(db, me, kind, id) {
 
 /** What you share — every kind OFF until the person turns it on. */
 export function sharePrefs(db, me) {
-  const r = db.prepare(`SELECT checks, new_role FROM network_share_prefs WHERE user_id = ?`).get(me) || { checks: 0, new_role: 0 };
+  const r = db.prepare(`SELECT new_role FROM network_share_prefs WHERE user_id = ?`).get(me) || { new_role: 0 };
   return { kinds: Object.entries(SHARE_KINDS).map(([key, label]) => ({ key, label, on: !!r[key] })) };
 }
 export function setSharePref(db, me, key, on) {
@@ -137,16 +139,15 @@ export function setSharePref(db, me, key, on) {
 }
 
 /**
- * A proof moment of `kind` — written ONLY when the person turned that kind on. (An Atlas check passed is written by
- * migration 263's trigger on skill_proofs; a new role calls this from the profile's experience change.)
+ * A proof moment of `kind` — written ONLY when the person turned that kind on. (A new role calls this from the profile's
+ * experience change; 47p: the Atlas-check kind and its trigger are gone.)
  */
 export function recordProofMoment(db, userId, kind, label) {
   if (!(kind in SHARE_KINDS)) return null;
   const on = db.prepare(`SELECT ${kind} FROM network_share_prefs WHERE user_id = ?`).pluck().get(userId);
   if (!on) return null;
-  const proofKind = kind === "checks" ? "check" : kind;
   return Number(db.prepare(`INSERT INTO network_posts (author_id, kind, proof_kind, proof_label) VALUES (?, 'proof', ?, ?)`)
-    .run(userId, proofKind, String(label || "").slice(0, 200)).lastInsertRowid);
+    .run(userId, kind, String(label || "").slice(0, 200)).lastInsertRowid);
 }
 
 // ⭐ D180 (4) (45s): *started a new role* — the proof moment's hook. A save of the Experience section that ADDS a current role

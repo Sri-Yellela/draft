@@ -13,27 +13,8 @@ import { PROOF_PAGE_NOTE, HANDLE_RE } from "../services/proofLinks.js";
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-const day = (t) => (Number(t) > 0 ? new Date(Number(t) * 1000).toISOString().slice(0, 10) : "");
-// Only an http(s) address becomes a link (the write paths validate them too — this page never trusts that alone).
-const link = (url, label) => (/^https?:\/\//i.test(String(url || "")) ? `<a href="${esc(url)}" rel="nofollow noopener noreferrer" target="_blank">${esc(label)}</a>` : "");
 
-/**
- * ⭐ D178-4 · what they proved in Atlas (only when they switched it on — page.learning is null otherwise). Proof with dates:
- * modules finished, skills passed in a quick check or shown with a build, builds linked. No points, no level, no badge.
- */
-export function renderLearning(l) {
-  if (!l) return "";
-  const rows = [];
-  if (l.modules.length) rows.push(`<h3>Modules finished</h3><ul>${l.modules.map(m => `<li>${esc(m.title)} <span class="kind">${day(m.at)}</span></li>`).join("")}</ul>`);
-  if (l.skills.length) rows.push(`<h3>Skills</h3><ul>${l.skills.map(s => `<li>${esc(s.name)} <span class="kind">· ${s.how === "built" ? "shown with a build" : "passed a one-minute quick check"} · ${day(s.at)}</span>${s.url ? ` ${link(s.url, "the build")}` : ""}</li>`).join("")}</ul>`);
-  if (l.builds.length) rows.push(`<h3>Builds</h3><ul>${l.builds.map(b => `<li>${esc(b.lesson)} <span class="kind">· ${day(b.at)}</span> ${link(b.url, "the build")}</li>`).join("")}</ul>`);
-  return `
-    <section class="project" data-proof-learning="">
-      <h2>Proven in Atlas</h2>
-      <p class="none">What they finished and practised in draft's Atlas, each with its date: a module counts when every lesson in it is done; a skill when they passed its quick check or linked a build.</p>
-      ${rows.length ? rows.join("") : `<p class="none">Nothing finished in Atlas yet.</p>`}
-    </section>`;
-}
+// ⛔ 47p (owner 11-28): D178-4's "Proven in Atlas" section (renderLearning) is removed with proving a skill.
 
 /** The page's HTML for a proofPageFor() result. Exported for the tests. */
 export function renderProofPage(page) {
@@ -73,15 +54,14 @@ export function renderProofPage(page) {
 <main>
   <h1>${esc(title)}</h1>
   ${projects}
-  ${renderLearning(page.learning)}
   <footer data-proof-note="">${esc(PROOF_PAGE_NOTE)}</footer>
 </main>
 </body>
 </html>`;
 }
 
-// ⭐ D183 P3 (owner 11-08): /p/<handle> REDIRECTS (301) to the profile's public page /in/<handle> — its projects and
-// "Proven in Atlas" are the public page's Projects and Skills sections now, and a person who had this page ON starts
+// ⭐ D183 P3 (owner 11-08): /p/<handle> REDIRECTS (301) to the profile's public page /in/<handle> — its projects are the
+// public page's Projects section now, and a person who had this page ON starts
 // Public for those two sections (migration 245). renderProofPage stays for the tests that pin what it never shows.
 export default function proofPageRoutes(app, db) {
   app.get("/p/:handle", (req, res) => {

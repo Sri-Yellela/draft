@@ -189,27 +189,25 @@ export async function publicSuggest(db, read, q, { limit = 5, kind = null } = {}
 
 /**
  * ⭐ D179 P4b · YOUR MATCH (signed in) — of the company's top technologies (its stack, ≥ 2 postings, 180 days), which the
- * person has PROVEN (D169's Your skills: checked or built), which they only list (claimed), and which are missing — each
- * missing one with its Atlas page when it has one ("learn what they use"). The page never shows this signed out.
+ * person lists (their skills — one state since 47p, owner 11-28: no "proven") and which are missing — each missing one with
+ * its Atlas page when it has one ("learn what they use"). The page never shows this signed out.
  */
-// ⭐ 46t · ONE CUT for "you've proven N of their top M": the company page and the extension's posting facts read the same
+// ⭐ 46t · ONE CUT for "N of their top M on your résumé": the company page and the extension's posting facts read the same
 // top M of the company's stack (the extension cut at 8 while the page cut at 12 — the same company read two ways).
 export const COMPANY_MATCH_TOP = 12;
-export function companyMatchFor(db, slug, userId, { yourSkillStates, top = COMPANY_MATCH_TOP } = {}) {
+export function companyMatchFor(db, slug, userId, { yourSkillList, top = COMPANY_MATCH_TOP } = {}) {
   const page = publicCompany(db, slug);
   if (!page) return null;
   const techs = Object.values(page.stack?.groups || {}).flat().sort((a, b) => b.postings - a.postings).slice(0, top);
-  if (!techs.length) return { of: 0, proven: [], listed: [], missing: [] };
-  const mine = new Map();
-  try { for (const s of yourSkillStates(db, userId)) mine.set(String(s.name).toLowerCase(), s.state); } catch { /* no skills */ }
-  const proven = [], listed = [], missing = [];
+  if (!techs.length) return { of: 0, listed: [], missing: [] };
+  const mine = new Set();
+  try { for (const s of yourSkillList(db, userId)) mine.add(String(s.name).toLowerCase()); } catch { /* no skills */ }
+  const listed = [], missing = [];
   for (const t of techs) {
-    const st = mine.get(String(t.tech).toLowerCase());
-    if (st === "checked" || st === "built") proven.push(t.tech);
-    else if (st) listed.push(t.tech);
+    if (mine.has(String(t.tech).toLowerCase())) listed.push(t.tech);
     else missing.push({ tech: t.tech, atlasSlug: t.atlasSlug || null });
   }
-  return { of: techs.length, proven, listed, missing };
+  return { of: techs.length, listed, missing };
 }
 
 /** A company record's id from its page slug (or its name alias, as publicCompany resolves it), or null. */

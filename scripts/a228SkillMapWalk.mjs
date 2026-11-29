@@ -81,11 +81,11 @@ try {
     const top = [...counts.entries()].filter(([id]) => ["skill", "tool", "stack"].includes(nodes.get(id)?.kind)).sort((a, b) => b[1] - a[1]).slice(0, 14).map(([id]) => nodes.get(id));
     const mine = [top[0], top[1], top[3], top[5], top[6], top[8], top[11]].filter(Boolean);
     mine.forEach((n, i) => db.prepare(`INSERT INTO profile_skills (user_id, name, position, source) VALUES (?, ?, ?, 'user')`).run(uid, n.name, i));
-    for (const n of mine.slice(0, 3)) db.prepare(`INSERT INTO skill_proofs (user_id, skill_key, skill, state, via) VALUES (?, ?, ?, 'checked', 'check')`).run(uid, n.term, n.name);
+    // 47p: no proofs — claiming / proving a skill was removed (owner 11-28); every Profile skill is simply on the résumé
     db.prepare(`INSERT INTO navigator_routes (user_id, aim_slug, aim_set_by, aim_at) VALUES (?, ?, 'user', unixepoch()) ON CONFLICT(user_id) DO UPDATE SET aim_slug = excluded.aim_slug`).run(uid, nodes.get(role).slug);
     db.prepare(`UPDATE user_profile SET current_job_title = ? WHERE user_id = ?`).run(nodes.get(big[0].role_id).name, uid);
     db.close();
-    console.log(`skills: ${mine.map(n => n.name).join(", ")} (3 proven) · aim ${nodes.get(role).name} · today ${nodes.get(big[0].role_id).name}`);
+    console.log(`skills: ${mine.map(n => n.name).join(", ")} · aim ${nodes.get(role).name} · today ${nodes.get(big[0].role_id).name}`);
   }
   const t1 = performance.now();
   const first = await api("/api/atlas/skill-map");

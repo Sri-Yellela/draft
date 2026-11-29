@@ -7531,4 +7531,36 @@ export const MIGRATIONS = [
         );
       `,
     },
+    {
+      // ⛔ 47p (owner 11-28: "i would like to get rid off claiming a skill … and prove a skill, both of which dont make sense
+      // and everything built around these should be dumped right away"; 11-29: "its their resume we cant gate it … they
+      // initiate the skill claim they get it and we record it as such. we can instead log this") · CLAIMING / PROVING A SKILL
+      // REMOVED. Drops D142's readiness bank (217), D169's proofs, quick checks and curator holds (223 — the network trigger
+      // on skill_proofs goes first, 263), the two proof kinds' points (226 keeps the table), the old "check" posts (retired,
+      // not deleted) and the public page's learning switch (227). ADDS profile_skill_log: every skill the person adds or
+      // removes by hand — who, what, when, from where (services/skillLog.js); append-only, goes with the account, moves on a
+      // merge, in the export. No model reads or writes any of it (D190).
+      id: "286_drop_skill_claims_and_proofs",
+      sql: `
+        DROP TRIGGER IF EXISTS network_proof_check;
+        DROP TABLE IF EXISTS readiness_answers;
+        DROP TABLE IF EXISTS readiness_checks;
+        DROP TABLE IF EXISTS readiness_questions;
+        DROP TABLE IF EXISTS skill_proofs;
+        DROP TABLE IF EXISTS skill_quick_checks;
+        DROP TABLE IF EXISTS atlas_skill_holds;
+        DELETE FROM proof_points WHERE kind IN ('skill_checked', 'skill_built');
+        UPDATE network_posts SET removed_at = unixepoch() WHERE kind = 'proof' AND proof_kind = 'check' AND removed_at IS NULL;
+        ALTER TABLE proof_pages DROP COLUMN show_learning;
+        CREATE TABLE IF NOT EXISTS profile_skill_log (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          skill       TEXT    NOT NULL,
+          action      TEXT    NOT NULL CHECK (action IN ('add', 'remove')),
+          source      TEXT    NOT NULL,
+          created_at  INTEGER NOT NULL DEFAULT (unixepoch())
+        );
+        CREATE INDEX IF NOT EXISTS idx_profile_skill_log_user ON profile_skill_log(user_id, created_at);
+      `,
+    },
   ];

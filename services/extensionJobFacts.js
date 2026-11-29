@@ -1,9 +1,9 @@
 // services/extensionJobFacts.js — ⭐ D191 (2a) / (2c) / (2d) · WHAT draft KNOWS ABOUT A POSTING, for the extension's side
 // panel (owner 11-12 spec; built 46o, owner 11-15: "rebuild and revamp extension to current specifications").
 //
-//   jobFactsForExtension(db, userId, jobId, { score, yourSkillStates })
+//   jobFactsForExtension(db, userId, jobId, { score, yourSkillList })
 //     (2a) the posting: subcategory + category (D179 taxonomy), level, salary as posted, "Works with" (the posting's own
-//          stack, D179 (5)), a one-word fit from the person's score, and "You've proven N of their top M" (D179 P4b's
+//          stack, D179 (5)), a one-word fit from the person's score, and "N of their top M on your résumé" (D179 P4b's
 //          company match against the employer's stack)
 //     (2c) the person's application for it, if any: Drafted · Needs you · In progress · Sent · Failed, and whether an
 //          application waits to be sent from this browser (A207 / A211)
@@ -62,7 +62,7 @@ export function trendWord(months) {
   return "flat";
 }
 
-export function jobFactsForExtension(db, userId, jobId, { score = null, yourSkillStates = null } = {}) {
+export function jobFactsForExtension(db, userId, jobId, { score = null, yourSkillList = null } = {}) {
   const id = String(jobId || "");
   if (!id) return null;
   const row = tryRead(() => db.prepare(`SELECT job_id, company, experience_level, salary_min_usd, salary_max_usd, salary_period,
@@ -77,13 +77,13 @@ export function jobFactsForExtension(db, userId, jobId, { score = null, yourSkil
       .pluck().get(userId, id, ...EXTENSION_SUBMIT_REASONS, Math.floor(PACKET_STALE_MS / 1000))) || 0;
   const slug = companySlug(row.company || "") || null;
   const page = slug ? tryRead(() => publicCompany(db, slug)) : null;
-  const match = page && typeof yourSkillStates === "function" ? tryRead(() => companyMatchFor(db, slug, userId, { yourSkillStates })) : null;
+  const match = page && typeof yourSkillList === "function" ? tryRead(() => companyMatchFor(db, slug, userId, { yourSkillList })) : null;
   return {
     job: {
       category: tax?.category || null, subcategory: tax?.subcategory || null, level: row.experience_level || null,
       salary: salaryLine(row.salary_min_usd ?? row.salary_min, row.salary_max_usd ?? row.salary_max, row.salary_period),
       worksWith: works, fit: fitWord(score),
-      proven: match && match.of > 0 ? { count: match.proven.length, of: match.of } : null,
+      listed: match && match.of > 0 ? { count: match.listed.length, of: match.of } : null,   // 47p: was "proven"
     },
     application: { state: runWord(run?.status), sendFromHere: Number(toSend) > 0 },
     company: page ? { logo: row.company_icon_url || null, about: page.about?.line || null,

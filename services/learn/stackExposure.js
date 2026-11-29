@@ -1,13 +1,13 @@
 // services/learn/stackExposure.js — ⭐ D154 P9 (45n) · "HOW EXPOSED IS MY STACK" — honestly, from OUR postings only.
 //
-// For each technology the person has (yourSkillStates — the same list Your map shows) that the posting scanner knows
+// For each technology the person has (yourSkillList — the same list Your map shows) that the posting scanner knows
 // (job_tech, services/companies/companyTech.js): how many of the board's OPEN postings ask for it, its share of the open
 // board, and the trend — postings first seen in the last 30 days against the 30 before. The scope is always said:
 // "of N open postings on draft", never "the market". A technology with fewer than MIN_RECENT postings in both windows
 // says "too few postings to tell" instead of a trend. ⛔ No model, no forecast, no "AI will replace" claim.
 // ⛔ D151: never a whole-board pass on a request — one indexed read per technology (idx_job_tech_tech), capped at
 // MAX_TECH, and the answer cached per person for CACHE_MS.
-import { yourSkillStates } from "../yourSkills.js";
+import { yourSkillList } from "../resumeSkills.js";
 import { TECHNOLOGIES } from "../../shared/techVocabulary.js";
 
 export const EXPOSURE = Object.freeze({ MAX_TECH: 30, MIN_RECENT: 10, WINDOW_DAYS: 30, CACHE_MS: 60 * 60 * 1000, RISING: 1.2, FALLING: 0.8 });
@@ -32,7 +32,7 @@ const TREND_WORDS = { rising: "asked for more often lately", falling: "asked for
 export function stackExposure(db, userId, { now = Math.floor(Date.now() / 1000), fresh = false } = {}) {
   const hit = cache.get(userId);
   if (!fresh && hit && Date.now() - hit.at < EXPOSURE.CACHE_MS) return hit.value;
-  const mine = [...new Set(safe(() => yourSkillStates(db, userId), []).map(s => CANON.get(norm(s.name))).filter(Boolean))].slice(0, EXPOSURE.MAX_TECH);
+  const mine = [...new Set(safe(() => yourSkillList(db, userId), []).map(s => CANON.get(norm(s.name))).filter(Boolean))].slice(0, EXPOSURE.MAX_TECH);
   if (!openCache || Date.now() - openCache.at > EXPOSURE.CACHE_MS) {
     openCache = { at: Date.now(), n: safe(() => db.prepare(`SELECT COUNT(*) FROM scraped_jobs WHERE is_active = 1 AND duplicate_of IS NULL`).pluck().get(), 0) || 0 };
   }

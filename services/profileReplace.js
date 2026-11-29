@@ -5,8 +5,8 @@
 //   · HAND EDITS SURVIVE. An item the person added or changed carries source 'user' (structuredProfile.saveSection marks
 //     only what changed); a replace keeps those items, and a hand item wins over the résumé's item with the same key
 //     (experience: company + title · education: school · skills: name · links: address). A hand-edited summary stays.
-//   · PROVEN NEVER REVERTS. A skill checked or built in Atlas (D169 skill_proofs / checks / builds) stays on the list even
-//     when the new résumé no longer says it — its proof lives in skill_proofs, untouched by a replace.
+//   · (47p, owner 11-28: proving a skill is gone — the old "proven never reverts" rule went with it; a skill added by
+//     hand is kept by the hand-edit rule above.)
 //   · Projects are the person's own (the résumé parse reads none) — never touched. Achievements added by hand — never.
 //   · UNTOUCHED: applications already sent and tailored résumés already used (a replace never writes those tables).
 //   · UNDO restores the snapshot taken before the replace: the sections (with their sources), the summary, the base
@@ -14,7 +14,6 @@
 //     may have moved. The route then re-extracts the signals from the restored text.
 // ⛔ No model reads the résumé here — the parse is the same deterministic one the page already uses.
 import { profileFromResume } from "./structuredProfile.js";
-import { proofsOf, skillKey } from "./yourSkills.js";
 import { profilePage } from "./profilePage.js";
 import { PREFILL_FIELDS } from "../shared/resumePrefill.js";
 
@@ -59,13 +58,12 @@ export function pageDigest(db, userId) {
     experience: (p.sections.experience.items || []).map(x => ({ company: x.company, title: x.title, start: x.start, end: x.current ? null : x.end,
       current: !!x.current, bullets: (x.bullets || []).length, logo: !!x.logo })),
     fromResume: (p.sections.skills.fromResume || []).map(s => s.name),
-    proven: (p.sections.skills.proven || []).map(s => s.name),
   };
 }
 
 /**
- * Re-fill every section from the current base résumé, keeping hand edits and proven skills. Returns
- * { ok, kept: { hand, proven, summary } } — ok false when the résumé could not be read (nothing is changed then).
+ * Re-fill every section from the current base résumé, keeping hand edits. Returns
+ * { ok, kept: { hand, summary } } — ok false when the résumé could not be read (nothing is changed then).
  */
 export function refillFromResume(db, userId) {
   const parsed = profileFromResume(db, userId);
@@ -74,7 +72,7 @@ export function refillFromResume(db, userId) {
   const hand = (r) => r.source === "user";
   const linksSrc = hasCol(db, "profile_links", "source");
   const sumSrc = hasCol(db, "profile_sections", "summary_source");
-  const kept = { hand: 0, proven: [], summary: false };
+  const kept = { hand: 0, summary: false };
 
   // merge(list from résumé, hand rows, key): hand rows win on their key; résumé items fill the rest, in résumé order.
   const merge = (fromResume, handRows, keyOf) => {
@@ -86,15 +84,7 @@ export function refillFromResume(db, userId) {
     start: r.start_ym, end: r.end_ym, current: !!r.is_current, bullets: JSON.parse(r.bullets_json || "[]") })), x => `${low(x.company)}|${low(x.title)}`);
   const edu = merge(parsed.education, rows("profile_education").filter(hand).map(r => ({ school: r.school, degree: r.degree, field: r.field,
     start: r.start_ym, end: r.end_ym })), x => low(x.school));
-  let skills = merge(parsed.skills, rows("profile_skills").filter(hand).map(r => ({ name: r.name, category: r.category })), x => low(x.name));
-  // ⛔ PROVEN NEVER REVERTS: a proven skill the new résumé dropped stays on the list (as the person's).
-  const proofs = safe(() => proofsOf(db, userId), new Map());
-  const have = new Set(skills.map(x => skillKey(x.name)));
-  for (const r of rows("profile_skills")) {
-    const k = skillKey(r.name);
-    const p = proofs.get(k);
-    if ((p?.state === "checked" || p?.state === "built") && !have.has(k)) { skills.push({ name: r.name, category: r.category, source: r.source || "resume" }); have.add(k); kept.proven.push(r.name); }
-  }
+  const skills = merge(parsed.skills, rows("profile_skills").filter(hand).map(r => ({ name: r.name, category: r.category })), x => low(x.name));
   const links = linksSrc
     ? merge(parsed.links, rows("profile_links").filter(hand).map(r => ({ kind: r.kind, url: r.url })), x => low(x.url).replace(/\/+$/, ""))
     : parsed.links.map(x => ({ ...x, source: "resume" }));
@@ -145,7 +135,7 @@ export function whatChanged(before, after, kept = {}, { handAchievements = 0, pr
   for (const b of before.experience) if (!afterKeys.has(keyOf(b))) lines.push({ kind: "removed", what: "experience", text: `Experience: ${b.company} · ${b.title || "—"}`, detail: "no longer in the résumé" });
   const bs = new Set(before.fromResume.map(low)), as = new Set(after.fromResume.map(low));
   const addedS = after.fromResume.filter(n => !bs.has(low(n))), removedS = before.fromResume.filter(n => !as.has(low(n)));
-  if (addedS.length) lines.push({ kind: "added", what: "skills", text: `Skills from your résumé: ${addedS.join(" · ")}`, detail: "not proven yet — Prove it from Skills" });
+  if (addedS.length) lines.push({ kind: "added", what: "skills", text: `Skills from your résumé: ${addedS.join(" · ")}` });
   if (removedS.length) lines.push({ kind: "removed", what: "skills", text: `Skills from your résumé: ${removedS.join(" · ")}`, detail: "no longer in the résumé" });
   const bp = before.placement, ap = after.placement;
   if ((bp?.path || "") !== (ap?.path || "") || (bp?.level || "") !== (ap?.level || "")) {
@@ -155,8 +145,6 @@ export function whatChanged(before, after, kept = {}, { handAchievements = 0, pr
       detail: ap ? `your board now shows ${ap.path} jobs · the sentence follows the résumé (its role, level and city; all workstyles unless you set them — your own later edits win until the next résumé) · today's picks are dealt again from it · best fit re-scores against the new résumé · Atlas's target follows (unless you set your own aim) · Apply for me looks for the same` : "your job profiles, search terms and the board follow it" });
   }
   const keptParts = [];
-  const proven = [...new Set([...(after.proven || []), ...(kept.proven || [])])];
-  if (proven.length) keptParts.push(`proven skills (${proven.join(", ")})`);
   if (projects) keptParts.push(projects === 1 ? "your project" : `your ${projects} projects`);
   const handN = (kept.hand || 0) + handAchievements;
   if (handN) keptParts.push(`${handN} item${handN === 1 ? "" : "s"} you added or edited by hand`);

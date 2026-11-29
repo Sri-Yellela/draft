@@ -18,7 +18,6 @@
 import crypto from "node:crypto";
 import { getSetting, setSetting, settingTruthy } from "../appSettings.js";
 import { syncPoints, POINTS } from "./points.js";
-import { listYourSkills } from "../yourSkills.js";
 import { taxonomy } from "../jobs/taxonomyClassify.js";
 
 export const LEAGUE_SETTING = "atlas_league_enabled";
@@ -129,16 +128,12 @@ export function rollover(db, { now = Math.floor(Date.now() / 1000) } = {}) {
 }
 
 const FEED_WORDS = {
-  skill_checked: (ref) => `proved ${String(ref).replace(/-/g, " ")}`,
-  skill_built: (ref) => `built with ${String(ref).replace(/-/g, " ")}`,
   learn_build: () => "finished a build",
   explained: () => "explained an idea",
 };
 
-/** The one move that closes the gap: the first skill to check (Your run's prove quest), else explaining an idea. */
-function closingMove(db, userId) {
-  const skill = safe(() => listYourSkills(db, userId).skills.find(s => s.action === "check"), null);
-  if (skill) return { kind: "check", label: `Prove ${skill.name}`, skill: skill.name, points: POINTS.skill_checked };
+/** The one move that closes the gap: explaining an idea (47p: the "Prove X" move went with proving a skill). */
+function closingMove() {
   return { kind: "explain", label: "Explain one idea", points: POINTS.explained };
 }
 

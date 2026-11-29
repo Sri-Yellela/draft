@@ -207,14 +207,15 @@ const EXPORT_TABLES = ["user_profile", "domain_profiles", "profile_base_resumes"
   "interview_prep", "interview_stories", "interview_debriefs", "interview_questions",
   // 47m (283): Ask draft's saved route cards — the question and the entries, in order.
   "atlas_question_routes",
+  // 47p (286): the skills the person added or removed by hand — who, what, when, from where.
+  "profile_skill_log",
   // D113 (188): the picks runs (what each run looked at, picked and left out, by reason) and the picks themselves.
   "picks_runs", "picks", "picks_left_out",
   // D136 P3 (214) / D143 (215) / D138 (216): the signals each send had, the navigator's aim and route, the person's own contacts.
-  "application_signals", "navigator_routes", "warm_contacts", "readiness_checks",
+  "application_signals", "navigator_routes", "warm_contacts",
   // D150 T01 (218): the person's answers to the question bank (the audit's anonymous answers carry no user).
   "learn_question_answers",
-  // D169 (223): what proved each skill, the quick checks taken, and the skills held for the Atlas's curator.
-  "skill_proofs", "skill_quick_checks", "atlas_skill_holds",
+  // (47p, 286: D142's readiness_checks and D169's skill_proofs / skill_quick_checks / atlas_skill_holds were dropped.)
   // A167 (267): the person's plan and the trial's drafts they used.
   "billing_subscriptions", "trial_drafts",
   // D172 (3) (226): the points each piece of proof earned.
@@ -349,12 +350,9 @@ export const MERGE_PLAN = Object.freeze({
   navigator_routes: "keepInto",
   // D138 (216): the person's own contacts — a merged person keeps them all.
   warm_contacts: "move",
-  // D142 (217): a person's readiness checks are their history (answers cascade with their check).
-  readiness_checks: "move",
   // D150 T01 (218): a person's answers to the question bank are their history.
   learn_question_answers: "move",
-  // D169 (223): a person's skill proofs and quick checks are their history; their held skills follow them.
-  skill_proofs: "move", skill_quick_checks: "move", atlas_skill_holds: "move",
+  // (47p, 286: readiness_checks, skill_proofs, skill_quick_checks and atlas_skill_holds dropped with claiming / proving a skill.)
   // D172 (3) (226): points from proof, one row per (user, kind, ref) — INTO's row wins on a clash; FROM's fill the rest.
   proof_points: "keepInto",
   user_profile: "fill",
@@ -383,6 +381,8 @@ export const MERGE_PLAN = Object.freeze({
   board_kept_cache: "drop",
   // ⭐ 47m (283): Ask draft's saved route cards — the person's own list, each row theirs alone; they follow the person.
   atlas_question_routes: "move",
+  // ⭐ 47p (286): the hand-added / removed skill log — the person's own record; it follows the person.
+  profile_skill_log: "move",
   atlas_prefs: "drop",   // A155: a preference only — the surviving account keeps its own
   // D180 P2 (253): a read mark / mute per Network thread. FROM's threads are keyed by its id (low_id / high_id), not
   // user_id, and go with FROM's row by cascade — so its read marks go too. (45p: merge refused every merge without it.)

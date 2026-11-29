@@ -150,7 +150,7 @@ function routeWhen(step) {
  * The tree of Your map. @param ctx { idx, rollup, profileIds (Profile skills), learnedIds, learning (nodeLearnStates),
  * targets (the user's target role ids, first = the aim) }
  */
-export function yourTree(db, userId, { idx, rollup, profileIds, provenIds = new Set(), learnedIds, learning, targets }) {
+export function yourTree(db, userId, { idx, rollup, profileIds, learnedIds, learning, targets }) {
   const asIf = new Set([...profileIds, ...learnedIds]);
   const readings = boardReadings(db, idx.nodes);
   const counts = closenessCounts(readings, profileIds);
@@ -217,11 +217,10 @@ export function yourTree(db, userId, { idx, rollup, profileIds, provenIds = new 
     for (const t of [...mine, ...learnedHere, ...[...pinned, ...others].slice(0, slots)]) t.onTree = true;
     const order = [...mine, ...learnedHere, ...rest];
     const drawn = order.filter(t => t.onTree).length;
-    // ⭐ D178-2: of the skills you have here, how many are PROVEN (checked / built) and how many only claimed.
-    const provenCount = mine.filter(t => provenIds.has(t.id)).length, claimedCount = mine.length - provenCount;
-    families.push({ key: f.key, name: f.name, haveCount: mine.length, provenCount, claimedCount, learnedCount: learnedHere.length, total: members.length,
+    // ⭐ D178-2: of the family, how many are yours (on your résumé) and how many learned (47p: no proven / claimed split).
+    families.push({ key: f.key, name: f.name, haveCount: mine.length, learnedCount: learnedHere.length, total: members.length,
       drawn, more: members.length - drawn, order: order.map(t => t.slug),
-      tag: `${f.name.toUpperCase()} · ${familyCountLine({ provenCount, claimedCount, learnedCount: learnedHere.length, total: members.length })}` });
+      tag: `${f.name.toUpperCase()} · ${familyCountLine({ haveCount: mine.length, learnedCount: learnedHere.length, total: members.length })}` });
   }
 
   // M5 · the side panel's facts (the owner's chosen sentences, verbatim patterns).

@@ -1,10 +1,9 @@
 // shared/atlasFamilyCount.js — ⭐ D178-2 · ONE sentence for a family's count, read by the server's tree tag
-// (services/atlas/atlasTree.js) and the client's family list (client/src/pages/atlas/YourMap.jsx): "2 proven · 3 claimed
-// · of 8" — never a flat "you have 0 of N" when the person has claims; with nothing yet, "none yet · of 8".
-export function familyCountLine({ provenCount = 0, claimedCount = 0, learnedCount = 0, total = 0 } = {}) {
+// (services/atlas/atlasTree.js) and the client's family list: "3 on your résumé · 1 learned · of 8"; with nothing yet,
+// "none yet · of 8". (⛔ 47p, owner 11-28: no "proven" / "claimed" split — one state, the skill is yours or not.)
+export function familyCountLine({ haveCount = 0, learnedCount = 0, total = 0 } = {}) {
   const parts = [];
-  if (provenCount) parts.push(`${provenCount} proven`);
-  if (claimedCount) parts.push(`${claimedCount} claimed`);
+  if (haveCount) parts.push(`${haveCount} on your résumé`);
   if (learnedCount) parts.push(`${learnedCount} learned`);
   return `${parts.length ? parts.join(" · ") : "none yet"} · of ${total}`;
 }

@@ -121,7 +121,6 @@ import { readReminder, setReminder, runDailyReminders } from "./services/learn/d
 import { runUnreadDigests } from "./services/network/unreadDigest.js";   // D180 (3) (45s): the opt-in unread digest
 import { readMatchAlertSettings, setMatchAlertSettings, runMatchAlertsSlice, matchAlertTimings } from "./services/jobs/newMatchAlerts.js";
 import { outcomeMetrics, gatherOutcomeApps } from "./services/outcomeMetrics.js";
-import { unlocksFor, activeProfileFor } from "./services/jobs/skillUnlocks.js";
 import { contentBacklog, draftOutline, reviewOutline, readBacklogItem } from "./services/atlas/risingSkills.js";
 import { enqueue as enqueueJob, registerHandler as registerJob, startWorker as startJobWorker, pruneJobs, queueStats } from "./services/ops/jobQueue.js";
 import { fillPostingInputHashes } from "./services/jobs/postingInputHashes.js";
@@ -160,17 +159,15 @@ import { readAutoSettings } from "./shared/autoSettings.js";
 import { honestyCheck } from "./services/honestyCheck.js";
 import { navigatorFor, setAim, aimRoleFor } from "./services/navigator.js";
 import { importContacts, warmSummary, deleteContacts, warmPathTo, draftNote, warmCounts } from "./services/warmPaths.js";
-import { startCheck, answerCheck, readinessStates, mostClaimed, reviewQuestion, seedReadinessDrafts } from "./services/readiness.js";
 // ⭐ D105: the Atlas — roles, skills, tools, linked; seeded as drafts from the scorer's own registry, stats from the board.
 import { createAtlasRouter, createAtlasAdminRouter } from "./routes/atlas.js";
 import { createLearnRouter } from "./routes/learn.js";
-// ⭐ D169: Your skills in Atlas — and the gate: a skill not on the résumé goes into a tailored one only once proven.
-import { createYourSkillsRouter, createYourSkillsAdminRouter } from "./routes/yourSkills.js";
 import { createTrackersRouter } from "./routes/trackers.js";   // D159 T2–T4 (46y)
 import { ask as assistantAsk, decideAction as decideAssistantAction, actionLog as assistantActionLog, setImproveAtlas, improveAtlasOn,
   assistantAvailable, isAdminsOwnAccount, asksSummary as assistantAsksSummary, gapToBacklog as assistantGapToBacklog, ENABLED_KEY as ASSISTANT_ENABLED_KEY,
   lookup as assistantLookup, LOOKUP_INTENTS as ASSISTANT_LOOKUP_INTENTS } from "./services/assistant/assistant.js";
-import { gateClaimsForResume, gatedDomainProfile, yourSkillStates } from "./services/yourSkills.js";
+// ⭐ 47p (owner 11-28 / 11-29): no claiming, no proving, no résumé gate — the person's skills are theirs (services/resumeSkills.js).
+import { yourSkillList, handAddedSkills } from "./services/resumeSkills.js";
 import { createThumbsRouter, createThumbsAdminRouter, resourceItems } from "./routes/thumbs.js";
 import surveyRoutes from "./routes/survey.js";
 import atsCalibrationRoutes from "./routes/atsCalibration.js";
@@ -303,7 +300,6 @@ import {
   buildSelectedEnhancementSkills,
   computeEnhancementStatus,
   insertProfileEnhancementHistory,
-  listProfileClaims,
   listProfileEnhancementHistory,
   markSelectedSuggestionsApplied,
 } from "./services/profileSignalAggregator.js";
@@ -8230,6 +8226,38 @@ let companyLinker = null;   // ⭐ D179 P4a (45l) — assigned in the migration 
         );
       `,
     },
+    {
+      // ⛔ 47p (owner 11-28: "i would like to get rid off claiming a skill … and prove a skill, both of which dont make sense
+      // and everything built around these should be dumped right away"; 11-29: "its their resume we cant gate it … they
+      // initiate the skill claim they get it and we record it as such. we can instead log this") · CLAIMING / PROVING A SKILL
+      // REMOVED. Drops D142's readiness bank (217), D169's proofs, quick checks and curator holds (223 — the network trigger
+      // on skill_proofs goes first, 263), the two proof kinds' points (226 keeps the table), the old "check" posts (retired,
+      // not deleted) and the public page's learning switch (227). ADDS profile_skill_log: every skill the person adds or
+      // removes by hand — who, what, when, from where (services/skillLog.js); append-only, goes with the account, moves on a
+      // merge, in the export. No model reads or writes any of it (D190).
+      id: "286_drop_skill_claims_and_proofs",
+      sql: `
+        DROP TRIGGER IF EXISTS network_proof_check;
+        DROP TABLE IF EXISTS readiness_answers;
+        DROP TABLE IF EXISTS readiness_checks;
+        DROP TABLE IF EXISTS readiness_questions;
+        DROP TABLE IF EXISTS skill_proofs;
+        DROP TABLE IF EXISTS skill_quick_checks;
+        DROP TABLE IF EXISTS atlas_skill_holds;
+        DELETE FROM proof_points WHERE kind IN ('skill_checked', 'skill_built');
+        UPDATE network_posts SET removed_at = unixepoch() WHERE kind = 'proof' AND proof_kind = 'check' AND removed_at IS NULL;
+        ALTER TABLE proof_pages DROP COLUMN show_learning;
+        CREATE TABLE IF NOT EXISTS profile_skill_log (
+          id          INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          skill       TEXT    NOT NULL,
+          action      TEXT    NOT NULL CHECK (action IN ('add', 'remove')),
+          source      TEXT    NOT NULL,
+          created_at  INTEGER NOT NULL DEFAULT (unixepoch())
+        );
+        CREATE INDEX IF NOT EXISTS idx_profile_skill_log_user ON profile_skill_log(user_id, created_at);
+      `,
+    },
   ];
 
   console.log("[boot] migrations: checking schema");
@@ -10601,29 +10629,8 @@ function atsSynonyms() {
   return loadConfirmedSynonyms(db);
 }
 
-/**
- * CC4 · THE TERMS THE CANDIDATE HAS CLAIMED, on the scoring path.
- *
- * A claim used to reach exactly one place: the generation prompt. `listProfileClaims` had a single
- * consumer and AG2's own copy said so — "it does not change this score" — which was literally
- * true. So the user-enrichable layer that changes RANKING did not exist: the only way to influence
- * the board was an unlabelled "Extracted …" textarea that a résumé re-upload silently overwrote.
- *
- * ⛔ KEYED OFF `profile.user_id`, NOT A `userId` IN SCOPE. A profile's claims belong to its owner
- * by definition, and eight call sites with eight different local variable names is eight chances to
- * pass the wrong one. Reading the owner off the row makes that impossible rather than unlikely.
- *
- * Returns null on any failure: a claim lookup may never be the reason a score does not happen.
- */
-function atsClaims(profile) {
-  if (!profile?.id || !profile?.user_id) return null;
-  try {
-    return listProfileClaims(db, { userId: profile.user_id, profileId: profile.id });
-  } catch (e) {
-    console.warn(`[ats-claims] could not load claims for profile ${profile.id}: ${e.message}`);
-    return null;
-  }
-}
+// ⛔ 47p (owner 11-29: "thats true of me also has to go"): CC4's atsClaims — the ATS card's claimed terms on the scoring
+// path — is gone with the claims themselves. The scorer's `claims` input is passed as null everywhere.
 
 function atsTermWeightsForJob(job) {
   let family = null;
@@ -10678,7 +10685,7 @@ function atsBasisForProfile(userId, profile, { resumeText = null } = {}) {
     // undefined, not null, when there is no profile: the package defaults an absent domainProfile
     // to {} and dereferences a null one.
     domainProfile: profile ?? undefined,
-    claims: atsClaims(profile),
+    claims: null,
   });
   // ATS_REPORT_CACHE_KEY, not LOCAL_ATS_SOURCE: a stored REPORT is stale when its buckets change
   // (G6), not only when the number does. See the package's note.
@@ -11315,10 +11322,10 @@ app.get("/api/public/companies/:slug", publicLimit, (req, res) => {
     res.set("Cache-Control", "public, max-age=300").json(page);
   } catch (e) { console.error("[public/companies]", e.message); res.status(500).json({ error: "company_unavailable" }); }
 });
-// ⭐ D179 P4b · Your match on a company page — the signed-in person's proven / listed / missing among its top technologies.
+// ⭐ D179 P4b · Your match on a company page — the signed-in person's listed / missing among its top technologies.
 app.get("/api/companies/:slug/match", requireAuth, (req, res) => {
   try {
-    const m = companyMatchFor(db, req.params.slug, req.user.id, { yourSkillStates });
+    const m = companyMatchFor(db, req.params.slug, req.user.id, { yourSkillList });
     if (!m) return res.status(404).json({ error: "no_such_company" });
     // D159 T1: whether the person follows this company, answered with the match (one request for the page).
     const co = companyIdForSlug(db, req.params.slug);
@@ -12715,9 +12722,6 @@ app.use("/api/admin/job-tags", requireAdmin, createJobTagsRouter(db, requireAdmi
 atlasCompeteRoutes(app, db, { requireAuth, requireAdmin });
 app.use("/api/atlas", createAtlasRouter(db));
 app.use("/api/learn", createLearnRouter(db, { requireAuth }));
-// ⭐ D169 · Your skills (signed in, the person's own): the list, the map, add / remove, the quick check, a proof link.
-app.use("/api/your-skills", createYourSkillsRouter(db, { requireAuth }));
-app.use("/api/admin/your-skills", requireAdmin, createYourSkillsAdminRouter(db));
 // ⭐ D159 T2–T4 (46y) · trackers (routes/trackers.js): a saved search's "new since last seen" is the BOARD's own statement, counted.
 app.use("/api/trackers", requireAuth, createTrackersRouter(db, { read: readPool, countSearch: (user, profileId, params, since) => boardPageResponse({ user, boardProfileId: profileId, query: Object.fromEntries(new URLSearchParams(String(params || ""))) }, { measure: async ({ read, joinClause, whereClause, baseArgs }) => (await read.get(`SELECT COUNT(*) AS n ${joinClause} ${whereClause} AND ${FIRST_SEEN_SQL}`, [...baseArgs, since]))?.n ?? 0 }).then((r) => (r.body?.measured ? r.body.value : null)) }));
 // ⭐ D119 · thumbnails: stored pictures for Learn's resources (public), and the admin's Pin a video / Hide / refresh.
@@ -12745,9 +12749,6 @@ app.use("/api/admin/what-changed", requireAdmin, createWhatChangedAdminRouter(db
 // Seeded at boot (idempotent: a second run adds nothing, and never touches a curator's node) — every node a DRAFT.
 try { const s = seedAtlasFromRegistry(db); if (s.nodes || s.edges) console.log(`[atlas] seeded ${s.nodes} draft node(s), ${s.edges} edge(s)`); }
 catch (e) { console.warn("[atlas] seed:", e.message); }
-// ⭐ D142: the drafted readiness questions go in as DRAFTS on an empty table only — nothing is served until reviewed.
-try { const n = seedReadinessDrafts(db); if (n) console.log(`[readiness] ${n} drafted question(s) await review`); }
-catch (e) { console.warn("[readiness] seed:", e.message); }
 // ⭐ D150 T01: the question bank's files (content/learn/audit-questions-vN.json) go in as DRAFTS — idempotent, a re-import
 // never resets a reviewed item; nothing is live until Admin → Learn → Questions approves it.
 try {
@@ -13348,10 +13349,7 @@ async function boardPageResponse(req, { measure = null, nowSec = null, warmOrder
     // A SEPARATE object rather than mutating `signals`, which has another reader (the YoE
     // constraint above). Widening a value in place for one consumer is how the other one starts
     // disagreeing about what it holds.
-    const boardClaims = savedTab ? null : atsClaims(sessionActiveProfile);
-    const curationSignals = boardClaims?.skills?.length
-      ? { ...signals, skills: [...boardClaims.skills, ...(signals?.skills || [])] }
-      : signals;
+    const curationSignals = signals;   // 47p: the ATS card's claimed terms no longer widen the curation (claims removed)
     const derivedFilters = (req.query.curate === 'off' || savedTab)
       ? {}
       : deriveProfileFilters(sessionActiveProfile, curationSignals, { rankTerms: boardRankTerms(sessionActiveProfile) });
@@ -14179,35 +14177,9 @@ app.get("/api/warm-paths/job/:jobId", requireAuth, (req, res) => {
     note: draftNote({ person: p, job: { title: job.title, company: job.company, url: job.apply_url || job.url }, userName }) })) });
 });
 
-// ⭐ D142 · READINESS — CHECK: the user's skills (claimed → checked → built), an adaptive check per skill whose clock is
-// the server's, and its awareness summary (never a grade). Only reviewed questions are served; the answer key never
-// leaves the server before the answer. Admin reviews the bank (Data → Readiness questions).
-app.get("/api/readiness", requireAuth, (req, res) => {
-  res.set("Cache-Control", "private, no-store");
-  res.json({ skills: readinessStates(db, req.user.id) });
-});
-app.post("/api/readiness/checks", requireAuth, (req, res) => {
-  try { res.json(startCheck(db, req.user.id, { skill: req.body?.skill, mode: req.body?.mode || "timed" })); }
-  catch (e) { res.status(e.status || 500).json({ error: e.code || "check_failed", message: e.message }); }
-});
-app.post("/api/readiness/checks/:id/answer", requireAuth, (req, res) => {
-  try { res.json(answerCheck(db, req.user.id, Number(req.params.id), { questionId: req.body?.questionId, chosen: req.body?.chosen })); }
-  catch (e) { res.status(e.status || 500).json({ error: e.code || "answer_failed", message: e.message }); }
-});
 // ⭐ D137 P3 · the ghost-posting rate by category and company (aggregates only) — the Skills Index's data, for the owner
 // until the Index exists.
 app.get("/api/admin/ghost-rates", requireAdmin, (_req, res) => res.json(ghostRates(db)));
-app.get("/api/admin/readiness", requireAdmin, (req, res) => {
-  const status = ["draft", "live", "retired"].includes(req.query.status) ? req.query.status : "draft";
-  res.json({ mostClaimed: mostClaimed(db, 10),
-    questions: db.prepare("SELECT * FROM readiness_questions WHERE status = ? ORDER BY skill_key, difficulty, id").all(status)
-      .map(q => ({ ...q, options: JSON.parse(q.options_json) })) });
-});
-app.post("/api/admin/readiness/questions/:id/review", requireAdmin, (req, res) => {
-  try { res.json(reviewQuestion(db, Number(req.params.id), { action: req.body?.action, edits: req.body?.edits || null,
-    reviewer: req.user?.username || req.admin?.email || null })); }
-  catch (e) { res.status(e.status || 500).json({ error: e.code || "review_failed", message: e.message }); }
-});
 // ⭐ D150 T02 · Admin → Data → Question bank: every item (any status) with its stats and flags; ⛔ the review route is the
 // ONLY way an item becomes live (services/learn/learnQuestions.js reviewQuestion).
 app.get("/api/admin/questions", requireAdmin, (req, res) => {
@@ -14306,14 +14278,6 @@ app.get("/api/alerts/matches/settings", requireAuth, (req, res) => {
 app.put("/api/alerts/matches/settings", requireAuth, (req, res) => {
   try { res.json(setMatchAlertSettings(db, req.user.id, { mode: req.body?.mode, hour: req.body?.hour, tzOffsetMin: req.body?.tzOffsetMin })); }
   catch (e) { auditFail(res, e); }
-});
-// ⭐ D185-4 (45q) · the reward loop — the open jobs a proven skill moves the person up a tier on (read workers).
-app.get("/api/atlas/unlocks", requireAuth, async (req, res) => {
-  try {
-    const skill = String(req.query?.skill || "").slice(0, 80);
-    if (!skill) return res.status(400).json({ error: "skill_required", message: "Name a skill." });
-    res.set("Cache-Control", "private, no-store").json(await unlocksFor(readPool, activeProfileFor(db, req.user.id), skill));
-  } catch (e) { res.status(500).json({ error: e.message }); }
 });
 // ⭐ D185-3 (45q) · rising skills → the Atlas content backlog; a draft outline for a person's review — never a publish.
 app.get("/api/admin/atlas-backlog", requireAdmin, async (req, res) => {
@@ -15134,7 +15098,7 @@ app.get("/api/jobs/:id/contextual", requireAuth, (req, res) => {
 });
 // ⭐ D202 · THE FIT CARD (client/src/plate/FitCard.jsx): the report (every ask, its claims), the contextual block, where each
 // found word sits on the base résumé, and the profile a claim goes to — services/fitCard.js. Read again after a claim, so the
-// number follows (the scorer reads the claims: atsBasisForProfile → atsClaims).
+// number follows. (47p: the claim half is gone — the card reads, it never claims.)
 app.get("/api/jobs/:id/fit-card", requireAuth, (req, res) => {
   const r = scoreBaseResumeForApply(req.user.id, String(req.params.id), { withReport: true });
   if (!r) return res.status(404).json({ error: "nothing_to_score" });
@@ -15634,7 +15598,7 @@ async function enhanceProfileResume(req, res) {
           resumeText: resumeContent,
           signalProfile: scoreSignalProfile,
           domainProfile: profile,
-          claims: atsClaims(profile),
+          claims: null,
         });
         return scoreAtsLocally({ job: { title: profile.profile_name, description: templateJd }, runtimeBasis,
           termWeights: atsTermWeightsForJob({ title: profile.profile_name }),
@@ -15875,13 +15839,9 @@ async function coreGenerateResume({ userId, jobId, job, tool, resumeText = "", e
   // without one, the tools service classifies. What stays here is everything that is draft's: the
   // database reads and writes, scoring with draft's own weights, notifications.
 
-  // AG2. Read fresh on every generation, so a claim made after an earlier resume was produced
-  // affects the NEXT one and never reaches back into an artifact already saved.
-  // ⛔ D169 P2: a claimed skill NOT on this base résumé reaches the résumé only once proven (checked / built) —
-  // services/yourSkills.js. Scoring is not gated (atsClaims reads the claims whole).
-  const profileClaims = activeDomainProfile
-    ? gateClaimsForResume(db, { userId, claims: listProfileClaims(db, { userId, profileId: activeDomainProfile.id }), resumeText: authoritativeResumeText })
-    : null;
+  // ⭐ 47p (owner 11-29: "its their resume we cant gate it"): the skills the person added BY HAND on their Profile go to the
+  // tailoring service as theirs — read fresh on every generation; no gate, no proof, nothing inferred.
+  const profileClaims = handAddedSkills(db, userId);
 
   // AI1. The summary is opt-in per job profile and defaults OFF, so a profile that predates the
   // column (or a generation with no active profile at all) gets no summary — the documented
@@ -15905,7 +15865,7 @@ async function coreGenerateResume({ userId, jobId, job, tool, resumeText = "", e
         const p0 = getOrRepairActiveProfile(userId);
         const s0 = scoreAtsLocally({ job: { ...job, description: fullPostingText(job) },
           runtimeBasis: buildRuntimeAtsBasis({ resumeText: authoritativeResumeText,
-            signalProfile: p0 ? loadOrCreateSimpleApplyProfile(db, { userId, profileId: p0.id }) : null, domainProfile: p0, claims: atsClaims(p0) }),
+            signalProfile: p0 ? loadOrCreateSimpleApplyProfile(db, { userId, profileId: p0.id }) : null, domainProfile: p0, claims: null }),
           termWeights: atsTermWeightsForJob(job), synonyms: atsSynonyms() }).score;
         if (Number.isFinite(s0) && s0 >= a137.min) { promptMode = "GENERATE"; eventSubtype = "GENERATE"; aPlusLeaned = true; }
       } catch (e) { console.warn("[generate] A137: could not score the base, keeping A+:", e.message); }
@@ -15923,7 +15883,7 @@ async function coreGenerateResume({ userId, jobId, job, tool, resumeText = "", e
           resumeText: authoritativeResumeText,
           signalProfile: kwProfile ? loadOrCreateSimpleApplyProfile(db, { userId, profileId: kwProfile.id }) : null,
           domainProfile: kwProfile,
-          claims: atsClaims(kwProfile),
+          claims: null,
         }),
         termWeights: atsTermWeightsForJob(job),
         synonyms: atsSynonyms(),
@@ -15938,7 +15898,7 @@ async function coreGenerateResume({ userId, jobId, job, tool, resumeText = "", e
   }
   const generateBody = toolsGenerateRequest({
     profile, job, baseResumeText: authoritativeResumeText, mode: promptMode, employers,
-    domainProfile: gatedDomainProfile(db, { userId, domainProfile: activeDomainProfile, resumeText: authoritativeResumeText }), claims: profileClaims, includeSummary, cache,
+    domainProfile: activeDomainProfile, claims: profileClaims, includeSummary, cache,
     tailoring: leanKeywords ? tailoring : "full", keywords: leanKeywords,
     model: leanKeywords ? modelFor(db, { userId, tailoring }) : null,
     gists: tailorGists, coursework: leanKeywords && tailoring !== "lean" ? readCoursework(db, userId) : null,
@@ -15970,7 +15930,7 @@ async function coreGenerateResume({ userId, jobId, job, tool, resumeText = "", e
           ? loadOrCreateSimpleApplyProfile(db, { userId, profileId: beforeProfile.id })
           : null,
         domainProfile: beforeProfile,
-        claims: atsClaims(beforeProfile),
+        claims: null,
       }),
       termWeights: atsTermWeightsForJob(job),
       synonyms: atsSynonyms(),
@@ -16038,7 +15998,7 @@ async function coreGenerateResume({ userId, jobId, job, tool, resumeText = "", e
     resumeText: resumeStripped,
     signalProfile,
     domainProfile: activeProfile,
-    claims: atsClaims(activeProfile),
+    claims: null,
   });
   const atsReport = scoreAtsLocally({ job: withPostingText(job), runtimeBasis, termWeights: atsTermWeightsForJob(job), synonyms: atsSynonyms() });
   const atsScore = atsReport.score;
@@ -16147,8 +16107,8 @@ function byomDeps() {
       return {
         text, structured: buildStructuredResume(text), domainProfile: dp,
         userProfile: db.prepare("SELECT * FROM user_profile WHERE user_id=?").get(userId) || {},
-        // ⛔ D169 P2: the claims the patch guard accepts — an unproven skill not on this base is refused like any new term.
-        claims: gateClaimsForResume(db, { userId, claims: listProfileClaims(db, { userId, profileId: dp.id }), resumeText: text }), allowSummary: dp.include_summary === 1,
+        // ⭐ 47p: the patch guard accepts the skills the person added by hand as theirs (no gate) — any other new term is refused.
+        claims: handAddedSkills(db, userId), allowSummary: dp.include_summary === 1,
         // D109 P2: a brief bullet is backed when the Profile has evidence on a bullet with the same text.
         backedFor: ((keys) => (text) => keys.has(evidenceKey(text)))(backedBulletKeys(db, userId)),
       };
@@ -16652,7 +16612,7 @@ app.post("/api/generate", requireAuth, async (req, res) => {
         resumeText: cachedResumeText,
         signalProfile,
         domainProfile: activeProfile,
-        claims: atsClaims(activeProfile),
+        claims: null,
       });
       const freshReport = scoreAtsLocally({ job: withPostingText(job), runtimeBasis, termWeights: atsTermWeightsForJob(job), synonyms: atsSynonyms() });
       const freshScoreVal = freshReport.score;
@@ -17179,7 +17139,7 @@ app.use(createExtensionResumeRouter({ service: extensionResume, requireAuth, isE
 app.use(createExtensionJobRouter({ db, requireAuth, isExtension: isExtensionCredential,
   scoreFor: (userId, jobId) => scoreBaseResumeForApply(userId, jobId, { withReport: true }),
   scoreText: (userId, job) => scorePageTextForBase(userId, job),
-  hasBaseResume: (userId) => !!extensionBaseResumeFor(db, userId), yourSkillStates,
+  hasBaseResume: (userId) => !!extensionBaseResumeFor(db, userId), yourSkillList,
   // ⭐ 47a (owner 11-21, E1): the ATS tab's plausibility flags — the web's GET /api/resume/plausibility, for the extension's token
   plausibility: (userId) => { const profile = getOrRepairActiveProfile(userId);
     const text = profile?.id ? getBaseResumeRecord(db, { userId, profileId: profile.id })?.content : null;

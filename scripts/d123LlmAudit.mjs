@@ -19,7 +19,7 @@ import { pathToFileURL, fileURLToPath } from "node:url";
 import Database from "better-sqlite3";
 import dotenv from "dotenv";
 import { generateRequest } from "../services/toolsServiceRequests.js";
-import { listProfileClaims } from "../services/profileSignalAggregator.js";
+import { handAddedSkills } from "../services/resumeSkills.js";   // 47p: claims removed — the person's hand-added skills
 import { scoreAtsLocally } from "../services/localAtsScorer.js";
 import { withPostingText } from "../services/jobs/descriptionText.js";
 import { loadTermWeights } from "../services/atsTermWeights.js";
@@ -77,7 +77,7 @@ function ownerResume(userId) {
   const profile = db.prepare("SELECT * FROM user_profile WHERE user_id=?").get(userId) || {};
   const text = db.prepare("SELECT content FROM profile_base_resumes WHERE profile_id=? AND user_id=?").get(dp?.id, userId)?.content
     || db.prepare("SELECT content FROM base_resume WHERE user_id=?").get(userId)?.content || "";
-  let claims = null; try { claims = listProfileClaims(db, { userId, profileId: dp.id }); } catch { /* none */ }
+  let claims = null; try { claims = handAddedSkills(db, userId); } catch { /* none */ }
   return { key: "owner", profile, dp, text, claims };
 }
 function sampleResume(id) {

@@ -3,13 +3,10 @@
 // P6 · a QUIET per-skill accuracy card: for each skill the person has answered at least MIN_ANSWERS questions on (any
 //      surface — daily, audit, Check, Play), the share they got right, over the last WINDOW answers per skill. No curve,
 //      no prediction, no invented progress (D154: "no invented progress curves") — only counts the person produced.
-// P7 · the LEVEL is read from PROOF: how many skills are checked or built (D169, services/yourSkills.js — the same states
-//      Your map shows). Answering more questions never raises it; proving a skill does. The words never promise a job.
+// P7 · ⛔ 47p (owner 11-28): the LEVEL read from proven skills is removed with proving a skill (D169's checked / built).
 //    · a FORGIVING streak: one missed day in any seven is a rest day and keeps the streak (Duolingo-style freezes are
 //      volume rewards; this is a fixed allowance, nothing to buy or earn). Two missed days in a row end it.
 // ⛔ D17: no model. Pure reads over the database.
-import { yourSkillStates } from "../yourSkills.js";
-
 export const PROGRESS = Object.freeze({ MIN_ANSWERS: 3, WINDOW: 20, REST_EVERY: 7 });
 const safe = (fn, d) => { try { return fn(); } catch { return d; } };
 const dayOf = (sec) => new Date(sec * 1000).toISOString().slice(0, 10);
@@ -34,15 +31,6 @@ export function skillAccuracy(db, userId) {
     .sort((a, b) => b.answered - a.answered || a.skill.localeCompare(b.skill)), window: PROGRESS.WINDOW };
 }
 
-const LEVELS = [[0, "Starting out"], [3, "Building"], [8, "Proven in several skills"], [15, "Proven across your field"]];
-/** P7 · the level from proof: { proven, level, next: { at, word } | null }. */
-export function proofLevel(db, userId) {
-  const proven = safe(() => yourSkillStates(db, userId).filter(s => s.state === "checked" || s.state === "built").length, 0);
-  let i = 0; for (let k = 0; k < LEVELS.length; k++) if (proven >= LEVELS[k][0]) i = k;
-  const next = LEVELS[i + 1] ? { at: LEVELS[i + 1][0], word: LEVELS[i + 1][1], more: LEVELS[i + 1][0] - proven } : null;
-  return { proven, level: LEVELS[i][1], next, line: `${proven} skill${proven === 1 ? "" : "s"} proven — checked or built` };
-}
-
 /**
  * P7 · the forgiving streak over answered days (newest first, 'YYYY-MM-DD'), as of `day`:
  * one single missed day is forgiven if no other was forgiven in the REST_EVERY days before it. @returns { days, rests }
@@ -64,8 +52,8 @@ export function forgivingStreak(answeredDays, day) {
   return { days: n, rests };
 }
 
-/** The P6 + P7 card: { accuracy, level, streak }. */
+/** The P6 + P7 card: { accuracy, streak } (47p: no level). */
 export function practiceProgress(db, userId, day) {
   const answered = safe(() => db.prepare(`SELECT day FROM daily_questions WHERE user_id = ? AND answered_at IS NOT NULL ORDER BY day DESC LIMIT 400`).all(userId).map(r => r.day), []);
-  return { accuracy: skillAccuracy(db, userId), level: proofLevel(db, userId), streak: forgivingStreak(answered, day || dayOf(Date.now() / 1000)) };
+  return { accuracy: skillAccuracy(db, userId), streak: forgivingStreak(answered, day || dayOf(Date.now() / 1000)) };
 }
