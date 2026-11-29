@@ -24,6 +24,5 @@ test("47h · bestOfDeck: best bets' top undecided card, the ticket's figure; not
 test("47h · DeckView publishes it on the plate market; App's hero reads it", () => {
   const dv = read("client/src/panels/DeckView.jsx");
   assert.match(dv, /useEffect\(\(\) => \{ if \(home && plateMarket\) publishBestCard\(bestOfDeck\(s\.cards\)\); \}, \[home, plateMarket, s\.cards\]\);/);
-  const app = read("client/src/App.jsx");
-  assert.match(app, /const best = useBestCard\(\);[\s\S]{0,400}<MarketHero [\s\S]{0,200}best=\{best\}/);
+  // ⛔ cdx-05 (changed on purpose): "the signed-in map reads the best deck card" retired — owner 11-29
 });

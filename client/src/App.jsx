@@ -45,12 +45,10 @@ import { RecruiterPanel }        from "./panels/RecruiterPanel.jsx";
 import { JobsConsole }            from "./consoles/PlanConsoles.jsx";
 import { ALL_FILTERS_ID } from "./components/BoardHeadline.jsx";   // A146: the All filters word (47j R2: the classic sentence header is deleted)
 import PlateBearing from "./plate/PlateBearing.jsx";   // ⭐ D196 P1: the bearing as a cartouche (off until the owner's ok)
-import { useBestCard } from "./plate/marketPlate.js";
-import MarketHero from "./plate/MarketHero.jsx";   // ⭐ D196 P1: the market's hero on real data
+import MarketFinderMap, { terrainFromFacets } from "./plate/MarketFinderMap.jsx";
 import MarketOpenings from "./plate/MarketOpenings.jsx";   // ⭐ D196 P1: Deck · Terrain · Index + the field card
 import { MarketSearchRow, MarketSortButton, MarketFilterRow, MarketStatsBox } from "./plate/MarketControls.jsx";   // ⭐ D199 C2 / C4
 import MarketPager from "./plate/MarketPager.jsx";   // ⭐ D199 C3: pages, not endless scroll
-import { sectorsFromRoleOptions } from "./plate/MarketMap.jsx";   // ⭐ D199 C5 / D200: the political map's sectors
 import PlateRoot from "./plate/PlateRoot.jsx";
 import AreaErrorBoundary from "./plate/AreaErrorBoundary.jsx";   // ⭐ 47k: one area failing (a render throw, a missing chunk) never blanks the shell
 import OpeningSheet, { OPENING_ROUTE } from "./plate/OpeningSheet.jsx";   // ⭐ D199 C7: /app/jobs/<id>, the opening sheet over the market
@@ -491,24 +489,44 @@ export function isoWeek(d = new Date()) {
   t.setUTCDate(t.getUTCDate() + 4 - day);
   return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400e3 + 1) / 7);
 }
-// ⭐ D199 C5 / D200 (47h): the political map's sectors are the facets answer's role options grouped by category (area = the
-// openings each holds); tapping one sets the Role word to that category (the sentence and the chips follow), again lifts it.
 function MarketHeroSlot() {
   const { boardHeadline } = useJobBoard();
+  const options = boardHeadline?.facets?.clauses?.role;
   const params = boardHeadline?.params || {};
-  const best = useBestCard();   // 47h: the deck's best undecided card (DeckView publishes it) — no deck, no pin
-  const sectors = useMemo(() => sectorsFromRoleOptions(boardHeadline?.facets?.clauses?.role || []), [boardHeadline?.facets]);
-  const picked = params.category && sectors.some((s) => s.id === params.category) ? params.category : null;
-  const onPatch = boardHeadline?.onPatch;
-  return (
-    <MarketHero figures={marketFigures(boardHeadline?.facets)} week={isoWeek()} best={best} sectors={sectors} picked={picked}
-      // you are marked in the sector the bearing names (the picked one); the page isn't told the résumé's own sector, so
-      // with none picked there is no beacon and no route rather than a guessed one (R2)
-      you={null}
-      onPick={onPatch ? (id) => onPatch({ category: id || "", subcategory: "" }) : undefined}
-      onBest={() => document.querySelector("[data-home-deck]")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-      onBearing={() => { document.getElementById("bearing")?.scrollIntoView?.({ behavior: "smooth", block: "start" }); document.querySelector("#fh-sentence button")?.focus({ preventScroll: true }); }} />
-  );
+  const [fits, setFits] = useState({});
+  const [currentRole, setCurrentRole] = useState(null);
+  const ids = (options || []).filter((role) => role.count > 0 && role.groupId).map((role) => role.value).sort().join(",");
+  useEffect(() => {
+    if (!ids) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      const roles = ids.split(",");
+      for (let i = 0; i < roles.length && !signal.aborted; i += 4) {
+        const batch = await Promise.all(roles.slice(i, i + 4).map(async (id) => {
+          const answer = await api("/api/atlas/readiness?role=" + encodeURIComponent("sub:" + id), { signal }).catch(() => null);
+          return [id, answer?.ready];
+        }));
+        if (!signal.aborted) setFits((known) => ({ ...known, ...Object.fromEntries(batch) }));
+      }
+    }
+    load();
+    return () => controller.abort();
+  }, [ids]);
+  useEffect(() => {
+    const controller = new AbortController();
+    api("/api/profile/page", { signal: controller.signal }).then((answer) => {
+      if (!controller.signal.aborted) setCurrentRole(answer?.header?.placement?.subcategory || null);
+    }).catch(() => {});
+    return () => controller.abort();
+  }, []);
+  const { mountains, labels } = useMemo(() => terrainFromFacets(options || [], fits), [options, fits]);
+  const pick = (id) => {
+    const mountain = mountains.find((role) => role.id === id);
+    boardHeadline?.onPatch?.({ category: mountain?.sector || "", subcategory: mountain?.id || "" });
+  };
+  return <MarketFinderMap mountains={mountains} labels={labels} picked={params.subcategory}
+    currentRole={currentRole} onPick={pick}/>;
 }
 
 // ⭐ D196 P1 · section 01, the bearing: the board's leg header and lead over the cartouche (BoardHeadlineSlot picks it) and
@@ -524,7 +542,7 @@ function MarketSectionSlot({ deck, index }) {
         <LegHeader n={1} meta="YOUR BEARING AND OPENINGS · ONE SECTION" title={<span id="mk-bearing">Where you’re headed, and what’s there</span>}/>
         <p className="pl-lead">Set the bearing, search or filter; the counts and the openings follow. Pass, save or send any of them; Draft starts the application and it moves to your ledger.</p>
         <header className="pl-mk-head" data-market-head=""><BoardHeadlineSlot /></header>
-        <MarketOpenings deck={deck} index={index} pager={<MarketPagerSlot />} />
+        <MarketOpenings deck={deck} index={index} legacyTerrain={false} pager={<MarketPagerSlot />} />
       </section>
     </PlateRoot>
   );

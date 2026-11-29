@@ -304,7 +304,10 @@ const SCREENS = {
       const c = await st();
       out.deckWheel = { before: a, down: b, up: c };
       // ── the wheel elsewhere (over the list): the page scrolls, the deck does not turn
-      const list = await centre(".pl-markethero");
+      // ⛔ cdx-05 (changed on purpose): "wheel over the political map hero" retired — owner 11-29
+      await page.evaluate(() => document.querySelector(".pl-finder__land")?.scrollIntoView({ block: "start" }));
+      await sleep(400);
+      const list = await centre(".pl-finder__land");
       await page.mouse.move(list.x, list.y); await sleep(150);
       await page.mouse.wheel({ deltaY: 200 }); await sleep(450);
       out.listWheel = await st();

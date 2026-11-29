@@ -270,6 +270,10 @@
      redefined by the theme block below: a plate DRAWING keeps these in every theme (defect (c): Dusk drew the hero plate
      navy on black). The territory fills are the region tints; the legend dots the board's ring tones. LAST in the block: the drawings' port maps a
      hex to the FIRST token holding it (scripts/d196PortDrawings.mjs), so these never take over a ported drawing's colour. */
+  --pl-finder-sea: #F4EFE9; --pl-finder-wave: #E6DED4; --pl-finder-land: #F1EDE3;
+  --pl-finder-contour-0: #E3E7D6; --pl-finder-contour-1: #D3DFC6; --pl-finder-contour-2: #C3D3B3;
+  --pl-finder-contour-3: #D9CC9F; --pl-finder-contour-4: #CDB283; --pl-finder-contour-5: #B98E62;
+  --pl-finder-hover-shadow: drop-shadow(3px 4px 0 rgba(27,27,27,.32)); --pl-finder-reset: rgba(255,255,255,.85); --pl-finder-you-label: #8A3A22;
   --pl-map-ground: #FBF8F4; --pl-map-water: #9FB3CE; --pl-map-ink: #1B1B1B; --pl-map-card: #FFFFFF; --pl-map-muted: #55504C; --pl-map-you: #C2593A;
   --pl-map-t1: #EDF1F7; --pl-map-t2: #F1F2E8; --pl-map-t3: #F5EFE5; --pl-map-t4: #F4EDF5; --pl-map-t5: #EAF3F5;
   --pl-map-c1: #1F3A63; --pl-map-c2: #5A5F2E; --pl-map-c3: #7A5A2A; --pl-map-c4: #6A3E73; --pl-map-c5: #2F6B7A;
