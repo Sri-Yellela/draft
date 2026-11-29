@@ -280,6 +280,16 @@
       "w": 1280,
       "x": 4200,
       "y": 16300
+    },
+    "YourProfile.dc.html": {
+      "expand": "fill",
+      "h": 1780,
+      "is_interactive": true,
+      "page": "final",
+      "title": "Your profile · a résumé you edit in place: one sheet, the retained experience style, pieces that open where they stand, no section labels · PROPOSAL 47p, awaiting the owner’s look",
+      "w": 1280,
+      "x": 5600,
+      "y": 16300
     }
   },
   "createdOnFiles": {
@@ -373,7 +383,8 @@
     "Playground.dc.html",
     "AtlasLesson.dc.html",
     "AtlasCourse.dc.html",
-    "SkillQuestionnaire.dc.html"
+    "SkillQuestionnaire.dc.html",
+    "YourProfile.dc.html"
   ],
   "pages": [
     {
