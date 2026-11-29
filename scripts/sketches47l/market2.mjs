@@ -70,6 +70,11 @@ const zoomCss = `<style>
 .mf-map .mt { cursor: pointer; transition: filter .25s ease; }
 .mf-map .mt:hover, .mf-map .mt:focus-visible, .mf-map .mt.is-on { filter: drop-shadow(3px 4px 0 rgba(27,27,27,.32)); outline: none; }
 .mf-word { cursor: pointer; }
+/* the postings' buttons: the plate's depth box — an ink edge and a hard shadow at rest, lifted on hover, sunk when pressed */
+.mf-dbx { all: unset; cursor: pointer; box-sizing: border-box; min-height: 38px; padding: 0 13px; display: inline-flex; align-items: center; border-radius: 11px; border: 1.5px solid #1B1B1B; background: #FFFFFF; color: #1B1B1B; font: 800 13.5px "Inter Tight", sans-serif; box-shadow: 3px 3px 0 #1B1B1B; transition: transform .14s ease, box-shadow .14s ease; }
+.mf-dbx:hover, .mf-dbx:focus-visible { transform: translate(-1px, -2px); box-shadow: 4px 5px 0 #1B1B1B; outline: none; }
+.mf-dbx:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #1B1B1B; }
+.mf-dbx--p { background: #C2593A; color: #FFFFFF; }
 .mf-pop { position: absolute; z-index: 30; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 14px; box-shadow: 4px 4px 0 #1B1B1B; padding: 6px; display: none; min-width: 240px; }
 .mf-pop button { all: unset; cursor: pointer; display: flex; justify-content: space-between; gap: 12px; width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 9px; font: 700 14px "Inter Tight", sans-serif; }
 .mf-pop button:hover { background: #F4EFE9; }
@@ -108,7 +113,7 @@ const JOBS = [
 const bubble = ([l, g, t, co, pay, m], hot) => `<article style="flex: ${hot ? "1.55" : "1"} 1 0; min-width: 0; height: 92px; box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 0 18px; border-radius: 22px; background: ${hot ? "#FFFFFF" : "#FBF8F4"}; border: 1px solid ${hot ? "#1B1B1B" : "#E6DED8"}; ${hot ? `box-shadow: 0 10px 24px rgba(27,27,27,.10);` : ""} transition: flex-grow .35s cubic-bezier(.2,.7,.2,1)">
 <span aria-hidden="true" style="flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; background: linear-gradient(145deg, ${g[0]}, ${g[1]}); color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 19px">${l}</span>
 <span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${t}</span><span style="font-size: 13.5px; color: #55504C; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${co}</span><span style="font-size: 13.5px; color: #1B1B1B; white-space: nowrap">${pay}</span></span>
-${hot ? `<span style="flex: 0 0 auto; display: flex; gap: 6px">${["Pass", "Save"].map((b) => `<button type="button" style="all: unset; cursor: pointer; min-height: 38px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: 11px; background: #EFE8E0; font-weight: 800; font-size: 13.5px">${b}</button>`).join("")}<button type="button" style="all: unset; cursor: pointer; min-height: 38px; padding: 0 14px; display: inline-flex; align-items: center; border-radius: 11px; background: ${CLAY}; color: #FFFFFF; font-weight: 800; font-size: 13.5px">Draft</button></span>` : ""}
+${hot ? `<span style="flex: 0 0 auto; display: flex; gap: 6px">${["Pass", "Save"].map((b) => `<button type="button" class="mf-dbx">${b}</button>`).join("")}<button type="button" class="mf-dbx mf-dbx--p">Draft</button></span>` : ""}
 <span style="flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1"><span style="font-weight: 800; font-size: 28px; color: ${CLAY}; letter-spacing: -.02em">${m}%</span><span style="font-size: 11.5px; color: #55504C; margin-top: 3px">match</span></span>
 </article>`;
 const rows = [0, 2, 4, 6].map((r) => `<div style="display: flex; gap: 16px">${bubble(JOBS[r], r === 0)}${bubble(JOBS[r + 1], false)}</div>`).join("");
