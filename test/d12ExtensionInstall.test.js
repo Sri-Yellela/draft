@@ -101,9 +101,9 @@ test("D12: Full House — + Add jobs where IMPORT sat, the first-run prompt, the
   // 47j R2 (changed on purpose): the classic bar (BoardControlIcons) is deleted; still no + square anywhere
   assert.doesNotMatch(app, /<AddSquare\b/, "the standalone + square is back");
   // ⭐ D147 (owner 11-03): the view is the WORD "Imported" — 47j R2: the area nav's
-  assert.match(app, /\{ id: "imported", label: "Imported", href: "\/app\/jobs\?view=imported"/);
-  // ⛔ 47j w1-market (changed on purpose): the header is the plate cartouche's (.pl-mk-head)
-  const chrome = app.slice(at(app, '<header className="pl-mk-head"'), at(app, "</main>"));
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): Imported is the sentence's scope word ("what you imported")
+  assert.match(read("client/src/plate/PlateBearing.jsx"), /\["imported", "what you imported"\]/);
+  const chrome = app.slice(at(app, "const homeBoard = ("), at(app, "</main>"));
   assert.match(chrome, /<ExtensionFirstRunPrompt \/>/);
 
   const prompt = read("client/src/components/ExtensionPrompt.jsx");

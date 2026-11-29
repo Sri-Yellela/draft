@@ -1,6 +1,6 @@
 /* ⭐ 47q · cdx-06 — YOUR PROFILE AS ONE SHEET (the approved board YourProfile, Region V). Tokens only (D196 F1); no capsule (D60).
    The circles here are perfect circles (the visa stamp, its eye) — the one D60 exception. */
-.pf-page { max-width: 940px; margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
+.pf-page { max-width: var(--pl-page-sheet); margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px; }
 .pf-k { font-family: var(--pl-mono); font-size: var(--pl-t-9); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
 .pf-k--v { color: var(--pl-v-7); font-size: var(--pl-t-pg-10); }
 .pf-grow { flex: 1 1 auto; }

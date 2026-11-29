@@ -54,7 +54,7 @@ const Q_ROLES = [
 export function QuestionnaireBoard() {
   return (
     <MemoryRouter>
-      <PlateRoot className="pl-pp"><div style={{ maxWidth: 711, margin: "0 auto" }}>
+      <PlateRoot className="pl-pp"><div style={{ width: "min(100%, 711px)", marginInline: "auto" }}>
         <SkillQuestionnaire inline skill="Kafka" roles={Q_ROLES} projects={[{ name: "A project" }]} skills={["Python", "PostgreSQL", "TypeScript", "Docker"].map((name) => ({ name }))}
           initial={{ where: { kind: "role", index: 0 }, did: ["built", "production"], recency: "one_to_three",
             line: "Moved order events from nightly batches to Kafka streams, so the kitchen screens updated in under a second." }} onClose={noop} onAdded={noop}/>

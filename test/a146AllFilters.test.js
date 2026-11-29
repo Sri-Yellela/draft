@@ -27,8 +27,9 @@ test("A146 · the panel draws EVERY clause through its own panel's options; the 
   assert.doesNotMatch(fs.readFileSync("client/src/plate/PlateBearing.jsx", "utf8").slice(0, 2600).match(/<h1[\s\S]*?<\/h1>/)?.[0] || "", /fh-all-filters|All filters/,
     "the heading is the sentence alone (D34 / D35)");
   const app = fs.readFileSync("client/src/App.jsx", "utf8");
-  assert.match(app, /all=\{\{ id: ALL_FILTERS_ID, slot: BOARD_PANEL\.ALL, open: boardPanel === BOARD_PANEL\.ALL, onPress: \(\) => toggle\(BOARD_PANEL\.ALL\) \}\}/);
-  assert.match(fs.readFileSync("client/src/plate/MarketControls.jsx", "utf8"), /id=\{all\.id\} data-slot=\{all\.slot\}[^>]*onClick=\{\(\) => all\.onPress\?\.\(\)\}>All filters<\/button>/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): "All filters" is in the dock's search (This page), pressed through the same one panel value
+  assert.match(fs.readFileSync("client/src/components/DockFind.jsx", "utf8"), /onClick=\{\(\) => openPanel\(BOARD_PANEL\.ALL\)\} data-find-all-filters="">All filters<\/button>/);
+  assert.match(app, /<WordPanel open=\{boardPanel\}/, "the open panel (All filters among them) renders under the sentence");
 });
 
 test("A221 (46r) · the All filters word is drawn at the page's small text size — never a fraction of its parent's", () => {

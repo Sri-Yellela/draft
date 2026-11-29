@@ -325,7 +325,8 @@ test("NO UI SITE HOLDS A LITERAL OPTION LIST ANY MORE", () => {
     ],
     // D24: the sort icon's list is the sort PANEL (shared/filterSentence.js's SORT_PANEL), read
     // through the model; the sentence's options are each clause's own dimension.
-    "client/src/App.jsx": [/sortRows\(atsSortAvailable\)/],
+    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the sort's rows are read in the dock's search (components/DockFind.jsx) — the same sortRows(atsSortAvailable); SortPanel takes atsAvailable
+    "client/src/components/DockFind.jsx": [/sortRows\(board\?\.atsSortAvailable\)/],
     "client/src/lib/filterSentenceModel.js": [
       // D30: the six dials are the contract's SENTENCE_CLAUSES, all of them (no cap drops one).
       /export const sentenceClauses = \(\) => SENTENCE_CLAUSES;/,

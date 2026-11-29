@@ -178,7 +178,8 @@ test("the ATS sort is removed from the options when there is nothing to rank by"
     "the sort control must read whether fit ranking is possible");
   // D24: the sort control is the sort PANEL. sortRows(false) leaves Best fit (the row that sorts
   // unscored jobs last) out of the list — removed, not shown disabled.
-  assert.match(app, /sortRows\(atsSortAvailable\)/,
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the sort's rows are read in the dock's search (components/DockFind.jsx) — the same sortRows(atsSortAvailable); SortPanel takes atsAvailable
+  assert.match(fs.readFileSync("client/src/components/DockFind.jsx", "utf8"), /sortRows\(board\?\.atsSortAvailable\)/,
     "the option is REMOVED rather than shown disabled — a disabled row in a dropdown invites a " +
     "click that does nothing, and the reason lives on the board, not in a tooltip");
   assert.match(fs.readFileSync("client/src/lib/filterSentenceModel.js", "utf8"),

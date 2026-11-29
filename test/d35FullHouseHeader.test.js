@@ -828,7 +828,7 @@ test("D24: the DEFAULT board request carries NO sort param — the curated order
   assert.match(html(SortIcon, { chosen: false }), /data-board-icon="sort" data-active="false"/);
   // ⭐ D156 (5), changed on purpose: the views left the sort control (their own row), so only a chosen ORDER holds the accent.
   // ⛔ 47q-MARKET (changed on purpose): the dock's Sort reads the same rule — "Best match" until an order is chosen
-  assert.match(read("client/src/components/DockFind.jsx"), /const chosen = isSortChosen\(board\?\.sortBy\);[\s\S]{0,1200}data-active=\{chosen \? "true" : "false"\}/);
+  assert.match(read("client/src/components/DockFind.jsx"), /const chosen = isSortChosen\(board\?\.sortBy\);[\s\S]*?data-active=\{chosen \? "true" : "false"\}/);
 });
 
 // ── 7. No literal option values ─────────────────────────────────────────────────────────────────

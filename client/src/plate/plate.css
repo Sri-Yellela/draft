@@ -1363,7 +1363,7 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 
 /* ⭐ 47q-MARKET c · THE SENTENCE UNDER THE MAP (the MarketFinder board): big italic, its words dashed-underlined buttons, the deck a
    button beside it; the deck opens as a sheet over the page. */
-.pl-finder-section { max-width: 1180px; margin: 0 auto; padding: 0 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px; }
+.pl-finder-section { max-width: var(--pl-page-gz); margin: 0 auto; padding: 0 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px; }
 .pl-finder__sentence { display: flex; flex-direction: column; gap: 14px; }
 .pl-finder__row { position: relative; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; }
 .pl-finder__text { flex: 1 1 760px; margin: 0; font-family: var(--pl-serif); font-style: italic; font-size: var(--pl-t-pg-40); line-height: 1.25; color: var(--pl-ink); }

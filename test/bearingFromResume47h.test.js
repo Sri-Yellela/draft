@@ -37,7 +37,6 @@ test("47h · the strip draws it, App reads /api/base-resume once on the plate ma
   const app = read("client/src/App.jsx");
   // ⛔ 47j w1-shell (changed on purpose): the hook's `on` argument is gone (every caller passed true since R2)
   assert.match(app, /function useResumeSource\(\) \{[\s\S]{0,300}api\("\/api\/base-resume"\)/);
-  // 47j R2 (changed on purpose): the market is always the plate market, so the read is always on there
-  assert.match(app, /const resumeFrom = useResumeSource\(\);/);
-  assert.match(app, /from=\{resumeFrom\}/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the open sentence has no cartouche strip, so the market no longer draws
+  // "FROM <file>" (the strip stays in PlateBearing for the gallery's cartouche); the profile's source line names the résumé
 });

@@ -1,6 +1,6 @@
 /* ⭐ 47q · D204 — Atlas courses on the plate (the approved boards AtlasCourse + AtlasLesson). Tokens only (D196 F1); no
    capsule (D60). Type sizes share the Playground's tokens (styles/plate.css --pl-t-pg-*). */
-.co-page { max-width: 1180px; margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; }
+.co-page { max-width: var(--pl-page-gz); margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 22px; }
 .co-k { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
 .co-k a { color: inherit; }
 .co-head { display: flex; flex-direction: column; gap: 10px; padding-bottom: 18px; border-bottom: 1.5px solid var(--pl-ink); }

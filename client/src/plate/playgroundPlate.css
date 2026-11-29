@@ -1,7 +1,7 @@
 /* ⭐ 47q · cdx-03d — THE PLAYGROUND on the plate (the approved board `Playground`): one column on Region VI's ramp. Tokens only
    (d196NoRawStylesOutsideTokens); no capsule anywhere (D60). */
 .pl-playground { --pg-region: var(--pl-vi-7, var(--pl-r6)); --pg-tint: var(--pl-vi-0, var(--pl-r6-tint)); --pg-tab-off: var(--pl-vi-1, var(--pl-r6-ring)); --pg-region-deep: var(--pl-vi-8, var(--pl-r6)); }
-.pg-page { max-width: 1180px; margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px; }
+.pg-page { max-width: var(--pl-page-gz); margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px; }
 .pg-k { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
 .pg-k--region { font-size: var(--pl-t-pg-10); color: var(--pg-region); }
 .pg-k--tight { letter-spacing: 0; }

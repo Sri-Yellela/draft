@@ -58,10 +58,11 @@ test("d178EveryOldAddressRedirects: today, every old address still resolves to i
   // Volume I for everyone (it returns before the panel rule below, which still lights Your map for a panel-less address).
   // ⭐ D201 (47m, changed on purpose): the mount still opens Volume I; a query (?q=) forwards into the Gazetteer (forwardOf), and
   // /atlas/gazetteer(/…) · /atlas/routes(/…) · /atlas/<term> are the Gazetteer's plate pages.
-  assert.ok(page.includes('const plateView = !slug ? "home" : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;'), "the mount opens Volume I");
+  assert.ok(page.includes('const plateView = !slug ? "home" : co ? (co.lesson ? "lesson" : co.course ? "course" : "courses") : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;'), "the mount opens Volume I");
   assert.ok(page.includes('const panel = panelFor(slug, q) === "overview" && signedIn ? "your-map" : panelFor(slug, q);'));
   // ⭐ D197 #6 (47h, changed on purpose): the rule also admits /app/atlas/region/<n>
   const route = /^atlas(?:\/(?:family|library|region|gazetteer|routes))?(?:\/[^/]+)?$/;   // ⭐ #8 (47m): + gazetteer, routes
-  assert.ok(read("client/src/App.jsx").includes(String.raw`const atlasRoute = /^atlas(?:\/(?:family|library|region|gazetteer|routes))?(?:\/[^/]+)?$/.test(routeKey);`), "App.jsx's route rule is the one tested here");
+  // ⛔ 47q (changed on purpose): the rule also admits /app/atlas/courses[/<course>[/<lesson>]] (D204)
+  assert.ok(read("client/src/App.jsx").includes(String.raw`const atlasRoute = /^atlas(?:\/(?:family|library|region|gazetteer|routes))?(?:\/[^/]+)?$/.test(routeKey) || /^atlas\/courses(?:\/[a-z0-9-]+){0,2}$/.test(routeKey);`), "App.jsx's route rule is the one tested here");
   for (const a of ["atlas", "atlas/your-route", "atlas/learn", "atlas/family/data", "atlas/library/sw-f-01", "atlas/kafka", "atlas/region/4", "atlas/library/shelf"]) assert.match(a, route, `/app/${a} is not bounced`);
 });

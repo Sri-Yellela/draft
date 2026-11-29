@@ -253,7 +253,8 @@ test("tool access is plan-owned and local match UI is removed", () => {
   assert.ok(SORTS.options.some(o => o.value === "atsScore" && o.label === "ATS match"),
     "ATS Sort is no longer offered as a board sort");
   // D24: the board's sort control is the sort PANEL, and fit is offered there as "Best fit".
-  assert.match(fs.readFileSync("client/src/App.jsx", "utf8"), /sortRows\(atsSortAvailable\)/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the sort's rows are read in the dock's search (components/DockFind.jsx) — the same sortRows(atsSortAvailable); SortPanel takes atsAvailable
+  assert.match(fs.readFileSync("client/src/components/DockFind.jsx", "utf8"), /sortRows\(board\?\.atsSortAvailable\)/);
   assert.ok(SORT_PANEL.some(o => o.value === "atsScore"), "the sort panel no longer offers ranking by fit");
   // The second assertion here pinned the COLLAPSED PILL's sort select. Y4 retired the pill, so there
   // is one sort control again — the icon beside IMPORT — and the bar renders none.

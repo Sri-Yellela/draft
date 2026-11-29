@@ -42,7 +42,7 @@ test("every nav tab is a real link, not a button", () => {
   // 45o D180 P1 (4aed9e88): Network's place gets its own page the same way (pin moved on purpose).
   // 46f: Feed and Messages' places get their own pages the same way (pin moved on purpose).
   // ⭐ D197 #1 (changed on purpose): the places are drawn by the plate's Dock (plate/Shell.jsx) — the same hrefs, real <a>s.
-  assert.match(NAV, /const pathOf = \(id\) => \(id === "interview" \? INTERVIEW_PATH : id === "network" \? NETWORK_PATH : id === "feed" \? FEED_PATH : id === "messages" \? MESSAGES_PATH : undefined\);/);
+  assert.match(NAV, /const pathOf = \(id\) => \(id === "interview" \? INTERVIEW_PATH : id === "playground" \? PLAYGROUND_PATH : id === "network" \? NETWORK_PATH : id === "feed" \? FEED_PATH : id === "messages" \? MESSAGES_PATH : undefined\);/);
   assert.match(NAV, /const href = hrefForTab\?\.\(t\.id\) \|\| pathOf\(t\.id\);/);
   const SHELL = fs.readFileSync("client/src/plate/Shell.jsx", "utf8");
   assert.match(SHELL, /<a \{\.\.\.common\} href=\{it\.href\} aria-current=\{current === it\.id \? "page" : undefined\}/);
