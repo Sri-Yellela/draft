@@ -94,14 +94,14 @@ export const MODULES = Object.freeze({
       "components/AdminLayout.jsx", "panels/AdminPanel.jsx", "panels/adminKit.jsx", "panels/adminOps.jsx",
       // ⭐ D197 Wave 2 #13 / #11 (47m, lane practice, M5): the Proving ground (Interview) and Your map's Logbook + Today card
       "pages/interview/ProvingGround.jsx", "pages/atlas/Logbook.jsx", "pages/atlas/TodayCard.jsx",
-      "pages/playground/PlaygroundPage.jsx" /* 47q cdx-03d: the Playground, its own module */, "plate/playgroundFixtures.jsx" /* 47q: its F5 build page */, "pages/atlas/AtlasCourses.jsx" /* 47q D204: the course pages */, "plate/courseFixtures.jsx" /* 47q D204: their F5 build page */,
+      "pages/playground/PlaygroundPage.jsx" /* 47q cdx-03d: the Playground, its own module */, "plate/playgroundFixtures.jsx" /* 47q: its F5 build page */, "pages/atlas/AtlasCourses.jsx" /* 47q D204: the course pages */, "plate/courseFixtures.jsx" /* 47q D204: their F5 build page */, "plate/profileFixtures.jsx" /* 47q cdx-06: its F5 build page */,
       "plate/practiceFixtures.jsx" /* 47m: the F5 build pages for the practice boards */,
       "plate/gazetteerFixtures.jsx" /* 47p: the F5 build page for the Gazetteer entry board */,
       // ⭐ D197 Wave 1 #8 (47m, lane gaz): the Gazetteer (D201) — the entry, the index, the routes — and THE route drawing
       // (RouteMap: shared, the practice lane's AskRoute / Logbook reuse it)
       "plate/RouteMap.jsx", "plate/Gazetteer.jsx", "pages/atlas/AtlasGazetteer.jsx", "pages/atlas/EntryMore.jsx" /* 47m: an entry's More about it (the old node page's panes, Rule 1) */, "pages/atlas/LearnChecks.jsx" /* 47m: the checkpoint box + build link, the entry's and the circle's */, "pages/atlas/gazetteerModel.js",
       // ⭐ D197 Wave 2 #9 / #15 / #17 · M5 (47m, lane person): Your passport and its settings, the four things, in the plate system
-      "pages/profile/ProfilePage.jsx", "pages/profile/YourProfile.jsx", "pages/profile/ProfileSheet.jsx" /* 47q cdx-06 */, "pages/profile/PassportSettings.jsx", "pages/profile/ResumeSetup.jsx",
+      "pages/profile/ProfilePage.jsx", "pages/profile/YourProfile.jsx", "pages/profile/ProfileSheet.jsx" /* 47q cdx-06 */, "plate/profileFixtures.jsx", "pages/profile/PassportSettings.jsx", "pages/profile/ResumeSetup.jsx",
       "panels/JobProfilesPanel.jsx" /* Your bearings */, "panels/JobWorkspacePanel.jsx" /* The voyage */, "pages/settingout/SettingOutPage.jsx" /* Setting out */, "components/AuthScreen.jsx" /* sign in */,
       // ⭐ D197 Wave 2 #16 / #14 / #22 + marketing.md (47m, lane public, M5): the signed-out chrome, the public pages, the
       // marketing pages' frame, Off the map and Correspondence — built on the plate from the approved mocks
@@ -138,7 +138,7 @@ export const MODULES = Object.freeze({
   profile: { why: "Profile (D167) — About you, résumés, saved answers, auto-apply, connections, appearance, notifications, privacy, account",
     // ⭐ D183 P1: Your profile — the page from the résumé, its visibility, Behind your profile.
     css: ["pages/profile/ResumeSetup.css"], members: ["App.jsx", "pages/profile/ProfilePage.jsx", "pages/profile/profilePanels.js",
-      "pages/profile/YourProfile.jsx", "pages/profile/ProfileSheet.jsx" /* 47q cdx-06 */, "pages/profile/ResumeSetup.jsx", "pages/profile/PassportSettings.jsx" /* 47m: the plate notifications, plan, Ask draft, credit draft */] },
+      "pages/profile/YourProfile.jsx", "pages/profile/ProfileSheet.jsx" /* 47q cdx-06 */, "plate/profileFixtures.jsx", "pages/profile/ResumeSetup.jsx", "pages/profile/PassportSettings.jsx" /* 47m: the plate notifications, plan, Ask draft, credit draft */] },
   playground: { why: "the Playground (47q cdx-03, owner 11-28: its own module) — coding problems, the browser runner, the optimal solution",
     members: ["App.jsx", "plate/fixtures.jsx", "plate/playgroundFixtures.jsx", "pages/playground/PlaygroundPage.jsx", "pages/playground/playgroundModel.js", "pages/playground/runner.js", "pages/playground/runnerWorker.js"] },
   interview: { why: "Interview (D167) — Coming up, Prepare, Practise, After; D110's prep, bank and debriefs",

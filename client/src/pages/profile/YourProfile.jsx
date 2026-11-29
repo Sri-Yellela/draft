@@ -24,7 +24,7 @@ import { openResumeEditor } from "../../lib/resumeEditor.js";
 import { RESUME_REPLACED_EVENT } from "../../panels/ProfilePanel.jsx";
 import ProfileSections from "../../components/ProfileSections.jsx";
 import SkillQuestionnaire from "../../components/SkillQuestionnaire.jsx";   // ⭐ 47q cdx-06: the skills questionnaire
-import { ProfileSheetView, RoleEditor, OnlyYou, widens } from "./ProfileSheet.jsx";   // ⭐ 47q cdx-06: the sheet
+import { ProfileSheetView, RoleEditor, OnlyYou, widens, ymOf } from "./ProfileSheet.jsx";   // ⭐ 47q cdx-06: the sheet
 import { FourThingsTicket, RankingTerms, SecondFamilyChoice } from "./ResumeSetup.jsx";   // D186
 import { Kickers, LetterTile } from "../../plate/Marks.jsx";
 import { PageTitle, StatsStrip, LegHeader, PlateHero } from "../../plate/Plates.jsx";
@@ -34,7 +34,6 @@ import { RouteLine } from "../../plate/Lists.jsx";
 import { RegionEmblem } from "../../plate/Drawings.jsx";
 import { ErrorLine, Skeleton } from "../../plate/PlateState.jsx";
 import { PassportIdentity, VisibilityControl, SettingsSheet, LabelledField } from "../../plate/Person.jsx";
-import "../../plate/profileSheet.css";   // ⭐ 47q cdx-06
 import PassportIdentityPage from "../../plate/drawings/PassportIdentityPage.jsx";
 import PassportRoad from "../../plate/drawings/PassportRoad.jsx";
 import PlaceHazardSeal from "../../plate/drawings/PlaceHazardSeal.jsx";
@@ -641,7 +640,7 @@ export default function YourProfile({ behind = null }) {
     try { setProf(await api(`/api/profile/sections/${section}`, { method: "PUT", body: JSON.stringify(body) })); close(); load(); loadSheet(); }
     catch (e) { setPieceErr(e.message || "Not saved."); } finally { setPieceBusy(false); }
   };
-  const roleItems = (list) => list.map((x) => ({ company: x.company, title: x.title, location: x.location, start: x.start, end: x.end, current: !!x.current, bullets: (x.bullets || []).filter((b) => String(b).trim()) }));
+  const roleItems = (list) => list.map((x) => ({ company: x.company, title: x.title, location: x.location, start: ymOf(x.start), end: x.current ? null : ymOf(x.end, true), current: !!x.current, bullets: (x.bullets || []).filter((b) => String(b).trim()) }));
   const onOpenPiece = (id) => {
     if (id === "head") return open("head", null);
     if (id === "summary") return open("summary", S.summary || "");

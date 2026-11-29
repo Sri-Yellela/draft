@@ -10,6 +10,7 @@
 import { useState } from "react";
 import { BoldTerms, termsRegex } from "../../components/ProfileSections.jsx";
 import { durationLabel } from "../../../../shared/durationLabel.js";
+import "../../plate/profileSheet.css";
 
 export const LEVELS = [["only_me", "Only you"], ["connections", "Connections"], ["public", "Public"]];
 export const SEEN_WORD = { only_me: "only you", connections: "connections", public: "the public" };
@@ -17,13 +18,13 @@ const RANK = { only_me: 0, connections: 1, public: 2 };
 const yr = (ym) => (ym ? String(ym).slice(0, 4) : "");
 const TILE_TONES = ["r6", "r3", "r2", "r5", "r4", "r7", "r1", "r8"];
 
-/** PURE. The passport's machine-readable line from the person's own fields (letters, digits and < only, 30 wide). */
+/** PURE. The passport's machine-readable line from the person's own fields (letters, digits and < only, 32 wide). */
 export function machineLine({ name = "", fits = "", years = null, place = "", open = false } = {}) {
   const up = (s) => String(s || "").toUpperCase().normalize("NFD").replace(/[^A-Z0-9 ]+/g, " ").trim();
   const parts = up(name).split(/\s+/).filter(Boolean);
   const surname = parts.length > 1 ? parts[parts.length - 1] : parts[0] || "";
   const given = parts.length > 1 ? parts.slice(0, -1).join("<") : "";
-  const pad = (s) => (s + "<".repeat(30)).slice(0, 30);
+  const pad = (s) => (s + "<".repeat(32)).slice(0, 32);
   const L = "<";   // the machine line's filler (kept out of the source as a run, so it never reads as markup)
   const one = pad(["P", "DRAFT", surname, "", given].join(L));
   const two = pad([up(fits).split(/\s+/)[0], years != null ? `${years}Y` : "", up(place).split(/\s+/)[0], open ? "OPEN" : ""].filter(Boolean).join("<<"));
@@ -33,9 +34,9 @@ export function machineLine({ name = "", fits = "", years = null, place = "", op
 export const entryStamp = (x) => ({ inn: yr(x.start) || "—", out: x.current || !x.end ? "now" : yr(x.end), where: x.location || "" });
 
 // ── a piece: hover outline + ✎ EDIT; `open` draws it in place, editing ─────────────────────────────────────────────
-function Piece({ open, onOpen, editable = true, label, children, editor }) {
+function Piece({ open, onOpen, editable = true, label, children, editor, hover = false }) {
   return (
-    <div className="pf-piece" data-open={open ? "" : undefined} data-editable={editable ? "" : undefined}>
+    <div className="pf-piece" data-open={open ? "" : undefined} data-editable={editable ? "" : undefined} data-hover={hover ? "" : undefined}>
       {editable && !open ? <button type="button" className="pf-edit" onClick={onOpen} aria-label={`Edit ${label}`}>✎ EDIT</button> : null}
       {open ? editor : children}
     </div>
@@ -62,10 +63,10 @@ function Visa({ level, onChoose, readOnly }) {
     </div>
   );
 }
-export function SheetHead({ head, level, onChooseLevel, readOnly = false, open, onOpen, editor, photo }) {
+export function SheetHead({ head, level, onChooseLevel, readOnly = false, open, onOpen, editor, photo, hover = false }) {
   const mrz = machineLine({ name: head.name, fits: head.fits, years: head.years, place: head.place, open: !!head.openTo });
   return (
-    <Piece open={open} onOpen={onOpen} editable={!readOnly} label="your identity page" editor={editor}>
+    <Piece open={open} onOpen={onOpen} editable={!readOnly} label="your identity page" editor={editor} hover={hover}>
       <div className="pf-head">
         <span aria-hidden="true" className="pf-guilloche"/>
         <div className="pf-head__row">
@@ -108,7 +109,7 @@ export function SheetRoad({ roles }) {
             <g key={`${x.company}-${i}`}>
               <circle className={now ? "pf-road__stop pf-road__stop--now" : "pf-road__stop"} cx={at} cy="50" r={now ? 16 : 11}/>
               <text className="pf-road__name" x={at} y={now ? 14 : 82} dx={dx} textAnchor={anchor}>{x.company || x.title}</text>
-              <text className="pf-road__when" x={at} y={now ? 27 : 94} dx={dx} textAnchor={anchor}>{now ? `${yr(x.start)} → NOW` : [yr(x.start), yr(x.end)].filter(Boolean).join("–")}</text>
+              <text className="pf-road__when" x={at} y={now ? 27 : 94} dx={dx} textAnchor={anchor}>{now ? `${yr(x.start)} → now` : [yr(x.start), yr(x.end).slice(2)].filter(Boolean).join("–")}</text>
             </g>
           );
         })}
@@ -125,7 +126,7 @@ function Tile({ x, i, crest = false }) {
 function EntryStamp({ x, i }) {
   const s = entryStamp(x);
   return (
-    <span className="pf-stamp" data-tone={i === 0 ? "v" : TILE_TONES[i % TILE_TONES.length]} data-tilt={i % 2 ? "r" : "l"} aria-label={`${s.inn} to ${s.out}${s.where ? `, ${s.where}` : ""}`}>
+    <span className="pf-stamp" data-tone={i === 0 ? "v" : TILE_TONES[i % TILE_TONES.length]} data-tilt={i === 0 ? "l" : "r"} aria-label={`${s.inn} to ${s.out}${s.where ? `, ${s.where}` : ""}`}>
       <span className="pf-stamp__k">ENTRY{s.where ? ` · ${s.where.toUpperCase()}` : ""}</span><span className="pf-stamp__when">{s.inn} – {s.out}</span>
     </span>
   );
@@ -145,10 +146,18 @@ export function RoleView({ x, i, termRe }) {
     </div>
   );
 }
+// a field drawn where its text stands (the board's: the text on a warm ground with an ink underline); short fields size to their text
 function Field({ value, onChange, label, big, wide, area, placeholder }) {
   return area
-    ? <textarea className="pf-field pf-field--area" aria-label={label} value={value || ""} placeholder={placeholder} rows={2} onChange={(e) => onChange(e.target.value)}/>
-    : <input className={`pf-field${big ? " pf-field--big" : ""}${wide ? " pf-field--wide" : ""}`} aria-label={label} value={value || ""} placeholder={placeholder} onChange={(e) => onChange(e.target.value)}/>;
+    ? <textarea className="pf-field pf-field--area" aria-label={label} value={value || ""} placeholder={placeholder} rows={1} onChange={(e) => onChange(e.target.value)}/>
+    : <input className={`pf-field${big ? " pf-field--big" : ""}${wide ? " pf-field--wide" : ""}`} aria-label={label} value={value || ""} placeholder={placeholder}
+      size={big || wide ? undefined : Math.max(2, String(value || placeholder || "").length)} onChange={(e) => onChange(e.target.value)}/>;
+}
+/** PURE. A typed date as the save wants it: "2022" → "2022-01" (a start) / "2022-12" (an end); "2022-05" stays; "" → null. */
+export function ymOf(v, end = false) {
+  const t = String(v || "").trim();
+  if (/^\d{4}$/.test(t)) return `${t}-${end ? "12" : "01"}`;
+  return /^\d{4}-\d{2}$/.test(t) ? t : (t || null);
 }
 export function RoleEditor({ x, i, onChange, onDone, onRemove, busy, err }) {
   const set = (k) => (v) => onChange({ ...x, [k]: v });
@@ -160,10 +169,10 @@ export function RoleEditor({ x, i, onChange, onDone, onRemove, busy, err }) {
         <Field value={x.title} onChange={set("title")} label="Title" big placeholder="Your title"/>
         <Field value={x.company} onChange={set("company")} label="Company" wide placeholder="Company"/>
         <div className="pf-role__dates">
-          <Field value={x.start} onChange={set("start")} label="Start (YYYY-MM)" placeholder="2022-01"/><span>–</span>
-          {x.current ? <span className="pf-k">NOW</span> : <Field value={x.end} onChange={set("end")} label="End (YYYY-MM)" placeholder="2024-06"/>}
+          <Field value={x.start} onChange={set("start")} label="Started (a year, or YYYY-MM)" placeholder="2022"/><span>–</span>
+          {/* the end reads "now" for the role you're in — type now (or clear a year) to say so */}
+          <Field value={x.current ? "now" : x.end} onChange={(v) => onChange({ ...x, current: /^now$/i.test(v.trim()), end: /^now$/i.test(v.trim()) ? null : v })} label="Ended (a year, YYYY-MM, or now)" placeholder="now"/>
           <Field value={x.location} onChange={set("location")} label="Where" placeholder="City"/>
-          <label className="pf-check"><input type="checkbox" checked={!!x.current} onChange={(e) => onChange({ ...x, current: e.target.checked })}/> I work here now</label>
           <span className="pf-k">← THE ENTRY STAMP</span>
         </div>
         <ul className="pf-role__bullets pf-role__bullets--open">{(x.bullets || []).map((b, k) => <li key={k}><Field area value={b} onChange={setBullet(k)} label={`Line ${k + 1}`}/></li>)}</ul>
@@ -235,15 +244,15 @@ export function OnlyYou({ rows, open, onOpen }) {
 
 /** The whole sheet, stateless (the page feeds it; the F5 fixture draws it with the board's data; the public page read-only). */
 export function ProfileSheetView({ head, level, onChooseLevel, roles, skills, added, projects, education, certificate, summary, highlight = [],
-  readOnly = false, openPiece = null, onOpenPiece = () => {}, editors = {}, photo, onAdd = {} }) {
+  readOnly = false, openPiece = null, onOpenPiece = () => {}, editors = {}, photo, onAdd = {}, hoverPiece = null }) {
   const termRe = termsRegex([...new Set([...skills.map((s) => s.name), ...highlight])]);
   const piece = (id, label, view, extra = {}) => (
-    <Piece key={id} open={openPiece === id} onOpen={() => onOpenPiece(id)} editable={!readOnly} label={label} editor={editors[id]} {...extra}>{view}</Piece>
+    <Piece key={id} open={openPiece === id} onOpen={() => onOpenPiece(id)} editable={!readOnly} label={label} editor={editors[id]} hover={hoverPiece === id} {...extra}>{view}</Piece>
   );
   return (
     <article className="pf-sheet" aria-label="Your profile">
       <span aria-hidden="true" className="pf-sheet__edge"/>
-      <SheetHead head={head} level={level} onChooseLevel={onChooseLevel} readOnly={readOnly} open={openPiece === "head"} onOpen={() => onOpenPiece("head")} editor={editors.head} photo={photo}/>
+      <SheetHead head={head} level={level} onChooseLevel={onChooseLevel} readOnly={readOnly} open={openPiece === "head"} onOpen={() => onOpenPiece("head")} editor={editors.head} photo={photo} hover={hoverPiece === "head"}/>
       {piece("summary", "your summary", <p className="pf-summary">{summary || (readOnly ? "" : "Your summary, in your words — Edit to write it.")}</p>)}
       {readOnly ? null : <Seam onAdd={onAdd.role}>A role</Seam>}
       <SheetRoad roles={roles}/>

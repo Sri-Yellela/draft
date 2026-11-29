@@ -30,7 +30,7 @@
 .pf-piece[data-editable]:hover, .pf-piece[data-editable]:focus-within, .pf-piece[data-hover] { outline: 1.5px dashed var(--pl-ink); background: var(--pl-pf-hover); }
 .pf-piece[data-open] { background: var(--pl-card); outline: 2px solid var(--pl-v-7); box-shadow: var(--pl-s-v4); }
 .pf-edit { all: unset; cursor: pointer; position: absolute; top: 10px; right: 12px; z-index: 2; font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; padding: 4px 8px; border: 1.5px solid var(--pl-ink); border-radius: 7px; background: var(--pl-card); opacity: 0; }
-.pf-piece:hover > .pf-edit, .pf-piece:focus-within > .pf-edit, .pf-piece[data-hover] > .pf-edit, .pf-edit:focus-visible { opacity: 1; }
+.pf-piece:hover > .pf-edit, .pf-piece:focus-within > .pf-edit, .pf-edit:focus-visible { opacity: 1; }
 .pf-edit:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
 .pf-seam { display: flex; align-items: center; gap: 10px; margin: 2px 0; }
 .pf-seam__rule { flex: 1 1 auto; border-top: 1.5px dashed var(--pl-pf-seam); }
@@ -108,10 +108,15 @@
 .pf-stamp__k { font-family: var(--pl-mono); font-size: var(--pl-t-pg-85); font-weight: 700; letter-spacing: .14em; }
 .pf-stamp__when { font-family: var(--pl-serif); font-size: var(--pl-t-pg-20); line-height: 1; }
 .pf-role__dates { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.pf-field { box-sizing: border-box; padding: 6px 8px; border: 0; border-radius: 7px; background: var(--pl-paper-warm); box-shadow: var(--pl-s-pf-field); font: inherit; font-size: var(--pl-t-pg-13); color: var(--pl-ink); min-width: 0; }
-.pf-field--big { font-size: var(--pl-t-17); font-weight: 800; width: 100%; }
-.pf-field--wide { width: 100%; font-size: var(--pl-t-pg-15); }
-.pf-field--area { width: 100%; font-size: var(--pl-t-pg-15); line-height: 1.5; resize: vertical; }
+.pf-role__dates .pf-field { field-sizing: content; min-width: 2ch; }
+.pf-field { box-sizing: border-box; padding: 6px 8px; line-height: normal; border: 0; border-radius: 7px; background: var(--pl-paper-warm); box-shadow: var(--pl-s-pf-field); font: inherit; font-size: var(--pl-t-pg-13); color: var(--pl-ink); min-width: 0; }
+/* open fields overlap their own padding so the text stays where it reads closed (the board's field()) */
+.pf-field--big, .pf-field--wide, .pf-field--area { display: block; margin: -6px -8px; width: calc(100% + 16px); }
+.pf-field--area { line-height: 1.5; }
+.pf-field--big, .pf-field--wide { padding-top: 6.5px; padding-bottom: 6.5px; }   /* a text input sits 1 px shorter than the board's span at the same line height */
+.pf-field--big { font-size: var(--pl-t-17); font-weight: 800; }
+.pf-field--wide { font-size: var(--pl-t-pg-15); }
+.pf-field--area { font-size: var(--pl-t-pg-15); resize: none; field-sizing: content; vertical-align: top; }
 .pf-field--summary { font-size: var(--pl-t-17); }
 .pf-field:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 1px; }
 .pf-check { display: inline-flex; gap: 6px; align-items: center; font-size: var(--pl-t-pg-13); }

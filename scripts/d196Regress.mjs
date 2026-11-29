@@ -136,6 +136,14 @@ export const PAIRS = {
   "co-code": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Pseudocode\"]", buildSel: "section[aria-label=\"Pseudocode\"]", pad: 0, reduced: true },
   "co-onward": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Onward\"]", buildSel: "section[aria-label=\"Onward\"]", pad: 0, reduced: true },
   "co-sofar": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The table so far\"]", buildSel: "section[aria-label=\"The table so far\"]", pad: 0, reduced: true },
+  // ⭐ 47q · cdx-06 YOUR PROFILE — against the approved board `YourProfile` (fixture ProfileBoard): the sheet (the identity page hovered,
+  // the Fennel Health role open in place, as the board draws them) and the only-you fold.
+  "pf-sheet": { source: "final", board: "YourProfile", fixture: "ProfileBoard", boardSel: "article[aria-label=\"Your profile\"]", buildSel: "article[aria-label=\"Your profile\"]", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK },
+    // masked, named: the current role's length line — the build computes it from today; the board's "1 yr 10 mos" is its example data
+    // and the open role's two lines: the board draws the skills bold INSIDE the open fields; a text field holds plain text (the closed
+    // piece bolds them, as the board's closed roles do)
+    masks: [[96, 662, 110, 18], [100, 872, 760, 66]] },
+  "pf-only": { source: "final", board: "YourProfile", fixture: "ProfileBoard", boardSel: "section[aria-label=\"Only you\"]", buildSel: "section[aria-label=\"Only you\"]", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK } },
   "market-finder-terrain": { source: "final", board: "MarketFinder", fixture: "MarketFinderTerrain", boardSel: "#mf-svg", buildSel: ".pl-finder__land svg", hideOnBoard: ".mf-map > aside", pad: 0, reduced: true },
   "market-finder-facts": { source: "final", board: "MarketFinder", fixture: "MarketFinderFacts", boardSel: ".mf-map > aside", buildSel: ".pl-finder__facts", pad: 7, reduced: true },
   "final-market-hero": { source: "final", board: "Market", fixture: "MarketHeroFinal", boardSel: 'section[aria-labelledby="mk-title"]', buildSel: 'section[aria-labelledby="mk-title"]', pad: 0, reduced: true, subpixel: true, waitBuild: 1500,

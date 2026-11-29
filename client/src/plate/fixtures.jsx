@@ -27,7 +27,8 @@ import { YS_FIXTURES } from "../pages/atlas/yourSurveyFixtures.jsx";
 import { GAZETTEER_FIXTURES } from "./gazetteerFixtures.jsx";   // 47p: the Gazetteer entry
 import { PRACTICE_FIXTURES } from "./practiceFixtures.jsx";
 import { PLAYGROUND_FIXTURES } from "./playgroundFixtures.jsx";
-import { COURSE_FIXTURES } from "./courseFixtures.jsx";   // ⭐ 47q D204: the lesson's F5 build page   // ⭐ 47q: the Playground's F5 build page   // 47m (lane practice): the Proving ground, Ask draft's route card   // D200 (a) (the yoursurvey lane): Your survey
+import { COURSE_FIXTURES } from "./courseFixtures.jsx";
+import { PROFILE_FIXTURES } from "./profileFixtures.jsx";   // ⭐ 47q cdx-06: Your profile's F5 build page   // ⭐ 47q D204: the lesson's F5 build page   // ⭐ 47q: the Playground's F5 build page   // 47m (lane practice): the Proving ground, Ask draft's route card   // D200 (a) (the yoursurvey lane): Your survey
 import PILOT_EXPLAINER from "../../../content/explainers/big-o-acted-out/script.json" with { type: "json" };
 import { AtlasHero, RegionPlates, AtlasFooter, VolumesPanel } from "./AtlasHome.jsx";   // ⭐ D197 #5 (47h, lane atlas)
 import { RegionHeader, RegionViews } from "./AtlasRegion.jsx";   // ⭐ D197 #6
@@ -556,4 +557,4 @@ export function MarketFinderTerrain({ facts = false }) {
 
 export function MarketFinderFacts() { return <MarketFinderTerrain facts/>; }
 
-export const FIXTURES = { MarketFinderTerrain, MarketFinderFacts, EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES, ...PLAYGROUND_FIXTURES, ...COURSE_FIXTURES };
+export const FIXTURES = { MarketFinderTerrain, MarketFinderFacts, EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES, ...PLAYGROUND_FIXTURES, ...COURSE_FIXTURES, ...PROFILE_FIXTURES };
