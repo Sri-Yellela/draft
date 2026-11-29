@@ -28,7 +28,8 @@ export function finalIndex() {
 // ("i dont like the playground sketch … not upto the standards of what we did with the redesign"), redrawn, and approved
 // ("yeah i like this one") — moved to its own module on the owner's word. AtlasLesson: the 47p course-lesson proposal, pending.
 // 47p: AtlasLesson + AtlasCourse approved 11-29 ("approved, go with your recs on the courses questions") — none pending.
-export const PENDING_LOOK = Object.freeze(["SkillQuestionnaire", "YourProfile"]);   // 47p: the skills questionnaire, sketched 11-29
+// 47p: YourProfile approved 11-29 ("approved design for the profile page").
+export const PENDING_LOOK = Object.freeze(["SkillQuestionnaire"]);   // 47p: the skills questionnaire, sketched 11-29
 
 const onPage = (ix) => ix.order.filter((f) => ix.boards[f]?.page).map((f) => ({ file: f, stem: f.replace(/\.dc\.html$/, ""), ...ix.boards[f] }));
 

@@ -14,7 +14,9 @@ const APPROVED = ["Shell", "Market", "Opening", "Ledger", "Survey", "ATSCard", "
   // 47p: the Playground, redrawn and approved by the owner 11-28 ("yeah i like this one"), its own module
   "Playground",
   // 47p: the Atlas course boards, approved by the owner 11-29
-  "AtlasLesson", "AtlasCourse"];
+  "AtlasLesson", "AtlasCourse",
+  // 47p: Your profile (the passport as a résumé), approved 11-29
+  "YourProfile"];
 
 test("A244: every approved board's source is in the snapshot, in the canvas's order; retired boards are not listed", () => {
   const stems = finalBoards().map((b) => b.stem);
