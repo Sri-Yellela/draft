@@ -1,0 +1,261 @@
+// ⭐ 47q · cdx-06 — YOUR PROFILE AS ONE SHEET, EDITED IN PLACE (the approved board YourProfile, docs/sketches/final/project/
+// YourProfile.dc.html; owner 11-29: "the older resume like experince style is to be retained … sections that can be edited
+// inline … self explanatory and be pieces that fit together" · "integrate the idea of passport into the profile design sort of
+// best of both" · "approved design for the profile page"). One sheet read like the person's résumé, no section labels, no
+// numbers: the head is the passport's identity page (photo, name, headline, links, the printed fields, the machine-readable
+// line) with the VISA STAMP as the one who-sees-it control; the summary; the road so far leading into the roles in the retained
+// style (logo tile, the role bold, the company, the length, bullets with the person's skills in bold), each with its entry
+// stamp; skills as chips (a hand-added one stamped ADDED <date>); projects; schooling. Every piece opens IN PLACE; add-seams
+// between pieces. The saves are the D101 section saves, unchanged (PUT /api/profile/sections/:section). No model (D190).
+import { useState } from "react";
+import { BoldTerms, termsRegex } from "../../components/ProfileSections.jsx";
+import { durationLabel } from "../../../../shared/durationLabel.js";
+
+export const LEVELS = [["only_me", "Only you"], ["connections", "Connections"], ["public", "Public"]];
+export const SEEN_WORD = { only_me: "only you", connections: "connections", public: "the public" };
+const RANK = { only_me: 0, connections: 1, public: 2 };
+const yr = (ym) => (ym ? String(ym).slice(0, 4) : "");
+const TILE_TONES = ["r6", "r3", "r2", "r5", "r4", "r7", "r1", "r8"];
+
+/** PURE. The passport's machine-readable line from the person's own fields (letters, digits and < only, 30 wide). */
+export function machineLine({ name = "", fits = "", years = null, place = "", open = false } = {}) {
+  const up = (s) => String(s || "").toUpperCase().normalize("NFD").replace(/[^A-Z0-9 ]+/g, " ").trim();
+  const parts = up(name).split(/\s+/).filter(Boolean);
+  const surname = parts.length > 1 ? parts[parts.length - 1] : parts[0] || "";
+  const given = parts.length > 1 ? parts.slice(0, -1).join("<") : "";
+  const pad = (s) => (s + "<".repeat(30)).slice(0, 30);
+  const L = "<";   // the machine line's filler (kept out of the source as a run, so it never reads as markup)
+  const one = pad(["P", "DRAFT", surname, "", given].join(L));
+  const two = pad([up(fits).split(/\s+/)[0], years != null ? `${years}Y` : "", up(place).split(/\s+/)[0], open ? "OPEN" : ""].filter(Boolean).join("<<"));
+  return [one, two];
+}
+/** PURE. A role's entry stamp: "2022 – 2024 · Boston" (the passport's way of writing the dates). */
+export const entryStamp = (x) => ({ inn: yr(x.start) || "—", out: x.current || !x.end ? "now" : yr(x.end), where: x.location || "" });
+
+// ── a piece: hover outline + ✎ EDIT; `open` draws it in place, editing ─────────────────────────────────────────────
+function Piece({ open, onOpen, editable = true, label, children, editor }) {
+  return (
+    <div className="pf-piece" data-open={open ? "" : undefined} data-editable={editable ? "" : undefined}>
+      {editable && !open ? <button type="button" className="pf-edit" onClick={onOpen} aria-label={`Edit ${label}`}>✎ EDIT</button> : null}
+      {open ? editor : children}
+    </div>
+  );
+}
+const Seam = ({ children, onAdd }) => (
+  <div className="pf-seam"><span className="pf-seam__rule"/>{onAdd ? <button type="button" className="pf-seam__add" onClick={onAdd}>+ {children}</button> : <span className="pf-seam__add">+ {children}</span>}<span className="pf-seam__rule"/></div>
+);
+
+// ── the head: the identity page and the visa stamp ─────────────────────────────────────────────────────────────────
+function Printed({ k, v, narrow }) {
+  return <span className="pf-printed" data-narrow={narrow ? "" : undefined}><span className="pf-k">{k}</span><span className="pf-printed__v">{v || "—"}</span></span>;
+}
+function Visa({ level, onChoose, readOnly }) {
+  return (
+    <div className="pf-visa">
+      <span aria-hidden="true" className="pf-visa__stamp"><span className="pf-visa__k">VISA · SEEN BY</span><span className="pf-visa__eye"><span/></span><span className="pf-visa__who">{SEEN_WORD[level]}</span></span>
+      {readOnly ? null : (
+        <span role="group" aria-label="Who can see your profile" className="pf-seg">
+          {LEVELS.map(([k, w]) => <button key={k} type="button" aria-pressed={level === k} onClick={() => onChoose(k)} data-visa-level={k}>{w}</button>)}
+        </span>
+      )}
+      <span className="pf-k">CONTACT DETAILS NEVER SHOW</span>
+    </div>
+  );
+}
+export function SheetHead({ head, level, onChooseLevel, readOnly = false, open, onOpen, editor, photo }) {
+  const mrz = machineLine({ name: head.name, fits: head.fits, years: head.years, place: head.place, open: !!head.openTo });
+  return (
+    <Piece open={open} onOpen={onOpen} editable={!readOnly} label="your identity page" editor={editor}>
+      <div className="pf-head">
+        <span aria-hidden="true" className="pf-guilloche"/>
+        <div className="pf-head__row">
+          <div className="pf-head__main">
+            <div className="pf-head__kickers"><span className="pf-k pf-k--v">PASSPORT · IDENTITY PAGE</span><span className="pf-k">DRAFT · REGION V</span></div>
+            <div className="pf-head__who">
+              <span className="pf-photo">{photo ? <img src={photo} alt=""/> : (
+                <svg viewBox="0 0 110 136" width="110" height="136" aria-hidden="true"><circle className="pf-photo__fig" cx="55" cy="54" r="24"/><path className="pf-photo__fig" d="M14 136 C 18 98, 92 98, 96 136 Z"/></svg>)}</span>
+              <div className="pf-head__words">
+                <h1 className="pf-name">{head.name || "Your name"}</h1>
+                <span className="pf-headline">{head.headline || "Your headline — Edit to add one."}</span>
+                {head.links?.length ? <span className="pf-links">{head.links.map((l, i) => <span key={l.url}>{i ? " · " : ""}<a href={l.url} target="_blank" rel="noopener noreferrer">{l.url.replace(/^https?:\/\/(www\.)?/, "")}</a></span>)}</span> : null}
+              </div>
+            </div>
+            <div className="pf-printeds"><Printed k="FITS" v={head.fits}/><Printed k="BASED IN" v={head.place}/><Printed k="YEARS" v={head.years != null ? String(head.years) : ""} narrow/><Printed k="OPEN TO" v={head.openTo}/></div>
+            <div className="pf-mrz" aria-label="The passport's machine-readable line">{mrz[0]}<br/>{mrz[1]}</div>
+          </div>
+          <Visa level={level} onChoose={onChooseLevel} readOnly={readOnly}/>
+        </div>
+      </div>
+    </Piece>
+  );
+}
+
+// ── the road so far: employers as stops on one route, the current one filled ──────────────────────────────────────
+export function SheetRoad({ roles }) {
+  const chrono = [...roles].reverse();
+  if (!chrono.length) return null;
+  const picks = chrono.length > 3 ? [chrono[0], chrono[chrono.length - 2], chrono[chrono.length - 1]] : chrono;
+  const xs = picks.length === 1 ? [790] : picks.length === 2 ? [90, 790] : [90, 440, 790];
+  return (
+    <div className="pf-road">
+      <svg role="img" viewBox="0 0 880 96" aria-label={`The road so far: ${chrono.map((x) => x.company).filter(Boolean).join(", then ")}, where you are now`}>
+        <rect className="pf-road__ground" width="880" height="96" rx="12"/>
+        <path className="pf-road__edge" d="M90 50 L790 50"/><path className="pf-road__line" d="M90 50 L790 50"/>
+        {picks.map((x, i) => {
+          const now = i === picks.length - 1 && (x.current || !x.end), at = xs[i];
+          const anchor = at < 200 ? "start" : at > 700 ? "end" : "middle", dx = at < 200 ? -10 : at > 700 ? 14 : 0;
+          return (
+            <g key={`${x.company}-${i}`}>
+              <circle className={now ? "pf-road__stop pf-road__stop--now" : "pf-road__stop"} cx={at} cy="50" r={now ? 16 : 11}/>
+              <text className="pf-road__name" x={at} y={now ? 14 : 82} dx={dx} textAnchor={anchor}>{x.company || x.title}</text>
+              <text className="pf-road__when" x={at} y={now ? 27 : 94} dx={dx} textAnchor={anchor}>{now ? `${yr(x.start)} → NOW` : [yr(x.start), yr(x.end)].filter(Boolean).join("–")}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+// ── a role, in the retained style, with its entry stamp ──────────────────────────────────────────────────────────
+function Tile({ x, i, crest = false }) {
+  return x.logo ? <span className="pf-tile pf-tile--logo"><img src={x.logo} alt=""/></span>
+    : <span aria-hidden="true" className={crest ? "pf-tile pf-tile--crest" : "pf-tile"} data-tone={crest ? undefined : TILE_TONES[i % TILE_TONES.length]}>{String(x.company || x.school || x.title || "?").trim().charAt(0).toUpperCase()}</span>;
+}
+function EntryStamp({ x, i }) {
+  const s = entryStamp(x);
+  return (
+    <span className="pf-stamp" data-tone={i === 0 ? "v" : TILE_TONES[i % TILE_TONES.length]} data-tilt={i % 2 ? "r" : "l"} aria-label={`${s.inn} to ${s.out}${s.where ? `, ${s.where}` : ""}`}>
+      <span className="pf-stamp__k">ENTRY{s.where ? ` · ${s.where.toUpperCase()}` : ""}</span><span className="pf-stamp__when">{s.inn} – {s.out}</span>
+    </span>
+  );
+}
+export function RoleView({ x, i, termRe }) {
+  const len = durationLabel(x.start, x.current ? null : x.end);
+  return (
+    <div className="pf-role">
+      <Tile x={x} i={i}/>
+      <div className="pf-role__body">
+        <span className="pf-role__title">{x.title || "—"}</span>
+        <span className="pf-role__co">{x.company}</span>
+        {len ? <span className="pf-role__len">{len}</span> : null}
+        {x.bullets?.length ? <ul className="pf-role__bullets">{x.bullets.map((b, k) => <li key={k}><BoldTerms text={b} re={termRe}/></li>)}</ul> : null}
+      </div>
+      <EntryStamp x={x} i={i}/>
+    </div>
+  );
+}
+function Field({ value, onChange, label, big, wide, area, placeholder }) {
+  return area
+    ? <textarea className="pf-field pf-field--area" aria-label={label} value={value || ""} placeholder={placeholder} rows={2} onChange={(e) => onChange(e.target.value)}/>
+    : <input className={`pf-field${big ? " pf-field--big" : ""}${wide ? " pf-field--wide" : ""}`} aria-label={label} value={value || ""} placeholder={placeholder} onChange={(e) => onChange(e.target.value)}/>;
+}
+export function RoleEditor({ x, i, onChange, onDone, onRemove, busy, err }) {
+  const set = (k) => (v) => onChange({ ...x, [k]: v });
+  const setBullet = (k) => (v) => onChange({ ...x, bullets: x.bullets.map((b, j) => (j === k ? v : b)) });
+  return (
+    <div className="pf-role">
+      <Tile x={x} i={i}/>
+      <div className="pf-role__body pf-role__body--open">
+        <Field value={x.title} onChange={set("title")} label="Title" big placeholder="Your title"/>
+        <Field value={x.company} onChange={set("company")} label="Company" wide placeholder="Company"/>
+        <div className="pf-role__dates">
+          <Field value={x.start} onChange={set("start")} label="Start (YYYY-MM)" placeholder="2022-01"/><span>–</span>
+          {x.current ? <span className="pf-k">NOW</span> : <Field value={x.end} onChange={set("end")} label="End (YYYY-MM)" placeholder="2024-06"/>}
+          <Field value={x.location} onChange={set("location")} label="Where" placeholder="City"/>
+          <label className="pf-check"><input type="checkbox" checked={!!x.current} onChange={(e) => onChange({ ...x, current: e.target.checked })}/> I work here now</label>
+          <span className="pf-k">← THE ENTRY STAMP</span>
+        </div>
+        <ul className="pf-role__bullets pf-role__bullets--open">{(x.bullets || []).map((b, k) => <li key={k}><Field area value={b} onChange={setBullet(k)} label={`Line ${k + 1}`}/></li>)}</ul>
+        {err ? <p className="pf-err" role="alert">{err}</p> : null}
+        <div className="pf-actions">
+          <button type="button" className="pl-btn pf-btn pf-btn--ink" disabled={busy} onClick={onDone}>Done</button>
+          <button type="button" className="pl-btn pf-btn" onClick={() => onChange({ ...x, bullets: [...(x.bullets || []), ""] })}>+ A line</button>
+          <button type="button" className="pf-remove" onClick={onRemove}>Remove this role</button>
+          <span className="pf-grow"/><span className="pf-k">BOLD = A SKILL · TYPE IT, IT’S YOURS</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ── skills, projects, schooling ───────────────────────────────────────────────────────────────────────────────────
+const dayWord = (t) => { const d = new Date(Number(t) * 1000); return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+export function SheetSkillChips({ skills, added = {}, onAdd, readOnly }) {
+  return (
+    <div className="pf-chips">
+      {skills.map((s) => {
+        const at = added[String(s.name).toLowerCase()];
+        return <span key={s.name} className="pf-chip">{s.name}{at ? <span className="pf-chip__added">ADDED {dayWord(at)}</span> : null}</span>;
+      })}
+      {readOnly ? null : <button type="button" className="pf-chip pf-chip--add" onClick={onAdd} data-add-skill="">+ Add a skill</button>}
+    </div>
+  );
+}
+export function ProjectCards({ projects }) {
+  return (
+    <div className="pf-projects">
+      {projects.map((p) => (
+        <div key={p.id || p.name} className="pf-project">
+          <span className="pf-project__head"><b>{p.name}</b>{p.link ? <a href={p.link.url} target="_blank" rel="noopener noreferrer" className="pf-project__link">{p.link.label} ↗</a> : null}</span>
+          {p.description ? <span className="pf-project__line">{p.description}</span> : null}
+        </div>
+      ))}
+    </div>
+  );
+}
+export function SchoolLine({ education, certificate }) {
+  const x = education[0];
+  if (!x) return <p className="pf-empty">No school on your résumé yet — Edit to add one.</p>;
+  return (
+    <div className="pf-school">
+      <Tile x={x} i={0} crest/>
+      <div className="pf-school__words"><b>{x.school}</b><span>{[x.degree && x.field ? `${x.degree}, ${x.field}` : x.degree || x.field, yr(x.end)].filter(Boolean).join(" · ")}</span></div>
+      <span className="pf-grow"/>{certificate ? <span className="pf-school__cert">{certificate}</span> : null}
+    </div>
+  );
+}
+
+// ── under the sheet: what only you see, folded ───────────────────────────────────────────────────────────────────
+export function OnlyYou({ rows, open, onOpen }) {
+  return (
+    <section className="pf-only" aria-label="Only you">
+      <div className="pf-only__head"><span className="pf-k">ONLY YOU · USED TO APPLY · NEVER ON THE PAGE</span><span aria-hidden="true" className="pf-k pf-k--v">🔒</span></div>
+      {rows.map((r) => (
+        <div key={r.id} className="pf-fold" data-behind-row={r.id} data-open={open === r.id ? "" : undefined}>
+          <button type="button" className="pf-fold__row" aria-expanded={open === r.id} onClick={() => onOpen(open === r.id ? null : r.id)}>
+            <b className="pf-fold__title">{r.title}</b><span className="pf-fold__line">{r.line}</span><span aria-hidden="true" className="pf-fold__chev">›</span>
+          </button>
+          {open === r.id ? <div className="pf-fold__body">{r.body}</div> : null}
+        </div>
+      ))}
+    </section>
+  );
+}
+
+/** The whole sheet, stateless (the page feeds it; the F5 fixture draws it with the board's data; the public page read-only). */
+export function ProfileSheetView({ head, level, onChooseLevel, roles, skills, added, projects, education, certificate, summary, highlight = [],
+  readOnly = false, openPiece = null, onOpenPiece = () => {}, editors = {}, photo, onAdd = {} }) {
+  const termRe = termsRegex([...new Set([...skills.map((s) => s.name), ...highlight])]);
+  const piece = (id, label, view, extra = {}) => (
+    <Piece key={id} open={openPiece === id} onOpen={() => onOpenPiece(id)} editable={!readOnly} label={label} editor={editors[id]} {...extra}>{view}</Piece>
+  );
+  return (
+    <article className="pf-sheet" aria-label="Your profile">
+      <span aria-hidden="true" className="pf-sheet__edge"/>
+      <SheetHead head={head} level={level} onChooseLevel={onChooseLevel} readOnly={readOnly} open={openPiece === "head"} onOpen={() => onOpenPiece("head")} editor={editors.head} photo={photo}/>
+      {piece("summary", "your summary", <p className="pf-summary">{summary || (readOnly ? "" : "Your summary, in your words — Edit to write it.")}</p>)}
+      {readOnly ? null : <Seam onAdd={onAdd.role}>A role</Seam>}
+      <SheetRoad roles={roles}/>
+      {roles.map((x, i) => piece(`role-${i}`, `${x.title || "the role"} at ${x.company}`, <RoleView x={x} i={i} termRe={termRe}/>))}
+      {readOnly ? null : <Seam onAdd={onAdd.skill}>A skill</Seam>}
+      {piece("skills", "your skills", <SheetSkillChips skills={skills} added={added} onAdd={onAdd.skill} readOnly={readOnly}/>, {})}
+      {readOnly ? null : <Seam onAdd={onAdd.project}>A project</Seam>}
+      {projects.length || !readOnly ? piece("projects", "your projects", projects.length ? <ProjectCards projects={projects}/> : <p className="pf-empty">No projects yet — Edit to add one.</p>) : null}
+      {readOnly ? null : <Seam onAdd={onAdd.school}>Schooling or a certificate</Seam>}
+      {piece("school", "your schooling", <SchoolLine education={education} certificate={certificate}/>)}
+      <div aria-hidden="true" className="pf-sheet__foot"><span>DRAFT · YOUR PASSPORT</span><span>— 1 —</span></div>
+    </article>
+  );
+}
+export const widens = (from, to) => RANK[to] > RANK[from];

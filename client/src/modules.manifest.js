@@ -58,7 +58,7 @@ export const MODULES = Object.freeze({
   // ⭐ D196 (owner 11-24) · THE PLATE SYSTEM — one component library (plate/) built from the design report and ported from the
   // canvas export; its pages are composed only from these. The gallery (/dev/plate) shows every component in every state.
   // plate/plate.css is the library's look, worn by the library's files and the gallery only; P1–P5's pages join as members.
-  plate: { why: "D196's plate component library and its gallery (F3 / F4)", css: ["plate/plate.css", "plate/sheets.css" /* 47h: the ledger + the survey sheet */, "plate/atlasPlate.css" /* 47h: Atlas */, "plate/person.css" /* 47j (w2-person): the person's pieces */, "plate/practicePlate.css" /* 47m (lane practice): the Proving ground, the Logbook, the Today card, Ask draft's route */, "plate/gazetteer.css" /* 47m (gaz): the Gazetteer + routes */, "plate/playgroundPlate.css" /* 47q: the Playground */, "plate/coursePlate.css" /* 47q D204: Atlas courses */, "plate/personPages.css" /* 47m (lane person): the person's pages — passport, settings, setting out, sign-in, bearings, voyage */],
+  plate: { why: "D196's plate component library and its gallery (F3 / F4)", css: ["plate/plate.css", "plate/sheets.css" /* 47h: the ledger + the survey sheet */, "plate/atlasPlate.css" /* 47h: Atlas */, "plate/person.css" /* 47j (w2-person): the person's pieces */, "plate/practicePlate.css" /* 47m (lane practice): the Proving ground, the Logbook, the Today card, Ask draft's route */, "plate/gazetteer.css" /* 47m (gaz): the Gazetteer + routes */, "plate/playgroundPlate.css" /* 47q: the Playground */, "plate/coursePlate.css" /* 47q D204: Atlas courses */, "plate/profileSheet.css" /* 47q cdx-06: Your profile as one sheet */, "plate/personPages.css" /* 47m (lane person): the person's pages — passport, settings, setting out, sign-in, bearings, voyage */],
     members: ["App.jsx", "main.jsx" /* 47k: the root error boundary, the last net under every page */, "plate/PlateRoot.jsx", "plate/PlateState.jsx", "plate/AreaErrorBoundary.jsx", "plate/areaFault.js" /* 47k: each area's error boundary in the shell + its pure chunk-error / reload guard */, "plate/Shell.jsx", "plate/Marks.jsx", "plate/Plates.jsx", "plate/Tickets.jsx",
       "plate/Cards.jsx", "plate/Lists.jsx", "plate/Drawings.jsx", "plate/icons.jsx", "plate/motion.js", "plate/registry.js", "plate/fonts.js",
       "plate/drawings/index.js", "plate/fixtures.jsx", "pages/dev/PlateGallery.jsx",
@@ -101,7 +101,7 @@ export const MODULES = Object.freeze({
       // (RouteMap: shared, the practice lane's AskRoute / Logbook reuse it)
       "plate/RouteMap.jsx", "plate/Gazetteer.jsx", "pages/atlas/AtlasGazetteer.jsx", "pages/atlas/EntryMore.jsx" /* 47m: an entry's More about it (the old node page's panes, Rule 1) */, "pages/atlas/LearnChecks.jsx" /* 47m: the checkpoint box + build link, the entry's and the circle's */, "pages/atlas/gazetteerModel.js",
       // ⭐ D197 Wave 2 #9 / #15 / #17 · M5 (47m, lane person): Your passport and its settings, the four things, in the plate system
-      "pages/profile/ProfilePage.jsx", "pages/profile/YourProfile.jsx", "pages/profile/PassportSettings.jsx", "pages/profile/ResumeSetup.jsx",
+      "pages/profile/ProfilePage.jsx", "pages/profile/YourProfile.jsx", "pages/profile/ProfileSheet.jsx" /* 47q cdx-06 */, "pages/profile/PassportSettings.jsx", "pages/profile/ResumeSetup.jsx",
       "panels/JobProfilesPanel.jsx" /* Your bearings */, "panels/JobWorkspacePanel.jsx" /* The voyage */, "pages/settingout/SettingOutPage.jsx" /* Setting out */, "components/AuthScreen.jsx" /* sign in */,
       // ⭐ D197 Wave 2 #16 / #14 / #22 + marketing.md (47m, lane public, M5): the signed-out chrome, the public pages, the
       // marketing pages' frame, Off the map and Correspondence — built on the plate from the approved mocks
@@ -138,7 +138,7 @@ export const MODULES = Object.freeze({
   profile: { why: "Profile (D167) — About you, résumés, saved answers, auto-apply, connections, appearance, notifications, privacy, account",
     // ⭐ D183 P1: Your profile — the page from the résumé, its visibility, Behind your profile.
     css: ["pages/profile/ResumeSetup.css"], members: ["App.jsx", "pages/profile/ProfilePage.jsx", "pages/profile/profilePanels.js",
-      "pages/profile/YourProfile.jsx", "pages/profile/ResumeSetup.jsx", "pages/profile/PassportSettings.jsx" /* 47m: the plate notifications, plan, Ask draft, credit draft */] },
+      "pages/profile/YourProfile.jsx", "pages/profile/ProfileSheet.jsx" /* 47q cdx-06 */, "pages/profile/ResumeSetup.jsx", "pages/profile/PassportSettings.jsx" /* 47m: the plate notifications, plan, Ask draft, credit draft */] },
   playground: { why: "the Playground (47q cdx-03, owner 11-28: its own module) — coding problems, the browser runner, the optimal solution",
     members: ["App.jsx", "plate/fixtures.jsx", "plate/playgroundFixtures.jsx", "pages/playground/PlaygroundPage.jsx", "pages/playground/playgroundModel.js", "pages/playground/runner.js", "pages/playground/runnerWorker.js"] },
   interview: { why: "Interview (D167) — Coming up, Prepare, Practise, After; D110's prep, bank and debriefs",
@@ -159,6 +159,9 @@ export const MODULES = Object.freeze({
 //    No `module` → shared app-wide. `module` → private to that module. A stylesheet names its `owner`.
 export const SHARED = Object.freeze({
   // ── the ATS ──
+  // ── the person ──
+  "components/SkillQuestionnaire.jsx": { what: "47q cdx-06: the skills questionnaire (the SkillQuestionnaire board) — four questions, the résumé after, Add; opened from the profile and the ATS card; no model" },
+  "components/SkillQuestionnaire.css": { what: "its look", owner: "components/SkillQuestionnaire.jsx" },
   "components/AtsInk.jsx":             { what: "an ATS number painted by its band, inline (46x, owner 11-19: colour, not words) — the ATS card and Home's held rows" },
   "components/PlausibilityFlags.jsx":  { what: "D192 (4d): does the résumé add up — a quiet ⚠ per bullet that doesn't line up with its employer, a reason, Dismiss (the ATS card; Home's held review)" },
   "components/AtsReport.jsx":           { what: "THE ATS report in the web app — a thin React wrapper of the ONE component, shared/atsReportElement.js (A52 → T9; see CROSS_PRODUCT)" },

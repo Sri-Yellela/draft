@@ -23,6 +23,8 @@ import { useAccountAvatar, announceAccountChanged } from "../../lib/accountAvata
 import { openResumeEditor } from "../../lib/resumeEditor.js";
 import { RESUME_REPLACED_EVENT } from "../../panels/ProfilePanel.jsx";
 import ProfileSections from "../../components/ProfileSections.jsx";
+import SkillQuestionnaire from "../../components/SkillQuestionnaire.jsx";   // ⭐ 47q cdx-06: the skills questionnaire
+import { ProfileSheetView, RoleEditor, OnlyYou, widens } from "./ProfileSheet.jsx";   // ⭐ 47q cdx-06: the sheet
 import { FourThingsTicket, RankingTerms, SecondFamilyChoice } from "./ResumeSetup.jsx";   // D186
 import { Kickers, LetterTile } from "../../plate/Marks.jsx";
 import { PageTitle, StatsStrip, LegHeader, PlateHero } from "../../plate/Plates.jsx";
@@ -32,6 +34,7 @@ import { RouteLine } from "../../plate/Lists.jsx";
 import { RegionEmblem } from "../../plate/Drawings.jsx";
 import { ErrorLine, Skeleton } from "../../plate/PlateState.jsx";
 import { PassportIdentity, VisibilityControl, SettingsSheet, LabelledField } from "../../plate/Person.jsx";
+import "../../plate/profileSheet.css";   // ⭐ 47q cdx-06
 import PassportIdentityPage from "../../plate/drawings/PassportIdentityPage.jsx";
 import PassportRoad from "../../plate/drawings/PassportRoad.jsx";
 import PlaceHazardSeal from "../../plate/drawings/PlaceHazardSeal.jsx";
@@ -511,6 +514,21 @@ export default function YourProfile({ behind = null }) {
   const [replaced, setReplaced] = useState(null);
   const [changeBusy, setChangeBusy] = useState(false);
   const [round, setRound] = useState(0);   // remounts the section editors after a replace / undo so they re-read
+  // ⭐ 47q cdx-06: the sheet's own reads — the D101 sections (the pieces and their saves), the hand-added skills' days — and
+  // which piece is open in place, its draft, the questionnaire.
+  const [prof, setProf] = useState(null);
+  const [added, setAdded] = useState({});
+  const [openPiece, setOpenPiece] = useState(null);
+  const [draft, setDraft] = useState(null);
+  const [pieceBusy, setPieceBusy] = useState(false);
+  const [pieceErr, setPieceErr] = useState("");
+  const [asking, setAsking] = useState(null);   // the level the visa waits to widen to (consent first)
+  const [quiz, setQuiz] = useState(null);       // { skill } — the skills questionnaire open
+  const loadSheet = useCallback(() => {
+    api("/api/profile/sections").then(setProf).catch(() => {});
+    api("/api/profile/skills/added").then((r) => setAdded(r?.added || {})).catch(() => {});
+  }, []);
+  useEffect(() => { loadSheet(); }, [loadSheet, round]);
   const load = useCallback(() => {
     setLoadErr("");
     api("/api/profile/page").then(setPage).catch((e) => setLoadErr(e.message || "Your profile could not be read."));
@@ -614,127 +632,162 @@ export default function YourProfile({ behind = null }) {
     : `Your view. Your passport is seen by ${SEEN_BY[vis.page]}.`;
   const firstEmpty = completeness && completeness.done < completeness.of ? "pp-about" : "pp-visa";
 
-  return (
-    <div className="pl-pp" data-your-profile="">
-      {/* the hero: the person's page is a destination (D200 Rule 3) — the passport open at its identity page */}
-      <header className="pl-hero pl-pp-hero">
-        <div className="pl-pp-hero__plate">
-          <PlateHero aspect="620 / 440">
-            <PassportIdentityPage {...drawing} />
-          </PlateHero>
+  // ⭐ 47q cdx-06 · the pieces' editors — each opens IN PLACE and saves through the D101 section save it always used.
+  const S = prof?.sections || { experience: [], skills: [], projects: [], education: [], links: [] };
+  const open = (id, d) => { setOpenPiece(id); setDraft(d); setPieceErr(""); };
+  const close = () => { setOpenPiece(null); setDraft(null); setPieceErr(""); };
+  const save = async (section, body) => {
+    setPieceBusy(true); setPieceErr("");
+    try { setProf(await api(`/api/profile/sections/${section}`, { method: "PUT", body: JSON.stringify(body) })); close(); load(); loadSheet(); }
+    catch (e) { setPieceErr(e.message || "Not saved."); } finally { setPieceBusy(false); }
+  };
+  const roleItems = (list) => list.map((x) => ({ company: x.company, title: x.title, location: x.location, start: x.start, end: x.end, current: !!x.current, bullets: (x.bullets || []).filter((b) => String(b).trim()) }));
+  const onOpenPiece = (id) => {
+    if (id === "head") return open("head", null);
+    if (id === "summary") return open("summary", S.summary || "");
+    if (id.startsWith("role-")) { const i = Number(id.slice(5)); return open(id, { ...S.experience[i], bullets: [...(S.experience[i].bullets || [])] }); }
+    if (id === "skills") return open("skills", S.skills.map((x) => x.name));
+    if (id === "projects") return open("projects", S.projects.map((x) => ({ name: x.name, description: x.description || "" })));
+    if (id === "school") return open("school", S.education.map((x) => ({ school: x.school, degree: x.degree || "", field: x.field || "", start: x.start || "", end: x.end || "" })));
+    return null;
+  };
+  const roleIndex = openPiece?.startsWith("role-") ? Number(openPiece.slice(5)) : -1;
+  const listEditor = (rows, fields, section, blankLabel, toBody) => (
+    <div className="pf-list-edit">
+      {rows.map((r, i) => (
+        <div key={i} className="pf-list-edit__row">
+          {fields.map(([k, label, wide]) => <input key={k} className={`pf-field${wide ? " pf-field--wide" : ""}`} aria-label={`${label} ${i + 1}`} placeholder={label} value={r[k] || ""}
+            onChange={(e) => setDraft(rows.map((x, j) => (j === i ? { ...x, [k]: e.target.value } : x)))}/>)}
+          <button type="button" className="pf-remove" onClick={() => setDraft(rows.filter((_, j) => j !== i))}>Remove</button>
         </div>
-        <div className="pl-hero__main">
-          <Kickers parts={["YOUR PASSPORT", `${SEEN_BY[vis.page].toUpperCase()} ${vis.page === "only_me" ? "CAN SEE IT" : "SEE THIS PAGE"}`]} />
-          <PageTitle stop={false}>{h.name || "Your passport"}</PageTitle>
-          <p className="pl-lead">{h.headline || "No headline yet — Edit to add one."}</p>
-          <StatsStrip label="Your passport at a glance" cells={[
-            { value: s.skills.counts.fromResume, label: "FROM YOUR RÉSUMÉ", onClick: () => { setBehindRow("skills"); jump("pp-sealed")(); }, aria: "Skills from your résumé — go to your skills" },
-            { value: `${shownCount} / ${PASSPORT_SECTIONS.length}`, label: "SECTIONS SHOWN", onClick: jump("pp-visa"), aria: "Sections others can see — go to who can see it" },
-            { value: completeness ? `${completeness.done} / ${completeness.of}` : null, label: "COMPLETE", onClick: jump(firstEmpty), aria: "How complete your passport is — go to the first section to fill" },
-          ]} />
-          <div className="pl-actions">
-            <button type="button" className="pl-btn" onClick={togglePreview} aria-pressed={!!preview} data-view-as-public="">{preview ? "Back to your view" : "View as the public"}</button>
-            <button type="button" className="pl-btn" onClick={share} disabled={!publicUrl} data-share-link=""
-              title={publicUrl ? "Copy your public link" : "Your public link comes with the public page"}>{copied ? "Copied" : "Share link"}</button>
-            <button type="button" className="pl-btn pl-btn--ink" onClick={() => { setEditing((x) => !x); if (!editing) jump("pp-visa")(); }} aria-pressed={editing} data-edit-header="">{editing ? "Done" : "Edit"}</button>
-          </div>
-          <p className="pl-label pl-muted" aria-live="polite" data-passport-caption="">{caption}</p>
-        </div>
-      </header>
+      ))}
+      {pieceErr ? <p className="pf-err" role="alert">{pieceErr}</p> : null}
+      <div className="pf-actions">
+        <button type="button" className="pl-btn pf-btn pf-btn--ink" disabled={pieceBusy} onClick={() => save(section, toBody(rows))}>Done</button>
+        <button type="button" className="pl-btn pf-btn" onClick={() => setDraft([...rows, Object.fromEntries(fields.map(([k]) => [k, ""]))])}>{blankLabel}</button>
+        <button type="button" className="pf-remove" onClick={close}>Cancel</button>
+      </div>
+    </div>
+  );
+  const editors = {
+    head: (
+      <div className="pf-head-edit">
+        <IdentityPage page={page} avatarUrl={avatarUrl} editing onSet={set} onPage={setPage} />
+        <div className="pf-actions"><button type="button" className="pl-btn pf-btn pf-btn--ink" onClick={close}>Done</button></div>
+      </div>
+    ),
+    summary: openPiece === "summary" ? (
+      <div className="pf-summary-edit">
+        <textarea className="pf-field pf-field--area pf-field--summary" aria-label="Your summary" rows={4} value={draft} onChange={(e) => setDraft(e.target.value)}/>
+        {pieceErr ? <p className="pf-err" role="alert">{pieceErr}</p> : null}
+        <div className="pf-actions"><button type="button" className="pl-btn pf-btn pf-btn--ink" disabled={pieceBusy} onClick={() => save("summary", { summary: draft })}>Done</button>
+          <button type="button" className="pf-remove" onClick={close}>Cancel</button></div>
+      </div>
+    ) : null,
+    ...(roleIndex >= 0 && draft ? { [openPiece]: <RoleEditor x={draft} i={roleIndex} onChange={setDraft} busy={pieceBusy} err={pieceErr}
+      onDone={() => save("experience", { items: roleItems(roleIndex < S.experience.length ? S.experience.map((x, j) => (j === roleIndex ? draft : x)) : [...S.experience, draft]) })}
+      onRemove={() => (roleIndex < S.experience.length ? save("experience", { items: roleItems(S.experience.filter((_, j) => j !== roleIndex)) }) : close())}/> } : {}),
+    skills: openPiece === "skills" ? (
+      <div className="pf-list-edit">
+        <div className="pf-chips">{draft.map((n) => <span key={n} className="pf-chip">{n}<button type="button" className="pf-chip__x" aria-label={`Remove ${n}`} onClick={() => setDraft(draft.filter((x) => x !== n))}>✕</button></span>)}</div>
+        {pieceErr ? <p className="pf-err" role="alert">{pieceErr}</p> : null}
+        <div className="pf-actions"><button type="button" className="pl-btn pf-btn pf-btn--ink" disabled={pieceBusy} onClick={() => save("skills", { items: draft.map((name) => ({ name })) })}>Done</button>
+          <button type="button" className="pl-btn pf-btn" onClick={() => { close(); setQuiz({ skill: "" }); }}>+ Add a skill</button>
+          <button type="button" className="pf-remove" onClick={close}>Cancel</button></div>
+      </div>
+    ) : null,
+    projects: openPiece === "projects" ? listEditor(draft, [["name", "Project", false], ["description", "What it is", true]], "projects", "+ A project", (rows) => ({ items: rows })) : null,
+    school: openPiece === "school" ? listEditor(draft, [["school", "School", false], ["degree", "Degree", false], ["field", "Field", false], ["end", "Finished (YYYY-MM)", false]], "education", "+ A school", (rows) => ({ items: rows.map((r) => ({ ...r, start: r.start || null, end: r.end || null })) })) : null,
+  };
+  const p = h.placement;
+  const head = {
+    name: h.name, headline: h.headline, links: (S.links || []).slice(0, 2).map((l) => ({ url: l.url })).concat(publicUrl && vis.page === "public" ? [{ url: publicUrl }] : []),
+    fits: p && !p.asks ? `${p.categoryName || p.subName}${p.subName && p.categoryName ? ` · ${p.subName}` : ""}`.toUpperCase() : "",
+    place: (h.location || "").toUpperCase(), years: h.years ?? null,
+    openTo: [h.openToWork ? "FULL-TIME" : null, h.referrals ? "REFERRALS" : null].filter(Boolean).join(" · "),
+  };
+  const projects = S.projects.map((x) => ({ id: x.id, name: x.name, description: x.description, link: x.evidence?.[0] ? { url: x.evidence[0].url, label: String(x.evidence[0].kind || "LINK").toUpperCase() } : null }));
+  const chooseLevel = (k) => { if (k === vis.page) return; if (widens(vis.page, k)) setAsking(k); else set({ page: k }); };
 
-      {err ? <div className="pl-page"><p role="alert" className="pl-pp-err">{err}</p></div> : null}
+  return (
+    <div className="pl-pp pf-page" data-your-profile="">
+      <div className="pf-bar">
+        <span className="pf-bar__line">Your profile is your passport: one page, read like your résumé. Click anything on it to change it.</span>
+        <div className="pf-bar__actions">
+          <button type="button" className="pl-btn pf-btn" onClick={togglePreview} aria-pressed={!!preview} data-view-as-public="">{preview ? "Back to your view" : "View as the public"}</button>
+          <button type="button" className="pl-btn pf-btn" onClick={share} disabled={!publicUrl} data-share-link=""
+            title={publicUrl ? "Copy your public link" : "Your public link comes with the public page"}>{copied ? "Copied" : "Share link"}</button>
+        </div>
+      </div>
+      <p className="pf-caption" aria-live="polite" data-passport-caption="">{caption}</p>
+      {err ? <p role="alert" className="pf-err">{err}</p> : null}
       {preview ? <PublicPreview view={preview.view} avatarUrl={avatarUrl} /> : (
         <>
-          <div className="pl-page pl-pp-top">
-            <SourceLine source={page.source} onReplace={replace} />
-            <input ref={replaceRef} type="file" accept="application/pdf,.pdf" hidden data-replace-file=""
-              onChange={(e) => replaceWith(e.target.files?.[0])} />
-            {replacing ? <p className="pl-pp-note" role="status" data-replacing="">Reading your new résumé and re-filling every section…</p> : null}
-            {/* ⛔ 45s (owner 11-09): the choice and the upload's error are drawn where Replace sits, and scrolled into view. */}
-            <div ref={replaceNoteRef} data-replace-note="">
-              {replaceErr ? <p role="alert" className="pl-pp-err" data-replace-error="">{replaceErr}</p> : null}
-              {choice ? <SecondFamilyChoice preview={choice.preview} busy={replacing} onNew={chooseNew} onReplace={chooseReplace} onCancel={() => { setChoice(null); setReplacing(false); }} /> : null}
-            </div>
-            {replaced ? <ReplaceWhatChanged r={replaced} onKeep={keepChange} onUndo={undoChange} busy={changeBusy} onPage={setPage} /> : null}
-            {/* ⭐ D186-2: only what a résumé can't tell us — once, one at a time, each skippable (the clay while open). */}
-            {page.activeProfileId ? <FourThingsTicket onChanged={load} onOpen={setFourOpen} clay={!replaced} /> : null}
+          <div className="pf-source" data-source-line="">
+            <span className="pf-k">{page.source ? `BUILT FROM ${String(page.source.name).toUpperCase()}${page.source.at ? ` · READ ${day(page.source.at).toUpperCase()}` : ""}` : "NO RÉSUMÉ YET"}</span>
+            <button type="button" className="pf-link" onClick={replace} data-replace-resume="">{page.source ? "Replace résumé" : "Add your résumé"}</button>
+            {page.source ? <><span className="pf-sep">·</span><SourceEditorLink /></> : null}
           </div>
-
-          <PassportLeg n={1} id="pp-visa" meta="THE VISA PAGE · ONLY YOU BY DEFAULT · EACH PAGE'S EYE NARROWS IT" title="Who can see it"
-            side={<PlateHero aspect="240 / 140" caption={<span className="pl-label">THE SEALED DOOR · VISITORS WAIT OUTSIDE</span>}>
-              <PlaceHazardSeal label="Your passport behind a sealed door: only you inside; connections and the public wait outside until you open it" /></PlateHero>}>
-            <VisaPage vis={vis} onSet={set} />
-            <IdentityPage page={page} avatarUrl={avatarUrl} editing={editing} onSet={set} onPage={setPage} />
-          </PassportLeg>
-
-          <PassportLeg n={2} id="pp-about" meta="ABOUT · FROM YOUR RÉSUMÉ · EDITED BY YOU" title="About"
-            side={<PlateHero aspect="360 / 220"><ProfileFieldBook label="A ruled field-book page: your summary, pencilled" {...fieldBookLines(s.about.summary)} /></PlateHero>}>
-            <ProfileSections key={`about-${round}`} theme={theme} highlight={page.highlight || []} onChanged={load} parts={["status", "summary"]} titles={{ summary: "About" }} />
-          </PassportLeg>
-
-          <PassportLeg n={3} id="pp-road" meta="EXPERIENCE · LOGOS FROM YOUR RÉSUMÉ · YOUR SKILLS IN BOLD" title="The road so far">
-            {s.experience.items.length ? (
-              <PlateHero aspect="520 / 120" caption={<span className="pl-label">EMPLOYERS AS STOPS ON ONE ROUTE · THE CURRENT ONE IS THE FILLED STOP</span>}>
-                <PassportRoad {...roadOf(s.experience.items)} />
-              </PlateHero>
-            ) : null}
-            {s.experience.items.length > 3 ? (
-              <RouteLine label="Every employer on your résumé" stops={[...s.experience.items].reverse().map((x, i, a) => ({ name: `${x.company || x.title}`, state: i === a.length - 1 ? "next" : "lit", stage: "build" }))} />
-            ) : null}
-            <ProfileSections key={`road-${round}`} theme={theme} highlight={page.highlight || []} onChanged={load} parts={["experience"]} titles={{ experience: "Experience" }} />
-          </PassportLeg>
-
-          {/* ⛔ 47p (owner 11-28): the Stamps page (proven / not-yet tiles + the proof page sheet) is removed with proving a skill. */}
-          <PassportLeg n={4} id="pp-fit" meta={`YOUR BEARING ON THE MARKET${s.fit?.ready != null && !s.fit.thin ? ` · ${s.fit.ready} % ON YOUR RÉSUMÉ` : ""}`} title="Where you fit"
-            side={<PlateHero aspect="640 / 520"><MarketSurveyPlate best={null} label={s.fit?.placement ? `The market as a survey plate: you marked in ${s.fit.placement.categoryName}, ${s.fit.placement.subName}` : "The market as a survey plate — your mark lands once your résumé places you"} /></PlateHero>}>
-            <WhereYouFit fit={s.fit} />
-          </PassportLeg>
-
-          <PassportLeg n={5} id="pp-work" meta="PROJECTS · ACHIEVEMENTS · LINKS" title="Work you can show"
-            side={<PlateHero aspect="360 / 220"><ProfileSpecimenDrawer label="A pulled-out specimen drawer, one compartment per project" {...drawerOf(s.projects.items)} /></PlateHero>}>
-            <ProfileSections key={`work-${round}`} theme={theme} highlight={page.highlight || []} onChanged={load} parts={["projects", "links"]}
-              renderLink={(x) => <LinkMark url={x.url} name={h.name} />}
-              slots={{ afterProjects: <Achievements items={s.achievements.items}
-                onAdd={async (b) => setPage(await api("/api/profile/page/achievements", { method: "POST", body: JSON.stringify(b) }))}
-                onRemove={async (id) => { try { setPage(await api(`/api/profile/page/achievements/${id}`, { method: "DELETE" })); } catch (e) { setErr(e.message); } }} /> }} />
-          </PassportLeg>
-
-          <PassportLeg n={6} id="pp-school" meta="EDUCATION · HIGHEST DEGREE FROM THE SECTION" title="Schooling"
-            side={<PlateHero aspect="360 / 220"><ProfileSchoolhouse label="A small schoolhouse on the ruler-marked ground strip" caption={schoolOf(s.education.items)} /></PlateHero>}>
-            <ProfileSections key={`school-${round}`} theme={theme} onChanged={load} parts={["education"]} />
-          </PassportLeg>
-
-          <PassportLeg n={7} id="pp-sealed" meta="ONLY YOU · USED TO APPLY AND TO RANK YOUR JOBS · NEVER PUBLIC" title="The sealed pages" data={{ "data-profile-behind": "" }}
-            side={<RegionEmblem kind="lock" region="V" size={120} label="Security emblem: a lock — the sealed pages" />}>
-            {/* ⭐ A153 (45o): one folded row per part, each with its one-line summary — a row mounts its editor only when opened. */}
-            <SealedRow id="contact" title="Contact details for application forms" summary="Name, email, phone, address, work authorisation — filled into forms, never shown on your page"
-              open={behindRow} onOpen={setBehindRow}>{behind?.contact || null}</SealedRow>
-            <SealedRow id="defaults" title="Application defaults" summary="The answers forms ask every time — each set or not set"
-              open={behindRow} onOpen={setBehindRow}><ProfileSections theme={theme} parts={["defaults"]} onChanged={load} /></SealedRow>
-            <SealedRow id="resumes" title="Base résumés and job profiles" summary="Your résumé per kind of job, its titles, years and search terms · Manage → Your bearings"
-              open={behindRow} onOpen={setBehindRow}>{behind?.resumes || null}</SealedRow>
-            <SealedRow id="skills" title="Skills and keywords that rank your board" summary="What the board reads to rank your jobs — weighted terms, each removable"
-              open={behindRow} onOpen={setBehindRow}><ProfileSections theme={theme} parts={["skills"]} onChanged={load} />
-              {/* ⭐ D186-4: the weighted terms (from your résumé · alias · related), each removable. */}
-              <RankingTerms profileId={page.activeProfileId} /></SealedRow>
-            <SealedRow id="tailoring" title="How your résumés are tailored" summary="The rules a tailored résumé follows for you"
-              open={behindRow} onOpen={setBehindRow}>{behind?.tailoring || null}</SealedRow>
-          </PassportLeg>
-
-          <section className="pl-section pl-section--last" aria-labelledby="pp-onward-t">
-            <LegHeader n={8} meta="ONWARD · FROM YOUR PASSPORT" title={<span id="pp-onward-t">Tickets out</span>} />
-            <div className="pl-tickets">
-              <Ticket kicker="YOUR PUBLIC PAGE" title={publicUrl ? publicUrl.replace(/^https?:\/\//, "") : "No public link yet"}
-                line={vis.page === "public" && publicUrl ? "Open — what a visitor sees." : "Private until you open the visa page."} go={vis.page === "public" && publicUrl ? "Open →" : null}
-                href={vis.page === "public" && publicUrl ? publicUrl : undefined} />
-              {!page.source ? <Ticket kicker="SETTING OUT · ONE RÉSUMÉ" title="Hand over your résumé" line="It fills every section and your bearing." go="Set out →" href="/app/setting-out" /> : null}
-              <Ticket kicker="THE MARKET · YOUR BEARINGS" title="Job profiles" line="Every bearing you keep, and what you follow." go="Manage →" href="/app/job-profiles" />
+          <input ref={replaceRef} type="file" accept="application/pdf,.pdf" hidden data-replace-file="" onChange={(e) => replaceWith(e.target.files?.[0])} />
+          {replacing ? <p className="pl-pp-note" role="status" data-replacing="">Reading your new résumé and re-filling every section…</p> : null}
+          <div ref={replaceNoteRef} data-replace-note="">
+            {replaceErr ? <p role="alert" className="pf-err" data-replace-error="">{replaceErr}</p> : null}
+            {choice ? <SecondFamilyChoice preview={choice.preview} busy={replacing} onNew={chooseNew} onReplace={chooseReplace} onCancel={() => { setChoice(null); setReplacing(false); }} /> : null}
+          </div>
+          {replaced ? <ReplaceWhatChanged r={replaced} onKeep={keepChange} onUndo={undoChange} busy={changeBusy} onPage={setPage} /> : null}
+          {page.activeProfileId ? <FourThingsTicket onChanged={load} onOpen={setFourOpen} clay={!replaced} /> : null}
+          {p?.asks ? <PickRole onPage={setPage} /> : null}
+          {asking ? (
+            <div role="alertdialog" aria-label={`Make your profile ${WORD[asking].toLowerCase()}`} data-visibility-consent={asking} className="pf-consent">
+              <SettingsSheet kicker={asking === "public" ? "IF YOU MAKE IT PUBLIC" : "IF YOU SHOW IT TO CONNECTIONS"}
+                title={asking === "public" ? "Make your passport public?" : "Show your passport to your connections?"}
+                rows={PUBLIC_CONSENT_ITEMS[asking].map((x) => ({ label: `${x.ok ? "✓" : "✕"} ${x.text}`, control: <span /> }))}
+                actions={<>
+                  <button type="button" className="pl-btn pl-btn--ink" data-consent-yes="" onClick={() => { set({ page: asking }); setAsking(null); }}>{asking === "public" ? "Make it public" : "Show it to connections"}</button>
+                  <button type="button" className="pl-btn" data-consent-no="" onClick={() => setAsking(null)}>Keep it as it is</button>
+                </>} />
             </div>
-          </section>
+          ) : null}
+          <div data-who-can-see="">
+            <ProfileSheetView head={head} level={vis.page} onChooseLevel={chooseLevel} photo={avatarUrl}
+              roles={roleIndex >= S.experience.length && draft ? [...S.experience, draft] : S.experience} skills={S.skills} added={added}
+              projects={projects} education={S.education} certificate={s.achievements?.items?.[0] ? [s.achievements.items[0].title, s.achievements.items[0].year].filter(Boolean).join(" · ") : null}
+              summary={S.summary} highlight={page.highlight || []} openPiece={openPiece} onOpenPiece={onOpenPiece} editors={editors}
+              onAdd={{
+                role: () => open(`role-${S.experience.length}`, { company: "", title: "", location: "", start: "", end: "", current: false, bullets: [""] }),
+                skill: () => setQuiz({ skill: "" }),
+                project: () => open("projects", [...S.projects.map((x) => ({ name: x.name, description: x.description || "" })), { name: "", description: "" }]),
+                school: () => open("school", [...S.education.map((x) => ({ school: x.school, degree: x.degree || "", field: x.field || "", start: x.start || "", end: x.end || "" })), { school: "", degree: "", field: "", start: "", end: "" }]),
+              }}/>
+          </div>
+          {quiz ? <SkillQuestionnaire skill={quiz.skill} roles={S.experience} projects={S.projects} skills={S.skills} onClose={() => setQuiz(null)}
+            onAdded={() => { setQuiz(null); load(); loadSheet(); }} /> : null}
+          <OnlyYou open={behindRow} onOpen={setBehindRow} rows={[
+            { id: "contact", title: "Contact details for forms", line: "Name, email, phone, address, work authorisation", body: behind?.contact || null },
+            { id: "defaults", title: "Answers forms ask every time", line: "Notice period, salary, relocation — each set or not", body: <ProfileSections theme={theme} parts={["defaults"]} onChanged={load} /> },
+            { id: "resumes", title: "Your résumés per kind of job", line: "Titles, years and search terms · Your bearings", body: <>{behind?.resumes || null}<RankingTerms profileId={page.activeProfileId} /></> },
+            { id: "tailoring", title: "How your résumés are tailored", line: "The rules a tailored résumé follows for you", body: behind?.tailoring || null },
+          ]}/>
         </>
       )}
     </div>
   );
+}
+
+/** The source line's "Open in the editor" (the base résumé in the résumé editor; a plain-text one opens read-only). */
+function SourceEditorLink() {
+  const openEditor = async () => {
+    try {
+      const r = await api("/api/base-resume");
+      if (!r?.content) return;
+      const isHtml = /<\s*(html|body|div|p|h\d|ul|section)\b/i.test(r.content);
+      const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+      openResumeEditor({ html: isHtml ? r.content : `<pre style="white-space:pre-wrap;font:inherit">${esc(r.content)}</pre>`, title: "Your base résumé", company: "",
+        readOnly: !isHtml, readOnlyNote: isHtml ? "" : "This résumé is plain text — replace it to change it.",
+        onSave: isHtml ? (html) => api("/api/base-resume", { method: "POST", body: JSON.stringify({ content: html, name: r.name }) }) : undefined });
+    } catch { /* the editor host shows its own error */ }
+  };
+  return <button type="button" className="pf-link" onClick={openEditor} data-open-editor="">Open in the editor</button>;
 }
 
 /** PURE. The field book's three pencilled lines from the summary (≈ 30 characters each, at word breaks). */
