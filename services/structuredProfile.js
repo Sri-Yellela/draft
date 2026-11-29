@@ -479,8 +479,9 @@ export function saveSection(db, userId, section, body, nowSec = Math.floor(Date.
     db.transaction(() => {
       db.prepare(`DELETE FROM profile_skills WHERE user_id = ?`).run(userId);
       items.forEach((x, i) => db.prepare(`INSERT INTO profile_skills (user_id, name, category, position, source) VALUES (?, ?, ?, ?, ?)`).run(userId, x.name, x.category, i, srcOf(x)));
-      for (const s of added) logSkill(db, { userId, skill: s, action: "add", source: "profile" });
-      for (const s of removed) logSkill(db, { userId, skill: s, action: "remove", source: "profile" });
+      const logSource = body?.logSource === "questionnaire" ? "questionnaire" : "profile";   // 47q: the skills questionnaire records itself
+      for (const s of added) logSkill(db, { userId, skill: s, action: "add", source: logSource });
+      for (const s of removed) logSkill(db, { userId, skill: s, action: "remove", source: logSource });
     })();
     return;
   }

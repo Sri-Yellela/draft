@@ -25,6 +25,7 @@ import { pickPlacement, answerFamilyMove } from "../services/placement.js";   //
 import { dealAgain as dealAgainFor } from "../services/profileReplace.js";   // (B)-3: Change back deals again
 import { getRegistry } from "./domainProfiles.js";   // (B)-1: the D101 registry the map points into
 import { experienceEntities } from "../services/entities.js";   // D184 B-6
+import { addFromQuestionnaire, addedDays } from "../services/skillQuestionnaire.js";   // 47q cdx-06: the skills questionnaire
 import { readProfile, saveSection, useResumeSuggestion, setDefault, readDefaults, profileLogosToResolve, setEducationOverride } from "../services/structuredProfile.js";
 import { resolveCaptureLogo } from "../services/jobs/companyLogoStore.js";
 import { setEvidence, readProofPage, setProofPage } from "../services/proofLinks.js";
@@ -80,6 +81,17 @@ export default function profileSectionRoutes(app, db, requireAuth, { resolveLogo
       res.json(withEntities(readProfile(db, req.user.id)));
     }
     catch (e) { fail(res, e); }
+  });
+  // ⭐ 47q cdx-06: the day each hand-added skill was added (the profile's ADDED <date> stamp) and the skills questionnaire.
+  app.get("/api/profile/skills/added", requireAuth, (req, res) => {
+    try { res.set("Cache-Control", "private, no-store").json({ added: addedDays(db, req.user.id) }); } catch (e) { fail(res, e); }
+  });
+  app.post("/api/profile/skills/questionnaire", requireAuth, (req, res) => {
+    try {
+      const r = addFromQuestionnaire(db, req.user.id, req.body || {});
+      if (r.error) return res.status(400).json({ error: r.error });
+      res.json({ added: r.added, line: r.line, role: r.role, sections: withEntities(r.profile) });
+    } catch (e) { fail(res, e); }
   });
   app.put("/api/profile/evidence", requireAuth, (req, res) => {
     try { setEvidence(db, req.user.id, req.body || {}); res.json(withEntities(readProfile(db, req.user.id))); }

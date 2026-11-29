@@ -663,6 +663,8 @@ const AUTHENTICATED = new Set([
   "DELETE /api/atlas/question-routes/:id",
   // 47q (routes/playground.js, routes/atlasCourses.js): the person's own Playground runs and lesson progress.
   "POST /api/playground/problems/:id/run",
+  "GET /api/profile/skills/added",   // 47q cdx-06: the caller's own skill log
+  "POST /api/profile/skills/questionnaire",
   "POST /api/atlas/courses/:course/:lesson/progress",
   // D113: the picks API for the Draft House tree — the caller's own picks and runs only (routes/picksConfirm.js; the
   // signed-out confirm page is /p/confirm/<token>, outside /api). U4 "Make it now": the caller's own offered pick's résumé.
