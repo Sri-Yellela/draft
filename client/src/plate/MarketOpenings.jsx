@@ -145,12 +145,13 @@ export function MarketTickets({ needsYou = 0, ledgerHref = "/app/auto-apply" }) 
 // the binder tabs, then the pager (`pager`). "Tickets out" left the market (MarketTickets stays exported for Home's ledger).
 // ⭐ D199 C6: the deck ticket keeps its decided width (.pl-market-deck > :first-child, flex 0 1 560px) and the spare width
 // goes to the field card (.pl-market-deck__side, flex 1 1 360px).
-export default function MarketOpenings({ deck, index, field = null, initialTab = "deck", pager = null }) {   // field: the gallery / F5 fixture's own card
-  const [tab, setTab] = useState(initialTab);
+export default function MarketOpenings({ deck, index, field = null, initialTab = "deck", pager = null, legacyTerrain = true }) {   // field: the gallery / F5 fixture's own card
+  const [tab, setTab] = useState(!legacyTerrain && initialTab === "terrain" ? "index" : initialTab);
+  const tabs = legacyTerrain ? MARKET_TABS : MARKET_TABS.filter((entry) => entry.id !== "terrain");
   // ⛔ 47m (D199 C7): an Index row opens its opening sheet (/app/jobs/<id>), so the A240 turn-to-Deck listener is gone.
   return (
     <div className="pl-marketopenings" data-plate-market-openings="" id="openings">
-      <BinderTabs tabs={MARKET_TABS} selected={tab} onSelect={setTab} label="View openings" idBase="mk-tab"
+      <BinderTabs tabs={tabs} selected={tab} onSelect={setTab} label="View openings" idBase="mk-tab"
         panels={{
           deck: <div className="pl-market-deck">{deck}<div className="pl-market-deck__side">{field || <MarketField/>}</div></div>,
           terrain: <Drawer text="The terrain draws each opening by how many of your top skills it matches. It needs that count for every opening on the deck, which the board doesn't send yet — use Deck or Index meanwhile."/>,

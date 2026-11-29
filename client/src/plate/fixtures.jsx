@@ -7,6 +7,7 @@ import PlateRoot from "./PlateRoot.jsx";
 import { AreaNav, Dock } from "./Shell.jsx";
 import { MemoryRouter } from "react-router-dom";
 import PlateBearing from "./PlateBearing.jsx";
+import MarketFinderMap from "./MarketFinderMap.jsx";
 import MarketHero from "./MarketHero.jsx";
 import MarketOpenings, { MarketTickets, CompanyBriefView } from "./MarketOpenings.jsx";
 import { MarketSearchRow, MarketSortButton, MarketFilterRow, MarketStatsBox } from "./MarketControls.jsx";   // D199 (47h)
@@ -523,4 +524,31 @@ export function AtlasLibraryBoard() {
   );
 }
 
-export const FIXTURES = { EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES };
+const FINDER_MOUNTAINS = [
+  ["fe", "Frontend", 400, 250, 120, 84, 6, 1204, .4],
+  ["be", "Backend", 600, 205, 126, 80, 5, 1388, 1.2],
+  ["pl", "Platform & DevOps", 560, 360, 96, 62, 3, 806, 2.1],
+  ["mo", "Mobile", 300, 390, 84, 54, 2, 512, .9],
+  ["qa", "QA & test", 420, 440, 70, 40, 2, 433, 1.6],
+  ["de", "Data engineering", 830, 410, 100, 64, 4, 1104, 2.6],
+  ["ml", "ML engineering", 1010, 460, 90, 56, 2, 732, 3.1],
+  ["an", "Analytics", 1080, 370, 66, 44, 3, 400, .2],
+  ["ux", "Product design", 180, 250, 70, 50, 1, 388, 1.4],
+  ["pm", "Product management", 640, 480, 84, 46, 1, 910, 2.4],
+].map(([id, role, x, y, rx, ry, rings, count, seed]) => ({
+  id, role, x, y, rx, ry, rings, count, seed, fit: Math.round(40 + rings * 8.5), youX: 330, youY: 300,
+}));
+const FINDER_LABELS = [
+  ["Software  engineering", 250, 130, -4, 28],
+  ["Data & AI", 735, 350, 2, 22],
+  ["Design", 110, 340, -12, 22],
+  ["Product", 560, 545, 0, 20],
+].map(([name, x, y, rotation, size]) => ({ name, x, y, rotation, size }));
+
+export function MarketFinderTerrain() {
+  const [picked, setPicked] = useState(null);
+  return <PlateRoot style={{ width: "min(100%, 1180px)" }}><MarketFinderMap mountains={FINDER_MOUNTAINS} labels={FINDER_LABELS}
+    currentRole="fe" picked={picked} onPick={setPicked} /></PlateRoot>;
+}
+
+export const FIXTURES = { MarketFinderTerrain, EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES };

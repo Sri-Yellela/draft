@@ -195,9 +195,10 @@ test("D199 C5 · d199MapAreaFromCounts — sectors from the facets' roles, area 
 });
 
 test("D199 C5 · d199MapSectorClickFilters — a territory (or its legend button) sets the Role word to its category", async () => {
+  // ⛔ cdx-05 (changed on purpose): "territory click sets the category on the signed-in Market" retired — owner 11-29
   const hero = app().slice(at(app(), "function MarketHeroSlot()"), at(app(), "function MarketSectionSlot("));
-  assert.match(hero, /onPick=\{onPatch \? \(id\) => onPatch\(\{ category: id \|\| "", subcategory: "" \}\) : undefined\}/);
-  assert.match(hero, /sectorsFromRoleOptions\(boardHeadline\?\.facets\?\.clauses\?\.role \|\| \[\]\)/);
+  assert.match(hero, /category: mountain\?\.sector/);
+  assert.match(hero, /subcategory: mountain\?\.id/);
   const { Map, r } = await load();
   const sectors = [{ id: "swe", name: "Software engineering", n: 10 }, { id: "data", name: "Data & AI", n: 5 }];
   const html = r(Map.MarketMap, { sectors, picked: "data", figures: { fit: 5, strong: 2 } });
