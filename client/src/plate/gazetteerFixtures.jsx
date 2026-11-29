@@ -4,8 +4,9 @@
 // never the app. #ox / #oy / #sel: the compared element lands at the board element's own sub-pixel fraction.
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import PlateRoot from "./PlateRoot.jsx";
-import { ShowBrowse, DictRow, AzPage, AzLetter, PlateCards, RoleRows, StageBands, InterviewRows, IndexRail, DueRow, Door, RouteRow, GzCard, LookUp, GzSquares, EntryHead, WatchIt, WhereItRuns, WhyItWorks, PracticeLadder, Compass, ReadMore, EntryRoutes, EntrySide, WordChip, HeadPlate, EntryRouteLine } from "./Gazetteer.jsx";
+import { RouteHead, StopsList, StopRow, RouteStamp, RouteFacts, ShowBrowse, DictRow, AzPage, AzLetter, PlateCards, RoleRows, StageBands, InterviewRows, IndexRail, DueRow, Door, RouteRow, GzCard, LookUp, GzSquares, EntryHead, WatchIt, WhereItRuns, WhyItWorks, PracticeLadder, Compass, ReadMore, EntryRoutes, EntrySide, WordChip, HeadPlate, EntryRouteLine } from "./Gazetteer.jsx";
 import WhyHashMapSlots from "./drawings/WhyHashMapSlots.jsx";
+import RouteMap, { RouteLegend, ProjectRoute } from "./RouteMap.jsx";
 import { LETTERS, BROWSE, SHOW } from "../pages/atlas/gazetteerModel.js";
 
 function useFrac() {
@@ -177,4 +178,78 @@ export function GazetteerIndexBoard() {
   );
 }
 
-export const GAZETTEER_FIXTURES = { GazetteerEntryBoard, GazetteerIndexBoard };
+// ── A ROUTE (Route board: Coding interview patterns, 11 stops, hash map where you are) ──
+const RT = [["array", "I", 0, "walked", 4], ["two pointers", "III", 0, "walked", 3], ["binary search", "III", 1, "elsewhere", 5], ["hash map", "III", 1, "here", 4],
+  ["sliding window", "III", 1, "ahead", 3], ["stack", "III", 1, "ahead", 4], ["tree", "III", 2, "ahead", 6], ["heap", "III", 2, "elsewhere", 5], ["graph", "III", 2, "ahead", 6],
+  ["dynamic programming", "III", 3, "ahead", 8], ["a mock round", "III", 3, "ahead", 3]];
+const STAGE_WORD = ["START", "BUILD", "DEEPEN", "MASTER"], STAGE_ID = ["start", "build", "deepen", "master"];
+
+/** The board's route: the header, the route on the physical map, the stops (hash map open), the rail. */
+export function RouteBoard() {
+  const [ref, at] = useFrac();
+  const mapStops = RT.map(([name, region, stage, state], i) => ({ id: name, name, region, stage, state, href: "#top", round: i === RT.length - 1 }));
+  const rows = RT.map(([name, region, stage, state, qs], i) => (
+    <StopRow key={name} n={i + 1} word={name} href="#top" region={R(region)} regionHref="#top" stage={STAGE_WORD[stage]} stageId={STAGE_ID[stage]}
+      squares={state === "walked" || state === "elsewhere" ? 3 : state === "here" ? 1 : 0} state={state} meta={i === RT.length - 1 ? "45 MIN · 3 QUESTIONS" : `${qs} QUESTIONS`}
+      open={state === "here" ? (<>
+        <div className="pl-gz-stop__next"><span className="pl-gz-k">UP NEXT IN THIS ENTRY · BUILD</span><span className="pl-gz-stop__q">Find two numbers in a list that add to a target, in one pass.</span>
+          <span className="pl-gz-acts"><a className="pl-btn pl-btn--ink" href="#top">Try it</a><a className="pl-btn" href="#top">Open the entry</a></span></div>
+        <a className="pl-gz-stop__watch" href="#top"><span className="pl-gz-k">WATCH IT · 58 S</span><span className="pl-gz-stop__wt">Big O, acted out</span><span className="pl-gz-stop__wl">the key “cat” drops into its bucket at beat 4</span></a>
+      </>) : null}/>
+  ));
+  return (
+    <PlateRoot region="III" className="pl-at-page">
+      <div ref={ref} style={at}>
+        <div className="pl-gz-page">
+          <RouteHead kicker="ROUTE · 11 STOPS · PL. I → PL. III · LOWLANDS TO SUMMIT" name="Coding interview patterns"
+            line={<>4 of 11 stops lit — two of them you lit on other routes. Next: <b>hash map</b>.</>}
+            squares={RT.map(([, , , st]) => (st === "here" ? "here" : st === "ahead" ? "ahead" : "lit"))}
+            actions={<><a className="pl-btn pl-btn--ink" href="#top">Continue at hash map →</a><a className="pl-btn" href="#top">Show on Your map</a></>}/>
+          <section aria-label="The route on the map" className="pl-gz-card">
+            <div className="pl-gz-card__strip" data-split=""><span className="pl-gz-k">THE ROUTE ON THE PHYSICAL MAP</span><span className="pl-gz-k pl-gz-k--muted">HEIGHT = STAGE · NO BORDERS ON ATLAS’S MAP</span></div>
+            <div style={{ overflowX: "auto" }}><RouteMap stops={mapStops} interchange={{ at: 4, label: "System design basics", href: "#top" }}/></div>
+            <RouteLegend/>
+          </section>
+          <div className="pl-gz-cols">
+            <div className="pl-gz-main"><StopsList title="THE STOPS · 11 ENTRIES IN ORDER" stops={rows}/></div>
+            <aside aria-label="About this route" className="pl-gz-rail">
+              <GzCard title="THIS ROUTE">
+                <RouteFacts rows={[["MADE BY", "draft (a starter route)"], ["CROSSES", "Plate I → Plate III"], ["ABOUT", "9 hours of practice, 49 questions"], ["ON IT", "[N] people"]]}/>
+                <div className="pl-gz-acts"><button type="button" className="pl-btn">Copy as my route</button><button type="button" className="pl-btn">Leave</button></div>
+                <p className="pl-gz-foot">A copy is yours to reorder, add or drop stops. Your progress stays on the entries either way.</p>
+              </GzCard>
+              <GzCard title="THE STAMP AT THE END" tone="r5"><RouteStamp total={11} logbook={<a href="#top">Logbook</a>}/></GzCard>
+              <GzCard title="CHALLENGES OVER THIS ROUTE" right="OFF">
+                <div className="pl-gz-chal"><span className="pl-gz-chal__t">Beat the bar</span><span className="pl-gz-chal__s">answer each stop’s BUILD question under the shared bar</span></div>
+                <div className="pl-gz-chal"><span className="pl-gz-chal__t">Time attack</span><span className="pl-gz-chal__s">the route’s 11 questions against the clock</span></div>
+                <div className="pl-gz-chal"><span className="pl-gz-chal__t">Friday duel</span><span className="pl-gz-chal__s">the same route as one person you follow</span></div>
+                <p className="pl-gz-chal__foot">ONLY WITH COMPETE TURNED ON · <a href="#top">SETTINGS</a></p>
+              </GzCard>
+              <GzCard title="ROUTES THAT CROSS THIS ONE">
+                <a href="#top" className="pl-gz-cross"><span className="pl-gz-cross__n">⇄ Software engineering</span><span className="pl-gz-k pl-gz-k--muted">AT HASH MAP · STOP 12 OF 46</span></a>
+                <a href="#top" className="pl-gz-cross"><span className="pl-gz-cross__n">⇄ System design basics</span><span className="pl-gz-k pl-gz-k--muted">AT SLIDING WINDOW → CONSISTENT HASHING</span></a>
+                <a href="#top" className="pl-gz-cross"><span className="pl-gz-cross__n">⇄ From silicon to software</span><span className="pl-gz-k pl-gz-k--muted">AT ARRAY · STOP 3 OF 60</span></a>
+              </GzCard>
+            </aside>
+          </div>
+        </div>
+      </div>
+    </PlateRoot>
+  );
+}
+
+/** The Route board's *another kind*: a project route ending in a build, drawn at the board element's width (#w / #ox / #oy). */
+export function ProjectRouteBoard() {
+  const q = new URLSearchParams((globalThis.location?.hash || "").slice(1));
+  const stops = [["hash map", "III", true], ["HTTP", "IV"], ["REST API", "IV"], ["database index", "IV"], ["hashing (passwords)", "V"], ["rate limiting", "V"]]
+    .map(([name, region, lit]) => ({ id: name, name, region, lit: !!lit }));
+  return (
+    <PlateRoot>
+      <div style={{ width: Number(q.get("w")) || 1060, marginLeft: Number(q.get("ox")) || 0, marginTop: Number(q.get("oy")) || 0, lineHeight: 0 }}>
+        <ProjectRoute stops={stops} build={{ title: "build it", line: "a URL shortener" }}/>
+      </div>
+    </PlateRoot>
+  );
+}
+
+export const GAZETTEER_FIXTURES = { GazetteerEntryBoard, GazetteerIndexBoard, RouteBoard, ProjectRouteBoard };

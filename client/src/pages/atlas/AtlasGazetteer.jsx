@@ -626,6 +626,7 @@ export function RoutePage({ base, signedIn, id, compete = null }) {
   const hereI = st.findIndex((s) => s.mapState === "here");
   const here = hereI >= 0 ? st[hereI] : null;
   const elsewhere = st.filter((s) => s.mapState === "elsewhere").length;
+  const hereDeck = here ? deckFor(here.name, d.guides) : null;   // 47p (F5 rt-stops): the board opens the stop with its explainer beside it
   const romans = [...new Set(route.stops.map((s) => s.region?.roman).filter(Boolean))];
   const stagesSpan = [...new Set(route.stops.map((s) => s.stage).filter((x) => x != null))].sort();
   const w = mapWindow(st, 14);
@@ -644,6 +645,7 @@ export function RoutePage({ base, signedIn, id, compete = null }) {
       <>
         <div className="pl-gz-stop__next"><span className="pl-gz-k">UP NEXT IN THIS ENTRY · {stageWord(s) || "START"}</span><span className="pl-gz-stop__q">{s.planned ? "This topic isn’t written yet — it’s planned." : "Its next question, its explainer and its checkpoints are on the entry."}</span>
           <span className="pl-gz-acts">{href ? <GoLink className="pl-btn pl-btn--ink" href={`${href}#practice`} onGo={go}>Try it</GoLink> : null}{href ? <GoLink className="pl-btn" href={href} onGo={go}>Open the entry</GoLink> : null}</span></div>
+        {hereDeck ? <GoLink className="pl-gz-stop__watch" href={`${base}/library/${encodeURIComponent(hereDeck.id)}?play=watch`} onGo={go}><span className="pl-gz-k">WATCH IT · {hereDeck.slides || 5} SLIDES</span><span className="pl-gz-stop__wt">{hereDeck.title}</span><span className="pl-gz-stop__wl">plays muted until you turn the sound on</span></GoLink> : null}
       </>
     ) : null;
     const tail = route.copy ? <button type="button" className="pl-gz-stop__drop" onClick={() => save(dropStop(mine, route.id, s.key))} aria-label={`Drop ${s.name} from your copy`}>drop</button> : null;
@@ -698,14 +700,14 @@ export function RoutePage({ base, signedIn, id, compete = null }) {
               <p className="pl-gz-foot">A copy is yours to drop stops from. Your progress stays on the entries either way. (Kept in this browser for now.)</p>
             </GzCard>
             <GzCard title="THE STAMP AT THE END" tone="r5">{stamp}</GzCard>
-            {compete?.challenges || compete?.league ? (
-              <GzCard title="CHALLENGES OVER THIS ROUTE" right="COMPETE ON" data-route-challenges="">
-                <div className="pl-gz-chal"><span className="pl-gz-chal__t">Beat the bar</span><span className="pl-gz-chal__s">take the 3-minute audit for this route’s role and share the score</span></div>
-                <div className="pl-gz-chal"><span className="pl-gz-chal__t">Time attack</span><span className="pl-gz-chal__s">five reviewed questions against the clock</span></div>
-                <div className="pl-gz-chal"><span className="pl-gz-chal__t">Friday duel</span><span className="pl-gz-chal__s">the same five for your pod</span></div>
-                <div className="pl-gz-acts"><GoLink className="pl-btn" href={`${base}/challenges`} onGo={go}>Open the challenges</GoLink></div>
-              </GzCard>
-            ) : null}
+            {/* 47p (F5 rt-chal): the board shows the card whether compete is on or off — off, it says how to turn it on */}
+            <GzCard title="CHALLENGES OVER THIS ROUTE" right={(compete?.challenges || compete?.league) ? "COMPETE ON" : "OFF"} data-route-challenges="">
+              <div className="pl-gz-chal"><span className="pl-gz-chal__t">Beat the bar</span><span className="pl-gz-chal__s">answer each stop’s BUILD question under the shared bar</span></div>
+              <div className="pl-gz-chal"><span className="pl-gz-chal__t">Time attack</span><span className="pl-gz-chal__s">the route’s {route.stops.length} questions against the clock</span></div>
+              <div className="pl-gz-chal"><span className="pl-gz-chal__t">Friday duel</span><span className="pl-gz-chal__s">the same route as one person you follow</span></div>
+              {(compete?.challenges || compete?.league) ? <div className="pl-gz-acts"><GoLink className="pl-btn" href={`${base}/challenges`} onGo={go}>Open the challenges</GoLink></div>
+                : <p className="pl-gz-chal__foot">ONLY WITH COMPETE TURNED ON · <GoLink href="/app/settings" onGo={go}>SETTINGS</GoLink></p>}
+            </GzCard>
             <GzCard title="ROUTES THAT CROSS THIS ONE">
               {cross.length ? cross.slice(0, 5).map((c) => (
                 <GoLink key={c.route.id} href={routeHref(base, c.route.id)} onGo={go} className="pl-gz-cross"><span className="pl-gz-cross__n">⇄ {c.route.name}</span><span className="pl-gz-k pl-gz-k--muted">AT {String(c.at.name).toUpperCase()} · STOP {c.stop} OF {c.of}</span></GoLink>

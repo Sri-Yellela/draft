@@ -500,7 +500,7 @@ export function RouteHead({ kicker, name, line, squares = [], actions }) {
 export function StopsList({ title = "THE STOPS", right = "JOIN, LEAVE OR SKIP AT ANY STOP", stops = [], children }) {
   return (
     <section aria-label="The stops" className="pl-gz-card">
-      <div className="pl-gz-card__strip"><span className="pl-gz-k">{title}</span><span className="pl-gz-k pl-gz-k--muted">{right}</span></div>
+      <div className="pl-gz-card__strip" data-split=""><span className="pl-gz-k">{title}</span><span className="pl-gz-k pl-gz-k--muted">{right}</span></div>
       <ol className="pl-gz-stops">{stops}</ol>
       {children}
     </section>
@@ -514,10 +514,10 @@ export function StopRow({ n, word, href, onGo, region, regionHref, stage, stageI
         <span className="pl-gz-stop__n" aria-hidden="true">{String(n).padStart(2, "0")}</span>
         <GoLink href={href} onGo={onGo} className="pl-gz-stop__w">{word}</GoLink>
         <PlateChip region={region} href={regionHref} onGo={onGo}/>
-        {stage ? <span className="pl-gz-k" data-stage-k={stageId}>{stage}</span> : null}
+        {stage ? <span className="pl-gz-k pl-gz-stop__stage" data-stage-k={stageId}>{stage}</span> : null}
         <GzSquares n={squares}/>
-        <span className="pl-gz-k pl-gz-stop__status" data-s={state}>{STATUS[state] || ""}</span>
-        {meta ? <span className="pl-gz-k pl-gz-k--muted">{meta}</span> : null}
+        <span className="pl-gz-stop__status" data-s={state}>{STATUS[state] || ""}</span>
+        {meta ? <span className="pl-gz-stop__meta">{meta}</span> : null}
         {tail || null}
       </div>
       {open ? <div className="pl-gz-stop__open">{open}</div> : null}

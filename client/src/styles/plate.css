@@ -205,7 +205,8 @@
   --pl-s-hover: 7px 7px 0 var(--pl-shade);           /* .at-plate:hover — 4 + 3 */
   --pl-s6-clay: 6px 6px 0 var(--pl-clay);          /* the one primary ticket */
   --pl-s3-clay: 3px 3px 0 var(--pl-clay);
-  --pl-s-inset-r3: inset 3px 0 0 var(--pl-r3);   /* 47p: the Gazetteer side index's current entry (the Gazetteer board) */          /* an active filter chip */
+  --pl-s-inset-r3: inset 3px 0 0 var(--pl-r3);
+  --pl-s-inset-clay4: inset 4px 0 0 var(--pl-clay);   /* 47p: a route's you-are-here stop (the Route board) */   /* 47p: the Gazetteer side index's current entry (the Gazetteer board) */          /* an active filter chip */
   --pl-s3-region: 3px 3px 0 var(--pl-region);
   --pl-s4-region: 4px 4px 0 var(--pl-region);
   --pl-s5-region: 5px 5px 0 var(--pl-region);

@@ -301,6 +301,16 @@ export const PAIRS = {
   "gzi-doors": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(2)", buildSel: "aside.pl-gz-rail > section:nth-of-type(2)", pad: 6, reduced: true, subpixel: true },
   "gzi-routes": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(3)", buildSel: "aside.pl-gz-rail > section:nth-of-type(3)", pad: 6, reduced: true, subpixel: true },
   "gzi-recent": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(4)", buildSel: "aside.pl-gz-rail > section:nth-of-type(4)", pad: 6, reduced: true, subpixel: true },
+  // ⭐ 47p · a ROUTE (Wave 1 #8 / D201 (c), built in 47m, never gated) — each part against its own on the approved Route board,
+  // drawn by the live pieces on the board's data (plate/gazetteerFixtures.jsx RouteBoard)
+  "rt-project": { source: "final", board: "Route", fixture: "ProjectRouteBoard", boardSel: 'svg[aria-label^="A project route"]', buildSel: "svg[role=img]", pad: 0, matchWidth: true, reduced: true },
+  "rt-head": { source: "final", board: "Route", fixture: "RouteBoard", boardSel: "header:has(h1)", buildSel: "header.pl-gz-rhead", pad: 6, reduced: true, subpixel: true },
+  "rt-map": { source: "final", board: "Route", fixture: "RouteBoard", boardSel: "section[aria-label=\"The route on the map\"]", buildSel: "section[aria-label=\"The route on the map\"]", pad: 6, reduced: true, subpixel: true },
+  "rt-stops": { source: "final", board: "Route", fixture: "RouteBoard", boardSel: "section[aria-label=\"The stops\"]", buildSel: "section[aria-label=\"The stops\"]", pad: 6, reduced: true, subpixel: true },
+  "rt-facts": { source: "final", board: "Route", fixture: "RouteBoard", boardSel: "aside[aria-label=\"About this route\"] > section:nth-of-type(1)", buildSel: "aside.pl-gz-rail > section:nth-of-type(1)", pad: 6, reduced: true, subpixel: true },
+  "rt-stamp": { source: "final", board: "Route", fixture: "RouteBoard", boardSel: "aside[aria-label=\"About this route\"] > section:nth-of-type(2)", buildSel: "aside.pl-gz-rail > section:nth-of-type(2)", pad: 6, reduced: true, subpixel: true },
+  "rt-chal": { source: "final", board: "Route", fixture: "RouteBoard", boardSel: "aside[aria-label=\"About this route\"] > section:nth-of-type(3)", buildSel: "aside.pl-gz-rail > section:nth-of-type(3)", pad: 6, reduced: true, subpixel: true },
+  "rt-cross": { source: "final", board: "Route", fixture: "RouteBoard", boardSel: "aside[aria-label=\"About this route\"] > section:nth-of-type(4)", buildSel: "aside.pl-gz-rail > section:nth-of-type(4)", pad: 6, reduced: true, subpixel: true },
   "askroute-card": { source: "final", board: "AskRoute", fixture: "AskRouteBoard", boardSel: 'aside[aria-label="Ask draft"] li div:has(> svg[aria-label^="The answer as a route"])',
     buildSel: ".pl-askroute", pad: 0, reduced: true, subpixel: true },
 };
