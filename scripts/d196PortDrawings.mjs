@@ -148,13 +148,13 @@ export const LIVE = {
 // lines, up to three proven stamps + one "not yet" (a missing stamp is hidden, never invented) and who sees the page.
 // PassportRoad: up to three employers — the first, the one before now, and now (a missing stop is hidden).
 const txt = (s) => `{${JSON.stringify(s)}}`;
-const PASSPORT_STAMPS = [["translate(400 112) rotate(-8)", "SQL", "11-12 · 3 SQUARES"], ["translate(520 150) rotate(6)", "Python", "10-30 · 3 SQUARES"], ["translate(420 226) rotate(4)", "HTTP", "11-18 · 3 SQUARES"]];
+const PASSPORT_STAMPS = [["translate(400 112) rotate(-8)", "Northwind", "2023 – NOW"], ["translate(520 150) rotate(6)", "Kestrel", "2021 – 2023"], ["translate(420 226) rotate(4)", "Fieldwork", "2020 – 2021"]];
 LIVE.PassportIdentityPage = {
-  props: 'name = "CHEN, MAYA", handle = "@mayachen", fits = "BACKEND · DATA", place = "BOSTON & REMOTE", years = "4", openTo = "FULL-TIME", mrz = ["P\\u003CDRAFT\\u003CCHEN\\u003C\\u003CMAYA\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C", "3PROVEN\\u003C\\u003C14LISTED\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C"], stamps = [{ name: "SQL", sub: "11-12 · 3 SQUARES" }, { name: "Python", sub: "10-30 · 3 SQUARES" }, { name: "HTTP", sub: "11-18 · 3 SQUARES" }], notYet = "TypeScript", seenBy = "your connections"',
+  props: 'name = "CHEN, MAYA", handle = "@mayachen", fits = "BACKEND · DATA", place = "BOSTON & REMOTE", years = "4", openTo = "FULL-TIME", mrz = ["P\\u003CDRAFT\\u003CCHEN\\u003C\\u003CMAYA\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C", "14LISTED\\u003C\\u003C4YEARS\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C\\u003C"], stamps = [{ name: "Northwind", sub: "2023 – NOW" }, { name: "Kestrel", sub: "2021 – 2023" }, { name: "Fieldwork", sub: "2020 – 2021" }], notYet = "TypeScript", seenBy = "your connections"',
   pre: "const st = (i) => stamps[i] || null;",
   subs: [
     [txt("CHEN, MAYA"), "{name}"], [txt("@mayachen"), "{handle}"], [txt("BACKEND · DATA"), "{fits}"], [txt("BOSTON & REMOTE"), "{place}"],
-    [txt("4"), "{years}"], [txt("FULL-TIME"), "{openTo}"], [txt("P<DRAFT<CHEN<<MAYA<<<<<<<"), "{mrz[0]}"], [txt("3PROVEN<<14LISTED<<<<<<<"), "{mrz[1]}"],
+    [txt("4"), "{years}"], [txt("FULL-TIME"), "{openTo}"], [txt("P<DRAFT<CHEN<<MAYA<<<<<<<"), "{mrz[0]}"], [txt("14LISTED<<4YEARS<<<<<<<"), "{mrz[1]}"]   /* 47q: was 3PROVEN<<14LISTED (proving removed) */,
     ...PASSPORT_STAMPS.flatMap(([t, n, sub], i) => [[`<g transform="${t}">`, `<g transform="${t}" visibility={st(${i}) ? undefined : "hidden"}>`], [txt(n), `{st(${i})?.name}`], [txt(sub), `{st(${i})?.sub}`]]),
     ['<g transform="translate(520 300) rotate(-5)">', '<g transform="translate(520 300) rotate(-5)" visibility={notYet ? undefined : "hidden"}>'], [txt("TypeScript"), "{notYet}"],
     [txt("your connections"), "{seenBy}"],
