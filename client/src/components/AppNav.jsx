@@ -23,17 +23,16 @@
 // ⛔ Real links (AH2): ctrl / middle click opens a new tab.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import DockFind from "./DockFind.jsx";   // ⭐ 47q-MARKET e: search lives in the dock
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api.js";   // D180 P1: the network switch
 import PlateRoot from "../plate/PlateRoot.jsx";   // ⭐ D197 #1: the dock and the area nav are the plate's (plate tokens, the theme's palette)
-import { Dock, AreaNav, useSearchShortcut } from "../plate/Shell.jsx";
+import { Dock, AreaNav } from "../plate/Shell.jsx";
 import { Icon, notifIcon } from "../plate/icons.jsx";   // ⭐ 47m: the peek's per-type notification icons
 import { AskDraftCard, AskNote } from "../plate/Cards.jsx";   // ⭐ D197 #12 (47m, M5): Tiny's card is the plate's
 import { AskRouteCard, AskRouteBigger, askRouteKind } from "../plate/RouteMap.jsx";   // the answer as a route (the board AskRoute)
 // an answer naming more than three entries points to an existing route — the course, whose circle is its overview (D201 (2))
 const ROUTE_FOR_BIGGER = "/app/atlas/library/silicon-to-software?view=circle";
-import UsbSuggest from "./UsbSuggest.jsx";
-import { requestBoardSearch } from "../lib/boardSearch.js";
 import { useAccountAvatar } from "../lib/accountAvatar.js";
 import { useAutoApply } from "../contexts/AutoApplyContext.jsx";
 import AskDraftThread from "./AskDraftThread.jsx";   // A199 (2): a held application's questions as a thread
@@ -87,40 +86,8 @@ const pathOf = (id) => (id === "interview" ? INTERVIEW_PATH : id === "playground
 // typed words (Enter) search the jobs board (lib/boardSearch.js). ⭐ D197 #1 (the Shell board): it lives in each area's nav
 // now — the search box with Ctrl K on a wide screen, the top bar's search button on a phone (DockSearch, a sheet under it).
 // The same suggest, built once (A93): ShellSearchInput is the input, DockSearch the phone's sheet with its ✕.
-export function ShellSearchInput({ className = "appnav-search__input", placeholder = "Search people, companies, jobs", inputRef, onDone, autoFocus = false }) {
-  const [q, setQ] = useState("");
-  const navigate = useNavigate();
-  const own = useRef(null);
-  const ref = inputRef || own;
-  useEffect(() => { if (autoFocus) ref.current?.focus({ preventScroll: true }); }, [autoFocus, ref]);
-  const toBoard = (detail) => { requestBoardSearch(detail); setQ(""); onDone?.(); navigate("/app/jobs"); };
-  return (
-    <UsbSuggest field="title" value={q} onChange={setQ}
-      onPickRole={(r) => toBoard({ role: { id: r.id, categoryId: r.categoryId } })}
-      onPickTech={(t) => toBoard({ tech: { name: t.name } })}
-      onAccept={(text) => toBoard({ query: text })}>
-      {(sugg) => (
-        <input {...sugg} ref={(el) => { ref.current = el; if (typeof sugg.ref === "function") sugg.ref(el); else if (sugg.ref) sugg.ref.current = el; }}
-          type="search" enterKeyHint="search" className={className} data-dock-search-input=""
-          placeholder={placeholder} aria-label="Search people, companies and jobs"
-          onKeyDown={(e) => {
-            sugg.onKeyDown?.(e);
-            if (e.defaultPrevented) return;
-            if (e.key === "Enter" && q.trim()) toBoard({ query: q.trim() });
-            else if (e.key === "Escape") { e.preventDefault(); setQ(""); e.currentTarget.blur(); onDone?.(); }
-          }} />
-      )}
-    </UsbSuggest>
-  );
-}
-function DockSearch({ onClose }) {
-  return (
-    <div className="appnav-search" role="search" aria-label="Search draft" data-dock-search="">
-      <ShellSearchInput onDone={onClose} autoFocus />
-      <button type="button" className="appnav-search__close" aria-label="Close the search" onClick={onClose}>✕</button>
-    </div>
-  );
-}
+// ⛔ 47q-MARKET e (changed on purpose, owner 11-29): ShellSearchInput and DockSearch (the area nav's search box and the phone's
+// sheet) are retired — search lives in the dock (components/DockFind.jsx), its answer the same /api/public/suggest.
 
 // ⭐ D197 #1 · A237 · THE AREA NAV ACROSS THE TOP OF THE CONTENT COLUMN — the plate's one AreaNav (plate/Shell.jsx) with
 // the dock's search in it. App passes each area's views (the market's: Today's picks · All jobs · Starred · Imported) and
@@ -142,15 +109,11 @@ export function useShellPhone() {
 }
 export function ShellAreaNav({ area, views = [], current, onGo, pill, more = [], chip, placeholder = "Search people, companies, jobs", homeHref = "/app/jobs", onHome }) {
   const phone = useShellPhone();
-  const [sheet, setSheet] = useState(false);
-  const inputRef = useRef(null);
-  // on a phone, Ctrl / Cmd K opens the sheet (the one shortcut — plate/Shell.jsx's useSearchShortcut)
-  useSearchShortcut(() => setSheet(true), () => phone);
-  const go = (id, href) => { setSheet(false); onGo?.(id, href); };
+  const go = (id, href) => { onGo?.(id, href); };
   const home = { id: "home", href: homeHref, label: "draft — the market" };
-  const search = phone
-    ? { onOpen: () => setSheet((s) => !s), sheet: sheet ? <DockSearch onClose={() => setSheet(false)} /> : null }
-    : { placeholder, inputRef, renderInput: ({ className, placeholder: ph }) => <ShellSearchInput className={className} placeholder={ph} inputRef={inputRef} /> };
+  // ⛔ 47q-MARKET e (changed on purpose, owner 11-29: "search is part of the dock"): the area nav carries no search on any page —
+  // the dock's first item (and "/") opens the full-dock search (components/DockFind.jsx), on the phone's bar too.
+  const search = null;
   return (
     <PlateRoot className="appnav-areanav" data-area-nav={area} data-phone={phone ? "true" : "false"}>
       {/* ⭐ 47j (A245, D200 Rule 1): the phone's top bar draws no More, so a More item marked `phone` joins the view
@@ -533,6 +496,13 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
   const navigate = useNavigate();
   const [wide, setWide] = useState(false);      // the rail holds the focus (hover / focus / M) — `data-open`, <html data-dock-open>
   const [peekOpen, setPeekOpen] = useState(false);
+  // ⭐ 47q-MARKET e (owner 11-29): the dock's first item is Search — it (or "/") opens the full-dock search; Esc / outside retracts
+  const [finding, setFinding] = useState(false);
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && !/input|textarea|select/i.test(e.target?.tagName || "") && !e.target?.isContentEditable) { e.preventDefault(); setFinding(true); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const [peekPos, setPeekPos] = useState({ top: 0, left: 112 });
   // ⭐ D190 · Tiny's card: open or closed is remembered for the tab's session (the PDF-tools site's Tiny does the same).
   const [askOpen, setAskOpen] = useState(() => { try { return sessionStorage.getItem(TINY_OPEN_KEY) === "1"; } catch { return false; } });
@@ -683,6 +653,8 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
     return { id: t.id, label: DOCK_NAMES[t.id] || t.label, href, icon: DOCK_ICON[t.id] || "list", badge: t.badge, badgeLabel: t.badgeLabel,
       attrs: { "data-nav-item": t.id } };
   });
+  items.unshift({ id: "search", label: "Search", icon: "search", onPress: () => setFinding(true),
+    attrs: { "data-nav-item": "search", "aria-label": "Search (/)", "aria-keyshortcuts": "/", "aria-haspopup": "dialog", "aria-expanded": finding } });
   if (profile) items.push({ id: "profile", label: "Profile", onPress: pressProfile, itemRef: profRef, badge: profile.badge, badgeLabel: profile.badgeLabel,
     ...(avatarUrl ? { img: avatarUrl } : { initials: initialsOf(profile.name) }),
     attrs: { "data-nav-item": "profile", "aria-label": "Profile", "aria-haspopup": "dialog", "aria-expanded": !!peekOpen, "aria-controls": "appnav-peek",
@@ -692,6 +664,7 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
   const body = typeof document !== "undefined" ? document.body : null;
   return (
     <>
+      {body && finding ? createPortal(<PlateRoot className="appnav-plate appnav-find"><DockFind market={isJobs(activeTab)} onClose={() => setFinding(false)}/></PlateRoot>, body) : null}
       {body && createPortal(
         <PlateRoot className="appnav-plate" data-appnav-plate="">
           <Dock home={home} items={items} ask={ask} current={current} bar={bar} onGo={go} navRef={dockRef}

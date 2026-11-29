@@ -67,21 +67,24 @@ test("D199 C1 · d199TwoSections — the hero and ONE section (bearing → contr
   const a = app();
   assert.ok(a.includes('<PlateRoot className="pl-marketpage" data-plate-page="market"><MarketHeroSlot /><MarketSectionSlot deck={homeDeck} index={homeBoard} /></PlateRoot>'));
   const sec = a.slice(at(a, "function MarketSectionSlot("), at(a, "function MarketPagerSlot("));
-  for (const [x, y] of [["<LegHeader n={1}", "<BoardHeadlineSlot />"], ["<BoardHeadlineSlot />", "<MarketOpenings "]]) assert.ok(at(sec, x) < at(sec, y), `${x} before ${y}`);
-  assert.match(sec, /pager=\{<MarketPagerSlot \/>\}/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29 — the MarketFinder board): the one section is the sentence (with the deck
+  // button) → the postings → the pager; the deck opens as a sheet on demand; no leg header, no Deck · Terrain · Index tabs
+  for (const [x, y] of [["<BoardHeadlineSlot aside={deckButton}/>", "{index}"], ["{index}", "<MarketPagerSlot />"]]) assert.ok(at(sec, x) < at(sec, y), `${x} before ${y}`);
+  assert.match(sec, /\{deckOpen \? \([\s\S]*?role="dialog" aria-modal="true" aria-label="The deck"[\s\S]*?\{deck\}/, "the deck is a sheet on demand");
+  assert.ok(!/<LegHeader|<MarketOpenings /.test(sec), "the leg header / the tabs are back");
   assert.ok(!/MarketTickets|tickets=/.test(sec) && !a.includes("MarketOpeningsSlot"), "no Tickets out on the market");
-  const { r, C } = await load();
-  const html = r(C.MarketOpenings, { deck: "DECK", index: "INDEX", pager: "PAGER" });
-  assert.ok(html.includes("DECK") && html.includes("INDEX") && html.includes("PAGER"));
-  assert.ok(!/Tickets out|mk-onward/.test(html), "the openings draw no third section");
-  assert.ok(!/<section/.test(html), "the openings are part of the one section, not a section of their own");
 });
 
 test("D199 C2 · d199SearchSortFiltersPresent — search, sort, every filter chip, All filters, Clear all, the open panel — outside the Index tab", async () => {
   const a = app();
-  const slot = a.slice(at(a, "function BoardHeadlineSlot()"), at(a, "function RouteCommitSignal()"));
+  const slot = a.slice(at(a, "function BoardHeadlineSlot("), at(a, "function RouteCommitSignal()"));
   const plate = slot.slice(at(slot, "<PlateBearing "));
-  for (const k of ["<MarketSearchRow search={<BoardSearchBar", "sort={<MarketSortSlot />}", "<BoardSortSlot />", "<MarketFilterRow ", "<WordPanel "]) assert.ok(plate.includes(k), k);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): under the sentence only its panel and the sort's; the search, the sort's state
+  // and All filters are the dock's search (This page) — nothing the row held is lost; the chips row is retired with it
+  for (const k of ["<BoardSortSlot />", "<WordPanel "]) assert.ok(plate.includes(k), k);
+  for (const k of ["<MarketSearchRow ", "<MarketFilterRow "]) assert.ok(!plate.includes(k), `${k} is back under the sentence`);
+  const df = read("client/src/components/DockFind.jsx");
+  for (const k of ["data-find-sort", "data-find-all-filters", "Filter the postings ↵"]) assert.ok(df.includes(k), k);
   const home = a.slice(at(a, "const homeBoard = ("), at(a, "return (\n    <JobBoardProvider>"));
   // 47j R2 (changed on purpose): the classic bar is deleted outright — the cartouche's row is the only search + sort
   assert.doesNotMatch(home, /<StickyBar|<BoardBar \/>/, "the board's own bar is back");
@@ -93,8 +96,8 @@ test("D199 C2 · d199SearchSortFiltersPresent — search, sort, every filter chi
   assert.match(html, />Clear all</);
   const sort = r(Controls.MarketSortButton, { label: "Best match" });
   assert.match(sort, /SORT<\/span>.*Best match/);
-  // the sort keeps the code's five orders: the one SortPanel (BoardSortSlot), its rows from shared/filterSentence.js
-  assert.ok(a.includes("function MarketSortSlot()") && /sortRows\(atsSortAvailable\)/.test(a.slice(at(a, "function MarketSortSlot()"))));
+  // the sort keeps the code's five orders: the one SortPanel (BoardSortSlot) — an unavailable fit order still falls back there
+  assert.ok(/sortRows\(true\)\.find\(r => r\.unscoredLast\)/.test(a.slice(at(a, "function BoardSortSlot()"))));
 });
 
 test("D199 C2 · d199SentenceAndChipsOneState — chips are the sentence's params; removing one changes the sentence", async () => {
@@ -111,9 +114,10 @@ test("D199 C2 · d199SentenceAndChipsOneState — chips are the sentence's param
   assert.ok(!sentenceParts(after).slots.find((s) => s.key === "level").active, "the patch lifts the sentence's word too");
   assert.deepEqual(Controls.removePatch("domain"), { job_functions: [], category: "", subcategory: "" });
   // the two projections read the same params and write through the same onPatch
-  const slot = app().slice(at(app(), "function BoardHeadlineSlot()"), at(app(), "function RouteCommitSignal()"));
-  assert.match(slot, /<PlateBearing params=\{params\}/);
-  assert.match(slot, /<MarketFilterRow params=\{params\}[^]*?onPatch=\{onPatch\}/);
+  const slot = app().slice(at(app(), "function BoardHeadlineSlot("), at(app(), "function RouteCommitSignal()"));
+  // ⛔ 47q-MARKET (changed on purpose): the chips row is retired — the sentence and its word panel write through the one onPatch
+  assert.match(slot, /<PlateBearing finder params=\{params\}/);
+  assert.match(slot, /<WordPanel [^]*?onPatch=\{onPatch\}/);
   // Clear all = every clause + the drawer + the search, one writer (JobsPanel)
   const jp = read("client/src/panels/JobsPanel.jsx");
   assert.match(jp, /clearEverythingRef\.current = \(\) => \{\n\s*clearAllFilters\(\);\n\s*applyClausePatch\(/);
@@ -149,7 +153,7 @@ test("D199 C3 · d199PagedNotInfinite — 50 a page, ?page= round-trips, Back / 
 });
 
 test("D199 C4 · d199StatsBoxFollowsFilters — the box is the list's own facets answer, its cells the hero's four", async () => {
-  const slot = app().slice(at(app(), "function BoardHeadlineSlot()"), at(app(), "function RouteCommitSignal()"));
+  const slot = app().slice(at(app(), "function BoardHeadlineSlot("), at(app(), "function RouteCommitSignal()"));
   // ⛔ cdx-05 (changed on purpose): "live stats box below the cartouche" retired — owner 11-29
   assert.ok(!/boardCounts\(/.test(slot), "never the counts strip's second source");
   const { Controls, r } = await load();

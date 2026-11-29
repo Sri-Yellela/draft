@@ -1,0 +1,32 @@
+/* ⭐ 47q-MARKET e — the full-dock search's look (the MarketFinder board's #mf-dock-search): it sits over the dock while you type.
+   Tokens only; no capsule (D60). Worn only by components/DockFind.jsx. */
+.df { position: fixed; z-index: 70; left: 14px; top: 14px; width: 404px; max-height: calc(100vh - 28px); overflow-y: auto; box-sizing: border-box; background: var(--pl-paper);
+  border: 1.5px solid var(--pl-ink); border-radius: 20px; box-shadow: var(--pl-s4); padding: 12px; display: flex; flex-direction: column; gap: 12px; color: var(--pl-ink); }
+.df__top { display: flex; align-items: center; gap: 10px; }
+.df__mark { flex: 0 0 auto; width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1.5px solid var(--pl-ink); background: var(--pl-card); display: flex; align-items: center; justify-content: center; font-weight: 800; color: var(--pl-clay); font-size: var(--pl-t-pg-18); }
+.df__field { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-height: 48px; box-sizing: border-box; padding: 8px 10px; border: 1.5px solid var(--pl-ink); border-radius: 12px; background: var(--pl-card); box-shadow: var(--pl-s3-clay); }
+.df__glass { fill: none; stroke: var(--pl-ink); stroke-width: 2; stroke-linecap: round; }
+.df__tok { display: inline-flex; align-items: center; min-height: 28px; box-sizing: border-box; padding: 0 8px; border-radius: 7px; border: 1.5px solid var(--pl-ink); background: var(--pl-card); font-family: var(--pl-mono); font-size: var(--pl-t-pg-11); font-weight: 700; }
+.df__tok[data-tag] { background: var(--pl-ink); color: var(--pl-on-ink); }
+.df__input { flex: 1 1 80px; min-width: 60px; border: 0; outline: 0; background: transparent; font: inherit; font-size: var(--pl-t-pg-15); color: var(--pl-ink); }
+.df__scopes, .df__tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.df__scope { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 34px; box-sizing: border-box; padding: 0 10px; border-radius: 9px; border: 1.5px solid var(--pl-ink); background: var(--pl-card); font-weight: 800; font-size: var(--pl-t-pg-12); }
+.df__scope[aria-pressed="true"] { background: var(--pl-ink); color: var(--pl-on-ink); }
+.df__tag { all: unset; cursor: pointer; font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; padding: 3px 7px; border: 1px dashed var(--pl-ink); border-radius: 6px; }
+.df__scope:focus-visible, .df__tag:focus-visible, .df__hit:focus-visible, .df__go:focus-visible, .df__mini:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.df__k { font-family: var(--pl-mono); font-size: var(--pl-t-9); font-weight: 700; letter-spacing: .1em; color: var(--pl-muted); }
+.df__results { background: var(--pl-card); border: 1.5px solid var(--pl-ink); border-radius: 14px; padding: 4px 12px 8px; display: flex; flex-direction: column; }
+.df__results:empty { display: none; }
+.df__group { display: flex; flex-direction: column; padding: 6px 0; }
+.df__ghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; }
+.df__go { all: unset; cursor: pointer; min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 9px; background: var(--pl-ink); color: var(--pl-on-ink); font-weight: 800; font-size: var(--pl-t-pg-12); }
+.df__row-acts { display: flex; gap: 6px; padding: 4px 0; }
+.df__mini { all: unset; cursor: pointer; min-height: 32px; padding: 0 10px; display: inline-flex; align-items: center; border-radius: 9px; border: 1.5px solid var(--pl-ink); background: var(--pl-card); font-weight: 800; font-size: var(--pl-t-pg-12); }
+.df__hit { all: unset; cursor: pointer; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; padding: 9px 2px; border-top: 1px solid var(--pl-rule); }
+.df__hit b { font-size: var(--pl-t-pg-14); }
+.df__kind { font-family: var(--pl-mono); font-size: var(--pl-t-9); font-weight: 700; letter-spacing: .1em; color: var(--pl-lit); }
+.df__kind--co { color: var(--pl-iv-7); }
+.df__kind--at { color: var(--pl-r3); }
+.df__sub { flex-basis: 100%; font-size: var(--pl-t-pg-12); color: var(--pl-muted); }
+.df__help { line-height: 1.6; }
+@media (max-width: 979px) { .df { left: 8px; right: 8px; top: 8px; width: auto; } }

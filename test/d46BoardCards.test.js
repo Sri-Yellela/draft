@@ -29,9 +29,9 @@ test("D46(a) · the card's text block has a MIN-height and its lines never shrin
 });
 
 test("D46(b) · ONE card component, rendered once, for ALL · ★ · /d · +", () => {
-  // 47j R2 (changed on purpose): the board's rows are the Index's — ONE render site (MarketIndexTable with rows), no JobBubble
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): ONE render site — the MarketFinder board's bubbles (MarketBubbles with rows)
   assert.equal((panel.match(/<JobBubble\b/g) || []).length, 0, "the classic card is back in the board");
-  assert.equal((panel.match(/<MarketIndexTable\s+rows=/g) || []).length, 1, "a second row render site in the board");
+  assert.equal((panel.match(/<MarketBubbles\s+rows=/g) || []).length, 1, "a second row render site in the board");
   assert.doesNotMatch(panel, /import JobCard\b/, "the board imports a second card component");
   assert.match(panel, /const displayJobs = useMemo\(\(\) => jobs, \[jobs\]\);/, "every view renders the one list (A91)");
   assert.doesNotMatch(panel, /api\("\/api\/jobs\/pending"\)/, "/d rendered raw rows from its own endpoint");

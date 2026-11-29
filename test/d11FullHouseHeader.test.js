@@ -18,7 +18,7 @@ const appCode = strip(app);
 // are looking at. D11's negatives (no greeting, no second line) still hold.
 test("D11 → D26: the header is ONE line — the filter sentence, where the caption was", () => {
   assert.doesNotMatch(appCode, /Let's get to work\./);
-  assert.match(appCode, /<BoardHeadlineSlot \/>/);
+  assert.match(appCode, /<BoardHeadlineSlot aside=\{deckButton\}\/>/);
   assert.doesNotMatch(appCode, /Your jobs\./);
   assert.doesNotMatch(appCode, /Pick up where you left off/);
   assert.doesNotMatch(appCode, /Welcome back, \$\{/);
@@ -26,7 +26,9 @@ test("D11 → D26: the header is ONE line — the filter sentence, where the cap
 
 test("D11: the Pending chip carries the draft mark, not an hourglass", () => {
   // 47j R2 (changed on purpose): the views are the area nav's (MARKET_AREA_VIEWS)
-  const tabs = app.slice(at(app, "const MARKET_AREA_VIEWS = ["), at(app, "];", at(app, "const MARKET_AREA_VIEWS = [")));
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the views are the sentence's scope word (SCOPE_WORDS) — still no Pending
+  const B = fs.readFileSync("client/src/plate/PlateBearing.jsx", "utf8");
+  const tabs = B.slice(at(B, "export const SCOPE_WORDS"), at(B, ";", at(B, "export const SCOPE_WORDS")));
   // ⭐ D147 (owner 11-03) changed this on purpose: the views are WORDS now. ⭐ D156 (4) changed it again on purpose (owner
   // 11-05: "we dont need the drafted panel now"): Home offers All jobs · Starred · Imported — no Pending / Drafted view, so
   // neither a glyph nor the mark can be on one.
@@ -51,6 +53,6 @@ test("D11: never more than 3 tiles per row; ~50 per page", () => {
   // lib/bubbleColumns.js (2 or 3 per row) is deleted — one per row is within D11's "never more than 3".
   assert.ok(!fs.existsSync("client/src/lib/bubbleColumns.js"), "the per-row column rule is back");
   // 47j A248 (changed on purpose): the bubble rows are deleted — the board's rows are the Index's, one opening per line
-  assert.match(read("client/src/panels/JobsPanel.jsx"), /<MarketIndexTable\s+rows=\{jobs\.map\(/);
+  assert.match(read("client/src/panels/JobsPanel.jsx"), /<MarketBubbles\s+rows=\{jobs\.map\(/);
   assert.match(read("client/src/panels/JobsPanel.jsx"), /const PAGE_SIZE = 50;/);
 });

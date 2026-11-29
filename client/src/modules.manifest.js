@@ -74,7 +74,7 @@ export const MODULES = Object.freeze({
       // P1 (the market): the switch, the card face, and the deck that wears it
       "plate/marketPlate.js", "plate/MarketCardFace.jsx", "plate/PlateBearing.jsx", "plate/MarketHero.jsx", "plate/MarketOpenings.jsx", "panels/DeckView.jsx",
       // 47f (the owner's P1 FIX): the deck at the board's size; the Index as the Gazetteer, drawn by the board's own column
-      "plate/deckGeometry.js", "plate/MarketIndex.jsx", "panels/JobsPanel.jsx",
+      "plate/deckGeometry.js", "plate/MarketIndex.jsx", "plate/MarketBubbles.jsx" /* 47q-MARKET d: the postings as bubbles */, "panels/JobsPanel.jsx",
       "plate/MarketControls.jsx", "plate/MarketPager.jsx", "plate/MarketMap.jsx", "plate/MarketFinderMap.jsx", "plate/MarkPopover.jsx" /* D199 / D200 (47h): the market rebuilt */,
       // ⛔ 47j w1-market (D197 Wave 1 #2): the cartouche's panels (a word's options, the sort's menu), its search field, Import a
       // job and the deck's first upload are drawn as plate pieces (MarketPanel, .pl-mk-*) — they wear plate.css, so they join
@@ -160,6 +160,8 @@ export const MODULES = Object.freeze({
 export const SHARED = Object.freeze({
   // ── the ATS ──
   // ── the person ──
+  "components/DockFind.jsx": { what: "47q-MARKET e: search lives in the dock — the full-dock search (This page · Companies · Atlas · Everywhere, tags, grouped results); the area nav's search is retired" },
+  "components/DockFind.css": { what: "its look", owner: "components/DockFind.jsx" },
   "components/SkillQuestionnaire.jsx": { what: "47q cdx-06: the skills questionnaire (the SkillQuestionnaire board) — four questions, the résumé after, Add; opened from the profile and the ATS card; no model" },
   "components/SkillQuestionnaire.css": { what: "its look", owner: "components/SkillQuestionnaire.jsx" },
   "components/AtsInk.jsx":             { what: "an ATS number painted by its band, inline (46x, owner 11-19: colour, not words) — the ATS card and Home's held rows" },

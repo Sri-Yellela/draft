@@ -19,10 +19,11 @@ const panel = read("client/src/panels/JobsPanel.jsx");
 
 test("D40 · the bar has exactly FOUR views, + last — and no standalone import control remains", () => {
   // 47j R2 (changed on purpose): the views are the shell's area nav (MARKET_AREA_VIEWS) — Today's picks + the same three
-  const tabs = app.slice(at(app, "const MARKET_AREA_VIEWS = ["), at(app, "];", at(app, "const MARKET_AREA_VIEWS = [")));
-  // ⭐ D156 (4) (changed on purpose): All jobs · Starred · Imported — the Pending (Drafted) view is not needed now.
-  assert.deepEqual([...tabs.matchAll(/id: "(\w+)"/g)].map(m => m[1]), ["picks", "all", "saved", "imported"]);   // ⛔ A157 (45q, owner 11-09): the Companies tab is removed
-  assert.match(tabs, /\{ id: "imported", label: "Imported", href: "\/app\/jobs\?view=imported"/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29 — the MarketFinder board): the views are the sentence's scope word, the deck a button
+  const B = fs.readFileSync("client/src/plate/PlateBearing.jsx", "utf8");
+  const tabs = B.slice(at(B, "export const SCOPE_WORDS"), at(B, ";", at(B, "export const SCOPE_WORDS")));
+  assert.deepEqual([...tabs.matchAll(/\["(\w+)", "/g)].map(m => m[1]), ["all", "saved", "imported"]);   // no Pending, no Companies (A157)
+  assert.match(tabs, /\["imported", "what you imported"\]/);
   assert.doesNotMatch(app, /<AddSquare\b/);
   assert.doesNotMatch(read("client/src/components/BoardBar.jsx"), /export function AddSquare/);
   assert.deepEqual(viewCounts({ total: 1, clauses: {}, views: { all: 5, saved: 1, pending: 0, imported: 2 } }),

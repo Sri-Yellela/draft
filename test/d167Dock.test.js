@@ -39,7 +39,7 @@ const placed = (t) => run(t, "dock167place");
 
 // ── pure ──────────────────────────────────────────────────────────────────────────────────────────────────────────
 test("d197ShellOneDock (pure): the live dock IS the plate's Dock — D167's places, names and badges, Profile → the peek, Ask draft → Tiny", () => {
-  assert.match(NAV, /import \{ Dock, AreaNav, useSearchShortcut \} from "\.\.\/plate\/Shell\.jsx";/);
+  assert.match(NAV, /import \{ Dock, AreaNav \} from "\.\.\/plate\/Shell\.jsx";/);   // ⛔ 47q-MARKET e (changed on purpose): no area-nav search shortcut — "/" opens the dock's search
   assert.match(NAV, /<Dock home=\{home\} items=\{items\} ask=\{ask\} current=\{current\} bar=\{bar\} onGo=\{go\} navRef=\{dockRef\}/);
   assert.doesNotMatch(NAV, /function NavItems|function ProfileItem|className="appnav-dock"/, "no second dock (A93)");
   // the places, in D167's order (DOCK_PLACES), and their names (DOCK_NAMES) — Network · Feed · Messages under the switch (D180 / 46f)
@@ -92,11 +92,16 @@ test("d197ShellKeys (pure): M into the dock and out; Esc — the peek, then Tiny
   assert.match(SHELL, /if \(e\.key !== "Escape"\) return;\n      e\.stopPropagation\(\);\n      setOpen\(null\);/, "Esc closes it");
 });
 
-test("d197ShellSearch (pure): the dock's search (people / companies / roles) lives in the area nav — one suggest (A93)", () => {
-  assert.match(NAV, /export function ShellSearchInput\(/);
-  assert.match(NAV, /<UsbSuggest field="title" value=\{q\} onChange=\{setQ\}\n      onPickRole=\{\(r\) => toBoard\(\{ role: \{ id: r\.id, categoryId: r\.categoryId \} \}\)\}/);
-  assert.match(NAV, /renderInput: \(\{ className, placeholder: ph \}\) => <ShellSearchInput className=\{className\} placeholder=\{ph\} inputRef=\{inputRef\} \/>/);
-  assert.match(NAV, /onOpen: \(\) => setSheet\(\(s\) => !s\), sheet: sheet \? <DockSearch onClose=\{\(\) => setSheet\(false\)\} \/> : null/, "the phone's search button opens the sheet");
+// ⛔ 47q-MARKET e (changed on purpose, owner 11-29: "search is part of the dock that take the whole dock when typing or retracts")
+test("d197ShellSearch → 47q-MARKET e (pure): search lives in the DOCK — its first item (and \"/\") opens the full-dock search; the area nav has none", () => {
+  assert.match(NAV, /items\.unshift\(\{ id: "search", label: "Search", icon: "search", onPress: \(\) => setFinding\(true\)/);
+  assert.match(NAV, /if \(e\.key === "\/" && !e\.ctrlKey/, "\"/\" opens it");
+  assert.match(NAV, /finding \? createPortal\(<PlateRoot className="appnav-plate appnav-find"><DockFind market=\{isJobs\(activeTab\)\} onClose=\{\(\) => setFinding\(false\)\}\/><\/PlateRoot>, body\)/);
+  assert.match(NAV, /const search = null;/, "the area nav carries a search again");
+  assert.doesNotMatch(NAV, /export function ShellSearchInput|function DockSearch/, "the retired header search is back");
+  const df = read("client/src/components/DockFind.jsx");
+  assert.match(df, /\/api\/public\/suggest\?q=/, "the same answer as the old search (companies, people, roles, technologies)");
+  for (const s of ['"This page"', '"Companies"', '"Atlas"', '"Everywhere"']) assert.ok(df.includes(s), s);
   // 47j R2 (changed on purpose): the market's views are always the plate's; the switch reaches only the ledger's nav
   // ⛔ 47j w1-retire (changed on purpose): R3 retired the switch — the ledger's nav is Home's always, so no prop carries it
   assert.match(read("client/src/App.jsx"), /<AppAreaNavSlot activeTab=\{home \? "today" : activeTab\} onHome=/);
@@ -123,9 +128,9 @@ test("d197ShellRail (real Chrome): the places in order, the board's rule and Ask
   const out = measured(t); if (!out) return;
   for (const s of SIZES) {
     const r = out[s].dock.rest;
-    assert.deepEqual(r.places, ["today", "auto-apply", "atlas", "interview", "playground", "profile", "ask"], s);   // ⛔ 47q: + Playground (owner 11-28)
-    assert.deepEqual(r.labels, ["Home", "Atlas", "Interview", "Playground", "Profile", "Ask draft"], `${s}: the jobs' name is the /d tile itself`);
-    assert.equal(r.shown, 6, `${s}: every name shown at rest (the board)`);   // ⛔ 47q: 5 → 6 (the Playground)
+    assert.deepEqual(r.places, ["today", "search", "auto-apply", "atlas", "interview", "playground", "profile", "ask"], s);   // ⛔ 47q: + Playground (owner 11-28); + Search first (47q-MARKET e)
+    assert.deepEqual(r.labels, ["Search", "Home", "Atlas", "Interview", "Playground", "Profile", "Ask draft"], `${s}: the jobs' name is the /d tile itself`);
+    assert.equal(r.shown, 7, `${s}: every name shown at rest (the board)`);   // ⛔ 47q: 5 → 6 (the Playground)
     assert.equal(r.rule, true); assert.equal(r.sep, true);
     assert.deepEqual(r.rail, { left: 14, top: 14, width: 84 }, `${s}: the rail at the left, 14 px from the edges, 84 wide`);
     assert.match(r.border, /^1(\.5)?px$/, "1.5 px (Chrome computes 1 px at DPR 1, as on the board)"); assert.equal(r.radius, "20px"); assert.match(r.shadow, /4px 4px 0px/);
@@ -135,13 +140,14 @@ test("d197ShellRail (real Chrome): the places in order, the board's rule and Ask
   }
 });
 
-test("d197ShellKeys (real Chrome): M takes the keyboard into the dock and out; Ctrl K focuses the area nav's search", { timeout: 300000 }, (t) => {
+test("d197ShellKeys (real Chrome): M takes the keyboard into the dock and out; \"/\" opens the dock's search", { timeout: 300000 }, (t) => {
   const out = measured(t); if (!out) return;
   for (const s of SIZES) {
     const d = out[s].dock;
     assert.equal(d.mIn.inDock, true, `${s}: M → the dock`); assert.equal(d.mIn.item, "today"); assert.equal(d.mIn.open, "true");
     assert.equal(d.mOut.inDock, false, `${s}: M again → out`); assert.equal(d.mOut.open, null);
-    assert.equal(d.ctrlK.focused, true, `${s}: Ctrl K → the dock's search`); assert.equal(d.ctrlK.inAreaNav, true);
+    // ⛔ 47q-MARKET e (changed on purpose): "/" → the full-dock search, never the area nav
+    assert.equal(d.ctrlK.open, true, `${s}: "/" → the dock's search`); assert.equal(d.ctrlK.focused, true); assert.equal(d.ctrlK.inAreaNav, false);
   }
 });
 
@@ -158,9 +164,9 @@ test("d197ShellPlace (real Chrome): the rail beside the content column at every 
     assert.ok(r.row.width <= 1180 + 0.5, `${s}: the nav row in its 1,180 px column (${r.row.width})`);
     const col = { left: 98, right: r.vw };
     assert.ok(Math.abs((r.row.left + r.row.right) / 2 - (col.left + col.right) / 2) <= 1, `${s}: centred in the column`);
-    assert.ok(r.searchBox, `${s}: the dock's search in the area nav`);
-    // 47j R2 (changed on purpose): the plate market's views (the counts ride on the words: "All jobs · 746")
-    assert.deepEqual(r.views.map(v => v.replace(/ · [\d,]+$/, "")), ["Today’s picks", "All jobs", "Starred", "Imported"], `${s}: the market's views (${r.views.join(" | ")})`);
+    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): no search in the area nav (it lives in the dock); the market's one view
+    assert.ok(!r.searchBox, `${s}: a search is back in the area nav`);
+    assert.deepEqual(r.views, ["The market"], `${s}: the market's views (${r.views.join(" | ")})`);
     assert.ok(r.scrollW <= r.vw, `${s}: no sideways scroll (${r.wide})`);
     const p = out[s].node.peek;
     assert.equal(p.open, "true"); assert.ok(p.left >= p.dockRight + 8, `${s}: the peek beside the rail`);
@@ -171,7 +177,7 @@ test("d197ShellPlace (real Chrome): the rail beside the content column at every 
     assert.equal(r.place, "phone", s); assert.equal(r.bar, true);
     assert.equal(Math.round(r.dock.left), 0); assert.equal(Math.round(r.dock.right), r.vw, `${s}: the bar spans the screen`);
     assert.equal(Math.round(r.dock.bottom), r.vh, `${s}: at the foot`);
-    assert.deepEqual(r.labels, ["Market", "Home", "Atlas", "Interview", "Profile"], `${s}: the same items (⛔ 47q, owner 11-29: the phone gets no Playground) (Ask draft by Tiny's bubble)`);
+    assert.deepEqual(r.labels, ["Market", "Search", "Home", "Atlas", "Interview", "Profile"], `${s}: the same items (⛔ 47q, owner 11-29: the phone gets no Playground; Search leads) (Ask draft by Tiny's bubble)`);
     assert.equal(r.shellPadLeft, "0px");
     assert.ok(parseFloat(r.shellPadBottom) >= r.dock.height - 1, `${s}: the shell keeps the bar's height free at its end (${r.shellPadBottom} vs ${r.dock.height})`);
     assert.ok(r.topBar, `${s}: the area nav's top bar (the /d tile, search)`); assert.equal(r.searchButton, true);

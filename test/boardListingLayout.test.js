@@ -117,7 +117,7 @@ test("D1 (10-03): the listings are bubble ROWS of 2/3/4 — the two-column TileG
   // board keeps the page columns (JobBoardColumns) from the card's module
   assert.match(jobsPanel, /import \{ JobBoardColumns \} from "\.\.\/components\/JobBubble\.jsx";/);
   assert.doesNotMatch(jobsPanel, /<JobBubbleRows\b/);
-  assert.match(jobsPanel, /<MarketIndexTable\b/);
+  assert.match(jobsPanel, /<MarketBubbles\b/);
   assert.doesNotMatch(jobsPanel, /<TileGrid/);
 });
 

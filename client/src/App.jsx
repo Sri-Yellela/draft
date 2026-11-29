@@ -49,7 +49,6 @@ import { ALL_FILTERS_ID } from "./components/BoardHeadline.jsx";   // A146: the 
 import PlateBearing from "./plate/PlateBearing.jsx";   // ⭐ D196 P1: the bearing as a cartouche (off until the owner's ok)
 import MarketFinderMap, { terrainFromFacets } from "./plate/MarketFinderMap.jsx";
 import MarketOpenings from "./plate/MarketOpenings.jsx";   // ⭐ D196 P1: Deck · Terrain · Index + the field card
-import { MarketSearchRow, MarketSortButton, MarketFilterRow } from "./plate/MarketControls.jsx";   // ⭐ D199 C2 / C4
 import MarketPager from "./plate/MarketPager.jsx";   // ⭐ D199 C3: pages, not endless scroll
 import PlateRoot from "./plate/PlateRoot.jsx";
 import AreaErrorBoundary from "./plate/AreaErrorBoundary.jsx";   // ⭐ 47k: one area failing (a render throw, a missing chunk) never blanks the shell
@@ -208,34 +207,24 @@ function useResumeSource() {
   return src;
 }
 
-function BoardHeadlineSlot() {
-  const { boardHeadline, boardPanel, setBoardPanel, localSearch, applyBarFilters } = useJobBoard();
-  const resumeFrom = useResumeSource();
+// ⭐ 47q-MARKET c (owner 11-29, the MarketFinder board) · THE SENTENCE under the map: open, big italic, its words live; the role
+// word's panel is the role chooser (picking one moves the map — it reads the same params); the last word is which postings (the
+// old Starred / Imported tabs — JobBoardContext's boardTab, the same state). ⛔ 47q-MARKET (changed on purpose): the cartouche's
+// search row, filter chips, Clear all and stats box are retired — owner 11-29 ("no need for the filters or tags below the sentence
+// and also the search bar"); the fact box on the map carries the numbers, search lives in the dock.
+function BoardHeadlineSlot({ aside = null }) {
+  const { boardHeadline, boardPanel, setBoardPanel, boardTab, setBoardTab } = useJobBoard();
   if (!boardHeadline) return null;
-  const { params, defaultDomain, nothingMatches, facets, facetsStatus, otherFilterCount, onPatch, onMoreFilters, onClearAll } = boardHeadline;
-  // ⭐ D196 P1: the sentence, controls and panel, drawn as the board's cartouche. ⛔ 47j R2: the classic market's sentence
-  // header (BoardHeadline + "All filters" beside it) is deleted — the market is the plate market only.
-  // ⭐ D199 C2 / C4 (47h, the `Market` board): INSIDE the cartouche, under the sentence — the search + sort, the filter chips
-  // (each opens its word's panel in place, beneath them), the active chips + Clear all, then the stats box. The chips and the
-  // sentence read the same params and write through the same onPatch (one state); the box reads the same facets answer.
-  const clearQuery = () => applyBarFilters?.({ query: "" }, { fields: ["query"] });
+  const { params, defaultDomain, nothingMatches, facets, facetsStatus, otherFilterCount, onPatch, onMoreFilters } = boardHeadline;
   const toggle = (key) => setBoardPanel(current => nextBoardPanel(current, key));
   return (
-    <PlateBearing params={params} defaultDomain={defaultDomain} nothingMatches={nothingMatches}
-      open={boardPanel} onToggle={toggle}
-      allSlot={BOARD_PANEL.ALL} allOpen={boardPanel === BOARD_PANEL.ALL} from={resumeFrom}
-      onAll={() => toggle(BOARD_PANEL.ALL)}>
-      <MarketSearchRow search={<BoardSearchBar value={localSearch} placeholder="Search a company, role, technology or title" />}
-        sort={<MarketSortSlot />} />
-      <BoardSortSlot />
-      <MarketFilterRow params={params} otherFilterCount={otherFilterCount} query={localSearch} open={boardPanel}
-        onOpen={toggle} onMore={onMoreFilters} onPatch={onPatch} onClearQuery={clearQuery}
-        onClearAll={() => { onClearAll?.(); clearQuery(); setBoardPanel(null); }}
-        all={{ id: ALL_FILTERS_ID, slot: BOARD_PANEL.ALL, open: boardPanel === BOARD_PANEL.ALL, onPress: () => toggle(BOARD_PANEL.ALL) }} />
+    <PlateBearing finder params={params} defaultDomain={defaultDomain} nothingMatches={nothingMatches} open={boardPanel} onToggle={toggle}
+      scope={boardTab === "saved" || boardTab === "imported" ? boardTab : "all"} onScope={(v) => setBoardTab?.(v)} aside={aside}>
       <WordPanel open={boardPanel} params={params} defaultDomain={defaultDomain}
         facets={facets} facetsStatus={facetsStatus} otherFilterCount={otherFilterCount}
-        onPatch={onPatch} onOpen={(key) => setBoardPanel(key)} onClose={() => setBoardPanel(null)}
-        onMoreFilters={onMoreFilters} />
+        onPatch={onPatch} onOpen={(key) => setBoardPanel(key)} onClose={() => setBoardPanel(null)} onMoreFilters={onMoreFilters} />
+      {/* the sort's panel — opened from the dock's search (This page · Sort): the five orders, unchanged */}
+      <BoardSortSlot />
     </PlateBearing>
   );
 }
@@ -289,23 +278,14 @@ function AppTopBar({ tabs, ...props }) {
 // thing a missing one prevents is ranking by FIT — sortRows(false) leaves Best fit out, and this falls back to the default
 // when the board was sorted by fit as the résumé went. (47j R2: the classic bar's sort icon, which first held this rule, is
 // deleted with the classic market.)
-function MarketSortSlot() {
-  const { boardPanel, setBoardPanel, sortBy, setSortBy, atsSortAvailable } = useJobBoard();
+// ⛔ 47q-MARKET (changed on purpose): MarketSortSlot (the sort button in the retired search row) retired — owner 11-29; the sort
+// opens from the dock's search (This page · Sort) and its effect (an unavailable fit order falls back) lives in BoardSortSlot.
+function BoardSortSlot() {
+  const { boardPanel, setBoardPanel, sortBy, setSortBy, atsSortAvailable, boardHeadline } = useJobBoard();
   const fitRow = sortRows(true).find(r => r.unscoredLast);
   useEffect(() => {
     if (!atsSortAvailable && fitRow && sortBy === fitRow.value) setSortBy(DEFAULT_SORT);
   }, [atsSortAvailable, sortBy, setSortBy, fitRow]);
-  const chosen = isSortChosen(sortBy);
-  const label = chosen ? (sortRows(atsSortAvailable).find(r => r.value === sortBy)?.label || "") : "Best match";
-  return <MarketSortButton label={label} chosen={chosen} open={boardPanel === BOARD_PANEL.SORT}
-    onPress={() => setBoardPanel(current => nextBoardPanel(current, BOARD_PANEL.SORT))} />;
-}
-
-
-// D35: the sort panel — ⭐ D156 (5): a small menu under the search field's sort icon. ⛔ 47j w1-market: drawn as a plate
-// MarketPanel (kind "menu", plate/MarketControls.jsx) under the cartouche's search row — no FullHouse.css.
-function BoardSortSlot() {
-  const { boardPanel, setBoardPanel, sortBy, setSortBy, atsSortAvailable, boardHeadline } = useJobBoard();
   if (boardPanel !== BOARD_PANEL.SORT) return null;
   return (
     <SortPanel value={sortBy} onChange={(v) => { setSortBy(v); setBoardPanel(null); }} atsAvailable={atsSortAvailable}
@@ -351,14 +331,7 @@ function BoardViews({ onImported }) {
 // drafts, /api/draft/slots — the server's rolling window, worded as such) and the dock's search. The market has no pill
 // (its location lives in the bearing). Other areas get the search only until their pages' plates draw their views
 // (Wave 1 #4 the ledger, #6 Atlas) — the dock's search is never lost.
-const MARKET_AREA_VIEWS = [
-  { id: "picks", label: "Today’s picks", href: "/app/jobs", icon: "picks" },
-  { id: "all", label: "All jobs", href: "/app/jobs?view=all", icon: "list" },
-  { id: "saved", label: "Starred", href: "/app/jobs?view=saved", icon: "starred" },
-  { id: "imported", label: "Imported", href: "/app/jobs?view=imported", icon: "imported" },
-];
-// the openings' binder tabs (plate/MarketOpenings.jsx, idBase "mk-tab") are pressed, never re-implemented here
-const pressOpeningsTab = (id) => { const b = document.getElementById(`mk-tab-${id}`); if (b && b.getAttribute("aria-selected") !== "true") b.click(); return !!b; };
+// ⛔ 47q-MARKET (changed on purpose): MARKET_AREA_VIEWS and pressOpeningsTab retired with the market's tabs — owner 11-29.
 // ⭐ D197 #3 (47i) · HOME's area nav = the final Ledger board's views (Needs you · In progress · Sent · Replies). Each presses
 // the ledger header's own count cell (plate/ledgerModel.js countCells, data-ledger-count), which filters the register —
 // one filter, never a second one here; the current view follows the cell that is pressed.
@@ -397,16 +370,6 @@ function AppAreaNavSlot({ activeTab, onHome }) {
   const navigate = useNavigate();
   const { boardTab, setBoardTab, boardHeadline } = useJobBoard();
   const market = activeTab === "today" || activeTab === "console";
-  const [deckShown, setDeckShown] = useState(true);
-  // follow the openings' own tabs (a press on Deck / Index there moves the nav's current)
-  useEffect(() => {
-    if (!market || typeof MutationObserver === "undefined") return undefined;
-    const read = () => { const d = document.getElementById("mk-tab-deck"); if (d) setDeckShown(d.getAttribute("aria-selected") === "true"); };
-    read();
-    const mo = new MutationObserver(read);
-    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["aria-selected"] });
-    return () => mo.disconnect();
-  }, [market]);
   const [slots, setSlots] = useState(null);
   useEffect(() => { if (market) api("/api/draft/slots").then(setSlots).catch(() => {}); }, [market]);
   if (!market && activeTab === "auto-apply") return <LedgerAreaNav onHome={onHome} />;   // the ledger (⛔ 47j R3: always — the ?plate= switch is retired)
@@ -421,17 +384,14 @@ function AppAreaNavSlot({ activeTab, onHome }) {
       onGo={(id, href) => navigate(href || CORRESPONDENCE_VIEWS.find((v) => v.id === id)?.href || "/app/network")} onHome={onHome} />;
   }
   if (!market) return <ShellAreaNav area={AREA_NAMES[activeTab] || "draft"} onHome={onHome} />;
-  const current = deckShown ? "picks" : boardTab;
-  // the views' counts (the facets answer's, as the classic segment showed them) ride on the nav's words — never a 0 guessed
-  const counts = viewCounts(boardHeadline?.facets);
-  const views = MARKET_AREA_VIEWS.map((v) => (Number.isFinite(counts[v.id]) && v.id !== "picks"
-    ? { ...v, label: `${v.label} · ${counts[v.id].toLocaleString("en-US")}` } : v));
+  // ⭐ 47q-MARKET (owner 11-29, the MarketFinder board): the area nav's Today's picks · All jobs · Starred · Imported are gone —
+  // which postings is the sentence's last word, the deck a button beside it. One view (the market) and More's Import a job stay.
+  const views = [{ id: "market", label: "The market", href: "/app/jobs", icon: "list" }];
+  const current = "market";
   const onGo = (id) => {
-    if (id === "import") { pressOpeningsTab("index"); window.dispatchEvent(new Event(IMPORT_JOB_EVENT));
-      requestAnimationFrame(() => document.querySelector("[data-import-box] textarea")?.focus?.()); return; }
-    if (id === "picks") { pressOpeningsTab("deck"); }
-    else { setBoardTab?.(id); pressOpeningsTab("index"); }
-    requestAnimationFrame(() => document.getElementById("openings")?.scrollIntoView?.({ block: "start", behavior: "smooth" }));
+    if (id === "import") { window.dispatchEvent(new Event(IMPORT_JOB_EVENT));
+      requestAnimationFrame(() => { const box = document.querySelector("[data-import-box] textarea"); box?.scrollIntoView?.({ block: "center", behavior: "smooth" }); box?.focus?.(); }); return; }
+    requestAnimationFrame(() => document.getElementById("bearing")?.scrollIntoView?.({ block: "start", behavior: "smooth" }));
     navigate("/app/jobs", { replace: true });
   };
   const limit = Number(slots?.limit), remaining = Number(slots?.remaining);
@@ -546,15 +506,41 @@ function MarketHeroSlot() {
 // ⭐ D199 C1 (owner 11-25: "the 3rd can live in home and the 1st and 2nd can be merged") · THE MARKET'S ONE SECTION, *Your
 // bearing and openings*: the bearing cartouche with its controls → Deck · Terrain · Index → the pager. Tickets out left the
 // market (the ledger's Home carries them).
+// ⭐ 47q-MARKET c / d (owner 11-29, the approved MarketFinder board): under the map, THE SENTENCE (big italic, its words live,
+// "from every posting" the old Starred / Imported tabs) with THE DECK as a button beside it — the deck opens on demand as a sheet,
+// never always present — then THE POSTINGS (the older bubbles) and the pager. Removed on purpose: the leg header and lead, the
+// cartouche box, its search row and filter chips, the stats box (the fact box on the map holds those numbers), the Deck · Terrain
+// · Index tabs. ⛔ 47q-MARKET (changed on purpose): "Where you’re headed, and what’s there" retired — owner 11-29.
 function MarketSectionSlot({ deck, index }) {
+  const [deckOpen, setDeckOpen] = useState(false);
+  useEffect(() => {
+    if (!deckOpen) return undefined;
+    const onKey = (e) => { if (e.key === "Escape") setDeckOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [deckOpen]);
+  const deckButton = (
+    <button type="button" className="pl-finder__deck" aria-haspopup="dialog" aria-expanded={deckOpen} onClick={() => setDeckOpen(true)} data-open-deck="">
+      <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24"><rect className="pl-finder__card" x="8" y="2" width="16" height="20" rx="3" transform="rotate(10 16 12)"/><rect className="pl-finder__card" x="5" y="2" width="16" height="20" rx="3" transform="rotate(-4 13 12)"/><rect className="pl-finder__card pl-finder__card--top" x="3" y="3" width="16" height="20" rx="3"/></svg>
+      The deck
+    </button>
+  );
   return (
     <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
-      <section className="pl-section" id="bearing" aria-labelledby="mk-bearing" data-market-section="">
-        <LegHeader n={1} meta="YOUR BEARING AND OPENINGS · ONE SECTION" title={<span id="mk-bearing">Where you’re headed, and what’s there</span>}/>
-        <p className="pl-lead">Set the bearing, search or filter; the counts and the openings follow. Pass, save or send any of them; Draft starts the application and it moves to your ledger.</p>
-        <header className="pl-mk-head" data-market-head=""><BoardHeadlineSlot /></header>
-        <MarketOpenings deck={deck} index={index} legacyTerrain={false} pager={<MarketPagerSlot />} />
+      <section className="pl-finder-section" id="bearing" aria-label="Your bearing and the postings" data-market-section="">
+        <BoardHeadlineSlot aside={deckButton}/>
+        {index}
+        <MarketPagerSlot />
       </section>
+      {deckOpen ? (
+        <div className="pl-deck-sheet" role="dialog" aria-modal="true" aria-label="The deck" onClick={(e) => { if (e.target === e.currentTarget) setDeckOpen(false); }}>
+          <div className="pl-deck-sheet__panel">
+            <div className="pl-deck-sheet__head"><span className="pl-label">THE DECK · ONE AT A TIME · BEST FIRST</span>
+              <button type="button" className="pl-btn" onClick={() => setDeckOpen(false)} data-close-deck="">Close</button></div>
+            {deck}
+          </div>
+        </div>
+      ) : null}
     </PlateRoot>
   );
 }

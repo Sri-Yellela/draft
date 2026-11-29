@@ -47,9 +47,10 @@ async function openSheetFromIndex(page, title, ms = 20000) {
   for (const t0 = Date.now(); Date.now() - t0 < ms;) {
     const up = await page.evaluate((title) => {
       if (document.querySelector("[data-opening-sheet] .pl-op__glance")) return true;
-      const rows = [...document.querySelectorAll("[data-market-index] [data-index-title]")];
-      if (!rows.length) { [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => /index/i.test(t.textContent))?.click(); return false; }
-      (rows.find(e => e.textContent.trim() === title) || rows[0]).click();
+      // ⛔ 47q-MARKET (changed on purpose): the postings are the MarketFinder board's bubbles — a bubble opens the sheet
+      const rows = [...document.querySelectorAll("[data-market-bubbles] [data-bubble]")];
+      if (!rows.length) return false;
+      (rows.find(e => e.querySelector(".pl-bub__title")?.textContent.trim().replace(/^★ /, "") === title) || rows[0]).click();
       return false;
     }, title).catch(() => false);
     if (up) return true;
@@ -552,10 +553,10 @@ const SCREENS = {
         open: document.documentElement.getAttribute("data-dock-open") }));
       await page.keyboard.press("m"); await sleep(250);
       out.mOut = await q(() => ({ inDock: !!document.querySelector("[data-nav-dock]")?.contains(document.activeElement), open: document.documentElement.getAttribute("data-dock-open") }));
-      // Ctrl K: the area nav's search (the dock's people / companies / roles suggest)
-      await page.keyboard.down("Control"); await page.keyboard.press("k"); await page.keyboard.up("Control"); await sleep(250);
-      out.ctrlK = await q(() => ({ focused: document.activeElement?.hasAttribute("data-dock-search-input") || false, inAreaNav: !!document.activeElement?.closest("[data-area-nav]"),
-        placeholder: document.activeElement?.getAttribute("placeholder") }));
+      // ⛔ 47q-MARKET e (changed on purpose): "/" opens the dock's full search (components/DockFind.jsx) — the area nav has none
+      await page.keyboard.press("/"); await sleep(300);
+      out.ctrlK = await q(() => ({ focused: !!document.activeElement?.closest("[data-dock-find]"), inAreaNav: !!document.activeElement?.closest("[data-area-nav]"),
+        open: !!document.querySelector("[data-dock-find]"), placeholder: document.activeElement?.getAttribute("placeholder") }));
       await page.keyboard.press("Escape"); await sleep(200);
       // the peek: resting on the picture ≈ 350 ms opens it
       const pic = await box("[data-nav-dock] [data-nav-item='profile']");

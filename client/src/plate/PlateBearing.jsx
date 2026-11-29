@@ -25,8 +25,42 @@ export function fromWords(from) {
 
 // ⭐ D199 C2 (47h): `children` = the market's controls (search + sort, the filter chips, the open panel, the stats box), drawn
 // INSIDE the cartouche under the sentence (the `Market` board); with them, All filters moves into the chips row.
-export default function PlateBearing({ params = {}, defaultDomain = null, nothingMatches = false, open = null, onToggle, allOpen = false, onAll, allSlot, from = null, children = null }) {
+// ⭐ 47q-MARKET c · THE SENTENCE (the MarketFinder board): `finder` draws it open — big italic, no cartouche box — its words the same
+// buttons, then ", from <every posting · your starred · what you imported>" (the old Starred / Imported tabs, now a word) and the
+// deck button beside it (`aside`). The role word's panel (WordPanel, `children`) is the role chooser; picking a role moves the map.
+export const SCOPE_WORDS = Object.freeze([["all", "every posting"], ["saved", "your starred"], ["imported", "what you imported"]]);
+export default function PlateBearing({ params = {}, defaultDomain = null, nothingMatches = false, open = null, onToggle, allOpen = false, onAll, allSlot, from = null, children = null,
+  finder = false, scope = "all", onScope = null, aside = null }) {
   const { verb, slots } = sentenceParts(params, { defaultDomain, nothingMatches });
+  if (finder) {
+    const words = (s) => {
+      const expanded = open === s.key;
+      return (
+        <Fragment key={s.key}>
+          {s.lead}
+          <button type="button" className="pl-finder__word" data-slot={s.key} data-word={s.key}
+            aria-pressed={s.active || !!s.clause.floor} aria-expanded={expanded} aria-controls={expanded ? PANEL_ID : undefined}
+            title={`${s.clause.label} — ${expanded ? "close its options" : "change it"}`} onClick={() => onToggle?.(s.key)}>{s.text}</button>
+          {s.noun ? ` ${s.noun}` : ""}
+        </Fragment>
+      );
+    };
+    const sc = SCOPE_WORDS.find(([k]) => k === scope) || SCOPE_WORDS[0];
+    const next = SCOPE_WORDS[(SCOPE_WORDS.indexOf(sc) + 1) % SCOPE_WORDS.length];
+    return (
+      <div className="pl-finder__sentence" data-plate-bearing="" data-finder-sentence="">
+        <div className="pl-finder__row">
+          <p className="pl-finder__text" id={SENTENCE_ID} data-board-headline="" data-nothing-matches={nothingMatches ? "true" : "false"}>
+            <span>{verb}</span>{slots.map(words)}, from{" "}
+            <button type="button" className="pl-finder__word" data-word="scope" data-scope={sc[0]} title={`Which postings — now ${sc[1]}; press for ${next[1]}`}
+              onClick={() => onScope?.(next[0])}>{sc[1]}</button>.
+          </p>
+          {aside}
+        </div>
+        {children}
+      </div>
+    );
+  }
   return (
     <PlateRoot className="pl-bearing" data-plate-bearing="">
       <div className="pl-cartouche">

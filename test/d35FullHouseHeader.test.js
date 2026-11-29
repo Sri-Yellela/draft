@@ -179,7 +179,9 @@ test("D35 ② opening a SECOND word CLOSES the first — one panel, never stacke
   assert.equal(nextBoardPanel("level", BOARD_PANEL.SORT), BOARD_PANEL.SORT);
   assert.equal(nextBoardPanel(BOARD_PANEL.SORT, "level"), "level");
   const app = strip(read("client/src/App.jsx"));
-  assert.match(app, /onPress=\{\(\) => setBoardPanel\(current => nextBoardPanel\(current, BOARD_PANEL\.SORT\)\)\}/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the sort opens from the dock's search (This page · Sort), the same one value
+  assert.match(read("client/src/components/DockFind.jsx"), /board\?\.setBoardPanel\?\.\(\(current\) => nextBoardPanel\(current, key\)\)/);
+  assert.match(read("client/src/components/DockFind.jsx"), /onClick=\{\(\) => openPanel\(BOARD_PANEL\.SORT\)\}/);
   assert.match(app, /if \(boardPanel !== BOARD_PANEL\.SORT\) return null;/, "the sort panel must render only for the one value");
   // ONE value: the context holds boardPanel, and the only other "open" state is the drawer's.
   const ctx = strip(read("client/src/contexts/JobBoardContext.jsx"));
@@ -358,13 +360,14 @@ test("D35 ⑦ every word is reachable by KEYBOARD, and the panel is reachable fr
   assert.doesNotMatch(panel, / disabled=""/, "an option is disabled out of the tab order");
   // Reading order = DOM order: App renders the panel DIRECTLY after the sentence, then the bar.
   const app = strip(read("client/src/App.jsx"));
-  const slotFn = app.slice(at(app, "function BoardHeadlineSlot()"), at(app, "function RouteCommitSignal"));
+  const slotFn = app.slice(at(app, "function BoardHeadlineSlot("), at(app, "function RouteCommitSignal"));
   assert.ok(at(slotFn, "<PlateBearing ") < at(slotFn, "<WordPanel "), "the panel must follow the sentence");
   // 47j R2 (changed on purpose): the classic bar (D49's StickyBar) is deleted — the cartouche holds the sentence, then the
   // search + sort row, then the open panel, and the openings follow the cartouche.
-  assert.ok(at(slotFn, "<MarketSearchRow ") < at(slotFn, "<WordPanel "), "the search row reads before the panel");
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): no search row under the sentence (search lives in the dock); the postings follow
+  assert.ok(!slotFn.includes("<MarketSearchRow "), "the search row is back");
   const section = app.slice(at(app, "function MarketSectionSlot("), at(app, "function MarketPagerSlot("));
-  assert.ok(at(section, "<BoardHeadlineSlot />") < at(section, "<MarketOpenings "));
+  assert.ok(at(section, "<BoardHeadlineSlot aside={deckButton}/>") < at(section, "{index}"));
   // On opening, focus moves INTO the panel: the find box, else the chosen option, else the first one a
   // press can change — never a dimmed one.
   const q = (map) => ({ querySelector: (sel) => map[sel] ?? null });
@@ -421,12 +424,13 @@ test("D35 §1: the filter ICON and its panel are DELETED — no file, no handler
 // stats box), then the openings; under the Index, the import box (when opened) and the jobs.
 test("D35 §4: the VERTICAL ORDER is the sentence, the open panel, the openings, the jobs", () => {
   const app = strip(read("client/src/App.jsx"));
-  const slotFn = app.slice(at(app, "function BoardHeadlineSlot()"), at(app, "function RouteCommitSignal"));
+  const slotFn = app.slice(at(app, "function BoardHeadlineSlot("), at(app, "function RouteCommitSignal"));
   // ⛔ cdx-05 (changed on purpose): "stats follow the filter panel in the cartouche" retired — owner 11-29
-  assert.ok(at(slotFn, "<PlateBearing ") < at(slotFn, "<MarketSearchRow ") &&
-    at(slotFn, "<MarketSearchRow ") < at(slotFn, "<WordPanel "), "sentence → search → panel");
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): sentence → its panel (the search row left the market); then the postings
+  assert.ok(at(slotFn, "<PlateBearing ") < at(slotFn, "<WordPanel "), "sentence → panel");
+  assert.ok(!slotFn.includes("<MarketSearchRow "), "the search row is back under the sentence");
   const section = app.slice(at(app, "function MarketSectionSlot("), at(app, "function MarketPagerSlot("));
-  assert.ok(at(section, "<BoardHeadlineSlot />") < at(section, "<MarketOpenings "), "the openings come after the cartouche");
+  assert.ok(at(section, "<BoardHeadlineSlot aside={deckButton}/>") < at(section, "{index}"), "the postings come after the sentence");
   assert.ok(at(app, "<BoardViews ") < at(app, "<JobsConsole "), "the jobs come after the import box");
   for (const gone of ["function BoardBar()", "function BoardCounts()", "function BoardControlIcons()", "<StickyBar", "<BoardCounts />"])
     assert.ok(!app.includes(gone), `${gone} is back`);
@@ -437,17 +441,16 @@ test("D35 §4: the VERTICAL ORDER is the sentence, the open panel, the openings,
 test("D35 §3 → D40 → D199: the views (area nav, counts on the words), the search, the sort beside it", async () => {
   const { html, SortIcon } = await loadUi();
   const app = strip(read("client/src/App.jsx"));
-  // the views are the shell's area nav — Today's picks · All jobs · Starred · Imported — each count from facets' views
-  const views = app.slice(at(app, "const MARKET_AREA_VIEWS = ["), at(app, "];", at(app, "const MARKET_AREA_VIEWS = [")));
-  for (const id of ["picks", "all", "saved", "imported"]) assert.match(views, new RegExp(`id: "${id}"`));
-  assert.match(app, /const counts = viewCounts\(boardHeadline\?\.facets\);/);
-  assert.match(app, /Number\.isFinite\(counts\[v\.id\]\) && v\.id !== "picks"/, "no answer, no number — never a 0 in its place");
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the views are the sentence's scope word — every posting · your starred ·
+  // what you imported — writing the same boardTab; the deck is a button beside the sentence (no picks view in the nav)
+  const bear = strip(read("client/src/plate/PlateBearing.jsx"));
+  for (const id of ["all", "saved", "imported"]) assert.match(bear, new RegExp(`\\["${id}", "`));
   assert.ok(Object.values(viewCounts(null)).every(v => v == null), "no facets answer: no counts");
   // the sort: the cartouche's control (MarketSortButton) — the ⇅ chevron, open / chosen in its attributes
   assert.match(html(SortIcon, {}), /<svg/);
   assert.match(html(SortIcon, { open: true }), /data-board-icon="sort" data-active="false" aria-haspopup="true" aria-expanded="true"/);
   assert.match(html(SortIcon, { chosen: true }), /data-active="true"/);
-  assert.match(app, /<MarketSearchRow search=\{<BoardSearchBar [\s\S]{0,160}?\/>\}\s*sort=\{<MarketSortSlot \/>\} \/>/);
+  // ⛔ 47q-MARKET (changed on purpose): the search row left the market — search lives in the dock (the board)
   // ⛔ D40 (owner, 10-06): the standalone + square is gone, everywhere; Import a job is the area nav's More item
   assert.doesNotMatch(read("client/src/components/BoardBar.jsx"), /export function AddSquare|export function SortIcon|export function ViewSegment/);
   assert.doesNotMatch(app, /<AddSquare\b/);
@@ -762,7 +765,7 @@ test("D30 → D35: THE SENTENCE IS A PROJECTION — four permanent words, posted
   assert.deepEqual(allDomainsPatch(clause("domain"))[JOB_FUNCTIONS.param], JOB_FUNCTIONS.options.map(o => o.value));
   const app = strip(read("client/src/App.jsx"));
   assert.doesNotMatch(app, /Let's get to work\./);
-  assert.match(app, /<BoardHeadlineSlot \/>/);
+  assert.match(app, /<BoardHeadlineSlot aside=\{deckButton\}\/>/);
 });
 
 test("D26/D28: the board's bar is the search input only; a search never touches the sentence's filters", () => {
@@ -824,8 +827,8 @@ test("D24: the DEFAULT board request carries NO sort param — the curated order
   assert.match(html(SortIcon, { chosen: true }), /data-board-icon="sort" data-active="true"/);
   assert.match(html(SortIcon, { chosen: false }), /data-board-icon="sort" data-active="false"/);
   // ⭐ D156 (5), changed on purpose: the views left the sort control (their own row), so only a chosen ORDER holds the accent.
-  // 47j R2 (changed on purpose): the cartouche's sort reads the same rule (MarketSortSlot)
-  assert.match(strip(read("client/src/App.jsx")), /const chosen = isSortChosen\(sortBy\);[\s\S]{0,240}chosen=\{chosen\}/);
+  // ⛔ 47q-MARKET (changed on purpose): the dock's Sort reads the same rule — "Best match" until an order is chosen
+  assert.match(read("client/src/components/DockFind.jsx"), /const chosen = isSortChosen\(board\?\.sortBy\);[\s\S]{0,1200}data-active=\{chosen \? "true" : "false"\}/);
 });
 
 // ── 7. No literal option values ─────────────────────────────────────────────────────────────────
@@ -856,7 +859,8 @@ test("D24: NO LITERAL OPTION VALUE OR LABEL in the client code — everything re
   const panel = strip(read("client/src/panels/JobsPanel.jsx"));
   assert.match(panel, /p\.set\(FIT_BANDS\.param,\s*fitBands\.join\(","\)\)/);
   assert.ok(!panel.includes(`"${FIT_BANDS.param}"`), "JobsPanel writes the fit param name literally");
-  assert.match(strip(read("client/src/App.jsx")), /sortRows\(atsSortAvailable\)/);
+  // ⛔ 47q-MARKET (changed on purpose): the sort's label is read in the dock's search, from the same rows
+  assert.match(read("client/src/components/DockFind.jsx"), /sortRows\(board\?\.atsSortAvailable\)/);
 });
 
 // ── 8. The server side of the two new params ────────────────────────────────────────────────────

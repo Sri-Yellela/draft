@@ -180,7 +180,7 @@ test("D196 P1 · d196P1BearingSameControls — the cartouche is the same sentenc
       "one control per slot, its states from the projection");
   }
   const app = read("client/src/App.jsx");
-  const slot = app.slice(at(app, "function BoardHeadlineSlot()"), at(app, "function RouteCommitSignal()"));
+  const slot = app.slice(at(app, "function BoardHeadlineSlot("), at(app, "function RouteCommitSignal()"));
   assert.ok(!slot.includes("if (!plate) return") && !slot.includes("<BoardHeadline "), "47j R2: the cartouche is the only sentence");
   const plateBranch = slot.slice(at(slot, "<PlateBearing "));
   assert.ok(at(plateBranch, "<PlateBearing ") < at(plateBranch, "<WordPanel "), "WordPanel opens beneath the cartouche, as beneath the sentence");

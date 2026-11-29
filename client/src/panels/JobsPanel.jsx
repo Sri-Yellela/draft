@@ -13,7 +13,8 @@ import { GENERATE_TOOL, A_PLUS_TOOL, TOOL_LABELS, normalizeTool } from "../lib/a
 import { planPageFetch, recordPageCursor, readPageParam, pageInSearch } from "../lib/boardPaging.js";
 import { useAutoApply } from "../contexts/AutoApplyContext.jsx";
 import { openingSheetHref } from "../plate/OpeningSheet.jsx";   // ⭐ D199 C7: the Index row opens the opening sheet
-import { MarketIndexTable, RowBubble, indexRow, indexStatus } from "../plate/MarketIndex.jsx";
+import { indexRow, indexStatus } from "../plate/MarketIndex.jsx";
+import MarketBubbles from "../plate/MarketBubbles.jsx";   // ⭐ 47q-MARKET d: the postings as the older bubbles
 import { DECISIONS, DECISION_SURFACES, DECISION_TOAST_MS, commitDecision, undoDecision, undoFlagsFor, flagsFor, isDrafted, draftBlock } from "../lib/jobDecisions.js";
 import { registerAssistantActions } from "../lib/assistantBridge.js";   // D190: Ask draft calls the board's own decisions
 import { PREREQUISITE_LABELS } from "../lib/applyObstacles.js";
@@ -3740,7 +3741,7 @@ function JobsColumn({ jobs, scraping, scrapeError, onClearScrapeError,
       )}
       {boardLoading ? (
         // D45: the card's own geometry from the first frame, until this view answers (FIX-7: the Gazetteer's skeleton rows).
-        <MarketIndexTable state="loading"/>
+        <MarketBubbles state="loading"/>
       ) : shouldShowEmptyState ? (
         // ⭐ 45s: held back because they are being matched — never "nothing matches your filters" (they DO match).
         beingMatched > 0 ? (
@@ -3784,18 +3785,16 @@ function JobsColumn({ jobs, scraping, scrapeError, onClearScrapeError,
               generating lives on the job's detail panel. */}
           {/* ⭐ D196 FIX-7 / FIX-8: the plate market's Index — the same jobs as the Gazetteer, each row's bubble the board's
               Star (Save) and Draft, wired to the same decideJob / draftControls as the bubble below. */}
-            <MarketIndexTable
-              rows={jobs.map((job, i) => indexRow(job, i, { score: scoresFor(job, generated[job.jobId]).shown, ready: !!generated[job.jobId]?.html,   // A249 (D57)
-                saved: !!(job._user?.starred ?? job.starred), offset: (Math.max(1, currentPage) - 1) * 50,   // D199 C8: ★ before a saved title; C3: # runs across pages
+            {/* ⭐ 47q-MARKET d (owner 11-29, the MarketFinder board): the postings as the older bubbles — two per row, the hovered one
+                grows; Pass · Save · Draft are the board's depth boxes, wired to the same decideJob / draftControls as before. */}
+            <MarketBubbles
+              rows={jobs.map((job, i) => indexRow(job, i, { score: scoresFor(job, generated[job.jobId]).shown, ready: !!generated[job.jobId]?.html,
+                saved: !!(job._user?.starred ?? job.starred), offset: (Math.max(1, currentPage) - 1) * 50,
                 status: indexStatus(job.jobId, { drafted: isJobDrafted(job.jobId), submitted: submittedIds, needsYou: needsYouIds }) }))}
-              // ⭐ D199 C7 (47h): a row opens the opening sheet (/app/jobs/<id>, over the market — Back returns to this page and row)
               onOpen={(job) => navigateSheet(job)}
-              bubble={(r) => (
-                <RowBubble job={r.job} saved={!!(r.job._user?.starred ?? r.job.starred)} drafted={isJobDrafted(r.id)} drafting={draftingIds.has(r.id)}
-                  onSave={() => decideJob?.(r.job, DECISIONS.SAVED)} onDraft={() => decideJob?.(r.job, DECISIONS.DRAFTED)}
-                  onViewDraft={draftControls?.onView} draftBlocked={draftControls?.block} draftSlots={draftControls?.slots}
-                  onExplainDraft={(reason) => draftControls?.onExplain(r.job, reason)} onSend={() => sendRow(r.job)}/>
-              )}/>
+              actionsFor={(r) => ({ drafted: isJobDrafted(r.id), drafting: draftingIds.has(r.id), draftBlocked: draftControls?.block, draftSlots: draftControls?.slots,
+                onPass: () => decideJob?.(r.job, DECISIONS.PASSED), onSave: () => decideJob?.(r.job, DECISIONS.SAVED), onDraft: () => decideJob?.(r.job, DECISIONS.DRAFTED),
+                onViewDraft: draftControls?.onView, onExplainDraft: (reason) => draftControls?.onExplain(r.job, reason) })}/>
           {sending && <SendJobPicker job={sending} onClose={() => setSending(null)} />}
           {sentWord ? <p className="pl-ixnote" role="status" data-index-sent="">{sentWord}</p> : null}
 

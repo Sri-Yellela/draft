@@ -128,11 +128,12 @@ test("d156DockIconsSameSizeThemeAccent → D197 #1 / d156ShortLogoInDock (pure):
   // ⭐ D167 (owner 11-06, changed on purpose): + Interview (the microphone); the jobs' icon is the drawing-out wordmark (<DraftMark drawOut />); names only.
   // D180 P1 (45o, on purpose): + network (drawn only while the network switch is on).
   // 46f (on purpose): + Feed and Messages' icons, their own places under the network switch.
-  assert.match(NAV, /const DOCK_ICON = Object\.freeze\(\{ "auto-apply" : "home", atlas: "atlas", interview: "interview", network: "network", feed: "feed", messages: "messages" \}\);/);
+  // ⛔ 47q (changed on purpose): + the Playground's </> — its own dock item (owner 11-28)
+  assert.match(NAV, /const DOCK_ICON = Object\.freeze\(\{ "auto-apply" : "home", atlas: "atlas", interview: "interview", playground: "playground", network: "network", feed: "feed", messages: "messages" \}\);/);
   // the /d mark: the plate's PlateLogo tile on the rail, the short mark on the phone's bar (D197 #1, changed on purpose — was <DraftMark drawOut logo />)
   assert.match(SHELL, /<PlateLogo\/><\/a>/);
   // D180 P1 (45o, on purpose): + network. 46f (on purpose): + feed, messages.
-  assert.match(NAV, /export const DOCK_NAMES = Object\.freeze\(\{ today: "draft", "auto-apply" ?: "Home", atlas: "Atlas", interview: "Interview", network: "Network", feed: "Feed", messages: "Messages" \}\);/, "slash for short, draft for long — the jobs");
+  assert.match(NAV, /export const DOCK_NAMES = Object\.freeze\(\{ today: "draft", "auto-apply" ?: "Home", atlas: "Atlas", interview: "Interview", playground: "Playground", network: "Network", feed: "Feed", messages: "Messages" \}\);/, "slash for short, draft for long — the jobs");   // ⛔ 47q: + Playground
   assert.match(NAV, /\.\.\.\(avatarUrl \? \{ img: avatarUrl \} : \{ initials: initialsOf\(profile\.name\) \}\),/);
   assert.doesNotMatch(NAV, /appnav-emboss|appnav-handle|DOCK_REVEAL_PX/, "D152 (4)'s embossed logo, edge handle and edge reveal are gone");
 });
@@ -148,16 +149,16 @@ test("d156DockPushesPage → D167 → D197 #1 (pure): the dock never pushes the 
 });
 
 test("d156StarredImportedViews / d156ImportAJobInline / d156SortIconInSearch (pure)", () => {
-  // 47j R2 (changed on purpose): the views are the area nav's (MARKET_AREA_VIEWS) — Today's picks + the same three
-  const tabs = APP.slice(at(APP, "const MARKET_AREA_VIEWS = ["), at(APP, "];", at(APP, "const MARKET_AREA_VIEWS = [")));
-  assert.deepEqual([...tabs.matchAll(/id: "(\w+)", label: "([^"]+)"/g)].map(m => [m[1], m[2]]), [["picks", "Today’s picks"], ["all", "All jobs"], ["saved", "Starred"], ["imported", "Imported"]],
-    "no Drafted / Pending view, no Companies tab (A157, 45q, owner 11-09)");
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29 — the MarketFinder board): which postings is the SENTENCE's last word (All ·
+  // Starred · Imported, the same boardTab the tabs set); the deck is a button. Still no Drafted / Pending view, no Companies tab.
+  assert.match(read("client/src/plate/PlateBearing.jsx"), /export const SCOPE_WORDS = Object\.freeze\(\[\["all", "every posting"\], \["saved", "your starred"\], \["imported", "what you imported"\]\]\);/);
+  assert.match(APP, /scope=\{boardTab === "saved" \|\| boardTab === "imported" \? boardTab : "all"\} onScope=\{\(v\) => setBoardTab\?\.\(v\)\}/);
   assert.match(APP, /<BoardViews onImported=\{\(\) => setJobBoardRefreshKey\(k => k \+ 1\)\} \/>/);
   assert.match(APP, /onImported=\{\(\) => \{ setBoardTab\?\.\("imported"\); onImported\?\.\(\); \}\}/);
   assert.match(BAR, /await api\("\/api\/import\/job", \{ method: "POST", body: JSON\.stringify\(isLink \? \{ url: v \} : \{ text: v \}\) \}\)/,
     "the existing import route, not a second import");
-  // 47j R2 (changed on purpose): the sort sits beside the search in the cartouche's row (the classic in-field icon is deleted)
-  assert.match(APP, /<MarketSearchRow search=\{<BoardSearchBar [\s\S]{0,160}?\/>\}\s*sort=\{<MarketSortSlot \/>\} \/>/, "the sort beside the search");
+  // ⛔ 47q-MARKET (changed on purpose): the market's search lives in the dock (the board: "the legacy search in the menu should serve
+  // dual purpose") — the finder's sentence carries no search row.
   assert.match(APP, /more=\{\[\{ id: "import", label: "Import a job"/, "Import a job reachable from the area nav");
   assert.doesNotMatch(APP, /BoardTitleRow|fh-title/, "no Sort button at the top");
 });

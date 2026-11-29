@@ -110,10 +110,9 @@ test("EVERY CONTROL THE PILL CARRIED IS STILL REACHABLE", () => {
   //                                same `localSearch`, which is why the board's third copy went in W4
   // 47j R2 (changed on purpose): the board's views are the shell's area nav (MARKET_AREA_VIEWS) — the classic BoardTabs
   // segment is deleted; the nav still writes the board's own state
-  assert.match(app, /\{ id: "saved", label: "Starred", href: "\/app\/jobs\?view=saved"/, "the board's Starred view is gone");
-  assert.match(app, /\{ id: "imported", label: "Imported", href: "\/app\/jobs\?view=imported"/);
-  assert.match(app, /const \{ boardTab, setBoardTab, boardHeadline \} = useJobBoard\(\);/, "the nav no longer reads the board's own state");
-  assert.match(app, /else \{ setBoardTab\?\.\(id\); pressOpeningsTab\("index"\); \}/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): Starred and Imported are the sentence's scope word — the same boardTab
+  assert.match(fs.readFileSync("client/src/plate/PlateBearing.jsx", "utf8"), /\["saved", "your starred"\], \["imported", "what you imported"\]/, "the board's Starred view is gone");
+  assert.match(app, /onScope=\{\(v\) => setBoardTab\?\.\(v\)\}/, "the scope word no longer writes the board's own state");
   // ⭐ D156 (4), changed on purpose (owner 11-05: "we dont need the drafted panel now"): All jobs · Starred · Imported.
   for (const id of ['"all"', '"saved"', '"imported"']) {
     assert.ok(app.includes(id), `the ${id} board view is gone`);
@@ -122,9 +121,9 @@ test("EVERY CONTROL THE PILL CARRIED IS STILL REACHABLE", () => {
   // ...and the three that did NOT need moving are still reachable.
   // 47j R2 (changed on purpose): the sort is the cartouche's control beside the search (MarketSortSlot → MarketSortButton,
   // the classic in-field SortIcon deleted); its label says the current order.
-  assert.match(app, /sort=\{<MarketSortSlot \/>\}/);
-  assert.match(app, /return <MarketSortButton label=\{label\}/);
-  assert.match(read("client/src/plate/MarketControls.jsx"), /aria-label=\{`Sort: \$\{label\} — change the order`\}/);
+  // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the sort is the dock's search's (This page · Sort · <the current order>)
+  assert.match(read("client/src/components/DockFind.jsx"), /data-find-sort="" data-active=\{chosen \? "true" : "false"\}>Sort · \{sortLabel\}/);
+  assert.match(app, /<BoardSortSlot \/>/, "the sort's panel renders under the sentence");
   // ⛔ 47j w1-shell (changed on purpose): the avatar menu (TopBar's ProfileMenuPanel) is gone — nothing opened it since
   // D197 #1 — and its ProfileSelectorDropdown with it; the profile switch is the job-profile manager's.
   assert.match(read("client/src/panels/JobProfilesPanel.jsx"), /\/activate`, \{ method: "POST" \}/, "the profile switcher has no home");

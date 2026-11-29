@@ -32,7 +32,7 @@ test("⛔ the logo face is SELF-HOSTED — no third-party font request", () => {
 test("the board renders bubbles in rows; the Database panel keeps JobCard", () => {
   // 47j R2 (changed on purpose): the board's rows are the Index's (MarketIndexTable) — the bubble rows are deleted
   assert.doesNotMatch(panel, /<JobBubbleRows\b|<JobBubble\b/);
-  assert.match(panel, /<MarketIndexTable\b/);
+  assert.match(panel, /<MarketBubbles\b/);
   assert.doesNotMatch(panel, /<JobCard\b/);
   assert.match(read("client/src/panels/DatabasePanel.jsx"), /<JobCard/);
   // D149 (11-03): one column — see the first test.
