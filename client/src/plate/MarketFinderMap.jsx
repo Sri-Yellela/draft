@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 const BASE = [0, 0, 1280, 560];
 const ZOOM = 1.45;
@@ -46,7 +46,7 @@ export function terrainFromFacets(options, fits) {
       if (!(role.count > 0)) return;
       const fit = fits[role.value];
       const r = Math.min(width, height - 25) / columnsPerRange * 0.55 * Math.sqrt(role.count / max);
-      mountains.push({ id: role.value, sector: id, role: role.label, count: role.count, fit,
+      mountains.push({ id: role.value, sector: id, sectorName: name, role: role.label, count: role.count, fit, ...role.market,
         rings: Number.isFinite(fit) ? Math.ceil(fit * 6 / 100) : 0,
         x: x + (j % count + 0.5) * width / count,
         y: y + 25 + (Math.floor(j / count) + 0.5) * (height - 25) / count,
@@ -99,7 +99,36 @@ function Mountain({ mountain, summit, picked, onPick, onPreview }) {
   );
 }
 
-export default function MarketFinderMap({ mountains, labels, picked, currentRole, onPick, onPreview, children }) {
+function FactBox({ mountain, week, onShow }) {
+  if (!mountain) return null;
+  const { role, sectorName, count, fit, newToday, strong, medianPay } = mountain;
+  const number = (value) => Number.isFinite(value) ? fmt.format(value) : "—";
+  const stats = [
+    ["NEW TODAY", number(newToday)],
+    ["STRONG FIT", number(strong)],
+    ["MEDIAN PAY", Number.isFinite(medianPay) ? "$" + number(Math.round(medianPay / 1000)) + "k" : "—"],
+    ["YOUR FIT", Number.isFinite(fit) ? fit + "%" : "—"],
+  ];
+  return (
+    <aside className="pl-finder__facts" aria-label={"About " + role}>
+      <div className="pl-finder__fact-header" aria-live="polite">
+        <span className="pl-finder__fact-kicker">{sectorName} · WEEK {week}</span>
+        <span className="pl-finder__fact-role">{role}</span>
+      </div>
+      <p className="pl-finder__listings"><span>{number(count)}</span> listings</p>
+      <dl className="pl-finder__figures">
+        {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      <button type="button" className="pl-finder__show" onClick={() => onShow(mountain.id)}>
+        <span>Show the {number(count)}</span><span aria-hidden="true">↓</span>
+      </button>
+    </aside>
+  );
+}
+
+
+export default function MarketFinderMap({ mountains, labels, picked, currentRole, onPick, onShow, week }) {
+  const [previewId, setPreviewId] = useState(null);
   const svg = useRef(null);
   const view = useRef(BASE);
   const frame = useRef(null);
@@ -141,10 +170,19 @@ export default function MarketFinderMap({ mountains, labels, picked, currentRole
     clearTimeout(away.current);
   }, []);
 
+  function commit(id) {
+    clearTimeout(intent.current);
+    clearTimeout(away.current);
+    setPreviewId(null);
+    previous.current = id;
+    onPick(id);
+    glide(targetFor(mountains.find((role) => role.id === id)));
+  }
+
   function preview(mountain) {
     clearTimeout(intent.current);
     intent.current = setTimeout(() => {
-      onPreview?.(mountain);
+      setPreviewId(mountain.id);
       glide(targetFor(mountain));
     }, 180);
   }
@@ -152,14 +190,14 @@ export default function MarketFinderMap({ mountains, labels, picked, currentRole
   function leave() {
     clearTimeout(intent.current);
     away.current = setTimeout(() => {
-      onPreview?.(chosen || null);
+      setPreviewId(null);
       glide(targetFor(chosen));
     }, 500);
   }
 
   return (
-    <section className="pl-finder" aria-label="The market">
-      <div className="pl-finder__land" onPointerEnter={() => clearTimeout(away.current)} onPointerLeave={leave}>
+    <section className="pl-finder" aria-label="The market" onPointerEnter={() => clearTimeout(away.current)} onPointerLeave={leave}>
+      <div className="pl-finder__land">
         <svg ref={svg} viewBox={BASE.join(" ")} width="100%" aria-label="Market terrain. Mountain area shows openings and contours show résumé fit.">
           <rect width="1280" height="560" className="pl-finder__sea"/>
           {Array.from({ length: 16 }, (_, i) => <path key={i} className="pl-finder__wave"
@@ -168,21 +206,16 @@ export default function MarketFinderMap({ mountains, labels, picked, currentRole
           {labels.map(({ name, x, y, rotation = 0, size }) => <text key={name} className="pl-finder__range"
             x={x} y={y} transform={`rotate(${rotation} ${x} ${y})`} fontSize={size}>{name.toUpperCase()}</text>)}
           {mountains.map((mountain) => <Mountain key={mountain.id} mountain={mountain} summit={mountain === summit}
-            picked={mountain === chosen} onPick={onPick} onPreview={preview}/>)}
+            picked={mountain === chosen} onPick={commit} onPreview={preview}/>)}
           {current && <g className="pl-finder__you" transform={`translate(${current.youX ?? current.x - 24} ${current.youY ?? current.y + 24})`}>
             <circle r="8"/><circle r="15" fill="none" strokeWidth="1.4"/>
             <text x="-18" y="24">YOU</text>
           </g>}
         </svg>
-        <button type="button" className="pl-finder__reset" onClick={() => {
-          clearTimeout(intent.current);
-          clearTimeout(away.current);
-          onPreview?.(null);
-          onPick(null);
-          glide(BASE);
-        }}>⤢ The whole market</button>
+        <button type="button" className="pl-finder__reset" onClick={() => commit(null)}>⤢ The whole market</button>
       </div>
-      {children}
+      {week && <FactBox mountain={mountains.find((role) => role.id === previewId) || chosen || summit || mountains[0]}
+        week={week} onShow={(id) => { commit(id); onShow?.(); }}/>}
     </section>
   );
 }

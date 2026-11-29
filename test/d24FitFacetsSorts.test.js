@@ -506,3 +506,32 @@ test("④ D35 → A91: the /d count is the BOARD's count with pending on — and
   assert.ok(SERVER.includes("countPending: () => pendingJobsQuery(req.user.id, { count: true })"));
   assert.ok(SERVER.includes("res.json(pendingJobsQuery(req.user.id));"));
 });
+
+test("cdx-05b: role facts count the same rows and find median annual USD pay", async () => {
+  const db = freshDb();
+  try {
+    const [role, other] = facetClauses({ nowSec: NOW }).find((clause) => clause.key === "role").options;
+    const stamp = db.prepare("INSERT INTO job_taxonomy (job_id, category, subcategory, version, classified_at) VALUES (?, ?, ?, 'test', 1)");
+    const pay = db.prepare("UPDATE scraped_jobs SET salary_min_usd = ?, salary_period = ? WHERE job_id = ?");
+    for (const [id, option, amount, period, score, age, where] of [
+      ["a", role, 100000, "annual", 62, 0.5, "remote"],
+      ["b", role, 180000, "annual", 22, 4, "remote"],
+      ["c", role, 90, "hourly", 60, 0.5, "remote"],
+      ["d", role, 500000, "annual", 90, 0.5, "onsite"],
+      ["e", other, 250000, "annual", 90, 0.5, "remote"],
+    ]) {
+      insertJob(db, { id, score, posted: iso(NOW - age * DAY), where });
+      stamp.run(id, option.groupId, option.value);
+      pay.run(amount, period, id);
+    }
+    const result = await boardFacetsResponse({
+      query: { work_models: "remote" }, nowSec: NOW,
+      measureBoard: async (query, measure) => ({ status: 200, body: { measured: true, value: await measure({ db, ...boardSql(query) }) } }),
+    });
+    const fact = result.body.clauses.role.find((option) => option.value === role.value);
+    assert.equal(fact.count, 3);
+    assert.deepEqual(fact.market, { newToday: 2, strong: 2, medianPay: 140000 });
+  } finally {
+    db.close();
+  }
+});

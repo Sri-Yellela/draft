@@ -538,6 +538,7 @@ const FINDER_MOUNTAINS = [
   ["pm", "Product management", 640, 480, 84, 46, 1, 910, 2.4],
 ].map(([id, role, x, y, rx, ry, rings, count, seed]) => ({
   id, role, x, y, rx, ry, rings, count, seed, fit: Math.round(40 + rings * 8.5), youX: 330, youY: 300,
+  sectorName: "Software engineering", newToday: 38, strong: 412, medianPay: 158000,
 }));
 const FINDER_LABELS = [
   ["Software  engineering", 250, 130, -4, 28],
@@ -546,10 +547,12 @@ const FINDER_LABELS = [
   ["Product", 560, 545, 0, 20],
 ].map(([name, x, y, rotation, size]) => ({ name, x, y, rotation, size }));
 
-export function MarketFinderTerrain() {
+export function MarketFinderTerrain({ facts = false }) {
   const [picked, setPicked] = useState(null);
   return <PlateRoot style={{ width: "min(100%, 1180px)" }}><MarketFinderMap mountains={FINDER_MOUNTAINS} labels={FINDER_LABELS}
-    currentRole="fe" picked={picked} onPick={setPicked} /></PlateRoot>;
+    currentRole="fe" picked={picked} onPick={setPicked} week={facts ? 48 : undefined} /></PlateRoot>;
 }
 
-export const FIXTURES = { MarketFinderTerrain, EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES, ...PLAYGROUND_FIXTURES };
+export function MarketFinderFacts() { return <MarketFinderTerrain facts/>; }
+
+export const FIXTURES = { MarketFinderTerrain, MarketFinderFacts, EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES, ...PLAYGROUND_FIXTURES };

@@ -122,6 +122,7 @@ export const PAIRS = {
   "play-solution": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#solution", buildSel: "#solution", pad: 0, reduced: true },
   "play-atlas": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#atlas", buildSel: "#atlas", hideOnBoard: '#atlas a[href="Explainer.dc.html"], #atlas a[href="Route.dc.html"]', pad: 0, reduced: true },
   "market-finder-terrain": { source: "final", board: "MarketFinder", fixture: "MarketFinderTerrain", boardSel: "#mf-svg", buildSel: ".pl-finder__land svg", hideOnBoard: ".mf-map > aside", pad: 0, reduced: true },
+  "market-finder-facts": { source: "final", board: "MarketFinder", fixture: "MarketFinderFacts", boardSel: ".mf-map > aside", buildSel: ".pl-finder__facts", pad: 7, reduced: true },
   "final-market-hero": { source: "final", board: "Market", fixture: "MarketHeroFinal", boardSel: 'section[aria-labelledby="mk-title"]', buildSel: 'section[aria-labelledby="mk-title"]', pad: 0, reduced: true, subpixel: true, waitBuild: 1500,
     // the you-are-here ping is an SVG <animate> (not stopped by reduced motion) on both sides — its 24 px ring is masked; the
     // caption's "(BUILD)" is the board's note to the builder, not page text
@@ -311,8 +312,8 @@ export const PAIRS = {
   "gzi-roles": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#roles", buildSel: "section#by-role", pad: 6, reduced: true, subpixel: true },
   "gzi-stages": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#stages", buildSel: "section#by-stage", pad: 6, reduced: true, subpixel: true },
   "gzi-interview": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#interview", buildSel: "section#by-interview", pad: 6, reduced: true, subpixel: true },
-  // down to the lead line only: the board nests each due row's PL. link inside the row link, so the browser drops the chip and the
-  // when-line out of the row (a parse artifact of the sketch) — the build keeps each row whole
+  // down to the lead line only: the board nests each due row's PL. link inside the row link, so the browser drops the chip and the
+  // when-line out of the row (a parse artifact of the sketch) — the build keeps each row whole
   "gzi-due": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(1)", buildSel: "aside.pl-gz-rail > section:nth-of-type(1)", pad: 6, reduced: true, subpixel: true, cropTo: { 1280: 92 } },
   "gzi-doors": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(2)", buildSel: "aside.pl-gz-rail > section:nth-of-type(2)", pad: 6, reduced: true, subpixel: true },
   "gzi-routes": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(3)", buildSel: "aside.pl-gz-rail > section:nth-of-type(3)", pad: 6, reduced: true, subpixel: true },

@@ -422,8 +422,9 @@ test("D35 §1: the filter ICON and its panel are DELETED — no file, no handler
 test("D35 §4: the VERTICAL ORDER is the sentence, the open panel, the openings, the jobs", () => {
   const app = strip(read("client/src/App.jsx"));
   const slotFn = app.slice(at(app, "function BoardHeadlineSlot()"), at(app, "function RouteCommitSignal"));
-  assert.ok(at(slotFn, "<PlateBearing ") < at(slotFn, "<MarketSearchRow ") && at(slotFn, "<MarketSearchRow ") < at(slotFn, "<WordPanel ")
-    && at(slotFn, "<WordPanel ") < at(slotFn, "<MarketStatsBox "), "sentence → search → panel → stats");
+  // ⛔ cdx-05 (changed on purpose): "stats follow the filter panel in the cartouche" retired — owner 11-29
+  assert.ok(at(slotFn, "<PlateBearing ") < at(slotFn, "<MarketSearchRow ") &&
+    at(slotFn, "<MarketSearchRow ") < at(slotFn, "<WordPanel "), "sentence → search → panel");
   const section = app.slice(at(app, "function MarketSectionSlot("), at(app, "function MarketPagerSlot("));
   assert.ok(at(section, "<BoardHeadlineSlot />") < at(section, "<MarketOpenings "), "the openings come after the cartouche");
   assert.ok(at(app, "<BoardViews ") < at(app, "<JobsConsole "), "the jobs come after the import box");
