@@ -15,7 +15,8 @@
 //     /api/admin/profile-reports.
 //   · /p/<handle> (D109's proof page) answers 301 → /in/<handle> (routes/proofPage.js).
 import { profileViewerFor, networkEnabled } from "../services/network/connections.js";   // D180 P1: a connection's view
-import { durationLabel } from "../shared/durationLabel.js";   // A153 (45o): "2 yrs 4 mos" on the public page too
+import { durationLabel } from "../shared/durationLabel.js";
+import { machineLine, entryStamp, roadStops } from "../shared/passportLine.js";   // ⭐ 47q-PROFILE: the same printed lines as the app's sheet   // A153 (45o): "2 yrs 4 mos" on the public page too
 import express from "express";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -103,6 +104,40 @@ ${index ? "" : `<meta name="robots" content="noindex">\n`}<title>${esc(title)}</
   form.report { display: flex; flex-direction: column; gap: 8px; max-width: 420px; }
   form.report select, form.report textarea, form.report button { font: inherit; padding: 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
   details summary { cursor: pointer; color: var(--muted); }
+  /* ⭐ 47q-PROFILE · the public page is the profile's own sheet, read-only (the approved YourProfile board) */
+  :root { --pf-ink: #1B1B1B; --pf-soft: #3F3A36; --pf-muted: #55504C; --pf-v0: #F4EEF5; --pf-v1: #EBE1ED; --pf-v2: #E1D1E4; --pf-v3: #D3BDD7; --pf-v4: #C0A3C6; --pf-v5: #A986B0; --pf-v7: #6A3E73; --pf-v8: #502D57; --pf-paper: #F4EFE9; --pf-card: #FFFFFF; }
+  .pf-sheet { position: relative; background: var(--pf-card); color: var(--pf-ink); border: 1.5px solid var(--pf-ink); border-radius: 20px; box-shadow: 6px 6px 0 var(--pf-v7); padding: 18px 26px 22px; overflow: hidden; margin-bottom: 16px; }
+  .pf-edge { position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(180deg, var(--pf-v2) 0 6px, var(--pf-v1) 6px 12px); border-right: 1.5px solid var(--pf-ink); }
+  .pf-k { font: 700 9px/1.3 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .12em; color: var(--pf-muted); }
+  .pf-piece { padding: 18px 14px; }
+  .pf-head { position: relative; margin: -18px -26px 0; padding: 22px 26px 16px; background: var(--pf-v0); display: flex; flex-wrap: wrap; gap: 18px 26px; align-items: flex-start; }
+  .pf-head__main { flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+  .pf-who { display: flex; gap: 18px; align-items: flex-start; }
+  .pf-photo { flex: 0 0 auto; width: 110px; height: 136px; box-sizing: border-box; border: 1.5px solid var(--pf-ink); border-radius: 10px; background: var(--pf-v2); object-fit: cover; box-shadow: 3px 3px 0 var(--pf-v7); display: flex; align-items: center; justify-content: center; font: 400 44px Georgia, serif; color: var(--pf-v7); }
+  .pf-name { font: 400 52px/.98 'Instrument Serif', Georgia, serif; margin: 0; }
+  .pf-headline { font-size: 17px; font-weight: 600; }
+  .pf-printeds { display: flex; flex-wrap: wrap; gap: 12px 18px; }
+  .pf-printed { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid var(--pf-v3); padding-bottom: 6px; }
+  .pf-printed .pf-k { color: var(--pf-v7); }
+  .pf-printed b { font: 700 13.5px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
+  .pf-mrz { font: 700 13px/1.6 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .18em; color: var(--pf-soft); border-top: 1px dashed var(--pf-v3); padding-top: 4px; overflow-wrap: anywhere; }
+  .pf-visa { flex: 0 0 auto; width: 128px; height: 128px; box-sizing: border-box; border-radius: 50%; border: 3px double var(--pf-v7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transform: rotate(-7deg); color: var(--pf-v7); text-align: center; }
+  .pf-visa i { font: 400 19px Georgia, serif; color: var(--pf-v8); }
+  .pf-summary { font-size: 17px; line-height: 1.6; margin: 0; max-width: 720px; }
+  .pf-road svg { display: block; width: 100%; height: auto; }
+  .pf-role { display: flex; gap: 14px; align-items: flex-start; }
+  .pf-tile { flex: 0 0 auto; width: 44px; height: 44px; box-sizing: border-box; border: 1.5px solid var(--pf-ink); border-radius: 10px; background: #2F6B7A; color: #FFFFFF; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; overflow: hidden; }
+  .pf-tile img { width: 100%; height: 100%; object-fit: contain; background: #FFFFFF; }
+  .pf-role__body { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .pf-role__body b { font-size: 17px; font-weight: 800; }
+  .pf-stamp { flex: 0 0 auto; display: inline-flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 12px; border: 2px solid var(--pf-v7); border-radius: 9px; color: var(--pf-v7); transform: rotate(-4deg); }
+  .pf-stamp i { font: 400 20px/1 Georgia, serif; }
+  .pf-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+  .pf-chip { display: inline-flex; align-items: center; min-height: 34px; box-sizing: border-box; padding: 0 11px; border: 1.5px solid var(--pf-ink); border-radius: 9px; background: var(--pf-card); font-size: 14px; font-weight: 700; }
+  .pf-projects { display: flex; flex-wrap: wrap; gap: 12px; }
+  .pf-project { flex: 1 1 240px; border: 1.5px solid var(--pf-ink); border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+  .pf-foot { display: flex; justify-content: space-between; margin-top: 14px; }
+  @media (max-width: 640px) { .pf-sheet { padding: 14px 16px 18px; } .pf-head { margin: -14px -16px 0; padding: 18px 16px 14px; } .pf-name { font-size: 40px; } .pf-role { flex-wrap: wrap; } }
 </style>
 </head>
 <body>
@@ -161,29 +196,49 @@ export function renderPublicProfile({ view, handle }, { origin = "", connect = f
   const h = view.header, s = view.sections;
   const name = h.name || "A draft member";
   const open = [h.openToWork ? "Open to work" : null, h.openToWork && h.area ? esc(h.area).toLowerCase() : null, h.referrals ? "referrals welcome" : null].filter(Boolean).join(" · ");
+  // ⭐ 47q-PROFILE (the YourProfile board): the public page is the person's own sheet, read-only — the identity page (photo,
+  // name, headline, the printed fields, the machine-readable line) with the visa stamp saying who sees it, the summary, the road
+  // so far into the roles (each with its entry stamp), skills, projects, schooling. What viewFor hid is not here at all.
+  const roles = s.experience?.items || [];
+  const fits = h.placement && !h.placement.asks ? [h.placement.categoryName, h.placement.subName].filter(Boolean).join(" · ") : "";
+  const openTo = [h.openToWork ? "FULL-TIME" : null, h.referrals ? "REFERRALS" : null].filter(Boolean).join(" · ");
+  const mrz = machineLine({ name, fits, years: h.years ?? null, place: h.location || "", open: !!openTo });
+  const printed = (k, v) => `<span class="pf-printed"><span class="pf-k">${k}</span><b>${esc(v || "—")}</b></span>`;
   const parts = [];
-  parts.push(`<section class="card head" data-public-header="">
-  <div class="cover" aria-hidden="true"></div>
-  ${h.avatar ? `<img class="avatar" src="/in/${esc(handle)}/photo" alt="">` : `<div class="avatar" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</div>`}
-  <h1>${esc(name)}</h1>
-  ${h.headline ? `<div>${esc(h.headline)}</div>` : ""}
-  ${h.location ? `<div class="muted">${esc(h.location)}</div>` : ""}
-  ${open ? `<div class="open">${open}</div>` : ""}
-  <p class="muted" data-share="">Share: <a href="/in/${esc(handle)}">${esc(`${origin.replace(/^https?:\/\//, "")}/in/${handle}`)}</a></p>
-  ${connect ? `<p data-connect=""><a href="/app/network?connect=${encodeURIComponent(handle)}">Connect on draft</a> · <a data-message="" href="/app/network?message=${encodeURIComponent(handle)}">Message</a> <span class="muted">— a request they can accept or ignore</span></p>` : ""}
-</section>`);
-  if (s.about?.summary) parts.push(`<section class="card" data-section="about"><h2>About</h2><p>${esc(s.about.summary)}</p></section>`);
-  if (s.experience?.items?.length) parts.push(`<section class="card" data-section="experience"><h2>Experience</h2>${s.experience.items.map(x => `
-  <div class="role">${x.logo ? `<img class="logo" src="${esc(x.logo)}" alt="">` : ""}<b>${esc(x.title || "")}</b><div>${companyLine(x)}</div>
-    <div class="muted">${[ymLabel(x.start), x.current ? "now" : ymLabel(x.end)].filter(Boolean).join(" – ")}${durationLabel(x.start, x.current ? null : x.end) ? ` · ${esc(durationLabel(x.start, x.current ? null : x.end))}` : ""}${x.location ? ` · ${esc(x.location)}` : ""}</div>
-    ${(x.bullets || []).length ? `<ul>${x.bullets.map(b => `<li>${esc(b)}</li>`).join("")}</ul>` : ""}</div>`).join("")}</section>`);
+  const sheet = [];
+  sheet.push(`<div class="pf-head" data-public-header="">
+  <div class="pf-head__main">
+    <span class="pf-k">PASSPORT · IDENTITY PAGE</span>
+    <div class="pf-who">${h.avatar ? `<img class="pf-photo" src="/in/${esc(handle)}/photo" alt="">` : `<div class="pf-photo" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</div>`}
+      <div><h1 class="pf-name">${esc(name)}</h1>${h.headline ? `<div class="pf-headline">${esc(h.headline)}</div>` : ""}
+      ${open ? `<div class="open">${open}</div>` : ""}</div></div>
+    <div class="pf-printeds">${printed("FITS", fits.toUpperCase())}${printed("BASED IN", String(h.location || "").toUpperCase())}${printed("YEARS", h.years != null ? String(h.years) : "")}${printed("OPEN TO", openTo)}</div>
+    <div class="pf-mrz" aria-label="The passport's machine-readable line">${esc(mrz[0])}<br>${esc(mrz[1])}</div>
+  </div>
+  <div class="pf-visa" aria-label="Seen by the public"><span class="pf-k">VISA · SEEN BY</span><i>the public</i></div>
+</div>`);
+  if (s.about?.summary) sheet.push(`<div class="pf-piece" data-section="about"><p class="pf-summary">${esc(s.about.summary)}</p></div>`);
+  if (roles.length) {
+    const stops = roadStops(roles), xs = stops.length === 1 ? [790] : stops.length === 2 ? [90, 790] : [90, 440, 790];
+    sheet.push(`<div class="pf-road" data-section="experience"><svg role="img" viewBox="0 0 880 96" aria-label="The road so far: ${esc(stops.map((x) => x.name).join(", then "))}"><rect width="880" height="96" rx="12" fill="#F4EEF5"/><path d="M90 50 L790 50" stroke="#1B1B1B" stroke-width="14" stroke-linecap="round"/><path d="M90 50 L790 50" stroke="#A986B0" stroke-width="8" stroke-linecap="round"/>${stops.map((x, i) => { const at = xs[i], an = at < 200 ? "start" : at > 700 ? "end" : "middle", dx = at < 200 ? -10 : at > 700 ? 14 : 0; return `<circle cx="${at}" cy="50" r="${x.now ? 16 : 11}" fill="${x.now ? "#6A3E73" : "#FFFFFF"}" stroke="#1B1B1B" stroke-width="2"/><text x="${at}" y="${x.now ? 14 : 82}" dx="${dx}" text-anchor="${an}" font-family="Georgia, serif" font-size="18" fill="#1B1B1B">${esc(x.name)}</text><text x="${at}" y="${x.now ? 27 : 94}" dx="${dx}" text-anchor="${an}" font-family="monospace" font-size="9.5" font-weight="700" fill="#55504C">${esc(x.when)}</text>`; }).join("")}</svg></div>`);
+    for (const x of roles) {
+      const st = entryStamp(x), len = durationLabel(x.start, x.current ? null : x.end);
+      sheet.push(`<div class="pf-piece pf-role role">${x.logo ? `<span class="pf-tile"><img src="${esc(x.logo)}" alt=""></span>` : `<span class="pf-tile" aria-hidden="true">${esc(String(x.company || "?").charAt(0).toUpperCase())}</span>`}
+  <div class="pf-role__body"><b>${esc(x.title || "")}</b><div>${companyLine(x)}</div>${len ? `<span class="pf-k">${esc(len)}</span>` : ""}
+    ${(x.bullets || []).length ? `<ul>${x.bullets.map((bl) => `<li>${esc(bl)}</li>`).join("")}</ul>` : ""}</div>
+  <span class="pf-stamp" aria-label="${esc(`${st.inn} to ${st.out}${st.where ? `, ${st.where}` : ""}`)}"><span class="pf-k">ENTRY${st.where ? ` · ${esc(st.where.toUpperCase())}` : ""}</span><i>${esc(`${st.inn} – ${st.out}`)}</i></span></div>`);
+    }
+  }
   // ⛔ 47p (owner 11-28): one list — the "Proven on draft" column and its note went with proving a skill.
-  if (s.skills) parts.push(`<section class="card" data-section="skills"><h2>Skills</h2><p>${s.skills.fromResume.map(x => esc(x.name)).join(" · ") || `<span class="muted">—</span>`}</p></section>`);
-  if (s.fit && !s.fit.thin && s.fit.ready != null) parts.push(`<section class="card" data-section="fit"><h2>Where they fit</h2><p>${esc(s.fit.ready)}% of what ${esc(s.fit.role)} asks for is on their résumé</p><p class="muted">${esc(s.fit.scope || "")}</p></section>`);
-  if (s.projects?.items?.length) parts.push(`<section class="card" data-section="projects"><h2>Projects</h2><ul>${s.projects.items.map(p => `<li><b>${esc(p.name)}</b>${p.description ? ` — ${esc(p.description)}` : ""}${(p.evidence || []).map(e => href(e.url) ? ` · <a href="${href(e.url)}" rel="nofollow noopener noreferrer" target="_blank">${esc(e.label || e.url)}</a>` : "").join("")}</li>`).join("")}</ul></section>`);
-  if (s.achievements?.items?.length) parts.push(`<section class="card" data-section="achievements"><h2>Achievements</h2><ul>${s.achievements.items.map(a => `<li>${esc(a.title)}${a.year ? ` · ${esc(a.year)}` : a.at ? ` · ${day(a.at)}` : ""}${a.source === "atlas" ? ` <span class="muted">· finished on draft</span>` : ""}</li>`).join("")}</ul></section>`);
-  if (s.education?.items?.length) parts.push(`<section class="card" data-section="education"><h2>Education</h2><ul>${s.education.items.map(e => `<li>${e.logo ? `<img class="logo" src="${esc(e.logo)}" alt="">` : ""}<b>${esc(e.school)}</b>${[e.degree, e.field].filter(Boolean).length ? ` — ${esc([e.degree, e.field].filter(Boolean).join(", "))}` : ""}${e.end ? ` · ${esc(ymLabel(e.end))}` : ""}</li>`).join("")}</ul></section>`);
-  if (s.links?.items?.length) parts.push(`<section class="card links" data-section="links"><h2>Links</h2>${s.links.items.map(l => linkMark(l.url, name)).join("")}</section>`);
+  if (s.skills) sheet.push(`<div class="pf-piece" data-section="skills"><div class="pf-chips">${s.skills.fromResume.map((x) => `<span class="pf-chip">${esc(x.name)}</span>`).join("") || `<span class="muted">—</span>`}</div></div>`);
+  if (s.projects?.items?.length) sheet.push(`<div class="pf-piece" data-section="projects"><div class="pf-projects">${s.projects.items.map((p) => `<div class="pf-project"><b>${esc(p.name)}</b>${p.description ? `<span class="muted">${esc(p.description)}</span>` : ""}${(p.evidence || []).map((e) => (href(e.url) ? `<a href="${href(e.url)}" rel="nofollow noopener noreferrer" target="_blank">${esc(e.label || e.kind || "link")} ↗</a>` : "")).join("")}</div>`).join("")}</div></div>`);
+  if (s.achievements?.items?.length) sheet.push(`<div class="pf-piece" data-section="achievements"><ul>${s.achievements.items.map((a) => `<li>${esc(a.title)}${a.year ? ` · ${esc(a.year)}` : a.at ? ` · ${day(a.at)}` : ""}${a.source === "atlas" ? ` <span class="muted">· finished on draft</span>` : ""}</li>`).join("")}</ul></div>`);
+  if (s.education?.items?.length) sheet.push(`<div class="pf-piece" data-section="education"><ul>${s.education.items.map((e) => `<li>${e.logo ? `<img class="logo" src="${esc(e.logo)}" alt="">` : ""}<b>${esc(e.school)}</b>${[e.degree, e.field].filter(Boolean).length ? ` — ${esc([e.degree, e.field].filter(Boolean).join(", "))}` : ""}${e.end ? ` · ${esc(String(e.end).slice(0, 4))}` : ""}</li>`).join("")}</ul></div>`);
+  if (s.links?.items?.length) sheet.push(`<div class="pf-piece links" data-section="links">${s.links.items.map((l) => linkMark(l.url, name)).join("")}</div>`);
+  sheet.push(`<div class="pf-foot" aria-hidden="true"><span class="pf-k">DRAFT · ${esc(name.toUpperCase())}'S PASSPORT</span><span class="pf-k">— 1 —</span></div>`);
+  parts.push(`<article class="pf-sheet" aria-label="${esc(name)}'s profile"><span class="pf-edge" aria-hidden="true"></span>${sheet.join("\n")}</article>`);
+  parts.push(`<section class="card" data-share-row=""><p class="muted" data-share="">Share: <a href="/in/${esc(handle)}">${esc(`${origin.replace(/^https?:\/\//, "")}/in/${handle}`)}</a></p>
+  ${connect ? `<p data-connect=""><a href="/app/network?connect=${encodeURIComponent(handle)}">Connect on draft</a> · <a data-message="" href="/app/network?message=${encodeURIComponent(handle)}">Message</a> <span class="muted">— a request they can accept or ignore</span></p>` : ""}</section>`);
   parts.push(`<section class="card" data-not-shown=""><b>Not shown to the public</b><p class="muted">Contact details, readiness for a role, job profiles, saved answers and application defaults — ${esc(name.split(" ")[0])} chose who sees each section.</p></section>`);
   parts.push(reportForm(handle));
   return shell({ title: `${name}${h.headline ? ` — ${h.headline}` : ""}`, index: indexable(view), body: parts.join("\n") });

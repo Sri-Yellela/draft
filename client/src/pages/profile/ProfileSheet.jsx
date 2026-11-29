@@ -10,6 +10,7 @@
 import { useState } from "react";
 import { BoldTerms, termsRegex } from "../../components/ProfileSections.jsx";
 import { durationLabel } from "../../../../shared/durationLabel.js";
+import { machineLine, entryStamp } from "../../../../shared/passportLine.js";
 import "../../plate/profileSheet.css";
 
 export const LEVELS = [["only_me", "Only you"], ["connections", "Connections"], ["public", "Public"]];
@@ -18,20 +19,8 @@ const RANK = { only_me: 0, connections: 1, public: 2 };
 const yr = (ym) => (ym ? String(ym).slice(0, 4) : "");
 const TILE_TONES = ["r6", "r3", "r2", "r5", "r4", "r7", "r1", "r8"];
 
-/** PURE. The passport's machine-readable line from the person's own fields (letters, digits and < only, 32 wide). */
-export function machineLine({ name = "", fits = "", years = null, place = "", open = false } = {}) {
-  const up = (s) => String(s || "").toUpperCase().normalize("NFD").replace(/[^A-Z0-9 ]+/g, " ").trim();
-  const parts = up(name).split(/\s+/).filter(Boolean);
-  const surname = parts.length > 1 ? parts[parts.length - 1] : parts[0] || "";
-  const given = parts.length > 1 ? parts.slice(0, -1).join("<") : "";
-  const pad = (s) => (s + "<".repeat(32)).slice(0, 32);
-  const L = "<";   // the machine line's filler (kept out of the source as a run, so it never reads as markup)
-  const one = pad(["P", "DRAFT", surname, "", given].join(L));
-  const two = pad([up(fits).split(/\s+/)[0], years != null ? `${years}Y` : "", up(place).split(/\s+/)[0], open ? "OPEN" : ""].filter(Boolean).join("<<"));
-  return [one, two];
-}
-/** PURE. A role's entry stamp: "2022 – 2024 · Boston" (the passport's way of writing the dates). */
-export const entryStamp = (x) => ({ inn: yr(x.start) || "—", out: x.current || !x.end ? "now" : yr(x.end), where: x.location || "" });
+// the machine line and the entry stamp: one copy with the public page (shared/passportLine.js)
+export { machineLine, entryStamp } from "../../../../shared/passportLine.js";
 
 // ── a piece: hover outline + ✎ EDIT; `open` draws it in place, editing ─────────────────────────────────────────────
 function Piece({ open, onOpen, editable = true, label, children, editor, hover = false }) {
