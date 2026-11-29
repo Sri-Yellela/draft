@@ -116,22 +116,29 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
   const vol = v.course ? volumeOf(v.course, v.marks) : null;
   // ⭐ D201 (6) (47m, lane gaz): Atlas's nav shrinks to the five — Your map (Volume I, the physical map) · Gazetteer · Routes ·
   // Library · Your survey (+ the run chip). Every other place stays in More (D200 Rule 1: nothing lost).
+  // ⭐ 47q · D204 (owner 11-29, answer (2)): the nav is Courses · Gazetteer · Library. Your map, Routes and Your survey move into
+  // More (D200 Rule 1: nothing lost) until their forwards land — Routes fold into Courses, Your map's regions become the
+  // course outline's colours, Your survey goes (its claimed / proven states were removed in 47p).
   const views = [
-    { id: "map", label: "Your map", href: base, icon: "map" },
+    { id: "courses", label: "Courses", href: `${base}/courses`, icon: "route" },
     { id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer`, icon: "gazetteer" },
-    { id: "routes", label: "Routes", href: `${base}/routes`, icon: "route" },
     { id: "library", label: "Library", href: panelHref(base, "library"), icon: "library" },
+  ];
+  const folded = [
+    { id: "map", label: "Your map", href: base, icon: "map" },
+    { id: "routes", label: "Routes", href: `${base}/routes`, icon: "route" },
     { id: "survey", label: "Your survey", href: panelHref(base, "your-map"), icon: "plots" },
   ];
-  const current = !slug || slug.startsWith("region/") ? "map"
+  const current = slug === "courses" || slug.startsWith("courses/") ? "courses"
+    : !slug || slug.startsWith("region/") ? undefined
     : slug === "gazetteer" || slug.startsWith("gazetteer/") ? "gazetteer"
-    : slug === "routes" || slug.startsWith("routes/") ? "routes"
-    : slug === "your-map" || slug === "your-route" || slug.startsWith("family/") ? "survey"
+    : slug === "routes" || slug.startsWith("routes/") ? undefined
+    : slug === "your-map" || slug === "your-route" || slug.startsWith("family/") ? undefined
     : slug === "library" ? "library"
     : /^(your-run|todays-question|the-audit|this-weeks-market|league|challenges|overview|check|library\/.+|bar\/.+)$/.test(slug) ? undefined
     : "gazetteer";   // a term's entry, /atlas/<slug>, is the Gazetteer's
   const inViews = new Set(["your-map", "library"]);
-  const more = atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id));
+  const more = [...folded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
   const week = runWeek(v.run);
   return {
     area: "Atlas", views, current, more, placeholder: "Make sense of…",

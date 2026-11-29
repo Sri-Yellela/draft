@@ -111,7 +111,10 @@ test("⛔ D200 Rule 1 · nothing lost — every Atlas panel is in Volume I's foo
   // ⭐ D201 (47m, changed on purpose): the five views — Your map · Gazetteer · Routes · Library · Your survey; Today's question and
   // League are in More (atlasPlaces), which is every other place.
   for (const v of ['label: "Your map"', 'label: "Gazetteer"', 'label: "Routes"', 'label: "Library"', 'label: "Your survey"']) assert.ok(src.includes(v), v);
-  assert.match(src, /const more = atlasPlaces\(base, compete\)\.flatMap\(\(g\) => g\.links\)\.filter\(\(l\) => !inViews\.has\(l\.id\)\)/);
+  // ⛔ 47q D204 (changed on purpose, owner 11-29 answer (2)): the views are Courses · Gazetteer · Library; Your map, Routes and
+  // Your survey are folded into More (still every place — nothing lost) until their forwards land.
+  assert.match(src, /const views = \[\s*\{ id: "courses", label: "Courses"[\s\S]*?id: "gazetteer"[\s\S]*?id: "library"[\s\S]*?\];/);
+  assert.match(src, /const more = \[\.\.\.folded, \.\.\.atlasPlaces\(base, compete\)\.flatMap\(\(g\) => g\.links\)\.filter\(\(l\) => !inViews\.has\(l\.id\)\)\]/);
   // every old address still resolves to its page (AtlasPage), and the new ones exist
   const page = read("client/src/pages/atlas/AtlasPage.jsx");
   assert.match(page, /const regionN = slug && \/\^region\\\/\\d\+\$\/\.test\(slug\)/);

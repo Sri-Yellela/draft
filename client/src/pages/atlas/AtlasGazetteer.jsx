@@ -33,6 +33,27 @@ import EntryMore from "./EntryMore.jsx";   // 47m (D200 Rule 1): the old node pa
 import { checkpointId, buildId } from "../../../../shared/learnStepState.js";
 import LearnView from "./LearnView.jsx";   // the circle (D203 (8): a route's overview view), until a plate ring is drawn
 import WhyHashMapSlots from "../../plate/drawings/WhyHashMapSlots.jsx";
+// ⭐ 47q · D204: the entry's "Walk through it" — the first WRITTEN course lesson whose `teaches` names this entry (one read of
+// the first course's outline per visit, cached for the page's life) — and "Practise it in the Playground" for a pattern.
+let courseIndex = null;
+function useLessonFor(slug) {
+  const [hit, setHit] = useState(null);
+  useEffect(() => {
+    if (!slug) return undefined;
+    let live = true;
+    courseIndex ||= api("/api/atlas/courses").then(async (r) => {
+      const out = new Map();
+      for (const c of r?.courses || []) {
+        const o = await api(`/api/atlas/courses/${encodeURIComponent(c.id)}`).catch(() => null);
+        for (const s of o?.course?.sections || []) for (const l of s.lessons) for (const t of l.teaches || []) if (l.steps && !out.has(t)) out.set(t, { course: c.id, lesson: l.id, title: l.title });
+      }
+      return out;
+    }).catch(() => new Map());
+    courseIndex.then((m) => { if (live) setHit(m.get(slug) || null); });
+    return () => { live = false; };
+  }, [slug]);
+  return hit;
+}
 
 // 47p (F5 gz-why): the entries with a drawn *Why it works* figure (the Gazetteer board's hash map); the rest draw their flow
 const WHY_FIGURES = { "hash map": () => <WhyHashMapSlots/> };
@@ -374,6 +395,7 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const lesson0 = lessonId ? lessons.find((l) => l.id === lessonId) || null : null;
   const piece = lessonId ? d.circle?.pieces?.[lessonId] : null;
   const teachSlug = slug || piece?.teaches?.find((t) => t.slug)?.slug || null;
+  const walkThrough = useLessonFor(slug);   // ⭐ 47q D204
   useEffect(() => {
     let live = true;
     if (!teachSlug) { setNode({ status: "none", node: null }); return undefined; }
@@ -469,6 +491,8 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
               <div className="pl-gz-head__acts">
                 {region ? <GoLink className="pl-btn" href={regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern })} onGo={go}>Show on the map</GoLink> : null}
                 {slug && lesson ? <GoLink className="pl-btn" href={`${base}/gazetteer/${encodeURIComponent(lesson.id)}`} onGo={go} data-atlas-learn-it="">The place that teaches it</GoLink> : null}
+                {walkThrough ? <GoLink className="pl-btn" href={`${base}/courses/${walkThrough.course}/${walkThrough.lesson}`} onGo={go} data-atlas-walk-it="">Walk through it · {walkThrough.title}</GoLink> : null}
+                {n?.kind === "pattern" ? <GoLink className="pl-btn" href="/app/playground?view=pattern" onGo={go} data-atlas-playground="">Practise it in the Playground</GoLink> : null}
                 {lessonId && n ? <GoLink className="pl-btn" href={`${base}/${encodeURIComponent(n.slug)}`} onGo={go}>{n.name} on the board</GoLink> : null}
               </div>
             </EntryHead>

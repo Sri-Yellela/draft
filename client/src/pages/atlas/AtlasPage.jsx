@@ -40,6 +40,7 @@ import "./AtlasPage.css";
 import { AtlasVolumeHome, AtlasRegionPage, AtlasLibraryPage, useAtlasAreaNav } from "./AtlasVolume.jsx";
 // ⭐ D197 Wave 1 #8 (47m, lane gaz): the Gazetteer — the index, an entry, Routes and a route
 import { GazetteerIndexPage, GazetteerEntryPage, RoutesPage, RoutePage } from "./AtlasGazetteer.jsx";
+import { CoursesPage, CoursePage, LessonPage, coursesOf } from "./AtlasCourses.jsx";   // ⭐ 47q D204: Atlas courses
 import { AreaNav } from "../../plate/Shell.jsx";
 import PlateRoot from "../../plate/PlateRoot.jsx";
 
@@ -100,6 +101,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
 
   const forward = forwardOf(base, slug, q, location.search, location.hash);
   const gz = gazetteerOf(slug);
+  const co = coursesOf(slug);   // ⭐ 47q D204: /atlas/courses[/<course>[/<lesson>]]
   // ⭐ D116 M7: /atlas/family/<key> is a family's page (a node slug never holds a "/").
   const familyKey = slug && slug.startsWith("family/") ? slug.slice("family/".length) : null;
   // ⭐ A154: /atlas/bar/<code> is a shared Beat-the-bar score (a node slug never holds a "/").
@@ -119,10 +121,13 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
 
   // ⭐ D197 Wave 1 #5–#8: the plate pages — Volume I, a region, the Library, the Gazetteer (index + entries) and Routes. Their
   // navigation is the area nav (the shell's signed in; its plate twin public), so they draw no PlaceNav.
-  const plateView = !slug ? "home" : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;
+  const plateView = !slug ? "home" : co ? (co.lesson ? "lesson" : co.course ? "course" : "courses") : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;
   if (plateView) {
     const page = plateView === "home" ? <AtlasVolumeHome base={base} signedIn={signedIn} compete={compete}/>
       : plateView === "region" ? <AtlasRegionPage base={base} n={regionN} signedIn={signedIn}/>
+      : plateView === "courses" ? <CoursesPage base={base}/>
+      : plateView === "course" ? <CoursePage key={co.course} base={base} id={co.course}/>
+      : plateView === "lesson" ? <LessonPage key={`${co.course}/${co.lesson}`} base={base} course={co.course} id={co.lesson} signedIn={signedIn}/>
       : plateView === "library" ? <AtlasLibraryPage base={base} signedIn={signedIn}/>
       : plateView === "gazetteer" ? <GazetteerIndexPage base={base} signedIn={signedIn}/>
       : plateView === "gazetteer-one" ? <GazetteerEntryPage key={gz.id} base={base} signedIn={signedIn} lessonId={gz.id}/>

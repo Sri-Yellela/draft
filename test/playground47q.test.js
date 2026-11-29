@@ -135,3 +135,22 @@ test("no model and no server-side code running in the Playground or courses", ()
     if (!f.startsWith("shared/")) assert.doesNotMatch(s, /new Function|\beval\(|child_process|vm\./, f);
   }
 });
+
+test("the Playground's client model: addresses, views, grouping, progress, Tab indent", async () => {
+  const m = await import("../client/src/pages/playground/playgroundModel.js");
+  assert.deepEqual(m.playgroundRouteOf("playground"), { id: null });
+  assert.deepEqual(m.playgroundRouteOf("playground/pair-sum-target"), { id: "pair-sum-target" });
+  assert.equal(m.playgroundRouteOf("interview/practise"), undefined);
+  assert.equal(m.viewOf("?view=pattern"), "pattern");
+  assert.equal(m.viewOf(""), "problems");
+  assert.equal(m.patternName("graphs-bfs-and-dfs"), "Graphs: BFS and DFS");
+  assert.equal(m.patternName("linked-lists-and-fast-slow-pointers"), "Linked lists and fast/slow pointers");
+  const list = [{ id: "a", pattern: "x", difficulty: "easy", status: "solved" }, { id: "b", pattern: "x", difficulty: "medium" }, { id: "c", pattern: "y", difficulty: "easy", status: "attempted" }];
+  assert.deepEqual(m.byPattern(list).map((g) => [g.pattern, g.list.length, g.solved]), [["x", 2, 1], ["y", 1, 0]]);
+  const t = m.progressTotals(list);
+  assert.deepEqual([t.solved, t.attempted, t.fresh, t.total], [1, 1, 1, 3]);
+  assert.equal(m.squaresOf("solved"), 3);
+  assert.deepEqual(m.indentAt("ab", 1, 1), { text: "a  b", start: 3, end: 3 });
+  assert.equal(m.indentAt("x\ny", 0, 3).text, "  x\n  y");
+  assert.equal(m.indentAt("  x\n  y", 0, 7, true).text, "x\ny");
+});
