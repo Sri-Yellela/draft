@@ -169,6 +169,9 @@
   --pl-t-pg-40: calc(40px * var(--pl-scale));
   --pl-t-pg-56: calc(56px * var(--pl-scale));
   --pl-s-pg-focus: inset 0 0 0 2px var(--pl-clay);   /* the editor's focus ring */
+  --pl-t-pg-34: calc(34px * var(--pl-scale)); --pl-t-pg-145: calc(14.5px * var(--pl-scale));   /* 47q D204: the lesson card */
+  --pl-co-lit-bg: #3A2219; --pl-co-dim: #8F867D; --pl-s-co-lit: inset 3px 0 0 #E27A57;   /* 47q D204: the pseudocode's lit line, the lines ahead */
+  --pl-s4-r6: 4px 4px 0 var(--pl-r6); --pl-s4-lit: 4px 4px 0 var(--pl-lit);
   --pl-pg-console: #161412; --pl-pg-console-ink: #EFE8E0; --pl-pg-console-muted: #A39A90; --pl-pg-console-rule: #3A3430; --pl-pg-console-pass: #7DB39A;   /* the code window's console — dark in every theme (the board) */
   --pl-t-7: calc(7px * var(--pl-scale));           /* 47p: the Gazetteer explainer poster's plate mark (the Gazetteer board) */
   --pl-t-9: calc(9px * var(--pl-scale));           /* the phone bar's avatar initials (D197 #1, the Shell board's D · PHONE) */

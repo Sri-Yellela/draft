@@ -27,37 +27,48 @@ function useApi(path) {
   return { data, err, retry: load };
 }
 
-// ── THE SLOTS SCENE: the board's isometric table of slots, the keys standing on theirs (a chain stacks up) ────────────
-const TILE = { x0: 174.6, y0: 158.6, dx: 44.65, dy: 25.8, hw: 39.8, hh: 23, depth: 10.2 };
-function SlotsScene({ state }) {
-  const size = Math.max(1, Math.min(12, state?.size || 8)), keys = state?.keys || [];
-  const at = (i) => ({ cx: TILE.x0 + TILE.dx * i, cy: TILE.y0 + TILE.dy * i });
-  const used = new Set(keys.map((k) => k.slot));
-  const W = TILE.x0 + TILE.dx * (size - 1) + TILE.hw + 40, H = TILE.y0 + TILE.dy * (size - 1) + 70;
+// ── THE SLOTS SCENE: the AtlasLesson board's drawing — an isometric table (the board's projection: 30°, 46 px a unit),
+// Region III's hatch on the right faces, each key a block standing in its slot; a key with `hover` floats above its slot
+// with a marching drop line and, when the state names it, the tag ("dog" → 59 → SLOT 3); `chain` stacks a key up. ─────
+const S = 46, C30 = Math.cos(Math.PI / 6), OX = 130, OY = 120;
+const P = (x, y, z) => [OX + (x - y) * C30 * S, OY + (x + y) * 0.5 * S - z * S];
+const pt = (a) => a.map((v) => v.toFixed(1)).join(" ");
+function IsoBox({ x, y, z, w, d, h, top = "co-iso-top", left = "co-iso-left", right = "co-iso-hatch", hot = false, label = "" }) {
+  const A = P(x, y, z + h), B = P(x + w, y, z + h), Cc = P(x + w, y + d, z + h), D = P(x, y + d, z + h);
+  const E = P(x + w, y + d, z), F = P(x, y + d, z), G = P(x + w, y, z);
   return (
-    <svg className="co-scene" viewBox={`60 40 ${W - 40} ${H - 30}`} role="img"
-      aria-label={`A table of ${size} slots${keys.length ? `: ${keys.map((k) => `${k.key} in slot ${k.slot}`).join(", ")}` : ", all empty"}`}>
+    <g className={hot ? "co-iso co-iso--hot" : "co-iso"}>
+      <polygon className={left} points={`${pt(D)} ${pt(Cc)} ${pt(E)} ${pt(F)}`}/>
+      <polygon className={right} points={`${pt(B)} ${pt(Cc)} ${pt(E)} ${pt(G)}`}/>
+      <polygon className={top} points={`${pt(A)} ${pt(B)} ${pt(Cc)} ${pt(D)}`}/>
+      {label ? <text className="co-iso-label" x={((A[0] + Cc[0]) / 2).toFixed(1)} y={((A[1] + Cc[1]) / 2 + 5).toFixed(1)}>{label}</text> : null}
+    </g>
+  );
+}
+const GRID = Array.from({ length: 13 }, (_, i) => `M${pt(P(i - 2, -3, 0))} L${pt(P(i - 2, 5, 0))} M${pt(P(-2, i - 3, 0))} L${pt(P(10, i - 3, 0))}`).join(" ");
+export function SlotsScene({ state, region = "III" }) {
+  const size = Math.max(1, Math.min(8, state?.size || 8)), keys = state?.keys || [];
+  const used = new Set(keys.filter((k) => !k.hover).map((k) => k.slot)), hotSlot = keys.find((k) => k.hover)?.slot;
+  const sx = (i) => i * 1.12;
+  const resting = keys.filter((k) => !k.hover), floating = keys.filter((k) => k.hover);
+  const tagAt = floating.length && state?.tag ? P(sx(floating[0].slot) + 1.6, -0.6, 3.2) : null;
+  return (
+    <svg className="co-scene" role="img" viewBox="0 0 640 400" aria-label={`A table of ${size} slots drawn in three dimensions${keys.length ? `: ${keys.map((k) => `${k.key} ${k.hover ? "about to drop into" : "in"} slot ${k.slot}`).join(", ")}` : ", all empty"}.`}>
+      <defs><pattern id="co-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" className="co-hatch-ground"/><path d="M0 0 L0 6" className="co-hatch-line"/></pattern></defs>
+      <rect width="640" height="400" className="co-scene-ground"/>
+      <path d={GRID} className="co-scene-grid"/>
       {Array.from({ length: size }, (_, i) => {
-        const { cx, cy } = at(i), hot = keys.some((k) => k.slot === i && k.hover);
-        return (
-          <g key={i} className="co-slot" data-hot={hot ? "" : undefined} data-used={used.has(i) ? "" : undefined}>
-            <polygon className="co-slot__left" points={`${cx - TILE.hw},${cy} ${cx},${cy + TILE.hh} ${cx},${cy + TILE.hh + TILE.depth} ${cx - TILE.hw},${cy + TILE.depth}`}/>
-            <polygon className="co-slot__right" points={`${cx + TILE.hw},${cy} ${cx},${cy + TILE.hh} ${cx},${cy + TILE.hh + TILE.depth} ${cx + TILE.hw},${cy + TILE.depth}`}/>
-            <polygon className="co-slot__top" points={`${cx},${cy - TILE.hh} ${cx + TILE.hw},${cy} ${cx},${cy + TILE.hh} ${cx - TILE.hw},${cy}`}/>
-            <text className="co-slot__n" x={cx - TILE.hw + 2} y={cy + TILE.depth + 26}>{i}</text>
-          </g>
-        );
+        const q = P(sx(i) + 0.5, 1.45, 0);
+        return <g key={i}><IsoBox x={sx(i)} y={0} z={0} w={1} d={1} h={0.22} top={i === hotSlot ? "co-iso-tint" : "co-iso-top"} left="co-iso-sl" right="co-iso-right"/>
+          <text className="co-iso-n" x={q[0].toFixed(1)} y={(q[1] + 4).toFixed(1)}>{i}</text></g>;
       })}
-      {keys.map((k, j) => {
-        const { cx, cy } = at(k.slot), lift = 30 + (k.chain || 0) * 30;
-        return (
-          <g key={`${k.key}-${j}`} className="co-key" data-hot={k.hover ? "" : undefined}>
-            <line className="co-key__stem" x1={cx} y1={cy} x2={cx} y2={cy - lift + 12}/>
-            <rect className="co-key__tag" x={cx - 30} y={cy - lift - 10} width="60" height="24" rx="6"/>
-            <text className="co-key__word" x={cx} y={cy - lift + 6}>{k.key}</text>
-          </g>
-        );
+      {resting.map((k, j) => <IsoBox key={`r${j}`} x={sx(k.slot) + 0.1} y={0.1} z={0.22 + (k.chain || 0) * 0.9} w={0.8} d={0.8} h={0.8} label={k.key}/>)}
+      {floating.map((k, j) => {
+        const a = P(sx(k.slot) + 0.5, 0.5, 2.1), b = P(sx(k.slot) + 0.5, 0.5, 1.12);
+        return <g key={`f${j}`}><path className="co-drop" d={`M${pt(a)} L${pt(b)}`}/><IsoBox x={sx(k.slot) + 0.1} y={0.1} z={2.15} w={0.8} d={0.8} h={0.8} label={k.key} hot/></g>;
       })}
+      {tagAt ? <g><rect className="co-scene-tag" x={tagAt[0].toFixed(1)} y={(tagAt[1] - 16).toFixed(1)} width="150" height="26" rx="6"/><text className="co-scene-tagtext" x={(tagAt[0] + 75).toFixed(1)} y={(tagAt[1] + 1).toFixed(1)}>{state.tag}</text></g> : null}
+      <text className="co-scene-kicker" x="20" y="30">PL. {region} · A TABLE OF {size} SLOTS</text>
     </svg>
   );
 }
@@ -148,10 +159,146 @@ export function CoursePage({ base, id }) {
   );
 }
 
-// ── /atlas/courses/<course>/<lesson> — the lesson player (AtlasLesson) ────────────────────────────────────────────
+// ── /atlas/courses/<course>/<lesson> — the lesson player, built to the approved board AtlasLesson ─────────────────────
+// The course outline on the left (numbered sections, a square per lesson, this section open), then the lesson: its header,
+// the scene, the steps strip, the step card (STEP n / N · its tag, the title, the words, the callout, Back / Next: the next
+// step's name), the pseudocode (dark, this step's lines lit, the lines still ahead dimmed), the table so far, Onward.
+const outlined = (n) => String(n).padStart(2, "0");
+function CourseOutline({ course, sectionN, lessonId, lessonHref }) {
+  if (!course) return null;
+  return (
+    <aside className="co-outline" aria-label="The course">
+      <div className="co-outline__card">
+        <div className="co-outline__head"><span className="co-outline__title">{course.title}</span><span className="co-k">{course.total} LESSONS</span></div>
+        <ol className="co-outline__list">
+          {course.sections.map((s) => {
+            const open = s.n === sectionN;
+            return (
+              <li key={s.n}>
+                <span className="co-outline__row" data-open={open ? "" : undefined}>
+                  <span aria-hidden="true" className="co-outline__n">{outlined(s.n)}</span>
+                  <span className="co-outline__name">{s.title}</span>
+                  <span className="co-outline__sqs" aria-label={`${s.done} of ${s.total} done`}>{s.lessons.map((l, k) => <span key={l.id} className="co-outline__sq" data-s={l.done ? "done" : open && l.id === lessonId ? "here" : undefined}/>)}</span>
+                </span>
+                {open ? (
+                  <ol className="co-outline__lessons">
+                    {s.lessons.map((l) => (
+                      <li key={l.id}><Link className="co-outline__lesson" to={lessonHref(l)} aria-current={l.id === lessonId ? "page" : undefined}>
+                        <span aria-hidden="true" className="co-outline__mark" data-s={l.done ? "done" : l.id === lessonId ? "here" : undefined}/>{l.title}</Link></li>
+                    ))}
+                  </ol>
+                ) : null}
+              </li>
+            );
+          })}
+        </ol>
+      </div>
+      <p className="co-outline__note">A lesson is done when you’ve walked its steps; one square per lesson.</p>
+    </aside>
+  );
+}
+
+function TableSoFar({ state }) {
+  const size = Math.max(1, Math.min(8, state?.size || 8)), keys = state?.keys || [];
+  const at = (i) => keys.filter((k) => k.slot === i);
+  const stored = keys.filter((k) => !k.hover).length, waiting = keys.filter((k) => k.hover).length;
+  const empty = Array.from({ length: size }, (_, i) => i).filter((i) => !at(i).length).length;
+  return (
+    <section className="co-panel co-sofar" aria-label="The table so far">
+      <div className="co-panel__strip"><span className="co-k co-k--ink">THE TABLE SO FAR</span></div>
+      <div className="co-sofar__grid">
+        {Array.from({ length: size }, (_, i) => (
+          <div key={i} className="co-sofar__slot">
+            <span className="co-sofar__cell" data-used={at(i).length ? "" : undefined}>{at(i).map((k) => <span key={k.key} data-wait={k.hover ? "" : undefined}>{k.key}{k.hover ? "?" : ""}</span>)}</span>
+            <span className="co-sofar__n">{i}</span>
+          </div>
+        ))}
+      </div>
+      <p className="co-sofar__line">{stored} key{stored === 1 ? "" : "s"} stored{waiting ? ` · ${waiting} waiting` : ""} · {empty} slot{empty === 1 ? "" : "s"} empty</p>
+    </section>
+  );
+}
+
+const sayWords = (t) => String(t).split(/(\*\*[^*]+\*\*)/).map((x, k) => (x.startsWith("**") ? <b key={k}>{x.slice(2, -2)}</b> : x));
+
+/** The lesson, stateless — LessonPage feeds it; the F5 fixture (plate/courseFixtures.jsx) draws it with the board's data. */
+export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesson }) {
+  const { lesson: l, section: s, prev, next } = data, steps = l.steps, st = steps[i], last = i === steps.length - 1;
+  const lessonHref = (x) => `${base}/courses/${data.course.id}/${x.id}`;
+  const ofLessons = outline?.sections?.find((x) => x.n === s.n)?.lessons || [];
+  const nth = ofLessons.findIndex((x) => x.id === l.id) + 1;
+  const maxLit = Math.max(0, ...st.code.lit);
+  return (
+    <div className="co-lesson-page">
+      <CourseOutline course={outline} sectionN={s.n} lessonId={l.id} lessonHref={lessonHref}/>
+      <div className="co-lesson-main">
+        <header className="co-lhead">
+          <div className="co-lhead__main">
+            <span className="co-k co-k--region co-k--10">COURSE · {outlined(s.n)} {s.title.toUpperCase()}{nth ? ` · LESSON ${nth} OF ${ofLessons.length}` : ""}</span>
+            <h1 className="co-lhead__title">{l.title}</h1>
+            <div className="co-lhead__facts">
+              <span className="pl-gz-plate" data-region={data.course.region === "VI" ? "III" : (data.course.region || "III")}>PL. III</span>
+              {l.teaches.length ? <span>teaches {l.teaches.map((t, k) => <span key={t}>{k ? ", " : ""}<Link className="co-dotted" to={`${base}/gazetteer/${t}`}>{t.replace(/-/g, " ")}</Link></span>)}</span> : null}
+              <span className="co-sep">·</span><span>{steps.length} steps · about {l.minutes} min</span>
+            </div>
+          </div>
+          <div className="co-lhead__nav">
+            {prev ? <Link className="pl-btn co-btn" to={lessonHref(prev)}>← Lesson {nth - 1 || ""}</Link> : null}
+            {next ? <Link className="pl-btn co-btn" to={lessonHref(next)}>Lesson {nth + 1} →</Link> : null}
+          </div>
+        </header>
+        <section className="co-scene-card" aria-label="The scene"><Scene scene={st.scene}/></section>
+        <nav className="co-strip" aria-label="This lesson's steps">
+          <span className="co-k co-strip__k">IN THIS LESSON</span>
+          {steps.map((x, k) => (
+            <button key={k} type="button" title={x.title} className="co-strip__step" data-s={k < i ? "walked" : k === i ? "here" : undefined} aria-current={k === i ? "step" : undefined} onClick={() => onStep(k)}>
+              {outlined(k + 1)}{k === i ? <span className="co-strip__t">{x.title}</span> : null}
+            </button>
+          ))}
+        </nav>
+        <section className="co-step" aria-label={`Step ${i + 1} of ${steps.length}`} aria-live="polite">
+          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">STEP {i + 1} / {steps.length}</span><span className="co-step__tag">{st.tag.toUpperCase()}</span></div>
+          <h2 className="co-step__title">{st.title}</h2>
+          {st.say.map((t) => <p key={t} className="co-step__say">{sayWords(t)}</p>)}
+          {st.callout ? <div className="co-callout"><span aria-hidden="true" className="co-callout__mark">!</span><span className="co-callout__body"><span className="co-k">{st.callout.kicker}</span><span className="co-callout__text">{st.callout.text}</span></span></div> : null}
+          <div className="co-step__nav">
+            <button type="button" className="pl-btn co-btn" disabled={i === 0} onClick={onBack}>← Back</button>
+            {last ? <button type="button" className="co-next" onClick={onNextLesson}>{next ? `Next lesson: ${next.title}` : "Done · the contents"} <span aria-hidden="true">→</span></button>
+              : <button type="button" className="co-next" onClick={() => onStep(i + 1)}>Next: {steps[i + 1].title} <span aria-hidden="true">→</span></button>}
+          </div>
+        </section>
+        <div className="co-pair">
+          <section className="co-panel co-code" aria-label="Pseudocode">
+            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">PSEUDOCODE</span><span className="co-k">THIS STEP’S LINES LIT</span></div>
+            <pre className="co-code__pre">{st.code.lines.map((line, k) => {
+              const c = line.search(/\/\/.*$/);
+              return <span key={k} className="co-code__line" data-s={st.code.lit.includes(k + 1) ? "lit" : k + 1 > maxLit && maxLit ? "ahead" : undefined}>
+                <span className="co-code__n">{k + 1}</span>{c >= 0 ? <>{line.slice(0, c)}<span className="co-code__cm">{line.slice(c)}</span></> : line}</span>;
+            })}</pre>
+          </section>
+          {st.scene?.primitive === "slots" ? <TableSoFar state={st.scene.state}/> : null}
+        </div>
+        <section className="co-onward" aria-label="Onward">
+          <span className="co-k co-k--ink">ONWARD</span>
+          <div className="co-onward__row">
+            {data.practice ? <Link className="co-onward__card co-onward__card--play" to={data.practice.href}>
+              <span className="co-onward__body"><span className="co-k co-k--play">PRACTISE IT · THE PLAYGROUND</span><span className="co-onward__title">{data.practice.title}</span><span className="co-onward__line">{data.practice.line}</span></span>
+              <span aria-hidden="true" className="co-onward__go">GO →</span></Link> : null}
+            {l.teaches.length ? <div className="co-onward__card"><span className="co-k co-k--ink">LOOK IT UP · THE GAZETTEER</span>
+              <span className="co-onward__words">{l.teaches.map((t) => <Link key={t} className="co-onward__word" to={`${base}/gazetteer/${t}`}>{t.replace(/-/g, " ")}</Link>)}</span></div> : null}
+            {next ? <Link className="co-onward__card co-onward__card--next" to={lessonHref(next)}><span className="co-k co-k--lit">NEXT LESSON</span><span className="co-onward__title">{next.title}</span>
+              <span className="co-onward__line">Lesson {nth + 1} of {ofLessons.length}{next.steps ? ` · ${next.steps} steps` : ""}</span></Link> : null}
+          </div>
+        </section>
+      </div>
+    </div>
+  );
+}
+
 export function LessonPage({ base, course, id, signedIn = true }) {
   const navigate = useNavigate();
   const { data, err, retry } = useApi(`/api/atlas/courses/${encodeURIComponent(course)}/${encodeURIComponent(id)}`);
+  const { data: o } = useApi(`/api/atlas/courses/${encodeURIComponent(course)}`);
   const [i, setI] = useState(0);
   useEffect(() => { if (data?.lesson) setI(Math.min(Math.max((data.lesson.step || 1) - 1, 0), Math.max(data.lesson.steps.length - 1, 0))); }, [data]);
   const steps = data?.lesson?.steps || [];
@@ -166,63 +313,17 @@ export function LessonPage({ base, course, id, signedIn = true }) {
   }, [i, steps.length, walk]);
   if (err) return <PlateRoot className="co-page"><ErrorLine text={err} onRetry={retry}/></PlateRoot>;
   if (!data) return <PlateRoot className="co-page"><Skeleton label="Loading the lesson" lines={8}/></PlateRoot>;
-  const { lesson: l, section: s, prev, next } = data;
-  const lessonHref = (x) => `${base}/courses/${data.course.id}/${x.id}`;
   if (!steps.length) {
-    return <PlateRoot className="co-page"><Drawer kicker="BEING WRITTEN" title={l.title} text="This lesson is listed in the course and not written yet."
+    return <PlateRoot className="co-page"><Drawer kicker="BEING WRITTEN" title={data.lesson.title} text="This lesson is listed in the course and not written yet."
       actions={<Link className="pl-btn pl-btn--secondary" to={`${base}/courses/${data.course.id}`}>← The contents</Link>}/></PlateRoot>;
   }
-  const st = steps[i], last = i === steps.length - 1;
+  const lessonHref = (x) => `${base}/courses/${data.course.id}/${x.id}`;
+  const nextLesson = () => { walk(i); navigate(data.next?.ready ? lessonHref(data.next) : `${base}/courses/${data.course.id}`); };
+  const practice = data.lesson.playground?.[0] ? { href: `/app/playground/${data.lesson.playground[0]}`, title: "A problem that uses it", line: "In the Playground" }
+    : { href: "/app/playground?view=pattern", title: "Problems by pattern", line: "In the Playground" };
   return (
     <PlateRoot className="co-page co-page--lesson" data-plate-page="lesson" data-region="III">
-      <header className="co-head">
-        <span className="co-k"><Link to={`${base}/courses/${data.course.id}`}>{data.course.title.toUpperCase()}</Link> · {two(s.n)} {s.title.toUpperCase()}</span>
-        <h1 className="co-title">{l.title}</h1>
-        <div className="co-head__row">
-          <span className="pl-gz-plate" data-region="III">PL. III</span>
-          {l.teaches.length ? <span className="co-teaches">teaches {l.teaches.map((t, k) => <span key={t}>{k ? ", " : ""}<Link to={`${base}/gazetteer/${t}`}>{t.replace(/-/g, " ")}</Link></span>)}</span> : null}
-          <span className="co-k">{steps.length} STEPS · ABOUT {l.minutes} MIN</span>
-          <span className="co-gap"/>
-          {prev ? <Link className="pl-btn pl-btn--secondary pl-btn--paper" to={lessonHref(prev)}>← {prev.title}</Link> : null}
-          {next ? <Link className="pl-btn pl-btn--secondary pl-btn--paper" to={lessonHref(next)}>{next.title} →</Link> : null}
-        </div>
-      </header>
-      <div className="co-player">
-        <section className="co-stage" aria-label="The drawing">
-          <Scene scene={st.scene}/>
-          <ol className="co-rail" aria-label="In this lesson">
-            {steps.map((x, k) => (
-              <li key={k}><button type="button" className="co-rail__step" aria-current={k === i ? "step" : undefined} data-walked={k < i ? "" : undefined} onClick={() => walk(k)}>
-                <span className="co-rail__n">{two(k + 1)}</span>{k === i ? <span className="co-rail__t">{x.title}</span> : null}
-              </button></li>
-            ))}
-          </ol>
-        </section>
-        <section className="co-words" aria-live="polite">
-          <span className="co-k">STEP {i + 1} / {steps.length} · {st.tag.toUpperCase()}</span>
-          <h2 className="co-step__title">{st.title}</h2>
-          {st.say.map((t) => <p key={t} className="co-step__say">{t}</p>)}
-          {st.callout ? <aside className="co-callout"><span className="co-k">{st.callout.kicker}</span><p>{st.callout.text}</p></aside> : null}
-          <div className="co-step__nav">
-            <button type="button" className="pl-btn pl-btn--secondary" disabled={i === 0} onClick={() => setI(i - 1)}>← Back</button>
-            {last ? (next?.ready ? <button type="button" className="pl-btn pl-btn--primary" onClick={() => { walk(i); navigate(lessonHref(next)); }}>Next lesson: {next.title} →</button>
-              : <Link className="pl-btn pl-btn--primary" to={`${base}/courses/${data.course.id}`} onClick={() => walk(i)}>Done · the contents →</Link>)
-              : <button type="button" className="pl-btn pl-btn--primary" onClick={() => walk(i + 1)}>Next: {steps[i + 1].title} →</button>}
-          </div>
-          <div className="co-code" aria-label="Pseudocode, this step's lines lit">
-            <span className="co-k">PSEUDOCODE · THIS STEP'S LINES LIT</span>
-            <ol>{st.code.lines.map((line, k) => <li key={k} data-lit={st.code.lit.includes(k + 1) ? "" : undefined}><span className="co-code__n">{k + 1}</span><code>{line}</code></li>)}</ol>
-          </div>
-        </section>
-      </div>
-      <GzCard title="ONWARD" right={`LESSON ${l.done ? "DONE" : `STEP ${i + 1} OF ${steps.length}`}`}>
-        <div className="co-onward">
-          <div><span className="co-k">LOOK IT UP · THE GAZETTEER</span><div className="co-onward__links">{l.teaches.map((t) => <Link key={t} to={`${base}/gazetteer/${t}`}>{t.replace(/-/g, " ")}</Link>)}</div></div>
-          <div><span className="co-k">PRACTISE IT · THE PLAYGROUND</span><div className="co-onward__links"><Link to="/app/playground?view=pattern">Problems by pattern →</Link></div></div>
-          {next ? <div><span className="co-k">NEXT LESSON</span><div className="co-onward__links"><Link to={lessonHref(next)}>{next.title}</Link></div></div> : null}
-          <GzSquares n={l.done ? 3 : i + 1 >= steps.length ? 2 : 1} label="your squares for this lesson"/>
-        </div>
-      </GzCard>
+      <LessonView base={base} data={{ ...data, practice }} outline={o?.course} i={i} onStep={walk} onBack={() => setI(Math.max(0, i - 1))} onNextLesson={nextLesson}/>
     </PlateRoot>
   );
 }

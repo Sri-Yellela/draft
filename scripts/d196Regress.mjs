@@ -121,6 +121,16 @@ export const PAIRS = {
   "play-code": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: 'section[aria-label="Your code"]', buildSel: 'section[aria-label="Your code"]', pad: 0, reduced: true },
   "play-solution": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#solution", buildSel: "#solution", pad: 0, reduced: true },
   "play-atlas": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#atlas", buildSel: "#atlas", hideOnBoard: '#atlas a[href="Explainer.dc.html"], #atlas a[href="Route.dc.html"]', pad: 0, reduced: true },
+  // ⭐ 47q · D204 THE LESSON — against the approved board `AtlasLesson`, the real LessonView with the board's example data
+  // (fixture LessonBoard): the outline, the header, the scene, the steps strip, the step card, the pseudocode, the table so far.
+  "co-outline": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "aside[aria-label=\"The course\"]", buildSel: "aside[aria-label=\"The course\"]", pad: 0, reduced: true },
+  "co-lhead": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "header:has(h1)", buildSel: ".co-lhead", pad: 0, reduced: true },
+  "co-scene": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The scene\"]", buildSel: "section[aria-label=\"The scene\"]", pad: 0, reduced: true },
+  "co-strip": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "nav[aria-label=\"This lesson's steps\"]", buildSel: "nav[aria-label=\"This lesson's steps\"]", pad: 0, reduced: true },
+  "co-step": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Step 5 of 7\"]", buildSel: "section[aria-label=\"Step 5 of 7\"]", pad: 0, reduced: true },
+  "co-code": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Pseudocode\"]", buildSel: "section[aria-label=\"Pseudocode\"]", pad: 0, reduced: true },
+  "co-onward": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"Onward\"]", buildSel: "section[aria-label=\"Onward\"]", pad: 0, reduced: true },
+  "co-sofar": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The table so far\"]", buildSel: "section[aria-label=\"The table so far\"]", pad: 0, reduced: true },
   "market-finder-terrain": { source: "final", board: "MarketFinder", fixture: "MarketFinderTerrain", boardSel: "#mf-svg", buildSel: ".pl-finder__land svg", hideOnBoard: ".mf-map > aside", pad: 0, reduced: true },
   "market-finder-facts": { source: "final", board: "MarketFinder", fixture: "MarketFinderFacts", boardSel: ".mf-map > aside", buildSel: ".pl-finder__facts", pad: 7, reduced: true },
   "final-market-hero": { source: "final", board: "Market", fixture: "MarketHeroFinal", boardSel: 'section[aria-labelledby="mk-title"]', buildSel: 'section[aria-labelledby="mk-title"]', pad: 0, reduced: true, subpixel: true, waitBuild: 1500,
