@@ -3,7 +3,7 @@
 // so each part's pair in scripts/d196Regress.mjs compares the build with the board (D196: ≤ 2 %).
 import { MemoryRouter } from "react-router-dom";
 import PlateRoot from "./PlateRoot.jsx";
-import { LessonView } from "../pages/atlas/AtlasCourses.jsx";
+import { LessonView, CourseView } from "../pages/atlas/AtlasCourses.jsx";
 
 const SECTIONS = [["Foundations", 4, 4], ["Arrays and strings", 6, 10], ["Linked lists", 0, 6], ["Stacks and queues", 2, 7], ["Hashing", 1, 5], ["Trees", 0, 8], ["Heaps", 0, 6], ["Graphs", 0, 13], ["Sorting and searching", 0, 8], ["Greedy choices", 0, 3], ["Backtracking", 0, 4], ["Dynamic programming", 0, 8]];
 const HASHING = ["How a table finds anything", "Putting a key away", "Two sums in one pass", "Counting with a table", "Sets: keys with no values"];
@@ -40,4 +40,30 @@ export function LessonBoard() {
   );
 }
 
-export const COURSE_FIXTURES = { LessonBoard };
+
+// ── the contents (AtlasCourse): the board's twelve sections, Hashing open at "Putting a key away", step 5 of 7 ──
+const LINES = ["How work grows with the input; memory and pointers; recursion.", "Two pointers, sliding windows, prefix sums, in-place moves.", "Nodes and next pointers; reversing, merging, finding the middle.", "Last in first out, first in first out, and the monotonic stack.", "Turning a key into a slot: lookups, counting, sets, collisions.", "Roots and children; walks in every order; binary search trees.", "The smallest on top, always; the top k; merging sorted streams.", "Things joined by edges; breadth and depth first; shortest paths.", "Merge, quick and counting sorts; binary search on anything.", "Take the best step now — when that's right and when it isn't.", "Choose, explore, un-choose: permutations, subsets, N-queens.", "Remember the answers to smaller questions; tables and choices."];
+const MINUTES = [30, 70, 40, 45, 35, 60, 40, 95, 55, 25, 35, 70];
+const H5 = [["How a table finds anything", 6, 8, "walked"], ["Putting a key away", 7, 8, "here"], ["Two sums in one pass", 6, 7, "ahead"], ["Counting with a table", 5, 6, "ahead"], ["Sets: keys with no values", 5, 6, "ahead"]];
+const CONTENTS = {
+  id: "data-structures-and-algorithms", title: "Data structures and algorithms", total: 82, done: 13,
+  line: "Every idea the coding rounds lean on, one short lesson at a time: a drawing that changes one thing per step, the words for it, and the code that does it.",
+  sections: SECTIONS.map(([title, done, all], i) => ({ n: i + 1, id: `s${i + 1}`, title, line: LINES[i], done, total: all,
+    lessons: i === 4 ? H5.map(([t, steps, minutes, st], k) => ({ id: t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-$/, ""), title: t, steps, minutes, done: st === "walked", step: st === "here" ? 5 : 0, teaches: [] }))
+      : Array.from({ length: all }, (_, k) => ({ id: `s${i}-l${k}`, title: `Lesson ${k + 1}`, steps: 5, minutes: k ? Math.floor(MINUTES[i] / all) : MINUTES[i] - Math.floor(MINUTES[i] / all) * (all - 1), done: k < done, step: 0, teaches: [] })) })),
+};
+const PLACE = { s: CONTENTS.sections[4], l: CONTENTS.sections[4].lessons[1], nextUp: "two keys, one slot — a collision." };
+const WORDS = ["hash-map", "two-pointers", "stack", "binary-search", "heap", "graph", ...Array.from({ length: 58 }, (_, i) => `w${i}`)];
+const OTHERS = [{ id: "from-silicon-to-software", title: "From silicon to software", sections: Array.from({ length: 8 }), total: 108, plates: "PL. I → VIII" }];
+const PRACTICE = [{ id: "pair-to-target", title: "Pair to target", difficulty: "easy", status: "attempted" }, { id: "group-the-anagrams", title: "Group the anagrams", difficulty: "medium", status: null }];
+
+export function CourseBoard() {
+  return (
+    <MemoryRouter>
+      <PlateRoot className="co-page" data-region="III">
+        <CourseView base="/app/atlas" c={CONTENTS} place={PLACE} open={5} onToggle={noop} practice={PRACTICE} words={WORDS} others={OTHERS}/>
+      </PlateRoot>
+    </MemoryRouter>
+  );
+}
+export const COURSE_FIXTURES = { LessonBoard, CourseBoard };

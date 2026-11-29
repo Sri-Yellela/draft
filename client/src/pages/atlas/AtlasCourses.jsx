@@ -12,6 +12,7 @@ import PlateRoot from "../../plate/PlateRoot.jsx";
 import { GzCard, GzSquares } from "../../plate/Gazetteer.jsx";
 import { ErrorLine, Skeleton, Drawer } from "../../plate/PlateState.jsx";
 import { api } from "../../lib/api.js";
+import CourseGlyph from "./CourseGlyphs.jsx";   // ⭐ 47q D204: the AtlasCourse board's section drawings
 import "../../plate/coursePlate.css";
 
 const two = (n) => String(n).padStart(2, "0");
@@ -95,9 +96,147 @@ export function CoursesPage({ base }) {
   );
 }
 
-// ── /atlas/courses/<course> — the contents (AtlasCourse) ──────────────────────────────────────────────────────────
+// ── /atlas/courses/<course> — the contents, built to the approved board AtlasCourse ───────────────────────────────────
+// The header (the course, the map of every lesson as squares, where you are, Continue / Every course), the contents (twelve
+// sections, each its drawing, outline numeral, name, line, lessons · minutes, its squares and done / total; your section open:
+// its lessons as a route, then their rows with step squares), the rail (your place, practise as you go, the words it teaches,
+// other courses). Nothing is locked.
+const Sq = ({ s, size = 12 }) => <span className="co-sq" data-s={s} style={{ "--co-sq": `${size}px` }}/>;
+const statesOf = (lessons, isHere) => lessons.map((l) => (l.done ? "done" : isHere(l) ? "here" : "ahead"));
+
+function SectionRoute({ s, here }) {
+  const n = s.lessons.length, xs = s.lessons.map((_, i) => (n === 1 ? 450 : 40 + (i * 820) / (n - 1)));
+  const walkedTo = Math.max(-1, ...s.lessons.map((l, i) => (l.done || l.id === here ? i : -1)));
+  return (
+    <svg className="co-route" role="img" viewBox="0 0 900 96" aria-label={`Section ${two(s.n)}'s lessons as a route: ${s.lessons.map((l) => `${l.title}${l.done ? " (walked)" : l.id === here ? " (you are here)" : ""}`).join(", ")}`}>
+      <path className="co-route__edge" d="M40 40 L860 40"/>
+      {walkedTo >= 0 ? <path className="co-route__walked" d={`M40 40 L${xs[walkedTo]} 40`}/> : null}
+      <path className="co-route__ahead" d={`M${walkedTo >= 0 ? xs[walkedTo] : 40} 40 L860 40`}/>
+      {s.lessons.map((l, i) => {
+        const st = l.done ? "walked" : l.id === here ? "here" : "ahead";
+        const anchor = i === 0 ? "start" : i === n - 1 ? "end" : "middle", dx = i === 0 ? -12 : i === n - 1 ? 12 : 0;
+        return (
+          <g key={l.id}>
+            <circle className="co-route__stop" data-s={st} cx={xs[i]} cy="40" r={st === "here" ? 15 : 11}/>
+            {st === "walked" ? <path className="co-route__tick" d={`M${xs[i] - 5} 40 l3.5 3.5 7-8`}/> : null}
+            <text className="co-route__name" x={xs[i]} y="80" dx={dx} textAnchor={anchor}>{l.title}</text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+function RailCard({ title, tone, children }) {
+  return (
+    <section className="co-rail-card" data-tone={tone}>
+      <div className="co-panel__strip"><span className="co-k co-k--ink">{title}</span></div>
+      <div className="co-rail-card__body">{children}</div>
+    </section>
+  );
+}
+
+/** The contents, stateless — CoursePage feeds it; the F5 fixture draws it with the board's data. */
+export function CourseView({ base, c, place, open, onToggle, practice = [], words = [], others = [] }) {
+  const lessonHref = (l) => `${base}/courses/${c.id}/${l.id}`;
+  const hereId = place?.l?.id;
+  return (
+    <div className="co-course">
+      <header className="co-chead">
+        <div className="co-chead__main">
+          <span className="co-k co-k--region co-k--10">COURSE · {c.sections.length} SECTIONS · {c.total} LESSONS · PL. III ALGORITHMS{c.draft ? " · DRAFT" : ""}</span>
+          <h1 className="co-chead__title">{c.title}</h1>
+          <p className="co-chead__lead">{c.line}</p>
+          <div className="co-map" role="img" aria-label={`${c.done} of ${c.total} lessons done${place ? `; you are on section ${two(place.s.n)}, lesson ${place.s.lessons.indexOf(place.l) + 1}` : ""}`}>
+            {c.sections.map((s) => (
+              <span key={s.n} className="co-map__sec"><span className="co-map__n" data-here={place?.s.n === s.n ? "" : undefined}>{two(s.n)}</span>
+                <span className="co-map__sqs">{statesOf(s.lessons, (l) => l.id === hereId).map((st, k) => <Sq key={k} s={st} size={10}/>)}</span></span>
+            ))}
+          </div>
+          <span className="co-k co-k--10">{c.done} OF {c.total} LESSONS DONE · A LESSON IS DONE WHEN YOU’VE WALKED ITS STEPS</span>
+        </div>
+        <div className="co-chead__nav">
+          {place ? <Link className="pl-btn co-btn co-btn--ink" to={lessonHref(place.l)}>Continue · {place.l.title} →</Link> : null}
+          <Link className="pl-btn co-btn" to={`${base}/courses`}>Every course</Link>
+        </div>
+      </header>
+      <div className="co-course__cols">
+        <div className="co-course__main">
+          <section className="co-contents" aria-label="The contents">
+            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">THE CONTENTS · {c.sections.length} SECTIONS IN ORDER</span><span className="co-k">START ANYWHERE · NOTHING IS LOCKED</span></div>
+            <ol className="co-contents__list">
+              {c.sections.map((s) => {
+                const isOpen = open === s.n, minutes = s.lessons.reduce((m, l) => m + (l.minutes || 0), 0);
+                return (
+                  <li key={s.n} className="co-csec" data-open={isOpen ? "" : undefined}>
+                    <div className="co-csec__head">
+                      <span className="co-csec__tile"><CourseGlyph n={s.n}/></span>
+                      <span aria-hidden="true" className="co-csec__n">{two(s.n)}</span>
+                      <span className="co-csec__body">
+                        <button type="button" className="co-csec__title" aria-expanded={isOpen} onClick={() => onToggle(s.n)}>{s.title}</button>
+                        <span className="co-csec__line">{s.line}</span>
+                        <span className="co-k">{s.total} LESSONS · ABOUT {minutes} MIN</span>
+                      </span>
+                      <span className="co-csec__count">
+                        <span className="co-csec__sqs">{statesOf(s.lessons, (l) => isOpen && l.id === hereId).map((st, k) => <Sq key={k} s={st}/>)}</span>
+                        <span className="co-csec__done" data-s={s.done === s.total ? "done" : isOpen ? "here" : undefined}>{s.done === s.total ? "DONE · " : ""}{s.done} / {s.total}</span>
+                      </span>
+                      <button type="button" className="co-csec__chev" aria-label={isOpen ? `Close ${s.title}` : `Open ${s.title}`} aria-expanded={isOpen} onClick={() => onToggle(s.n)}>›</button>
+                    </div>
+                    {isOpen ? (
+                      <div className="co-csec__open">
+                        <div className="co-csec__route"><SectionRoute s={s} here={hereId}/></div>
+                        <ol className="co-csec__lessons">
+                          {s.lessons.map((l, i) => {
+                            const st = l.done ? "walked" : l.id === hereId ? "here" : "ahead";
+                            return (
+                              <li key={l.id} className="co-crow" data-s={st}>
+                                <span className="co-crow__n">{two(s.n)}.{i + 1}</span>
+                                {l.steps ? <Link className="co-crow__title" to={lessonHref(l)}>{l.title}</Link> : <span className="co-crow__title" data-soon="">{l.title}</span>}
+                                <span className="co-crow__sqs">{Array.from({ length: l.steps || 0 }, (_, k) => <Sq key={k} size={9} s={st === "walked" ? "done" : st === "here" ? (k < l.step - 1 ? "done" : k === l.step - 1 ? "here" : "ahead") : "ahead"}/>)}</span>
+                                <span className="co-crow__state">{st === "walked" ? "DONE" : st === "here" && l.step ? `STEP ${l.step} OF ${l.steps}` : l.steps ? `${l.steps} STEPS · ${l.minutes} MIN` : "BEING WRITTEN"}</span>
+                                {st === "here" ? <Link className="pl-btn co-btn co-btn--ink co-btn--flat" to={lessonHref(l)}>Continue →</Link> : null}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      </div>
+                    ) : null}
+                  </li>
+                );
+              })}
+            </ol>
+          </section>
+        </div>
+        <aside className="co-course__rail" aria-label="About this course">
+          {place ? <RailCard title="YOUR PLACE" tone="region">
+            <span className="co-k co-k--region">{two(place.s.n)} {place.s.title.toUpperCase()} · LESSON {place.s.lessons.indexOf(place.l) + 1}{place.l.step ? ` · STEP ${place.l.step} OF ${place.l.steps}` : ""}</span>
+            <span className="co-rail-card__title">{place.l.title}</span>
+            {place.nextUp ? <span className="co-rail-card__line">Next up: {place.nextUp}</span> : null}
+            <span className="co-csec__sqs co-csec__sqs--left">{Array.from({ length: place.l.steps || 0 }, (_, k) => <Sq key={k} size={11} s={k < (place.l.step || 1) - 1 ? "done" : k === (place.l.step || 1) - 1 ? "here" : "ahead"}/>)}</span>
+            <Link className="pl-btn co-btn co-btn--ink" to={lessonHref(place.l)}>Continue →</Link>
+          </RailCard> : null}
+          <RailCard title="PRACTISE AS YOU GO · THE PLAYGROUND" tone="play">
+            <span className="co-rail-card__text">Each section has two problems in the Playground.{place ? ` ${place.s.title}’s:` : ""}</span>
+            {practice.map((p) => <Link key={p.id} className="co-rail-row" to={`/app/playground/${p.id}`}><b>{p.title}</b><span className="co-rail-row__k" data-d={p.difficulty}>{p.difficulty.toUpperCase()} · {p.status ? p.status.toUpperCase() : "NEW"}</span></Link>)}
+          </RailCard>
+          {words.length ? <RailCard title="THE WORDS IT TEACHES">
+            <span className="co-rail-card__text">Every lesson links the Gazetteer entries it explains — {words.length} in this course.</span>
+            <span className="co-onward__words">{words.slice(0, 6).map((w) => <Link key={w} className="co-onward__word" to={`${base}/gazetteer/${w}`}>{w.replace(/-/g, " ")}</Link>)}</span>
+          </RailCard> : null}
+          {others.length ? <RailCard title="OTHER COURSES">
+            {others.map((o) => <Link key={o.id} className="co-rail-other" to={`${base}/courses/${o.id}`}><span className="co-rail-other__title">{o.title}</span><span className="co-k">{o.sections.length} SECTIONS · {o.total} LESSONS{o.plates ? ` · ${o.plates}` : ""}</span></Link>)}
+          </RailCard> : null}
+        </aside>
+      </div>
+    </div>
+  );
+}
+
 export function CoursePage({ base, id }) {
   const { data, err, retry } = useApi(`/api/atlas/courses/${encodeURIComponent(id)}`);
+  const { data: all } = useApi("/api/atlas/courses");
+  const { data: pg } = useApi("/api/playground/problems");
   const [open, setOpen] = useState(null);
   const c = data?.course;
   const place = useMemo(() => {
@@ -109,52 +248,14 @@ export function CoursePage({ base, id }) {
   useEffect(() => { if (place && open == null) setOpen(place.s.n); }, [place, open]);
   if (err) return <PlateRoot className="co-page"><ErrorLine text={err} onRetry={retry}/></PlateRoot>;
   if (!c) return <PlateRoot className="co-page"><Skeleton label="Loading the course" lines={8}/></PlateRoot>;
-  const lessonHref = (l) => `${base}/courses/${c.id}/${l.id}`;
+  const sec = place?.s || c.sections[0];
+  const teaches = new Set(sec.lessons.flatMap((l) => l.teaches));
+  const practice = (pg?.problems || []).filter((p) => teaches.has(p.pattern)).slice(0, 2);
+  const words = [...new Set(c.sections.flatMap((s) => s.lessons.flatMap((l) => l.teaches)))];
+  const others = (all?.courses || []).filter((o) => o.id !== c.id);
   return (
     <PlateRoot className="co-page" data-plate-page="course" data-region="III">
-      <header className="co-head">
-        <span className="co-k">COURSE · {c.sections.length} SECTIONS · {c.total} LESSONS · PL. III ALGORITHMS{c.draft ? " · DRAFT" : ""}</span>
-        <h1 className="co-title">{c.title}</h1>
-        <p className="co-line co-line--lead">{c.line}</p>
-        <div className="co-progress" role="img" aria-label={`${c.done} of ${c.total} lessons done`}>
-          {c.sections.map((s) => <span key={s.n} className="co-progress__sec" data-done={s.done === s.total ? "" : undefined}>{two(s.n)}</span>)}
-        </div>
-        <div className="co-head__row">
-          <span className="co-k">{c.done} OF {c.total} LESSONS DONE · A LESSON IS DONE WHEN YOU'VE WALKED ITS STEPS</span>
-          {place ? <Link className="pl-btn pl-btn--primary" to={lessonHref(place.l)}>Continue · {place.l.title} →</Link> : null}
-          <Link className="pl-btn pl-btn--secondary" to={`${base}/courses`}>Every course</Link>
-        </div>
-      </header>
-      <GzCard title="THE CONTENTS · 12 SECTIONS IN ORDER" right="START ANYWHERE · NOTHING IS LOCKED">
-        <ol className="co-sections">
-          {c.sections.map((s) => {
-            const minutes = s.lessons.reduce((m, l) => m + (l.minutes || 0), 0), isOpen = open === s.n;
-            return (
-              <li key={s.n} className="co-sec" data-open={isOpen ? "" : undefined}>
-                <button type="button" className="co-sec__row" aria-expanded={isOpen} onClick={() => setOpen(isOpen ? 0 : s.n)}>
-                  <span className="co-sec__n">{two(s.n)}</span>
-                  <span className="co-sec__body"><span className="co-sec__title">{s.title}</span><span className="co-sec__line">{s.line}</span></span>
-                  <span className="co-k">{s.total} LESSONS · ABOUT {minutes} MIN</span>
-                  <span className="co-k co-sec__done">{s.done === s.total ? `DONE · ${s.done} / ${s.total}` : `${s.done} / ${s.total}`}</span>
-                  <span aria-hidden="true" className="co-sec__chev">{isOpen ? "⌄" : "›"}</span>
-                </button>
-                {isOpen ? (
-                  <ol className="co-lessons">
-                    {s.lessons.map((l, i) => (
-                      <li key={l.id} className="co-lesson" data-done={l.done ? "" : undefined}>
-                        <span className="co-lesson__n">{two(s.n)}.{i + 1}</span>
-                        {l.steps ? <Link className="co-lesson__title" to={lessonHref(l)}>{l.title}</Link> : <span className="co-lesson__title" data-soon="">{l.title}</span>}
-                        <span className="co-k">{l.done ? "DONE" : l.step ? `STEP ${l.step} OF ${l.steps}` : l.steps ? `${l.steps} STEPS · ${l.minutes} MIN` : "BEING WRITTEN"}</span>
-                        {l.step && !l.done ? <Link className="pl-btn pl-btn--secondary pl-btn--paper" to={lessonHref(l)}>Continue →</Link> : <span/>}
-                      </li>
-                    ))}
-                  </ol>
-                ) : null}
-              </li>
-            );
-          })}
-        </ol>
-      </GzCard>
+      <CourseView base={base} c={c} place={place} open={open} onToggle={(n) => setOpen(open === n ? 0 : n)} practice={practice} words={words} others={others}/>
     </PlateRoot>
   );
 }

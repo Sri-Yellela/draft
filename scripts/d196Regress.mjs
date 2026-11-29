@@ -123,6 +123,10 @@ export const PAIRS = {
   "play-atlas": { source: "final", board: "Playground", fixture: "PlaygroundBoard", boardSel: "#atlas", buildSel: "#atlas", hideOnBoard: '#atlas a[href="Explainer.dc.html"], #atlas a[href="Route.dc.html"]', pad: 0, reduced: true },
   // ⭐ 47q · D204 THE LESSON — against the approved board `AtlasLesson`, the real LessonView with the board's example data
   // (fixture LessonBoard): the outline, the header, the scene, the steps strip, the step card, the pseudocode, the table so far.
+  // ⭐ 47q · D204 THE CONTENTS — against the approved board `AtlasCourse` (fixture CourseBoard): the header, the contents, the rail.
+  "co-chead": { source: "final", board: "AtlasCourse", fixture: "CourseBoard", boardSel: "header:has(h1)", buildSel: ".co-chead", pad: 0, reduced: true },
+  "co-contents": { source: "final", board: "AtlasCourse", fixture: "CourseBoard", boardSel: "section[aria-label=\"The contents\"]", buildSel: "section[aria-label=\"The contents\"]", pad: 0, reduced: true },
+  "co-rail": { source: "final", board: "AtlasCourse", fixture: "CourseBoard", boardSel: "aside[aria-label=\"About this course\"]", buildSel: "aside[aria-label=\"About this course\"]", pad: 0, reduced: true },
   "co-outline": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "aside[aria-label=\"The course\"]", buildSel: "aside[aria-label=\"The course\"]", pad: 0, reduced: true },
   "co-lhead": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "header:has(h1)", buildSel: ".co-lhead", pad: 0, reduced: true },
   "co-scene": { source: "final", board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The scene\"]", buildSel: "section[aria-label=\"The scene\"]", pad: 0, reduced: true },
