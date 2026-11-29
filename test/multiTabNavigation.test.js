@@ -45,8 +45,9 @@ test("every nav tab is a real link, not a button", () => {
   assert.match(NAV, /const pathOf = \(id\) => \(id === "interview" \? INTERVIEW_PATH : id === "playground" \? PLAYGROUND_PATH : id === "network" \? NETWORK_PATH : id === "feed" \? FEED_PATH : id === "messages" \? MESSAGES_PATH : undefined\);/);
   assert.match(NAV, /const href = hrefForTab\?\.\(t\.id\) \|\| pathOf\(t\.id\);/);
   const SHELL = fs.readFileSync("client/src/plate/Shell.jsx", "utf8");
-  assert.match(SHELL, /<a \{\.\.\.common\} href=\{it\.href\} aria-current=\{current === it\.id \? "page" : undefined\}/);
-  assert.match(SHELL, /if \(it\.onPress && !it\.href\) return <button type="button"/, "a button only for an item with no page (Profile → the peek, Ask draft → Tiny)");
+  // ⛔ 47q audit (changed on purpose): the key is passed on its own (a key inside the spread object made React warn on every page)
+  assert.match(SHELL, /<a key=\{it\.id\} \{\.\.\.common\} href=\{it\.href\} aria-current=\{current === it\.id \? "page" : undefined\}/);
+  assert.match(SHELL, /if \(it\.onPress && !it\.href\) return <button key=\{it\.id\} type="button"/, "a button only for an item with no page (Profile → the peek, Ask draft → Tiny)");
   assert.doesNotMatch(NAV, /<button key=\{t\.id\}/);
   assert.doesNotMatch(TOPBAR, /<button key=\{t\.id\} onClick=\{\(\) => onTabChange/);
 });

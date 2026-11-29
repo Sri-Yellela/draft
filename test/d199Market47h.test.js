@@ -70,7 +70,8 @@ test("D199 C1 · d199TwoSections — the hero and ONE section (bearing → contr
   // ⛔ 47q-MARKET (changed on purpose, owner 11-29 — the MarketFinder board): the one section is the sentence (with the deck
   // button) → the postings → the pager; the deck opens as a sheet on demand; no leg header, no Deck · Terrain · Index tabs
   for (const [x, y] of [["<BoardHeadlineSlot aside={deckButton}/>", "{index}"], ["{index}", "<MarketPagerSlot />"]]) assert.ok(at(sec, x) < at(sec, y), `${x} before ${y}`);
-  assert.match(sec, /\{deckOpen \? \([\s\S]*?role="dialog" aria-modal="true" aria-label="The deck"[\s\S]*?\{deck\}/, "the deck is a sheet on demand");
+  // ⛔ 47q audit (changed on purpose): the sheet is portalled to <body> (inside the market it sat under the area nav)
+  assert.match(sec, /\{deckOpen \? createPortal\([\s\S]*?role="dialog" aria-modal="true" aria-label="The deck"[\s\S]*?\{deck\}/, "the deck is a sheet on demand");
   assert.ok(!/<LegHeader|<MarketOpenings /.test(sec), "the leg header / the tabs are back");
   assert.ok(!/MarketTickets|tickets=/.test(sec) && !a.includes("MarketOpeningsSlot"), "no Tickets out on the market");
 });

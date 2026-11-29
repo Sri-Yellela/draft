@@ -180,7 +180,8 @@ test("d197ShellPlace (real Chrome): the rail beside the content column at every 
     assert.deepEqual(r.labels, ["Market", "Search", "Home", "Atlas", "Interview", "Profile"], `${s}: the same items (⛔ 47q, owner 11-29: the phone gets no Playground; Search leads) (Ask draft by Tiny's bubble)`);
     assert.equal(r.shellPadLeft, "0px");
     assert.ok(parseFloat(r.shellPadBottom) >= r.dock.height - 1, `${s}: the shell keeps the bar's height free at its end (${r.shellPadBottom} vs ${r.dock.height})`);
-    assert.ok(r.topBar, `${s}: the area nav's top bar (the /d tile, search)`); assert.equal(r.searchButton, true);
+    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): search is the bar's own Search item — the top bar carries none
+    assert.ok(r.topBar, `${s}: the area nav's top bar (the /d tile)`); assert.equal(r.searchButton, false, `${s}: no second search in the top bar`);
     assert.ok(r.tiny.bottom <= r.dock.top, `${s}: Tiny's bubble above the bar`);
     assert.ok(r.scrollW <= r.vw, `${s}: no sideways scroll (${r.wide})`);
     const p = out[s].node.peek;

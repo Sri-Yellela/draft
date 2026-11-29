@@ -59,7 +59,7 @@ test("d168WheelHasOneJob (real Chrome): over the deck one flick turns one card, 
     assert.match(w.up.count, /^1 of/i, `${size}: one flick up turns it back`);
     assert.equal(w.down.y, w.before.y, `${size}: the page does not move while the deck turns (${w.before.y} → ${w.down.y})`);
     assert.deepEqual([w.down.open, w.up.open, w.down.asks.length], [false, false, 0], `${size}: the wheel opened nothing`);
-    assert.ok(l.y > 0, `${size}: the wheel elsewhere (over the hero) scrolls the page (${l.y})`);
+    assert.ok(l.y > 0, `${size}: the wheel elsewhere (over the postings, the deck's sheet closed — 47q-MARKET) scrolls the page (${l.y})`);
     assert.match(l.count, /^1 of/i, `${size}: and does not turn the deck`);
     assert.equal(s.opened.open, true, `${size}: a press opened the sheet`);
     assert.match(s.opened.url, SHEET, `${size}: at the sheet's own address (${s.opened.url})`);

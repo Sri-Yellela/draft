@@ -147,17 +147,17 @@ try {
     // ⭐ 47g R1 (the classic market retires): A131 measured on the PLATE market. The posting opens from its Index row (the
     // openings turn to Deck, A240); the board's bar — and the stuck frost A131 is about — lives in the Index tab, so the
     // stuck state is measured there, scrolled past the bar. Every step: never wider than the window.
-    const tab = (name) => page.evaluate((n) => [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => new RegExp(n, "i").test(t.textContent))?.click(), name);
+    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): no Deck · Terrain · Index tabs — the postings are the bubbles under the
+    // sentence; a posting opens from its bubble, and "scrolled" is the market scrolled past the sentence to the postings
+    const BUB = "[data-market-section] .pl-bub:not(.pl-bub--skel)";
     await page.goto(`${vite.url}/app/jobs`, { waitUntil: "networkidle2", timeout: 90000 }).catch(() => {});
     await page.evaluateHandle("document.fonts.ready").catch(() => {});
-    await page.waitForSelector("[data-plate-market-openings]", { timeout: 30000 }).catch(() => {});
+    await page.waitForSelector(BUB, { timeout: 30000 }).catch(() => {});
     await sleep(1500);
     const r = { fonts: await page.evaluate(() => [...document.fonts].filter(f => f.status === "loaded").map(f => f.family).filter((v, i, a) => a.indexOf(v) === i)) };
     r.board = await page.evaluate(measure);
-    await tab("index");
-    await page.waitForSelector("[data-market-index] [data-index-title]", { timeout: 20000 }).catch(() => {});
-    await page.evaluate(() => { const rows = [...document.querySelectorAll("[data-market-index] [data-index-title]")];
-      (rows.find(e => e.textContent.trim() === "Senior Data Engineer") || rows[0])?.click(); });
+    await page.evaluate((sel) => { const b = [...document.querySelectorAll(sel)];
+      (b.find(e => /Senior Data Engineer/.test(e.textContent)) || b[0])?.click(); }, BUB);
     // ⭐ 47i: since D199 C7 (47h) the Index row opens the OPENING SHEET (`/app/jobs/<id>`), not the classic posting panel —
     // "a posting opened" = the sheet; "more" = its 04 full posting scrolled into view; "its match" = FitCard turned to the
     // ATS card's back face on its Every word tab (the widest table the sheet draws).
@@ -176,10 +176,9 @@ try {
     // `.fh.fh--bar-row[data-stuck="true"]::before`) reached past the page's gutter. On the plate the bar is the Index tab's —
     // back to the market for it.
     await page.goBack({ waitUntil: "networkidle2", timeout: 30000 }).catch(() => {});
-    await page.waitForSelector("[data-plate-market-openings]", { timeout: 20000 }).catch(() => {});
+    await page.waitForSelector(BUB, { timeout: 20000 }).catch(() => {});
     await sleep(800);
-    await tab("index"); await sleep(600);
-    await page.evaluate(() => window.scrollTo(0, (document.querySelector("[data-board-sticky]")?.getBoundingClientRect().top || 0) + window.scrollY + 300));
+    await page.evaluate((sel) => window.scrollTo(0, (document.querySelector(sel)?.getBoundingClientRect().top || 0) + window.scrollY + 300), BUB);
     await sleep(700);
     r.scrolled = await page.evaluate(measure);
     r.stuck = await page.evaluate(() => document.querySelector("[data-board-sticky]")?.getAttribute("data-stuck") || null);

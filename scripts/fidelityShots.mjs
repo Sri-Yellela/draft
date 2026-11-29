@@ -27,6 +27,8 @@ import { resolveBrowserExecutable } from "../services/browserLauncher.js";
 // in ONE Chrome profile. ⛔ 47j R3 (w1-retire): the switch is retired (nothing reads ?plate= now); the param is left in
 // these addresses, harmless.
 const PLATE_MARKET = "/app/jobs?plate=1";
+// ⛔ 47q-MARKET (changed on purpose): the deck is a sheet behind THE DECK button — the deck probes open it by its address
+const PLATE_DECK = "/app/jobs?plate=1&deck=1";
 // ⛔ 47j R3 (w1-retire): the classic Home (the tracker table measured against tracker-options.html / home-sketch.html) is
 // DELETED — Home is always the ledger. The Home probes below load the ledger; their rows are the register's
 // (.pl-register__row, opened by the company button .pl-register__whobtn). The classic-vs-sketch probes (tracker,
@@ -256,16 +258,16 @@ const SCREENS = {
   // ⭐ 47g R1 · THE PLATE MARKET'S DECK, LIVE (STYLE_PROBES.plate156, and deckSwipeProbe) on the page people use, /app/jobs —
   // test/d196MarketLiveBehaviour.test.js reads it: the turn, J / K / › / ‹, the wheel, the swipe, the opening sheet (47j), the
   // area nav's views, Import, the sort.
-  plate156: { sketch: null, app: PLATE_MARKET, fixtures: HOME156, ready: "[data-plate-market-openings] [data-fan-offset]", probe: { plate: true },
+  plate156: { sketch: null, app: PLATE_DECK, fixtures: HOME156, ready: "[data-plate-market-openings] [data-fan-offset]", probe: { plate: true },
     sizes: { wide: [1440, 900], desktop: [1280, 800], phone: [390, 844] },
     appPrep: async (page) => { await page.evaluate(() => document.querySelector("[data-deck-stage]")?.scrollIntoView({ block: "center" })); await sleep(1200); },
     // 47j: the page probe's Import turns the openings to Index (D199) — the deck is put back in front before the swipe
-    nodeProbe: async (page, size, routeId) => { await page.evaluate(() => document.getElementById("mk-tab-deck")?.click()); await sleep(500);
+    nodeProbe: async (page, size, routeId) => { await page.evaluate(() => { if (!document.querySelector("[data-deck-stage]")) document.querySelector("[data-open-deck]")?.click(); }); await sleep(700);   // ⛔ 47q-MARKET: the deck is a sheet (THE DECK)
       await page.evaluate(() => document.querySelector("[data-deck-stage]")?.scrollIntoView({ block: "center" })); await sleep(500); return deckSwipeProbe(page, size, routeId); } },
   // ⭐ A238 (47h) · A DECIDED CARD LEAVES THE DOM: after Pass · Save · Pass on the live plate market (motion on), the
   // [data-fan-offset] count falls by one per decision and no card lingers at offset 0, invisible (test/a238DecidedCardsUnmount).
   // A day deals ten (the walk's real deck); the fixture's three were all mounted at once, and showed no ghost.
-  a238: { sketch: null, app: PLATE_MARKET, fixtures: { ...HOME156, "/api/draft/today": { ...DECK["/api/draft/today"], size: 10,
+  a238: { sketch: null, app: PLATE_DECK, fixtures: { ...HOME156, "/api/draft/today": { ...DECK["/api/draft/today"], size: 10,
       cards: Array.from({ length: 10 }, (_, i) => { const c = DECK["/api/draft/today"].cards[i % 3]; const id = `${c.job.id}-a238-${i}`;
         return { ...c, position: i, job: { ...c.job, id, jobId: id, title: `${c.job.title} ${i + 1}` } }; }) } }, ready: "[data-plate-market-openings] [data-fan-offset]",
     sizes: { desktop: [1280, 800] },
@@ -279,7 +281,7 @@ const SCREENS = {
   // and a real hover (puppeteer's mouse), which a dispatched event cannot (an untrusted wheel scrolls nothing).
   // ⭐ 47g R1 (retiring the classic market): D168 measured on the PLATE market — the page people use. The wheel "elsewhere"
   // is over the hero (the classic list is the Index tab now); the bubbles are the Index rows (the tab opened for them).
-  home168: { sketch: null, app: PLATE_MARKET, fixtures: HOME156, ready: "[data-plate-market-openings] [data-fan-offset]", motion: true,
+  home168: { sketch: null, app: PLATE_DECK, fixtures: HOME156, ready: "[data-plate-market-openings] [data-fan-offset]", motion: true,
     sizes: { wide: [1440, 900], desktop: [1280, 800] },
     appPrep: async () => { await sleep(1200); },
     nodeProbe: async (page) => {
@@ -306,13 +308,15 @@ const SCREENS = {
       out.deckWheel = { before: a, down: b, up: c };
       // ── the wheel elsewhere (over the list): the page scrolls, the deck does not turn
       // ⛔ cdx-05 (changed on purpose): "wheel over the political map hero" retired — owner 11-29
-      await page.evaluate(() => document.querySelector(".pl-finder__land")?.scrollIntoView({ block: "start" }));
-      await sleep(400);
-      const list = await centre(".pl-finder__land");
+      // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the deck is a modal sheet — closed, the wheel over the postings scrolls
+      // the page; THE DECK opens it again on the same card
+      await page.evaluate(() => document.querySelector("[data-close-deck]")?.click()); await sleep(500);
+      const list = await centre("[data-market-section] .pl-bub:not(.pl-bub--skel)");
       await page.mouse.move(list.x, list.y); await sleep(150);
       await page.mouse.wheel({ deltaY: 200 }); await sleep(450);
       out.listWheel = await st();
-      await page.evaluate(() => window.scrollTo(0, 0)); await sleep(300);
+      await page.evaluate(() => { window.scrollTo(0, 0); document.querySelector("[data-open-deck]")?.click(); }); await sleep(800);
+      out.listWheel.count = (await st()).count;
       // ── ⭐ 47j (D199 C7 — re-pointed): a press opens the OPENING SHEET; the wheel over it scrolls the sheet (its own
       // scroller, overscroll contained), never the market underneath, and never closes it
       await page.evaluate(() => document.querySelector("[data-deck-stage]")?.scrollIntoView({ block: "center" })); await sleep(400);
@@ -339,11 +343,10 @@ const SCREENS = {
       await page.evaluate(() => { window.__d168asks = []; });
       const points = [await centre('[data-fan-offset="0"] article'), await centre('[data-fan-offset="1"] [data-fan-position]')].filter(Boolean);
       for (const p of points) { await page.mouse.move(p.x, p.y, { steps: 6 }); await sleep(500); }
-      // the Index rows (the plate's bubbles): their tab opened, two rows rested on, then back to the Deck
-      await page.evaluate(() => [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => /index/i.test(t.textContent))?.click()); await sleep(700);
-      for (const sel of ["[data-market-index] .pl-ixrow:nth-of-type(1)", "[data-market-index] .pl-ixrow:nth-of-type(2)"]) { /* 47j: the plate's rows are .pl-ixrow */ const p = await centre(sel); if (p) { points.push(p); await page.mouse.move(p.x, p.y, { steps: 6 }); await sleep(500); } }
+      // ⛔ 47q-MARKET: the postings' bubbles (the deck's sheet closed — it is modal), two rested on
+      await page.evaluate(() => document.querySelector("[data-close-deck]")?.click()); await sleep(500);
+      for (const sel of ["[data-market-section] .pl-bub:not(.pl-bub--skel)", "[data-market-section] .pl-bubs__row:first-child .pl-bub:nth-child(2)"]) { const p = await centre(sel); if (p) { points.push(p); await page.mouse.move(p.x, p.y, { steps: 6 }); await sleep(500); } }
       out.hover = { points: points.length, ...(await st()), panels: await page.evaluate(() => document.querySelectorAll("[data-panel-id]").length) };
-      await page.evaluate(() => [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => /deck/i.test(t.textContent))?.click()); await sleep(500);
       await page.mouse.move(2, 790);
       return { node: out };
     } },
@@ -640,7 +643,7 @@ const SCREENS = {
       // the classic grid's own probe, retires with it)
       // ✅ owner 11-26 (47j, "keep it centred"): the market keeps the approved Market board's measure on a wide screen —
       // centred, the free space even on both sides — rather than 46q's fill-the-width (a named exception in d163)
-      market: { app: PLATE_MARKET, fixtures: HOME156, ready: "[data-plate-market-openings] [data-fan-offset]", appPrep: async () => { await sleep(1200); },
+      market: { app: PLATE_MARKET, fixtures: HOME156, ready: "[data-market-section] .pl-bub:not(.pl-bub--skel)", appPrep: async () => { await sleep(1200); },
         centredMeasure: "owner 11-26 (47j): the market keeps the approved board's measure, centred, on wide screens" },
       settings: { app: HOME_LEDGER, fixtures: TRK, ready: "[data-settings-open]", probe: { root: "[data-settings-drawer]" },
         appPrep: async (page) => { await page.click("[data-settings-open]").catch(() => {}); await page.waitForSelector("[data-fold-top]", { timeout: 8000 }).catch(() => {}); await sleep(700); } },
@@ -1006,17 +1009,17 @@ const STYLE_PROBES = {
     const opened = state();
     esc(); await until(() => !sheetUp()); await wait(300);
     out.deck = { before, opened, back: state() };
-    // ── an Index row: the same sheet, and Back to the Index, where it was
-    [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => /index/i.test(t.textContent))?.click();
-    await until(() => !!q("[data-market-index] [data-index-title]"), 10000); await wait(150);
-    q("[data-market-index]")?.scrollIntoView({ block: "start" }); await wait(300);
+    // ── ⛔ 47q-MARKET (changed on purpose, owner 11-29): a posting's BUBBLE (the Index rows are gone): the same sheet, and Back
+    // to the market where it was. The deck is a modal sheet, so it is closed first (Close) and opened again after (THE DECK).
+    q("[data-close-deck]")?.click(); await until(() => !q("[data-deck-stage]")); await wait(200);
+    q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.scrollIntoView({ block: "center" }); await wait(300);
     const rowBefore = state();
-    q("[data-market-index] [data-index-title]")?.click(); await until(() => !!q("[data-opening-over] .pl-op__glance"));
+    q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.click(); await until(() => !!q("[data-opening-over] .pl-op__glance"));
     const rowOpened = state();
+    rowOpened.deck = !!q("[data-market-section]");   // the market (its bubbles) stays mounted underneath
     esc(); await until(() => !sheetUp()); await wait(300);
     out.row = { before: rowBefore, opened: rowOpened, back: state() };
-    [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => /deck/i.test(t.textContent))?.click(); await wait(500);
-    q("[data-deck-stage]")?.scrollIntoView({ block: "center" }); await wait(300);
+    q("[data-open-deck]")?.click(); await until(() => !!q('[data-fan-offset="0"] article')); await wait(400);
     // ── d168NeverStuck: fifty presses and Backs, fast (0–40 ms apart), then settle; then ten slower ones, each checked
     const start = state();
     for (let n = 0; n < 50; n++) { if (n % 2 === 0) press(); else esc(); await wait((n * 7) % 41); }
@@ -1147,13 +1150,14 @@ const STYLE_PROBES = {
       document.body.focus();
       window.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); post.openedByEnter = await waitFor(sheetUp, 8000);
       q("[data-opening-over] [data-opening-back]")?.click(); post.closedByBack = await waitFor(gone);
-      // an Index row: the same sheet; Back returns to the Index
-      toTab(/index/i); await waitFor(() => !!q("[data-market-index] [data-index-title]"), 10000); await wait(150);
-      for (let i = 0; i < 4 && !sheetUp(); i++) { q("[data-market-index] [data-index-title]")?.click(); if (await waitFor(sheetUp, 2500)) break; }
+      // ⛔ 47q-MARKET (changed on purpose, owner 11-29): a posting's bubble (the Index rows are gone) opens the same sheet; Back
+      // returns to the market with the bubbles. The deck's modal sheet is closed for it and opened again after.
+      q("[data-close-deck]")?.click(); await waitFor(() => !q("[data-deck-stage]"));
+      for (let i = 0; i < 4 && !sheetUp(); i++) { q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.click(); if (await waitFor(sheetUp, 2500)) break; }
       post.listOpensSheet = sheetUp(); post.listPath = location.pathname;
       esc(); await waitFor(gone); await wait(200);
-      post.listBackTab = tabSel();
-      toTab(/deck/i); await wait(400);
+      post.listBackBubbles = !!q("[data-market-section] .pl-bub:not(.pl-bub--skel)") && !q("[data-opening-over]");
+      q("[data-open-deck]")?.click(); await waitFor(() => !!front(), 4000); await wait(400);
       window.scrollTo(0, 0); await wait(150);
       // the sheet's Pass: the board's own decide (boardDecide) on the deck's card, then Back; the next card comes to the front
       // (the count line reads "1 OF 746 · PAGE 1" on a board page before and after — the front card's title is what moves)
@@ -1268,17 +1272,21 @@ const STYLE_PROBES = {
     // Starred · Imported, counts on the words), Import a job its More item (on a phone, a view in the scroller — A245), and
     // search + sort the cartouche's row ([data-market-search]; the sort its [data-board-icon="sort"]).
     if (cfg?.plate) {
+      // ⛔ 47q-MARKET (changed on purpose, owner 11-29): which postings is the sentence's last word (every posting → your
+      // starred → what you imported); the area nav has the one view and More's Import a job; the sort is in the dock's search
+      q("[data-close-deck]")?.click(); await wait(300);
       const nav = q('[data-area-nav="The market"]');
-      const curView = () => qa('[data-area-nav="The market"] [data-area-view]').find(a => a.getAttribute("aria-current") === "page")?.getAttribute("data-area-view") || null;
-      out.views = { inAreaNav: !!nav, buttons: qa('[data-area-nav="The market"] [data-area-view]').filter(a => a.getAttribute("data-area-view") !== "import")
-        .map(a => ({ id: a.getAttribute("data-area-view"), text: a.textContent.trim(), current: a.getAttribute("aria-current") })) };
+      const curView = () => q('[data-word="scope"]')?.getAttribute("data-scope") || null;
+      const scopes = [curView()];
+      for (let i = 0; i < 3; i++) { q('[data-word="scope"]')?.click(); await wait(350); scopes.push(curView()); }
+      out.views = { inAreaNav: !!nav, areaViews: qa('[data-area-nav="The market"] [data-area-view]').filter(a => a.getAttribute("data-area-view") !== "import").map(a => a.textContent.trim()), scopes };
       let imp = qa('[data-area-nav="The market"] [data-area-view="import"]')[0] || null;
       if (!imp) { q('[data-area-nav="The market"] .pl-areanav__more')?.click(); await wait(250);
         imp = qa('[data-area-nav="The market"] [role=menuitem]').find(a => /import a job/i.test(a.textContent)) || null; }
       out.views.importButton = imp?.textContent.trim() || null;
       imp?.click(); await wait(400);
       const ta = q("[data-import-box] textarea");
-      out.importBox = { shown: !!ta, inBoard: !!ta && !!ta.closest("[data-plate-market-openings]"), placeholder: ta?.placeholder || null, overlay: !!q('[role="dialog"] [data-import-box]') };
+      out.importBox = { shown: !!ta, inBoard: !!ta && !!ta.closest("[data-market-section]"), placeholder: ta?.placeholder || null, overlay: !!q('[role="dialog"] [data-import-box]') };
       if (ta) {
         const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, "value").set;
         setter.call(ta, "https://jobs.example.invalid/acme/123"); ta.dispatchEvent(new Event("input", { bubbles: true }));
@@ -1289,19 +1297,21 @@ const STYLE_PROBES = {
         out.importBox.viewAfter = curView();
         q("[data-import-panel] .pl-mk-panel__close")?.click(); await wait(150);
       }
-      const row = q("[data-market-search]");
-      if (row) { row.scrollIntoView({ block: "center" }); await wait(200); }
-      const sort = q('[data-board-icon="sort"]');
-      out.sort = { inSearch: !!sort?.closest("[data-market-search]"), label: sort?.getAttribute("aria-label") || null, hasSvg: !!q("svg", sort), search: !!q("[data-market-search] input") };
-      sort?.click(); await wait(250);
-      const menu = q("#fh-sort");
+      const findOpen = async () => { q('[data-nav-item="search"]')?.click(); await waitFor(() => !!q("[data-dock-find]"), 3000); await wait(150); };
+      await findOpen();
+      const sort = q("[data-find-sort]");
+      out.sort = { inSearch: !!sort?.closest("[data-dock-find]"), label: sort?.textContent.trim() || null, search: !!q("[data-dock-find] input") };
+      sort?.click(); await waitFor(() => !!q("#fh-sort"), 3000); await wait(250);
+      const menu = q("#fh-sort"), sentence = q(".pl-finder__text");
       out.sort.menu = { open: !!menu, rows: qa("#fh-sort [role=radio]").map(r => r.innerText.replace(/\s+/g, " ").trim()),
-        checked: q('#fh-sort [aria-checked="true"]')?.getAttribute("data-sort") ?? null, underField: !!menu && !!sort && box(menu).top >= box(sort).bottom - 1,   // under the sort control (inside the row's padding)
-        menuBox: box(menu), rowBox: box(row), sortBox: box(sort) };
+        checked: q('#fh-sort [aria-checked="true"]')?.getAttribute("data-sort") ?? null, underField: !!menu && !!sentence && box(menu).top >= box(sentence).bottom - 1,   // under the sentence (the word panel's place)
+        menuBox: box(menu), sentenceBox: box(sentence) };
       q('#fh-sort [data-sort="dateDesc"]')?.click(); await wait(300);
-      out.sort.afterPick = { label: q('[data-board-icon="sort"]')?.getAttribute("aria-label"), menuOpen: !!q("#fh-sort") };
-      q('[data-board-icon="sort"]')?.click(); await wait(200);
+      await findOpen();
+      out.sort.afterPick = { label: q("[data-find-sort]")?.textContent.trim() || null, menuOpen: !!q("#fh-sort") };
+      q("[data-find-sort]")?.click(); await waitFor(() => !!q("#fh-sort"), 3000);
       q('#fh-sort [data-sort=""]')?.click(); await wait(300);
+      q("[data-open-deck]")?.click(); await waitFor(() => !!front(), 4000); await wait(400);   // the deck's sheet up again for the swipe
     } else {
     const viewRow = q("[data-board-views]");
     out.views = { below: !!viewRow && box(viewRow).top >= box(q("[data-board-bar]")).bottom - 1,

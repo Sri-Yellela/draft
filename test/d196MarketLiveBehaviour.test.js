@@ -55,8 +55,9 @@ test("d196MarketLiveOpensSheet (real Chrome, the plate market): the opening shee
     assert.equal(p.closedByEsc, true, `${size}: Esc returns to the market`);
     assert.deepEqual([p.backTo, p.backPath], [p.title, "/app/jobs"], `${size}: on the same card`);
     assert.deepEqual([p.openedByEnter, p.closedByBack], [true, true], `${size}: Enter opens; ← Back to the market closes`);
-    assert.equal(p.listOpensSheet, true, `${size}: an Index row opens the same sheet`);
-    assert.match(p.listBackTab || "", /^Index/, `${size}: Back returns to the Index (${p.listBackTab})`);
+    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the postings are bubbles (the Index rows are gone)
+    assert.equal(p.listOpensSheet, true, `${size}: a posting's bubble opens the same sheet`);
+    assert.equal(p.listBackBubbles, true, `${size}: Back returns to the market's bubbles`);
     assert.deepEqual([p.passCloses, p.passAdvanced], [true, true], `${size}: the sheet's Pass decides the deck's card and the next one comes to the front`);
     assert.match(p.passSaid, /^Passed /);
   }
@@ -69,15 +70,17 @@ test("d196MarketLiveBoard (real Chrome, the plate market): the area nav's views,
   for (const size of SIZES) {
     const d = out[size];
     assert.equal(d.views.inAreaNav, true, `${size}: the market's area nav`);
-    assert.deepEqual(d.views.buttons.map(b => b.id), ["picks", "all", "saved", "imported"], `${size}: Today's picks · All jobs · Starred · Imported`);
+    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): one view in the area nav; which postings is the sentence's last word
+    assert.deepEqual(d.views.areaViews, ["The market"], `${size}: the area nav's one view`);
+    assert.deepEqual(d.views.scopes, ["all", "saved", "imported", "all"], `${size}: every posting → your starred → what you imported → every posting`);
     assert.equal(d.views.importButton, "Import a job", `${size}: Import a job is reachable`);
     assert.equal(d.importBox.shown, true, `${size}: the import box opens`); assert.equal(d.importBox.inBoard, true, `${size}: in the openings, not over them`);
     assert.equal(d.importBox.overlay, false);
     assert.equal(d.importBox.noteKind, "ok", `${size}: an import answers on the board`);
-    assert.equal(d.importBox.viewAfter, "imported", `${size}: and the view turns to Imported`);
-    assert.deepEqual([d.sort.inSearch, d.sort.search], [true, true], `${size}: the sort sits beside the search, in the cartouche's row`);
+    assert.equal(d.importBox.viewAfter, "imported", `${size}: and the sentence turns to what you imported`);
+    assert.deepEqual([d.sort.inSearch, d.sort.search], [true, true], `${size}: the sort sits in the dock's search (This page)`);
     assert.equal(d.sort.menu.open, true); assert.ok(d.sort.menu.rows.length >= 4, `${size}: the sort's orders`);
-    assert.equal(d.sort.menu.underField, true, `${size}: the menu opens under the sort control`);
+    assert.equal(d.sort.menu.underField, true, `${size}: the orders open under the sentence`);
     assert.match(d.sort.afterPick.label || "", /Newest/, `${size}: a pick takes`);
     assert.equal(d.hscroll, false, `${size}: no sideways scroll`);
   }

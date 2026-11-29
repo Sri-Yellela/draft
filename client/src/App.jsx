@@ -1,5 +1,6 @@
 // REVAMP v1 — App.jsx
 import { useState, useEffect, useLayoutEffect, useCallback, useMemo, useRef, lazy, Suspense } from "react";
+import { createPortal } from "react-dom";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate, useParams } from "react-router-dom";
 import { api, setAuthContext }   from "./lib/api.js";
 import { notePerson, onPersonChangedElsewhere } from "./lib/personalState.js";   // A148
@@ -514,13 +515,28 @@ function MarketHeroSlot() {
 // cartouche box, its search row and filter chips, the stats box (the fact box on the map holds those numbers), the Deck · Terrain
 // · Index tabs. ⛔ 47q-MARKET (changed on purpose): "Where you’re headed, and what’s there" retired — owner 11-29.
 function MarketSectionSlot({ deck, index }) {
-  const [deckOpen, setDeckOpen] = useState(false);
+  // ?deck=1 is the deck's own address (a link, a bookmark, the dock's probes) — the market opens with the deck's sheet up
+  const [deckOpen, setDeckOpen] = useState(() => { try { return new URLSearchParams(window.location.search).get("deck") === "1"; } catch { return false; } });
+  // closing drops ?deck=1 from the address (so a reload or a shared link doesn't bring the sheet back)
+  const closeDeck = useCallback(() => {
+    setDeckOpen(false);
+    try { const u = new URL(window.location.href); if (u.searchParams.has("deck")) { u.searchParams.delete("deck"); window.history.replaceState(window.history.state, "", u.pathname + u.search + u.hash); } } catch { /* no address to tidy */ }
+  }, []);
   useEffect(() => {
     if (!deckOpen) return undefined;
-    const onKey = (e) => { if (e.key === "Escape") setDeckOpen(false); };
+    // Esc closes the topmost sheet only: a posting opened from the deck (the opening sheet) takes Esc first and the deck stays
+    // up underneath (47q audit: one Esc closed both). While a posting's address is up (/app/jobs/<id>, before its sheet has
+    // mounted) or within 400 ms of one closing, Esc belongs to the posting — a fast Esc after Back never takes the deck too.
+    let postingAt = 0;
+    const onKey = (e) => {
+      if (e.key !== "Escape") return;
+      if (document.querySelector("[data-opening-over]") || /^\/app\/jobs\/[^/]+/.test(window.location.pathname)) { postingAt = performance.now(); return; }
+      if (performance.now() - postingAt < 400) return;
+      closeDeck();
+    };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [deckOpen]);
+  }, [deckOpen, closeDeck]);
   const deckButton = (
     <button type="button" className="pl-finder__deck" aria-haspopup="dialog" aria-expanded={deckOpen} onClick={() => setDeckOpen(true)} data-open-deck="">
       <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24"><rect className="pl-finder__card" x="8" y="2" width="16" height="20" rx="3" transform="rotate(10 16 12)"/><rect className="pl-finder__card" x="5" y="2" width="16" height="20" rx="3" transform="rotate(-4 13 12)"/><rect className="pl-finder__card pl-finder__card--top" x="3" y="3" width="16" height="20" rx="3"/></svg>
@@ -534,15 +550,17 @@ function MarketSectionSlot({ deck, index }) {
         {index}
         <MarketPagerSlot />
       </section>
-      {deckOpen ? (
-        <div className="pl-deck-sheet" role="dialog" aria-modal="true" aria-label="The deck" onClick={(e) => { if (e.target === e.currentTarget) setDeckOpen(false); }}>
+      {/* the sheet is portalled to <body> (in its own PlateRoot, for the plate's tokens): inside the market's PlateRoot it sat
+          under the area nav's stacking and its head was hidden at the top of the screen (47q audit) */}
+      {deckOpen ? createPortal(<PlateRoot className="pl-marketbearing">
+        <div className="pl-deck-sheet" role="dialog" aria-modal="true" aria-label="The deck" onClick={(e) => { if (e.target === e.currentTarget) closeDeck(); }}>
           <div className="pl-deck-sheet__panel">
             <div className="pl-deck-sheet__head"><span className="pl-label">THE DECK · ONE AT A TIME · BEST FIRST</span>
-              <button type="button" className="pl-btn" onClick={() => setDeckOpen(false)} data-close-deck="">Close</button></div>
+              <button type="button" className="pl-btn" onClick={closeDeck} data-close-deck="">Close</button></div>
             {deck}
           </div>
         </div>
-      ) : null}
+      </PlateRoot>, document.body) : null}
     </PlateRoot>
   );
 }

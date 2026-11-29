@@ -67,10 +67,11 @@ export function Dock({ home = { href: "/app/jobs", label: "draft — the market"
         <span className="pl-dock__label">{it.label}</span>
       </>
     );
-    const common = { key: it.id, className: "pl-dock__item", "data-dock-item": it.id, ref: it.itemRef || undefined, ...(it.attrs || null) };
-    if (it.onPress && !it.href) return <button type="button" {...common} onClick={it.onPress}>{inner}</button>;
+    // the key is passed on its own (React warns when a spread object carries it — every page logged it, 47q audit)
+    const common = { className: "pl-dock__item", "data-dock-item": it.id, ref: it.itemRef || undefined, ...(it.attrs || null) };
+    if (it.onPress && !it.href) return <button key={it.id} type="button" {...common} onClick={it.onPress}>{inner}</button>;
     return (
-      <a {...common} href={it.href} aria-current={current === it.id ? "page" : undefined}
+      <a key={it.id} {...common} href={it.href} aria-current={current === it.id ? "page" : undefined}
         onClick={(e) => { if (it.onPress) { if (plainClick(e)) { e.preventDefault(); it.onPress(e); } return; } go(e, it); }}>{inner}</a>
     );
   };
