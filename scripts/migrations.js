@@ -7563,4 +7563,45 @@ export const MIGRATIONS = [
         CREATE INDEX IF NOT EXISTS idx_profile_skill_log_user ON profile_skill_log(user_id, created_at);
       `,
     },
+    {
+      // ⭐ 47q · THE PLAYGROUND (cdx-03b, owner 11-28: "our own leetcode practice env … problem statement code panel nd optimal
+      // solution"; "playground needs to be its own thing"). The problems are written content (content/playground/problems-vN.json,
+      // live on the owner's approval — content/playground/approvals.json); this table holds only the person's own progress:
+      // one row per problem — attempted / solved, the last code they ran per language, how many runs. No code ever runs on
+      // the server (the runner is a browser worker). Goes with the account, in the export, kept on a merge. No model (D190).
+      id: "285_playground_progress",
+      sql: `
+        CREATE TABLE IF NOT EXISTS playground_progress (
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          problem_id  TEXT    NOT NULL,
+          status      TEXT    NOT NULL DEFAULT 'attempted' CHECK (status IN ('attempted', 'solved')),
+          language    TEXT    NOT NULL DEFAULT 'js',
+          code_js     TEXT,
+          code_py     TEXT,
+          runs        INTEGER NOT NULL DEFAULT 0,
+          solved_at   INTEGER,
+          updated_at  INTEGER NOT NULL DEFAULT (unixepoch()),
+          PRIMARY KEY (user_id, problem_id)
+        );
+      `,
+    },
+    {
+      // ⭐ 47q · D204 ATLAS COURSES (owner 11-29: "approved, go with your recs on the courses questions"). The courses are
+      // written content (content/atlas/courses/<id>.json, live on the owner's approval); this is the person's own place in
+      // each lesson. Done = every step walked (the owner's answer (4)); a lesson's check question never gates. Goes with the
+      // account, in the export, kept on a merge. No model (D190).
+      id: "287_lesson_progress",
+      sql: `
+        CREATE TABLE IF NOT EXISTS lesson_progress (
+          user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          course_id     TEXT    NOT NULL,
+          lesson_id     TEXT    NOT NULL,
+          step_reached  INTEGER NOT NULL DEFAULT 0,
+          done_at       INTEGER,
+          updated_at    INTEGER NOT NULL DEFAULT (unixepoch()),
+          PRIMARY KEY (user_id, course_id, lesson_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_lesson_progress_course ON lesson_progress(user_id, course_id);
+      `,
+    },
   ];

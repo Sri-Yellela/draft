@@ -1,0 +1,4 @@
+{
+  "note": "The owner's approvals of Atlas courses (content/atlas/courses/<id>.json, D204). A course listed here is served to everyone; an unlisted one is a draft only an admin previews. Review copy: docs/review/courses-v1.md.",
+  "approved": {}
+}

@@ -30,6 +30,8 @@ import applicationRecordRoutes from "./routes/applicationRecords.js";
 import pipelineRoutes from "./routes/pipeline.js";
 import interviewRoutes from "./routes/interview.js";
 import atlasQuestionRoutes from "./routes/atlasQuestionRoutes.js";   // ⭐ 47m D197 #12: Ask draft's saved route cards (migration 283)
+import playgroundRoutes from "./routes/playground.js";   // ⭐ 47q cdx-03b: the Playground (migration 285)
+import atlasCourseRoutes from "./routes/atlasCourses.js";   // ⭐ 47q D204: Atlas courses (migration 287)
 import inboxRoutes, { createInboundHookRouter } from "./routes/inbox.js";
 import { sweepInbox } from "./services/inbox.js";
 import gmailRoutes from "./routes/gmail.js";
@@ -8256,6 +8258,47 @@ let companyLinker = null;   // ⭐ D179 P4a (45l) — assigned in the migration 
           created_at  INTEGER NOT NULL DEFAULT (unixepoch())
         );
         CREATE INDEX IF NOT EXISTS idx_profile_skill_log_user ON profile_skill_log(user_id, created_at);
+      `,
+    },
+    {
+      // ⭐ 47q · THE PLAYGROUND (cdx-03b, owner 11-28: "our own leetcode practice env … problem statement code panel nd optimal
+      // solution"; "playground needs to be its own thing"). The problems are written content (content/playground/problems-vN.json,
+      // live on the owner's approval — content/playground/approvals.json); this table holds only the person's own progress:
+      // one row per problem — attempted / solved, the last code they ran per language, how many runs. No code ever runs on
+      // the server (the runner is a browser worker). Goes with the account, in the export, kept on a merge. No model (D190).
+      id: "285_playground_progress",
+      sql: `
+        CREATE TABLE IF NOT EXISTS playground_progress (
+          user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          problem_id  TEXT    NOT NULL,
+          status      TEXT    NOT NULL DEFAULT 'attempted' CHECK (status IN ('attempted', 'solved')),
+          language    TEXT    NOT NULL DEFAULT 'js',
+          code_js     TEXT,
+          code_py     TEXT,
+          runs        INTEGER NOT NULL DEFAULT 0,
+          solved_at   INTEGER,
+          updated_at  INTEGER NOT NULL DEFAULT (unixepoch()),
+          PRIMARY KEY (user_id, problem_id)
+        );
+      `,
+    },
+    {
+      // ⭐ 47q · D204 ATLAS COURSES (owner 11-29: "approved, go with your recs on the courses questions"). The courses are
+      // written content (content/atlas/courses/<id>.json, live on the owner's approval); this is the person's own place in
+      // each lesson. Done = every step walked (the owner's answer (4)); a lesson's check question never gates. Goes with the
+      // account, in the export, kept on a merge. No model (D190).
+      id: "287_lesson_progress",
+      sql: `
+        CREATE TABLE IF NOT EXISTS lesson_progress (
+          user_id       INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          course_id     TEXT    NOT NULL,
+          lesson_id     TEXT    NOT NULL,
+          step_reached  INTEGER NOT NULL DEFAULT 0,
+          done_at       INTEGER,
+          updated_at    INTEGER NOT NULL DEFAULT (unixepoch()),
+          PRIMARY KEY (user_id, course_id, lesson_id)
+        );
+        CREATE INDEX IF NOT EXISTS idx_lesson_progress_course ON lesson_progress(user_id, course_id);
       `,
     },
   ];
@@ -17060,6 +17103,8 @@ inboxRoutes(app, db, requireAuth);
 interviewRoutes(app, db, requireAuth);
 // ⭐ 47m (D197 Wave 2 #12): Ask draft's route card — Save to my routes keeps an answer made from a question (the caller's own).
 atlasQuestionRoutes(app, db, requireAuth);
+playgroundRoutes(app, db, requireAuth);
+atlasCourseRoutes(app, db, requireAuth);
 // ⭐ D112 item 8 · notifications: every event stays a `notifications` row (the bell, the SSE badge); by the person's own
 // per-event switches it is also a Web Push (VAPID + RFC 8291 on node:crypto, no vendor — offered only when VAPID_PUBLIC_KEY,
 // VAPID_PRIVATE_KEY and VAPID_SUBJECT are set) and an email through the Resend sender. services/notify.js, routes/notify.js.

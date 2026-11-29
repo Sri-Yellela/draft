@@ -4,6 +4,7 @@ export const ICON_PATHS = Object.freeze({
   home: "M4 11l8-7 8 7v9H4z M10 20v-5h4v5",
   atlas: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M3 12h18 M12 3c3 3 3 15 0 18 M12 3c-3 3-3 15 0 18",
   interview: "M9 4h6v8a3 3 0 0 1-6 0z M6 11a6 6 0 0 0 12 0 M12 17v3",
+  playground: "M8 7l-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16",   // 47q: the Playground's </> (the approved board's dock item)
   network: "M9 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6z M16.5 11a2.5 2.5 0 1 0 0-5 M3.5 19c.8-3 3-4.5 5.5-4.5s4.7 1.5 5.5 4.5 M14.5 15c2.6-.4 4.6.9 5.5 3.5",
   ask: "M5 5h14v10H10l-4 4v-4H5z",
   picks: "M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z",

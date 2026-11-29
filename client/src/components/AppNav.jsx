@@ -53,15 +53,16 @@ import "./AppNav.css";
 
 // ⭐ D167: the names, and nothing under them. The jobs are "draft" (the mark draws out into /draft); the tracker is the
 // house, "Home"; Interview is the new page (/app/interview — the d167-profile lane builds the page and its route).
-export const DOCK_NAMES = Object.freeze({ today: "draft", "auto-apply" : "Home", atlas: "Atlas", interview: "Interview", network: "Network", feed: "Feed", messages: "Messages" });   // (the id, spaced for the D6 guard)
+export const DOCK_NAMES = Object.freeze({ today: "draft", "auto-apply" : "Home", atlas: "Atlas", interview: "Interview", playground: "Playground", network: "Network", feed: "Feed", messages: "Messages" });   // (the id, spaced for the D6 guard)
 // The places, in the dock's order (D167). Profile is not a tab: ProfileItem draws it after the tabs. ⭐ D190 (owner 11-15:
 // Tiny replaces Ask draft, floating): D167's sixth place, Ask draft after a divider, left the dock — Tiny is the fox bubble
 // at the bottom-right (TinyBubble).
 export const NETWORK_PATH = "/app/network";   // D180 P1
 export const FEED_PATH = "/app/feed";   // 46f: the feed's own page
 export const MESSAGES_PATH = "/app/messages";   // 46f: messages' own page
-export const DOCK_PLACES = Object.freeze(["today", "auto-apply", "atlas", "interview", "profile"]);
+export const DOCK_PLACES = Object.freeze(["today", "auto-apply", "atlas", "interview", "playground", "profile"]);   // ⭐ 47q: + the Playground
 export const INTERVIEW_PATH = "/app/interview";
+export const PLAYGROUND_PATH = "/app/playground";   // ⭐ 47q cdx-03d: its own module and dock item, after Interview
 // ⭐ D167 · the open dock's width, the gaps and where the dock goes — one pure module (dockPlace.js), so the rule is
 // tested without a browser.
 import { DOCK_RAIL_PX, DOCK_EDGE_PX, SIDE_MIN_PX, PHONE_MAX_PX, dockPlace } from "./dockPlace.js";
@@ -78,8 +79,8 @@ export const ABOUT_HREF = "/app/profile/about#profile-about";
 // ⭐ D197 #1: the places' line drawings are the plate's (plate/icons.jsx — the Shell board's own paths, stroked in the
 // plate's ink); the dock itself is the plate's one Dock (plate/Shell.jsx), drawn inside a PlateRoot (the plate tokens,
 // in the person's theme's palette — D196 THEMES).
-const DOCK_ICON = Object.freeze({ "auto-apply" : "home", atlas: "atlas", interview: "interview", network: "network", feed: "feed", messages: "messages" });   // (the id, spaced for the D6 guard)
-const pathOf = (id) => (id === "interview" ? INTERVIEW_PATH : id === "network" ? NETWORK_PATH : id === "feed" ? FEED_PATH : id === "messages" ? MESSAGES_PATH : undefined);
+const DOCK_ICON = Object.freeze({ "auto-apply" : "home", atlas: "atlas", interview: "interview", playground: "playground", network: "network", feed: "feed", messages: "messages" });   // (the id, spaced for the D6 guard)
+const pathOf = (id) => (id === "interview" ? INTERVIEW_PATH : id === "playground" ? PLAYGROUND_PATH : id === "network" ? NETWORK_PATH : id === "feed" ? FEED_PATH : id === "messages" ? MESSAGES_PATH : undefined);
 
 // ⭐ 45n (owner 11-08) · THE DOCK'S SEARCH — companies, people (public profiles, with workplace · school), roles,
 // technologies and titles, the one grouped list (UsbSuggest). A company or a person opens its page; a role, a technology or
@@ -170,12 +171,17 @@ function placesOf(tabs, network = false, netUnread = 0) {
     const i = list.findIndex((t) => t.id === "atlas");
     list.splice(i < 0 ? list.length : i + 1, 0, { id: "interview", label: "Interview" });
   }
+  // ⭐ 47q (owner 11-28: "playground needs to be its own thing not to be twirled with interview"): its own place, after Interview
+  if (!list.some((t) => t.id === "playground")) {
+    const i = list.findIndex((t) => t.id === "interview");
+    list.splice(i < 0 ? list.length : i + 1, 0, { id: "playground", label: "Playground" });
+  }
   // ⭐ D180 P1 (45o, the spec: "a new dock item, Network, between Interview and Profile"): ONLY while the network switch is
   // on — with it off (the default) the dock is exactly as before.
   // ⭐ 46f (owner 11-11: "a page for feed and messaging into the menu with their own pages"): Feed and Messages follow
   // Network as their own places, under the same switch; the unread count is Messages' now (it is where they are read).
   if (network && !list.some((t) => t.id === "network")) {
-    const i = list.findIndex((t) => t.id === "interview");
+    const i = list.findIndex((t) => t.id === "playground");
     list.splice(i < 0 ? list.length : i + 1, 0, { id: "network", label: "Network" }, { id: "feed", label: "Feed" },
       { id: "messages", label: "Messages", badge: netUnread || 0, badgeLabel: netUnread ? `${netUnread} unread` : undefined });
   }
@@ -557,6 +563,7 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
   const go = useCallback((id, href) => {
     setWide(false); closePeek();
     if (id === "interview" && !hrefForTab?.(id)) { navigate(href || INTERVIEW_PATH); return; }
+    if (id === "playground") { navigate(href || PLAYGROUND_PATH); return; }   // ⭐ 47q
     if (id === "network") { navigate(href || NETWORK_PATH); return; }   // D180 P1
     if (id === "feed" || id === "messages") { navigate(href || (id === "feed" ? FEED_PATH : MESSAGES_PATH)); return; }   // 46f
     onTabChange?.(id);

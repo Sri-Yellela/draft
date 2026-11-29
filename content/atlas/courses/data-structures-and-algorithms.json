@@ -1,0 +1,2251 @@
+{
+  "id": "data-structures-and-algorithms",
+  "title": "Data structures and algorithms",
+  "region": "VI",
+  "line": "Every idea the coding rounds lean on, one short lesson at a time: a drawing that changes one thing per step, the words for it, and the code that does it.",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "foundations",
+      "title": "Foundations",
+      "line": "How work grows with the input; memory and pointers; recursion.",
+      "lessons": [
+        {
+          "id": "big-o-acted-out",
+          "title": "Big O, acted out",
+          "minutes": 7,
+          "teaches": [
+            "big-o-notation"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "The question",
+              "tag": "setup",
+              "say": [
+                "Seven structures, four jobs. Which one finds a value fastest?",
+                "Most people say an array, because it is indexed. Close — but not enough."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "array",
+                      "value": 1
+                    },
+                    {
+                      "label": "list",
+                      "value": 1
+                    },
+                    {
+                      "label": "hash map",
+                      "value": 1
+                    },
+                    {
+                      "label": "tree",
+                      "value": 1
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "read the 4th item",
+                  "find a value",
+                  "add one in the middle",
+                  "remove one"
+                ],
+                "lit": []
+              }
+            },
+            {
+              "title": "Reading by position",
+              "tag": "step",
+              "say": [
+                "Reading the 4th item: an array jumps straight there in one step. A linked list has to hop from the start, one node at a time."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "array",
+                      "value": 1
+                    },
+                    {
+                      "label": "list",
+                      "value": 4
+                    }
+                  ],
+                  "lit": [
+                    "array"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "read the 4th item",
+                  "find a value",
+                  "add one in the middle",
+                  "remove one"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Finding a value",
+              "tag": "step",
+              "say": [
+                "Finding a value: an array checks every item until it meets it. A hash map works out the bucket and looks once."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "array",
+                      "value": 8
+                    },
+                    {
+                      "label": "hash map",
+                      "value": 1
+                    },
+                    {
+                      "label": "tree",
+                      "value": 3
+                    }
+                  ],
+                  "lit": [
+                    "hash map"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "read the 4th item",
+                  "find a value",
+                  "add one in the middle",
+                  "remove one"
+                ],
+                "lit": [
+                  2
+                ]
+              },
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "“Indexed” helps only when you know the position. Finding by value is a different job."
+              }
+            },
+            {
+              "title": "Adding in the middle",
+              "tag": "step",
+              "say": [
+                "Adding in the middle of an array shifts everything after it along. A list just re-points one link."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "array",
+                      "value": 5
+                    },
+                    {
+                      "label": "list",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "list"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "read the 4th item",
+                  "find a value",
+                  "add one in the middle",
+                  "remove one"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Removing",
+              "tag": "step",
+              "say": [
+                "Removing works the same way: shift the array back, or unlink one node of the list."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "array",
+                      "value": 5
+                    },
+                    {
+                      "label": "list",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "list"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "read the 4th item",
+                  "find a value",
+                  "add one in the middle",
+                  "remove one"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Count the steps",
+              "tag": "idea",
+              "say": [
+                "A sorted tree halves what is left at every step: among 7 values, any one is found in 3 looks, not 7.",
+                "That halving is what O(log n) means."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "scan",
+                      "value": 7
+                    },
+                    {
+                      "label": "tree",
+                      "value": 3
+                    }
+                  ],
+                  "lit": [
+                    "tree"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "read the 4th item",
+                  "find a value",
+                  "add one in the middle",
+                  "remove one"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "There is no fastest structure — only the fastest for a job. Name the job first, then pick: position → array, value → hash map, order → tree."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "array",
+                      "value": 1
+                    },
+                    {
+                      "label": "hash map",
+                      "value": 1
+                    },
+                    {
+                      "label": "tree",
+                      "value": 3
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "read the 4th item",
+                  "find a value",
+                  "add one in the middle",
+                  "remove one"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "memory-and-pointers",
+          "title": "Memory and pointers",
+          "minutes": 8,
+          "teaches": [
+            "pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "recursion-one-call-at-a-time",
+          "title": "Recursion, one call at a time",
+          "minutes": 8,
+          "teaches": [
+            "recursion"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "bits-and-bytes",
+          "title": "Bits and bytes",
+          "minutes": 7,
+          "teaches": [
+            "bit-manipulation"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "arrays-and-strings",
+      "title": "Arrays and strings",
+      "line": "Two pointers, sliding windows, prefix sums, in-place moves.",
+      "lessons": [
+        {
+          "id": "an-array-in-memory",
+          "title": "An array in memory",
+          "minutes": 6,
+          "teaches": [
+            "arrays-and-hashing"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "strings-are-arrays-of-characters",
+          "title": "Strings are arrays of characters",
+          "minutes": 6,
+          "teaches": [
+            "arrays-and-hashing"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "two-pointers-from-both-ends",
+          "title": "Two pointers from both ends",
+          "minutes": 7,
+          "teaches": [
+            "two-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "two-pointers-at-two-speeds",
+          "title": "Two pointers at two speeds",
+          "minutes": 7,
+          "teaches": [
+            "two-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-window-that-slides",
+          "title": "A window that slides",
+          "minutes": 8,
+          "teaches": [
+            "sliding-window"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-window-that-grows-and-shrinks",
+          "title": "A window that grows and shrinks",
+          "minutes": 8,
+          "teaches": [
+            "sliding-window"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "prefix-sums",
+          "title": "Prefix sums",
+          "minutes": 7,
+          "teaches": [
+            "prefix-sums"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "moving-things-in-place",
+          "title": "Moving things in place",
+          "minutes": 6,
+          "teaches": [
+            "two-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "rotating-and-reversing",
+          "title": "Rotating and reversing",
+          "minutes": 6,
+          "teaches": [
+            "math-and-geometry"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "walking-a-grid",
+          "title": "Walking a grid",
+          "minutes": 7,
+          "teaches": [
+            "math-and-geometry"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "linked-lists",
+      "title": "Linked lists",
+      "line": "Nodes and next pointers; reversing, merging, finding the middle.",
+      "lessons": [
+        {
+          "id": "nodes-and-next-pointers",
+          "title": "Nodes and next pointers",
+          "minutes": 6,
+          "teaches": [
+            "linked-lists-and-fast-slow-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "reversing-a-list",
+          "title": "Reversing a list",
+          "minutes": 7,
+          "teaches": [
+            "linked-lists-and-fast-slow-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "merging-two-sorted-lists",
+          "title": "Merging two sorted lists",
+          "minutes": 7,
+          "teaches": [
+            "linked-lists-and-fast-slow-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "fast-and-slow-pointers",
+          "title": "Fast and slow pointers",
+          "minutes": 7,
+          "teaches": [
+            "linked-lists-and-fast-slow-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "finding-a-cycle",
+          "title": "Finding a cycle",
+          "minutes": 6,
+          "teaches": [
+            "linked-lists-and-fast-slow-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "the-dummy-head",
+          "title": "The dummy head",
+          "minutes": 5,
+          "teaches": [
+            "linked-lists-and-fast-slow-pointers"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "stacks-and-queues",
+      "title": "Stacks and queues",
+      "line": "Last in first out, first in first out, and the monotonic stack.",
+      "lessons": [
+        {
+          "id": "last-in-first-out",
+          "title": "Last in, first out",
+          "minutes": 6,
+          "teaches": [
+            "stacks-and-monotonic-stacks"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "matching-brackets",
+          "title": "Matching brackets",
+          "minutes": 6,
+          "teaches": [
+            "stacks-and-monotonic-stacks"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "first-in-first-out",
+          "title": "First in, first out",
+          "minutes": 6,
+          "teaches": [
+            "queues-and-ring-buffers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-ring-buffer",
+          "title": "A ring buffer",
+          "minutes": 7,
+          "teaches": [
+            "queues-and-ring-buffers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-queue-from-two-stacks",
+          "title": "A queue from two stacks",
+          "minutes": 6,
+          "teaches": [
+            "queues-and-ring-buffers"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "the-monotonic-stack",
+          "title": "The monotonic stack",
+          "minutes": 8,
+          "teaches": [
+            "stacks-and-monotonic-stacks"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "next-greater-element",
+          "title": "Next greater element",
+          "minutes": 7,
+          "teaches": [
+            "stacks-and-monotonic-stacks"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "hashing",
+      "title": "Hashing",
+      "line": "Turning a key into a slot: lookups, counting, sets, collisions.",
+      "lessons": [
+        {
+          "id": "how-a-table-finds-anything",
+          "title": "How a table finds anything",
+          "minutes": 5,
+          "teaches": [
+            "arrays-and-hashing"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "A row of boxes",
+              "tag": "setup",
+              "say": [
+                "Picture eight numbered boxes in a row, 0 to 7. You can open any box at once if you know its number.",
+                "That is all an array is: a row of places you reach by position."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "box = table[i]   // one step, whatever i is"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Looking without a number",
+              "tag": "idea",
+              "say": [
+                "Now someone asks: which box holds “owl”? With no number to go on, you open box 0, then 1, then 2…",
+                "On a long row that is a long walk. The work grows with the number of boxes."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0
+                    },
+                    {
+                      "key": "dog",
+                      "slot": 2
+                    },
+                    {
+                      "key": "owl",
+                      "slot": 5,
+                      "hover": true
+                    }
+                  ],
+                  "probe": 0
+                }
+              },
+              "code": {
+                "lines": [
+                  "for i in 0 … size − 1:",
+                  "if table[i] holds key: return i"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Let the key say where",
+              "tag": "idea",
+              "say": [
+                "What if the key itself told you its box? Turn “owl” into a number by a fixed rule, and that number names the box.",
+                "The rule is called a hash function. Same key in, same number out, every time."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "owl",
+                      "slot": 2,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "slot = hash(key) mod size",
+                  "return table[slot]"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "One step, whatever the size",
+              "tag": "step",
+              "say": [
+                "Now finding “owl” is: work out its number, open that one box. Two steps on a table of 8, and still two on a table of a million.",
+                "That is why people call a lookup in a hash table constant time, O(1)."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0
+                    },
+                    {
+                      "key": "owl",
+                      "slot": 2,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "slot = hash(key) mod size",
+                  "return table[slot]"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              },
+              "callout": {
+                "kicker": "WHY IT MATTERS",
+                "text": "Most “make this faster” interview answers start by swapping a search through a list for one look in a table."
+              }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "A table is boxes plus a rule. The rule turns a key into a box number, so you never search.",
+                "Next lesson: what that rule looks like, and what happens when two keys want the same box."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0
+                    },
+                    {
+                      "key": "dog",
+                      "slot": 2
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "slot = hash(key) mod size"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "putting-a-key-away",
+          "title": "Putting a key away",
+          "minutes": 6,
+          "teaches": [
+            "arrays-and-hashing"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "The table",
+              "tag": "setup",
+              "say": [
+                "A table of 8 empty slots, numbered 0 to 7. We want to put three words away so we can find them again: cat, dog and owl."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "put(key, value):",
+                  "n = hash(key)",
+                  "slot = n mod size",
+                  "if table[slot] is empty:",
+                  "table[slot] = (key, value)",
+                  "else:   // a collision",
+                  "chain (key, value) onto table[slot]"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Turn the key into a number",
+              "tag": "step",
+              "say": [
+                "Our rule adds up each letter’s place in the alphabet. c is 3, a is 1, t is 20, so “cat” becomes 24.",
+                "Any rule works if the same key always gives the same number."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "put(key, value):",
+                  "n = hash(key)",
+                  "slot = n mod size",
+                  "if table[slot] is empty:",
+                  "table[slot] = (key, value)",
+                  "else:   // a collision",
+                  "chain (key, value) onto table[slot]"
+                ],
+                "lit": [
+                  2
+                ]
+              },
+              "callout": {
+                "kicker": "THE RULE",
+                "text": "Real tables use rules that scatter keys far more evenly than adding letters — but the idea is the same."
+              }
+            },
+            {
+              "title": "Fold it into a slot",
+              "tag": "step",
+              "say": [
+                "24 is bigger than the table, so we fold it in: the remainder after dividing by 8. 24 mod 8 is 0, so “cat” belongs in slot 0."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "put(key, value):",
+                  "n = hash(key)",
+                  "slot = n mod size",
+                  "if table[slot] is empty:",
+                  "table[slot] = (key, value)",
+                  "else:   // a collision",
+                  "chain (key, value) onto table[slot]"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Put it away",
+              "tag": "step",
+              "say": [
+                "Slot 0 is empty, so “cat” goes straight in. Then “dog”: 4 + 15 + 7 = 26, and 26 mod 8 is 2 — into slot 2."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0
+                    },
+                    {
+                      "key": "dog",
+                      "slot": 2,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "put(key, value):",
+                  "n = hash(key)",
+                  "slot = n mod size",
+                  "if table[slot] is empty:",
+                  "table[slot] = (key, value)",
+                  "else:   // a collision",
+                  "chain (key, value) onto table[slot]"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Two keys, one slot",
+              "tag": "catch",
+              "say": [
+                "Now “owl”: 15 + 23 + 12 = 50, and 50 mod 8 is 2 — the slot “dog” already holds. Two different keys, one slot: a collision.",
+                "It is not a mistake. With more keys than slots it is certain; the table only has to decide what to do."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0
+                    },
+                    {
+                      "key": "dog",
+                      "slot": 2
+                    },
+                    {
+                      "key": "owl",
+                      "slot": 2,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "put(key, value):",
+                  "n = hash(key)",
+                  "slot = n mod size",
+                  "if table[slot] is empty:",
+                  "table[slot] = (key, value)",
+                  "else:   // a collision",
+                  "chain (key, value) onto table[slot]"
+                ],
+                "lit": [
+                  6
+                ]
+              },
+              "callout": {
+                "kicker": "HOW OFTEN",
+                "text": "On 8 slots, the 4th key you add is already more likely than not to land on a taken slot."
+              }
+            },
+            {
+              "title": "Chain them",
+              "tag": "step",
+              "say": [
+                "One answer is to let a slot hold a short list. “owl” joins “dog” in slot 2 as a chain: dog, then owl.",
+                "The table stays fast as long as the chains stay short — which is why tables grow when they fill up."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0
+                    },
+                    {
+                      "key": "dog",
+                      "slot": 2
+                    },
+                    {
+                      "key": "owl",
+                      "slot": 2,
+                      "chain": 1,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "put(key, value):",
+                  "n = hash(key)",
+                  "slot = n mod size",
+                  "if table[slot] is empty:",
+                  "table[slot] = (key, value)",
+                  "else:   // a collision",
+                  "chain (key, value) onto table[slot]"
+                ],
+                "lit": [
+                  6,
+                  7
+                ]
+              }
+            },
+            {
+              "title": "Find it again",
+              "tag": "recap",
+              "say": [
+                "To find “owl”, run the same rule: 50, slot 2. Walk the short chain there — dog, owl — and stop when the key matches.",
+                "Same rule in, same slot out. That is the whole trick."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "cat",
+                      "slot": 0
+                    },
+                    {
+                      "key": "dog",
+                      "slot": 2
+                    },
+                    {
+                      "key": "owl",
+                      "slot": 2,
+                      "chain": 1,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "get(key):",
+                  "slot = hash(key) mod size",
+                  "for each (k, v) in table[slot]:",
+                  "if k == key: return v",
+                  "return nothing"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "two-sums-in-one-pass",
+          "title": "Two sums in one pass",
+          "minutes": 7,
+          "teaches": [
+            "arrays-and-hashing"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "The question",
+              "tag": "setup",
+              "say": [
+                "Given a list of numbers and a target, find two positions whose numbers add up to the target. Our list: 4, 11, 7, 2. Target: 9."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairSum(nums, target):",
+                  "seen = empty table",
+                  "for i, x in nums:",
+                  "need = target − x",
+                  "if need in seen: return [seen[need], i]",
+                  "seen[x] = i"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "The slow way",
+              "tag": "idea",
+              "say": [
+                "Try every pair: 4 with 11, 4 with 7, 4 with 2… For n numbers that is about n² ⁄ 2 checks.",
+                "We can do it in one walk if we remember what we have already seen."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairSum(nums, target):",
+                  "seen = empty table",
+                  "for i, x in nums:",
+                  "need = target − x",
+                  "if need in seen: return [seen[need], i]",
+                  "seen[x] = i"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Ask before you store",
+              "tag": "step",
+              "say": [
+                "Take 4. To reach 9 it needs a 5. Is 5 in the table? No. So store 4 (in slot 4, since 4 mod 8 is 4) with its position, 0."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "4→0",
+                      "slot": 4,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairSum(nums, target):",
+                  "seen = empty table",
+                  "for i, x in nums:",
+                  "need = target − x",
+                  "if need in seen: return [seen[need], i]",
+                  "seen[x] = i"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Keep walking",
+              "tag": "step",
+              "say": [
+                "11 needs −2: not there, store 11 (slot 3). 7 needs 2: not there yet, store 7 (slot 7)."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "4→0",
+                      "slot": 4
+                    },
+                    {
+                      "key": "11→1",
+                      "slot": 3
+                    },
+                    {
+                      "key": "7→2",
+                      "slot": 7,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairSum(nums, target):",
+                  "seen = empty table",
+                  "for i, x in nums:",
+                  "need = target − x",
+                  "if need in seen: return [seen[need], i]",
+                  "seen[x] = i"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "The match",
+              "tag": "step",
+              "say": [
+                "Now 2. It needs a 7 — and 7 is in the table, at position 2. The answer is positions 2 and 3.",
+                "One walk, one look in the table per number: O(n) time, O(n) space."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "4→0",
+                      "slot": 4
+                    },
+                    {
+                      "key": "11→1",
+                      "slot": 3
+                    },
+                    {
+                      "key": "7→2",
+                      "slot": 7,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairSum(nums, target):",
+                  "seen = empty table",
+                  "for i, x in nums:",
+                  "need = target − x",
+                  "if need in seen: return [seen[need], i]",
+                  "seen[x] = i"
+                ],
+                "lit": [
+                  5
+                ]
+              },
+              "callout": {
+                "kicker": "THE PATTERN",
+                "text": "“Have I already seen what I need?” — a table turns that question into one step."
+              }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "Walk once. For each number, ask the table for its partner, then put the number away. The table is your memory of the walk so far."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "4→0",
+                      "slot": 4
+                    },
+                    {
+                      "key": "11→1",
+                      "slot": 3
+                    },
+                    {
+                      "key": "7→2",
+                      "slot": 7
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairSum(nums, target):",
+                  "seen = empty table",
+                  "for i, x in nums:",
+                  "need = target − x",
+                  "if need in seen: return [seen[need], i]",
+                  "seen[x] = i"
+                ],
+                "lit": [
+                  2,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "counting-with-a-table",
+          "title": "Counting with a table",
+          "minutes": 6,
+          "teaches": [
+            "arrays-and-hashing"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "What we want",
+              "tag": "setup",
+              "say": [
+                "How many times does each letter appear in “banana”? A table keyed by letter, holding a count, answers it in one walk."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "count(word):",
+                  "counts = empty table",
+                  "for ch in word:",
+                  "counts[ch] = counts.get(ch, 0) + 1",
+                  "return counts"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "The first letters",
+              "tag": "step",
+              "say": [
+                "b is new: counts[b] = 1 (b is 2, slot 2). a is new: counts[a] = 1 (slot 1). n is new: counts[n] = 1 (14 mod 8, slot 6)."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "b:1",
+                      "slot": 2
+                    },
+                    {
+                      "key": "a:1",
+                      "slot": 1
+                    },
+                    {
+                      "key": "n:1",
+                      "slot": 6,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "count(word):",
+                  "counts = empty table",
+                  "for ch in word:",
+                  "counts[ch] = counts.get(ch, 0) + 1",
+                  "return counts"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Seen before",
+              "tag": "step",
+              "say": [
+                "The next a lands in slot 1 again and finds itself there, so its count goes up to 2. Then n goes up to 2, and a to 3."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "b:1",
+                      "slot": 2
+                    },
+                    {
+                      "key": "a:3",
+                      "slot": 1,
+                      "hover": true
+                    },
+                    {
+                      "key": "n:2",
+                      "slot": 6
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "count(word):",
+                  "counts = empty table",
+                  "for ch in word:",
+                  "counts[ch] = counts.get(ch, 0) + 1",
+                  "return counts"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Read the answer",
+              "tag": "step",
+              "say": [
+                "b 1, a 3, n 2. Each letter cost one look, so the whole count is O(n) for a word of n letters."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "b:1",
+                      "slot": 2
+                    },
+                    {
+                      "key": "a:3",
+                      "slot": 1
+                    },
+                    {
+                      "key": "n:2",
+                      "slot": 6
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "count(word):",
+                  "counts = empty table",
+                  "for ch in word:",
+                  "counts[ch] = counts.get(ch, 0) + 1",
+                  "return counts"
+                ],
+                "lit": [
+                  5
+                ]
+              },
+              "callout": {
+                "kicker": "WHERE IT SHOWS UP",
+                "text": "Anagrams, the most common item, and “is this a permutation of that” all start with a count."
+              }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "A counting table is a table whose values are numbers: look the key up, add one, put it back."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "b:1",
+                      "slot": 2
+                    },
+                    {
+                      "key": "a:3",
+                      "slot": 1
+                    },
+                    {
+                      "key": "n:2",
+                      "slot": 6
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "count(word):",
+                  "counts = empty table",
+                  "for ch in word:",
+                  "counts[ch] = counts.get(ch, 0) + 1",
+                  "return counts"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "sets-keys-with-no-values",
+          "title": "Sets: keys with no values",
+          "minutes": 6,
+          "teaches": [
+            "arrays-and-hashing"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Keys with no values",
+              "tag": "setup",
+              "say": [
+                "Sometimes you only need to know whether you have met a key before. A set is a table that keeps keys and nothing else."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasRepeat(nums):",
+                  "seen = empty set",
+                  "for x in nums:",
+                  "if x in seen: return true",
+                  "add x to seen",
+                  "return false"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Add as you go",
+              "tag": "step",
+              "say": [
+                "Does 5, 1, 9, 1 hold a repeat? 5 is new: add it (slot 5). 1 is new: add it (slot 1)."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "5",
+                      "slot": 5
+                    },
+                    {
+                      "key": "1",
+                      "slot": 1,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasRepeat(nums):",
+                  "seen = empty set",
+                  "for x in nums:",
+                  "if x in seen: return true",
+                  "add x to seen",
+                  "return false"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "A shared slot is not a repeat",
+              "tag": "catch",
+              "say": [
+                "9 folds into slot 1 too (9 mod 8 is 1). Slot 1 is taken — but by 1, not 9. A collision is not a repeat, so 9 joins the chain."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "5",
+                      "slot": 5
+                    },
+                    {
+                      "key": "1",
+                      "slot": 1
+                    },
+                    {
+                      "key": "9",
+                      "slot": 1,
+                      "chain": 1,
+                      "hover": true
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasRepeat(nums):",
+                  "seen = empty set",
+                  "for x in nums:",
+                  "if x in seen: return true",
+                  "add x to seen",
+                  "return false"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "The repeat",
+              "tag": "step",
+              "say": [
+                "Then 1 again: slot 1, walk the chain — 1 is there. Return true. One look per number: O(n)."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "5",
+                      "slot": 5
+                    },
+                    {
+                      "key": "1",
+                      "slot": 1,
+                      "hover": true
+                    },
+                    {
+                      "key": "9",
+                      "slot": 1,
+                      "chain": 1
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasRepeat(nums):",
+                  "seen = empty set",
+                  "for x in nums:",
+                  "if x in seen: return true",
+                  "add x to seen",
+                  "return false"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "Ask the set, then add. A set answers “seen it?” in one step, and a collision only means a short walk, never a wrong answer."
+              ],
+              "scene": {
+                "primitive": "slots",
+                "state": {
+                  "size": 8,
+                  "keys": [
+                    {
+                      "key": "5",
+                      "slot": 5
+                    },
+                    {
+                      "key": "1",
+                      "slot": 1
+                    },
+                    {
+                      "key": "9",
+                      "slot": 1,
+                      "chain": 1
+                    }
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasRepeat(nums):",
+                  "seen = empty set",
+                  "for x in nums:",
+                  "if x in seen: return true",
+                  "add x to seen",
+                  "return false"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "n": 6,
+      "id": "trees",
+      "title": "Trees",
+      "line": "Roots and children; walks in every order; binary search trees.",
+      "lessons": [
+        {
+          "id": "roots-children-and-leaves",
+          "title": "Roots, children and leaves",
+          "minutes": 6,
+          "teaches": [
+            "trees-and-tree-traversal"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "depth-first-walks",
+          "title": "Depth-first walks",
+          "minutes": 8,
+          "teaches": [
+            "trees-and-tree-traversal"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "level-by-level",
+          "title": "Level by level",
+          "minutes": 7,
+          "teaches": [
+            "trees-and-tree-traversal"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "how-deep-is-a-tree",
+          "title": "How deep is a tree",
+          "minutes": 6,
+          "teaches": [
+            "trees-and-tree-traversal"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "binary-search-trees",
+          "title": "Binary search trees",
+          "minutes": 8,
+          "teaches": [
+            "binary-search-trees-and-balanced-trees"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "checking-a-search-tree",
+          "title": "Checking a search tree",
+          "minutes": 7,
+          "teaches": [
+            "binary-search-trees-and-balanced-trees"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "keeping-a-tree-balanced",
+          "title": "Keeping a tree balanced",
+          "minutes": 9,
+          "teaches": [
+            "binary-search-trees-and-balanced-trees"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "tries-trees-of-letters",
+          "title": "Tries: trees of letters",
+          "minutes": 9,
+          "teaches": [
+            "tries"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 7,
+      "id": "heaps",
+      "title": "Heaps",
+      "line": "The smallest on top, always; the top k; merging sorted streams.",
+      "lessons": [
+        {
+          "id": "the-smallest-on-top",
+          "title": "The smallest on top",
+          "minutes": 6,
+          "teaches": [
+            "heaps-and-priority-queues"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "pushing-and-popping",
+          "title": "Pushing and popping",
+          "minutes": 7,
+          "teaches": [
+            "heaps-and-priority-queues"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-heap-inside-an-array",
+          "title": "A heap inside an array",
+          "minutes": 7,
+          "teaches": [
+            "heaps-and-priority-queues"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "the-top-k",
+          "title": "The top k",
+          "minutes": 6,
+          "teaches": [
+            "heaps-and-priority-queues"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "merging-sorted-streams",
+          "title": "Merging sorted streams",
+          "minutes": 7,
+          "teaches": [
+            "heaps-and-priority-queues"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-running-median",
+          "title": "A running median",
+          "minutes": 7,
+          "teaches": [
+            "heaps-and-priority-queues"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 8,
+      "id": "graphs",
+      "title": "Graphs",
+      "line": "Things joined by edges; breadth and depth first; shortest paths.",
+      "lessons": [
+        {
+          "id": "things-joined-by-edges",
+          "title": "Things joined by edges",
+          "minutes": 6,
+          "teaches": [
+            "graphs-bfs-and-dfs"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "storing-a-graph",
+          "title": "Storing a graph",
+          "minutes": 7,
+          "teaches": [
+            "graphs-bfs-and-dfs"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "breadth-first",
+          "title": "Breadth first",
+          "minutes": 8,
+          "teaches": [
+            "graphs-bfs-and-dfs"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "depth-first",
+          "title": "Depth first",
+          "minutes": 8,
+          "teaches": [
+            "graphs-bfs-and-dfs"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "islands-in-a-grid",
+          "title": "Islands in a grid",
+          "minutes": 7,
+          "teaches": [
+            "graphs-bfs-and-dfs"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "spreading-in-waves",
+          "title": "Spreading in waves",
+          "minutes": 7,
+          "teaches": [
+            "graphs-bfs-and-dfs"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "ordering-with-prerequisites",
+          "title": "Ordering with prerequisites",
+          "minutes": 8,
+          "teaches": [
+            "topological-sort"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "spotting-a-cycle",
+          "title": "Spotting a cycle",
+          "minutes": 7,
+          "teaches": [
+            "topological-sort"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "union-find",
+          "title": "Union-find",
+          "minutes": 8,
+          "teaches": [
+            "union-find"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "shortest-paths-with-weights",
+          "title": "Shortest paths with weights",
+          "minutes": 9,
+          "teaches": [
+            "shortest-paths-and-spanning-trees"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "paths-with-a-step-limit",
+          "title": "Paths with a step limit",
+          "minutes": 8,
+          "teaches": [
+            "shortest-paths-and-spanning-trees"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "spanning-trees",
+          "title": "Spanning trees",
+          "minutes": 8,
+          "teaches": [
+            "shortest-paths-and-spanning-trees"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "choosing-the-right-walk",
+          "title": "Choosing the right walk",
+          "minutes": 6,
+          "teaches": [
+            "graphs-bfs-and-dfs"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 9,
+      "id": "sorting-and-searching",
+      "title": "Sorting and searching",
+      "line": "Merge, quick and counting sorts; binary search on anything.",
+      "lessons": [
+        {
+          "id": "why-sorting-helps",
+          "title": "Why sorting helps",
+          "minutes": 5,
+          "teaches": [
+            "sorting"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "merge-sort",
+          "title": "Merge sort",
+          "minutes": 8,
+          "teaches": [
+            "sorting",
+            "divide-and-conquer"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "quick-sort",
+          "title": "Quick sort",
+          "minutes": 8,
+          "teaches": [
+            "sorting",
+            "divide-and-conquer"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "counting-sort",
+          "title": "Counting sort",
+          "minutes": 6,
+          "teaches": [
+            "sorting"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "binary-search",
+          "title": "Binary search",
+          "minutes": 7,
+          "teaches": [
+            "binary-search"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "searching-a-rotated-list",
+          "title": "Searching a rotated list",
+          "minutes": 7,
+          "teaches": [
+            "binary-search"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "binary-search-on-the-answer",
+          "title": "Binary search on the answer",
+          "minutes": 8,
+          "teaches": [
+            "binary-search"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "intervals-sort-then-sweep",
+          "title": "Intervals: sort, then sweep",
+          "minutes": 7,
+          "teaches": [
+            "intervals"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 10,
+      "id": "greedy-choices",
+      "title": "Greedy choices",
+      "line": "Take the best step now — when that's right and when it isn't.",
+      "lessons": [
+        {
+          "id": "the-best-step-now",
+          "title": "The best step now",
+          "minutes": 8,
+          "teaches": [
+            "greedy-algorithms"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "when-greedy-fails",
+          "title": "When greedy fails",
+          "minutes": 8,
+          "teaches": [
+            "greedy-algorithms"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "reach-as-far-as-you-can",
+          "title": "Reach as far as you can",
+          "minutes": 9,
+          "teaches": [
+            "greedy-algorithms"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 11,
+      "id": "backtracking",
+      "title": "Backtracking",
+      "line": "Choose, explore, un-choose: permutations, subsets, N-queens.",
+      "lessons": [
+        {
+          "id": "choose-explore-un-choose",
+          "title": "Choose, explore, un-choose",
+          "minutes": 8,
+          "teaches": [
+            "backtracking"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "every-subset",
+          "title": "Every subset",
+          "minutes": 8,
+          "teaches": [
+            "backtracking"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "every-order",
+          "title": "Every order",
+          "minutes": 9,
+          "teaches": [
+            "backtracking"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "queens-that-never-meet",
+          "title": "Queens that never meet",
+          "minutes": 10,
+          "teaches": [
+            "backtracking"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 12,
+      "id": "dynamic-programming",
+      "title": "Dynamic programming",
+      "line": "Remember the answers to smaller questions; tables and choices.",
+      "lessons": [
+        {
+          "id": "remember-smaller-answers",
+          "title": "Remember smaller answers",
+          "minutes": 8,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "climbing-one-or-two-at-a-time",
+          "title": "Climbing one or two at a time",
+          "minutes": 8,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "take-it-or-leave-it",
+          "title": "Take it or leave it",
+          "minutes": 9,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "making-change",
+          "title": "Making change",
+          "minutes": 9,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "growing-a-subsequence",
+          "title": "Growing a subsequence",
+          "minutes": 9,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "two-strings-one-table",
+          "title": "Two strings, one table",
+          "minutes": 9,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "editing-one-word-into-another",
+          "title": "Editing one word into another",
+          "minutes": 9,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "reading-a-dp-table-backwards",
+          "title": "Reading a DP table backwards",
+          "minutes": 9,
+          "teaches": [
+            "dynamic-programming"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    }
+  ]
+}

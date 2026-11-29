@@ -91,7 +91,7 @@ test("d190TinyPlainSearch — plain searches are the board's text search; questi
 });
 
 test("d190TinyFloats — the fox bubble opens the panel as a floating card; tokens only (D197 #1: the rail's Ask draft opens it too)", () => {
-  assert.match(NAV, /export const DOCK_PLACES = Object\.freeze\(\["today", "auto-apply", "atlas", "interview", "profile"\]\);/);
+  assert.match(NAV, /export const DOCK_PLACES = Object\.freeze\(\["today", "auto-apply", "atlas", "interview", "playground", "profile"\]\);/);   // ⛔ 47q (changed on purpose): + the Playground, its own dock item — owner 11-28
   // ⭐ D197 #1 (the Shell board, changed on purpose): the rail draws Ask draft after its rule, and it opens THIS Tiny (the
   // same pressAsk as the bubble) — never a second panel; the phone's bar has none (Tiny's bubble there).
   assert.match(NAV, /const ask = bar \? null : \{ onPress: pressAsk, attrs: \{ "data-nav-item": "ask", "aria-expanded": !!askOpen, "aria-controls": "appnav-ask"/);

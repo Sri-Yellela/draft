@@ -28,6 +28,12 @@ const SERVER = fs.readFileSync("server.js", "utf8");
 // Every entry here is a decision. A route joins this list only if an unauthenticated stranger
 // SHOULD be able to call it.
 const PUBLIC = new Set([
+  // 47q: the Playground's problems and the Atlas courses — written content, readable signed out (progress only when signed in).
+  "GET /api/playground/problems",
+  "GET /api/playground/problems/:id",
+  "GET /api/atlas/courses",
+  "GET /api/atlas/courses/:course",
+  "GET /api/atlas/courses/:course/:lesson",
   "GET /api/atlas/bar/:code",   // A154 (45s): a SHARED Beat-the-bar score — the person chose to share a link; it carries the score line and the role, nothing about who
   // D151 Rule 6 (45n; classified 45o): /api/diag answers ONLY a valid, unexpired 24-hour token (its hash stored, audited);
   // anything else is a 404. Public by route, gated by the token — the support read without an admin session.
@@ -655,6 +661,9 @@ const AUTHENTICATED = new Set([
   "GET /api/atlas/question-routes",
   "POST /api/atlas/question-routes",
   "DELETE /api/atlas/question-routes/:id",
+  // 47q (routes/playground.js, routes/atlasCourses.js): the person's own Playground runs and lesson progress.
+  "POST /api/playground/problems/:id/run",
+  "POST /api/atlas/courses/:course/:lesson/progress",
   // D113: the picks API for the Draft House tree — the caller's own picks and runs only (routes/picksConfirm.js; the
   // signed-out confirm page is /p/confirm/<token>, outside /api). U4 "Make it now": the caller's own offered pick's résumé.
   "GET /api/picks/state",
@@ -780,6 +789,8 @@ function collect() {
     ...directRoutes(fs.readFileSync("routes/survey.js", "utf8")),
     ...directRoutes(fs.readFileSync("routes/atsCalibration.js", "utf8")),
     ...directRoutes(fs.readFileSync("routes/atlasQuestionRoutes.js", "utf8")),   // 47m D197 #12
+    ...directRoutes(fs.readFileSync("routes/playground.js", "utf8")),   // 47q cdx-03b
+    ...directRoutes(fs.readFileSync("routes/atlasCourses.js", "utf8")),   // 47q D204
     // account.js is mounted with app.use(createAccountRouter({...})) at the ROOT, so its routes
     // already carry their full /api path and their own per-route guard.
     ...routerRoutes(fs.readFileSync("routes/account.js", "utf8"), ""),

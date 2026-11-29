@@ -1,0 +1,74 @@
+// ⭐ 47q · THE PLAYGROUND (cdx-03b) — the problems are WRITTEN CONTENT, never generated (D190: no model anywhere).
+// content/playground/problems-vN.json holds them (the format: scripts/playground/checkProblems.mjs validates it and runs
+// every solution against every test); content/playground/approvals.json lists the batches the owner approved — the decks'
+// pattern (content/decks/approvals.json): an unapproved batch is a DRAFT, never served. A steady boot writes nothing — the
+// files are read, cached, and the only table is the person's own progress (migration 285_playground_progress).
+// ⛔ No code runs on the server: the runner is a browser worker (client/src/pages/playground/runner.js).
+import fs from "node:fs";
+import path from "node:path";
+
+export const PLAYGROUND_DIR = path.resolve("content/playground");
+const FILE = /^problems-v(\d+)\.json$/;
+export const LANGUAGES = Object.freeze(["js", "py"]);
+export const DIFFICULTIES = Object.freeze(["easy", "medium", "hard"]);
+const MAX_CODE = 20000;
+
+let cache = null;
+const safe = (fn, dflt) => { try { return fn(); } catch { return dflt; } };
+
+/** Every batch on disk with its approval: [{ version, approved, problems }]. Cached; tests reset with _resetPlayground. */
+export function playgroundBatches({ dir = PLAYGROUND_DIR } = {}) {
+  if (cache && cache.dir === dir) return cache.batches;
+  const approvals = safe(() => JSON.parse(fs.readFileSync(path.join(dir, "approvals.json"), "utf8")).approved || {}, {});
+  const files = safe(() => fs.readdirSync(dir).filter(f => FILE.test(f)).sort((a, b) => +a.match(FILE)[1] - +b.match(FILE)[1]), []);
+  const batches = files.map(f => {
+    const b = safe(() => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), null);
+    const version = +f.match(FILE)[1];
+    return { version, file: f, approved: !!approvals[String(version)], problems: Array.isArray(b?.problems) ? b.problems : [] };
+  });
+  cache = { dir, batches };
+  return batches;
+}
+
+/** The problems a person may see: approved batches only (or every batch when drafts are asked for — Admin's preview). */
+export function playgroundProblems({ drafts = false, dir } = {}) {
+  const seen = new Set(), out = [];
+  for (const b of playgroundBatches({ dir })) {
+    if (!b.approved && !drafts) continue;
+    for (const p of b.problems) if (p?.id && !seen.has(p.id)) { seen.add(p.id); out.push({ ...p, draft: !b.approved }); }
+  }
+  return out.sort((a, b) => (a.n ?? 999) - (b.n ?? 999));
+}
+
+/** The list row — no tests, no solution. */
+export const problemRow = (p) => ({ id: p.id, n: p.n, title: p.title, difficulty: p.difficulty, pattern: p.pattern, draft: !!p.draft });
+
+/** How many problems wait on the owner's approval (the page says so instead of showing an empty list as broken). */
+export const draftCount = ({ dir } = {}) => playgroundBatches({ dir }).filter(b => !b.approved).reduce((n, b) => n + b.problems.length, 0);
+
+/** The person's progress by problem id. */
+export function progressFor(db, userId) {
+  if (userId == null) return {};
+  const rows = safe(() => db.prepare(`SELECT problem_id, status, language, code_js, code_py, runs, solved_at, updated_at FROM playground_progress WHERE user_id = ?`).all(userId), []);
+  return Object.fromEntries(rows.map(r => [r.problem_id, { status: r.status, language: r.language, code: { js: r.code_js, py: r.code_py }, runs: r.runs, solvedAt: r.solved_at, updatedAt: r.updated_at }]));
+}
+
+/**
+ * One run or submit, recorded: attempted on the first run, solved once a submit passes every test (it stays solved). The
+ * verdict comes from the person's own browser — this is practice, nothing is at stake, so it is taken as given.
+ */
+export function recordRun(db, userId, problemId, { language, code, solved = false, now = Math.floor(Date.now() / 1000) } = {}) {
+  if (!playgroundProblems({ drafts: true }).some(p => p.id === problemId)) return { error: "no_problem" };
+  if (!LANGUAGES.includes(language)) return { error: "bad_language" };
+  if (typeof code !== "string" || code.length > MAX_CODE) return { error: "bad_code" };
+  const col = language === "js" ? "code_js" : "code_py";
+  db.prepare(`INSERT INTO playground_progress (user_id, problem_id, status, language, ${col}, runs, solved_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, 1, ?, ?)
+    ON CONFLICT (user_id, problem_id) DO UPDATE SET language = excluded.language, ${col} = excluded.${col}, runs = runs + 1,
+      status = CASE WHEN status = 'solved' OR excluded.status = 'solved' THEN 'solved' ELSE 'attempted' END,
+      solved_at = COALESCE(solved_at, excluded.solved_at), updated_at = excluded.updated_at`)
+    .run(userId, problemId, solved ? "solved" : "attempted", language, code, solved ? now : null, now);
+  return { progress: progressFor(db, userId)[problemId] };
+}
+
+export const _resetPlayground = () => { cache = null; };

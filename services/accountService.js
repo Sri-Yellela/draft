@@ -209,6 +209,8 @@ const EXPORT_TABLES = ["user_profile", "domain_profiles", "profile_base_resumes"
   "atlas_question_routes",
   // 47p (286): the skills the person added or removed by hand — who, what, when, from where.
   "profile_skill_log",
+  // 47q (285 / 287): the Playground's progress (attempted / solved, the last code per language) and the place in each lesson.
+  "playground_progress", "lesson_progress",
   // D113 (188): the picks runs (what each run looked at, picked and left out, by reason) and the picks themselves.
   "picks_runs", "picks", "picks_left_out",
   // D136 P3 (214) / D143 (215) / D138 (216): the signals each send had, the navigator's aim and route, the person's own contacts.
@@ -383,6 +385,8 @@ export const MERGE_PLAN = Object.freeze({
   atlas_question_routes: "move",
   // ⭐ 47p (286): the hand-added / removed skill log — the person's own record; it follows the person.
   profile_skill_log: "move",
+  // ⭐ 47q (285 / 287): one row per (person, problem) and (person, course, lesson) — INTO's own row wins a clash.
+  playground_progress: "keepInto", lesson_progress: "keepInto",
   atlas_prefs: "drop",   // A155: a preference only — the surviving account keeps its own
   // D180 P2 (253): a read mark / mute per Network thread. FROM's threads are keyed by its id (low_id / high_id), not
   // user_id, and go with FROM's row by cascade — so its read marks go too. (45p: merge refused every merge without it.)

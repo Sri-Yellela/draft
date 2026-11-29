@@ -43,9 +43,9 @@ test("d197ShellOneDock (pure): the live dock IS the plate's Dock — D167's plac
   assert.match(NAV, /<Dock home=\{home\} items=\{items\} ask=\{ask\} current=\{current\} bar=\{bar\} onGo=\{go\} navRef=\{dockRef\}/);
   assert.doesNotMatch(NAV, /function NavItems|function ProfileItem|className="appnav-dock"/, "no second dock (A93)");
   // the places, in D167's order (DOCK_PLACES), and their names (DOCK_NAMES) — Network · Feed · Messages under the switch (D180 / 46f)
-  assert.match(NAV, /export const DOCK_PLACES = Object\.freeze\(\["today", "auto-apply", "atlas", "interview", "profile"\]\);/);
-  assert.match(NAV, /export const DOCK_NAMES = Object\.freeze\(\{ today: "draft", "auto-apply" : "Home", atlas: "Atlas", interview: "Interview", network: "Network", feed: "Feed", messages: "Messages" \}\);/);
-  assert.match(NAV, /const DOCK_ICON = Object\.freeze\(\{ "auto-apply" : "home", atlas: "atlas", interview: "interview", network: "network", feed: "feed", messages: "messages" \}\);/);
+  assert.match(NAV, /export const DOCK_PLACES = Object\.freeze\(\["today", "auto-apply", "atlas", "interview", "playground", "profile"\]\);/);   // ⛔ 47q (changed on purpose): + the Playground, its own dock item — owner 11-28
+  assert.match(NAV, /export const DOCK_NAMES = Object\.freeze\(\{ today: "draft", "auto-apply" : "Home", atlas: "Atlas", interview: "Interview", playground: "Playground", network: "Network", feed: "Feed", messages: "Messages" \}\);/);   // ⛔ 47q (changed on purpose): + Playground
+  assert.match(NAV, /const DOCK_ICON = Object\.freeze\(\{ "auto-apply" : "home", atlas: "atlas", interview: "interview", playground: "playground", network: "network", feed: "feed", messages: "messages" \}\);/);   // ⛔ 47q (changed on purpose): + Playground
   assert.match(NAV, /export const INTERVIEW_PATH = "\/app\/interview";/);
   // the /d tile is the jobs' entry (the market); Profile is a button that opens the peek; the rail's Ask draft opens Tiny
   assert.match(NAV, /attrs: \{ "data-nav-item": brand\.id, "data-nav-brand": "" \}/);
@@ -123,9 +123,9 @@ test("d197ShellRail (real Chrome): the places in order, the board's rule and Ask
   const out = measured(t); if (!out) return;
   for (const s of SIZES) {
     const r = out[s].dock.rest;
-    assert.deepEqual(r.places, ["today", "auto-apply", "atlas", "interview", "profile", "ask"], s);
-    assert.deepEqual(r.labels, ["Home", "Atlas", "Interview", "Profile", "Ask draft"], `${s}: the jobs' name is the /d tile itself`);
-    assert.equal(r.shown, 5, `${s}: every name shown at rest (the board)`);
+    assert.deepEqual(r.places, ["today", "auto-apply", "atlas", "interview", "playground", "profile", "ask"], s);   // ⛔ 47q: + Playground (owner 11-28)
+    assert.deepEqual(r.labels, ["Home", "Atlas", "Interview", "Playground", "Profile", "Ask draft"], `${s}: the jobs' name is the /d tile itself`);
+    assert.equal(r.shown, 6, `${s}: every name shown at rest (the board)`);   // ⛔ 47q: 5 → 6 (the Playground)
     assert.equal(r.rule, true); assert.equal(r.sep, true);
     assert.deepEqual(r.rail, { left: 14, top: 14, width: 84 }, `${s}: the rail at the left, 14 px from the edges, 84 wide`);
     assert.match(r.border, /^1(\.5)?px$/, "1.5 px (Chrome computes 1 px at DPR 1, as on the board)"); assert.equal(r.radius, "20px"); assert.match(r.shadow, /4px 4px 0px/);
@@ -171,7 +171,7 @@ test("d197ShellPlace (real Chrome): the rail beside the content column at every 
     assert.equal(r.place, "phone", s); assert.equal(r.bar, true);
     assert.equal(Math.round(r.dock.left), 0); assert.equal(Math.round(r.dock.right), r.vw, `${s}: the bar spans the screen`);
     assert.equal(Math.round(r.dock.bottom), r.vh, `${s}: at the foot`);
-    assert.deepEqual(r.labels, ["Market", "Home", "Atlas", "Interview", "Profile"], `${s}: the same items (Ask draft by Tiny's bubble)`);
+    assert.deepEqual(r.labels, ["Market", "Home", "Atlas", "Interview", "Playground", "Profile"], `${s}: the same items (Ask draft by Tiny's bubble)`);
     assert.equal(r.shellPadLeft, "0px");
     assert.ok(parseFloat(r.shellPadBottom) >= r.dock.height - 1, `${s}: the shell keeps the bar's height free at its end (${r.shellPadBottom} vs ${r.dock.height})`);
     assert.ok(r.topBar, `${s}: the area nav's top bar (the /d tile, search)`); assert.equal(r.searchButton, true);

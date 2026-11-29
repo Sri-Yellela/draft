@@ -151,6 +151,24 @@
   --pl-t-12: calc(12px * var(--pl-scale));         /* a callout tag's third line (the v3 boards) */
   --pl-t-mono-num: calc(12px * var(--pl-scale));   /* the index's mono cells */
   --pl-t-10: calc(10px * var(--pl-scale));         /* the dock avatar's initials */
+  /* ⭐ 47q · the Playground's type (the approved board Playground; plate/playgroundPlate.css) */
+  --pl-t-pg-k: calc(9.5px * var(--pl-scale));
+  --pl-t-pg-k-lg: calc(10.5px * var(--pl-scale));
+  --pl-t-pg-10: calc(10px * var(--pl-scale));
+  --pl-t-pg-11: calc(11px * var(--pl-scale));
+  --pl-t-pg-12: calc(12.5px * var(--pl-scale));
+  --pl-t-pg-13: calc(13px * var(--pl-scale));
+  --pl-t-pg-135: calc(13.5px * var(--pl-scale));
+  --pl-t-pg-14: calc(14px * var(--pl-scale));
+  --pl-t-pg-15: calc(15px * var(--pl-scale));
+  --pl-t-pg-16: calc(16px * var(--pl-scale));
+  --pl-t-pg-19: calc(19px * var(--pl-scale));
+  --pl-t-pg-20: calc(20px * var(--pl-scale));
+  --pl-t-pg-24: calc(24px * var(--pl-scale));
+  --pl-t-pg-32: calc(32px * var(--pl-scale));
+  --pl-t-pg-40: calc(40px * var(--pl-scale));
+  --pl-t-pg-56: calc(56px * var(--pl-scale));
+  --pl-s-pg-focus: inset 0 0 0 2px var(--pl-clay);   /* the editor's focus ring */
   --pl-t-7: calc(7px * var(--pl-scale));           /* 47p: the Gazetteer explainer poster's plate mark (the Gazetteer board) */
   --pl-t-9: calc(9px * var(--pl-scale));           /* the phone bar's avatar initials (D197 #1, the Shell board's D · PHONE) */
   --pl-t-xp-title: calc(38px * var(--pl-scale));   /* D198: the explainer's serif title (9:16 at 405 px; v4's frame, 47h F5) */

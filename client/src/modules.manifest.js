@@ -58,7 +58,7 @@ export const MODULES = Object.freeze({
   // ⭐ D196 (owner 11-24) · THE PLATE SYSTEM — one component library (plate/) built from the design report and ported from the
   // canvas export; its pages are composed only from these. The gallery (/dev/plate) shows every component in every state.
   // plate/plate.css is the library's look, worn by the library's files and the gallery only; P1–P5's pages join as members.
-  plate: { why: "D196's plate component library and its gallery (F3 / F4)", css: ["plate/plate.css", "plate/sheets.css" /* 47h: the ledger + the survey sheet */, "plate/atlasPlate.css" /* 47h: Atlas */, "plate/person.css" /* 47j (w2-person): the person's pieces */, "plate/practicePlate.css" /* 47m (lane practice): the Proving ground, the Logbook, the Today card, Ask draft's route */, "plate/gazetteer.css" /* 47m (gaz): the Gazetteer + routes */, "plate/personPages.css" /* 47m (lane person): the person's pages — passport, settings, setting out, sign-in, bearings, voyage */],
+  plate: { why: "D196's plate component library and its gallery (F3 / F4)", css: ["plate/plate.css", "plate/sheets.css" /* 47h: the ledger + the survey sheet */, "plate/atlasPlate.css" /* 47h: Atlas */, "plate/person.css" /* 47j (w2-person): the person's pieces */, "plate/practicePlate.css" /* 47m (lane practice): the Proving ground, the Logbook, the Today card, Ask draft's route */, "plate/gazetteer.css" /* 47m (gaz): the Gazetteer + routes */, "plate/playgroundPlate.css" /* 47q: the Playground */, "plate/personPages.css" /* 47m (lane person): the person's pages — passport, settings, setting out, sign-in, bearings, voyage */],
     members: ["App.jsx", "main.jsx" /* 47k: the root error boundary, the last net under every page */, "plate/PlateRoot.jsx", "plate/PlateState.jsx", "plate/AreaErrorBoundary.jsx", "plate/areaFault.js" /* 47k: each area's error boundary in the shell + its pure chunk-error / reload guard */, "plate/Shell.jsx", "plate/Marks.jsx", "plate/Plates.jsx", "plate/Tickets.jsx",
       "plate/Cards.jsx", "plate/Lists.jsx", "plate/Drawings.jsx", "plate/icons.jsx", "plate/motion.js", "plate/registry.js", "plate/fonts.js",
       "plate/drawings/index.js", "plate/fixtures.jsx", "pages/dev/PlateGallery.jsx",
@@ -94,6 +94,7 @@ export const MODULES = Object.freeze({
       "components/AdminLayout.jsx", "panels/AdminPanel.jsx", "panels/adminKit.jsx", "panels/adminOps.jsx",
       // ⭐ D197 Wave 2 #13 / #11 (47m, lane practice, M5): the Proving ground (Interview) and Your map's Logbook + Today card
       "pages/interview/ProvingGround.jsx", "pages/atlas/Logbook.jsx", "pages/atlas/TodayCard.jsx",
+      "pages/playground/PlaygroundPage.jsx" /* 47q cdx-03d: the Playground, its own module */,
       "plate/practiceFixtures.jsx" /* 47m: the F5 build pages for the practice boards */,
       "plate/gazetteerFixtures.jsx" /* 47p: the F5 build page for the Gazetteer entry board */,
       // ⭐ D197 Wave 1 #8 (47m, lane gaz): the Gazetteer (D201) — the entry, the index, the routes — and THE route drawing
@@ -138,6 +139,8 @@ export const MODULES = Object.freeze({
     // ⭐ D183 P1: Your profile — the page from the résumé, its visibility, Behind your profile.
     css: ["pages/profile/ResumeSetup.css"], members: ["App.jsx", "pages/profile/ProfilePage.jsx", "pages/profile/profilePanels.js",
       "pages/profile/YourProfile.jsx", "pages/profile/ResumeSetup.jsx", "pages/profile/PassportSettings.jsx" /* 47m: the plate notifications, plan, Ask draft, credit draft */] },
+  playground: { why: "the Playground (47q cdx-03, owner 11-28: its own module) — coding problems, the browser runner, the optimal solution",
+    members: ["App.jsx", "pages/playground/PlaygroundPage.jsx", "pages/playground/playgroundModel.js", "pages/playground/runner.js", "pages/playground/runnerWorker.js"] },
   interview: { why: "Interview (D167) — Coming up, Prepare, Practise, After; D110's prep, bank and debriefs",
     members: ["App.jsx", "pages/interview/ProvingGround.jsx" /* 47m: D197 Wave 2 #13 M5 — the Proving ground (the classic InterviewPage is deleted) */, "pages/interview/interviewModel.js"] },
   audit: { why: "D150 T05–T08 — the 3-minute audit, /audit", css: ["pages/audit/AuditPage.css"], members: ["App.jsx", "pages/audit/AuditPage.jsx"] },

@@ -31,6 +31,8 @@ import { JobProfilesPanel }      from "./panels/JobProfilesPanel.jsx";
 import ProfilePage               from "./pages/profile/ProfilePage.jsx";
 import SettingOutPage            from "./pages/settingout/SettingOutPage.jsx";   // ⭐ 47m: D197 #15 Setting out
 import { profilePanelFor, profilePath, LEGACY_PROFILE_ROUTES, PASSPORT_VIEWS, passportMore } from "./pages/profile/profilePanels.js";
+import PlaygroundPage from "./pages/playground/PlaygroundPage.jsx";   // ⭐ 47q cdx-03d: the Playground, its own module (owner 11-28)
+import { PLAYGROUND_VIEWS, playgroundRouteOf, viewOf as playgroundViewOf } from "./pages/playground/playgroundModel.js";
 import ProvingGround, { useInterviewAreaNav } from "./pages/interview/ProvingGround.jsx";   // ⭐ D197 Wave 2 #13 (47m): Interview as the Proving ground
 import CompanyPage               from "./pages/companies/CompanyPage.jsx";   // D179 P4b
 import NetworkPage               from "./pages/network/NetworkPage.jsx";      // D180 P1 (45o): behind the network switch
@@ -414,6 +416,7 @@ function AppAreaNavSlot({ activeTab, onHome }) {
   if (!market && activeTab === "auto-apply") return <LedgerAreaNav onHome={onHome} />;   // the ledger (⛔ 47j R3: always — the ?plate= switch is retired)
   if (activeTab === "atlas") return <AtlasAreaNav onHome={onHome} />;
   if (activeTab === "interview") return <InterviewAreaNav onHome={onHome} />;
+  if (activeTab === "playground") return <PlaygroundAreaNav onHome={onHome} />;   // ⭐ 47q: Problems · By pattern · Your progress
   if (activeTab === "profile" || activeTab === "plans") return <PassportAreaNav onHome={onHome} />;   // ⭐ 47m: D197 #9 Your passport
   if (CORRESPONDENCE_VIEWS.some((v) => v.id === activeTab)) {
     // ⭐ D197 Wave 2 #14 (47m, lane public): Network · Feed · Messages are one area, Correspondence — People · Dispatches ·
@@ -452,6 +455,15 @@ function InterviewAreaNav({ onHome }) {
   const nav = useInterviewAreaNav(panel);
   return <ShellAreaNav area={nav.area} views={nav.views} current={nav.current} placeholder={nav.placeholder} onGo={nav.onGo} onHome={onHome} />;
 }
+// ⭐ 47q cdx-03d · THE PLAYGROUND'S AREA NAV (the approved board): Problems · By pattern · Your progress; a problem's page lights
+// Problems. Its own module, its own dock item (owner 11-28: "playground needs to be its own thing").
+function PlaygroundAreaNav({ onHome }) {
+  const navigate = useNavigate();
+  const { pathname, search } = useLocation();
+  const current = pathname === "/app/playground" ? playgroundViewOf(search) : "problems";
+  return <ShellAreaNav area="Playground" views={PLAYGROUND_VIEWS} current={current} placeholder="A problem or a pattern…"
+    onGo={(id, href) => navigate(href || PLAYGROUND_VIEWS.find((v) => v.id === id)?.href || "/app/playground")} onHome={onHome} />;
+}
 // ⭐ D197 Wave 2 #9 (47m, lane person) · YOUR PASSPORT'S AREA NAV (the Passport board): Your passport · Saved answers ·
 // Auto-apply · Connections, More = Appearance · Notifications · Privacy and your data · Account (+ Your plan, lever on),
 // "Search your passport…". (⛔ 47p, owner 11-28: the stamps chip — the count of proven skills — went with proving a skill.)
@@ -479,7 +491,7 @@ function AtlasAreaNav({ onHome }) {
 // Profile → Account's View plans, 47j) and /app/recruiter (a job card's and the company view's deep links) — each draws
 // this nav with its search, so each needs its name here (47j w1-shell checked: none is dead)
 const AREA_NAMES = { "auto-apply" : "Home",   // (the id, spaced for the D6 guard)
-  atlas: "Atlas", interview: "Interview", profile: "Profile", network: "Network", feed: "Feed",
+  atlas: "Atlas", interview: "Interview", playground: "Playground", profile: "Profile", network: "Network", feed: "Feed",
   messages: "Messages", job: "Application", company: "Company", "job-profiles": "Your bearings", plans: "Plans", recruiter: "Recruiter", "setting-out": "Setting out" };
 
 // ⭐ D196 P1 · THE MARKET'S HERO (plate switch on): the board's own facet counts, the résumé's placement as the sentence
@@ -574,7 +586,8 @@ function AppDashboard({ authUser, setAuthUser }) {
   // the bare /app/profile and /app/interview read a #<panel> hash. undefined = not that place; null = an unknown panel.
   const profilePanel = profilePanelFor(routeKey, location.hash);
   const interviewPanel = interviewPanelFor(routeKey, location.hash);
-  const activeTab = jobRoute ? "job" : companyRoute ? "company" : atlasRoute ? "atlas"
+  const playgroundRoute = playgroundRouteOf(routeKey);   // ⭐ 47q: /app/playground[/<problem>]
+  const activeTab = jobRoute ? "job" : companyRoute ? "company" : atlasRoute ? "atlas" : playgroundRoute ? "playground"
     : profilePanel !== undefined ? "profile" : interviewPanel !== undefined ? "interview"
     : openingRoute || routeKey === CONSOLE_ROUTE || LEGACY_CONSOLE_ROUTES.has(routeKey)
     ? "console" : routeKey === "" ? "today" : routeKey;
@@ -739,11 +752,11 @@ function AppDashboard({ authUser, setAuthUser }) {
     // back to the board because THIS guard had not either. Two lists, both silent when wrong.
     // ⛔ 45s: + companyRoute — without it every /app/companies/<slug> (A157: a company's name, its logo, a search pick)
     // bounced straight to the board for a signed-in person, so the company page never opened inside the app.
-    if (!jobRoute && !atlasRoute && !companyRoute && profilePanel === undefined && interviewPanel === undefined
+    if (!jobRoute && !atlasRoute && !companyRoute && !playgroundRoute && profilePanel === undefined && interviewPanel === undefined
         && !openingRoute && routeKey !== CONSOLE_ROUTE && !NAVIGABLE_TABS.has(routeKey)) {
       navigate(consolePath, { replace:true });
     }
-  }, [routeKey, consolePath, navigate, NAVIGABLE_TABS, atlasRoute, companyRoute, location.search, profilePanel, interviewPanel]);
+  }, [routeKey, consolePath, navigate, NAVIGABLE_TABS, atlasRoute, companyRoute, playgroundRoute, location.search, profilePanel, interviewPanel]);
 
   useEffect(() => {
     const handleVisibility = async () => {
@@ -860,6 +873,7 @@ function AppDashboard({ authUser, setAuthUser }) {
             {/* ⭐ D167 · Profile (its own navigation, nine panels) and Interview (Coming up · Prepare · Practise · After). */}
             {activeTab === "profile" && profilePanel && <AreaErrorBoundary area="profile" {...areaGuard}><ProfilePage panel={profilePanel} user={authUser} onSignedOut={() => { setAuthContext(""); setAuthUser(null); }}/></AreaErrorBoundary>}
             {activeTab === "interview" && interviewPanel && <AreaErrorBoundary area="interview" {...areaGuard}><ProvingGround panel={interviewPanel}/></AreaErrorBoundary>}
+            {activeTab === "playground" && playgroundRoute && <AreaErrorBoundary area="playground" {...areaGuard}><PlaygroundPage problemId={playgroundRoute.id}/></AreaErrorBoundary>}
             {activeTab === "job-profiles" && <AreaErrorBoundary area="job-profiles" {...areaGuard}><JobProfilesPanel/></AreaErrorBoundary>}
             {activeTab === "setting-out" && <AreaErrorBoundary area="setting-out" {...areaGuard}><SettingOutPage/></AreaErrorBoundary>}
             {activeTab === "recruiter"    && <AreaErrorBoundary area="recruiter" {...areaGuard}><RecruiterPanel/></AreaErrorBoundary>}

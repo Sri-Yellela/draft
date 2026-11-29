@@ -1,0 +1,65 @@
+// ⭐ 47q · cdx-03d — the Playground's pure words and addresses (its own module, owner 11-28: "playground needs to be its own
+// thing not to be twirled with interview"): /app/playground (the problems) · /app/playground/<problem> · the views.
+export const PLAYGROUND_PATH = "/app/playground";
+export const PLAYGROUND_VIEWS = Object.freeze([
+  { id: "problems", label: "Problems", href: "/app/playground" },
+  { id: "pattern", label: "By pattern", href: "/app/playground?view=pattern" },
+  { id: "progress", label: "Your progress", href: "/app/playground?view=progress" },
+]);
+export const playgroundPath = (id) => (id ? `${PLAYGROUND_PATH}/${encodeURIComponent(id)}` : PLAYGROUND_PATH);
+/** /app/playground[/<id>] → { id } (null id = the list); anything else → undefined. */
+export function playgroundRouteOf(routeKey) {
+  const m = /^playground(?:\/([a-z0-9][a-z0-9-]*))?$/.exec(routeKey || "");
+  return m ? { id: m[1] || null } : undefined;
+}
+export const viewOf = (search) => (/[?&]view=(pattern|progress)\b/.exec(search || "")?.[1] || "problems");
+
+export const DIFFICULTY = Object.freeze({ easy: "Easy", medium: "Medium", hard: "Hard" });
+export const LANGUAGES = Object.freeze([{ id: "js", label: "JavaScript" }, { id: "py", label: "Python" }]);
+
+/** A pattern slug's name, as the Atlas calls it ("arrays-and-hashing" → "Arrays and hashing"). */
+export const patternName = (slug) => String(slug || "").replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase()).replace(/ bfs and dfs$/, ": BFS and DFS").replace(/fast slow/, "fast/slow");
+/** The Atlas entry for a pattern (the Gazetteer's own address). */
+export const patternHref = (slug) => `/app/atlas/gazetteer/${slug}`;
+
+/** The squares a problem lights: attempted = 1, solved = 3 (the Gazetteer's three squares). */
+export const squaresOf = (status) => (status === "solved" ? 3 : status === "attempted" ? 1 : 0);
+export const statusWords = (status) => (status === "solved" ? "SOLVED" : status === "attempted" ? "ATTEMPTED" : "NEW");
+
+/** The list grouped by pattern, in the problems' own order. */
+export function byPattern(problems) {
+  const m = new Map();
+  for (const p of problems || []) { if (!m.has(p.pattern)) m.set(p.pattern, []); m.get(p.pattern).push(p); }
+  return [...m].map(([pattern, list]) => ({ pattern, name: patternName(pattern), list, solved: list.filter((p) => p.status === "solved").length }));
+}
+
+/** Your progress: solved / attempted / new counts, overall and by difficulty. */
+export function progressTotals(problems) {
+  const t = { solved: 0, attempted: 0, fresh: 0, total: 0, by: {} };
+  for (const p of problems || []) {
+    t.total++;
+    const k = p.status === "solved" ? "solved" : p.status === "attempted" ? "attempted" : "fresh";
+    t[k]++;
+    const d = (t.by[p.difficulty] ||= { solved: 0, total: 0 });
+    d.total++; if (k === "solved") d.solved++;
+  }
+  return t;
+}
+
+/** The console's lines for one run: a summary and one line per test. */
+export function consoleSummary(results, { hidden = 0 } = {}) {
+  const pass = (results || []).filter((r) => r.ok).length, n = (results || []).length;
+  return { pass, n, all: n > 0 && pass === n, hidden };
+}
+
+/** Tab in the editor: two spaces at the caret (or before each selected line). Pure — returns the new text and caret. */
+export function indentAt(text, start, end, outdent = false) {
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  if (start === end && !outdent) return { text: `${text.slice(0, start)}  ${text.slice(end)}`, start: start + 2, end: start + 2 };
+  const block = text.slice(lineStart, end);
+  const lines = block.split("\n");
+  const next = lines.map((l) => (outdent ? l.replace(/^ {1,2}/, "") : `  ${l}`)).join("\n");
+  const delta = next.length - block.length;
+  const first = outdent ? Math.max(lineStart, start - (lines[0].match(/^ {1,2}/)?.[0].length || 0)) : start + 2;
+  return { text: text.slice(0, lineStart) + next + text.slice(end), start: first, end: end + delta };
+}
