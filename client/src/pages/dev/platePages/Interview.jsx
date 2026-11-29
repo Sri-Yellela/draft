@@ -221,7 +221,7 @@ function MockPractise() {
       <section className="pl-section" aria-labelledby="iv-drills">
         <LegHeader n={2} meta="TIMED · EXTENDED TIME · UNTIMED — NEVER COUNTS AGAINST YOU" title="Drills" id="iv-drills"/>
         <div className="pl-tickets">
-          <Ticket kicker="ATLAS · A QUICK CHECK" title="Check a skill in a few minutes" line="Timed, with extended time, or untimed practice." go="Start a check →" href="#check" tone="plain"/>
+          <Ticket kicker="ATLAS · PRACTICE" title="Practise an entry in a few minutes" line="Timed, with extended time, or untimed practice." go="Start practising →" href="#practice" tone="plain"/>
           <Ticket kicker="ATLAS · A ROUTE · 14 PATTERNS" title="Coding interview patterns" line="The idea, how to spot it, and problems to practise." go="Open the route →" href="#patterns"/>
         </div>
       </section>

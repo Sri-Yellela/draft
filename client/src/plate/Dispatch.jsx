@@ -75,7 +75,7 @@ export function DispatchEntry({ n, title, company, facts = [], squares = null, l
 
 /**
  * The dispatch: the 600 px table on paper. `kicker` (mono, the kind · the date), `title` (serif), `lead`, `stats`
- * ([{ value, label, tone: "lit" }] — green only for proven), `children` (the entries), `action` ({ label, href } — the one
+ * ([{ value, label, tone: "lit" }] — green only for lit), `children` (the entries), `action` ({ label, href } — the one
  * clay point), `smallPrint` (strings), `foot` (strings). `width` narrows it for the phone frame (100 % below 620 px).
  */
 export function DispatchFrame({ kicker, title, lead, stats = [], children, action, smallPrint = [], foot = [], width = 600, ...s }) {

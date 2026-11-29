@@ -74,7 +74,7 @@ export const KESTREL_PAGE = Object.freeze({
     postedAt: new Date(Date.now() - 2 * 3600e3).toISOString() },
 });
 /** Maya Chen's match (GET /api/companies/kestrel-payments/match): four of the top twelve on her résumé. */
-export const KESTREL_MATCH = Object.freeze({ of: 12, proven: [], listed: ["React", "TypeScript", "Next.js", "Python"],
+export const KESTREL_MATCH = Object.freeze({ of: 12, listed: ["React", "TypeScript", "Next.js", "Python"],
   missing: [{ tech: "Kafka", atlasSlug: "kafka" }, { tech: "Datadog RUM", atlasSlug: "datadog-rum" }, { tech: "Go", atlasSlug: null }], following: false });
 const PEOPLE = { count: 1, people: [{ handle: "divya", name: "Divya Rao", title: "Data engineer at Kestrel since 2024." }] };
 

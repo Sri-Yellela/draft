@@ -11,7 +11,7 @@
 //   05 Standings (Compete)         GET|POST|DELETE /api/atlas/league[/join] — join, the tier as a stamp, the cairn, the rows,
 //                                  the promotion line, the gap and its move, the pod's proof, Leave the league
 //   06 Runs (Compete)              Challenges stay their own page until Routes carry them (D203 (2)) — an onward ticket
-//   07 Onward                      proven skills → Add them to your résumé (+ the unlocks), your passport, See your skills
+//   (07 Onward — proven skills, their unlocks, Your skills — removed in 47p, owner 11-28: claiming / proving a skill is gone)
 // Points come ONLY from proof (services/atlas/points.js); nothing here is re-derived. Region IV (Your map's).
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -41,10 +41,10 @@ const weekdayOf = (d) => (new Date(d * DAY_MS).getUTCDay() + 6) % 7;   // Monday
 export function logbookDays(month = []) {
   return month.map((x) => ({ day: isoOf(x.day), s: x.lit ? "lit" : x.today ? "today" : x.rest ? "rest" : x.off ? "off" : null }));
 }
-const WHAT_LIT = { lit: "Proof that day — a check passed, an idea explained in your own words, today's question answered, or a build linked.",
+const WHAT_LIT = { lit: "Proof that day — an idea explained in your own words, today's question answered, or a build linked.",
   rest: "The week's rest day — it doesn't break your streak.", off: "A weekend — not counted (weekdays only is on).",
-  today: "Today — nothing proven yet. One real thing lights it.", none: "Nothing proven that day." };
-const QUEST_WORD = { explain: "an explanation", prove: "a check", today: "one review", deck: "a mini-lesson" };
+  today: "Today — nothing lit yet. One real thing lights it.", none: "Nothing lit that day." };
+const QUEST_WORD = { explain: "an explanation", today: "one review", deck: "a mini-lesson" };
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 const ordinal = (n) => `${n}${[, "ST", "ND", "RD"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "TH"}`;
 
@@ -115,8 +115,8 @@ function Standings({ base, n }) {
             {league.gap ? (
               <div className="pl-tickets" data-league-gap={league.gap.points}>
                 <Ticket kicker={`THE GAP · ${String(league.gap.words).toUpperCase()}`} title={league.gap.move.label} line={`+${league.gap.move.points} points — points come only from proof.`}
-                  go="Start →" tone="plain" href={league.gap.move.kind === "check" ? `${base}/your-skills` : `${base}/your-map#waypoints`}
-                  onClick={go(league.gap.move.kind === "check" ? `${base}/your-skills` : `${base}/your-map#waypoints`)}/>
+                  go="Start →" tone="plain" href={`${base}/your-map#waypoints`}
+                  onClick={go(`${base}/your-map#waypoints`)}/>
                 <Ticket kicker="COMPETE · CHALLENGES" title="Challenge someone" line="Beat the bar, time attack or the Friday duel — they earn no points." go="Open the challenges →"
                   href={`${base}/challenges`} onClick={go(`${base}/challenges`)}/>
               </div>
@@ -147,35 +147,23 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
   const go = useGo();
   const [run, setRun] = useState(null);
   const [error, setError] = useState("");
-  const [proofPage, setProofPage] = useState(null);
   const [practice, setPractice] = useState(null);
-  const [unlocks, setUnlocks] = useState(null);
   const [picked, setPicked] = useState(null);
-  const [adding, setAdding] = useState(false);
-  const [added, setAdded] = useState(false);
   const readRun = useCallback(() => api("/api/atlas/run").then((r) => { setRun(r); setError(""); }).catch((e) => setError(e.message || "Your run could not be read.")), []);
   useEffect(() => {
     if (!signedIn) return undefined;
     let live = true;
     readRun();
-    api("/api/profile/proof-page").then((r) => live && setProofPage(r)).catch(() => {});
     const again = () => { readRun(); api(`/api/learn/practice-progress?day=${localDay()}`).then((p) => live && setPractice(p)).catch(() => {}); };
     api(`/api/learn/practice-progress?day=${localDay()}`).then((p) => live && setPractice(p)).catch(() => live && setPractice(null));
     window.addEventListener(RUN_CHANGED_EVENT, again);
     return () => { live = false; window.removeEventListener(RUN_CHANGED_EVENT, again); };
   }, [signedIn, readRun]);
-  const firstProven = run?.proven?.[0]?.name || null;
-  useEffect(() => {
-    let live = true;
-    if (!firstProven) { setUnlocks(null); return undefined; }
-    api(`/api/atlas/unlocks?skill=${encodeURIComponent(firstProven)}`).then((r) => live && setUnlocks(r)).catch(() => live && setUnlocks(null));
-    return () => { live = false; };
-  }, [firstProven]);
   useHashLanding(!!run || !signedIn);
   if (!signedIn) {
     return (
       <section className="pl-section" id="logbook" aria-label="The Logbook" data-logbook="">
-        <Drawer data-run-signed-out="" text="Sign in to start your run. Points come only from proof — an idea explained in your own words, a build, a skill checked."
+        <Drawer data-run-signed-out="" text="Sign in to start your run. Points come only from proof — an idea explained in your own words, or a build."
           actions={<Link className="pl-btn" to="/login">Get started</Link>}/>
       </section>
     );
@@ -185,17 +173,6 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
   const l = runLines(run);
   const setWeekdays = async (on) => {
     try { await api("/api/atlas/prefs", { method: "PUT", body: JSON.stringify({ weekdaysOnly: on }) }); await readRun(); } catch { /* left as it was */ }
-  };
-  const addProven = async () => {
-    setAdding(true);
-    try {
-      const cur = await api("/api/profile/sections");
-      const items = cur?.sections?.skills || [];
-      const have = new Set(items.map((x) => String(x.name || "").toLowerCase()));
-      const more = (run.proven || []).filter((s) => !have.has(String(s.name).toLowerCase())).map((s) => ({ name: s.name }));
-      if (more.length) await api("/api/profile/sections/skills", { method: "PUT", body: JSON.stringify({ items: [...items, ...more] }) });
-      setAdded(true); await readRun();
-    } catch { /* the button stays */ } finally { setAdding(false); }
   };
   const month = Array.isArray(run.month) ? run.month : [];
   const days = logbookDays(month);
@@ -221,7 +198,7 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
               { value: run.total, label: "POINTS" },
             ]}/>
             <p className="pl-label pl-muted" data-run-rule="">{String(run.rule || "").toUpperCase()}</p>
-            {!run.streak ? <p className="pl-muted pl-lb__meta">Prove something today to start a streak.</p> : null}
+            {!run.streak ? <p className="pl-muted pl-lb__meta">Do one real thing today to start a streak.</p> : null}
             {(run.pod || run.live) ? (
               <p className="pl-body" data-run-social="">
                 {run.pod ? <Link to={`${base}/your-map#standings`} data-run-pod={run.pod.place}>{run.pod.line}</Link> : null}
@@ -277,8 +254,8 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
             </div>
           </>
         ) : (
-          <Drawer data-run-no-quests="" text="Nothing to do today — add a skill on Your skills, or open the Library."
-            actions={<><Link className="pl-btn" to={`${base}/your-skills`}>Your skills</Link><Link className="pl-btn" to={`${base}/library`}>The Library</Link></>}/>
+          <Drawer data-run-no-quests="" text="Nothing to do today — open the Library."
+            actions={<Link className="pl-btn" to={`${base}/library`}>The Library</Link>}/>
         )}
       </section>
 
@@ -298,10 +275,9 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
         </section>
       ) : null}
 
-      {practice?.level ? (
+      {practice ? (
         <section className="pl-section" aria-labelledby="lb-practice-t" data-logbook-section="practice" data-practice-progress="">
           <LegHeader n={next()} meta="THREE OR MORE ANSWERS · THE LAST 20 · NO CURVE" title={<span id="lb-practice-t">Practice by skill</span>}/>
-          <p className="pl-body"><b>{practice.level.level}</b> · {practice.level.line}{practice.level.next ? ` · ${practice.level.next.more} more for “${practice.level.next.word}”` : ""}</p>
           {practice.streak?.rests > 0 ? <p className="pl-muted pl-lb__meta">Your streak counts {practice.streak.rests} rest day{practice.streak.rests === 1 ? "" : "s"} — one missed day in any seven doesn't break it.</p> : null}
           <div className="pl-iv__gap">
             {skills.length
@@ -310,7 +286,6 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
                   rows={skills.slice(0, 12).map((s) => ({ id: s.skill, skill: String(s.skill).replace(/-/g, " "), right: `${s.right} of ${s.answered} right` }))}/>
               : <Drawer text="Answer three questions on a skill to see how you're doing on it."/>}
           </div>
-          <p className="pl-muted pl-lb__meta">Your level rises when you prove a skill with a quick check or something you built — answering more never raises it.</p>
         </section>
       ) : null}
 
@@ -326,37 +301,7 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
         </section>
       ) : null}
 
-      <section className="pl-section pl-section--last" aria-labelledby="lb-onward-t" data-logbook-section="onward">
-        <LegHeader n={next()} meta="ONWARD" title={<span id="lb-onward-t">Where this proof goes</span>}/>
-        {run.proven?.length ? (
-          <div className="pl-lb__proven" data-run-proven="">
-            <p className="pl-body"><b>Proven:</b> you can add {run.proven.slice(0, 4).map((s) => s.name).join(", ")}{run.proven.length > 4 ? ` and ${run.proven.length - 4} more` : ""} to your résumé.</p>
-            <div className="pl-actions">
-              <button type="button" className="pl-btn pl-btn--primary" onClick={addProven} disabled={adding} data-run-add-proven="">{adding ? "Adding…" : `Add ${run.proven.length === 1 ? "it" : "them"} to your résumé`}</button>
-              {added ? <span className="pl-muted pl-lb__meta" role="status">Added to your profile's skills.</span> : null}
-            </div>
-            {unlocks?.total > 0 ? (
-              <div data-run-unlocks={unlocks.total}>
-                <p className="pl-body"><b>{unlocks.total} open job{unlocks.total === 1 ? "" : "s"}</b> in your role ask for {unlocks.skill}{unlocks.intoTop ? ` — ${unlocks.intoTop} move into your top matches` : ""}.</p>
-                <ul className="pl-body pl-lb__feed">
-                  {unlocks.jobs.map((j) => (
-                    <li key={j.job_id}><Link to={`/app/jobs?job=${encodeURIComponent(j.job_id)}`}>{j.title}</Link>
-                      <span className="pl-muted"> · {j.company} · asks for {j.before} → {j.after} of your {j.of} top skills</span></li>
-                  ))}
-                </ul>
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-        <div className="pl-tickets">
-          <Ticket kicker="YOUR SKILLS" title="See your skills" line="What you've listed, what you've proven, and the quick checks." go="Your skills →" href={`${base}/your-skills`} onClick={go(`${base}/your-skills`)}/>
-          {run.total > 0 && proofPage ? (proofPage.enabled && proofPage.showLearning && proofPage.handle
-            ? <Ticket kicker={`YOUR PASSPORT · /IN/${String(proofPage.handle).toUpperCase()}`} title="What you've proven, with dates" line="Your public profile lists it; link it from an application."
-                go="Open your profile →" href={`/in/${proofPage.handle}`}/>
-            : <Ticket kicker="YOUR PASSPORT" title="Link what you've proven from an application" line="Show it on your profile in Your profile → Behind your profile."
-                go="Your profile →" href="/app/profile/about" onClick={go("/app/profile/about")}/>) : null}
-        </div>
-      </section>
+      {/* 47p (owner 11-28): the Onward leg (proven skills, their unlocks, Your skills, the passport's learning) is gone. */}
     </div>
   );
 }

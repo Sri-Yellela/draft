@@ -24,11 +24,11 @@ function logDays(weekdaysOnly) {
     return { day: dayOf(i), s: c === "L" ? "lit" : c === "r" ? "rest" : null };
   });
 }
-const WHAT_LIT = { lit: "A check passed on Webhooks · +40 points", rest: "The week's rest day — it doesn't break your streak", off: "A weekend — not counted (weekdays only is on)",
-  today: "Today — nothing proven yet. One real thing lights it.", none: "Nothing proven that day." };
+const WHAT_LIT = { lit: "An idea explained on Webhooks · +10 points", rest: "The week's rest day — it doesn't break your streak", off: "A weekend — not counted (weekdays only is on)",
+  today: "Today — nothing lit yet. One real thing lights it.", none: "Nothing lit that day." };
 const QUESTS = [
   { id: "explain", title: "Explain idempotency in your own words", detail: "Systems & networks · Webhooks", pts: "+30 points", done: false, href: "#entry-idempotency" },
-  { id: "prove", title: "Check Kafka · 1 minute", detail: "On your résumé, not yet checked", pts: "+40 points", done: false, href: "#check-kafka" },
+  { id: "deck", title: "Read one deck", detail: "Kafka, acted out", pts: "about 5 min", done: false, href: "#deck-kafka" },
   { id: "today", title: "Today's question", detail: "About two minutes", pts: "about 2 min", done: true, href: "#today" },
 ];
 const PRACTICE = [
@@ -77,7 +77,7 @@ function LogbookSections({ compete }) {
             <p className="pl-body" aria-live="polite" style={{ margin: 0 }}>
               <b>{picked == null ? "Tap a day" : days[picked]?.day}</b>{" — "}{picked == null ? "to see what lit it." : WHAT_LIT[days[picked]?.s || "none"]}
             </p>
-            <p className="pl-muted" style={{ margin: 0, fontSize: "var(--pl-t-meta)" }}>One real thing a day: a check passed, an idea explained in your own words, today's question answered, or something you built and linked. One rest day a week doesn't break your streak.</p>
+            <p className="pl-muted" style={{ margin: 0, fontSize: "var(--pl-t-meta)" }}>One real thing a day: an idea explained in your own words, today's question answered, or something you built and linked. One rest day a week doesn't break your streak.</p>
           </div>
         </div>
       </section>
@@ -108,7 +108,6 @@ function LogbookSections({ compete }) {
       <section className="pl-section" aria-labelledby="lb-4">
         <LegHeader n={4} meta="THREE OR MORE ANSWERS · THE LAST 20 · NO CURVE" title="Practice by skill" id="lb-4"/>
         <Gazetteer label="Practice by skill" cols={[{ key: "skill", label: "SKILL", kind: "title" }, { key: "right", label: "RIGHT" }, { key: "last", label: "OF" }]} rows={PRACTICE}/>
-        <p className="pl-muted" style={{ fontSize: "var(--pl-t-meta)" }}>Your level rises when you prove a skill with a quick check or something you built — answering more never raises it.</p>
       </section>
 
       {compete ? (
@@ -153,14 +152,6 @@ function LogbookSections({ compete }) {
       ) : (
         <p className="pl-section pl-label pl-muted">COMPETE IS OFF — STANDINGS AND RUNS ARE NOT DRAWN.</p>
       )}
-
-      <section className="pl-section pl-section--last" aria-labelledby="lb-7">
-        <LegHeader n={compete ? 7 : 5} meta="ONWARD" title="Where this proof goes" id="lb-7"/>
-        <div className="pl-tickets">
-          <Ticket kicker="YOUR SURVEY · 3 PROVEN" title="3 proven skills aren't on your résumé" line="Add Webhooks, Hash maps and PostgreSQL — 41 open jobs in your role ask for Webhooks." go="Add them on Your survey →" href="#survey"/>
-          <Ticket kicker="YOUR PASSPORT · /IN/MAYA-CHEN-SAMPLE" title="What you've proven, with dates" line="Your public profile lists it; link it from an application." go="Open your profile →" href="#passport"/>
-        </div>
-      </section>
     </>
   );
 }

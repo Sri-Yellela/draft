@@ -46,15 +46,7 @@ export const ABOUT_ANCHOR = "profile-about";
 function EditedMark({ source, theme }) {
   return source === "user" ? <span data-edited-by-you="" style={{ fontSize: ts(11), color: theme.textDim }}> · edited by you</span> : null;
 }
-// ⭐ A153: a project with its proof attached COUNTS as proof for the skills it names (the sketch's "counts as proof for Kafka").
-// Your own skills only, matched as whole words in the project's name or description; nothing when it has no proof link.
-export function provesSkills(project, skills = []) {
-  if (!project?.backed) return [];
-  const text = ` ${project.name || ""} ${project.description || ""} `.toLowerCase();
-  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-  return [...new Set(skills.map((k) => String(k?.name || "").trim()).filter(Boolean))]
-    .filter((n) => new RegExp(`(^|[^a-z0-9+#])${esc(n.toLowerCase())}($|[^a-z0-9+#])`).test(text)).slice(0, 4);
-}
+// (⛔ 47p, owner 11-28: A153's provesSkills — "Counts as proof for <skill>" under a project — went with proving a skill.)
 
 function Box({ title, right, children, theme, id }) {
   return (
@@ -150,9 +142,9 @@ function ProofPageSetting({ theme }) {
   useEffect(() => {
     api("/api/profile/proof-page").then(r => { setS(r); setHandle(r.handle || ""); }).catch(e => setErr(e.message || "Could not load."));
   }, []);
-  const send = async (enabled, extra = {}) => {
+  const send = async (enabled) => {
     setErr("");
-    try { const r = await api("/api/profile/proof-page", { method: "PUT", body: JSON.stringify({ enabled, handle: handle.trim() || null, ...extra }) }); setS(r); setHandle(r.handle || ""); }
+    try { const r = await api("/api/profile/proof-page", { method: "PUT", body: JSON.stringify({ enabled, handle: handle.trim() || null }) }); setS(r); setHandle(r.handle || ""); }
     catch (e) { setErr(e.message || "Not saved."); }
   };
   const muted = { fontSize: ts(12), color: theme.textMuted };
@@ -175,14 +167,7 @@ function ProofPageSetting({ theme }) {
           : <button className="rm-btn rm-btn-primary rm-btn-sm" onClick={() => send(true)} disabled={!handle.trim()}>Turn on</button>}
       </div>
       {s.enabled && url && <a href={url} target="_blank" rel="noopener noreferrer" style={{ fontSize: ts(13) }}>{url}</a>}
-      {/* ⭐ D178-4: what you proved in Atlas is its own yes — OFF until ticked, even with the page on. */}
-      {s.enabled && (
-        <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: ts(13) }} data-proof-page-learning={s.showLearning ? "on" : "off"}>
-          <input type="checkbox" checked={!!s.showLearning} onChange={e => send(true, { showLearning: e.target.checked })} />
-          <span>Also show what you've proven in Atlas — the modules you finished, the skills you passed a quick check in or
-            showed with a build, and your builds, each with its date. No points or levels.</span>
-        </label>
-      )}
+      {/* ⛔ 47p (owner 11-28): D178-4's "also show what you've proven in Atlas" switch is removed with proving a skill. */}
       {err && <span role="alert" style={{ fontSize: ts(12), color: C.DANGER }}>{err}</span>}
     </div>
   );
@@ -510,7 +495,6 @@ export default function ProfileSections({ theme, highlight = [], parts = null, t
                 <span style={{ fontSize: ts(13), fontWeight: 700, color: theme.text }}>{x.name}</span><BackingMark backed={!!x.backed} /><EditedMark source={x.source} theme={theme} />
               </div>
               {x.description && <div style={muted}>{x.description}</div>}
-              {provesSkills(x, s.skills).length > 0 && <div data-counts-as-proof="" style={{ ...muted, color: theme.text }}>Counts as proof for {provesSkills(x, s.skills).join(", ")}</div>}
               <EvidenceLinks theme={theme} target="project" claim={x.name} links={x.evidence || []} onSaved={setP} />
             </div>
           )} />

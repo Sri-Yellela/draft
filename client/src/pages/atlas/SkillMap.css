@@ -2,8 +2,8 @@
    ⭐ D200 (a) (47h) · YOUR SURVEY — the same page in the plate system (docs/sketches/final/project/YourSurvey.dc.html):
    every colour a plate token (var(--pl-*), which follow the person's theme — styles/plate.css), so every theme paints it;
    the 1.5 px ink line, the hard shadows (6 px a plate, 5 px a card, 3 px a chip), the serif / mono / sans faces. The
-   survey's three states: proven = owned, the proven green (--pl-lit) · on your résumé = claimed, a solid outline · not
-   yet = unclaimed, hatched and dashed. No capsules (D60): squares and perfect circles only. The charts draw at the
+   survey's two states (47p, owner 11-28: no proven / claimed): on your résumé = a solid outline · not yet = hatched
+   and dashed. No capsules (D60): squares and perfect circles only. The charts draw at the
    board's sizes and scale to the width; running text keeps ~70ch. Font sizes follow Settings → Text size (--pl-scale). */
 .ys { font-family: var(--pl-sans); color: var(--pl-ink); background: var(--pl-paper); padding-bottom: 70px; min-width: 0; }
 /* 47i: no centred cap (BRAND § FULL WIDTH) — the page fills its column; the board's 1180 is its column there */
@@ -78,7 +78,6 @@
 .ys-legend { display: contents; }
 .ys-legend > span { display: inline-flex; gap: 6px; align-items: center; }
 .ys-sw { width: 14px; height: 14px; box-sizing: border-box; border: var(--pl-border); border-radius: var(--pl-r-sq-lg); background: var(--pl-card); display: inline-block; flex: none; }
-.ys-sw--proven { background: var(--pl-lit); }
 .ys-sw--missing { border-style: dashed; background: repeating-linear-gradient(45deg, var(--pl-card) 0 3px, color-mix(in srgb, var(--pl-ink) 20%, var(--pl-card)) 3px 4px); }
 .ys-seg { display: inline-flex; border: var(--pl-border); border-radius: var(--pl-r-btn); overflow: hidden; }
 .ys-seg button { all: unset; cursor: pointer; padding: 8px 14px; background: var(--pl-card); color: var(--pl-ink); font-weight: 700; font-size: var(--pl-t-13); }
@@ -87,15 +86,12 @@
 .ys-district__t { font-family: var(--pl-mono); font-size: calc(10px * var(--pl-scale, 1)); font-weight: 700; letter-spacing: 1.3px; fill: var(--pl-ink); }
 .ys-plot { fill: var(--pl-card); stroke: var(--pl-ink); stroke-width: 1.5; stroke-linejoin: round; cursor: pointer; }
 .ys-plot--missing { stroke-dasharray: 4 3; }
-.ys-plot--proven { fill: var(--pl-lit); }
 .ys-plot:hover { fill: var(--pl-paper-hover); }
-.ys-plot--proven:hover { fill: var(--pl-lit-deep); }
 .ys-plot__picked { fill: none; stroke: var(--pl-clay); stroke-width: 3; stroke-linejoin: round; }
 .ys-hatch { stroke: var(--pl-ink); stroke-width: 1; opacity: .3; }
 .ys-plot__lot { font-family: var(--pl-mono); font-size: calc(9px * var(--pl-scale, 1)); font-weight: 700; fill: var(--pl-muted); }
 .ys-plot__name { font-family: var(--pl-serif); fill: var(--pl-ink); }
 .ys-plot__share { font-family: var(--pl-sans); font-size: calc(11.5px * var(--pl-scale, 1)); fill: var(--pl-ink-soft); }
-.ys-plot__t--on { fill: var(--pl-on-ink); }
 .ys-picked { padding: 10px 14px; border-top: var(--pl-border-rule); background: var(--pl-card); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .ys-picked b { font-size: var(--pl-t-small); }
 .ys-picked__line { font-size: var(--pl-t-13); color: var(--pl-ink-soft); }

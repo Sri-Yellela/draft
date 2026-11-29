@@ -11,11 +11,11 @@ import { BOARD, layoutTrack, stationStates, startLine, stationHref, flightPlan, 
 import "./TrackBoard.css";
 
 const STATE_WORD = { done: "✓ you have it", next: "next", ahead: "" };
-// ⭐ A154 (45o, the D172 sketch's stop card: "an icon tile in that stop's colourway + the skill + one short line (proven /
-// next · 2 decks, 1 build)", joined to its station by a dotted stem). The counts are the navigator's real ones (decks that
+// ⭐ A154 (45o, the D172 sketch's stop card: "an icon tile in that stop's colourway + the skill + one short line (on your
+// résumé / next · 2 decks, 1 build)" — 47p: "proven" became "on your résumé", owner 11-28), joined to its station by a dotted stem). The counts are the navigator's real ones (decks that
 // teach the skill; its Learn lesson). Pure, so a test reads the line.
 export function stopLine(s) {
-  if (s.state === "done") return "proven";
+  if (s.state === "done") return "on your résumé";
   const parts = [s.decks > 0 ? `${s.decks} deck${s.decks === 1 ? "" : "s"}` : null, s.learn ? "1 lesson" : null].filter(Boolean);
   if (s.state === "next") return parts.length ? `next · ${parts.join(", ")}` : "next";
   return parts.join(", ");
@@ -47,7 +47,7 @@ export default function TrackBoard({ base = "/app/atlas", signedIn = false }) {
     return () => clearTimeout(timer.current);
   }, [fly, frames.length]);
   const startFlight = () => { setStill(reducedMotion()); setFly(0); };
-  // ⭐ A155 (45o): arriving with ?fly=1 (Your skills' "Aim here and fly my route") starts the flight once the route is read.
+  // ⭐ A155 (45o): arriving with ?fly=1 ("Aim here and fly my route") starts the flight once the route is read.
   const flyAsked = useRef(typeof window !== "undefined" && new URLSearchParams(window.location.search).get("fly") === "1");
   useEffect(() => { if (flyAsked.current && frames.length) { flyAsked.current = false; startFlight(); } }, [frames.length]);   // eslint-disable-line react-hooks/exhaustive-deps
   const stopFlight = () => { clearTimeout(timer.current); setFly(null); };

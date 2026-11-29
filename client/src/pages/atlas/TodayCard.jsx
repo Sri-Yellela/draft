@@ -91,7 +91,7 @@ export default function TodayCard({ base = "/app/atlas", signedIn = false }) {
     card = <Skeleton label="Picking today's question" height={380}/>;
   } else if (!q) {
     card = <Drawer text="Nothing is due today — there's nothing new for you. Come back tomorrow, or open an entry and practise it."
-      actions={<Link className="pl-btn" to={`${base}/your-skills`}>Your skills</Link>}/>;
+      actions={<Link className="pl-btn" to={`${base}/gazetteer`}>The Gazetteer</Link>}/>;
   } else {
     const choices = Array.isArray(q.choices) ? q.choices : null;
     const why = r ? (

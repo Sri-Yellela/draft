@@ -128,7 +128,7 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
     : slug === "routes" || slug.startsWith("routes/") ? "routes"
     : slug === "your-map" || slug === "your-route" || slug.startsWith("family/") ? "survey"
     : slug === "library" ? "library"
-    : /^(your-run|your-skills|todays-question|the-audit|this-weeks-market|league|challenges|overview|check|library\/.+|bar\/.+)$/.test(slug) ? undefined
+    : /^(your-run|todays-question|the-audit|this-weeks-market|league|challenges|overview|check|library\/.+|bar\/.+)$/.test(slug) ? undefined
     : "gazetteer";   // a term's entry, /atlas/<slug>, is the Gazetteer's
   const inViews = new Set(["your-map", "library"]);
   const more = atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id));

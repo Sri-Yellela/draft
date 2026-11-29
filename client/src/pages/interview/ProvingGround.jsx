@@ -192,7 +192,7 @@ function Prepare({ up, questions, stories, reloadStories }) {
     const n = t.bank ? counts[t.bank] || 0 : null;
     return n == null ? "No question bank for this round yet" : n ? `${plural(n, "question")} from your debriefs` : "No questions yet — add them in a debrief";
   };
-  // a round's stop is "underway" when your bank holds its questions, else "ahead" — never lit for a count (lit = proven)
+  // a round's stop is "underway" when your bank holds its questions, else "ahead" — never lit for a count (lit = done)
   const stops = TRACKS.map((t) => ({ name: t.label, state: t.bank && counts[t.bank] ? "underway" : "ahead" }));
   const rows = TRACKS.map((t) => ({ id: t.id, name: t.label, words: roundWords(t),
     stories: t.id === "behavioural" && stories.status === "ready" ? `${plural(list.length, "story", "stories")} in your bank` : "—" }));
@@ -328,8 +328,9 @@ function Practise({ up }) {
       <section className="pl-section" aria-labelledby="iv-drills-t" data-interview-section="drills">
         <LegHeader n={2} meta="TIMED · EXTENDED TIME · UNTIMED — NEVER COUNTS AGAINST YOU" title={<span id="iv-drills-t">Drills</span>} id="iv-drills"/>
         <div className="pl-tickets">
-          <Ticket kicker="ATLAS · A QUICK CHECK" title="Check a skill in a few minutes" line="Timed, with extended time, or untimed practice." go="Start a check →"
-            href="/app/atlas/check" onClick={go("/app/atlas/check")}/>
+          {/* 47p (owner 11-28): D142's quick check is gone — the drill is the Gazetteer's practice, due entries first. */}
+          <Ticket kicker="ATLAS · PRACTICE" title="Practise an entry in a few minutes" line="Timed, with extended time, or untimed practice." go="Start practising →"
+            href="/app/atlas/gazetteer?show=due" onClick={go("/app/atlas/gazetteer?show=due")}/>
           <Ticket kicker="ATLAS · CODING INTERVIEW PATTERNS" title="Coding interview patterns" line="The patterns behind most interview problems — the idea, how to spot it, and problems to practise."
             go="Open the patterns →" href="/app/atlas/library/coding-interview-patterns" onClick={go("/app/atlas/library/coding-interview-patterns")}/>
         </div>

@@ -99,7 +99,7 @@ export const volumeStats = (v) => [
   { value: v.notes, label: "FIELD NOTES" },
 ];
 
-/** The region's squares on its plate card / the run chip: one per place, lit = proven. */
+/** The region's squares on its plate card / the run chip: one per place, lit = done. */
 export const regionSquares = (r) => r.squares;
 
 /** The grid reference on the 1400 × 720 terrain (columns A… every 200 px, rows 1… every 140 px), as the board writes it. */
@@ -202,7 +202,7 @@ export function atlasPlaces(base, compete = null) {
   // skills, the Glossary and How it works live now; Routes is where the courses, guides and pathways live (their old addresses
   // forward there — AtlasPage). Every other place keeps its own address.
   const groups = [
-    { label: "You", links: [p("your-run", "Your run"), p("your-map", "Your survey"), p("your-skills", "Your skills")] },
+    { label: "You", links: [p("your-run", "Your run"), p("your-map", "Your survey")] },
     { label: "Grow", links: [{ id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer` }, { id: "routes", label: "Routes", href: `${base}/routes` }, p("library", "Library"),
       p("todays-question", "Today’s question"), p("the-audit", "The audit")] },
     { label: "Compete", links: [...(compete?.league ? [p("league", "League")] : []), ...(compete?.challenges ? [p("challenges", "Challenges")] : [])] },

@@ -3,8 +3,8 @@
 // tooltip says it in words), the hatch, a skill's mark and the width hook.
 // ⭐ D200 (a) (47h) · YOUR SURVEY: the same bits in the plate system (docs/sketches/final/project/YourSurvey.dc.html) — a
 // chart is a plate figure (ink border, 6 px hard shadow, the warm paper inside) with a mono caption strip and its
-// "▸ Show as a table" in the strip; the states are the survey's (proven = owned, green · on your résumé = claimed, a solid
-// outline · not yet = unclaimed, hatched and dashed); a skill's mark is a 30 px tile. Tokens only (SkillMap.css); no
+// "▸ Show as a table" in the strip; the states are the survey's (on your résumé = a solid outline · not yet = hatched and
+// dashed — one state since 47p, owner 11-28: no proven / claimed); a skill's mark is a 30 px tile. Tokens only (SkillMap.css); no
 // capsules (D60).
 import { useEffect, useRef, useState } from "react";
 import { monogram } from "./skillMapModel.js";
@@ -92,13 +92,12 @@ export function PlateFigure({ label, caption, table = null, children, foot = nul
   );
 }
 
-/** The three states, named (proven = owned · on your résumé = claimed · not yet = unclaimed). */
+/** The two states, named (on your résumé · not yet). */
 export function StateLegend({ extra = null }) {
   return (
     <div className="ys-legend" data-skm-legend="">
-      <span><i className="ys-sw ys-sw--proven" aria-hidden="true" />Proven (owned)</span>
-      <span><i className="ys-sw ys-sw--claimed" aria-hidden="true" />On your résumé (claimed)</span>
-      <span><i className="ys-sw ys-sw--missing" aria-hidden="true" />Not yet (unclaimed)</span>
+      <span><i className="ys-sw ys-sw--on" aria-hidden="true" />On your résumé</span>
+      <span><i className="ys-sw ys-sw--missing" aria-hidden="true" />Not yet</span>
       {extra && <span className="ys-muted">{extra}</span>}
     </div>
   );
@@ -115,7 +114,7 @@ export function HatchDefs({ id }) {
   );
 }
 
-/** A skill's tile (30 px): its Wikipedia picture when Atlas has one, else its letters; solid when you have it (proven or on
+/** A skill's tile (30 px): its Wikipedia picture when Atlas has one, else its letters; solid when you have it (on
  *  your résumé), dashed on paper when you don't yet. The tile names the skill (title + the page's words around it). */
 export function SkillMark({ name, thumb = null, size = 30, have = false }) {
   const [failed, setFailed] = useState(false);

@@ -361,14 +361,14 @@ export function renderResumePanel(model, meta) {
     .ac .gn { padding-top: 6px; font-size: 12.5px; }
     /* ⭐ D202 (47i) · THE FIT CARD (plate/FitCard.jsx, mirrored) in the panel's own colours: the front's count + bar + Lines up /
        Doesn't, yet + Turn over; the back's tabs (the card above · Every word). On your résumé = the strong band's colour,
-       claimed = the accent ink, missing = a dashed square. The bar is 6 px at a 1 px corner (D60); no rule, no tinted box (T26). */
+       missing = a dashed square (47p: no "claimed"). The bar is 6 px at a 1 px corner (D60); no rule, no tinted box (T26). */
     .fc { display: grid; gap: 8px; }
     .fc-strip { display: flex; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--c-ink-muted); }
     .fc-count .fc-n { font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .fc-bar { display: flex; height: 6px; border-radius: 1px; background: var(--c-border); overflow: hidden; }
-    .fc-bar i { display: block; height: 6px; } .fc-bar i[data-k="on"] { background: var(--c-band-strong); } .fc-bar i[data-k="claimed"] { background: var(--c-accent-ink); }
+    .fc-bar i { display: block; height: 6px; } .fc-bar i[data-k="on"] { background: var(--c-band-strong); }
     .fc-key { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 10px; font-weight: 700; letter-spacing: .08em; color: var(--c-band-strong); }
-    .fc-key [data-k="claimed"] { color: var(--c-accent-ink); } .fc-key [data-k="missing"] { color: var(--c-ink-muted); }
+    .fc-key [data-k="missing"] { color: var(--c-ink-muted); }
     .fc-gl { font-size: 10px; font-weight: 700; letter-spacing: .12em; color: var(--c-band-strong); padding-top: 4px; } .fc-gl[data-k="yet"] { color: var(--c-ink-muted); }
     .fc-it { margin: 0; font-size: 12.5px; overflow-wrap: break-word; }
     .fc-turn, .fc-tab, .fc-filter { font: inherit; font-size: 12px; font-weight: 700; background: none; color: var(--c-ink); border: 1px solid var(--c-border); border-radius: 6px; padding: 6px 10px; cursor: pointer; justify-self: start; min-height: 32px; }
@@ -378,11 +378,9 @@ export function renderResumePanel(model, meta) {
     .fc-gh { display: flex; justify-content: space-between; font-size: 10px; font-weight: 700; letter-spacing: .1em; color: var(--c-ink-muted); }
     .fc-word { display: grid; grid-template-columns: 10px minmax(0, 1fr) auto; gap: 8px; align-items: center; font-size: 12.5px; }
     .fc-mark { width: 8px; height: 8px; border-radius: 1px; background: var(--c-band-strong); }
-    .fc-word[data-state="claimed"] .fc-mark { background: var(--c-accent-ink); }
     .fc-word[data-state="missing"] .fc-mark { background: none; border: 1px dashed var(--c-ink-muted); width: 6px; height: 6px; }
     .fc-where { font-size: 11px; color: var(--c-ink-muted); text-align: right; }
-    .fc-words[data-filter="missing"] .fc-word:not([data-state="missing"]), .fc-words[data-filter="on"] .fc-word:not([data-state="on"]),
-    .fc-words[data-filter="claimed"] .fc-word:not([data-state="claimed"]) { display: none; }
+    .fc-words[data-filter="missing"] .fc-word:not([data-state="missing"]), .fc-words[data-filter="on"] .fc-word:not([data-state="on"]) { display: none; }
     /* ⭐ 47b (owner 11-22: "a detailed analysis on demand") — the card opens short; the facts line and each part's line and
        figures show only after "Show the analysis" (the web card's toggle, AtsCard.jsx). */
     .ac[data-detail="0"] [data-detail-line] { display: none; }
@@ -569,19 +567,19 @@ export function renderResumePanel(model, meta) {
         </div>`;
     // ⭐ D202 (47i) · THE FIT CARD, mirrored (MIRRORS: plate/FitCard.jsx) — one card, two faces. FRONT = the field card
     // (Lines up / Doesn't, yet) opening on the ATS card's count and bar + "Turn over". BACK = today's ATS card (acHtml,
-    // word for word) + Every word: every ask the scorer read, grouped, marked on your résumé / claimed / missing, with
-    // where it sits on the résumé, and the four filters. Claiming stays in draft (the posting's own card).
+    // word for word) + Every word: every ask the scorer read, grouped, marked on your résumé / missing, with
+    // where it sits on the résumé, and the three filters. (47p, owner 11-29: no claiming anywhere.)
     const fit = m.report?.fit || null;
     const fitBar = (f) => `<div class="fc-count" data-role="fit-count"><span class="fc-n">${esc(f.count)}</span></div>
-      <div class="fc-bar" role="img" aria-label="${f.on} on your résumé, ${f.claimed} claimed by you, ${f.missing} missing, of ${f.total}" data-role="fit-bar">
-        <i data-k="on" style="width:${Number(f.onShare) || 0}%"></i><i data-k="claimed" style="width:${Number(f.clShare) || 0}%"></i></div>
-      <div class="fc-key" aria-hidden="true"><span>■ ON YOUR RÉSUMÉ</span><span data-k="claimed">■ CLAIMED BY YOU</span><span data-k="missing">□ MISSING</span></div>`;
+      <div class="fc-bar" role="img" aria-label="${f.on} on your résumé, ${f.missing} missing, of ${f.total}" data-role="fit-bar">
+        <i data-k="on" style="width:${Number(f.onShare) || 0}%"></i></div>
+      <div class="fc-key" aria-hidden="true"><span>■ ON YOUR RÉSUMÉ</span><span data-k="missing">□ MISSING</span></div>`;
     const fitWordsHtml = (f) => `<div class="fc-words" data-role="fit-words" data-filter="${esc(fitFilter)}">
-      <div class="fc-filters" role="group" aria-label="Show">${[['all', 'All', f.total], ['missing', 'Missing', f.missing], ['on', 'On your résumé', f.on], ['claimed', 'Claimed', f.claimed]]
+      <div class="fc-filters" role="group" aria-label="Show">${[['all', 'All', f.total], ['missing', 'Missing', f.missing], ['on', 'On your résumé', f.on]]
         .map(([id, name, n]) => `<button type="button" class="fc-filter" data-fit-filter="${id}" aria-pressed="${fitFilter === id}">${esc(name)} · ${n}</button>`).join('')}</div>
       ${f.groups.map(g => `<div class="fc-group" data-fit-group="${esc(g.id)}"><div class="fc-gh"><span>${esc(g.name.toUpperCase())}</span><span>${g.have} OF ${g.total}</span></div>
         ${g.words.map(w => `<div class="fc-word" data-fit-word="" data-state="${esc(w.state)}"><span class="fc-mark" aria-hidden="true"></span><span class="fc-wl">${esc(w.label)}</span>${
-          w.where ? `<span class="fc-where">${esc(w.where)}</span>` : `<span class="fc-where">${w.state === 'claimed' ? 'claimed by you' : 'missing'}</span>`}</div>`).join('')}</div>`).join('')}
+          w.where ? `<span class="fc-where">${esc(w.where)}</span>` : `<span class="fc-where">missing</span>`}</div>`).join('')}</div>`).join('')}
       ${f.facts.length ? `<div class="fc-facts">${f.facts.map(t => `<p class="fx">${esc(t)}</p>`).join('')}</div>` : ''}
     </div>`;
     const fitHtml = !fit || !ac || ac.declined ? '' : fitFace === 'front'

@@ -3,8 +3,8 @@
 // ⭐ D200 (a) (47h) · THE THIRD MAP — the cadastral (plot) survey (docs/sketches/final/project/YourSurvey.dc.html, 02):
 // each skill a plot sized by the share of the role's jobs that want it, grouped into districts by area (INFRA ·
 // DISTRICT A …), squarified so plots stay near-square (never strips; skillMapModel.js plotLayout), numbered as lots,
-// labels only where they fit (plotWords). Owned = proven (green) · claimed = on your résumé (a solid outline) · unclaimed
-// = not yet (hatched, dashed). Only Your survey uses plots (the market uses borders, Atlas uses height). Hover / focus a
+// labels only where they fit (plotWords). On your résumé = a solid outline · not yet = hatched, dashed (47p, owner 11-28:
+// one state, no proven / claimed). Only Your survey uses plots (the market uses borders, Atlas uses height). Hover / focus a
 // plot and the strip under the plate says it; tap it and you're at its place in Atlas (the interchange to Atlas).
 import { useId, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -14,13 +14,12 @@ import { fit, fmt, jobsWord, lotWord, monogram, pct, plotLayout, plotPath, plotW
 const tipFor = (a, roleName) => `${a.name}\n${pct(a.share)} of ${roleName} jobs want it · ${jobsWord(a.jobs)}\nYou: ${STATE_WORD[a.state]}`;
 /** A skill's place in Atlas (its Gazetteer entry): the node page under this Atlas's base. */
 export const placeHref = (base, a) => `${base}/${encodeURIComponent(a.slug)}`;
-const stateWord = (s) => (s === "proven" ? "proven" : s === "claimed" ? "on your résumé" : "not yet");
+const stateWord = (s) => (s === "on" ? "on your résumé" : "not yet");
 
 function Plot({ p, hatch, onPick, onOpen }) {
   const w = plotWords(p);
   const d = plotPath(p, p.lot);
   const x = p.x + 8, y = p.y;
-  const on = p.state === "proven";
   return (
     <g data-skm-tile={p.slug} data-state={p.state} data-lot={p.lot}>
       <path d={d} tabIndex={0} role="link" aria-label={`${p.name}, ${lotWord(p.lot).toLowerCase()}: in ${pct(p.share)} of these jobs, ${stateWord(p.state)}. Open its place in Atlas`}
@@ -28,9 +27,9 @@ function Plot({ p, hatch, onPick, onOpen }) {
         onMouseEnter={() => onPick(p)} onFocus={() => onPick(p)} onClick={() => onOpen(p)}
         onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(p); } }} />
       {p.state === "missing" && <path d={d} fill={`url(#${hatch})`} className="ys-nohit" />}
-      {w.lot && <text x={x} y={y + 18} className={`ys-nohit ys-plot__lot${on ? " ys-plot__t--on" : ""}`}>{lotWord(p.lot)}{w.mono ? ` · ${monogram(p.name)}` : ""}</text>}
-      {w.name && <text x={x} y={y + 38} className={`ys-nohit ys-plot__name${on ? " ys-plot__t--on" : ""}`} style={{ fontSize: `calc(${w.size}px * var(--pl-scale, 1))` }}>{p.name}</text>}
-      {w.share && <text x={x} y={y + (w.shareRow === 2 ? 56 : 38)} className={`ys-nohit ys-plot__share${on ? " ys-plot__t--on" : ""}`}>{w.share}</text>}
+      {w.lot && <text x={x} y={y + 18} className="ys-nohit ys-plot__lot">{lotWord(p.lot)}{w.mono ? ` · ${monogram(p.name)}` : ""}</text>}
+      {w.name && <text x={x} y={y + 38} className="ys-nohit ys-plot__name" style={{ fontSize: `calc(${w.size}px * var(--pl-scale, 1))` }}>{p.name}</text>}
+      {w.share && <text x={x} y={y + (w.shareRow === 2 ? 56 : 38)} className="ys-nohit ys-plot__share">{w.share}</text>}
     </g>
   );
 }

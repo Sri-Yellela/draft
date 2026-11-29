@@ -6,7 +6,7 @@
 //     sentence (Out of N open … Learn X and that grows by N), the levels, the role chips (re-survey another role);
 //   01 How close you are to each job — the histogram (JobsHistogram);
 //   02 What the jobs want, plot by plot — THE THIRD MAP, the cadastral survey (SkillTreemap: plots, districts, lots;
-//      Map / List; proven / on your résumé / not yet); tap a plot → its place in Atlas;
+//      Map / List; on your résumé / not yet — one state since 47p, owner 11-28); tap a plot → its place in Atlas;
 //   03 The climb to every job — Learn next: the step chart (LearnNextChart), each skill's +N jobs / ≈ h / the companies,
 //      Start / See these jobs;
 //   04 Roles next door — Jobs you could move to: the scatter (MoveRolesScatter) and a card per role (carry over / to
@@ -33,9 +33,8 @@ import { fmt, jobsWord, LEVEL_WORD, pct, stepVerb } from "./skillMapModel.js";
 import { learnStepHref } from "./atlasPanels.js";
 import "./SkillMap.css";
 
-/** Where a step's button goes: Prove → its quick check on Your skills; Learn → its Library piece, else its Atlas page. */
+/** Where a step's button goes: its Library piece, else its Atlas page (47p: no "Prove" step — proving a skill was removed). */
 export function stepHref(base, s) {
-  if (s.kind === "prove") return `${base}/your-skills?prove=${encodeURIComponent(s.name)}`;
   if (s.stepId) return learnStepHref(base, s.stepId);
   return s.published && s.slug ? `${base}/${encodeURIComponent(s.slug)}` : `${base}/library`;
 }
@@ -43,7 +42,7 @@ export function stepHref(base, s) {
 /** The hero's sentence — PURE (the tests read it). */
 export function heroLine(m) {
   const f = m.route?.steps?.[0];
-  const grow = f ? ` ${f.kind === "prove" ? "Prove" : "Learn"} ${f.name} and that grows by ${fmt(f.gain)}.` : "";
+  const grow = f ? ` Learn ${f.name} and that grows by ${fmt(f.gain)}.` : "";
   return `Out of ${fmt(m.role.open)} open ${m.role.name} jobs, you have most of what these ask for.${grow}`;
 }
 
@@ -73,9 +72,9 @@ function Head({ m, onRole }) {
           ))}
         </div>
       )}
-      {(m.skills.proven + m.skills.claimed) === 0 && (
+      {(m.skills?.on || 0) === 0 && (
         <p className="ys-note" data-skm-no-skills="">Add your skills (or a résumé) and this number becomes yours.{" "}
-          <Link to="/app/atlas/your-skills">Your skills</Link></p>
+          <Link to="/app/profile">Your profile</Link></p>
       )}
       <div className="ys-roles" role="group" aria-label="Roles to survey" data-skm-roles="">
         {roles.map(r => (
@@ -135,10 +134,10 @@ function LearnPanel({ m, base }) {
       <LearnNextChart applicable={m.applicable} steps={steps} open={m.role.open} roleName={m.role.name} />
       <div className="ys-card ys-steps">
         <ol className="ys-steps__list" data-skm-steps="">
-          {steps.length === 0 && <li className="ys-step"><span>Prove what's on your résumé to grow this.</span></li>}
+          {steps.length === 0 && <li className="ys-step"><span>Nothing left to learn for these jobs — you have what they ask for.</span></li>}
           {steps.map(s => (
             <li key={s.id} className="ys-step" data-skm-step={s.slug} data-kind={s.kind}>
-              <SkillMark name={s.name} thumb={s.thumb} have={s.kind === "prove"} />
+              <SkillMark name={s.name} thumb={s.thumb} />
               <Link className="ys-step__name" to={stepHref(base, s)}>{stepVerb(s)}</Link>
               <span className="ys-step__h">about {fmt(s.hours)} h{s.estimated ? " (an estimate)" : ""}</span>
               {s.companies.length > 0 && (
@@ -154,8 +153,8 @@ function LearnPanel({ m, base }) {
           ))}
         </ol>
         <div className="ys-actions">
-          {f ? <span data-skm-next="" data-href={stepHref(base, f)}><button type="button" className="ys-btn ys-btn--clay" onClick={() => navigate(stepHref(base, f))}>{f.kind === "prove" ? "Prove" : "Start"} {f.name} · {fmt(f.hours)} h</button></span>
-            : <span data-skm-next="" data-href={`${base}/your-skills`}><button type="button" className="ys-btn ys-btn--clay" onClick={() => navigate(`${base}/your-skills`)}>Prove a skill</button></span>}
+          {f ? <span data-skm-next="" data-href={stepHref(base, f)}><button type="button" className="ys-btn ys-btn--clay" onClick={() => navigate(stepHref(base, f))}>Start {f.name} · {fmt(f.hours)} h</button></span>
+            : <span data-skm-next="" data-href={`${base}/library`}><button type="button" className="ys-btn ys-btn--clay" onClick={() => navigate(`${base}/library`)}>Open the Library</button></span>}
           <span data-skm-see-jobs=""><button type="button" className="ys-btn" onClick={() => navigate(marketHref(m.role.name))}>See these jobs</button></span>
         </div>
       </div>

@@ -1,7 +1,7 @@
 // ⭐ A228 (46r) · "Learn next" — the step chart: the jobs you can apply for today, then after each step of the route
 // (x = the hours spent so far, y = the jobs you could apply for). Each point says its step in words on hover / focus.
 // ⭐ D200 (a) (47h) · Your survey's 03, "The climb to every job": the board's plate (viewBox 960 × 270) — the climb
-// filled in region IV's lightest step, today a proven-green point, the next step clay with NEXT: <skill>, the rest open.
+// filled in region IV's lightest step, today a lit-green point, the next step clay with NEXT: <skill>, the rest open.
 // The two ends say the share of the role's open jobs you could apply for (now · after the whole route).
 import { PlateFigure } from "./SkillMapBits.jsx";
 import { fmt, plateClimb, stepVerb } from "./skillMapModel.js";

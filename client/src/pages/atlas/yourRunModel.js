@@ -8,15 +8,14 @@ export function runLines(run) {
   return {
     level: `Level ${lv.n}: ${lv.name}`,
     next: lv.next ? `${run.total} of ${lv.next.at} points to Level ${lv.next.n}` : `${run.total} points · the top level`,
-    streak: run.streak ? "day streak" : "prove something today to start a streak",
+    streak: run.streak ? "day streak" : "do one real thing today to start a streak",
     today: minutes ? `Today · about ${minutes} minute${minutes === 1 ? "" : "s"}` : "Today",
   };
 }
 
-/** Where a quest starts: the Learn piece for an idea to explain; the skill's own quick check for a check. */
+/** Where a quest starts: the Learn piece for an idea to explain (47p: the "prove" quest is gone). */
 export function questHref(base, q) {
   if (q.id === "explain") return `${base}/learn#step-${encodeURIComponent(q.stepId)}`;
-  if (q.id === "prove") return `${base}/your-skills?prove=${encodeURIComponent(q.skill)}`;
   // ⭐ A154 (45o): the daily question and one deck.
   // ⭐ 47m (D203 (3)): today's question is the Today card on Your map now (/todays-question forwards there)
   if (q.id === "today") return `${base}/your-map#today`;

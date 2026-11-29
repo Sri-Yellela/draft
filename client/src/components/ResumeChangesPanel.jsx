@@ -13,7 +13,7 @@ import DepthButton from "./DepthButton.jsx";
 import "./ResumeChangesPanel.css";
 
 const day = (unix) => (unix ? new Date(unix * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
-const SOURCE = { resume: ["ok", "from your résumé"], claims: ["dim", "from your claims"], untraced: ["no", "Not traced to your résumé or claims"] };
+const SOURCE = { resume: ["ok", "from your résumé"], claims: ["dim", "from the skills you added"], untraced: ["no", "Not traced to your résumé or the skills you added"] };
 
 function RcTerms({ list }) {
   if (!list?.length) return null;
@@ -101,7 +101,7 @@ export function changesAsText(d, jobLabel = "") {
     }
     if (rows.length) lines.push("", s.title, ...rows.map(r => `• ${r}`));
   }
-  if (d.summary?.untraced) lines.push("", `⚠ Not traced to your résumé or claims: ${d.summary.termsGained.filter(t => t.source === "untraced").map(t => t.term).join(", ")}`);
+  if (d.summary?.untraced) lines.push("", `⚠ Not traced to your résumé or the skills you added: ${d.summary.termsGained.filter(t => t.source === "untraced").map(t => t.term).join(", ")}`);
   return lines.join("\n");
 }
 
@@ -180,7 +180,7 @@ export default function ResumeChangesPanel({ jobId, jobLabel = "", onClose, init
         {to && !d && !err && <div className="rc__empty">Comparing…</div>}
         {d && <>
           {untraced.length > 0 && (
-            <div className="rc__alarm" role="alert" data-untraced=""><b>{untraced.length} change{untraced.length === 1 ? " is" : "s are"} not traced to your résumé or claims.</b>{" "}
+            <div className="rc__alarm" role="alert" data-untraced=""><b>{untraced.length} change{untraced.length === 1 ? " is" : "s are"} not traced to your résumé or the skills you added.</b>{" "}
               {untraced.map(t => `“${t.term}”`).join(", ")} — read {untraced.length === 1 ? "it" : "them"} on the right before you send this.</div>
           )}
           {d.to?.kind === "sent" && <div className="rc__note"><b>What we sent</b> — the right-hand side is the résumé exactly as it went to the employer, kept unchanged.</div>}
@@ -273,7 +273,7 @@ export function ChangesSummaryLine({ jobId, jobLabel }) {
   ];
   return (
     <p className="rc__line" data-changes-summary="">
-      {untraced > 0 && <b className="rc__line-alarm" role="alert">⚠ {untraced} change{untraced === 1 ? "" : "s"} not traced to your résumé or claims · </b>}
+      {untraced > 0 && <b className="rc__line-alarm" role="alert">⚠ {untraced} change{untraced === 1 ? "" : "s"} not traced to your résumé or the skills you added · </b>}
       <span>{parts.join(" · ")}</span>{" — "}
       <button type="button" className="rc__open" onClick={() => setOpen(true)} data-what-we-changed="">What we changed ↗</button>
       {open && <ResumeChangesPanel jobId={jobId} jobLabel={jobLabel} onClose={() => setOpen(false)} />}

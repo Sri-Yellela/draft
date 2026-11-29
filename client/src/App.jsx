@@ -30,7 +30,7 @@ import { JobProfilesPanel }      from "./panels/JobProfilesPanel.jsx";
 // settings pages (Profile, Saved answers, Integrations, Account, Customise) as its panels, so App no longer does.
 import ProfilePage               from "./pages/profile/ProfilePage.jsx";
 import SettingOutPage            from "./pages/settingout/SettingOutPage.jsx";   // ⭐ 47m: D197 #15 Setting out
-import { profilePanelFor, profilePath, LEGACY_PROFILE_ROUTES, PASSPORT_VIEWS, passportMore, PASSPORT_STAMPS_EVENT } from "./pages/profile/profilePanels.js";
+import { profilePanelFor, profilePath, LEGACY_PROFILE_ROUTES, PASSPORT_VIEWS, passportMore } from "./pages/profile/profilePanels.js";
 import ProvingGround, { useInterviewAreaNav } from "./pages/interview/ProvingGround.jsx";   // ⭐ D197 Wave 2 #13 (47m): Interview as the Proving ground
 import CompanyPage               from "./pages/companies/CompanyPage.jsx";   // D179 P4b
 import NetworkPage               from "./pages/network/NetworkPage.jsx";      // D180 P1 (45o): behind the network switch
@@ -454,25 +454,14 @@ function InterviewAreaNav({ onHome }) {
 }
 // ⭐ D197 Wave 2 #9 (47m, lane person) · YOUR PASSPORT'S AREA NAV (the Passport board): Your passport · Saved answers ·
 // Auto-apply · Connections, More = Appearance · Notifications · Privacy and your data · Account (+ Your plan, lever on),
-// "Search your passport…", the stamps chip (the page tells it the count — PASSPORT_STAMPS_EVENT; the last one is kept).
-let passportStampsSeen = null;
+// "Search your passport…". (⛔ 47p, owner 11-28: the stamps chip — the count of proven skills — went with proving a skill.)
 function PassportAreaNav({ onHome }) {
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const monetisationEnabled = useMonetisationEnabled();
-  const [stamps, setStamps] = useState(passportStampsSeen);
-  useEffect(() => {
-    const on = (e) => { passportStampsSeen = Number(e.detail); setStamps(passportStampsSeen); };
-    window.addEventListener(PASSPORT_STAMPS_EVENT, on);
-    return () => window.removeEventListener(PASSPORT_STAMPS_EVENT, on);
-  }, []);
   const more = passportMore({ plans: monetisationEnabled });
   const here = pathname.startsWith("/app/plans") ? "plans" : (profilePanelFor(pathname.replace(/^\/app\//, "")) || "about");
-  const chip = Number.isFinite(stamps) ? { kind: "stamps", used: stamps, href: "/app/profile/about#pp-stamps", onGo: () => {
-    navigate("/app/profile/about");
-    requestAnimationFrame(() => document.getElementById("pp-stamps")?.scrollIntoView?.({ block: "start", behavior: "smooth" }));
-  } } : null;
-  return <ShellAreaNav area="Your passport" views={PASSPORT_VIEWS} current={here} more={more} chip={chip}
+  return <ShellAreaNav area="Your passport" views={PASSPORT_VIEWS} current={here} more={more}
     placeholder="Search your passport…" onGo={(id, href) => navigate(href)} onHome={onHome} />;
 }
 // ⭐ D197 Wave 1 #5 (47h, lane atlas) · ATLAS'S AREA NAV (the Shell board's figure C): the VOL. I pill (its panel = the

@@ -22,7 +22,6 @@ import { TesterDetails } from "./adminTesterDetails.jsx";
 import { TestersTab } from "./adminTesters.jsx";
 import { AppearanceTab } from "./adminAppearance.jsx";
 import { CalibrateTab } from "./adminCalibrate.jsx";
-import { ReadinessTab } from "./adminReadiness.jsx";
 import { QuestionBankTab } from "./adminQuestions.jsx";
 import { ProfileReportsTab } from "./adminReports.jsx";
 import { CompanyRecordsTab } from "./adminCompanyRecords.jsx";   // A142
@@ -701,8 +700,7 @@ export function AdminPanel() {
       {at("data", "scoring") && <BoardFitSection theme={theme}/>}
       {/* D125: the owner calibrates the ATS by hand — the gold set the scorer is held to. */}
       {at("data", "calibrate") && <CalibrateTab/>}
-      {/* D142: the readiness bank — nothing reaches a user until a person approves it. */}
-      {at("data", "readiness") && <ReadinessTab/>}
+      {/* ⛔ 47p (owner 11-28): D142's readiness bank (Data → Readiness questions) is removed with proving a skill. */}
       {/* D150 T02: the question bank's review desk — the only way an item becomes live. */}
       {at("data", "questions") && <QuestionBankTab/>}
       {at("data", "database") && (

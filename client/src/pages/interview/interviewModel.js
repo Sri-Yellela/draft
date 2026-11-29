@@ -3,7 +3,7 @@
 //
 // ⛔ NOTHING INVENTED. Each panel draws only what the server holds today: Coming up is GET /api/interview/upcoming (the
 // Inbox's interview / assessment mail matched to applications, D103 / D112 → D110's prep summary); Tracks by round and the
-// story bank are D110's own question bank and stories; Drills open D142's readiness check; Defend is GET
+// story bank are D110's own question bank and stories; Drills open the Gazetteer's practice (47p: D142's check removed); Defend is GET
 // /api/interview/defend (D142 module four, 46y: each base-résumé bullet's follow-ups, from templates); Debrief is D110 P5.
 // What is planned and not built — company guides (D150 T12–T13), the mock interview and the coach (D161), past practice
 // sessions — says so plainly, and points at what exists now, if anything does.

@@ -72,7 +72,7 @@ export default function SurveySheet({ data, match = null, inApp = false, base = 
   const yours = line.find((s) => s.yours) || null;
   const lead = line.length ? (yours || line[0]) : null;
   const DialBox = v.match && inApp ? Link : "div";
-  const spSource = v.sponsorship?.source ? v.sponsorship.source["url"] || null : null;   // the stamp opens the filings' source   // 04: the dial is the way to check and prove your skills (every mark answers)
+  const spSource = v.sponsorship?.source ? v.sponsorship.source["url"] || null : null;   // the stamp opens the filings' source   // 04: the dial opens your skill map (every mark answers)
 
   return (
     <PlateRoot className="pl-sheetpage" region={region} data-plate-page="survey" data-company-page={c.slug}>
@@ -228,7 +228,7 @@ export default function SurveySheet({ data, match = null, inApp = false, base = 
         <p className="pl-lead pl-lead--body">{v.match ? `How much of what ${short} works with you’ve already used, and the shortest way to the rest.`
           : inApp ? "They need two postings naming a technology before it counts; nothing to compare yet." : "Sign in and draft compares their stack with your résumé."}</p>
         <div className="pl-sv-matchrow">
-          <DialBox className="pl-sv-dial" {...(DialBox === Link ? { to: "/app/atlas/your-skills", "aria-label": "Your match — check and prove your skills in Atlas", "data-company-check-skills": "" } : {})}>
+          <DialBox className="pl-sv-dial" {...(DialBox === Link ? { to: "/app/atlas/your-map", "aria-label": "Your match — your skill map in Atlas", "data-company-check-skills": "" } : {})}>
             {v.match ? <>
               <CompassDial lit={v.match.have} total={v.match.of} label={`Compass dial: you have ${v.match.have} of their top ${v.match.of} technologies on your résumé`}/>
               <div className="pl-sv-dialtext">

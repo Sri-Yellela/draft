@@ -296,7 +296,7 @@ export const FINAL_SECTORS = [
 ];
 export const FINAL_FIGURES = { fit: 11247, newToday: 5, filed: 4061, strong: 4836 };
 const FINAL_BRIEF = { name: "Kestrel Payments", filings: 214, fiscalYear: 2025, openJobs: 38, trend: { pct: 171, dir: "up", since: "June" },
-  tech: [{ name: "Go", yours: "missing" }, { name: "PostgreSQL", yours: "missing" }, { name: "AWS", yours: "missing" }, { name: "React", yours: "proven" }, { name: "TypeScript", yours: "proven" }] };
+  tech: [{ name: "Go", yours: "missing" }, { name: "PostgreSQL", yours: "missing" }, { name: "AWS", yours: "missing" }, { name: "React", yours: "listed" }, { name: "TypeScript", yours: "listed" }] };
 const q = () => new URLSearchParams((globalThis.location?.hash || "").slice(1));
 
 /** The board's hero: the one-line header beside the political map (week 48, the board's counts, best match at Halcyon). */

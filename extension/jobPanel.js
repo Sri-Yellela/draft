@@ -107,7 +107,7 @@ export function renderJobPanel(model, theme, dockMeta) {
     .pick button { justify-self: start; font: 600 12.5px ${SANS}; color: ${P('INK', 'INK')}; background: none; border: 0; padding: 3px 0; cursor: pointer; }
     .pick button[aria-current="true"] { color: ${P('CLAY_TEXT', 'ACCENT_INK')}; font-weight: 800; }
     .pick button:focus-visible { outline: 2px solid ${P('CLAY_TEXT', 'ACCENT_INK')}; outline-offset: 2px; }
-    /* ⭐ D197 #19 (47n) · More → the skill squares (green only for proven: on your résumé; the rest an ink outline, dashed) */
+    /* ⭐ D197 #19 (47n) · More → the skill squares (green = on your résumé; the rest an ink outline, dashed) */
     .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; border: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
     .more { margin: 8px 16px 0; text-align: center; font-size: 12px; }
     .sqs { display: grid; gap: 6px; justify-items: center; margin-top: 8px; }

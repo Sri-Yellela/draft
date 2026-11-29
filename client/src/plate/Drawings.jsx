@@ -22,7 +22,7 @@ import PlaceElevationProfile from "./drawings/PlaceElevationProfile.jsx";
 /** The emblem board's `kind` order (the report: found, bits, tree, net, lock, code, world, mind). */
 const EMBLEM_KINDS = Object.freeze({ found: EmblemFound, bits: EmblemBits, tree: EmblemTree, net: EmblemNet, lock: EmblemLock, code: EmblemCode, world: EmblemWorld, mind: EmblemMind });
 
-/** The compass dial: one tick per item (lit = proven, green), the needle at lit / total of the way round. */
+/** The compass dial: one tick per item (lit = done, green), the needle at lit / total of the way round. */
 export function CompassDial({ lit = 0, total = 12, label, size = 128, ...s }) {
   const gate = plateState(s, { height: size, radius: "small", lines: 1, label: "Loading the dial" });
   if (gate) return gate;

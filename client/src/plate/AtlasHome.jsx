@@ -14,7 +14,7 @@ import { useEffect, useState } from "react";
 import AtlasVolumePlate from "./drawings/AtlasVolumePlate.jsx";
 import "./atlasPlate.css";
 
-/** A row of squares: lit = proven (green), today = clay, null = not yet (white). */
+/** A row of squares: lit = done (green), today = clay, null = not yet (white). */
 export function AtSquares({ squares = [], size = 11, label }) {
   return (
     <span className="pl-at-sqs" role={label ? "img" : undefined} aria-label={label} aria-hidden={label ? undefined : "true"}>

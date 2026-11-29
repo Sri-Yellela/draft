@@ -2,7 +2,6 @@
 // sign-in pages (#17) need that the library lacked (docs/revamp/profile.md, onboarding.md, settings.md):
 //   PassportIdentity   the passport's identity page: photo square or letter, name, headline, mono fields, the visa stamp
 //   VisibilityControl  Only you · Connections · Public — the page level, or a section's eye (`cap`: it narrows, never widens)
-//   PassportStamps     proven skills as green stamps (how · date · proof), résumé skills as dashed "not yet" tiles
 //   LabelledField      a mono label over a 1.5 px ink input (or textarea), its note and its error (role="alert")
 //   SettingsSheet      a settings card in plain names: strip, serif title, lead, rows of label · control · note
 //   SettingOutDrop     Setting out's résumé drop: a dashed "not yet" plate, the clay upload, drop anywhere on it
@@ -77,43 +76,7 @@ export function VisibilityControl({ value = "only_me", cap = null, onChange, lab
   );
 }
 
-/**
- * Stamps — proof, never progress. `proven` = [{ name, how, at, href }] (green: a skill proven in Atlas); `listed` =
- * [{ name, href }] (dashed: on the résumé, not proven yet — `href` = its "Prove it · 5 min").
- */
-export function PassportStamps({ proven = [], listed = [], label = "Your stamps", proveLabel = "Prove it · 5 min", ...s }) {
-  const gate = plateState(s, { height: 200, radius: "plate", lines: 3, label: "Loading your stamps" });
-  if (gate) return gate;
-  return (
-    <div className="pl-stamps" role="region" aria-label={label}>
-      <div className="pl-stamps__group">
-        <span className="pl-label pl-tone-lit">PROVEN IN ATLAS · {proven.length}</span>
-        {proven.length ? (
-          <ul className="pl-stamps__row">
-            {proven.map((p, i) => (
-              <li key={p.name} className="pl-stamps__stamp">
-                <Stamp tone="lit" rotate={i % 2 ? 5 : -7} land={false}>{p.name}</Stamp>
-                <span className="pl-stamps__sub">{[p.how, p.at].filter(Boolean).join(" · ").toUpperCase()}{p.href ? <> · <a href={p.href}>PROOF</a></> : null}</span>
-              </li>
-            ))}
-          </ul>
-        ) : <NoData>NO STAMPS YET</NoData>}
-      </div>
-      <div className="pl-stamps__group">
-        <span className="pl-label pl-muted">FROM YOUR RÉSUMÉ · NOT YET PROVEN · {listed.length}</span>
-        {listed.length ? (
-          <ul className="pl-stamps__row">
-            {listed.map((l) => (
-              <li key={l.name} className="pl-stamps__yet">
-                <b>{l.name}</b>{l.href ? <a href={l.href}>{proveLabel}</a> : null}
-              </li>
-            ))}
-          </ul>
-        ) : <NoData>NOTHING LEFT TO PROVE</NoData>}
-      </div>
-    </div>
-  );
-}
+// (⛔ 47p, owner 11-28: PassportStamps — proven skills as stamps — is removed with proving a skill.)
 
 /** A labelled field: mono label, a 1.5 px ink input (or a textarea when `multiline`), a note, an error said in words. */
 export function LabelledField({ label, id, value, onChange, type = "text", placeholder, note, error, multiline = false, autoComplete, required = false, ...s }) {

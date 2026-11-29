@@ -1,5 +1,5 @@
 /* ⭐ D197 Wave 2 (47j, lane w2-person) · the person's pieces (plate/Person.jsx): the passport's identity page, the
-   visibility control, the stamps, the labelled field, the settings sheet, Setting out's drop (the drawing-to-come plate is Drawings.jsx's).
+   visibility control, the labelled field, the settings sheet, Setting out's drop (the drawing-to-come plate is Drawings.jsx's).
    Plate tokens only (styles/plate.css); 1.5 px ink, hard shadows, no blur, no capsules (D60). */
 
 /* the identity page */
@@ -29,18 +29,6 @@
 .pl-visibility__opt[disabled] { cursor: default; color: var(--pl-muted); background: var(--pl-paper-warm); text-decoration: line-through; }
 .pl-visibility__opt:focus-visible { outline: var(--pl-line-mark) solid var(--pl-clay); outline-offset: -3px; }
 .pl-visibility--compact .pl-visibility__opt { min-height: 36px; padding: 0 10px; font-size: var(--pl-t-small); }
-
-/* stamps */
-.pl-stamps { display: flex; flex-direction: column; gap: 18px; }
-.pl-stamps__group { display: flex; flex-direction: column; gap: 10px; }
-.pl-stamps__row { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 14px 18px; }
-.pl-stamps__stamp { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; max-width: 100%; min-width: 0; }
-/* 47j: a long skill name wraps inside its stamp (the library's .pl-stamp is nowrap — a short word) — measured by d196GalleryBrowser */
-.pl-stamps__stamp .pl-stamp { overflow-wrap: anywhere; max-width: 92%; white-space: normal; box-sizing: border-box; }   /* 92 %: its tilt stays inside the row */
-.pl-stamps__sub { font-family: var(--pl-mono); font-size: var(--pl-t-mono-xs); font-weight: 700; letter-spacing: .08em; color: var(--pl-muted); }
-.pl-stamps__yet { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: var(--pl-border-dashed); border-radius: var(--pl-r-small);
-  background: var(--pl-card); font-size: var(--pl-t-small); max-width: 100%; overflow-wrap: anywhere; }
-.pl-stamps__yet a { font-weight: 700; color: var(--pl-ink); }
 
 /* a labelled field */
 .pl-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }

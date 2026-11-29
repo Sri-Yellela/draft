@@ -43,14 +43,14 @@ export function jobOf(page, ctx) {
 
 /**
  * ⭐ D197 #19 (47n) · THE SKILL SQUARES behind More (docs/revamp/extension.md M2: the section's one drawing — the match as lit
- * squares, "4 of your 5 top skills"; green only for proven = on your résumé). From the fit card's own words, in the scorer's
- * order (the résumé's matches first, then the rest), the first five; a claimed word counts as yours (the web's FitCard does).
+ * squares, "4 of your 5 top skills"; green = on your résumé). From the fit card's own words, in the scorer's order (the
+ * résumé's matches first, then the rest), the first five. (47p: no "claimed" state — claiming a skill was removed.)
  * `fit` is fitCardModel's result; null → no squares (no report, or an older worker). Pure.
  */
 export function skillSquares(fit, n = 5) {
   const words = Array.isArray(fit?.words) ? fit.words : [];
   const top = words.filter(w => w && typeof w.label === 'string' && w.label.trim()).slice(0, n)
-    .map(w => ({ label: clean(w.label, 60), on: w.state === 'on' || w.state === 'claimed' }));
+    .map(w => ({ label: clean(w.label, 60), on: w.state === 'on' }));
   if (!top.length) return null;
   const have = top.filter(s => s.on).length;
   return { squares: top, words: `${have} of your ${top.length} top skill${top.length === 1 ? '' : 's'}` };

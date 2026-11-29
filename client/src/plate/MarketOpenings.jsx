@@ -79,7 +79,7 @@ export function CompanyBriefView({ company, jobId, status = "idle", brief = null
         {brief.tech.length ? (
           <div className="pl-fieldbrief__chips" aria-label={`${brief.name}'s top technologies`}>
             {brief.tech.slice(0, 5).map((t) => {
-              const yours = t.yours === "proven" || t.yours === "listed";
+              const yours = t.yours === "listed";
               return (
                 <CompanyStackPopover key={t.name} company={company}>
                   <span className="pl-fieldbrief__chip" data-yours={yours ? "true" : "false"}><i aria-hidden="true"/>{t.name}

@@ -85,7 +85,7 @@ export const BOARD_COMPANY = Object.freeze({
 
 export const FIT_FIXTURES = {
   FitCardFront: card("front", "words"), FitCardWords: card("back", "words"), FitCardContext: card("back", "context"),
-  FitCardClaim: card("back", "claim"), FitCardHistory: card("back", "hist"),
+  FitCardHistory: card("back", "hist"),   // 47p: FitCardClaim (the You could claim tab) removed with claiming
   OpeningSheetBoard: function OpeningSheetBoard() {
     return <MemoryRouter><div data-opening-fixture="" style={{ width: 1182, ...at() }}><OpeningSheetView data={BOARD_OPENING} company={BOARD_COMPANY} fit={BOARD_FIT} fitFront={BOARD_FRONT} fitPlausibility={BOARD_PLAUS} still/></div></MemoryRouter>;
   },

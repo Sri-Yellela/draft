@@ -3,7 +3,7 @@
 > **⭐ v1.7.0 as uploaded (2026-11-20, 46y — the owner approved the upload 11-19).** Still v1.7.0; the zip is rebuilt from the
 > final tree. **No new permission, no new host, no new data since the 46w addendum below.** What changed in the panel since
 > 46w (46x–46y): (1) the match on a posting is one number painted in its band's colour — no fit word (the 46o addendum's
-> "a one-word fit" and "you've proven 4 of their top 8" no longer appear; the claims / quick check left the panel); the number
+> "a one-word fit" and the old stack-match count no longer appear — its "proven" wording was removed in 47p with proving a skill; the claims / quick check left the panel); the number
 > is draft's contextual score (skills, role, the work, their stack), computed by draft's own code from draft's own records,
 > no AI; (2) **Review before I submit** in the panel is the account's own Ask me first / Apply for me setting (the same switch
 > as draft's site); with it off, draft's SERVER sends the application through the account's existing Apply for me path — the
@@ -41,7 +41,7 @@
 > knows about the job on this tab, a search of draft and Tiny — in Chrome's side panel beside the page, when you open it. It
 > reads no page and collects nothing."* **What the panel shows on a posting** (D191 (2a)–(2d), from draft's own records, no
 > AI): the role's subcategory, level and posted salary, *Works with* (the stack the posting names), a one-word fit with the
-> ATS match, *"you've proven 4 of their top 8"*, your application's state, and Draft / Save / Apply from here / Open in
+> ATS match, the stack-match count (worded "proven" until 47p removed proving a skill), your application's state, and Draft / Save / Apply from here / Open in
 > draft / Send to a connection; the employer's logo, one line about it, its H-1B record, open jobs and hiring trend. **No new
 > data:** the panel shows the press's read (already disclosed under `activeTab`). **The in-product disclosure (the store's
 > User Data Policy: prominent disclosure, and disclosure of changed practices after install):** `notice.html` opens once on

@@ -132,7 +132,7 @@ export const PLATE_REGISTRY = [
   // 47h (D197 #4): the final Survey board's legend — a column per group, each technology with its evidence and your square
   // 47j (D197 Wave 2 #11 · M3, lane w2-practice; D203 (1)): the Logbook's lit days — Your run's month grid as a plate piece
   { name: "LogbookDays", file: "Marks.jsx", group: "Marks",
-    states: four({ label: "Your run: 15 of the last 25 days lit", days: LOG_DAYS }, "No days yet — prove something today to light the first one.",
+    states: four({ label: "Your run: 15 of the last 25 days lit", days: LOG_DAYS }, "No days yet — explain one idea today to light the first one.",
       { partial: { state: "partial", label: "Your run: 3 days so far", days: LOG_DAYS.slice(-5) } }),
     extremes: { label: LONG, days: Array.from({ length: 42 }, (_, i) => ({ day: `2026-10-${String(i + 1).padStart(2, "0")}`, s: "lit" })) } },
   { name: "Legend", file: "Marks.jsx", group: "Marks",
@@ -276,11 +276,6 @@ export const PLATE_REGISTRY = [
   { name: "VisibilityControl", file: "Person.jsx", group: "Person",
     states: four({ value: "only_me" }, "Nothing to show yet.", { section_eye: { value: "only_me", cap: "connections", compact: true, label: "Who can see Experience" } }),
     extremes: { value: "public", label: LONG } },
-  { name: "PassportStamps", file: "Person.jsx", group: "Person",
-    states: four({ proven: [{ name: "React", how: "built", at: "Nov 12", href: "#proof" }, { name: "TypeScript", how: "passed a check", at: "Nov 18" }],
-      listed: [{ name: "Playwright", href: "#prove" }, { name: "Datadog RUM", href: "#prove" }] }, "No skills read yet. Upload your résumé.",
-      { partial: { state: "partial", proven: [], listed: [{ name: "Next.js", href: "#prove" }] } }),
-    extremes: { proven: [{ name: LONG, how: "built", at: "Nov 12" }], listed: [{ name: LONG_COMPANY, href: "#prove" }] } },
   { name: "LabelledField", file: "Person.jsx", group: "Person",
     states: four({ label: "Email", id: "g-email", value: "maya.chen@example.com", type: "email" }, "No field here.",
       { error: { label: "Password", id: "g-pw", value: "short", type: "password", error: "Use at least 8 characters." }, note: { label: "Headline", id: "g-hl", value: "", note: "Up to 160 characters." } }),

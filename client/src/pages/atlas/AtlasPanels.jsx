@@ -2,8 +2,8 @@
 // own navigation. Each panel shows the EXISTING surface(s) mapped to it (docs/D167_ATLAS_MAP.md); a panel whose feature is
 // not built yet says so and shows only what the data already holds — no made-up numbers (the sketch's figures are
 // illustrations, never drawn here).
-//   You     · Overview (where you stand, from /api/atlas/me, /api/navigator, /api/readiness) · Your map (YourMap.jsx) ·
-//             Your skills (a SLOT: D142's check today; D169's panel replaces it at merge) · Your route (Navigator.jsx)
+//   You     · Overview (where you stand, from /api/atlas/me, /api/navigator) · Your map (YourMap.jsx) · Your route
+//             (Navigator.jsx). (47p: Your skills and D142's check removed.)
 //   Grow    · Learn (the sketch's stages over the earned record, then LearnView.jsx) · Today's question (D154, not built) ·
 //             The audit (D150 T04's role card, GET /api/audit/role/:slug; the questions step is not built)
 //   Explore · Roles and skills (search, Explore by role, recently published; node pages and search results open here) ·
@@ -15,8 +15,6 @@ import { Link } from "react-router-dom";
 import { api } from "../../lib/api.js";
 import { useRepeatsNav } from "../../components/PlaceNav.jsx";
 import Navigator from "./Navigator.jsx";
-import ReadinessCheck from "./ReadinessCheck.jsx";
-import YourSkillsPanel from "./YourSkillsPanel.jsx";   // D169
 import { directionLine, useAtlasMe } from "./YourMap.jsx";
 import { overviewStats, panelHref, learnStepHref } from "./atlasPanels.js";
 import "./AtlasPanels.css";
@@ -49,11 +47,11 @@ function SignInLine({ what }) {
 // ── You · Overview ───────────────────────────────────────────────────────────────────────────────
 
 /** Overview drawn from its answers — pure (the tests render it). */
-export function OverviewView({ base, me, nav = null, readiness = null }) {
+export function OverviewView({ base, me, nav = null }) {
   const signedIn = !!me?.signedIn;
   const target = nav?.ready && nav.destination?.aim?.line ? nav.destination.aim.line
     : me?.targetRoles?.[0]?.name || null;
-  const stats = overviewStats({ readiness, nav });
+  const stats = overviewStats({ nav });
   const next = nav?.ready && nav.next ? { text: nav.next.text } : (me?.tree ? directionLine(me.tree) : null);
   return (
     <div className="atl-pan" data-atlas-panel-body="overview">
@@ -100,38 +98,15 @@ export function OverviewView({ base, me, nav = null, readiness = null }) {
 export function OverviewPanel({ base }) {
   const me = useAtlasMe();
   const [nav, setNav] = useState(null);
-  const [readiness, setReadiness] = useState(null);
   const signedIn = !!me?.signedIn;
   useEffect(() => {
     if (!signedIn) return undefined;
     let live = true;
     api("/api/navigator").then(r => live && setNav(r)).catch(() => {});
-    api("/api/readiness").then(r => live && setReadiness(r.skills || [])).catch(() => {});
     return () => { live = false; };
   }, [signedIn]);
   if (me === null) return <p className="atl__quiet" role="status">Opening…</p>;
-  return <OverviewView base={base} me={me || {}} nav={nav} readiness={readiness} />;
-}
-
-// ── You · Your skills (a slot) ─────────────────────────────────────────────────────────────────
-
-/**
- * ⭐ D169 (owner 11-06, approved, revisable) · YOUR SKILLS — D169's list (claimed · checked · built; "Check it · 1 min" in
- * place), and below it D142's full readiness check, which keeps its home here (docs/D167_ATLAS_MAP.md row 14; /atlas/check
- * still lights this panel). ⭐ A228 (46r, owner 11-16 "Build it"): the ring Map view, For a role (the readiness dial) and
- * Compare roles are retired — Your map (the skill map, SkillMap.jsx) answers them for every role at once.
- */
-export function YourSkillsSlot({ signedIn, base = "/app/atlas" }) {
-  return (
-    <div className="atl-pan" data-atlas-panel-body="your-skills" data-atlas-slot="your-skills">
-      <div data-skills-all="">
-        <YourSkillsPanel signedIn={signedIn} base={base} />
-        <section className="atl-pan__more" data-atlas-readiness="" aria-label="The full readiness check">
-          <ReadinessCheck signedIn={signedIn} />
-        </section>
-      </div>
-    </div>
-  );
+  return <OverviewView base={base} me={me || {}} nav={nav} />;
 }
 
 // ── You · Your route ─────────────────────────────────────────────────────────────────────────────

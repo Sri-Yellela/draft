@@ -26,7 +26,7 @@ import { BRAND } from "../../../../shared/brand.js";
 import { FamilyMap } from "./YourMap.jsx";
 import SkillMap from "./SkillMap.jsx";   // ⭐ A228: Your map
 import PlaceNav from "../../components/PlaceNav.jsx";
-import { OverviewPanel, YourSkillsSlot, YourRoutePanel, AuditPanel, AtlasMarketPanel } from "./AtlasPanels.jsx";
+import { OverviewPanel, YourRoutePanel, AuditPanel, AtlasMarketPanel } from "./AtlasPanels.jsx";
 import { panelFor, isPanelSlug, PANEL_LABEL, navGroups, panelHref, courseIdOf, gazetteerOf } from "./atlasPanels.js";
 import { ChallengesPanel, SharedBar } from "./CompetePanels.jsx";   // A154 / D172 (4) (45s): behind their switches (47m: the league is the Logbook's Standings)
 import { LibraryItem } from "./LibraryGuides.jsx";
@@ -51,6 +51,8 @@ export function forwardOf(base, slug, q = "", search = "", hash = "") {
   const s = String(slug || "");
   if (!s && q) return `${base}/gazetteer?q=${encodeURIComponent(q)}`;
   if (s === "glossary") return `${base}/gazetteer`;
+  // ⛔ 47p (owner 11-28: claiming / proving a skill removed): Your skills and D142's check forward to Your map.
+  if (s === "your-skills" || s === "check") return `${base}/your-map`;
   if (s === "roles-and-skills") return `${base}/gazetteer?by=role`;
   if (s === "how-it-works") return `${base}/gazetteer?by=stage`;
   if (s === "learn") {
@@ -139,14 +141,13 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
     );
   }
 
-  // The places that keep their classic panel until their own wave (Your survey, Your run, Your skills, Today's question,
+  // The places that keep their classic panel until their own wave (Your survey, Your run, Today's question,
   // The audit, This week's market, League / Challenges, a family, a shared bar, a guide or a deck) — docs/revamp/atlas.md.
-  const checking = slug === "check";
   const panel = panelFor(slug, q) === "overview" && signedIn ? "your-map" : panelFor(slug, q);
-  const panelOnly = isPanelSlug(slug) && !checking;
+  const panelOnly = isPanelSlug(slug);
   const wide = !!familyKey;
   const body = (
-    <main className={`atl atl--panels${wide ? " atl--wide" : ""}`} data-atlas-page={checking ? "check" : familyKey ? "family" : courseId ? "course" : panelOnly ? "panel" : "other"}
+    <main className={`atl atl--panels${wide ? " atl--wide" : ""}`} data-atlas-page={familyKey ? "family" : courseId ? "course" : panelOnly ? "panel" : "other"}
       data-atlas-panel={panel}>
      <PlaceNav place="atlas" name="Atlas" eyebrow="Your way through the market" title="Atlas" fill panelId="atlas-panel" nav={!signedIn}
        groups={navGroups(compete).map(g => ({ label: g.group, items: g.panels }))} current={panel} hrefFor={(id) => panelHref(base, id)}>
@@ -169,7 +170,6 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
           </PlateRoot>
         </div>
       )}
-      {panel === "your-skills" && <YourSkillsSlot signedIn={signedIn} base={base} />}
       {panel === "todays-question" && <Navigate replace to={`${base}/your-map#today`} />}
       {panel === "the-audit" && <AuditPanel base={base} />}
       {panel === "this-weeks-market" && <AtlasMarketPanel base={base} />}
@@ -181,7 +181,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
       {barCode && <SharedBar base={base} code={barCode} />}
       {/* ⭐ D172 (2b): /atlas/library/<id> is a guide (a level) or a deck — its page stays (a deck = an entry's Watch it). */}
       {courseId && <LibraryItem base={base} id={courseId} />}
-      {!panelOnly && !checking && !familyKey && !courseId && !barCode && slug && (
+      {!panelOnly && !familyKey && !courseId && !barCode && slug && (
         <p className="atl__quiet" role="status" data-atlas-missing="">There's no Atlas page by that name. <a href={`${base}/gazetteer`} className="atl__link">Look it up in the Gazetteer</a></p>
       )}
      </PlaceNav>

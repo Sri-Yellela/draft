@@ -103,7 +103,7 @@ export default function AuditPage({ signedIn = false }) {
         )}
         <section className="au__sec">
           {kept || result.claimed
-            ? <p data-audit-kept="">Kept — {result.role.title} is now your destination, and the skills you were strong on show as checked. <Link to="/app/atlas/your-skills">See your skills</Link></p>
+            ? <p data-audit-kept="">Kept — {result.role.title} is now your destination. <Link to="/app/atlas/your-map">See Your survey</Link></p>
             : signedIn
               ? <button type="button" className="au__btn au__btn--primary" onClick={() => keep(result.token)}>Keep this result</button>
               : <Link className="au__btn au__btn--primary" to={`/register?returnTo=${encodeURIComponent(`/audit?keep=1&token=${result.token}`)}`}>Keep it — sign up free</Link>}

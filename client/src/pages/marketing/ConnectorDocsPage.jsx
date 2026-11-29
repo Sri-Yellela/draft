@@ -18,7 +18,7 @@ export const CONNECTOR_TOOLS = [
   ["draft_search_jobs", "Searches the jobs on your draft board by keyword, location, level and posting age.", "Your board's job listings and your stored ATS scores", "Nothing"],
   ["draft_get_job", "Shows one job's details and a short summary; the posting's text only when asked for.", "One public job posting", "Nothing"],
   ["draft_score_resume_for_job", "Scores your base résumé against one job.", "Your base résumé and one job", "Nothing"],
-  ["draft_get_resume_brief", "Gives your assistant what it needs to tailor your résumé for one job.", "Your base résumé (without contact details), your claimed skills, the job's matched keywords", "Nothing"],
+  ["draft_get_resume_brief", "Gives your assistant what it needs to tailor your résumé for one job.", "Your base résumé (without contact details), the skills you added to your profile by hand, the job's matched keywords", "Nothing"],
   ["draft_submit_resume_patch", "Checks the rewritten bullets and saves the tailored résumé.", "The rewritten bullets", "A new résumé version in your account — never deletes or overwrites one"],
   ["draft_list_my_resumes", "Lists your saved résumés by job and score.", "Your saved résumés' job, score and date — not their content", "Nothing"],
   ["draft_list_my_drafts", "Lists the jobs you queued in draft.", "Your queued jobs' titles and companies", "Nothing"],
@@ -70,7 +70,7 @@ export function ConnectorDocsPage() {
 
         <PolicySection id="checks" title="The checks on every résumé">
           <P>{BRAND} saves a tailored résumé only if it adds no skill, employer, title, date, years of experience or
-            seniority that your base résumé or your claimed skills do not already contain. A refused résumé is not
+            seniority that your base résumé or the skills you added to your profile do not already contain. A refused résumé is not
             saved, and Claude is told each reason. A brief allows three attempts and lasts 30 minutes.</P>
         </PolicySection>
 

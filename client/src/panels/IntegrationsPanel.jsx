@@ -147,7 +147,7 @@ function ConnectedApps({ theme, buttonStyle, secondaryButton }) {
             </div>
             <div style={{ ...box, display:"flex", gap:10, alignItems:"flex-start", fontSize:ts(12.3), lineHeight:1.5, color:"var(--color-text-muted)", marginBottom:10 }}>
               {LOCK}
-              <span><strong style={{ color:"var(--color-text)" }}>What an app can do:</strong> read your base résumé and claims, and save a résumé to draft.{" "}
+              <span><strong style={{ color:"var(--color-text)" }}>What an app can do:</strong> read your base résumé and the skills you added, and save a résumé to draft.{" "}
                 <strong style={{ color:"var(--color-text)" }}>What it never sees:</strong> your contact details, passwords, applications or other jobs.{" "}
                 <strong style={{ color:"var(--color-text)" }}>What leaves draft:</strong> your résumé content and the job's details (title, company, level, location and matched keywords) go to the provider,{" "}
                 <strong style={{ color:"var(--color-text)" }}>under your own account and its terms</strong>.</span>

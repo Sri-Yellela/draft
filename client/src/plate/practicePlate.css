@@ -60,8 +60,6 @@
 .pl-lb__side { flex: 1 1 240px; min-width: 0; max-width: 340px; display: flex; flex-direction: column; gap: 14px; }
 .pl-lb__feed { margin: 0; padding-left: 18px; }
 .pl-lb__field { display: flex; flex-direction: column; gap: 6px; font-weight: 700; }
-.pl-lb__proven { display: flex; flex-direction: column; gap: 10px; margin-top: 18px; }
-.pl-lb__proven p { margin: 0; }
 .pl-lb__remind { margin-top: 22px; display: flex; flex-direction: column; gap: 6px; }
 .pl-lb__select { width: auto; min-height: 36px; }
 .pl-lb__why { display: flex; flex-direction: column; gap: 10px; }

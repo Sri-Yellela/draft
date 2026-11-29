@@ -664,11 +664,10 @@ export function ProfilePanel({ onOpenJobProfiles = () => {}, section = null, res
     }
   };
 
-  // P1 (10-02): re-extracting REPLACES hand edits to these three lists (claimed terms are stored
-  // separately and survive). The server always said so in `notice`; the button now asks first and
+  // P1 (10-02): re-extracting REPLACES hand edits to these three lists (47p: the ATS card's claimed
+  // terms, once kept apart, are gone). The server always said so in `notice`; the button now asks first and
   // shows that sentence, instead of a cheerful "Refreshed".
-  const REEXTRACT_WARNING = "Re-extract from your résumé? Any hand edits to Titles, Keywords and Skills are replaced. " +
-    "Terms you claimed are kept — they are stored separately.";
+  const REEXTRACT_WARNING = "Re-extract from your résumé? Any hand edits to Titles, Keywords and Skills are replaced.";
   const refreshSignals = async () => {
     if (!activeProfileId) return;
     if (!window.confirm(REEXTRACT_WARNING)) return;
@@ -689,7 +688,7 @@ export function ProfilePanel({ onOpenJobProfiles = () => {}, section = null, res
         clearanceLevel: next?.structuredFacts?.clearanceLevel || structuredFactsForm.clearanceLevel,
         degreeLevel: next?.structuredFacts?.degreeLevel || structuredFactsForm.degreeLevel,
       });
-      setSignalStatus(next?.notice || "Re-extracted from your résumé. Hand edits to these lists were replaced; claimed terms were kept.");
+      setSignalStatus(next?.notice || "Re-extracted from your résumé. Hand edits to these lists were replaced.");
       setTimeout(() => setSignalStatus(""), 2500);
       await loadProfileAssets(activeProfileId);
     } catch (e) {
@@ -812,7 +811,7 @@ export function ProfilePanel({ onOpenJobProfiles = () => {}, section = null, res
       });
       window.dispatchEvent(new Event(RESUME_REPLACED_EVENT));   // ⭐ D183 P2: Your profile re-reads and shows What changed
       // P1: say what the re-extraction replaced, as the refresh does.
-      setResumeStatus(nextSignals?.notice || "Uploaded. Titles, keywords and skills were re-extracted — hand edits to them were replaced; claimed terms were kept.");
+      setResumeStatus(nextSignals?.notice || "Uploaded. Titles, keywords and skills were re-extracted — hand edits to them were replaced.");
       setTimeout(() => setResumeStatus(""), 9000);   // long enough to read what was replaced
       loadProfiles();
       await loadProfileAssets(activeProfileId);

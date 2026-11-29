@@ -6,10 +6,10 @@
 // (fieldCardView, shared/contextualView.js), now opening on the ATS card's count; the back is the ATS card — the count,
 // the bar, the tabs. This file is the back's model: every ask the scorer read, grouped, marked, counted.
 //
-//   fitCardModel({ report, where, claimed }) → {
-//     total, on, claimed, missing, pct,                 the count: "N of M things this posting asks for" (N = on + claimed)
-//     onShare, clShare,                                 the bar's two filled segments (0–100)
-//     words: [{ key, term, label, kind, group, state, where, claimable }],   state: on | claimed | missing
+//   fitCardModel({ report, where }) → {
+//     total, on, missing, pct,                          the count: "N of M things this posting asks for" (N = on)
+//     onShare,                                          the bar's filled segment (0–100)
+//     words: [{ key, term, label, kind, group, state, where }],   state: on | missing
 //     groups: [{ id, name, total, have, words }],       the five groups, in order, each with its "N OF M"
 //     generic: [label],                                 the posting's general language — read and set aside (never an ask)
 //     facts: [{ group, text, state }],                  years / must-haves — said in the Level group, never counted
@@ -17,9 +17,8 @@
 //
 // ⛔ THE ASKS ARE THE SCORER'S (reportAsks): skills (tier1_*), qualities (competencies_*), job-specific verbs
 // (action_verbs_*). None is dropped (test/d202EveryWordListed); generic verbs are not asks (D32) — they are listed apart.
-// ⛔ A CLAIM (AG2's reversible call, `That's true of me`): a term the scorer matched only because the person claimed it
-// (report.claimed_matches) reads CLAIMED, not on your résumé. `claimed` is the live set (keys) — toggling a key moves its
-// word between missing and claimed, and every count here follows at once.
+// ⛔ 47p (owner 11-29: "thats true of me also has to go"): no claims — a word is on your résumé or missing. The claimed
+// state, its set, the "You could claim" tab and the Claimed filter are removed.
 // ⛔ No model (D190): the groups are lookups (shared/techVocabulary.js's groups), the words the scorer's own.
 // D202 (47h): the count's words come from atsReportModel, one place (47i: one import line — the extension's bundler is strict)
 import { reportAsks, experienceState, EXPERIENCE_MARK, askCountWords, NUMBER_SENTENCE_TAIL } from "./atsReportModel.js";
@@ -66,11 +65,6 @@ export function fitGroupOf({ term, kind }) {
 
 export const termKey = (t) => profileSignalKey(t) || String(t || "").toLowerCase().trim();
 
-/** The claimed keys a report starts from: what the scorer matched only on the person's word. */
-export function initialClaims(report) {
-  return new Set((Array.isArray(report?.claimed_matches) ? report.claimed_matches : []).map(termKey).filter(Boolean));
-}
-
 /** The words a verb or a skill shows as (the scorer hands them normalised: "postgresql", "design"). */
 /** A term as people write it: the vocabulary's own name for a technology ("postgresql" → "PostgreSQL"); another all-lower-case
  *  word takes a capital; anything else as the scorer handed it. */
@@ -81,9 +75,8 @@ export function termDisplay(t) {
 }
 const label = (t, kind) => (kind === "verb" ? String(t).charAt(0).toUpperCase() + String(t).slice(1) : termDisplay(t));
 
-export function fitCardModel({ report = null, where = {}, claimed = null } = {}) {
+export function fitCardModel({ report = null, where = {} } = {}) {
   if (!report) return null;
-  const cl = claimed instanceof Set ? claimed : initialClaims(report);
   const asks = reportAsks(report);
   const seen = new Set();
   const words = [];
@@ -91,18 +84,14 @@ export function fitCardModel({ report = null, where = {}, claimed = null } = {})
     const key = termKey(t.term);
     if (!key || seen.has(key)) return;
     seen.add(key);
-    const isClaimed = cl.has(key);
-    const state = isClaimed ? "claimed" : onResume ? "on" : "missing";
+    const state = onResume ? "on" : "missing";
     words.push({ key, term: t.term, label: label(t.term, t.kind), kind: t.kind, group: fitGroupOf(t), state,
-      where: state === "on" ? (where?.[t.term] || where?.[key] || null) : null,
-      // claimable: not on the résumé (a word the résumé evidences needs no claim, and is never "withdrawn" from here)
-      claimable: state !== "on" });
+      where: state === "on" ? (where?.[t.term] || where?.[key] || null) : null });
   };
   for (const t of asks.onResume) add(t, true);
   for (const t of asks.notOnResume) add(t, false);
   const total = words.length;
   const on = words.filter((w) => w.state === "on").length;
-  const nCl = words.filter((w) => w.state === "claimed").length;
   const share = (n) => (total ? +((n / total) * 100).toFixed(1) : 0);
   const groups = FIT_GROUPS.map((g) => {
     const ws = words.filter((w) => w.group === g.id);
@@ -115,9 +104,9 @@ export function fitCardModel({ report = null, where = {}, claimed = null } = {})
   for (const h of report.hard_constraint_misses || []) if (typeof h === "string" && h) facts.push({ group: "level", text: `Must have: ${h}`, state: "short", mark: EXPERIENCE_MARK.short });
   if (report.seniority_cap?.applied && report.seniority_cap.reason) facts.push({ group: "level", text: report.seniority_cap.reason, state: null, mark: null });
   return {
-    total, on, claimed: nCl, missing: total - on - nCl,
+    total, on, missing: total - on,
     pct: Number.isFinite(report.score) ? Math.round(report.score) : null,
-    onShare: share(on), clShare: share(nCl),
+    onShare: share(on),
     words, groups, facts,
     generic: (asks.generic || []).map((g) => label(g.term, "verb")),
   };
@@ -126,31 +115,23 @@ export function fitCardModel({ report = null, where = {}, claimed = null } = {})
 /** ⭐ D202 · the card's words (ATSCard board; the back is today's ATS card, word for word) — one place, so the component
  *  only lays them out. */
 export function fitWords(model) {
-  const n = model ? model.on + model.claimed : 0, of = model ? model.total : 0;
+  const n = model ? model.on : 0, of = model ? model.total : 0;
   return {
     count: `${n} of ${of} things`, countLong: askCountWords(n, of),
     sentence: model?.pct != null ? `A ${model.pct} % match. ${NUMBER_SENTENCE_TAIL}` : "Not enough signal for a number yet, so read the count.",
-    tabs: [["words", `Every word · ${of}`], ["context", "Context"], ["claim", `You could claim · ${model ? model.missing : 0}`], ["hist", "History"]],
+    tabs: [["words", `Every word · ${of}`], ["context", "Context"], ["hist", "History"]],
   };
 }
 
-/** The board's four filters (All · Missing · On your résumé · Claimed) — which words each keeps. */
+/** The filters (All · Missing · On your résumé — 47p: the board's Claimed filter went with claims) — which words each keeps. */
 export const FIT_FILTERS = Object.freeze([
   { id: "all", name: "All", keep: () => true },
   { id: "missing", name: "Missing", keep: (w) => w.state === "missing" },
   { id: "on", name: "On your résumé", keep: (w) => w.state === "on" },
-  { id: "claimed", name: "Claimed", keep: (w) => w.state === "claimed" },
 ]);
 export function filterCount(model, id) {
   if (!model) return 0;
-  return id === "all" ? model.total : id === "missing" ? model.missing : id === "on" ? model.on : model.claimed;
-}
-
-/** Toggle one key in a claim set (a new Set — React state). */
-export function toggleClaim(set, key) {
-  const n = new Set(set);
-  if (n.has(key)) n.delete(key); else n.add(key);
-  return n;
+  return id === "all" ? model.total : id === "missing" ? model.missing : model.on;
 }
 
 // ── the Context tab (D192: the contextual score, its parts and weights; similarities / dissimilarities; their stack) ──

@@ -108,7 +108,7 @@ export const MODULES = Object.freeze({
       "pages/marketing/PrivacyPage.jsx", "pages/marketing/TermsPage.jsx", "pages/marketing/ConnectorDocsPage.jsx", "pages/marketing/FeaturesPage.jsx", "pages/BlogPage.jsx", "pages/SurveyPublicPage.jsx",
       "pages/tools/ApplyToolPage.jsx", "pages/tools/ATSToolPage.jsx", "pages/tools/GenerateToolPage.jsx", "pages/tools/HonestyToolPage.jsx",
       "pages/network/NetworkPage.jsx", "pages/network/MessagesPane.jsx", "pages/network/FeedPane.jsx", "pages/network/FeedPage.jsx", "pages/network/MessagesPage.jsx", "pages/network/FeedDeck.jsx", "pages/network/CorrespondenceFrame.jsx"] },
-  admin: { why: "the admin console", members: ["panels/AdminPanel.jsx", "panels/adminOps.jsx", "panels/adminEnrichment.jsx", "panels/adminMap.js", "panels/adminKit.jsx", "panels/adminPeople.jsx", "panels/adminEmail.jsx", "panels/adminUsage.jsx", "panels/adminGateway.jsx", "panels/adminFlags.jsx","panels/adminAdmins.jsx", "panels/adminAtlas.jsx", "panels/adminLearnImport.jsx", "panels/adminLearnCircle.jsx", "panels/adminLearnSandbox.js", "panels/adminTesterDetails.jsx", "panels/adminTesters.jsx", "panels/adminAppearance.jsx", "panels/adminCalibrate.jsx", "panels/adminReadiness.jsx", "panels/adminQuestions.jsx", "panels/adminReports.jsx", "panels/adminCompanyRecords.jsx", "panels/adminNetwork.jsx", "panels/adminRuns.jsx", "panels/adminPhase1.jsx", "panels/adminDiagnostics.jsx", "pages/admin/DBInspector.jsx", "components/AdminLayout.jsx", "components/IngestFunnel.jsx"] },
+  admin: { why: "the admin console", members: ["panels/AdminPanel.jsx", "panels/adminOps.jsx", "panels/adminEnrichment.jsx", "panels/adminMap.js", "panels/adminKit.jsx", "panels/adminPeople.jsx", "panels/adminEmail.jsx", "panels/adminUsage.jsx", "panels/adminGateway.jsx", "panels/adminFlags.jsx","panels/adminAdmins.jsx", "panels/adminAtlas.jsx", "panels/adminLearnImport.jsx", "panels/adminLearnCircle.jsx", "panels/adminLearnSandbox.js", "panels/adminTesterDetails.jsx", "panels/adminTesters.jsx", "panels/adminAppearance.jsx", "panels/adminCalibrate.jsx", "panels/adminQuestions.jsx", "panels/adminReports.jsx", "panels/adminCompanyRecords.jsx", "panels/adminNetwork.jsx", "panels/adminRuns.jsx", "panels/adminPhase1.jsx", "panels/adminDiagnostics.jsx", "pages/admin/DBInspector.jsx", "components/AdminLayout.jsx", "components/IngestFunnel.jsx"] },
   // ⭐ D105 P4 · the Atlas — public at /atlas(/:slug), and at /app/atlas under the top bar's Atlas tab (App mounts both).
   // The graph and the model are the page's own parts; AtlasPage.css is worn by the page and its graph only.
   // ⭐ D117 · Learn as a circle: LearnCircle.jsx draws the ring, the routes and the piece (LearnView mounts it, and its
@@ -123,7 +123,7 @@ export const MODULES = Object.freeze({
       // ⚠ D194 P4 (47c): the feed plays a shared deck with the Library's own player — a decided reuse, so FeedDeck is a member here too.
       "pages/network/FeedDeck.jsx",
       "pages/atlas/AtlasTree.jsx", "pages/atlas/atlasTreeLayout.js", "pages/atlas/atlasTreeModel.js", "pages/atlas/YourMap.jsx",
-      "pages/atlas/Navigator.jsx", "pages/atlas/ReadinessCheck.jsx",
+      "pages/atlas/Navigator.jsx",
       "pages/atlas/AtlasPanels.jsx", "pages/atlas/atlasPanels.js",
       // ⭐ D150 T14 (46y): a bank item's match / order answer + the local day, ONE implementation (moved out of AtlasPanels.jsx)
       // for the daily question and Learn's piece questions; PieceQuestions is a piece's questions and its checked state.
@@ -162,8 +162,6 @@ export const SHARED = Object.freeze({
   "components/AtsNumberBox.jsx":        { what: "THE ATS number box (D50) — posting header, ATS panel, résumé rows (A93)" },
   "components/AtsNumberBox.css":        { what: "its look", owner: "components/AtsNumberBox.jsx" },
   // ⭐ D169 · one skill's proof in place — shared because the ATS panel's "That's true of me" and Your skills in Atlas open the SAME check.
-  "components/SkillCheck.jsx":          { what: "D169 · a skill's quick check (D150's bank, D142's timer rules) or its proof choice (a D109 link, a build), opened in place" },
-  "components/SkillCheck.css":          { what: "its look", owner: "components/SkillCheck.jsx" },
   // ── companies and jobs ──
   "components/CompanyLink.jsx":         { what: "THE company link (D38) — the text only" },
   "components/CompanyLink.css":         { what: "its look", owner: "components/CompanyLink.jsx" },
@@ -343,7 +341,7 @@ export const SHARED = Object.freeze({
   "lib/monetisation.jsx":               { what: "the monetisation switch" },
   "lib/pairLink.js":                    { what: "the posting ↔ report term link (D32)" },
   "lib/panelGeometry.js":               { what: "the drawer insets below the fixed chrome (the market's filters drawer)" },
-  "lib/profileSuggestions.js":          { what: "profile claims" },
+  "lib/profileSuggestions.js":          { what: "the profile-suggestions update event (47p: the claim helpers are gone)" },
   "lib/signupCarry.js":                 { what: "what sign-up carries into the app" },
   "lib/utils.js":                       { what: "cn() for the toast primitives" },
   "lib/viewTransitions.js":             { what: "shared-element transitions" },

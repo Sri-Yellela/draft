@@ -7,25 +7,22 @@
 //           ("25 of 38 things · 66 %") and ending on "↻ Turn over · the full ATS card".
 //   BACK  = the ATS card: "N of M things this posting asks for", "A N % match. The score is still being tuned, so read it
 //           with the count.", the three-part bar + its key, and four tabs — Every word · N (every ask the scorer read,
-//           grouped, marked, filterable, where it sits on the résumé, a claim on every missing one) · Context (D192: the
-//           parts and weights, similarities / dissimilarities, their real stack vs yours, the plausibility check) · You
-//           could claim · N · History — and the claiming small print.
-// Claiming (AG2's reversible call, lib/profileSuggestions.js setProfileClaim) updates the count, the bar and the group
-// counts at once; the card then reads itself again, so the number follows (the scorer reads the claims).
+//           grouped, marked, filterable, where it sits on the résumé) · Context (D192: the parts and weights,
+//           similarities / dissimilarities, their real stack vs yours, the plausibility check) · History.
+// ⛔ 47p (owner 11-29: "thats true of me also has to go"): the card reads, it never claims — the "That's true of me"
+// buttons, the You could claim tab, the claimed segment of the bar and the claiming small print are removed.
 // Where it sits: beside the deck ticket on the market (D199 C6) and as section 02 of the opening sheet (D199 C7) — this
 // one component in both (test/d202OneComponentTwoPlaces).
 // The words: shared/fitCardModel.js (the back) and shared/contextualView.js fieldCardView (the front) — pure, tested.
 // ⛔ No model (D190). ⛔ D60: every box is a 9–12 px corner on a 32–46 px box — no capsule.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FieldCard } from "./Cards.jsx";
 import { plateState } from "./PlateState.jsx";
 import { api } from "../lib/api.js";
-import { setProfileClaim } from "../lib/profileSuggestions.js";
 import { useAtlasSlugs, atlasHref } from "../lib/atlasLinks.js";
 import { PlausibilityFlags } from "../components/PlausibilityFlags.jsx";
 import { fieldCardView } from "../../../shared/contextualView.js";
-import { TERM_KINDS } from "../../../shared/atsReportModel.js";
-import { fitCardModel, initialClaims, toggleClaim, FIT_FILTERS, filterCount, contextView, fitWords } from "../../../shared/fitCardModel.js";
+import { fitCardModel, FIT_FILTERS, filterCount, contextView, fitWords } from "../../../shared/fitCardModel.js";
 
 // ⭐ D199 C6 (owner 11-25, defect (g): "ROLE FIT shows —"): a score the scorer didn't give carries WHY in its own place — the
 // scorer's own reason in the card's words — never a bare "—". Here, not in shared/contextualView.js (bundled into the
@@ -40,12 +37,11 @@ export function withPartReasons(view, contextual) {
   return { ...view, figures: { ...view.figures, items } };
 }
 
-export const FIT_SMALL_PRINT = "Claiming says it’s true of you: it counts toward this score and where jobs rank, and it’s used in résumés made from now on. It never rewrites one you already have, and you can withdraw it any time.";
 const KEY = (
-  <span className="pl-fit__key" aria-hidden="true"><span>■ ON YOUR RÉSUMÉ</span><span className="pl-tone-clay">■ CLAIMED BY YOU</span><span className="pl-muted">□ MISSING</span></span>
+  <span className="pl-fit__key" aria-hidden="true"><span>■ ON YOUR RÉSUMÉ</span><span className="pl-muted">□ MISSING</span></span>
 );
 
-// One read per opening, shared by every FitCard on the page (the market's and the sheet's); a claim clears it.
+// One read per opening, shared by every FitCard on the page (the market's and the sheet's).
 const cache = new Map();
 export function fitCardFor(jobId, { fresh = false } = {}) {
   if (fresh) cache.delete(jobId);
@@ -57,19 +53,18 @@ export function fitCardFor(jobId, { fresh = false } = {}) {
   return cache.get(jobId);
 }
 
-/** The bar: on your résumé (lit) · claimed by you (clay) · the rest is the track (missing). */
+/** The bar: on your résumé (lit) · the rest is the track (missing). */
 function FitBar({ model }) {
   return (
-    <span className="pl-fit__bar" role="img" aria-label={`${model.on} on your résumé, ${model.claimed} claimed by you, ${model.missing} missing, of ${model.total}`} data-fit-bar="">
+    <span className="pl-fit__bar" role="img" aria-label={`${model.on} on your résumé, ${model.missing} missing, of ${model.total}`} data-fit-bar="">
       <span className="pl-fit__seg" data-k="on" style={{ width: `${model.onShare}%` }}/>
-      <span className="pl-fit__seg" data-k="claimed" style={{ width: `${model.clShare}%` }}/>
     </span>
   );
 }
 
 const pctWords = (m) => (m.pct == null ? null : `${m.pct} %`);
 
-function WordsTab({ model, onClaim, busy }) {
+function WordsTab({ model }) {
   const [filter, setFilter] = useState("all");
   const keep = FIT_FILTERS.find((f) => f.id === filter)?.keep || (() => true);
   const groups = model.groups.map((g) => ({ ...g, shown: g.words.filter(keep) })).filter((g) => g.shown.length);
@@ -87,12 +82,10 @@ function WordsTab({ model, onClaim, busy }) {
           <div className="pl-fit__words">
             {g.shown.map((w) => (
               <span key={w.key} className="pl-fit__word" data-state={w.state} data-fit-word={w.key} tabIndex={w.state === "on" && w.where ? 0 : undefined}
-                title={w.state === "on" ? `On your résumé${w.where ? `: ${w.where}` : ""}` : w.state === "claimed" ? "Claimed by you" : "Not on your résumé"}>
+                title={w.state === "on" ? `On your résumé${w.where ? `: ${w.where}` : ""}` : "Not on your résumé"}>
                 <span aria-hidden="true" className="pl-fit__wsq"/>{w.label}
                 {w.state === "on" && w.where ? <span className="pl-fit__where" data-fit-where="">{w.where}</span> : null}
-                <span className="pl-fit__tag">{w.state === "claimed" ? "CLAIMED" : ""}</span>{/* the board keeps this slot on every word (its gap is part of the chip) */}
-                {w.claimable ? <button type="button" className="pl-fit__claim" disabled={busy === w.key} onClick={() => onClaim(w)}
-                  aria-label={w.state === "claimed" ? `Undo your claim: ${w.label}` : `${w.label}: that’s true of me`}>{w.state === "claimed" ? "undo" : "That’s true of me"}</button> : null}
+                <span className="pl-fit__tag"/>{/* the board keeps this slot on every word (its gap is part of the chip) */}
               </span>
             ))}
           </div>
@@ -104,7 +97,7 @@ function WordsTab({ model, onClaim, busy }) {
         </div>
       ) : null}
       {model.generic.length ? <p className="pl-fit__small" data-fit-generic="">Read and set aside, not asks: {model.generic.join(", ")}.</p> : null}
-      <p className="pl-fit__small">Hover a word on your résumé to see where it is. {FIT_SMALL_PRINT}</p>
+      <p className="pl-fit__small">Hover a word on your résumé to see where it is.</p>
     </div>
   );
 }
@@ -151,24 +144,6 @@ function ContextTab({ view, plausibility, company }) {
   );
 }
 
-function ClaimTab({ model, onClaim, busy }) {
-  const order = (id) => model.groups.findIndex((g) => g.id === id);
-  const list = model.words.filter((w) => w.claimable).sort((x, y) => order(x.group) - order(y.group));   // the Every word order
-  const name = (id) => model.groups.find((g) => g.id === id)?.name || "";
-  return (
-    <div className="pl-fit__panel pl-fit__panel--tight pl-in" data-fit-tab="claim">
-      <p className="pl-fit__lead">The posting asks for these and your résumé doesn’t show them. Claim only the ones that are true of you.</p>
-      {list.length ? list.map((w) => (
-        <div key={w.key} className="pl-fit__crow" data-state={w.state}>
-          <span className="pl-fit__cw"><b>{w.label}</b><span className="pl-fit__tag">{name(w.group).toUpperCase()}</span></span>
-          <button type="button" className="pl-fit__cbtn" disabled={busy === w.key} onClick={() => onClaim(w)}>{w.state === "claimed" ? "Claimed · undo" : "That’s true of me"}</button>
-        </div>
-      )) : <p className="pl-fit__small">Nothing to claim: your résumé shows everything this posting asks for.</p>}
-      <p className="pl-fit__small">{FIT_SMALL_PRINT}</p>
-    </div>
-  );
-}
-
 function HistoryTab({ lines = [], history = null }) {
   return (
     <div className="pl-fit__panel pl-fit__panel--tight pl-fit__hist pl-in" data-fit-tab="hist">
@@ -191,18 +166,15 @@ export function FitCard({ jobId = null, data: given = null, alike, gaps, figures
   const [nonce, setNonce] = useState(0);
   const [face, setFace] = useState(initialFace);
   const [tab, setTab] = useState(initialTab);
-  const [claimed, setClaimed] = useState(() => initialClaims(given?.report));
-  const [busy, setBusy] = useState(null);
-  const [note, setNote] = useState("");
   const [plaus, setPlaus] = useState(givenPlaus);
 
   useEffect(() => {
-    // given (the sheet's own read, or the fixture) until a claim asks for a fresh one
-    if (given && nonce === 0) { setState({ status: "ready", data: given, jobId }); setClaimed(initialClaims(given.report)); return undefined; }
+    // given (the sheet's own read, or the fixture) until a retry asks for a fresh one
+    if (given && nonce === 0) { setState({ status: "ready", data: given, jobId }); return undefined; }
     if (!jobId) { setState({ status: "idle", data: null }); return undefined; }
     let live = true;
     setState((s) => (s.data && s.jobId === jobId ? s : { status: "loading", data: null, jobId }));
-    fitCardFor(jobId, { fresh: nonce > 0 }).then((d) => { if (!live) return; setState({ status: "ready", data: d, jobId }); setClaimed(initialClaims(d?.report)); })
+    fitCardFor(jobId, { fresh: nonce > 0 }).then((d) => { if (!live) return; setState({ status: "ready", data: d, jobId }); })
       .catch(() => { if (live) setState({ status: "error", data: null, jobId }); });
     return () => { live = false; };
   }, [jobId, given, nonce]);
@@ -214,28 +186,12 @@ export function FitCard({ jobId = null, data: given = null, alike, gaps, figures
   }, [face, tab, givenPlaus, plaus, jobId]);
 
   const d = state.data;
-  const model = useMemo(() => fitCardModel({ report: d?.report || null, where: d?.where || {}, claimed }), [d, claimed]);
+  const model = useMemo(() => fitCardModel({ report: d?.report || null, where: d?.where || {} }), [d]);
   const front = useMemo(() => (d ? withPartReasons(fieldCardView({ report: d.report || null, contextual: d.contextual || null }), d.contextual || null) : null), [d]);
   const ctx = useMemo(() => contextView(d?.contextual, { resumeTech: d?.resumeTech || [] }), [d]);
   const techs = useMemo(() => [...(front?.gaps || []).map((g) => g.tech), ...(ctx?.stack || []).filter((s) => s.kind === "gap").map((s) => s.tech)].filter(Boolean), [front, ctx]);
   const fetched = useAtlasSlugs(atlasSlugs ? [] : techs);
   const slugs = atlasSlugs || fetched;   // given: the fixture (no server)
-
-  const onClaim = useCallback(async (w) => {
-    const next = w.state !== "claimed";
-    setClaimed((c) => toggleClaim(c, w.key));   // the count, the bar and the group counts move at once
-    setNote("");
-    const pid = d?.profileId;
-    if (!pid || !jobId) return;   // the fixture: local only
-    setBusy(w.key);
-    try {
-      await setProfileClaim(pid, (TERM_KINDS[w.kind] || TERM_KINDS.skill).claim, w.term, next);
-      setNonce((n) => n + 1);     // read again: the number follows the claim
-    } catch (e) {
-      setClaimed((c) => toggleClaim(c, w.key));
-      setNote(e?.message || "That claim didn’t save. Try again.");
-    } finally { setBusy(null); }
-  }, [d, jobId]);
 
   const g = plateState(gate, { height: 300, radius: "plate", label: "Loading why it fits", lines: 4 });   // R1: the field card's own skeleton / drawer / alert
   if (g) return g;
@@ -278,10 +234,8 @@ export function FitCard({ jobId = null, data: given = null, alike, gaps, figures
         ))}
       </div>
       <div className="pl-fit__tabrule"/>
-      {note ? <p className="pl-fit__small pl-fit__note" role="alert">{note}</p> : null}
-      {tab === "words" ? <WordsTab model={model} onClaim={onClaim} busy={busy}/> : null}
+      {tab === "words" ? <WordsTab model={model}/> : null}
       {tab === "context" ? <ContextTab view={ctx ? { ...ctx, stack: ctx.stack.map((s) => (s.kind === "gap" && learn(s.tech) ? { ...s, href: learn(s.tech).href } : s)) } : null} plausibility={plaus ?? null} company={company}/> : null}
-      {tab === "claim" ? <ClaimTab model={model} onClaim={onClaim} busy={busy}/> : null}
       {tab === "hist" ? <HistoryTab lines={historyLines} history={history}/> : null}
     </article>
   );

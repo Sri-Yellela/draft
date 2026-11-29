@@ -2,7 +2,7 @@
 // the squarified treemap, the histogram's and the step chart's geometry, the scatter's label nudging, and the plain words.
 // Every number is the server's (services/atlas/skillMap.js) — nothing here re-derives a count. ⛔ No model call (D190).
 
-export const STATE_WORD = Object.freeze({ proven: "Proven", claimed: "On your résumé", missing: "Not yet" });
+export const STATE_WORD = Object.freeze({ on: "On your résumé", missing: "Not yet" });   // 47p: one state (owner 11-28)
 export const LEVEL_WORD = Object.freeze({ entry: "Entry", early: "Early career", mid: "Mid-level", senior: "Senior" });
 
 export const fmt = (n) => Math.round(Number(n) || 0).toLocaleString("en-US");
@@ -88,8 +88,8 @@ export function routePoints(applicable, steps = []) {
   return pts;
 }
 
-/** A step's words: "Learn Spark" / "Prove Python". */
-export const stepVerb = (s) => `${s.kind === "prove" ? "Prove" : "Learn"} ${s.name}`;
+/** A step's words: "Learn Spark" (47p: no "Prove" step). */
+export const stepVerb = (s) => `Learn ${s.name}`;
 
 /**
  * The scatter's labels: each placed beside its dot (left of it when the dot is far right), and a label that would

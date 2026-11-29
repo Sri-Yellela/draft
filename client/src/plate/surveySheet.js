@@ -44,12 +44,12 @@ export const stopWord = (name) => String(name || "").replace(/\s+engineering$/i,
 /** Teams named in the postings: "Platform, Backend" · "most teams" past three. */
 export const teamsWord = (teams = []) => (teams.length > 3 ? "most teams" : teams.join(", "));
 
-/** Your mark on one technology: "yours" (proven or listed on your résumé), "not" (not yet), null signed out. */
+/** Your mark on one technology: "listed" (on your résumé — 47p: no "proven"), "not" (not yet), null signed out. */
 export function markFor(tech, match) {
   if (!match) return null;
   const t = String(tech).toLowerCase();
   const has = (list) => (list || []).some((x) => String(x).toLowerCase() === t);
-  return has(match.proven) ? "proven" : has(match.listed) ? "listed" : "not";
+  return has(match.listed) ? "listed" : "not";
 }
 
 /** The legend: a column per group with technologies, each { tech, postings, of, pct, teams, isNew, lastSeen, atlasSlug, mark }. */
@@ -149,7 +149,7 @@ export const andList = (xs = []) => (xs.length < 2 ? xs.join("") : `${xs.slice(0
 /** Your match: { have, of, names, ticks (12 marks, the first `have` lit), angle, missing with an Atlas page }. */
 export function matchDial(match, legend) {
   if (!match || !match.of) return null;
-  const names = [...(match.proven || []), ...(match.listed || [])];
+  const names = [...(match.listed || [])];
   const rows = new Map(legend.columns.flatMap((c) => c.rows).map((r) => [r.tech.toLowerCase(), r]));
   const learn = (match.missing || []).filter((m) => m.atlasSlug).slice(0, 2).map((m) => ({ ...m, row: rows.get(String(m.tech).toLowerCase()) || null }));
   return { have: names.length, of: match.of, names, angle: Math.round((360 * names.length) / match.of), learn, title: `${numWord(names.length, true)} of their top ${numWord(match.of)}` };

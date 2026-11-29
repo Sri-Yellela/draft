@@ -97,7 +97,7 @@ export function CompanyStackPopover({ company, children, tabIndex, markClass = "
             {status === "ready" && brief ? (brief.tech.length ? (
               <ul className="pl-markpop__rows" data-stack-rows="">
                 {brief.tech.slice(0, 6).map((t) => (
-                  <li key={t.name}><span aria-hidden="true" className="pl-markpop__sq" data-yours={t.yours === "proven" || t.yours === "listed" ? "true" : "false"}/>
+                  <li key={t.name}><span aria-hidden="true" className="pl-markpop__sq" data-yours={t.yours === "listed" ? "true" : "false"}/>
                     {t.name}{Number.isFinite(t.postings) ? ` · ${fmt(t.postings)}${Number.isFinite(t.of) ? ` of ${fmt(t.of)}` : ""}` : ""}
                     <span className="pl-sr">{t.yours == null ? "" : t.yours === "missing" ? " (not on your résumé yet)" : " (on your résumé)"}</span></li>
                 ))}

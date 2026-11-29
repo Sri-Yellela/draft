@@ -76,5 +76,4 @@ export function passportMore({ plans = false } = {}) {
     ...(plans ? [{ id: "plans", label: "Your plan", href: "/app/plans" }] : []),
   ];
 }
-/** Your passport tells the area nav its stamp count (the chip, "3 STAMPS") — a window event, so no second read of the page. */
-export const PASSPORT_STAMPS_EVENT = "draft:passport-stamps";
+// (⛔ 47p, owner 11-28: PASSPORT_STAMPS_EVENT — the stamps chip's count of proven skills — is removed.)

@@ -2,19 +2,18 @@
 // approved mock (pages/dev/platePages/Profile.jsx) and the approved board `Passport` (docs/sketches/final/project/
 // Passport.dc.html, Region V). docs/revamp/profile.md holds every M1 row and its home; nothing the D183 page did is lost:
 //   THE HERO          the passport open at its identity page (the ported PassportIdentityPage, the person's own fields),
-//                     the name as the title, the headline, the four answering stats (PROVEN · FROM YOUR RÉSUMÉ ·
-//                     SECTIONS SHOWN · COMPLETE — each jumps to its section, D200 Rule 2), View as the public · Share link ·
-//                     Edit, and YOUR NEXT STAMP (the top unproven résumé skill → Atlas) — the page's one clay point, which
-//                     moves to What changed / the four things while either is open.
+//                     the name as the title, the headline, the three answering stats (FROM YOUR RÉSUMÉ · SECTIONS SHOWN ·
+//                     COMPLETE — each jumps to its section, D200 Rule 2), View as the public · Share link · Edit.
+//                     (⛔ 47p, owner 11-28: the PROVEN tile, YOUR NEXT STAMP and the Stamps page went with proving a skill.)
 //   THE SOURCE LINE   Built from <file> · read <date> · Replace résumé · Open in the editor (D157), the replace's status,
 //                     its error and the another-family choice drawn where the button is (45s).
 //   01 WHO CAN SEE IT the visa page: the passport's level (Only you · Connections · Public, consent before widening), each
 //                     section's own eye (narrows, never widens), Let search engines find it; the identity page (photo,
 //                     headline, handle, fits / pick your role, open to work · referrals).
-//   02 About · 03 The road so far · 04 Stamps (+ the proof page, folded in — agent's pick) · 05 Where you fit ·
-//   06 Work you can show (projects, achievements, links) · 07 Schooling — the D101 editors (components/ProfileSections.jsx)
-//                     edit each section in place, exactly as before; each section has its drawing.
-//   08 THE SEALED PAGES  Behind your profile — never public, one folded row at a time, each editor mounted when opened.
+//   02 About · 03 The road so far · 04 Where you fit · 05 Work you can show (projects, achievements, links) ·
+//   06 Schooling — the D101 editors (components/ProfileSections.jsx) edit each section in place, exactly as before.
+//   07 THE SEALED PAGES  Behind your profile — never public, one folded row at a time, each editor mounted when opened
+//                     (your skills are edited there: "Skills and keywords that rank your board").
 // ⛔ What a visitor sees is decided on the server (GET /api/profile/page?as=public — services/profilePage.js viewFor);
 // View as the public draws exactly that answer, never a client-side filter of the owner's page.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -25,7 +24,6 @@ import { openResumeEditor } from "../../lib/resumeEditor.js";
 import { RESUME_REPLACED_EVENT } from "../../panels/ProfilePanel.jsx";
 import ProfileSections from "../../components/ProfileSections.jsx";
 import { FourThingsTicket, RankingTerms, SecondFamilyChoice } from "./ResumeSetup.jsx";   // D186
-import { PASSPORT_STAMPS_EVENT } from "./profilePanels.js";
 import { Kickers, LetterTile } from "../../plate/Marks.jsx";
 import { PageTitle, StatsStrip, LegHeader, PlateHero } from "../../plate/Plates.jsx";
 import { Ticket } from "../../plate/Tickets.jsx";
@@ -33,7 +31,7 @@ import { FactSheet } from "../../plate/Cards.jsx";
 import { RouteLine } from "../../plate/Lists.jsx";
 import { RegionEmblem } from "../../plate/Drawings.jsx";
 import { ErrorLine, Skeleton } from "../../plate/PlateState.jsx";
-import { PassportIdentity, VisibilityControl, PassportStamps, SettingsSheet, LabelledField } from "../../plate/Person.jsx";
+import { PassportIdentity, VisibilityControl, SettingsSheet, LabelledField } from "../../plate/Person.jsx";
 import PassportIdentityPage from "../../plate/drawings/PassportIdentityPage.jsx";
 import PassportRoad from "../../plate/drawings/PassportRoad.jsx";
 import PlaceHazardSeal from "../../plate/drawings/PlaceHazardSeal.jsx";
@@ -47,12 +45,10 @@ const RANK = { only_me: 0, connections: 1, public: 2 };
 const WORD = Object.fromEntries(LEVELS);
 const SEEN_BY = { only_me: "only you", connections: "your connections", public: "the public" };
 const day = (t) => (Number(t) > 0 ? new Date(Number(t) * 1000).toLocaleDateString(undefined, { month: "short", day: "numeric" }) : "");
-const HOW = { built: "built", checked: "passed a check" };
 /** The page's sections in the order the server names them (services/profilePage.js PAGE_SECTIONS) and their passport names. */
-export const PASSPORT_SECTIONS = Object.freeze([["about", "About"], ["experience", "The road so far"], ["skills", "Stamps"], ["fit", "Where you fit"],
+export const PASSPORT_SECTIONS = Object.freeze([["about", "About"], ["experience", "The road so far"], ["skills", "Skills"], ["fit", "Where you fit"],
   ["projects", "Projects"], ["achievements", "Achievements"], ["education", "Schooling"], ["links", "Links"]]);
 const SECTION_DEFAULT_OWN = { fit: "only_me" };   // the server's SECTION_DEFAULTS: a section that starts narrower than the page
-const proveHref = (name) => `/app/atlas/your-skills?prove=${encodeURIComponent(name)}`;
 
 // ── the marks: GitHub and LinkedIn as their own logos (owner 11-08), in the plate's ink; anything else a link icon.
 const MARK_PATHS = {
@@ -291,7 +287,7 @@ function SourceLine({ source, onReplace }) {
   );
 }
 
-/** 05 · where you fit: ready %, what moves it, the family decision, Fly my route. */
+/** 04 · where you fit: the share of the role's asks on your résumé, what moves it, the family decision, Fly my route. */
 function WhereYouFit({ fit }) {
   if (!fit) return <p className="pl-body" data-section="fit">Add your résumé and draft places you in a job family and level.</p>;
   const p = fit.placement;
@@ -299,8 +295,8 @@ function WhereYouFit({ fit }) {
     <div className="pl-pp-stack" data-section="fit">
       {fit.thin || fit.ready == null ? <p className="pl-body">{fit.line}</p> : (
         <>
-          <p className="pl-body"><b>{fit.ready}% ready</b> for {fit.role} — the proven skills count most.</p>
-          {(fit.waiting || fit.scope) ? <p className="pl-pp-note">{fit.waiting ? `+${fit.waiting}% waiting in skills from your résumé` : ""}{fit.waiting && fit.scope ? " · " : ""}{fit.scope || ""}</p> : null}
+          <p className="pl-body"><b>{fit.ready}%</b> of what {fit.role} asks for is on your résumé.</p>
+          {fit.scope ? <p className="pl-pp-note">{fit.scope}</p> : null}
           {fit.moves?.length > 0 ? (
             <p className="pl-pp-note">What moves it most: {fit.moves.map((m, i) => <span key={m.slug || m.name}>{i ? ", " : ""}<b>{m.name}</b> (+{m.adds}%)</span>)}</p>
           ) : null}
@@ -434,10 +430,9 @@ function PublicPreview({ view, avatarUrl }) {
           {s.experience.items.map((x) => <FactSheet key={x.id} kicker={`${String(x.company || "").toUpperCase()} · ${String(x.title || "").toUpperCase()}`} rows={(x.bullets || []).map((b, i) => ({ label: b, value: i + 1 }))} />)}
         </PassportLeg>
       ) : null}
-      {sec("skills") ? (
-        <PassportLeg n={4} id="pp-pub-stamps" meta="PROVEN ON DRAFT · NOT A CERTIFICATION" title="Stamps">
-          <PassportStamps proven={s.skills.proven.map((x) => ({ name: x.name }))} listed={s.skills.fromResume.map((x) => ({ name: x.name }))} />
-          <p className="pl-pp-note">“Proven on draft” means a check passed or a build linked, with its date — not a certification.</p>
+      {sec("skills") && s.skills.fromResume?.length > 0 ? (
+        <PassportLeg n={4} id="pp-pub-skills" meta="SKILLS" title="Skills">
+          <p className="pl-body">{s.skills.fromResume.map((x) => x.name).join(" · ")}</p>
         </PassportLeg>
       ) : null}
       {s.fit ? <PassportLeg n={5} id="pp-pub-fit" meta="WHERE THEY FIT" title="Where you fit"><p className="pl-body">{s.fit.line}</p></PassportLeg> : null}
@@ -491,11 +486,12 @@ function passportDrawing(page, seenBy) {
     place: h.location ? up(h.location) : "NOT SET",
     years: h.years != null ? String(h.years) : "—",
     openTo: [h.openToWork ? "WORK" : null, h.referrals ? "REFERRALS" : null].filter(Boolean).join(" · ") || "NOT SAID",
-    mrz: [["P", "DRAFT", mrzWord(last), "", mrzWord(first)].join("<").padEnd(25, "<").slice(0, 25), `${sk.counts.proven}PROVEN<<${sk.counts.fromResume}LISTED`.padEnd(25, "<").slice(0, 25)],
-    stamps: sk.proven.slice(0, 3).map((x) => ({ name: x.name, sub: up([day(x.at), HOW[x.how]].filter(Boolean).join(" · ")) })),
-    notYet: sk.fromResume[0]?.name || "",
+    mrz: [["P", "DRAFT", mrzWord(last), "", mrzWord(first)].join("<").padEnd(25, "<").slice(0, 25), `${sk.counts.fromResume}LISTED`.padEnd(25, "<").slice(0, 25)],
+    // ⛔ 47p (owner 11-28): no proven stamps — the generated drawing's stamp slots are left empty (hidden).
+    stamps: [],
+    notYet: "",
     seenBy,
-    label: `Your passport, open at its identity page: ${h.name || "your name"}${p ? `, ${p.subName}` : ""}; ${sk.counts.proven} proven stamp${sk.counts.proven === 1 ? "" : "s"} on the facing page; this page is seen by ${seenBy}`,
+    label: `Your passport, open at its identity page: ${h.name || "your name"}${p ? `, ${p.subName}` : ""}; this page is seen by ${seenBy}`,
   };
 }
 
@@ -509,7 +505,7 @@ export default function YourProfile({ behind = null }) {
   const [preview, setPreview] = useState(null);   // null = your view; { view } = the public view
   const [behindRow, setBehindRow] = useState(null);   // A153: the sealed page the page asks to open
   const [completeness, setCompleteness] = useState(null);
-  const [fourOpen, setFourOpen] = useState(false);
+  const [, setFourOpen] = useState(false);   // 47p: the clay point it moved (YOUR NEXT STAMP) is gone
   const [copied, setCopied] = useState(false);
 
   const [replaced, setReplaced] = useState(null);
@@ -597,8 +593,6 @@ export default function YourProfile({ behind = null }) {
     catch (e) { setReplaceErr(e.message || "The résumé could not be replaced."); showNote(); } finally { setReplacing(false); }
   };
   const drawing = useMemo(() => (page ? passportDrawing(page, SEEN_BY[page.visibility.page] || SEEN_BY.only_me) : null), [page]);
-  const stampCount = page?.sections?.skills?.counts?.proven;
-  useEffect(() => { if (Number.isFinite(stampCount)) window.dispatchEvent(new CustomEvent(PASSPORT_STAMPS_EVENT, { detail: stampCount })); }, [stampCount]);
 
   if (!page) return (
     <div className="pl-page pl-pp-loading" data-your-profile="">
@@ -615,8 +609,6 @@ export default function YourProfile({ behind = null }) {
   };
   const jump = (id) => () => document.getElementById(id)?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   const shownCount = PASSPORT_SECTIONS.filter(([id]) => RANK[vis.effective[id] || vis.page] >= 1).length;
-  const nextSkill = s.skills.fromResume[0] || null;
-  const clayElsewhere = !!replaced || fourOpen;   // the one clay point moves to what needs the person
   const caption = preview
     ? (preview.view?.private ? "Seen by the public: only “This profile is private.”" : `Seen by the public: ${PASSPORT_SECTIONS.length - (preview.view?.hidden?.length || 0)} of ${PASSPORT_SECTIONS.length} sections shown, the sealed pages never.`)
     : `Your view. Your passport is seen by ${SEEN_BY[vis.page]}.`;
@@ -636,8 +628,7 @@ export default function YourProfile({ behind = null }) {
           <PageTitle stop={false}>{h.name || "Your passport"}</PageTitle>
           <p className="pl-lead">{h.headline || "No headline yet — Edit to add one."}</p>
           <StatsStrip label="Your passport at a glance" cells={[
-            { value: s.skills.counts.proven, label: "PROVEN", onClick: jump("pp-stamps"), aria: "Proven skills — go to your stamps" },
-            { value: s.skills.counts.fromResume, label: "FROM YOUR RÉSUMÉ", onClick: jump("pp-stamps"), aria: "Skills from your résumé — go to your stamps" },
+            { value: s.skills.counts.fromResume, label: "FROM YOUR RÉSUMÉ", onClick: () => { setBehindRow("skills"); jump("pp-sealed")(); }, aria: "Skills from your résumé — go to your skills" },
             { value: `${shownCount} / ${PASSPORT_SECTIONS.length}`, label: "SECTIONS SHOWN", onClick: jump("pp-visa"), aria: "Sections others can see — go to who can see it" },
             { value: completeness ? `${completeness.done} / ${completeness.of}` : null, label: "COMPLETE", onClick: jump(firstEmpty), aria: "How complete your passport is — go to the first section to fill" },
           ]} />
@@ -647,12 +638,6 @@ export default function YourProfile({ behind = null }) {
               title={publicUrl ? "Copy your public link" : "Your public link comes with the public page"}>{copied ? "Copied" : "Share link"}</button>
             <button type="button" className="pl-btn pl-btn--ink" onClick={() => { setEditing((x) => !x); if (!editing) jump("pp-visa")(); }} aria-pressed={editing} data-edit-header="">{editing ? "Done" : "Edit"}</button>
           </div>
-          {nextSkill && !preview ? (
-            <div className="pl-pp-next" data-next-stamp="">
-              <Ticket tone={clayElsewhere ? "plain" : "clay-tint"} kicker="YOUR NEXT STAMP" title={`Prove ${nextSkill.name}`}
-                line="On your résumé, not yet proven · about 5 min" go="GO →" href={proveHref(nextSkill.name)} />
-            </div>
-          ) : null}
           <p className="pl-label pl-muted" aria-live="polite" data-passport-caption="">{caption}</p>
         </div>
       </header>
@@ -699,22 +684,13 @@ export default function YourProfile({ behind = null }) {
             <ProfileSections key={`road-${round}`} theme={theme} highlight={page.highlight || []} onChanged={load} parts={["experience"]} titles={{ experience: "Experience" }} />
           </PassportLeg>
 
-          <PassportLeg n={4} id="pp-stamps" meta="SKILLS · GREEN = PROVEN IN ATLAS · DASHED = NOT YET" title="Stamps" data={{ "data-section": "skills" }}>
-            <PassportStamps proven={s.skills.proven.map((x) => ({ name: x.name, how: HOW[x.how], at: day(x.at), href: x.url || undefined }))}
-              listed={s.skills.fromResume.map((x) => ({ name: x.name, href: proveHref(x.name) }))} />
-            <p className="pl-pp-note">Green only for proven skills. A dashed tile is a skill your résumé claims; proving it in Atlas stamps it. <a href="/app/atlas/your-skills">Your skills map in Atlas</a></p>
-            {/* ⭐ 47m (agent's pick — owner may reverse): the Atlas proof page folds into the stamps — it IS the stamps, on a page of their own. */}
-            <SettingsSheet kicker="YOUR STAMPS ON THEIR OWN PAGE" title="Proof page" lead="What you've proven in Atlas, at your passport's handle — on or off.">
-              <ProfileSections key={`proof-${round}`} theme={theme} parts={["proofpage"]} onChanged={load} />
-            </SettingsSheet>
-          </PassportLeg>
-
-          <PassportLeg n={5} id="pp-fit" meta={`YOUR BEARING ON THE MARKET${s.fit?.ready != null && !s.fit.thin ? ` · ${s.fit.ready} % READY` : ""}`} title="Where you fit"
+          {/* ⛔ 47p (owner 11-28): the Stamps page (proven / not-yet tiles + the proof page sheet) is removed with proving a skill. */}
+          <PassportLeg n={4} id="pp-fit" meta={`YOUR BEARING ON THE MARKET${s.fit?.ready != null && !s.fit.thin ? ` · ${s.fit.ready} % ON YOUR RÉSUMÉ` : ""}`} title="Where you fit"
             side={<PlateHero aspect="640 / 520"><MarketSurveyPlate best={null} label={s.fit?.placement ? `The market as a survey plate: you marked in ${s.fit.placement.categoryName}, ${s.fit.placement.subName}` : "The market as a survey plate — your mark lands once your résumé places you"} /></PlateHero>}>
             <WhereYouFit fit={s.fit} />
           </PassportLeg>
 
-          <PassportLeg n={6} id="pp-work" meta="PROJECTS · ACHIEVEMENTS · LINKS" title="Work you can show"
+          <PassportLeg n={5} id="pp-work" meta="PROJECTS · ACHIEVEMENTS · LINKS" title="Work you can show"
             side={<PlateHero aspect="360 / 220"><ProfileSpecimenDrawer label="A pulled-out specimen drawer, one compartment per project" {...drawerOf(s.projects.items)} /></PlateHero>}>
             <ProfileSections key={`work-${round}`} theme={theme} highlight={page.highlight || []} onChanged={load} parts={["projects", "links"]}
               renderLink={(x) => <LinkMark url={x.url} name={h.name} />}
@@ -723,12 +699,12 @@ export default function YourProfile({ behind = null }) {
                 onRemove={async (id) => { try { setPage(await api(`/api/profile/page/achievements/${id}`, { method: "DELETE" })); } catch (e) { setErr(e.message); } }} /> }} />
           </PassportLeg>
 
-          <PassportLeg n={7} id="pp-school" meta="EDUCATION · HIGHEST DEGREE FROM THE SECTION" title="Schooling"
+          <PassportLeg n={6} id="pp-school" meta="EDUCATION · HIGHEST DEGREE FROM THE SECTION" title="Schooling"
             side={<PlateHero aspect="360 / 220"><ProfileSchoolhouse label="A small schoolhouse on the ruler-marked ground strip" caption={schoolOf(s.education.items)} /></PlateHero>}>
             <ProfileSections key={`school-${round}`} theme={theme} onChanged={load} parts={["education"]} />
           </PassportLeg>
 
-          <PassportLeg n={8} id="pp-sealed" meta="ONLY YOU · USED TO APPLY AND TO RANK YOUR JOBS · NEVER PUBLIC" title="The sealed pages" data={{ "data-profile-behind": "" }}
+          <PassportLeg n={7} id="pp-sealed" meta="ONLY YOU · USED TO APPLY AND TO RANK YOUR JOBS · NEVER PUBLIC" title="The sealed pages" data={{ "data-profile-behind": "" }}
             side={<RegionEmblem kind="lock" region="V" size={120} label="Security emblem: a lock — the sealed pages" />}>
             {/* ⭐ A153 (45o): one folded row per part, each with its one-line summary — a row mounts its editor only when opened. */}
             <SealedRow id="contact" title="Contact details for application forms" summary="Name, email, phone, address, work authorisation — filled into forms, never shown on your page"
@@ -746,13 +722,12 @@ export default function YourProfile({ behind = null }) {
           </PassportLeg>
 
           <section className="pl-section pl-section--last" aria-labelledby="pp-onward-t">
-            <LegHeader n={9} meta="ONWARD · FROM YOUR PASSPORT" title={<span id="pp-onward-t">Tickets out</span>} />
+            <LegHeader n={8} meta="ONWARD · FROM YOUR PASSPORT" title={<span id="pp-onward-t">Tickets out</span>} />
             <div className="pl-tickets">
-              {nextSkill ? <Ticket kicker="YOUR NEXT STAMP · 5 MIN" title={`Prove ${nextSkill.name}`} line="The top résumé skill you haven't proven yet." go="Set out →" href={proveHref(nextSkill.name)} /> : null}
               <Ticket kicker="YOUR PUBLIC PAGE" title={publicUrl ? publicUrl.replace(/^https?:\/\//, "") : "No public link yet"}
                 line={vis.page === "public" && publicUrl ? "Open — what a visitor sees." : "Private until you open the visa page."} go={vis.page === "public" && publicUrl ? "Open →" : null}
                 href={vis.page === "public" && publicUrl ? publicUrl : undefined} />
-              {!page.source ? <Ticket kicker="SETTING OUT · ONE RÉSUMÉ" title="Hand over your résumé" line="It fills every section, your bearing and your stamps." go="Set out →" href="/app/setting-out" /> : null}
+              {!page.source ? <Ticket kicker="SETTING OUT · ONE RÉSUMÉ" title="Hand over your résumé" line="It fills every section and your bearing." go="Set out →" href="/app/setting-out" /> : null}
               <Ticket kicker="THE MARKET · YOUR BEARINGS" title="Job profiles" line="Every bearing you keep, and what you follow." go="Manage →" href="/app/job-profiles" />
             </div>
           </section>

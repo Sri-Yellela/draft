@@ -161,6 +161,12 @@ import { ts } from "../../themes/shapes.js";   // A116 (46g): inline sizes follo
 // that push (the owner's word), not before — it is still the 10-31 date until then.
 // ⭐ 45n push (owner 11-08, decision (5)): the push carrying D183's profile lines, the Google sign-in and crawl-sources
 // lines, and people search (a public profile findable by name) — effective the day it goes live.
+// 47p (owner 11-28 / 11-29 — claiming / proving a skill removed; "they initiate the skill … we record it as such. we can
+// instead log this"): the two "skills you have claimed" lines now say the skills you added to your profile by hand (what
+// services/resumeSkills.js handAddedSkills sends — the ATS card's claims are gone), and the profile paragraph says each
+// skill you add or remove by hand is recorded with its date (profile_skill_log, migration 286; in the export, deleted with
+// the account). Not material in kind (the same skills you typed, a record of your own edits, nothing new leaves draft).
+// EFFECTIVE_DATE is NOT moved here (the convention: the date of the push that applies it) — ⛔ the push that ships 47p sets it.
 const EFFECTIVE_DATE = 'November 27, 2026';
 const CONTACT_EMAIL  = PRIVACY_CONTACT_EMAIL;
 
@@ -795,7 +801,8 @@ export function PrivacyPage() {
           <H3>Your Profile and Application Defaults</H3>
           <P>
             Your profile is kept in sections (summary, experience, education, skills, links), filled from your
-            résumé when you first open it; editing it never changes the résumé file you uploaded.{' '}
+            résumé when you first open it; editing it never changes the résumé file you uploaded. Each skill you add
+            or remove by hand is recorded with its date, so your profile keeps an honest record of what you entered.{' '}
             <Strong>Application defaults</Strong> hold the answers you set for common questions (work
             authorisation, sponsorship, relocation, start date, voluntary self-identification); an answer you
             have not set is left blank and draft asks you, rather than assuming one.
@@ -951,7 +958,7 @@ export function PrivacyPage() {
               résumés. When you use one of those features, the material it needs is sent to it:
               your résumé text, the profile details the
               résumé draws on (your name, contact details, stated years of experience, job profile
-              and any skills you have claimed) and the job description. It{" "}
+              and any skills you added to your profile by hand) and the job description. It{" "}
               <Strong>processes that and returns the result; it does not store it</Strong> — it has
               no database, and it records only token counts for each request, never its content.
               It sends the material to Anthropic for the model step, below. It does{" "}
@@ -973,7 +980,7 @@ export function PrivacyPage() {
               Settings → Integrations → Connected apps, then connect the app yourself from inside it) — the
               app writes a tailored résumé on your own account, and we check and save what it returns. When
               it asks, we give it your base résumé's work history and skills <Strong>without your contact
-              details</Strong>, the skills you have claimed, and the job's title, company, level, location
+              details</Strong>, the skills you added to your profile by hand, and the job's title, company, level, location
               and the keywords your résumé matched. It can also search the jobs on your draft board, read a
               job's public posting, and see the ATS scores draft has worked out for you. If you use draft through ChatGPT or Claude, that résumé
               content and those job details are processed by that provider{" "}

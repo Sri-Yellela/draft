@@ -137,11 +137,11 @@ export function GazetteerIndexBoard() {
               <AzPage letter="H" letters={LETTERS} have={HAVE} range="graph — Huffman coding" cols={[[...ROWS.slice(0, 3), <AzLetter key="H" letter="H" count={214}/>, ...ROWS.slice(3, 6)], ROWS.slice(6)]}
                 prev={{ letter: "G", onClick: () => {} }} next={{ letter: "I", onClick: () => {} }}/>
               <GzCard title="BROWSE BY REGION · THE EIGHT PLATES OF VOL. I" right="TAP A PLATE = ITS ENTRIES" id="by-region"><PlateCards regions={PLATES}/></GzCard>
-              <GzCard title="BROWSE BY ROLE · WHAT THE MARKET ASKS, AND WHAT YOU’VE PROVEN" right="⇄ THE MARKET · YOUR SURVEY" id="by-role">
+              <GzCard title="BROWSE BY ROLE · WHAT THE MARKET ASKS, AND WHAT’S ON YOUR RÉSUMÉ" right="⇄ THE MARKET · YOUR SURVEY" id="by-role">
                 <RoleRows rows={ROLES} signedIn roleHref={() => "#top"} surveyHref={() => "#top"}/>
                 <p className="pl-gz-foot">The counts come from the openings on the market this week; the % counts only lit squares.</p>
               </GzCard>
-              <GzCard title="BROWSE BY STAGE · ONE SCALE FOR EVERYTHING" right="HEIGHT = WHAT YOU’VE PROVEN" id="by-stage"><StageBands stages={STAGE_ROWS}/></GzCard>
+              <GzCard title="BROWSE BY STAGE · ONE SCALE FOR EVERYTHING" right="HEIGHT = THE STAGE" id="by-stage"><StageBands stages={STAGE_ROWS}/></GzCard>
               <GzCard title="BROWSE BY INTERVIEW" split id="by-interview"><InterviewRows rows={ROUNDS}/></GzCard>
             </div>
             <IndexRail>
@@ -157,7 +157,7 @@ export function GazetteerIndexBoard() {
                 <div className="pl-gz-doors">
                   <Door kicker="A JOB’S MISSING SKILL" text="Kafka is missing on 3 of your saved openings" href="#top" tone="market"/>
                   <Door kicker="AN INTERVIEW QUESTION" text="“Why is my hash map slow when it’s full?”" href="#top" tone="question"/>
-                  <Door kicker="A PLOT ON YOUR SURVEY" text="Networking · 2 of 9 proven" href="#top" tone="route"/>
+                  <Door kicker="A PLOT ON YOUR SURVEY" text="Networking · 2 of 9 on your résumé" href="#top" tone="route"/>
                   <Door kicker="A PLACE ON THE MAP" text="Region IV · the transport layer" href="#top" tone="place"/>
                 </div>
               </GzCard>

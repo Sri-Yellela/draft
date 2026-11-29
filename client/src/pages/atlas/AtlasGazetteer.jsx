@@ -16,7 +16,7 @@ import RouteMap, { RouteLegend, ProjectRoute } from "../../plate/RouteMap.jsx";
 import { GoLink, GzCard, PlateChip, GzSquares, LookUp, GzChip, ShowBrowse, DictRow, AzPage, PlateCards, RoleRows, StageBands,
   InterviewRows, IndexRail, DueRow, Door, RouteRow, WordChip, EntryHead, WatchIt, WhereItRuns, WhyItWorks, PracticeLadder, Compass, ReadMore,
   AzLetter, EntryRoutes, EntrySide, HeadPlate, EntryRouteLine, RouteHead, StopsList, StopRow, RouteStamp, RouteFacts } from "../../plate/Gazetteer.jsx";
-import { entriesOf, showCounts, showFilter, searchEntries, matchedPart, byLetter, LETTERS, letterOf, regionCounts, stageCounts, roleRows,
+import { haveSlugs, entriesOf, showCounts, showFilter, searchEntries, matchedPart, byLetter, LETTERS, letterOf, regionCounts, stageCounts, roleRows,
   interviewRows, dueList, dueMinutes, routesOf, stopStates, routeProgress, mapWindow, routesThrough, crossings, readMine, writeMine, joinRoute,
   leaveRoute, copyRoute, dropStop, myCopies, practiceLadder, neighbours, deckFor, flowFor, compassOf, entryHref, routeHref, SHOW,
   BROWSE, KIND_WORD, lessonsOf } from "./gazetteerModel.js";
@@ -50,7 +50,7 @@ function loadOnce(key, fn, ttl = 20000) {
 const soft = (p) => p.catch(() => null);
 const PUBLIC = { glossary: "/api/atlas/glossary", course: `/api/learn/course/${COURSE}`, patterns: `/api/learn/course/${PATTERNS}`, circle: "/api/learn/circle",
   pathways: "/api/learn/pathways", guides: "/api/learn/guides", ideas: "/api/learn/how-it-works", content: "/api/learn", me: "/api/atlas/me" };
-const PRIVATE = { earned: "/api/learn/earned", checks: () => `/api/learn/checks?day=${localDay()}`, readiness: "/api/readiness", questions: "/api/interview/questions" };
+const PRIVATE = { earned: "/api/learn/earned", checks: () => `/api/learn/checks?day=${localDay()}`, questions: "/api/interview/questions" };
 
 /** Atlas's data for the Gazetteer: each part is loaded once (20 s), and a part that fails is null — never the whole page. */
 export function useGazetteerData(signedIn, parts = []) {
@@ -124,7 +124,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
   const location = useLocation();
   const navigate = useNavigate();
   const go = useGo();
-  const d = useGazetteerData(signedIn, ["glossary", "course", "patterns", "circle", "pathways", "guides", "me", "earned", "checks", "readiness", "questions"]);
+  const d = useGazetteerData(signedIn, ["glossary", "course", "patterns", "circle", "pathways", "guides", "me", "earned", "checks", "questions"]);
   const entries = useEntries(d);
   const routes = useRoutes(d, entries);
   const params = new URLSearchParams(location.search);
@@ -151,8 +151,8 @@ export function GazetteerIndexPage({ base, signedIn }) {
   const li = sorted.indexOf(letter);
   const counts = showCounts(entries);
   const total = entries.length, lit = counts.lit;
-  const proven = new Set((d.readiness?.skills || []).filter((s) => s.state === "checked" || s.state === "built").map((s) => String(s.skill || s.name || "").toLowerCase()));
-  const roles = roleRows(d.me?.exploreByRole?.items || [], proven);
+  // ⛔ 47p (owner 11-28: no claimed / proven): the share is the role's asks that are on your résumé (Your map's own "have").
+  const roles = roleRows(d.me?.exploreByRole?.items || [], haveSlugs(d.me));
   const due = dueList(entries);
   const mineIds = Object.keys(readMine());
   const myRoutes = [...routes.filter((r) => mineIds.includes(r.id)), ...myCopies(readMine(), routes)];
@@ -200,11 +200,11 @@ export function GazetteerIndexPage({ base, signedIn }) {
             <GzCard title="BROWSE BY REGION · THE EIGHT PLATES OF VOL. I" right="TAP A PLATE = ITS ENTRIES" id="by-region">
               <PlateCards regions={regionCounts(entries)} onPick={(r) => { set("region", r.roman); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}/>
             </GzCard>
-            <GzCard title="BROWSE BY ROLE · WHAT THE MARKET ASKS, AND WHAT YOU’VE PROVEN" right="⇄ THE MARKET · YOUR SURVEY" id="by-role">
+            <GzCard title="BROWSE BY ROLE · WHAT THE MARKET ASKS, AND WHAT’S ON YOUR RÉSUMÉ" right="⇄ THE MARKET · YOUR SURVEY" id="by-role">
               <RoleRows rows={roles} onGo={go} signedIn={signedIn} roleHref={(r) => `${base}/${encodeURIComponent(r.slug)}`} surveyHref={() => `${base}/your-map`}/>
-              <p className="pl-gz-foot">The counts come from the openings on the market this week; the % counts only proven skills.</p>
+              <p className="pl-gz-foot">The counts come from the openings on the market this week; the % is the share of a role’s asks on your résumé.</p>
             </GzCard>
-            <GzCard title="BROWSE BY STAGE · ONE SCALE FOR EVERYTHING" right="HEIGHT = WHAT YOU’VE PROVEN" id="by-stage">
+            <GzCard title="BROWSE BY STAGE · ONE SCALE FOR EVERYTHING" right="HEIGHT = THE STAGE" id="by-stage">
               <StageBands stages={stageCounts(entries)} onPick={(s) => { set("stage", s.id); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}/>
             </GzCard>
             <GzCard title="BROWSE BY INTERVIEW" split id="by-interview">
@@ -228,7 +228,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
               <div className="pl-gz-doors">
                 {firstMissing ? <Door kicker="A JOB’S MISSING SKILL" text={`${firstMissing.name}: the market asks for it`} href={entryHref(base, firstMissing)} onGo={go} tone="market"/> : null}
                 {iq ? <Door kicker="AN INTERVIEW QUESTION" text={`“${iq.question}”`} href={`${base}/gazetteer?by=interview`} onGo={go} tone="question"/> : null}
-                <Door kicker="A PLOT ON YOUR SURVEY" text="Your skills as plots: what a role needs, what you’ve claimed" href={`${base}/your-map`} onGo={go} tone="route"/>
+                <Door kicker="A PLOT ON YOUR SURVEY" text="Your skills as plots: what a role needs, what’s on your résumé" href={`${base}/your-map`} onGo={go} tone="route"/>
                 {plateFirst ? <Door kicker="A PLACE ON THE MAP" text={`Region ${plateFirst.region?.roman} · ${plateFirst.name}`} href={regionHref(base, plateFirst)} onGo={go} tone="place"/> : null}
               </div>
             </GzCard>
@@ -468,7 +468,6 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
               {n?.you ? <p className="pl-gz-foot" data-atlas-you={n.you.status}>You: {n.you.status === "have" ? "on your résumé" : n.you.status === "partial" ? "partly there" : "not on your résumé yet"}{n.you.missing?.length ? ` · missing ${n.you.missing.map((m) => m.name).join(", ")}` : ""}.</p> : null}
               <div className="pl-gz-head__acts">
                 {region ? <GoLink className="pl-btn" href={regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern })} onGo={go}>Show on the map</GoLink> : null}
-                {signedIn && n && (n.kind === "skill" || n.kind === "tool") ? <GoLink className="pl-btn" href={`${base}/your-skills?prove=${encodeURIComponent(n.name)}`} onGo={go} data-atlas-prove-it="">Prove it · 1 min</GoLink> : null}
                 {slug && lesson ? <GoLink className="pl-btn" href={`${base}/gazetteer/${encodeURIComponent(lesson.id)}`} onGo={go} data-atlas-learn-it="">The place that teaches it</GoLink> : null}
                 {lessonId && n ? <GoLink className="pl-btn" href={`${base}/${encodeURIComponent(n.slug)}`} onGo={go}>{n.name} on the board</GoLink> : null}
               </div>

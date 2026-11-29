@@ -36,7 +36,6 @@ export function hiringTrend(months = []) {
 export function companyBrief(page = null, match = null) {
   if (!page?.company) return null;
   const s = page.sponsorship || null;
-  const proven = new Set((match?.proven || []).map((t) => String(t?.tech ?? t).toLowerCase()));
   const listed = new Set((match?.listed || []).map((t) => String(t?.tech ?? t).toLowerCase()));
   const all = Object.values(page.stack?.groups || {}).flat().sort((a, b) => (b.postings || 0) - (a.postings || 0));
   return {
@@ -49,7 +48,7 @@ export function companyBrief(page = null, match = null) {
     tech: all.slice(0, 8).map((t) => {
       const k = String(t.tech).toLowerCase();
       return { name: t.tech, postings: t.postings ?? null, of: t.of ?? page.stack?.ofPostings ?? null, atlasSlug: t.atlasSlug || null,
-        yours: match ? (proven.has(k) ? "proven" : listed.has(k) ? "listed" : "missing") : null };
+        yours: match ? (listed.has(k) ? "listed" : "missing") : null };   // 47p: one state — listed (yours) or missing
     }),
   };
 }

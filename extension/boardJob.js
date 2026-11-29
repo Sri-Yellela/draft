@@ -61,7 +61,7 @@ export function cardOf(ats) {
  * ⭐ D202 (47i) · THE FIT CARD's two faces for the panel — plate/FitCard.jsx's, from the SAME shared model
  * (shared/fitCardModel.js fitCardModel / fitWords, shared/contextualView.js fieldCardView, bundled in atsReport.js).
  * Front: the field card's Lines up / Doesn't, yet, opening on the count and the bar. Back: the ATS card above (cardOf) +
- * Every word: every ask the scorer read, grouped, each marked on your résumé / claimed / missing. Like cardOf, only the
+ * Every word: every ask the scorer read, grouped, each marked on your résumé / missing (47p: no "claimed"). Like cardOf, only the
  * view's words and numbers leave the service worker — never the contextual block.
  */
 export function fitOf(ats) {
@@ -72,11 +72,11 @@ export function fitOf(ats) {
   if (!m || !m.total) return null;
   try { front = A.fieldCardView({ report: ats.report, contextual: ats.contextual && typeof ats.contextual === 'object' ? ats.contextual : null }); } catch { front = null; }
   const s = (x, n = 160) => (typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, n) : '');
-  const STATES = new Set(['on', 'claimed', 'missing']);
+  const STATES = new Set(['on', 'missing']);   // ⛔ 47p (owner 11-29): no "claimed" state — claiming a skill was removed
   const w = A.fitWords(m);
   return {
-    count: s(w.count, 60), sentence: s(w.sentence, 200), total: m.total, on: m.on, claimed: m.claimed, missing: m.missing,
-    onShare: Number(m.onShare) || 0, clShare: Number(m.clShare) || 0,
+    count: s(w.count, 60), sentence: s(w.sentence, 200), total: m.total, on: m.on, missing: Math.max(0, (Number(m.total) || 0) - (Number(m.on) || 0)),
+    onShare: Number(m.onShare) || 0,
     alike: (front?.alike || []).map(t => s(t)).filter(Boolean).slice(0, 4),
     gaps: (front?.gaps || []).map(g => s(g?.text)).filter(Boolean).slice(0, 4),
     groups: m.groups.filter(g => g.total).map(g => ({ id: s(g.id, 20), name: s(g.name, 40), total: g.total, have: g.have,
@@ -162,11 +162,12 @@ export function postingFacts(f) {
   const a = f.application && typeof f.application === 'object' ? f.application : null;
   const c = f.company && typeof f.company === 'object' ? f.company : null;
   const count = (v) => (Number.isFinite(Number(v)) && Number(v) >= 0 ? Math.floor(Number(v)) : null);
-  const proven = j?.proven && count(j.proven.count) != null && count(j.proven.of) > 0 ? { count: count(j.proven.count), of: count(j.proven.of) } : null;
+  // 47p: "N of their top M on your résumé" (was "proven" — proving a skill was removed, owner 11-28)
+  const listed = j?.listed && count(j.listed.count) != null && count(j.listed.of) > 0 ? { count: count(j.listed.count), of: count(j.listed.of) } : null;
   return {
     job: j ? { category: w(j.category), subcategory: w(j.subcategory), level: w(j.level, 40), salary: w(j.salary, 60),
       worksWith: Array.isArray(j.worksWith) ? j.worksWith.map(x => w(x, 40)).filter(Boolean).slice(0, 8) : [],
-      fit: ['Good fit', 'Stretch', 'Long shot'].includes(j.fit) ? j.fit : null, proven } : null,
+      fit: ['Good fit', 'Stretch', 'Long shot'].includes(j.fit) ? j.fit : null, listed } : null,
     application: a ? { state: ['Sent', 'Needs you', 'In progress', 'Failed', 'Drafted'].includes(a.state) ? a.state : null, sendFromHere: a.sendFromHere === true } : null,
     company: c ? { logo: typeof c.logo === 'string' && /^https:\/\//.test(c.logo) ? c.logo.slice(0, 500) : null, about: w(c.about, 300),
       trend: ['up', 'down', 'flat'].includes(c.trend) ? c.trend : null } : null,

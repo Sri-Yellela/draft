@@ -189,7 +189,7 @@ export function PlateCards({ regions = [], onPick }) {
   );
 }
 
-/** Browse by role: what the market asks (its top skills) against what you've proven, ⇄ Your survey. */
+/** Browse by role: what the market asks (its top skills) against what's on your résumé, ⇄ Your survey. */
 export function RoleRows({ rows = [], onGo, roleHref, surveyHref, signedIn }) {
   if (!rows.length) return <p className="pl-gz-empty">No role has enough openings counted yet.</p>;
   return (
@@ -198,8 +198,8 @@ export function RoleRows({ rows = [], onGo, roleHref, surveyHref, signedIn }) {
         <div key={r.slug} className="pl-gz-role" data-gazetteer-role={r.slug}>
           <GoLink href={roleHref(r)} onGo={onGo} className="pl-gz-role__name">{r.name}</GoLink>
           <span className="pl-gz-role__asks">{r.asks} ENTRIES THE MARKET ASKS FOR</span>
-          <span className="pl-gz-bar" role="img" aria-label={`${r.pct}% proven`}><span style={{ width: `${r.pct}%` }}/></span>
-          <GoLink href={surveyHref(r)} onGo={onGo} className="pl-gz-role__go">{signedIn ? `${r.pct}% PROVEN → YOUR SURVEY` : "SIGN IN TO SEE YOURS → YOUR SURVEY"}</GoLink>
+          <span className="pl-gz-bar" role="img" aria-label={`${r.pct}% on your résumé`}><span style={{ width: `${r.pct}%` }}/></span>
+          <GoLink href={surveyHref(r)} onGo={onGo} className="pl-gz-role__go">{signedIn ? `${r.pct}% ON YOUR RÉSUMÉ → YOUR SURVEY` : "SIGN IN TO SEE YOURS → YOUR SURVEY"}</GoLink>
         </div>
       ))}
     </div>

@@ -166,7 +166,7 @@ export function ByomStatus({ byom, onView, onDownload }) {
       {card(2, "Checks", s === "refused" ? (
         <><p><span className="mark mark--warn">Needs a fix</span></p>
           <p className="byom__why">{terms.length
-            ? <>{label} included <b>{terms.join(", ")}</b>, which {terms.length === 1 ? "isn't" : "aren't"} in your résumé or claims. It was told and is revising. <b>Nothing was saved.</b></>
+            ? <>{label} included <b>{terms.join(", ")}</b>, which {terms.length === 1 ? "isn't" : "aren't"} in your résumé or the skills you added. It was told and is revising. <b>Nothing was saved.</b></>
             : <>draft refused it: {status.reasons.join(" ")} <b>Nothing was saved.</b></>}</p></>
       ) : s === "closed" || s === "expired" ? (
         <><p><span className="mark mark--no">{s === "closed" ? "Refused three times" : "Expired"}</span></p>

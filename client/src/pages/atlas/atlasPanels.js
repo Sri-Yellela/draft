@@ -5,7 +5,7 @@
 // Atlas's older addresses keep working and light the panel they now live in (docs/D167_ATLAS_MAP.md, the mapping):
 //   /atlas                → Overview            /atlas?q=…           → Roles and skills (the search)
 //   /atlas/<node slug>    → Roles and skills    /atlas/family/<key>  → Your map (the families are the map's)
-//   /atlas/learn(#step-…) → Learn               /atlas/check         → Your skills (D142's check, until D169's panel)
+//   /atlas/learn(#step-…) → Learn               /atlas/check · /atlas/your-skills → Your map (47p: Your skills removed)
 // ⚠ A panel id is a reserved slug, like "learn" and "check" before it: ids are chosen so no node name slugs to one
 // (slugOf("Glossary") would — no published node has that name; d167AtlasKeepsEverySurface pins the list).
 
@@ -15,7 +15,7 @@ export const ATLAS_NAV = Object.freeze([
     { id: "your-map", label: "Your map" },
     // ⭐ D172 (3): Your run — your level, points from proof, streak and today's quests.
     { id: "your-run", label: "Your run" },
-    { id: "your-skills", label: "Your skills" },
+    // ⛔ 47p (owner 11-28: claiming / proving a skill removed): Your skills is gone; its address forwards to Your map.
   ] },
   { group: "Grow", panels: [
     // ⭐ D172 (2): the Library — the courses as a shelf; /atlas/library/<course> is a course's page.
@@ -52,7 +52,8 @@ export const PANEL_LABEL = Object.freeze(Object.fromEntries([...ATLAS_NAV, COMPE
 // ⭐ D178 (the nav regrouped, owner 11-07): Your route is folded into Your map (the map IS the route drawn) — its address
 // opens Your map. Overview is Atlas's signed-OUT front page (signed in, the mount opens Your map — 46u; Your run before); Learn's address
 // redirects to the course's circle view (AtlasPage). Both stay reserved slugs, so no node can take them.
-export const PANEL_ALIASES = Object.freeze({ check: "your-skills", "your-route": "your-map" });
+// ⛔ 47p: /atlas/check and /atlas/your-skills (Your skills, D142's check) forward to Your map (AtlasPage forwardOf); both stay reserved.
+export const PANEL_ALIASES = Object.freeze({ check: "your-map", "your-skills": "your-map", "your-route": "your-map" });
 export const RESERVED_PANELS = Object.freeze(["overview", "learn", "gazetteer", "routes"]);   // ⭐ D201 (47m): + the Gazetteer, Routes
 
 /** The panel an Atlas address belongs to. `slug` is the path after the mount ("" for the mount itself). */
@@ -84,13 +85,9 @@ export const gazetteerOf = (slug) => { const s = String(slug || ""); const m = /
 /** A panel's address under a mount. Overview is the mount itself (/atlas/overview works too). */
 export const panelHref = (base, id) => (id === "overview" ? base : `${base}/${id}`);
 
-/** Overview's stat cards — only numbers that exist (no practice streak until D154 records one). */
-export function overviewStats({ readiness = null, nav = null } = {}) {
+/** Overview's stat cards — only numbers that exist (47p: the "skills checked or built" card went with proving a skill). */
+export function overviewStats({ nav = null } = {}) {
   const out = [];
-  if (Array.isArray(readiness) && readiness.length) {
-    const proven = readiness.filter(s => s.state === "checked" || s.state === "built").length;
-    out.push({ id: "skills", value: `${proven} of ${readiness.length}`, label: "skills checked or built", panel: "your-skills" });
-  }
   if (nav?.ready) {
     if (Array.isArray(nav.bridges)) out.push({ id: "bridges", value: String(nav.bridges.length), label: "roles you cover enough to apply to now", panel: "your-map" });
     if (nav.route?.skills?.length) out.push({ id: "route", value: String(nav.route.skills.length), label: `skills on your route${nav.route.role ? ` to ${nav.route.role}` : ""}`, panel: "your-map" });

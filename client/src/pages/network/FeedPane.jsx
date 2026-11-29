@@ -68,7 +68,8 @@ function Post({ p, onChanged }) {
     try { await api("/api/network/report", { method: "POST", body: JSON.stringify({ kind: "post", id: post.id, reason }) }); setReporting(false); setSaid("Reported — a person on draft's team will look at it. They aren't told who reported it."); }
     catch (e) { setSaid(e.message); }
   };
-  const proof = post.proof ? { label: post.proof.kind === "check" ? `Passed the ${post.proof.label} check on Atlas` : post.proof.label } : null;
+  // 47p (owner 11-28): the Atlas-check proof kind is gone (its old posts are retired on the server) — a proof moment is a new role.
+  const proof = post.proof ? { label: post.proof.label } : null;
   const job = post.kind === "job" ? (post.job ? { title: post.job.title, company: post.job.company, place: post.job.location, href: post.job.path } : false) : null;
   return (
     <li data-feed-post={post.id} data-feed-kind={post.kind} style={{ listStyle: "none" }}>

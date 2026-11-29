@@ -7,7 +7,7 @@
 //     interview patterns* (GET /api/learn/course/coding-interview-patterns). A term the course teaches carries its lesson.
 //   · its PLATE (region) and STAGE = its lesson's module (the eight regions, volumeModel REGION_META) and its quarter of the
 //     module (Start · Build · Deepen · Master — the region page's own rule); a term with no lesson has no plate yet.
-//   · its THREE SQUARES = what the reader has PROVEN on its lesson (the one rule, libraryModel.lessonState): lit = 3; a
+//   · its THREE SQUARES = what the reader has DONE on its lesson (the one rule, libraryModel.lessonState): lit = 3; a
 //     started lesson lights its share of the checks. DUE = the piece's questions due for review (GET /api/learn/checks).
 //   · ROUTES = a saved order of entries (D201 (2)): the two courses, each guided route of the circle (learn_routes), each
 //     pathway's stages (GET /api/learn/pathways), the guides' ladder (GET /api/learn/guides), and every approved *Build it*
@@ -145,15 +145,24 @@ export function stageCounts(entries = []) {
 }
 
 /**
- * Browse by role (GET /api/atlas/me → exploreByRole: each role's top skills from the board). `proven` = the reader's
- * proven skill names (GET /api/readiness, checked / built), lower-cased; % proven counts only those.
+ * Browse by role (GET /api/atlas/me → exploreByRole: each role's top skills from the board). `mine` = the reader's skills
+ * on the Atlas (slugs and lower-cased names, haveSlugs) — the % is the share of the role's asks on their résumé.
+ * (⛔ 47p, owner 11-28: no "proven" — one state, a skill is on your résumé or not.)
  */
-export function roleRows(roles = [], proven = new Set()) {
+export function roleRows(roles = [], mine = new Set()) {
   return (roles || []).map((r) => {
     const skills = r.topSkills || [];
-    const have = skills.filter((s) => proven.has(String(s.name || "").toLowerCase())).length;
+    const have = skills.filter((s) => mine.has(s.slug) || mine.has(String(s.name || "").toLowerCase())).length;
     return { slug: r.slug, name: r.name, postings: r.postings || 0, asks: skills.length, skills, pct: skills.length ? Math.round((100 * have) / skills.length) : 0 };
   });
+}
+
+/** The reader's own skills on the Atlas, from GET /api/atlas/me (Your map's tree + its "have" section): slugs + names. Pure. */
+export function haveSlugs(me) {
+  const out = new Set();
+  for (const n of me?.tree?.nodes || []) if (n.have) { out.add(n.slug); out.add(String(n.name || "").toLowerCase()); }
+  for (const g of me?.haveSkills?.groups || []) for (const i of g.items || []) { out.add(i.slug); out.add(String(i.name || "").toLowerCase()); }
+  return out;
 }
 
 /**

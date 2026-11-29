@@ -1862,8 +1862,8 @@ export function ReviewerAccount({ theme }) {
     const reset = action === "reset";
     if (!await ask({ title: reset ? "Reset the reviewer account?" : "Create or refresh the reviewer account?", label: reset ? "Reset it" : "Create it",
       body: reset
-        ? <>Removes the reviewer account's saved résumés, briefs and connector activity, and restores its résumé, three claims, cap of 100 and twelve sample postings. Its password and connections stay.</>
-        : <>Creates <code>draft-reviewer</code> (Alex Rivera, fictional) with a base résumé, three claims, the plugin on, a cap of 100 a day and twelve sample postings that appear on no board. {pw ? "The password you typed replaces any earlier one." : "With no password, an existing account keeps its own."}</> })) return;
+        ? <>Removes the reviewer account's saved résumés, briefs and connector activity, and restores its résumé, its three hand-added skills, cap of 100 and twelve sample postings. Its password and connections stay.</>
+        : <>Creates <code>draft-reviewer</code> (Alex Rivera, fictional) with a base résumé, three hand-added skills, the plugin on, a cap of 100 a day and twelve sample postings that appear on no board. {pw ? "The password you typed replaces any earlier one." : "With no password, an existing account keeps its own."}</> })) return;
     setBusy(true); setErr(null); setMsg(null);
     try {
       const r = await api("/api/admin/byom/reviewer", { method: "POST", body: JSON.stringify({ action, ...(pw && !reset ? { password: pw } : {}) }) });
