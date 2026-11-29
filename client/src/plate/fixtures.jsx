@@ -8,6 +8,7 @@ import { AreaNav, Dock } from "./Shell.jsx";
 import { MemoryRouter } from "react-router-dom";
 import PlateBearing from "./PlateBearing.jsx";
 import MarketFinderMap from "./MarketFinderMap.jsx";
+import MarketBubbles from "./MarketBubbles.jsx";   // ⭐ 47q-MARKET d: the postings' F5 build
 import MarketHero from "./MarketHero.jsx";
 import MarketOpenings, { MarketTickets, CompanyBriefView } from "./MarketOpenings.jsx";
 import { MarketSearchRow, MarketSortButton, MarketFilterRow, MarketStatsBox } from "./MarketControls.jsx";   // D199 (47h)
@@ -557,4 +558,19 @@ export function MarketFinderTerrain({ facts = false }) {
 
 export function MarketFinderFacts() { return <MarketFinderTerrain facts/>; }
 
-export const FIXTURES = { MarketFinderTerrain, MarketFinderFacts, EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES, ...PLAYGROUND_FIXTURES, ...COURSE_FIXTURES, ...PROFILE_FIXTURES };
+// ⭐ 47q-MARKET c / d · the MarketFinder board's sentence (Frontend committed, 1,204 in software engineering) and its postings' first
+// row (Kestrel hovered, Northwind at rest) — the real PlateBearing finder and MarketBubbles with the board's example data.
+export function MarketFinderSentence() {
+  return <PlateRoot style={{ width: "min(100%, 1132px)" }}><PlateBearing finder params={{ job_functions: ["Frontend"] }} count={1204} sector="Software engineering" scope="all"
+    aside={<button type="button" className="pl-finder__deck"><svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24"><rect className="pl-finder__card" x="8" y="2" width="16" height="20" rx="3" transform="rotate(10 16 12)"/><rect className="pl-finder__card" x="5" y="2" width="16" height="20" rx="3" transform="rotate(-4 13 12)"/><rect className="pl-finder__card pl-finder__card--top" x="3" y="3" width="16" height="20" rx="3"/></svg>The deck</button>}/></PlateRoot>;
+}
+const FINDER_JOBS = [
+  ["k", "Frontend Engineer II, Checkout", "Kestrel Payments", "Boston, MA", "$150k–$180k · Hybrid", "91%", true],
+  ["n", "Senior Frontend Engineer", "Northwind", "Remote (US)", "$165k–$190k · Remote", "86%", false],
+].map(([id, title, company, place, pay, match, hover]) => ({ id, job: { jobId: id, title, company, applyUrl: "https://example.com" }, title, company, match, saved: false, hover,
+  display: { place, pay } }));
+export function MarketFinderPostings() {
+  return <PlateRoot style={{ width: "min(100%, 1132px)" }}><MarketBubbles rows={FINDER_JOBS} actionsFor={() => ({ drafted: false, drafting: false })}/></PlateRoot>;
+}
+
+export const FIXTURES = { MarketFinderSentence, MarketFinderPostings, MarketFinderTerrain, MarketFinderFacts, EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES, ...PLAYGROUND_FIXTURES, ...COURSE_FIXTURES, ...PROFILE_FIXTURES };

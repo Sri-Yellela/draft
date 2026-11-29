@@ -30,7 +30,7 @@ export function fromWords(from) {
 // deck button beside it (`aside`). The role word's panel (WordPanel, `children`) is the role chooser; picking a role moves the map.
 export const SCOPE_WORDS = Object.freeze([["all", "every posting"], ["saved", "your starred"], ["imported", "what you imported"]]);
 export default function PlateBearing({ params = {}, defaultDomain = null, nothingMatches = false, open = null, onToggle, allOpen = false, onAll, allSlot, from = null, children = null,
-  finder = false, scope = "all", onScope = null, aside = null }) {
+  finder = false, scope = "all", onScope = null, aside = null, count = null, sector = null }) {
   const { verb, slots } = sentenceParts(params, { defaultDomain, nothingMatches });
   if (finder) {
     const words = (s) => {
@@ -40,7 +40,7 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
           {s.lead}
           <button type="button" className="pl-finder__word" data-slot={s.key} data-word={s.key}
             aria-pressed={s.active || !!s.clause.floor} aria-expanded={expanded} aria-controls={expanded ? PANEL_ID : undefined}
-            title={`${s.clause.label} — ${expanded ? "close its options" : "change it"}`} onClick={() => onToggle?.(s.key)}>{s.text}</button>
+            title={`${s.clause.label} — ${expanded ? "close its options" : "change it"}`} onClick={() => onToggle?.(s.key)}>{s === slots[0] ? String(s.text).toLowerCase() : s.text}</button>
           {s.noun ? ` ${s.noun}` : ""}
         </Fragment>
       );
@@ -51,7 +51,10 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
       <div className="pl-finder__sentence" data-plate-bearing="" data-finder-sentence="">
         <div className="pl-finder__row">
           <p className="pl-finder__text" id={SENTENCE_ID} data-board-headline="" data-nothing-matches={nothingMatches ? "true" : "false"}>
-            <span>{verb}</span>{slots.map(words)}, from{" "}
+            {/* the live count and the role's sector ride in the sentence (the board: "discovering 1,204 frontend roles in software engineering …") */}
+            <span>{verb}</span>{Number.isFinite(count) ? <> <span className="pl-finder__count" data-word="count">{count.toLocaleString("en-US")}</span></> : null}
+            {slots.slice(0, 1).map(words)}{sector ? <> in <button type="button" className="pl-finder__word" data-word="sector" title="The sector — pick another role" onClick={() => onToggle?.(slots[0]?.key)}>{sector.toLowerCase()}</button></> : null}
+            {slots.slice(1).map(words)}, from{" "}
             <button type="button" className="pl-finder__word" data-word="scope" data-scope={sc[0]} title={`Which postings — now ${sc[1]}; press for ${next[1]}`}
               onClick={() => onScope?.(next[0])}>{sc[1]}</button>.
           </p>

@@ -219,7 +219,9 @@ function BoardHeadlineSlot({ aside = null }) {
   const toggle = (key) => setBoardPanel(current => nextBoardPanel(current, key));
   return (
     <PlateBearing finder params={params} defaultDomain={defaultDomain} nothingMatches={nothingMatches} open={boardPanel} onToggle={toggle}
-      scope={boardTab === "saved" || boardTab === "imported" ? boardTab : "all"} onScope={(v) => setBoardTab?.(v)} aside={aside}>
+      scope={boardTab === "saved" || boardTab === "imported" ? boardTab : "all"} onScope={(v) => setBoardTab?.(v)} aside={aside}
+      count={Number.isFinite(facets?.total) ? facets.total : null}
+      sector={params.subcategory ? ((facets?.clauses?.role || []).find((o) => String(o.value) === String(params.subcategory))?.group || null) : null}>
       <WordPanel open={boardPanel} params={params} defaultDomain={defaultDomain}
         facets={facets} facetsStatus={facetsStatus} otherFilterCount={otherFilterCount}
         onPatch={onPatch} onOpen={(key) => setBoardPanel(key)} onClose={() => setBoardPanel(null)} onMoreFilters={onMoreFilters} />

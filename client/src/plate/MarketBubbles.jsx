@@ -12,13 +12,13 @@ const TONES = ["iv", "vi", "rose", "iii", "ii", "lit"];
 const toneOf = (name) => TONES[[...String(name || "?")].reduce((n, c) => n + c.charCodeAt(0), 0) % TONES.length];
 
 function Bubble({ row, onOpen, actions }) {
-  const o = openingFromCard({ job: row.job });
+  const o = row.display ? { ...row.display } : openingFromCard({ job: row.job });
   const pay = [o.pay, o.mode].filter(Boolean).join(" · ");
   const draft = actions ? draftButtonState({ drafted: actions.drafted, drafting: actions.drafting, block: actions.draftBlocked, canView: !!actions.onViewDraft, slots: actions.draftSlots }) : null;
   const what = `${row.title || "this opening"}${row.company ? ` at ${row.company}` : ""}`;
   const stop = (fn) => (e) => { e.stopPropagation(); fn?.(); };
   return (
-    <article className="pl-bub" data-bubble={row.id} tabIndex={0} aria-label={`${what}${row.match !== "—" ? `, ${row.match} match` : ""}`}
+    <article className="pl-bub" data-bubble={row.id} data-hover={row.hover ? "" : undefined} tabIndex={0} aria-label={`${what}${row.match !== "—" ? `, ${row.match} match` : ""}`}
       onClick={() => onOpen?.(row.job)} onKeyDown={(e) => { if (e.key === "Enter" && e.target === e.currentTarget) onOpen?.(row.job); }}>
       <span className="pl-bub__logo" data-tone={toneOf(row.company)} aria-hidden="true">{o.logo ? <img src={o.logo} alt=""/> : String(row.company || row.title || "?").trim().charAt(0).toUpperCase()}</span>
       <span className="pl-bub__words">

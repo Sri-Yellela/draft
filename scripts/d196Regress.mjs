@@ -151,6 +151,11 @@ export const PAIRS = {
     masks: [[76, 362, 616, 112], [76, 812, 440, 18]] },
   "sq-after": { source: "final", board: "SkillQuestionnaire", fixture: "QuestionnaireBoard", boardSel: "section[aria-label=\"Your résumé after\"]", buildSel: "section[aria-label=\"Your résumé after\"]", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK } },
   "pf-only": { source: "final", board: "YourProfile", fixture: "ProfileBoard", boardSel: "section[aria-label=\"Only you\"]", buildSel: "section[aria-label=\"Only you\"]", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK } },
+  // ⭐ 47q-MARKET c / d: the sentence under the map and the postings' first row (hovered + at rest) against the MarketFinder board.
+  "market-finder-sentence": { source: "final", board: "MarketFinder", fixture: "MarketFinderSentence", boardSel: "p:has(a[data-word=\"count\"])", buildSel: ".pl-finder__text", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK } },
+  "market-finder-postings": { source: "final", board: "MarketFinder", fixture: "MarketFinderPostings", boardSel: "section[aria-label=\"The postings\"] > div:first-child", buildSel: ".pl-bubs__row:first-child", pad: 0, reduced: true, lookAt: { 390: PHONE_47Q_LOOK },
+    // masked, named: the two logo squares — the board's colours are its example data; the build derives a tone from the company name
+    masks: [[18, 23, 46, 46], [700, 23, 46, 46]] },
   "market-finder-terrain": { source: "final", board: "MarketFinder", fixture: "MarketFinderTerrain", boardSel: "#mf-svg", buildSel: ".pl-finder__land svg", hideOnBoard: ".mf-map > aside", pad: 0, reduced: true },
   "market-finder-facts": { source: "final", board: "MarketFinder", fixture: "MarketFinderFacts", boardSel: ".mf-map > aside", buildSel: ".pl-finder__facts", pad: 7, reduced: true },
   "final-market-hero": { source: "final", board: "Market", fixture: "MarketHeroFinal", boardSel: 'section[aria-labelledby="mk-title"]', buildSel: 'section[aria-labelledby="mk-title"]', pad: 0, reduced: true, subpixel: true, waitBuild: 1500,
