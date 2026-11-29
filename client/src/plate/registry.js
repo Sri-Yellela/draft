@@ -327,7 +327,8 @@ export const PORTED_DRAWINGS = ["MarketSurveyPlate", "MarketBoardOrder", "Market
   "BearingsCompassRose", "VoyageClipboard", "VoyagePostRack", "SignInMarketBehind",
   // 47m (lane public): the Drawings sheets' public pages, Off the map and Correspondence plates
   "RoadmapRoute", "GazetteerGridPage", "SurveyChartExplain", "OffTheMapEdge", "AtlasTitlePage",
-  "LettersPostRack", "DispatchRiderRoute", "SealedLetterDoorstep", "CampsGazetteer", "NoticeBoardReports"];
+  "LettersPostRack", "DispatchRiderRoute", "SealedLetterDoorstep", "CampsGazetteer", "NoticeBoardReports",
+  "WhyHashMapSlots" /* 47p: the Gazetteer board's hash map figure (Why it works · the math) */];
 
 /** The states every entry with data must have (R1). */
 export const REQUIRED_STATES = Object.freeze(["ready", "loading", "empty", "error"]);

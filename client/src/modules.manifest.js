@@ -95,6 +95,7 @@ export const MODULES = Object.freeze({
       // ⭐ D197 Wave 2 #13 / #11 (47m, lane practice, M5): the Proving ground (Interview) and Your map's Logbook + Today card
       "pages/interview/ProvingGround.jsx", "pages/atlas/Logbook.jsx", "pages/atlas/TodayCard.jsx",
       "plate/practiceFixtures.jsx" /* 47m: the F5 build pages for the practice boards */,
+      "plate/gazetteerFixtures.jsx" /* 47p: the F5 build page for the Gazetteer entry board */,
       // ⭐ D197 Wave 1 #8 (47m, lane gaz): the Gazetteer (D201) — the entry, the index, the routes — and THE route drawing
       // (RouteMap: shared, the practice lane's AskRoute / Logbook reuse it)
       "plate/RouteMap.jsx", "plate/Gazetteer.jsx", "pages/atlas/AtlasGazetteer.jsx", "pages/atlas/EntryMore.jsx" /* 47m: an entry's More about it (the old node page's panes, Rule 1) */, "pages/atlas/LearnChecks.jsx" /* 47m: the checkpoint box + build link, the entry's and the circle's */, "pages/atlas/gazetteerModel.js",

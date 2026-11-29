@@ -237,6 +237,29 @@ export const PAIRS = {
     ["lb-cairn", "DrawingsAtlas", "LogbookSummitCairn", 'svg[aria-label^="A cairn of stones"]'],
     ["lb-today", "DrawingsAtlas", "TodaySquareInset", 'svg[aria-label^="A small inset of Region III"]'],
     ["lb-tier", "DrawingsAtlas", "LogbookTierStamp", 'svg[aria-label^="A round double-ringed stamp"]'],
+    // ⭐ 47p · the rest of the ported row-4 drawings (d196PortDrawings BOARDS: Passport, DrawingsAtlas 5–8, DrawingsJobs,
+    // DrawingsPublic) — ported in 47m, never gated until now (D196: every plate piece passes F5)
+    ["pp-identity", "Passport", "PassportIdentityPage", 'svg[aria-label^="The passport, open at its identity page"]'],
+    ["pp-road", "Passport", "PassportRoad", 'svg[aria-label^="The road so far"]'],
+    ["pp-lamp", "Passport", "NotificationsLamp", 'svg[aria-label^="A signal lamp"]'],
+    ["da-fieldbook", "DrawingsAtlas", "ProfileFieldBook", 'svg[aria-label^="A ruled field-book page"]'],
+    ["da-drawer", "DrawingsAtlas", "ProfileSpecimenDrawer", 'svg[aria-label^="A pulled-out specimen drawer"]'],
+    ["da-school", "DrawingsAtlas", "ProfileSchoolhouse", 'svg[aria-label^="A small schoolhouse"]'],
+    ["da-counter", "DrawingsAtlas", "SettingOutCounter", 'svg[aria-label^="A résumé slides across a counter"]'],
+    ["dj-compass", "DrawingsJobs", "BearingsCompassRose", 'svg[aria-label^="A compass rose with three needles"]'],
+    ["dj-clipboard", "DrawingsJobs", "VoyageClipboard", 'svg[aria-label^="A clipboard holding an application form"]'],
+    ["dj-postrack", "DrawingsJobs", "VoyagePostRack", 'svg[aria-label^="A wooden post rack"]'],
+    ["dj-letters", "DrawingsJobs", "LettersPostRack", 'svg[aria-label^="A wooden post rack"]'],
+    ["dj-rider", "DrawingsJobs", "DispatchRiderRoute", 'svg[aria-label^="Your connections as camps"]'],
+    ["dj-letter", "DrawingsJobs", "SealedLetterDoorstep", 'svg[aria-label^="A letter sealed in clay"]'],
+    ["dj-camps", "DrawingsJobs", "CampsGazetteer", 'svg[aria-label^="A printed gazetteer page"]'],
+    ["dj-notice", "DrawingsJobs", "NoticeBoardReports", 'svg[aria-label^="A cork notice board"]'],
+    ["dp-roadmap", "DrawingsPublic", "RoadmapRoute", 'svg[aria-label^="The data-engineering roadmap"]'],
+    ["dp-gazetteer", "DrawingsPublic", "GazetteerGridPage", 'svg[aria-label^="A gazetteer page framed by grid letters"]'],
+    ["dp-chart", "DrawingsPublic", "SurveyChartExplain", 'svg[aria-label^="A survey chart with two lines"]'],
+    ["dp-edge", "DrawingsPublic", "OffTheMapEdge", 'svg[aria-label^="Contour lines stop at a dashed edge"]'],
+    ["dp-signin", "DrawingsPublic", "SignInMarketBehind", 'svg[aria-label^="The market\'s political map drawn faintly"]'],
+    ["dp-title", "DrawingsPublic", "AtlasTitlePage", 'svg[aria-label^="An atlas title page"]'],
   ].map(([k, board, drawing, sel]) => [k, { source: "final", board, fixture: "PortedDrawing", drawing, boardSel: sel, buildSel: "svg[role=img]",
     pad: 0, matchWidth: true, reduced: true, ground: "#FFFFFF" }])),
   // the Proving ground's Coming up — a LOOK: the board's hero is one row (the hill beside the title, the strip and the two
@@ -249,6 +272,17 @@ export const PAIRS = {
   // Ask draft's route card — the board's card in its 430 px column; the waypoint ticket's second line is the board's
   // ("its BUILD question, about 4 min") where the build names the entry ("its Gazetteer entry" — the engine's lessons carry no
   // practice step) — a LOOK until an entry's practice steps reach the engine
+  // ⭐ 47p · the Gazetteer ENTRY (Wave 1 #8, built in 47m, never gated) — each card against its own on the approved board,
+  // drawn by the live plate pieces on the board's data (plate/gazetteerFixtures.jsx)
+  "gz-side": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "aside[aria-label=\"The Gazetteer's index\"]", buildSel: "aside.pl-gz-side", pad: 6, reduced: true, subpixel: true },
+  "gz-head": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "article > header", buildSel: "header.pl-gz-head", pad: 6, reduced: true, subpixel: true },
+  "gz-watch": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "article > div:first-of-type > div:first-child > section:nth-of-type(1)", buildSel: "section[aria-label=\"WATCH IT · THE EXPLAINER\"]", pad: 6, reduced: true, subpixel: true },
+  "gz-where": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "article > div:first-of-type > div:first-child > section:nth-of-type(2)", buildSel: "section[aria-label=\"WHERE IT RUNS · TODAY\"]", pad: 6, reduced: true, subpixel: true },
+  "gz-why": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "article > div:first-of-type > div:nth-child(2) > section", buildSel: "section[aria-label=\"WHY IT WORKS · THE MATH\"]", pad: 6, reduced: true, subpixel: true },
+  "gz-practice": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "article > section:nth-of-type(1)", buildSel: "section[aria-label=\"PRACTICE · AND INTERVIEW QUESTIONS · ONE SCALE\"]", pad: 6, reduced: true, subpixel: true },
+  "gz-compass": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "section[aria-label=\"Links in every direction\"]", buildSel: "section[aria-label=\"LINKS IN EVERY DIRECTION · START ANYWHERE\"]", pad: 6, reduced: true, subpixel: true },
+  "gz-read": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "article > div:nth-of-type(2) section", buildSel: "section[aria-label=\"READ MORE · FROM THE LIBRARY\"]", pad: 6, reduced: true, subpixel: true },
+  "gz-routes": { source: "final", board: "Gazetteer", fixture: "GazetteerEntryBoard", boardSel: "section#routes", buildSel: "section[data-gazetteer-routes]", pad: 6, reduced: true, subpixel: true },
   "askroute-card": { source: "final", board: "AskRoute", fixture: "AskRouteBoard", boardSel: 'aside[aria-label="Ask draft"] li div:has(> svg[aria-label^="The answer as a route"])',
     buildSel: ".pl-askroute", pad: 0, reduced: true, subpixel: true },
 };

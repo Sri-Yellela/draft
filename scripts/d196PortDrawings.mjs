@@ -61,6 +61,9 @@ export const BOARDS = [
   // the email plates; the jobs lane's compass and clipboard) — skipped here, in place, so the order stays the sheet's.
   { file: "DrawingsPublic.dc.html", title: "Drawings · public pages", drawings: ["RoadmapRoute", "GazetteerGridPage", "SurveyChartExplain", "OffTheMapEdge", null, null, "AtlasTitlePage", null, null, null] },
   { file: "DrawingsJobs.dc.html", title: "Drawings · jobs and the network", drawings: [null, null, "LettersPostRack", "DispatchRiderRoute", "SealedLetterDoorstep", "CampsGazetteer", "NoticeBoardReports"] },
+  // ⭐ 47p (F5 gz-why) · the Gazetteer sample entry's *Why it works · the math* figure (the key "cat" → 51 → mod 8 → slot 3 of 8),
+  // drawn for the hash map entry (pages/atlas/AtlasGazetteer.jsx WHY_FIGURES); the board's second svg, the route, is RouteLine's.
+  { file: "Gazetteer.dc.html", title: "Gazetteer · hash map", drawings: ["WhyHashMapSlots", null] },
 ];
 export const DC_DIR = path.join(ROOT, "docs", "sketches", "final", "project");
 const FINAL_DIR = DC_DIR;

@@ -23,6 +23,7 @@ import { Explainer } from "./explainer/Explainer.jsx";
 import { FIT_FIXTURES } from "./fitCardFixtures.jsx";   // D202 / D199 C7 (the card lane)
 import { SHEET_FIXTURES, useAtBoardFraction } from "./sheetFixtures.jsx";   // 47h (D197 #3 / #4): the ledger and the survey sheet
 import { YS_FIXTURES } from "../pages/atlas/yourSurveyFixtures.jsx";
+import { GAZETTEER_FIXTURES } from "./gazetteerFixtures.jsx";   // 47p: the Gazetteer entry
 import { PRACTICE_FIXTURES } from "./practiceFixtures.jsx";   // 47m (lane practice): the Proving ground, Ask draft's route card   // D200 (a) (the yoursurvey lane): Your survey
 import PILOT_EXPLAINER from "../../../content/explainers/big-o-acted-out/script.json" with { type: "json" };
 import { AtlasHero, RegionPlates, AtlasFooter, VolumesPanel } from "./AtlasHome.jsx";   // ⭐ D197 #5 (47h, lane atlas)
@@ -522,4 +523,4 @@ export function AtlasLibraryBoard() {
   );
 }
 
-export const FIXTURES = { EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES };
+export const FIXTURES = { EmailPlateBoard, ShellRailMarket, ShellRailLedger, ShellPhoneBar, ShellPhoneTop, ShellMarket, MarketFace, MarketBearing, MarketHeroBoard, MarketOpeningsBoard, MarketIndexBoard, MarketTicketsBoard, PortedDrawing, ExplainerBoard, MarketHeroFinal, MarketSectionFinal, AtlasHomeBoard, AtlasVolumesBoard, AtlasMapBoard, AtlasLibraryBoard, ShellRailAtlas, ...FIT_FIXTURES, ...SHEET_FIXTURES, ...YS_FIXTURES, ...PRACTICE_FIXTURES, ...GAZETTEER_FIXTURES };

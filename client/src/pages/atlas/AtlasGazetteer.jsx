@@ -15,7 +15,7 @@ import PlateRoot from "../../plate/PlateRoot.jsx";
 import RouteMap, { RouteLegend, ProjectRoute } from "../../plate/RouteMap.jsx";
 import { GoLink, GzCard, PlateChip, GzSquares, LookUp, GzChip, ShowBrowse, DictRow, AzPage, PlateCards, RoleRows, StageBands,
   InterviewRows, IndexRail, DueRow, Door, RouteRow, WordChip, EntryHead, WatchIt, WhereItRuns, WhyItWorks, PracticeLadder, Compass, ReadMore,
-  EntryRoutes, EntrySide, RouteHead, StopsList, StopRow, RouteStamp, RouteFacts } from "../../plate/Gazetteer.jsx";
+  EntryRoutes, EntrySide, HeadPlate, EntryRouteLine, RouteHead, StopsList, StopRow, RouteStamp, RouteFacts } from "../../plate/Gazetteer.jsx";
 import { entriesOf, showCounts, showFilter, searchEntries, matchedPart, byLetter, LETTERS, letterOf, regionCounts, stageCounts, roleRows,
   interviewRows, dueList, dueMinutes, routesOf, stopStates, routeProgress, mapWindow, routesThrough, crossings, readMine, writeMine, joinRoute,
   leaveRoute, copyRoute, dropStop, myCopies, practiceLadder, neighbours, deckFor, flowFor, compassOf, entryHref, routeHref, SHOW,
@@ -32,6 +32,11 @@ import { familyCategory, familyName } from "../../../../shared/atlasFamilies.js"
 import EntryMore from "./EntryMore.jsx";   // 47m (D200 Rule 1): the old node page's panes   // 47m: one checkpoint box + one build link, the entry's and the circle's
 import { checkpointId, buildId } from "../../../../shared/learnStepState.js";
 import LearnView from "./LearnView.jsx";   // the circle (D203 (8): a route's overview view), until a plate ring is drawn
+import WhyHashMapSlots from "../../plate/drawings/WhyHashMapSlots.jsx";
+
+// 47p (F5 gz-why): the entries with a drawn *Why it works* figure (the Gazetteer board's hash map); the rest draw their flow
+const WHY_FIGURES = { "hash map": () => <WhyHashMapSlots/> };
+const whyFigure = (name) => WHY_FIGURES[String(name || "").toLowerCase()]?.() || null;
 
 const COURSE = "silicon-to-software", PATTERNS = "coding-interview-patterns";
 const cache = new Map();
@@ -275,7 +280,7 @@ function EntryPractice({ pieceId, signedIn, deckCheck, deckId, asked }) {
     const right = q && d?.state && !(d.state.due || []).includes(q.id) && d.state.checked;
     return { ...rung, text: q?.stem || null, lit: !!right, asked: rung.id === "master" && asked ? asked : null,
       empty: rung.id === "start" && deckCheck ? "The explainer’s last slide asks one — Watch it." : undefined,
-      action: q ? (signedIn ? <button type="button" className="pl-btn" onClick={() => { setCur(q.id); setR(null); setErr(""); }} data-gazetteer-try={q.id}>{(d?.state?.due || []).includes(q.id) ? "Again" : "Try it"}</button>
+      action: q ? (signedIn ? <button type="button" className="pl-btn pl-gz-try" data-again={(d?.state?.due || []).includes(q.id) ? "" : undefined} onClick={() => { setCur(q.id); setR(null); setErr(""); }} data-gazetteer-try={q.id}>{(d?.state?.due || []).includes(q.id) ? "Again" : "Try it"}</button>
         : <span className="pl-gz-k pl-gz-k--muted">SIGN IN TO ANSWER</span>) : null };
   });
   const q = qs.find((x) => x.id === cur) || null;
@@ -416,7 +421,10 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const compass = compassOf({ node: n, piece: lesson ? d.circle?.pieces?.[lesson.id] : null, lessonTitles, entries });
   const through = routesThrough(routes, self.key).concat(lesson && !entry?.lessonId ? routesThrough(routes, `l:${lesson.id}`) : []);
   const drawnR = through[0]?.route;
-  const drawn = drawnR ? (() => { const st = stopStates(drawnR.stops); const w = mapWindow(st, 9); return <RouteMap small stops={w.stops.map((s) => ({ id: s.key, name: s.name, region: s.region?.roman || "IV", regionName: s.region?.name, stage: s.stage ?? 0, state: s.mapState, href: stopHref(base, s) || undefined }))} onStop={(s) => s.href && go(s.href)} label={`The ${drawnR.name} route around ${name}`}/>; })() : null;
+  // 47p (F5 gz-routes): the route drawn flat as the Gazetteer board draws it — eight stops around this one
+  const drawn = drawnR ? (() => { const st = stopStates(drawnR.stops); const w = mapWindow(st, 8); const said = (k) => w.stops.filter((s) => s.mapState === k).map((s) => s.name);
+    return <EntryRouteLine stops={w.stops.map((s) => ({ id: s.key, name: s.name, region: s.region?.roman || "III", state: s.mapState, href: stopHref(base, s) || undefined }))} onGo={go}
+      label={`The ${drawnR.name} route: ${[said("walked").length ? `${said("walked").join(", ")} walked` : "", said("here").length ? `${said("here").join(", ")} is where you are` : "", said("ahead").length ? `${said("ahead").join(", ")} lie ahead` : ""].filter(Boolean).join("; ")}`}/>; })() : null;
   const stats = n?.onTheBoard;
   const where = [];
   if (stats?.postings) where.push(<><b>{num(stats.postings)}</b> open postings ask for {name}{stats.topRoles?.length ? <>, most for {stats.topRoles.slice(0, 3).map((r, i) => <span key={r.slug}>{i ? ", " : ""}<GoLink href={`${base}/${encodeURIComponent(r.slug)}`} onGo={go} className="pl-gz-xref">{r.name}</GoLink></span>)}</> : null}.</>);
@@ -432,10 +440,12 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const L = letterOf(name);
   const near = neighbours(entries, self.key, 7).map((e) => ({ key: e.key, name: e.name, region: e.region, href: entryHref(base, e), current: e.key === self.key }));
   const qText = (lesson?.pattern && lesson.spot) ? `Spot it: ${lesson.spot}` : null;
-  const kicker = ["GAZETTEER · ENTRY", region ? `PL. ${region.roman} · ${String(region.name || "").toUpperCase()}` : "NO PLATE YET", ...(stageI != null ? [`STAGE: ${STAGES[stageI].label.toUpperCase()}`] : []),
-    n?.kind ? KIND_WORD[n.kind]?.toUpperCase() : lesson?.pattern ? "PATTERN" : "PLACE"];
-  const also = [n?.kind ? KIND_WORD[n.kind] : lesson?.pattern ? "pattern" : "place", ...(n?.aliases?.length ? [`also ${n.aliases.join(", ")}`] : []),
+  // 47p (F5 gz-head): the board's kicker — GAZETTEER · ENTRY · the plate chip (a link to the region) · the stage and kind
+  const kicker = ["GAZETTEER · ENTRY", "·", <HeadPlate key="pl" region={region} href={region ? regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern }) : undefined} onGo={go}/>,
+    [...(stageI != null ? [`STAGE: ${STAGES[stageI].label.toUpperCase()}`] : []), n?.kind ? KIND_WORD[n.kind]?.toUpperCase() : lesson?.pattern ? "PATTERN" : "PLACE"].join(" · ")];
+  const also = [n?.kind ? KIND_WORD[n.kind] : lesson?.pattern ? "pattern" : "place",
     ...(location.state?.via === "alias" && location.state?.from ? [`“${location.state.from}” is another name for ${name}`] : [])].join(" · ");
+  const aliases = n?.aliases?.length ? n.aliases.join(", ") : null;
   const explanations = d.earned?.explanations || {};
   const lessonSt = lesson ? lessonState(lesson, marks) : null;
   const linkLink = (x) => (x.entry ? <WordChip href={entryHref(base, x.entry)} onGo={go}>{x.name}</WordChip>
@@ -451,7 +461,7 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
             heading={`${L} · ${(letters.get(L) || []).length} ENTRIES`} near={near} onGo={go}
             browse={BROWSE.filter((b) => b.id !== "az").map((b) => ({ id: b.id, label: b.label, href: `${base}/gazetteer?by=${b.id}#by-${b.id}` }))}/>
           <article className="pl-gz-entry" data-atlas-card="">
-            <EntryHead kicker={kicker} word={name} also={also} meaning={meaning} squares={<GzSquares n={self.squares || 0} label={`${self.squares || 0} of 3 squares lit${lessonSt?.complete ? " — lit" : ""}`}/>}>
+            <EntryHead kicker={kicker} word={name} also={also} aliases={aliases} meaning={meaning} squares={<GzSquares big n={self.squares || 0} label={`${self.squares || 0} of 3 squares lit${lessonSt?.complete ? " — lit" : ""}`}/>}>
               {fromWiki ? <p className="pl-gz-foot" data-wiki-licence="">The meaning is the first line of Wikipedia’s article — {WIKI_LICENCE.line} · <a href={n.wikipedia.pageUrl || "https://en.wikipedia.org"} target="_blank" rel="noopener noreferrer">the article</a> · <a href={WIKI_LICENCE.url} target="_blank" rel="noopener noreferrer license">the licence</a></p> : null}
               {!meaningText && !fromWiki ? <p className="pl-gz-foot">draft’s own meaning for it has not been written yet.</p> : null}
               {n?.otherMeanings ? <p className="pl-gz-foot" data-atlas-other-meanings={n.otherMeanings.slug}>“{n.otherMeanings.word}” has {n.otherMeanings.count} meanings. This is one of them. <GoLink href={entryHref(base, { slug: n.otherMeanings.slug })} onGo={go} className="pl-gz-xref">See them all</GoLink></p> : null}
@@ -463,12 +473,17 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
                 {lessonId && n ? <GoLink className="pl-btn" href={`${base}/${encodeURIComponent(n.slug)}`} onGo={go}>{n.name} on the board</GoLink> : null}
               </div>
             </EntryHead>
+            {/* 47p (F5): the board's order — Watch it + Where it runs in the narrow column, Why it works wide beside them */}
             <div className="pl-gz-pair">
               <div className="pl-gz-main">
                 <WatchIt title={deck ? deck.title : video?.title} line={deck ? `${deck.slides || 5} slides · ▶ plays muted until you turn the sound on` : video ? `${video.source?.name || video.by || "a field note"} · opening it from here counts` : null}
                   href={deck ? `${base}/library/${encodeURIComponent(deck.id)}?play=watch` : video?.url} onGo={go} region={region}
                   none="No explainer is drawn for it yet. Its Library sources are below."/>
-                <WhyItWorks title={checks.length ? "WHY IT WORKS · EXPLAIN IT BACK" : "WHY IT WORKS"} flow={flow?.flow}
+                <WhereItRuns lines={where} onGo={go} market={stats?.postings ? { href: marketHref(base), text: `${num(stats.postings)} openings ask for ${name} · the market` } : null}
+                  foot={stats ? computedLine(stats) : null}/>
+              </div>
+              <div className="pl-gz-main pl-gz-main--wide">
+                <WhyItWorks title={checks.length ? "WHY IT WORKS · EXPLAIN IT BACK" : "WHY IT WORKS"} flow={flow?.flow} figure={whyFigure(name)}
                   line={lesson && !lesson.pattern ? `${lessonSt?.complete ? "LIT" : `${placeChecksLine(lesson, marks)}`} · A SQUARE LIGHTS ONLY WHEN YOU EXPLAIN IT IN YOUR OWN WORDS` : null}>
                   {lesson?.pattern ? <>{lesson.idea ? <p className="pl-gz-q__why"><AtlasProse text={lesson.idea} self={n?.slug || slug} domain={domain} hrefOf={(s) => entryHref(base, { slug: s })} onGo={go}/></p> : null}{lesson.why ? <p className="pl-gz-q__why"><AtlasProse text={lesson.why} self={n?.slug || slug} domain={domain} hrefOf={(s) => entryHref(base, { slug: s })} onGo={go}/></p> : null}</> : null}
                   {!flow && !checks.length && !lesson?.pattern ? <p className="pl-gz-empty">{n?.wikipedia?.extract ? <span className="pl-gz-wiki">{n.wikipedia.extract}</span> : "How it works hasn’t been drawn for this one yet."}</p> : null}
@@ -477,16 +492,11 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
                   {checks.length && !signedIn ? <p className="pl-gz-foot">Sign in to explain them: a square lights only when you’ve explained it.</p> : null}
                 </WhyItWorks>
               </div>
-              <div className="pl-gz-main">
-                <WhereItRuns lines={where} onGo={go} market={stats?.postings ? { href: marketHref(base), text: `${num(stats.postings)} openings ask for ${name} · the market` } : null}
-                  foot={stats ? computedLine(stats) : null}/>
-                <ReadMore items={resources.slice(0, 8)} onOpen={(x) => x.id && !String(x.id).startsWith("http") && writes.onOpen(x)}
-                  foot={<GoLink className="pl-btn" href={`${base}/library`} onGo={go}>The whole Library →</GoLink>}/>
-              </div>
             </div>
             <EntryPractice pieceId={lesson?.id || null} signedIn={signedIn} deckId={deck?.id} deckCheck={!!deck} asked={qText}/>
             <Compass word={name} up={compass.up} down={compass.down} side={compass.side} roles={compass.roles} link={linkLink}/>
-            <EntryRoutes routes={through.map((t) => ({ id: t.route.id, name: t.route.name, at: t.at, of: t.of, href: routeHref(base, t.route.id) }))} onGo={go} drawn={drawn}
+            <ReadMore items={resources.slice(0, 8)} onOpen={(x) => x.id && !String(x.id).startsWith("http") && writes.onOpen(x)}/>
+            <EntryRoutes routes={through.map((t) => ({ id: t.route.id, name: t.route.name, at: t.at, of: t.of, href: routeHref(base, t.route.id), current: t.route.id === drawnR?.id }))} onGo={go} drawn={drawn}
               empty="It isn’t on a route yet. Any entry can start one: open Routes and copy one that passes near it."/>
             <LinkedFrom base={base} name={name} linked={n?.linkedFrom} go={go}/>
             <EntryMore base={base} node={n} onGo={go}/>

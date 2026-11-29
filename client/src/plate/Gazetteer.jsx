@@ -20,7 +20,7 @@ export function GoLink({ href, onGo, className, children, onClick, ...s }) {
 export function GzCard({ title, right, tone, id, label, children, flush = false, className = "", ...s }) {
   return (
     <section id={id} aria-label={label || title} className={`pl-gz-card ${className}`.trim()} data-tone={tone || undefined} {...s}>
-      <div className="pl-gz-card__strip"><span className="pl-gz-k">{title}</span>{right ? <span className="pl-gz-k pl-gz-k--muted">{right}</span> : null}</div>
+      <div className="pl-gz-card__strip" data-split={right ? "" : undefined}><span className="pl-gz-k">{title}</span>{right ? <span className="pl-gz-k pl-gz-k--muted">{right}</span> : null}</div>
       <div className={flush ? "pl-gz-card__flush" : "pl-gz-card__body"}>{children}</div>
     </section>
   );
@@ -32,10 +32,10 @@ export function PlateChip({ region, href, onGo }) {
   return <GoLink href={href} onGo={onGo} className="pl-gz-plate" data-region={region.roman} title={`Region ${region.roman} · ${region.name}`}>PL. {region.roman}</GoLink>;
 }
 
-/** The entry's three squares (lit green, dashed = not yet). */
-export function GzSquares({ n = 0, label }) {
+/** The entry's three squares (lit green, dashed = not yet; `big` = the entry header's 14 px row, not yet = plain white). */
+export function GzSquares({ n = 0, label, big = false }) {
   return (
-    <span className="pl-gz-sqs" role="img" aria-label={label || `${n} of 3 squares lit`}>
+    <span className={big ? "pl-gz-sqs pl-gz-sqs--big" : "pl-gz-sqs"} role="img" aria-label={label || `${n} of 3 squares lit`}>
       {[0, 1, 2].map((i) => <span key={i} className="pl-gz-sq" data-s={i < n ? "lit" : undefined}/>)}
     </span>
   );
@@ -268,13 +268,24 @@ export function WordChip({ href, onGo, children, dim = false }) {
 }
 
 // ── AN ENTRY ────────────────────────────────────────────────────────────────────────────────────────────────────────
-/** The entry's header: the kicker (GAZETTEER · ENTRY · plate · grid · stage), the headword, its other names, the meaning. */
-export function EntryHead({ kicker = [], word, also, meaning, squares, children }) {
+/** The plate chip in an entry's kicker (PL. III · ALGORITHMS in its region's colour) — a link to the region on the map. */
+export function HeadPlate({ region, href, onGo }) {
+  if (!region) return <span className="pl-gz-k pl-gz-k--tag pl-gz-k--muted">NO PLATE YET</span>;
+  return <GoLink href={href} onGo={onGo} className="pl-gz-headplate" data-region={region.roman}>PL. {region.roman}{region.name ? ` · ${String(region.name).toUpperCase()}` : ""}</GoLink>;
+}
+
+/** The entry's header (47p: drawn to the Gazetteer board): the kicker (GAZETTEER · ENTRY · the plate chip · stage — a string is a
+ *  mono word, "·" a muted dot, anything else drawn as given), the headword with its kind and other names beside it, the meaning. */
+export function EntryHead({ kicker = [], word, also, aliases, meaning, squares, children }) {
   return (
     <header className="pl-gz-head">
-      <div className="pl-gz-head__k">{kicker.map((k, i) => <span key={i} className="pl-gz-k">{k}</span>)}<span className="pl-grow"/>{squares}</div>
-      <h1 className="pl-gz-head__word" data-gazetteer-headword="">{word}</h1>
-      {also ? <p className="pl-gz-head__also">{also}</p> : null}
+      <div className="pl-gz-head__k">{kicker.map((k, i) => (typeof k === "string"
+        ? <span key={i} className={k === "·" ? "pl-gz-k pl-gz-k--tag pl-gz-k--faint" : "pl-gz-k pl-gz-k--tag"}>{k}</span>
+        : <span key={i} className="pl-gz-head__kn">{k}</span>))}<span className="pl-grow"/>{squares}</div>
+      <div className="pl-gz-head__line">
+        <h1 className="pl-gz-head__word" data-gazetteer-headword="">{word}</h1>
+        {also || aliases ? <span className="pl-gz-head__also">{also}{aliases ? <>{also ? " · " : ""}also <i>{aliases}</i></> : null}</span> : null}
+      </div>
       {meaning ? <p className="pl-gz-head__meaning" data-gazetteer-meaning="">{meaning}</p> : null}
       {children}
     </header>
@@ -287,8 +298,8 @@ export function WatchIt({ title, line, href, onGo, region, tag = "▶", none }) 
     <GzCard title="WATCH IT · THE EXPLAINER">
       {href ? (
         <GoLink href={href} onGo={onGo} className="pl-gz-watch" data-gazetteer-watch="">
-          <span className="pl-gz-watch__poster" aria-hidden="true">{region ? <span className="pl-gz-plate" data-region={region.roman}>PL. {region.roman}</span> : <span/>}<span className="pl-gz-watch__play">{tag}</span></span>
-          <span className="pl-gz-watch__text"><span className="pl-gz-watch__title">{title}</span>{line ? <span className="pl-gz-muted">{line}</span> : null}</span>
+          <span className="pl-gz-watch__poster" aria-hidden="true"><span className="pl-gz-watch__pl">{region ? `PL. ${region.roman}` : ""}</span><span className="pl-gz-watch__play">{tag}</span><span className="pl-gz-watch__bar"/></span>
+          <span className="pl-gz-watch__text"><span className="pl-gz-watch__title">{title}</span>{line ? <span className="pl-gz-watch__line">{line}</span> : null}</span>
         </GoLink>
       ) : <p className="pl-gz-empty" data-gazetteer-watch="none">{none}</p>}
     </GzCard>
@@ -299,18 +310,21 @@ export function WatchIt({ title, line, href, onGo, region, tag = "▶", none }) 
 export function WhereItRuns({ lines = [], market, onGo, foot }) {
   return (
     <GzCard title="WHERE IT RUNS · TODAY" data-gazetteer-where="">
-      {lines.length ? <ul className="pl-gz-where">{lines.map((l, i) => <li key={i}>{l}</li>)}</ul> : <p className="pl-gz-empty">No opening on the board names it yet.</p>}
-      {market ? <GoLink href={market.href} onGo={onGo} className="pl-gz-interchange" data-gazetteer-market="">⇄ {market.text}</GoLink> : null}
+      <div className="pl-gz-runs">
+        {lines.length ? <ul className="pl-gz-runs__lines">{lines.map((l, i) => <li key={i}>{l}</li>)}</ul> : <p className="pl-gz-empty">No opening on the board names it yet.</p>}
+        {market ? <><span aria-hidden="true" className="pl-gz-runs__rule"/><GoLink href={market.href} onGo={onGo} className="pl-gz-runs__market" data-gazetteer-market="">⇄ {market.text}</GoLink></> : null}
+      </div>
       {foot ? <p className="pl-gz-foot">{foot}</p> : null}
     </GzCard>
   );
 }
 
-/** Why it works: the idea's parts in order (the flow), then its words, then the mono line. */
-export function WhyItWorks({ flow = null, title = "WHY IT WORKS", children, line }) {
+/** Why it works: the entry's figure when one is drawn for it (47p: the board's *the math* drawing), else the idea's parts in
+ *  order (the flow); then its words, then the mono line. */
+export function WhyItWorks({ flow = null, figure = null, title = "WHY IT WORKS", children, line }) {
   return (
-    <GzCard title={title} tone="r3" data-gazetteer-why="">
-      {flow?.length ? (
+    <GzCard title={title} data-gazetteer-why="">
+      {figure ? <div className="pl-gz-why__fig">{figure}</div> : flow?.length ? (
         <ol className="pl-gz-flow" aria-label="Its parts, in the order they work">
           {flow.map((p, i) => <li key={i} className="pl-gz-flow__step">{i ? <span aria-hidden="true" className="pl-gz-flow__arrow">→</span> : null}<span className="pl-gz-flow__box">{p}</span></li>)}
         </ol>
@@ -342,54 +356,96 @@ export function PracticeLadder({ rungs = [], right, children }) {
 
 /** The compass of links: builds on ↑, roles that need it ←, the entry at the centre, related ↔, leads to ↓. */
 export function Compass({ word, up = [], down = [], side = [], roles = [], link, note = "Every dotted word in the entry is a link too." }) {
+  // 47p (F5 gz-compass): drawn to the board — a plain card (its title a line, no strip), each arm's word in its own colour
   const arm = (k, items, cls) => (
     <div className={`pl-gz-compass__arm ${cls}`}>
-      <span className="pl-gz-k pl-gz-k--muted">{k}</span>
-      <span className="pl-gz-compass__words">{items.length ? items.map((x, i) => <span key={i}>{link(x)}</span>) : <span className="pl-gz-muted">none on file</span>}</span>
+      <span className="pl-gz-k pl-gz-k--xs pl-gz-compass__k">{k}</span>
+      <span className="pl-gz-compass__words">{items.length ? items.map((x, i) => <span key={i} className="pl-gz-compass__w1">{link(x)}</span>) : <span className="pl-gz-muted">none on file</span>}</span>
     </div>
   );
   return (
-    <GzCard title="LINKS IN EVERY DIRECTION · START ANYWHERE" data-gazetteer-compass="">
+    <section aria-label="LINKS IN EVERY DIRECTION · START ANYWHERE" className="pl-gz-card pl-gz-compasscard" data-tone="r3" data-gazetteer-compass="">
+      <span className="pl-gz-k">LINKS IN EVERY DIRECTION · START ANYWHERE</span>
       <div className="pl-gz-compass">
         {arm("↑ BUILDS ON", up, "pl-gz-compass__n")}
         {arm("← ROLES THAT NEED IT", roles, "pl-gz-compass__w")}
-        <div className="pl-gz-compass__c" aria-hidden="true"><span className="pl-gz-compass__needle"/><span className="pl-gz-compass__word">{word}</span></div>
+        <div className="pl-gz-compass__c" aria-hidden="true">
+          <svg viewBox="0 0 110 110" width="110" height="110" className="pl-gz-compass__needle"><path d="M55 12 L61 55 L55 98 L49 55 Z"/><path d="M12 55 L55 49 L98 55 L55 61 Z"/></svg>
+          <span className="pl-gz-compass__word">{word}</span>
+        </div>
         {arm("RELATED ↔", side, "pl-gz-compass__e")}
         {arm("↓ LEADS TO", down, "pl-gz-compass__s")}
       </div>
-      <p className="pl-gz-foot">{note}</p>
-    </GzCard>
+      <p className="pl-gz-compass__foot">{note}</p>
+    </section>
   );
 }
 
 /** Read more, from the Library: each source's kind, title (a link out), who. */
 export function ReadMore({ items = [], foot, onOpen }) {
   return (
-    <GzCard title="READ MORE · FROM THE LIBRARY" flush data-gazetteer-read="">
+    <GzCard title="READ MORE · FROM THE LIBRARY" data-gazetteer-read="">
+      {/* 47p (F5 gz-read): the board's rows — the kind in a 52 px column, the title bold, who after it */}
       {items.length ? items.map((x, i) => (
         <a key={x.id || x.url || i} href={x.url} target="_blank" rel="noopener noreferrer" className="pl-gz-read" onClick={() => onOpen?.(x)} data-opened={x.opened ? "" : undefined}>
-          <span className="pl-gz-k pl-gz-k--muted pl-gz-read__kind">{String(x.kind || "LINK").toUpperCase()}</span>
-          <span className="pl-gz-read__t">{x.title}{x.by ? <span className="pl-gz-muted"> · {x.by}</span> : null}</span>
+          <span className="pl-gz-read__kind">{String(x.kind || "LINK").toUpperCase()}</span>
+          <span className="pl-gz-read__t"><b>{x.title}</b>{x.by ? <> · {x.by}</> : null}</span>
           {x.opened ? <span className="pl-gz-k" data-tone="lit">OPENED</span> : null}
         </a>
-      )) : <p className="pl-gz-empty pl-gz-pad">Nothing from the Library is filed against it yet.</p>}
-      {foot ? <div className="pl-gz-pad">{foot}</div> : null}
+      )) : <p className="pl-gz-empty">Nothing from the Library is filed against it yet.</p>}
+      {foot ? <div className="pl-gz-read__foot">{foot}</div> : null}
     </GzCard>
   );
 }
 
-/** The routes it sits on (each a link with stop N of M), one drawn; progress lives on the entry. */
+const ROMAN_N = { I: 1, II: 2, III: 3, IV: 4, V: 5, VI: 6, VII: 7, VIII: 8 };
+const COUNT_WORD = ["", "IT", "BOTH", "ALL THREE", "ALL FOUR", "ALL FIVE", "ALL SIX", "ALL SEVEN", "ALL EIGHT", "ALL NINE", "ALL TEN"];
+/**
+ * ⭐ 47p (F5 gz-routes) · a route drawn flat, as the Gazetteer board draws the one an entry sits on: an ink rail, the walked
+ * part green to a quarter past the last walked stop, the rest paper; walked stops green with a tick, you-are-here a larger
+ * stop in its region's colour, the ahead ones white; each name in serif under its stop. `stops` = [{ id, name, state:
+ * walked | elsewhere (lit on another route — drawn walked) | here | ahead, region (roman), href }].
+ */
+export function EntryRouteLine({ stops = [], label, onGo }) {
+  const n = stops.length;
+  const x = (i) => 40 + (n > 1 ? i * (896 / (n - 1)) : 448);
+  const lit = (s) => s.state === "walked" || s.state === "elsewhere";
+  const hereI = stops.findIndex((s) => s.state === "here");
+  const lastLit = stops.reduce((a, s, i) => (lit(s) && (hereI < 0 || i < hereI) ? i : a), -1);
+  const end = lastLit < 0 ? null : hereI > 0 ? x(lastLit) + 32 : x(lastLit);
+  return (
+    <svg role="img" aria-label={label} viewBox="0 0 980 120" width="100%" className="pl-gz-routeline">
+      <path d="M40 56 L940 56" strokeWidth="16" strokeLinecap="round" style={{ stroke: "var(--pl-ink)" }}/>
+      {end != null ? <path d={`M40 56 L${end} 56`} strokeWidth="10" strokeLinecap="round" style={{ stroke: "var(--pl-lit)" }}/> : null}
+      <path d={`M${end ?? 40} 56 L940 56`} strokeWidth="10" strokeLinecap="round" style={{ stroke: "var(--pl-paper)" }}/>
+      {stops.map((s, i) => {
+        const cx = x(i), here = s.state === "here";
+        const fill = here ? `var(--pl-r${ROMAN_N[s.region] || 3})` : lit(s) ? "var(--pl-lit)" : "var(--pl-card)";
+        const g = (
+          <g key={s.id || i}>
+            <circle cx={cx} cy="56" r={here ? 17 : 13} strokeWidth="2" style={{ fill, stroke: "var(--pl-ink)" }}/>
+            {lit(s) && !here ? <path d={`M${cx - 6} 56 l4 4 8-9`} fill="none" strokeWidth="2.4" strokeLinecap="round" style={{ stroke: "var(--pl-on-clay)" }}/> : null}
+            <text x={cx} y="100" textAnchor="middle" fontSize="16" style={{ fontFamily: "var(--pl-serif)", fill: "var(--pl-ink)" }}>{s.name}</text>
+          </g>
+        );
+        return s.href ? <a key={s.id || i} href={s.href} onClick={(e) => { if (onGo && plain(e)) { e.preventDefault(); onGo(s.href); } }}>{g}</a> : g;
+      })}
+    </svg>
+  );
+}
+
+/** The routes it sits on (each a link with stop N of M; the drawn one ink), the drawn route, the foot. 47p: the board's card. */
 export function EntryRoutes({ routes = [], onGo, drawn, empty }) {
   return (
-    <GzCard title={routes.length ? `ON ${routes.length} ROUTE${routes.length === 1 ? "" : "S"} · PROGRESS LIVES ON THE ENTRY, SO IT COUNTS ON ${routes.length === 1 ? "IT" : routes.length === 2 ? "BOTH" : `ALL ${routes.length}`}` : "THE ROUTES IT SITS ON"}
-      right="A ROUTE = A SAVED ORDER OF ENTRIES" data-gazetteer-routes="">
+    <GzCard title={routes.length ? `ON ${routes.length} ROUTE${routes.length === 1 ? "" : "S"} · PROGRESS LIVES ON THE ENTRY, SO IT COUNTS ON ${COUNT_WORD[routes.length] || `ALL ${routes.length}`}` : "THE ROUTES IT SITS ON"}
+      right="A ROUTE = A SAVED ORDER OF ENTRIES" flush data-gazetteer-routes="">
       {routes.length ? (
         <>
-          <div className="pl-gz-onroutes">{routes.map((r) => <GoLink key={r.id} href={r.href} onGo={onGo} className="pl-gz-onroute"><span className="pl-gz-onroute__n">{r.name}</span><span className="pl-gz-k pl-gz-k--muted">STOP {r.at} OF {r.of}</span></GoLink>)}</div>
+          <div className="pl-gz-onroutes">{routes.map((r) => <GoLink key={r.id} href={r.href} onGo={onGo} className="pl-gz-onroute" data-current={r.current ? "" : undefined}>{r.name} <span className="pl-gz-onroute__at">STOP {r.at} OF {r.of}</span></GoLink>)}</div>
           {drawn ? <div className="pl-gz-scroll">{drawn}</div> : null}
-          <p className="pl-gz-foot">You can join or leave a route at any stop, or skip ahead; nothing is locked.</p>
+          <p className="pl-gz-onroutes__foot">You can join or leave a route at any stop, or skip ahead; nothing is locked.</p>
         </>
-      ) : <p className="pl-gz-empty">{empty}</p>}
+      ) : <p className="pl-gz-empty pl-gz-pad">{empty}</p>}
     </GzCard>
   );
 }
@@ -402,14 +458,18 @@ export function EntrySide({ search, letters = [], letter, onLetter, have = new S
       <nav aria-label="Letters" className="pl-gz-letters pl-gz-letters--side">
         {letters.map((L) => <button key={L} type="button" className="pl-gz-letter pl-gz-letter--sm" aria-current={L === letter ? "true" : undefined} disabled={!have.has(L)} onClick={() => onLetter?.(L)}>{L}</button>)}
       </nav>
-      {heading ? <span className="pl-gz-k">{heading}</span> : null}
-      <ul className="pl-gz-near">
-        {near.map((x) => (
-          <li key={x.key}><GoLink href={x.href} onGo={onGo} className="pl-gz-near__a" aria-current={x.current ? "page" : undefined}><span>{x.name}</span>{x.region ? <span className="pl-gz-plate" data-region={x.region.roman}>PL. {x.region.roman}</span> : null}</GoLink></li>
-        ))}
-      </ul>
-      <span className="pl-gz-k pl-gz-k--muted">BROWSE BY</span>
-      <div className="pl-gz-side__browse">{browse.map((b) => <GoLink key={b.id} href={b.href} onGo={onGo} className="pl-gz-chip">{b.label}</GoLink>)}</div>
+      <div className="pl-gz-nearcard">
+        {heading ? <div className="pl-gz-nearcard__strip"><span className="pl-gz-k pl-gz-k--xs">{heading}</span></div> : null}
+        <ol className="pl-gz-near">
+          {near.map((x) => (
+            <li key={x.key}><GoLink href={x.href} onGo={onGo} className="pl-gz-near__a" aria-current={x.current ? "page" : undefined}><span>{x.name}</span>{x.region ? <span className="pl-gz-near__pl" title={`Region ${x.region.roman}${x.region.name ? ` · ${x.region.name}` : ""}`}>PL. {x.region.roman}</span> : null}</GoLink></li>
+          ))}
+        </ol>
+      </div>
+      <div className="pl-gz-side__by">
+        <span className="pl-gz-k pl-gz-k--xs pl-gz-k--muted">BROWSE BY</span>
+        <div className="pl-gz-side__browse">{browse.map((b) => <GoLink key={b.id} href={b.href} onGo={onGo} className="pl-gz-chip pl-gz-chip--sm">{b.label}</GoLink>)}</div>
+      </div>
     </aside>
   );
 }
