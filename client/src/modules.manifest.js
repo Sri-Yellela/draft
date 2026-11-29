@@ -94,7 +94,7 @@ export const MODULES = Object.freeze({
       "components/AdminLayout.jsx", "panels/AdminPanel.jsx", "panels/adminKit.jsx", "panels/adminOps.jsx",
       // ⭐ D197 Wave 2 #13 / #11 (47m, lane practice, M5): the Proving ground (Interview) and Your map's Logbook + Today card
       "pages/interview/ProvingGround.jsx", "pages/atlas/Logbook.jsx", "pages/atlas/TodayCard.jsx",
-      "pages/playground/PlaygroundPage.jsx" /* 47q cdx-03d: the Playground, its own module */, "pages/atlas/AtlasCourses.jsx" /* 47q D204: the course pages */,
+      "pages/playground/PlaygroundPage.jsx" /* 47q cdx-03d: the Playground, its own module */, "plate/playgroundFixtures.jsx" /* 47q: its F5 build page */, "pages/atlas/AtlasCourses.jsx" /* 47q D204: the course pages */,
       "plate/practiceFixtures.jsx" /* 47m: the F5 build pages for the practice boards */,
       "plate/gazetteerFixtures.jsx" /* 47p: the F5 build page for the Gazetteer entry board */,
       // ⭐ D197 Wave 1 #8 (47m, lane gaz): the Gazetteer (D201) — the entry, the index, the routes — and THE route drawing
@@ -140,7 +140,7 @@ export const MODULES = Object.freeze({
     css: ["pages/profile/ResumeSetup.css"], members: ["App.jsx", "pages/profile/ProfilePage.jsx", "pages/profile/profilePanels.js",
       "pages/profile/YourProfile.jsx", "pages/profile/ResumeSetup.jsx", "pages/profile/PassportSettings.jsx" /* 47m: the plate notifications, plan, Ask draft, credit draft */] },
   playground: { why: "the Playground (47q cdx-03, owner 11-28: its own module) — coding problems, the browser runner, the optimal solution",
-    members: ["App.jsx", "pages/playground/PlaygroundPage.jsx", "pages/playground/playgroundModel.js", "pages/playground/runner.js", "pages/playground/runnerWorker.js"] },
+    members: ["App.jsx", "plate/fixtures.jsx", "plate/playgroundFixtures.jsx", "pages/playground/PlaygroundPage.jsx", "pages/playground/playgroundModel.js", "pages/playground/runner.js", "pages/playground/runnerWorker.js"] },
   interview: { why: "Interview (D167) — Coming up, Prepare, Practise, After; D110's prep, bank and debriefs",
     members: ["App.jsx", "pages/interview/ProvingGround.jsx" /* 47m: D197 Wave 2 #13 M5 — the Proving ground (the classic InterviewPage is deleted) */, "pages/interview/interviewModel.js"] },
   audit: { why: "D150 T05–T08 — the 3-minute audit, /audit", css: ["pages/audit/AuditPage.css"], members: ["App.jsx", "pages/audit/AuditPage.jsx"] },

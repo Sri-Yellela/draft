@@ -60,14 +60,16 @@ export function progressFor(db, userId) {
 export function recordRun(db, userId, problemId, { language, code, solved = false, now = Math.floor(Date.now() / 1000) } = {}) {
   if (!playgroundProblems({ drafts: true }).some(p => p.id === problemId)) return { error: "no_problem" };
   if (!LANGUAGES.includes(language)) return { error: "bad_language" };
-  if (typeof code !== "string" || code.length > MAX_CODE) return { error: "bad_code" };
+  // ⭐ 47q: the page keeps the person's code in their own browser and sends none (the board: "nothing you type leaves this
+  // page"); a caller that does send it (≤ 20 kB) has it kept as before.
+  if (code != null && (typeof code !== "string" || code.length > MAX_CODE)) return { error: "bad_code" };
   const col = language === "js" ? "code_js" : "code_py";
   db.prepare(`INSERT INTO playground_progress (user_id, problem_id, status, language, ${col}, runs, solved_at, updated_at)
       VALUES (?, ?, ?, ?, ?, 1, ?, ?)
-    ON CONFLICT (user_id, problem_id) DO UPDATE SET language = excluded.language, ${col} = excluded.${col}, runs = runs + 1,
+    ON CONFLICT (user_id, problem_id) DO UPDATE SET language = excluded.language, ${col} = COALESCE(excluded.${col}, ${col}), runs = runs + 1,
       status = CASE WHEN status = 'solved' OR excluded.status = 'solved' THEN 'solved' ELSE 'attempted' END,
       solved_at = COALESCE(solved_at, excluded.solved_at), updated_at = excluded.updated_at`)
-    .run(userId, problemId, solved ? "solved" : "attempted", language, code, solved ? now : null, now);
+    .run(userId, problemId, solved ? "solved" : "attempted", language, code ?? null, solved ? now : null, now);
   return { progress: progressFor(db, userId)[problemId] };
 }
 

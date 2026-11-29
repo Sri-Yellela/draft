@@ -79,6 +79,8 @@ test("problems are drafts until the owner's approval; progress is the person's o
   assert.equal(mine.status, "solved");
   assert.equal(mine.runs, 3);
   assert.deepEqual(mine.code, { js: "c", py: "b" });
+  recordRun(d, 1, problems[0].id, { language: "js" });   // the page sends no code — the kept code is untouched
+  assert.deepEqual(progressFor(d, 1)[problems[0].id].code, { js: "c", py: "b" });
   assert.deepEqual(progressFor(d, 2), {});
 });
 

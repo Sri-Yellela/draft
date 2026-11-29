@@ -81,17 +81,53 @@ function CodeEditor({ value, onChange }) {
     onChange(r.text);
     requestAnimationFrame(() => { el.selectionStart = r.start; el.selectionEnd = r.end; });
   };
+  const paint = useRef(null);
   return (
     <div className="pg-editor">
       <pre className="pg-editor__gutter" aria-hidden="true" ref={gutter}>{Array.from({ length: lines }, (_, i) => i + 1).join("\n")}</pre>
-      <textarea ref={ref} className="pg-editor__code" value={value} spellCheck={false} autoCapitalize="off" autoCorrect="off"
-        aria-label="Your code" onChange={(e) => onChange(e.target.value)} onKeyDown={onKey}
-        onScroll={(e) => { if (gutter.current) gutter.current.scrollTop = e.currentTarget.scrollTop; }} rows={Math.min(Math.max(lines + 1, 10), 28)}/>
+      <div className="pg-editor__stack">
+        {/* the board's look: keywords bold in the region's colour, comments muted — painted UNDER a transparent textarea */}
+        <pre className="pg-editor__paint" aria-hidden="true" ref={paint}>{highlight(value)}{"\n"}</pre>
+        <textarea ref={ref} className="pg-editor__code" value={value} spellCheck={false} autoCapitalize="off" autoCorrect="off"
+          aria-label="Your code" onChange={(e) => onChange(e.target.value)} onKeyDown={onKey}
+          onScroll={(e) => { const t = e.currentTarget.scrollTop; if (gutter.current) gutter.current.scrollTop = t; if (paint.current) { paint.current.scrollTop = t; paint.current.scrollLeft = e.currentTarget.scrollLeft; } }}
+          rows={Math.min(Math.max(lines, 8), 28)}/>
+      </div>
     </div>
   );
 }
+/** The solution's code as the board draws it: only comments muted. */
+const commentsMuted = (code) => String(code).split("\n").flatMap((line, i) => {
+  const c = line.search(/(\/\/|#).*$/), out = i ? ["\n"] : [];
+  return c < 0 ? [...out, line] : [...out, line.slice(0, c), <span key={i} className="pg-cm">{line.slice(c)}</span>];
+});
+const KEYWORDS = /\b(function|return|for|let|const|var|if|else|while|of|in|new|class|def|elif|and|or|not|None|True|False|import|from|lambda|pass)\b/g;
+/** One line at a time: a comment (// or #) muted to the end of the line, keywords bold. Pure text otherwise. */
+export function highlight(code) {
+  return String(code).split("\n").flatMap((line, li) => {
+    const out = li ? ["\n"] : [];
+    const c = line.search(/(\/\/|#).*$/);
+    const head = c >= 0 ? line.slice(0, c) : line, tail = c >= 0 ? line.slice(c) : "";
+    let last = 0;
+    for (const m of head.matchAll(KEYWORDS)) {
+      if (m.index > last) out.push(head.slice(last, m.index));
+      out.push(<b key={`${li}-${m.index}`} className="pg-kw">{m[0]}</b>);
+      last = m.index + m[0].length;
+    }
+    if (last < head.length) out.push(head.slice(last));
+    if (tail) out.push(<span key={`${li}-c`} className="pg-cm">{tail}</span>);
+    return out;
+  });
+}
 
-const show = (v) => JSON.stringify(v);
+const show = (v) => JSON.stringify(v).replace(/,/g, ", ");
+/** A console row's words, the board's way: "Example 1 · [4, 8, 2, 7], 11 → [0, 3]". */
+function rowWords(run, r, i) {
+  const t = run.tests?.[i], label = run.kind === "submit" ? `Test ${i + 1}` : `Example ${i + 1}`;
+  const args = t ? (t.ops ? t.ops.slice(1).join(", ") : t.args.map(show).join(", ")) : "";
+  if (r.error) return `${label} · ${r.error}`;
+  return `${label}${args ? ` · ${args}` : ""} → ${show(r.got)}${r.ok ? "" : `, expected ${show(r.expected)}`}`;
+}
 function Console({ run, problem }) {
   if (!run) return <div className="pg-console" aria-label="Console"><div className="pg-console__head"><span>NOT RUN YET</span></div><p className="pg-console__line">Run the examples to see each one pass or fail here.</p></div>;
   if (run.busy) return <div className="pg-console" aria-label="Console" aria-busy="true"><div className="pg-console__head"><span>{run.language === "py" ? "LOADING PYTHON AND RUNNING…" : "RUNNING…"}</span></div></div>;
@@ -107,11 +143,11 @@ function Console({ run, problem }) {
       {run.results.slice(0, run.kind === "submit" ? 12 : 3).map((r, i) => (
         <div key={i} className="pg-console__row" data-ok={r.ok ? "" : undefined}>
           <span className="pg-console__box" aria-label={r.ok ? "passed" : "failed"}/>
-          <span className="pg-console__what">{run.kind === "submit" ? `Test ${i + 1}` : `Example ${i + 1}`}{r.ok ? "" : r.error ? ` · ${r.error}` : ` · got ${show(r.got)}, expected ${show(r.expected)}`}</span>
+          <span className="pg-console__what">{rowWords(run, r, i)}</span>
           <span className="pg-console__ms">{r.ms} ms</span>
         </div>
       ))}
-      {run.kind !== "submit" && problem ? <div className="pg-console__row" data-hidden=""><span className="pg-console__box"/><span className="pg-console__what">Hidden tests · {problem.tests.hidden.length} more — Submit runs them</span><span/></div> : null}
+      {run.kind !== "submit" && problem ? <div className="pg-console__row" data-hidden=""><span className="pg-console__box"/><span className="pg-console__what">{run.hiddenLine || `Hidden tests · ${problem.tests.hidden.length} more — Submit runs them`}</span><span/></div> : null}
     </div>
   );
 }
@@ -140,7 +176,7 @@ function Walk({ walk }) {
 function Solution({ problem, ran, open, onOpen }) {
   const [lang, setLang] = useState("js");
   const s = problem.solution;
-  const title = `02 · THE OPTIMAL SOLUTION${ran ? "" : " · OPENS AFTER YOUR FIRST RUN"}`;
+  const title = "02 · THE OPTIMAL SOLUTION · OPENS AFTER YOUR FIRST RUN";   // the board keeps the rule in its title, open or not
   if (!open) {
     return (
       <GzCard id="solution" title={title} right={`${s.time} TIME · ${s.space} SPACE`} label="The optimal solution" tone="region">
@@ -156,15 +192,14 @@ function Solution({ problem, ran, open, onOpen }) {
       <div className="pg-walk-wrap"><Walk walk={s.walk}/></div>
       <div className="pg-sol">
         <div className="pg-sol__idea">
-          {s.walk.map((w) => <p key={w.name}><b>{w.name}.</b> {w.line}</p>)}
-          <ol className="pg-sol__steps">{s.idea.map((t) => <li key={t}>{t}</li>)}</ol>
-          <p className="pg-k">TIME {s.time} · SPACE {s.space}</p>
+          {s.idea.map((t) => <p key={t}>{t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((x, k) => (x.startsWith("**") ? <b key={k}>{x.slice(2, -2)}</b> : x.startsWith("`") ? <code key={k}>{x.slice(1, -1)}</code> : x))}</p>)}
+          <p className="pg-k pg-k--10">TIME {s.time} · SPACE {s.space}{s.trade ? ` · ${s.trade}` : ""}</p>
         </div>
         <div className="pg-sol__code">
           <div className="pg-sol__langs" role="group" aria-label="Solution language">
             {LANGUAGES.map((l) => <button key={l.id} type="button" aria-pressed={lang === l.id} onClick={() => setLang(l.id)}>{l.label.toUpperCase()}</button>)}
           </div>
-          <pre>{s.code[lang]}</pre>
+          <pre>{commentsMuted(s.code[lang])}</pre>
         </div>
       </div>
     </GzCard>
@@ -185,26 +220,34 @@ function ProblemPage({ id }) {
       setData(r);
       const l = r.progress?.language || "js";
       setLang(l);
-      setCode(readLocal(CODE_KEY(id, l)) ?? r.progress?.code?.[l] ?? r.problem.starter[l]);
+      setCode(readLocal(CODE_KEY(id, l)) ?? r.problem.starter[l]);
     }).catch((e) => setErr(e?.message || "This problem didn't load."));
   }, [id]);
   useEffect(load, [load]);
   const p = data?.problem;
   const ran = !!(run && !run.busy) || !!data?.progress;
-  const pick = (l) => { setLang(l); setCode(readLocal(CODE_KEY(id, l)) ?? data?.progress?.code?.[l] ?? p.starter[l]); setRun(null); };
+  const pick = (l) => { setLang(l); setCode(readLocal(CODE_KEY(id, l)) ?? p.starter[l]); setRun(null); };
   const edit = (v) => { setCode(v); writeLocal(CODE_KEY(id, lang), v); };
   const go = async (kind) => {
     const tests = kind === "submit" ? [...p.tests.visible, ...p.tests.hidden] : p.tests.visible;
     setRun({ busy: true, language: lang });
     const r = await runTests({ problem: p, code, tests, language: lang });
-    setRun({ ...r, kind, language: lang });
+    setRun({ ...r, kind, language: lang, tests });
     const solved = kind === "submit" && !r.error && consoleSummary(r.results).all;
-    api(`/api/playground/problems/${encodeURIComponent(id)}/run`, { method: "POST", body: JSON.stringify({ language: lang, code, solved }) })
+    api(`/api/playground/problems/${encodeURIComponent(id)}/run`, { method: "POST", body: JSON.stringify({ language: lang, solved }) }   /* the code stays in this browser (localStorage); only attempted / solved is stored */)
       .then((x) => setData((d) => ({ ...d, progress: x.progress }))).catch(() => {});
   };
   if (err) return <ErrorLine text={err} onRetry={load}/>;
   if (!p) return <Skeleton label="Loading the problem" lines={6}/>;
-  const status = data.progress?.status;
+  return <ProblemView data={data} lang={lang} code={code} run={run} open={open} ran={ran} onPick={pick} onEdit={edit} onGo={go}
+    onOpen={() => setOpen(true)} onNext={() => navigate(playgroundPath(data.next))}/>;
+}
+
+/** The problem page itself, stateless — the page above feeds it, and the F5 fixture (plate/playgroundFixtures.jsx) draws it
+ *  with the approved board's example data. */
+export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, onGo, onOpen, onNext }) {
+  const p = data.problem, status = data.progress?.status;
+  const pick = onPick, edit = onEdit, go = onGo;
   return (
     <div className="pg-page" data-problem={p.id}>
       <header className="pg-head">
@@ -213,13 +256,13 @@ function ProblemPage({ id }) {
           <h1 className="pg-head__title">{p.title}</h1>
           <div className="pg-head__facts">
             <Difficulty d={p.difficulty}/><span className="pg-sep">·</span>
-            <span className="pl-gz-plate" data-region="III">PL. III</span><Link className="pg-head__entry" to={patternHref(p.pattern)}>{patternName(p.pattern).toLowerCase()}</Link>
-            <span className="pg-sep">·</span><span className="pg-head__sq"><GzSquares n={squaresOf(status)}/><span className="pg-k">{statusWords(status)} · {squaresOf(status)} OF 3 SQUARES</span></span>
+            <span className="pl-gz-plate" data-region="III">PL. III</span><Link className="pg-head__entry" to={data.entry?.href || patternHref(p.pattern)}>{data.entry?.word || patternName(p.pattern).toLowerCase()}</Link>
+            <span className="pg-sep">·</span><span className="pg-head__sq"><GzSquares n={squaresOf(status)}/><span className="pg-k pg-k--tight">{statusWords(status)} · {squaresOf(status)} OF 3 SQUARES</span></span>
           </div>
         </div>
         <div className="pg-head__nav">
-          <Link className="pl-btn pl-btn--secondary" to={playgroundPath()}>← All problems</Link>
-          {data.next ? <button type="button" className="pl-btn pl-btn--secondary" onClick={() => navigate(playgroundPath(data.next))}>Next problem →</button> : null}
+          <Link className="pl-btn pg-btn" to={playgroundPath()}>← All problems</Link>
+          {data.next ? <button type="button" className="pl-btn pg-btn" onClick={onNext}>Next problem →</button> : null}
         </div>
       </header>
 
@@ -246,28 +289,32 @@ function ProblemPage({ id }) {
           </div>
           <span className="pg-code__gap"/>
           <div className="pg-code__actions">
-            <button type="button" className="pl-btn pl-btn--secondary pl-btn--paper" disabled={run?.busy} onClick={() => go("run")}>Run the examples</button>
-            <button type="button" className="pl-btn pl-btn--primary" disabled={run?.busy} onClick={() => go("submit")}>Submit</button>
+            <button type="button" className="pl-btn pg-btn" disabled={run?.busy} onClick={() => go("run")}>Run the examples</button>
+            <button type="button" className="pl-btn pg-btn pg-btn--ink" disabled={run?.busy} onClick={() => go("submit")}>Submit</button>
           </div>
         </div>
         <div className="pg-code__window">
           <CodeEditor value={code} onChange={edit}/>
           <Console run={run} problem={p}/>
         </div>
-        <p className="pg-code__note">Runs in your browser — nothing you type leaves this page until you run it, and only your last code is kept. Tab indents.{" "}
+        <p className="pg-code__note">Runs in your browser — nothing you type leaves this page. Tab indents; your last code is kept per problem.{" "}
           <button type="button" className="pg-link" onClick={() => edit(p.starter[lang])}>Start over</button></p>
       </section>
 
-      <Solution problem={p} ran={ran} open={open} onOpen={() => setOpen(true)}/>
+      <Solution problem={p} ran={ran} open={open} onOpen={onOpen}/>
 
       <GzCard id="atlas" title="03 · UNDERSTAND IT IN THE ATLAS · EVERY LINK OPENS THE ENTRY" right="LIT SQUARES COUNT HERE TOO" label="Understand it in the Atlas">
         <div className="pg-atlas">
           <div className="pg-atlas__entries">
-            <div className="pg-entry">
-              <span className="pg-entry__head"><Link to={patternHref(p.pattern)} className="pg-entry__word">{patternName(p.pattern).toLowerCase()}</Link><span className="pl-gz-plate" data-region="III">PL. III</span></span>
-              <span className="pg-entry__line">The pattern this problem practises — its entry explains the idea, shows where it's used and links the rest of the Atlas.</span>
-              <span className="pg-k">THE PATTERN · {p.alsoKnownAs.toUpperCase()} IS ITS CLASSIC</span>
-            </div>
+            {(data.entries || [{ word: patternName(p.pattern).toLowerCase(), href: patternHref(p.pattern), region: "III", squares: squaresOf(status),
+              line: "The pattern this problem practises — its entry explains the idea, shows where it's used and links the rest of the Atlas.",
+              meta: `THE PATTERN · ${p.alsoKnownAs.toUpperCase()} IS ITS CLASSIC` }]).map((e) => (
+              <div key={e.word} className="pg-entry">
+                <span className="pg-entry__head"><Link to={e.href} className="pg-entry__word">{e.word}</Link><span className="pl-gz-plate" data-region={e.region}>PL. {e.region}</span><span className="pg-gap"/><GzSquares n={e.squares || 0}/></span>
+                <span className="pg-entry__line">{e.line}</span>
+                <span className="pg-k">{e.meta}</span>
+              </div>
+            ))}
           </div>
           <div className="pg-atlas__side">
             <span className="pg-k">PRACTICE ELSEWHERE · OPENS THEIR SITE</span>

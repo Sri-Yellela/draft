@@ -169,6 +169,7 @@
   --pl-t-pg-40: calc(40px * var(--pl-scale));
   --pl-t-pg-56: calc(56px * var(--pl-scale));
   --pl-s-pg-focus: inset 0 0 0 2px var(--pl-clay);   /* the editor's focus ring */
+  --pl-pg-console: #161412; --pl-pg-console-ink: #EFE8E0; --pl-pg-console-muted: #A39A90; --pl-pg-console-rule: #3A3430; --pl-pg-console-pass: #7DB39A;   /* the code window's console — dark in every theme (the board) */
   --pl-t-7: calc(7px * var(--pl-scale));           /* 47p: the Gazetteer explainer poster's plate mark (the Gazetteer board) */
   --pl-t-9: calc(9px * var(--pl-scale));           /* the phone bar's avatar initials (D197 #1, the Shell board's D · PHONE) */
   --pl-t-xp-title: calc(38px * var(--pl-scale));   /* D198: the explainer's serif title (9:16 at 405 px; v4's frame, 47h F5) */
