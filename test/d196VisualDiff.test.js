@@ -10,7 +10,7 @@ import assert from "node:assert/strict";
 import { launchBrowser } from "../services/browserLauncher.js";
 import { PAIRS, runPair, THRESHOLD_PCT, LAUNCH_ARGS } from "../scripts/d196Regress.mjs";
 
-test("⛔ D196 F5 · every built piece is within 2 % of its sketch", { timeout: 600000 }, async () => {
+test("⛔ D196 F5 · every built piece is within 2 % of its sketch", { timeout: 1200000 }, async () => {   // 47p: 600 → 1200 s — 49 pairs added (the ported row-4 drawings, the Gazetteer entry / index, a route)
   const browser = await launchBrowser({ headless: "new", extraArgs: LAUNCH_ARGS });   // 47f: both sides greyscale text
   const results = [];
   try {
