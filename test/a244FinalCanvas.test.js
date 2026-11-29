@@ -18,7 +18,9 @@ const APPROVED = ["Shell", "Market", "Opening", "Ledger", "Survey", "ATSCard", "
   // 47p: Your profile (the passport as a résumé), approved 11-29
   "YourProfile",
   // 47p: the market as terrain (MarketFinder), approved 11-29
-  "MarketFinder"];
+  "MarketFinder",
+  // 47p: the skills questionnaire, approved 11-29
+  "SkillQuestionnaire"];
 
 test("A244: every approved board's source is in the snapshot, in the canvas's order; retired boards are not listed", () => {
   const stems = finalBoards().map((b) => b.stem);
