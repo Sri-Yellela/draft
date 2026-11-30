@@ -233,8 +233,9 @@ test("D199 C7 · d199OpeningSheetRoute — /app/jobs/<id> is the sheet, over the
   const words = B.BOARD_OPENING.description.split(/\s+/).filter(Boolean);
   const posting = text(html.slice(at(html, 'data-opening-posting=""')));
   let pos = 0; for (const w of words) { const i = posting.indexOf(w, pos); assert.ok(i >= 0, `the posting lost “${w}”`); pos = i; }
-  // the action bar: the deck's own Pass · Save · Send · Draft (TicketActions), wired to the board's decide
-  for (const a of ["pass", "save", "send", "draft"]) assert.match(html, new RegExp(`data-deck-action="${a}"`));
+  // the action bar: the deck's own Save · Draft (TicketActions), wired to the board's decide (⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide)
+  for (const a of ["save", "draft"]) assert.match(html, new RegExp(`data-deck-action="${a}"`));
+  for (const a of ["pass", "send"]) assert.doesNotMatch(html, new RegExp(`data-deck-action="${a}"`), `${a} is back on the sheet`);
   const src = read("client/src/plate/OpeningSheet.jsx");
   assert.match(src, /import \{ TicketActions, openingFromCard \} from "\.\/MarketCardFace\.jsx"/);
   assert.match(src, /assistantAction\("boardDecide"\)/);

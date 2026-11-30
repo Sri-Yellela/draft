@@ -9,7 +9,7 @@
 // button). Those four call DeckView's own decide() / sendTop — never a second implementation (A93, R6). "Open the posting"
 // is not on the board's ticket: the title opens the long post (D168), and Enter still does.
 // R6: the hooks the deck and its tests read stay: data-deck-face, data-deck-title-line (the title's heading ref and
-// view-transition name), data-deck-signal (the match opens the report), data-company-link, data-deck-action="pass" … .
+// view-transition name), data-deck-signal (the match opens the report), data-company-link, data-deck-action="save" | "draft" (no Pass / Send since owner 11-30) … .
 // R2: no logo → the letter tile; no pay → "Pay not posted"; no sponsorship data → no stamp (nothing says "no").
 import { Link } from "react-router-dom";
 import { useJobBoard } from "../contexts/JobBoardContext.jsx";

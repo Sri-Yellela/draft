@@ -16,7 +16,9 @@ test("d179DeckDesignUnchanged · the deck keeps its fan and actions, gains Send 
   // 47j R2 (changed on purpose): the classic action row under the card is deleted — the ticket's own row (TicketActions)
   const face = read("client/src/plate/MarketCardFace.jsx");
   const acts = [...new Set([...face.matchAll(/data-deck-action="(\w+)"/g)].map((m) => m[1]))];
-  assert.deepEqual(acts.slice(0, 4), ["pass", "save", "send", "draft"], "Pass / Save / Draft as before, Send the fourth (D180)");
+  // ⛔ owner 11-30 (changed on purpose): Pass and Send are gone from every posting: the ticket is Save · Draft
+  assert.deepEqual(acts.slice(0, 2), ["save", "draft"], "Save · Draft on the ticket");
+  assert.ok(!acts.includes("pass") && !acts.includes("send"), "Pass / Send are back on the ticket");
   assert.match(deck, /export function CardFace\(/);
   assert.match(deck, /data-works-with=""/, "Works with — the team's stack");
   assert.match(deck, /import \{ companyPath \} from "\.\.\/lib\/companySlug\.js";/, "the company name opens its page");

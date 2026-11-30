@@ -99,15 +99,17 @@ test("D196 P1 · d196P1FaceKeepsDeckHooks", async () => {
   const html = render({ card: card(), isFront: true, size: SIZE, landscape: false, headingRef: null });
   // 47f FIX-4: the board's ticket carries Pass · Save · Send · Draft this job (DeckView's decide / sendTop); "Open the
   // posting" left it on purpose — the title opens the long post, and Enter still does (DeckView's key handler).
-  for (const hook of ["data-deck-face", "data-deck-title-line", 'id="deck-title-j1"', "data-deck-signal", 'data-deck-action="pass"', 'data-deck-action="save"',
-                      'data-deck-action="send"', 'data-deck-action="draft"', ">Draft this job<", 'aria-keyshortcuts="D ArrowRight"', "data-company-link", "data-plate-face"]) {
+  for (const hook of ["data-deck-face", "data-deck-title-line", 'id="deck-title-j1"', "data-deck-signal", 'data-deck-action="save"',
+                      'data-deck-action="draft"', ">Draft this job<", 'aria-keyshortcuts="D ArrowRight"', "data-company-link", "data-plate-face"]) {
     assert.ok(html.includes(hook), `missing ${hook}`);
   }
   assert.ok(!html.includes("data-deck-open-posting"), "FIX-4: no Open the posting on the board's ticket");
+  // ⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide
+  assert.ok(!/data-deck-action="(pass|send)"/.test(html), "Pass / Send are back on the ticket");
   assert.match(html, /91%/);
   assert.match(html, /class="plate pl-mface/);
   const back = render({ card: card(), isFront: false, size: SIZE, landscape: false });
-  assert.match(back, /data-deck-action="pass"[^>]*tabindex="-1"/, "a card behind the front is not in the tab order");
+  assert.match(back, /data-deck-action="save"[^>]*tabindex="-1"/, "a card behind the front is not in the tab order");
   const bare = render({ card: card(), isFront: false, size: SIZE, landscape: false, bare: true });
   assert.ok(!bare.includes("data-deck-signal"), "bare = no match corner");
 });

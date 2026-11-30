@@ -264,7 +264,7 @@ const SCREENS = {
     // 47j: the page probe's Import turns the openings to Index (D199) — the deck is put back in front before the swipe
     nodeProbe: async (page, size, routeId) => { await page.evaluate(() => { if (!document.querySelector("[data-deck-stage]")) document.querySelector("[data-open-deck]")?.click(); }); await sleep(700);   // ⛔ 47q-MARKET: the deck is a sheet (THE DECK)
       await page.evaluate(() => document.querySelector("[data-deck-stage]")?.scrollIntoView({ block: "center" })); await sleep(500); return deckSwipeProbe(page, size, routeId); } },
-  // ⭐ A238 (47h) · A DECIDED CARD LEAVES THE DOM: after Pass · Save · Pass on the live plate market (motion on), the
+  // ⭐ A238 (47h) · A DECIDED CARD LEAVES THE DOM: after three Saves (owner 11-30: no Pass button) on the live plate market (motion on), the
   // [data-fan-offset] count falls by one per decision and no card lingers at offset 0, invisible (test/a238DecidedCardsUnmount).
   // A day deals ten (the walk's real deck); the fixture's three were all mounted at once, and showed no ghost.
   a238: { sketch: null, app: PLATE_DECK, fixtures: { ...HOME156, "/api/draft/today": { ...DECK["/api/draft/today"], size: 10,
@@ -1199,16 +1199,17 @@ const STYLE_PROBES = {
       post.listBackBubbles = !!q("[data-market-section] .pl-bub:not(.pl-bub--skel)") && !q("[data-opening-over]");
       q("[data-open-deck]")?.click(); await waitFor(() => !!front(), 4000); await wait(400);
       window.scrollTo(0, 0); await wait(150);
-      // the sheet's Pass: the board's own decide (boardDecide) on the deck's card, then Back; the next card comes to the front
+      // the sheet's Save (⛔ owner 11-30 (changed on purpose): Pass and Send are gone from every posting — Save is the same boardDecide): the board's own decide on the deck's card, then Back; the next card comes to the front
       // (the count line reads "1 OF 746 · PAGE 1" on a board page before and after — the front card's title is what moves)
       const before = frontTitle();
       press(); await waitFor(sheetUp, 8000);
-      q('[data-opening-actions] [data-deck-action="pass"]')?.click();
-      post.passCloses = await waitFor(gone, 4000);
+      q('[data-opening-actions] [data-deck-action="save"]')?.click();
+      post.saveCloses = await waitFor(gone, 4000);
       await wait(700);
-      post.passAdvanced = frontTitle() !== before;
-      post.frontAfterPass = frontTitle();
-      post.passSaid = qa('[aria-live="polite"]').map(e => e.textContent || "").find(t => /^Passed /.test(t)) || "";
+      post.saveAdvanced = frontTitle() !== before;
+      post.frontAfterSave = frontTitle();
+      post.saveSaid = qa('[aria-live="polite"]').map(e => e.textContent || "").find(t => /^Saved /.test(t)) || "";
+      post.sheetHasPassSend = !!q('[data-opening-actions] [data-deck-action="pass"], [data-opening-actions] [data-deck-action="send"]');
     } else if (window.innerWidth <= 1000) {
       // a phone: the posting is the full-screen overlay (D149's rule), never the deck's slot
       press();
@@ -1440,9 +1441,10 @@ STYLE_PROBES.a238 = async () => {   // ⭐ A238: decide three cards, each throug
   const ghosts = () => cards().filter(e => getComputedStyle(e).opacity === "0" && e.getAttribute("data-fan-offset") === "0").length;
   // 47h browser tier: under a loaded refill the first Pass landed before the front's buttons answered (the title never changed);
   // wait for the front's button, and press again only while the SAME card is still in front 3 s later (≤ 3 presses)
-  for (const t0 = performance.now(); performance.now() - t0 < 8000 && !front()?.querySelector("[data-deck-action='pass']");) await wait(100);
+  // ⛔ owner 11-30 (changed on purpose): Pass and Send are gone from every posting: three Saves through the front's own button (the decision is the same unmount path)
+  for (const t0 = performance.now(); performance.now() - t0 < 8000 && !front()?.querySelector("[data-deck-action='save']");) await wait(100);
   const out = { before: cards().length, steps: [] };
-  for (const act of ["pass", "save", "pass"]) {
+  for (const act of ["save", "save", "save"]) {
     const was = title();
     for (let k = 0; k < 3 && title() === was; k++) {
       front()?.querySelector(`[data-deck-action='${act}']`)?.click();

@@ -27,7 +27,8 @@ test("a156SendOnCompanyPage: inside the shell, network on → Send beside each o
   const page = read("client/src/pages/companies/CompanyPage.jsx");
   assert.match(page, /if \(!inApp\) return undefined;\s*let live = true;\s*api\("\/api\/network\/status"\)/, "signed out never asks");
   // ⛔ 47j w1-retire (changed on purpose): R3 deleted the classic page — Send is the survey sheet's, the same picker from the page
-  assert.match(read("client/src/plate/SurveySheet.jsx"), /\{networkOn \? <button type="button" className="pl-btn" data-company-send=""/);
+  // ⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide: the survey sheet's job rows carry no Send
+  assert.doesNotMatch(read("client/src/plate/SurveySheet.jsx"), /data-company-send/, "Send is back on the company page's job rows");
   assert.match(page, /<SendJobPicker job=\{sending\}/);
   assert.equal((read("client/src/components/SendJobPicker.jsx").match(/export default function SendJobPicker/g) || []).length, 1, "one picker");
 });

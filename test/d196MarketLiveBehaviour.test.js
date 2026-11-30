@@ -58,8 +58,10 @@ test("d196MarketLiveOpensSheet (real Chrome, the plate market): the opening shee
     // ⛔ 47q-MARKET (changed on purpose, owner 11-29): the postings are bubbles (the Index rows are gone)
     assert.equal(p.listOpensSheet, true, `${size}: a posting's bubble opens the same sheet`);
     assert.equal(p.listBackBubbles, true, `${size}: Back returns to the market's bubbles`);
-    assert.deepEqual([p.passCloses, p.passAdvanced], [true, true], `${size}: the sheet's Pass decides the deck's card and the next one comes to the front`);
-    assert.match(p.passSaid, /^Passed /);
+    // ⛔ owner 11-30 (changed on purpose): Pass and Send are gone from every posting: the sheet's Save is the board's decide
+    assert.deepEqual([p.saveCloses, p.saveAdvanced], [true, true], `${size}: the sheet's Save decides the deck's card and the next one comes to the front`);
+    assert.match(p.saveSaid, /^Saved /);
+    assert.equal(p.sheetHasPassSend, false, `${size}: no Pass / Send on the sheet`);
   }
 });
 

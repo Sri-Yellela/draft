@@ -60,6 +60,7 @@ test("d200SurveyEveryMarkAnswers: nothing of today's company page is lost (D200 
   const sheet = read("client/src/plate/SurveySheet.jsx");
   assert.match(sheet, /<ApplyLink href=\{j\.applyUrl\} jobId=\{j\.jobId\}/, "Apply beside each open job (A157)");
   assert.match(sheet, /data-company-focus=\{focus \? focus\.jobId : undefined\}/, "the job you opened, with its Apply link");
-  assert.match(sheet, /\{networkOn \? <button type="button" className="pl-btn" data-company-send=""/, "Send, while the network is on (45q)");
+  // ⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide
+  assert.doesNotMatch(sheet, /data-company-send/, "Send is back on the company page's job rows");
   assert.match(read("client/src/pages/companies/CompanyPage.jsx"), /worksHere=\{networkOn \? <WorksHere company=\{c\.name\} job=\{focus \|\| null\} enabled \/> : null\}/, "WorksHere, kept whole");
 });

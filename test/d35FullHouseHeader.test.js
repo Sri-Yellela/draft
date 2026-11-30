@@ -376,7 +376,8 @@ test("D35 ⑦ every word is reachable by KEYBOARD, and the panel is reachable fr
   assert.equal(panelFocusTarget(q({ '.pl-mk-op[aria-checked="true"]:not([aria-disabled="true"])': "CHOSEN", '.pl-mk-op:not([aria-disabled="true"])': "FIRST" })), "CHOSEN");
   assert.equal(panelFocusTarget(q({ '.pl-mk-op:not([aria-disabled="true"])': "FIRST", button: "CLOSE" })), "FIRST");
   const wp = strip(read("client/src/components/WordPanel.jsx"));
-  assert.match(wp, /useEffect\(\(\) => \{ panelFocusTarget\(ref\.current\)\?\.focus\?\.\(\); \}, \[\]\);/, "opening no longer moves focus into the panel");
+  // ⛔ owner 11-30 (changed on purpose): the focus no longer scrolls the page (the panel's "choppy" open) — preventScroll
+  assert.match(wp, /useEffect\(\(\) => \{ panelFocusTarget\(ref\.current\)\?\.focus\?\.\(\{ preventScroll: true \}\);\s*\}, \[\]\);/, "opening no longer moves focus into the panel");
   // Escape closes it, and focus goes back to the word that opened it (or + add for an optional clause).
   let closed = 0;
   panelKeyDown({ key: "Escape" }, () => { closed++; });

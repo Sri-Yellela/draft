@@ -90,7 +90,9 @@ test("d156DeckBehaviourAsDeckView (pure): one flick one card, the flip timings, 
   assert.match(DECK, /<FlipButton dir=\{-1\} disabled=\{!prev\} onFlip=\{onFlip\}/);
   assert.match(DECK, /<PlatePosRow [^>]*onFlip=\{step\} \/>/);
   assert.match(DECK, /aria-keyshortcuts=\{dir > 0 \? "J ArrowDown" : "K ArrowUp"\}/);
-  assert.match(read("client/src/plate/MarketCardFace.jsx"), /data-deck-action="pass" aria-keyshortcuts="X ArrowLeft"/);
+  // ⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide: the ticket's Pass button is gone; X / ← still pass (the deck's key handler) and a left swipe still passes (above)
+  assert.doesNotMatch(read("client/src/plate/MarketCardFace.jsx"), /data-deck-action="pass"/, "Pass is back on the ticket");
+  assert.match(DECK, /k === "x" \|\| k === "X" \|\| k === "ArrowLeft"|"ArrowLeft"[^\n]*DECISIONS\.PASSED|DECISIONS\.PASSED[^\n]*"ArrowLeft"/, "X / ← still pass the card");
   assert.doesNotMatch(DECK, /<ActionButton label="Pass" ariaKeys="X ArrowLeft"/, "the classic action row is back on the market");
 });
 

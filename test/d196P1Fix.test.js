@@ -62,11 +62,12 @@ test("FIX-4 · d196TicketAnatomyComplete — the board's parts, in the board's o
   const html = face({ card: card(), isFront: true, size: { width: 808, height: 364 } });
   const order = ["OPENING · POSTED 2 H AGO", ">LIVE<", 'class="pl-letter', "data-company-link", "Boston, MA", ">91%<", ">MATCH<",
     "<h2", "Sr. Lead Software Engineer, Messaging Platform", "$150k", "Full-time", "Hybrid", "WORKS WITH · ✓ ON YOUR RÉSUMÉ",
-    'data-yours="true"', 'data-yours="false"', "FILED H-1B", "pl-opening__tear", 'data-deck-action="pass"', 'data-deck-action="save"',
-    'data-deck-action="send"', 'data-deck-action="draft"'];
+    'data-yours="true"', 'data-yours="false"', "FILED H-1B", "pl-opening__tear", 'data-deck-action="save"',
+    'data-deck-action="draft"'];   // ⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide
   let from = 0;
   for (const piece of order) { const i = html.indexOf(piece, from); assert.ok(i >= 0, `missing or out of order: ${piece}`); from = i; }
   assert.equal((html.match(/pl-tbtn--draft/g) || []).length, 1, "Draft this job is the one clay button");
+  assert.ok(!/data-deck-action="(pass|send)"/.test(html), "Pass / Send are back on the ticket (owner 11-30)");
   assert.ok(!/Open the posting/.test(html), "no Open the posting on the board's ticket");
   assert.ok(!/-webkit-line-clamp|line-clamp/.test(html), "the title is never clamped");
   const none = face({ card: card({ sponsorship: null, salaryMin: null, salaryMax: null }), isFront: true, size: { width: 808, height: 364 } });
@@ -83,10 +84,11 @@ test("FIX-4 · postedWords — the board's strip words", async () => {
   assert.equal(postedWords(null), null);
 });
 
-test("FIX-4 · d196TicketActionsAreTheDecks — the ticket's four call DeckView's own decide / sendTop", () => {
+// ⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide: the ticket's two (Save · Draft) call DeckView's own decide.
+test("FIX-4 · d196TicketActionsAreTheDecks — the ticket's Save · Draft call DeckView's own decide", () => {
   const face = read("client/src/plate/MarketCardFace.jsx");
-  assert.match(face, /onDecide\?\.\(DECISIONS\.PASSED\)/); assert.match(face, /onDecide\?\.\(DECISIONS\.SAVED\)/);
-  assert.match(face, /onDecide\?\.\(DECISIONS\.DRAFTED\)/); assert.match(face, /act\(onSend\)/);
+  assert.match(face, /onDecide\?\.\(DECISIONS\.SAVED\)/); assert.match(face, /onDecide\?\.\(DECISIONS\.DRAFTED\)/);
+  assert.doesNotMatch(face, /onDecide\?\.\(DECISIONS\.PASSED\)|act\(onSend\)/, "Pass / Send are back on the ticket");
   assert.ok(!/api\(|fetch\(|commitDecision/.test(face), "the face decides nothing itself (A93: one implementation, DeckView's)");
   const deck = read("client/src/panels/DeckView.jsx");
   const fan = deck.slice(at(deck, "function FanCard("), at(deck, "function leaveFor("));
