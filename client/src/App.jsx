@@ -371,10 +371,7 @@ const CORRESPONDENCE_VIEWS = [
 ];
 function AppAreaNavSlot({ activeTab, onHome }) {
   const navigate = useNavigate();
-  const { boardTab, setBoardTab, boardHeadline } = useJobBoard();
   const market = activeTab === "today" || activeTab === "console";
-  const [slots, setSlots] = useState(null);
-  useEffect(() => { if (market) api("/api/draft/slots").then(setSlots).catch(() => {}); }, [market]);
   if (!market && activeTab === "auto-apply") return <LedgerAreaNav onHome={onHome} />;   // the ledger (⛔ 47j R3: always — the ?plate= switch is retired)
   if (activeTab === "atlas") return <AtlasAreaNav onHome={onHome} />;
   if (activeTab === "interview") return <InterviewAreaNav onHome={onHome} />;
@@ -387,24 +384,15 @@ function AppAreaNavSlot({ activeTab, onHome }) {
       onGo={(id, href) => navigate(href || CORRESPONDENCE_VIEWS.find((v) => v.id === id)?.href || "/app/network")} onHome={onHome} />;
   }
   if (!market) return <ShellAreaNav area={AREA_NAMES[activeTab] || "draft"} onHome={onHome} />;
-  // ⭐ 47q-MARKET (owner 11-29, the MarketFinder board): the area nav's Today's picks · All jobs · Starred · Imported are gone —
-  // which postings is the sentence's last word, the deck a button beside it. One view (the market) and More's Import a job stay.
-  const views = [{ id: "market", label: "The market", href: "/app/jobs", icon: "list" }];
-  const current = "market";
-  const onGo = (id) => {
-    if (id === "import") { window.dispatchEvent(new Event(IMPORT_JOB_EVENT));
-      requestAnimationFrame(() => { const box = document.querySelector("[data-import-box] textarea"); box?.scrollIntoView?.({ block: "center", behavior: "smooth" }); box?.focus?.(); }); return; }
-    requestAnimationFrame(() => document.getElementById("bearing")?.scrollIntoView?.({ block: "start", behavior: "smooth" }));
-    navigate("/app/jobs", { replace: true });
-  };
-  const limit = Number(slots?.limit), remaining = Number(slots?.remaining);
-  const chip = Number.isFinite(limit) && limit > 0 && Number.isFinite(remaining) ? {
-    kind: "drafts", used: Math.max(0, limit - remaining), of: Math.min(limit, 10), href: "/app/auto-apply",
-    label: `New drafts in the last 24 hours: ${Math.max(0, limit - remaining)} of ${limit} used, ${Math.max(0, remaining)} left. Re-runs are free`,
-    onGo: (href) => navigate(href) } : null;
-  return <ShellAreaNav area="The market" views={views} current={current} onGo={onGo} chip={chip}
-    more={[{ id: "import", label: "Import a job", href: "/app/jobs#import", icon: "imported", phone: true }]}
-    placeholder="Company, role, tech…" onHome={onHome} />;
+  // ⛔ OWNER 11-30 (D204, changed on purpose): the market draws NO area nav — the "The market" section button and its More
+  // (Import a job) are gone, Import is a button beside the deck (importButton in MarketBearing), and the daily drafts chip is
+  // omitted. The top is free, so the dock sits there (components/dockPlace.js: "top" when the page's top is free).
+  return null;
+}
+/** Open the market's Import a job box (BoardViews) and put the cursor in it. */
+export function openImportJob() {
+  window.dispatchEvent(new Event(IMPORT_JOB_EVENT));
+  requestAnimationFrame(() => { const box = document.querySelector("[data-import-box] textarea"); box?.scrollIntoView?.({ block: "center", behavior: "smooth" }); box?.focus?.(); });
 }
 // ⭐ D197 Wave 2 #13 (47m) · INTERVIEW'S AREA NAV — the Proving ground's four views (Coming up · Prepare · Practise · After);
 // an old panel address lights the view that holds it (pages/interview/interviewModel.js INTERVIEW_HOMES).
@@ -493,13 +481,15 @@ function MarketHeroSlot() {
     }).catch(() => {});
     return () => controller.abort();
   }, []);
-  const { mountains, labels } = useMemo(() => terrainFromFacets(options || [], fits), [options, fits]);
+  // ⭐ D204 (owner 11-29): the levels of detail — sectors packed, 8 named mountains a range (the picked one kept)
+  const { sectors, mountains } = useMemo(() => terrainFromFacets(options || [], fits, params.subcategory || null), [options, fits, params.subcategory]);
   const pick = (id) => {
     const mountain = mountains.find((role) => role.id === id);
     boardHeadline?.onPatch?.({ category: mountain?.sector || "", subcategory: mountain?.id || "" });
   };
-  return <MarketFinderMap mountains={mountains} labels={labels} picked={params.subcategory}
-    currentRole={currentRole} onPick={pick} week={isoWeek()}
+  const pickSector = (id) => boardHeadline?.onPatch?.({ category: id || "", subcategory: "" });
+  return <MarketFinderMap sectors={sectors} mountains={mountains} picked={params.subcategory}
+    currentRole={currentRole} onPick={pick} onSector={pickSector} week={isoWeek()}
     onShow={() => document.getElementById("bearing")?.scrollIntoView({ behavior: "smooth", block: "start" })}/>;
 }
 
@@ -543,10 +533,17 @@ function MarketSectionSlot({ deck, index }) {
       The deck
     </button>
   );
+  // ⛔ OWNER 11-30: Import a job left the area nav's More — it is a quiet button beside the deck (opens the same box)
+  const importButton = (
+    <button type="button" className="pl-finder__deck pl-finder__import" onClick={openImportJob} data-open-import="">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M9 2v10M4.5 7.5 9 12l4.5-4.5M3 15h12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
+      Import a job
+    </button>
+  );
   return (
     <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
       <section className="pl-finder-section" id="bearing" aria-label="Your bearing and the postings" data-market-section="">
-        <BoardHeadlineSlot aside={deckButton}/>
+        <BoardHeadlineSlot aside={<>{deckButton}{importButton}</>}/>
         {index}
         <MarketPagerSlot />
       </section>

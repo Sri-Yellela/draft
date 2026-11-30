@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { WORLD, MAX_NAMED, NEAR_NAMED, buildTerrain, neighbourhood, frame, labelWidth, fittedName, dropCollisions } from "./marketLod.js";
 
 const BASE = [0, 0, 1280, 560];
 const ZOOM = 1.45;
@@ -18,43 +19,16 @@ function outline(x, y, rx, ry, seed, amplitude = 1) {
   }).join("") + " Z";
 }
 
-function seed(id) {
-  return Array.from(id).reduce((hash, char) => (Math.imul(hash, 31) + char.codePointAt(0)) >>> 0, 7);
-}
-
-export function terrainFromFacets(options, fits) {
-  const groups = new Map();
-  for (const role of options) {
-    if (!role.groupId || !role.value) continue;
-    if (!groups.has(role.groupId)) groups.set(role.groupId, { name: role.group, roles: [] });
-    groups.get(role.groupId).roles.push(role);
-  }
-  const ordered = [...groups.keys()].sort();
-  const cols = Math.min(4, ordered.length);
-  const rows = Math.ceil(ordered.length / cols);
-  const mountains = [];
-  const max = Math.max(1, ...options.map((role) => role.count || 0));
-  const columnsPerRange = Math.ceil(Math.sqrt(Math.max(1, ...[...groups.values()].map((group) => group.roles.length))));
-  const labels = ordered.map((id, i) => {
-    const { name, roles } = groups.get(id);
-    const width = 1040 / cols;
-    const height = 390 / rows;
-    const x = 115 + i % cols * width;
-    const y = 105 + Math.floor(i / cols) * height;
-    const count = Math.ceil(Math.sqrt(roles.length));
-    [...roles].sort((a, b) => seed(a.value) - seed(b.value)).forEach((role, j) => {
-      if (!(role.count > 0)) return;
-      const fit = fits[role.value];
-      const r = Math.min(width, height - 25) / columnsPerRange * 0.55 * Math.sqrt(role.count / max);
-      mountains.push({ id: role.value, sector: id, sectorName: name, role: role.label, count: role.count, fit, ...role.market,
-        rings: Number.isFinite(fit) ? Math.ceil(fit * 6 / 100) : 0,
-        x: x + (j % count + 0.5) * width / count,
-        y: y + 25 + (Math.floor(j / count) + 0.5) * (height - 25) / count,
-        rx: r, ry: r * 0.72, seed: seed(role.value) % 628 / 100 });
-    });
-    return { name, x, y, size: 20 };
-  });
-  return { mountains, labels };
+/**
+ * ⭐ D204 (owner 11-29): the live terrain — sectors circle-packed, each with its 8 biggest roles as mountains and a "+N more"
+ * hill (plate/marketLod.js). `keep` = the picked role, drawn as a mountain even when small. `mountains` stays the flat list
+ * of every role (with its sector) for the caller's lookups; `labels` is empty — the levels of detail name what fits.
+ */
+export function terrainFromFacets(options, fits, keep = null) {
+  const { sectors } = buildTerrain(options || [], fits || {}, { keep });
+  const mountains = (options || []).filter((r) => r?.groupId && r.value && r.count > 0)
+    .map((r) => ({ id: r.value, sector: r.groupId, sectorName: r.group, role: r.label, count: r.count, fit: (fits || {})[r.value], ...(r.market || null) }));
+  return { sectors, mountains, labels: [] };
 }
 
 function targetFor(mountain) {
@@ -127,7 +101,256 @@ function FactBox({ mountain, week, onShow }) {
 }
 
 
-export default function MarketFinderMap({ mountains, labels, picked, currentRole, onPick, onShow, week }) {
+
+// ⭐ D204 (owner 11-29) · THE LIVE MAP — LEVELS OF DETAIL (plate/marketLod.js lays it out; the sketch `MapLOD`).
+// (L1) the default = YOUR NEIGHBOURHOOD: your sector + its 3 nearest; only your sector's mountains are named (≤ 6), with
+// counts; the neighbours show their shapes and a quiet name. (L2) ⤤ THE WHOLE MARKET = SECTORS ONLY: one range per sector,
+// sized by openings, circle-packed with a gap; the name inside when it fits (first word, or none — on hover); no role
+// names, no counts. (L3) INSIDE A RANGE = ROLES: hovering a range (180 ms intent) or a press glides the viewBox in (650 ms);
+// its 8 biggest roles as contoured mountains with names + counts, the rest one "+N more" hill (its roles listed in the fact
+// box). Hover previews in the fact box; Show / a press / Enter commits. The flag, YOU and the summit tag are drawn last.
+const TEXT = { range: 15, quiet: 12, role: 13, count: 9.5, flag: 9 };   // px at the world's own scale
+
+function LodRange({ sector, open, quiet, name, k, onEnter, onOpen, onPreview, interactive }) {
+  const { x, y, r, rings, seed: s } = sector;
+  const n = open ? 0 : rings;
+  const size = (quiet ? TEXT.quiet : TEXT.range) * k;
+  const hooks = interactive ? {
+    role: "button", tabIndex: 0,
+    "aria-label": `${sector.name}: ${fmt.format(sector.count)} openings in ${sector.roleCount} roles${Number.isFinite(sector.fit) ? `, your best fit ${sector.fit}%` : ""}. Open the range`,
+    onPointerEnter: (e) => { if (e.pointerType !== "touch") onEnter(sector); },
+    onFocus: () => onPreview(sector),
+    onClick: () => onOpen(sector.id),
+    onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onOpen(sector.id); } },
+  } : { "aria-hidden": true };
+  return (
+    <g className="pl-finder__sector" data-sector={sector.id} data-open={open ? "true" : "false"} {...hooks}>
+      {Array.from({ length: n + 1 }, (_, ring) => {
+        const ratio = 1 - ring / (n + 0.8);
+        return <path key={ring} className="pl-finder__contour" data-ring={ring}
+          d={outline(x + ring * r * 0.03, y - ring * r * 0.05, r * ratio, r * 0.86 * ratio, s + ring * 0.7)}
+          strokeOpacity={ring === 0 ? 0.25 : 0.16 + ring * 0.06}/>;
+      })}
+      {name ? <text className="pl-finder__range" data-quiet={quiet ? "true" : undefined} x={x} y={y + size * 0.35}
+        textAnchor="middle" style={{ fontSize: size, letterSpacing: "0.18em" }}>{name}</text> : null}
+    </g>
+  );
+}
+
+function LodMountain({ mountain, label, k, picked, onPick, onPreview }) {
+  const { id, role, x, y, r, rings, fit, count, seed: s, kind } = mountain;
+  const hill = kind === "hill";
+  const countLabel = fmt.format(count);
+  const px = x + rings * r * 0.04, py = y - rings * r * 0.06 - r * 0.28;
+  const t = 6 * k;
+  const act = () => (hill ? onPreview(mountain, true) : onPick(id));
+  return (
+    <g className="pl-finder__mountain" data-hill={hill ? "true" : undefined} role="button" tabIndex={0} aria-pressed={hill ? undefined : picked}
+      aria-label={hill ? `${role} roles in ${mountain.sectorName}: ${countLabel} openings. List them` : `${role}: ${countLabel} openings${Number.isFinite(fit) ? `, your fit ${fit}%` : ""}`}
+      onPointerEnter={(e) => { if (e.pointerType !== "touch") onPreview(mountain); }} onFocus={() => onPreview(mountain, true)}
+      onClick={act}
+      onKeyDown={(e) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); act(); }}>
+      {Array.from({ length: rings + 1 }, (_, ring) => {
+        const ratio = 1 - ring / (rings + 0.6);
+        return <path key={ring} className="pl-finder__contour" data-ring={ring}
+          d={outline(x + ring * r * 0.04, y - ring * r * 0.06, r * ratio, r * 0.78 * ratio, s + ring * 0.7)}
+          strokeOpacity={ring === 0 ? 0.22 : 0.18 + ring * 0.06} strokeDasharray={hill ? `${4 * k} ${3 * k}` : undefined}/>;
+      })}
+      {hill ? null : <path className="pl-finder__peak" d={`M${px - t} ${py + t * 0.85} L${px} ${py - t * 0.85} L${px + t} ${py + t * 0.85} Z`}/>}
+      {label ? <>
+        <text className="pl-finder__role" x={label.x} y={label.y} style={{ fontSize: TEXT.role * k }}>{role}</text>
+        <text className="pl-finder__count" x={label.x} y={label.y + TEXT.count * k * 1.35} style={{ fontSize: TEXT.count * k }}>{countLabel}</text>
+      </> : null}
+    </g>
+  );
+}
+
+function LodFacts({ item, week, inRange, onShow, onOpen, onSector, onPick }) {
+  if (!item) return null;
+  const number = (value) => (Number.isFinite(value) ? fmt.format(value) : "—");
+  const sector = item.kind === "sector", hill = item.kind === "hill";
+  const name = sector ? item.name : item.role;
+  const stats = hill ? [] : [
+    ["NEW TODAY", number(item.newToday)],
+    ["STRONG FIT", number(item.strong)],
+    ["MEDIAN PAY", Number.isFinite(item.medianPay) ? "$" + number(Math.round(item.medianPay / 1000)) + "k" : "—"],
+    [sector ? "BEST FIT" : "YOUR FIT", Number.isFinite(item.fit) ? item.fit + "%" : "—"],
+  ];
+  const show = (fn) => <button type="button" className="pl-finder__show" onClick={fn}>
+    <span>Show the {number(item.count)}</span><span aria-hidden="true">↓</span></button>;
+  return (
+    <aside className="pl-finder__facts" aria-label={"About " + name} data-fact-kind={item.kind || "mountain"}>
+      <div className="pl-finder__fact-header" aria-live="polite">
+        <span className="pl-finder__fact-kicker">{sector ? `${item.roleCount} ROLES` : item.sectorName} · WEEK {week}</span>
+        <span className="pl-finder__fact-role">{hill ? `${item.folded.length} more roles` : name}</span>
+      </div>
+      <p className="pl-finder__listings"><span>{number(item.count)}</span> listings</p>
+      {stats.length ? <dl className="pl-finder__figures">
+        {stats.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl> : null}
+      {hill ? <ul className="pl-finder__more" data-finder-more="">
+        {item.folded.map((r) => <li key={r.id}><button type="button" onClick={() => onPick(r.id)}>
+          <span>{r.role}</span><span>{fmt.format(r.count)}</span></button></li>)}
+      </ul> : null}
+      {sector && !inRange ? <button type="button" className="pl-finder__show" onClick={() => onOpen(item.id)}>
+        <span>Open the range</span><span aria-hidden="true">↘</span></button> : null}
+      {sector && inRange ? show(() => { onSector(item.id); onShow?.(); }) : null}
+      {!sector && !hill ? show(() => { onPick(item.id); onShow?.(); }) : null}
+    </aside>
+  );
+}
+
+function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, onShow, week }) {
+  const [level, setLevel] = useState("near");       // near | market | range
+  const [rangeId, setRangeId] = useState(null);
+  const [previewRange, setPreviewRange] = useState(null);
+  const [previewId, setPreviewId] = useState(null);
+  const svg = useRef(null);
+  const view = useRef(WORLD);
+  const frameRef = useRef(null);
+  const intent = useRef(null);
+  const away = useRef(null);
+  const sectorOfRole = (id) => (id ? roles.find((r) => r.id === id)?.sector ?? sectors.find((s) => s.mountains.some((m) => m.id === id))?.id ?? null : null);
+  const yourSector = sectorOfRole(currentRole);
+  const { you, near } = neighbourhood(sectors, yourSector);
+  const allMountains = sectors.flatMap((s) => s.mountains.filter((m) => m.kind === "mountain"));
+  const summit = allMountains.reduce((best, m) => (Number.isFinite(m.fit) && (!best || m.fit > best.fit) ? m : best), null);
+  const summitSector = summit ? sectors.find((s) => s.id === summit.sector) : null;
+
+  // a role picked from outside (the sentence's chooser) opens its range
+  const lastPicked = useRef(picked);
+  useEffect(() => {
+    if (lastPicked.current === picked) return;
+    lastPicked.current = picked;
+    const s = sectorOfRole(picked);
+    if (s) { setRangeId(s); setLevel("range"); }
+  });
+
+  const shownRange = previewRange || (level === "range" ? rangeId : null);
+  const openSector = shownRange ? sectors.find((s) => s.id === shownRange) || null : null;
+  const target = openSector ? frame([openSector], 1.12) : level === "near" && you ? frame([you, ...near], 1.12) : [...WORLD];
+  const k = target[2] / WORLD[2];
+  const targetKey = target.map((n) => n.toFixed(1)).join(" ");
+
+  const glide = useCallback((to) => {
+    cancelAnimationFrame(frameRef.current);
+    const start = performance.now();
+    const from = view.current;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    function step(now) {
+      const t = reduced ? 1 : Math.min(1, (now - start) / 650);
+      const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+      view.current = from.map((value, i) => value + (to[i] - value) * e);
+      svg.current?.setAttribute("viewBox", view.current.map((n) => n.toFixed(2)).join(" "));
+      if (t < 1) frameRef.current = requestAnimationFrame(step);
+    }
+    if (reduced) step(start); else frameRef.current = requestAnimationFrame(step);
+  }, []);
+  useEffect(() => { glide(targetKey.split(" ").map(Number)); }, [targetKey, glide]);
+  useEffect(() => () => { cancelAnimationFrame(frameRef.current); clearTimeout(intent.current); clearTimeout(away.current); }, []);
+
+  const openRange = (id) => { clearTimeout(intent.current); setPreviewRange(null); setPreviewId(`s:${id}`); setRangeId(id); setLevel("range"); };
+  const commit = (id) => {
+    clearTimeout(intent.current); setPreviewId(null); setPreviewRange(null);
+    const s = sectorOfRole(id);
+    if (s) { setRangeId(s); setLevel("range"); }
+    lastPicked.current = id;
+    onPick(id);
+  };
+  const enterRange = (sector) => {   // L2: hover-intent previews the range (glides in) and its facts
+    clearTimeout(intent.current); clearTimeout(away.current);
+    intent.current = setTimeout(() => { setPreviewId(`s:${sector.id}`); if (level === "market") setPreviewRange(sector.id); }, 180);
+  };
+  const previewMountain = (m, now = false) => {
+    clearTimeout(intent.current); clearTimeout(away.current);
+    if (now) setPreviewId(m.id); else intent.current = setTimeout(() => setPreviewId(m.id), 180);
+  };
+  const leave = () => {
+    clearTimeout(intent.current);
+    away.current = setTimeout(() => { setPreviewId(null); setPreviewRange(null); }, 500);
+  };
+  const go = (next) => { setPreviewRange(null); setPreviewId(null); setLevel(next); };
+
+  // ── what is named at this level (rules 1–4), then the collision pass (rule 2)
+  const isOpen = (s) => s === openSector || (!openSector && level === "near" && s === you);
+  const rangeLabels = [];
+  const mountainLabels = [];
+  for (const s of sectors) {
+    if (isOpen(s)) {
+      const named = [...s.mountains].sort((a, b) => b.count - a.count).slice(0, openSector ? MAX_NAMED + 1 : NEAR_NAMED);
+      for (const m of named) {
+        const w = Math.max(labelWidth(m.role, TEXT.role * k), labelWidth(fmt.format(m.count), TEXT.count * k));
+        if (w > m.r * 1.9) continue;   // it waits for hover / focus — the fact box names it
+        mountainLabels.push({ id: m.id, x: m.x, y: m.y + m.r * 0.32, w, h: TEXT.role * k + TEXT.count * k * 1.6, count: m.count });
+      }
+    } else if (!openSector && (level === "market" || near.includes(s))) {
+      const quiet = level === "near";
+      const size = (quiet ? TEXT.quiet : TEXT.range) * k;
+      const name = fittedName(s.name, size, s.r * 1.72);
+      if (name) rangeLabels.push({ id: s.id, name, quiet, x: s.x, y: s.y + size * 0.35, w: labelWidth(name, size, true), h: size, count: s.count });
+    }
+  }
+  const keptRanges = new Map(dropCollisions(rangeLabels.sort((a, b) => b.count - a.count)).map((l) => [l.id, l]));
+  const keptMountains = new Map(dropCollisions(mountainLabels.sort((a, b) => b.count - a.count)).map((l) => [l.id, l]));
+
+  const facts = (() => {
+    const id = previewId || (picked && allMountains.some((m) => m.id === picked) ? picked : null) || (openSector ? `s:${openSector.id}` : null);
+    if (id?.startsWith("s:")) { const s = sectors.find((x) => x.id === id.slice(2)); return s ? { ...s, kind: "sector" } : null; }
+    for (const s of sectors) { const m = s.mountains.find((x) => x.id === id); if (m) return m; }
+    return summit || (you ? { ...you, kind: "sector" } : null);
+  })();
+
+  const openList = sectors.filter(isOpen);
+  const currentM = currentRole ? openList.flatMap((s) => s.mountains).find((m) => m.id === currentRole) : null;
+  const youSector = sectors.find((s) => s.id === yourSector);
+  const summitOpen = summit && openList.some((s) => s.id === summit.sector);
+  const flagAt = summitOpen
+    ? { x: summit.x + summit.rings * summit.r * 0.04, y: summit.y - summit.rings * summit.r * 0.06 - summit.r * 0.28 - 6 * k * 0.85, fit: summit.fit }
+    : summitSector ? { x: summitSector.x, y: summitSector.y - summitSector.r * 0.55, fit: summit.fit } : null;
+  const youAt = currentM ? { x: currentM.x - currentM.r * 0.55, y: currentM.y + currentM.r * 0.5 }
+    : youSector ? { x: youSector.x - youSector.r * 0.45, y: youSector.y + youSector.r * 0.45 } : null;
+  const onScreen = openSector ? openSector.mountains.map((m) => m.role) : level === "near" && you ? [you.name, ...near.map((s) => s.name)] : sectors.map((s) => s.name);
+  const shown = openSector ? "range" : level;
+
+  return (
+    <section className="pl-finder" aria-label="The market" data-finder-level={shown} onPointerEnter={() => clearTimeout(away.current)} onPointerLeave={leave}>
+      <div className="pl-finder__land">
+        <svg ref={svg} viewBox={WORLD.join(" ")} width="100%" aria-label="Market terrain. Range size shows openings; contours show your résumé's fit.">
+          <rect width="1280" height="560" className="pl-finder__sea"/>
+          {Array.from({ length: 16 }, (_, i) => <path key={i} className="pl-finder__wave"
+            d={`M0 ${18 + i * 36} C 320 ${8 + i * 36}, 900 ${30 + i * 36}, 1280 ${14 + i * 36}`}/>)}
+          <path className="pl-finder__coast" d={coast}/>
+          {sectors.map((s) => <LodRange key={s.id} sector={s} open={isOpen(s)} k={k} quiet={keptRanges.get(s.id)?.quiet}
+            name={keptRanges.get(s.id)?.name} interactive={!isOpen(s)} onEnter={enterRange} onOpen={openRange}
+            onPreview={(sec) => setPreviewId(`s:${sec.id}`)}/>)}
+          {openList.flatMap((s) => s.mountains.map((m) => <LodMountain key={m.id} mountain={m} k={k}
+            label={keptMountains.get(m.id)} picked={m.id === picked} onPick={commit} onPreview={previewMountain}/>))}
+          {flagAt && <g className="pl-finder__flag" aria-hidden="true">
+            <path d={`M${flagAt.x} ${flagAt.y} V${flagAt.y - 40 * k}`} strokeWidth={1.6 * k}/>
+            <path className="pl-finder__peak" data-summit="true" d={`M${flagAt.x} ${flagAt.y - 40 * k} l${30 * k} ${7 * k} ${-30 * k} ${7 * k} Z`} strokeWidth={1.2 * k}/>
+            <rect x={flagAt.x - 150 * k} y={flagAt.y - 52 * k} width={140 * k} height={19 * k} rx={5 * k}/>
+            <text x={flagAt.x - 80 * k} y={flagAt.y - 39 * k} style={{ fontSize: TEXT.flag * k }}>YOUR SUMMIT · {flagAt.fit}%</text>
+          </g>}
+          {youAt && <g className="pl-finder__you" transform={`translate(${youAt.x} ${youAt.y}) scale(${Math.max(0.35, k)})`}>
+            <circle r="8"/><circle r="15" fill="none" strokeWidth="1.4"/>
+            <text x="-18" y="24">YOU</text>
+          </g>}
+          {!sectors.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="26" data-finder-empty="">THE MARKET IS STILL BEING COUNTED</text>}
+        </svg>
+        {sectors.length ? <div className="pl-finder__levels" data-finder-levels="">
+          {shown !== "market" ? <button type="button" className="pl-finder__reset" data-level="market" onClick={() => go("market")}>⤤ The whole market</button> : null}
+          {shown !== "near" && you ? <button type="button" className="pl-finder__reset" data-level="near" onClick={() => go("near")}>◎ Your neighbourhood</button> : null}
+        </div> : null}
+        <p className="pl-sr" aria-live="polite">On the map: {onScreen.join(", ")}.</p>
+      </div>
+      {week && <LodFacts item={facts} week={week} inRange={!!openSector} onShow={onShow} onOpen={openRange}
+        onSector={(id) => { lastPicked.current = null; onSector?.(id); }} onPick={commit}/>}
+    </section>
+  );
+}
+
+/** The approved MarketFinder board as drawn (hand-placed mountains + range labels — the board's fixture, its F5 pair). */
+function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week }) {
   const [previewId, setPreviewId] = useState(null);
   const svg = useRef(null);
   const view = useRef(BASE);
@@ -220,4 +443,12 @@ export default function MarketFinderMap({ mountains, labels, picked, currentRole
         week={week} onShow={(id) => { commit(id); onShow?.(); }}/>}
     </section>
   );
+}
+
+/**
+ * ⭐ D204: given `sectors` (terrainFromFacets — the live market) it draws the levels of detail; given hand-placed
+ * `mountains` + `labels` (the approved board's fixture) it draws them as the board did.
+ */
+export default function MarketFinderMap(props) {
+  return props.sectors ? <LodMap {...props} roles={props.mountains}/> : <BoardMap {...props}/>;
 }

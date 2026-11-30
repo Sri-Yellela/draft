@@ -64,7 +64,7 @@ export const INTERVIEW_PATH = "/app/interview";
 export const PLAYGROUND_PATH = "/app/playground";   // ⭐ 47q cdx-03d: its own module and dock item, after Interview
 // ⭐ D167 · the open dock's width, the gaps and where the dock goes — one pure module (dockPlace.js), so the rule is
 // tested without a browser.
-import { DOCK_RAIL_PX, DOCK_EDGE_PX, SIDE_MIN_PX, PHONE_MAX_PX, dockPlace } from "./dockPlace.js";
+import { DOCK_RAIL_PX, DOCK_EDGE_PX, SIDE_MIN_PX, PHONE_MAX_PX, dockPlace, dockSide, readDockPref, writeDockPref } from "./dockPlace.js";
 export { DOCK_RAIL_PX, DOCK_EDGE_PX, SIDE_MIN_PX, PHONE_MAX_PX, dockPlace };
 // The Profile page's panels (the d167-profile lane builds them): one helper, so every link here says the same thing.
 export const PROFILE_PANELS = Object.freeze(["about", "answers", "autoapply", "connections", "appearance", "notifications", "privacy", "account"]);
@@ -190,7 +190,7 @@ function TinyBubble({ open, onPress, btnRef }) {
 // unlocks it, autoToggle); Connections · Appearance (the current theme) · Notifications; Open Profile (accent) · Sign out.
 // Fixed beside a side dock (its left is the open dock's right + 10) or below a top dock — it never covers the dock; a
 // small transient menu may sit over the page.
-export function ProfilePeek({ open, profile, pos = { top: 0, left: 80 }, onGo, onClose, onEnter, onLeave, peekRef }) {
+export function ProfilePeek({ open, profile, pos = { top: 0, left: 80 }, onGo, onClose, onEnter, onLeave, peekRef, dockPref = "auto", onDockPref }) {
   const { url } = useAccountAvatar(!!profile);
   const { runBar, setApplyMode, holdBusy } = useAutoApply();
   const fullAuto = runBar?.mode?.current === "auto";
@@ -230,6 +230,13 @@ export function ProfilePeek({ open, profile, pos = { top: 0, left: 80 }, onGo, o
         <button type="button" data-mode="auto" aria-pressed={fullAuto} data-locked={mode.selectable ? "false" : "true"}
           disabled={holdBusy || !mode.selectable || !setApplyMode} title={mode.selectable ? undefined : `Apply for me is locked: ${mode.reason}`}
           onClick={mode.selectable ? () => { if (!fullAuto) setApplyMode?.("auto"); } : undefined}>Apply for me</button>
+      </div>
+      {/* ⛔ D204 (owner 11-29): the dock moves to a side only when the person moves it there — remembered (dockPlace.js) */}
+      <div className="appnav-peek__seg" role="group" aria-label="Where the dock sits" data-peek-dock="">
+        {[["auto", "Dock on top"], ["left", "Left"], ["right", "Right"]].map(([v, label]) => (
+          <button key={v} type="button" data-dock-pref={v} aria-pressed={dockPref === v} onClick={() => onDockPref?.(v)}
+            title={v === "auto" ? "On top — it moves to the left on pages whose top holds their own menu" : `Always on the ${v}`}>{label}</button>
+        ))}
       </div>
       {link("connections", "Connections", profile.connectionsNeedYou > 0 ? `${profile.connectionsNeedYou} need${profile.connectionsNeedYou === 1 ? "s" : ""} you` : null)}
       {link("appearance", "Appearance", themeName || null, {}, true)}
@@ -547,26 +554,35 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
   // ⭐ D197 #1 · A237 (the Shell board, owner-approved 11-25): THE RAIL AT THE LEFT on wide screens — 84 px, 14 px from the
   // edge, the area nav across the top of the content column beside it (AppNav.css pads the shell by the rail); below
   // 980 px the rail becomes the phone's bottom bar. Re-measured on every resize; `data-dock-place` on <html> says which.
-  const [place, setPlace] = useState(() => (typeof window === "undefined" ? "side" : dockPlace({ vw: document.documentElement.clientWidth || window.innerWidth })));
+  // ⛔ D204 (owner 11-29 / 11-30): ON TOP by default — the market draws no area nav, so its top is free; every other area's
+  // top holds its own nav, so the dock goes to the side the person last chose (left by default). The person's setting
+  // (the peek's "Dock on top · Left · Right") pins a side everywhere. `data-dock-side` on <html> says which side.
+  const [dockPref, setDockPrefState] = useState(() => (typeof window === "undefined" ? "auto" : readDockPref()));
+  const setDockPref = useCallback((v) => { writeDockPref(v); setDockPrefState(v); }, []);
+  const topFree = isJobs(activeTab);
+  const side = dockSide(dockPref);
+  const placeNow = () => dockPlace({ vw: document.documentElement.clientWidth || window.innerWidth, topFree, pref: dockPref });
+  const [place, setPlace] = useState(() => (typeof window === "undefined" ? "side" : placeNow()));
   useLayoutEffect(() => {
     const root = document.documentElement;
     let raf = 0;
     const measure = () => {
       raf = 0;
-      const next = dockPlace({ vw: root.clientWidth || window.innerWidth });
+      const next = dockPlace({ vw: root.clientWidth || window.innerWidth, topFree, pref: dockPref });
       root.setAttribute("data-dock-place", next);
+      root.setAttribute("data-dock-side", side);
       setPlace(next);
     };
     const schedule = () => { if (!raf) raf = requestAnimationFrame(measure); };
     measure();
     window.addEventListener("resize", schedule);
     return () => { window.removeEventListener("resize", schedule); cancelAnimationFrame(raf); };
-  }, []);
+  }, [topFree, dockPref, side]);
   useEffect(() => {
     const root = document.documentElement;
     if (dockOpen) root.setAttribute("data-dock-open", "true"); else root.removeAttribute("data-dock-open");
   }, [dockOpen]);
-  useEffect(() => () => { const r = document.documentElement; r.removeAttribute("data-dock-open"); r.removeAttribute("data-dock-place"); r.removeAttribute("data-ask-open"); }, []);
+  useEffect(() => () => { const r = document.documentElement; r.removeAttribute("data-dock-open"); r.removeAttribute("data-dock-place"); r.removeAttribute("data-dock-side"); r.removeAttribute("data-ask-open"); }, []);
 
   // ⭐ D190 · Tiny floats over the page (owner 11-15): `data-ask-open` says it is open (A200's timeline fold reads it).
   // Opening puts the cursor in the box.
@@ -619,8 +635,15 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
     const h = peekRef.current?.offsetHeight || 420, w = peekRef.current?.offsetWidth || 268;
     const vw = document.documentElement.clientWidth || window.innerWidth;
     const d = dockRef.current?.getBoundingClientRect();
-    if (document.documentElement.getAttribute("data-dock-place") === "side") {
-      setPeekPos({ top: Math.max(12, Math.min(window.innerHeight - h - 12, r.top + r.height / 2 - h / 2)), left: Math.round((d ? d.right : r.right) + 10) });
+    const at = document.documentElement.getAttribute("data-dock-place");
+    if (at === "side") {
+      const top = Math.max(12, Math.min(window.innerHeight - h - 12, r.top + r.height / 2 - h / 2));
+      // ⛔ D204: beside the strip — right of a left dock, left of a right dock
+      if (document.documentElement.getAttribute("data-dock-side") === "right") setPeekPos({ top, left: Math.round((d ? d.left : r.left) - w - 10) });
+      else setPeekPos({ top, left: Math.round((d ? d.right : r.right) + 10) });
+    } else if (at === "top") {
+      // ⛔ D204: under the top dock, its middle on the picture's
+      setPeekPos({ top: Math.round((d ? d.bottom : r.bottom) + 10), left: Math.round(Math.max(12, Math.min(vw - w - 12, r.left + r.width / 2 - w / 2))) });
     } else {
       setPeekPos({ top: Math.max(12, Math.round((d ? d.top : r.top) - h - 10)), left: Math.round(Math.max(12, Math.min(vw - w - 12, r.left + r.width / 2 - w / 2))) });
     }
@@ -668,11 +691,12 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
       {body && createPortal(
         <PlateRoot className="appnav-plate" data-appnav-plate="">
           <Dock home={home} items={items} ask={ask} current={current} bar={bar} onGo={go} navRef={dockRef}
-            navProps={{ "data-nav-dock": "", "data-open": dockOpen ? "true" : "false", "data-place": place, "aria-keyshortcuts": "M",
+            navProps={{ "data-nav-dock": "", "data-open": dockOpen ? "true" : "false", "data-place": place, "data-side": side, "aria-keyshortcuts": "M",
               onFocus: () => setWide(true),
               onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setWide(false); } }} />
           <ProfilePeek open={peekOpen} profile={profile} pos={peekPos} onGo={goPath} onClose={closePeek}
-            onEnter={canHover ? onPeekEnter : undefined} onLeave={canHover ? onPeekLeave : undefined} peekRef={peekRef} />
+            onEnter={canHover ? onPeekEnter : undefined} onLeave={canHover ? onPeekLeave : undefined} peekRef={peekRef}
+            dockPref={dockPref} onDockPref={(v) => { setDockPref(v); requestAnimationFrame(placePeek); }} />
           <AskDraftPanel open={askOpen} panelRef={askRef} onClose={() => { setAskOpen(false); askBtnRef.current?.focus?.({ preventScroll: true }); }} />
           <TinyBubble open={askOpen} onPress={pressAsk} btnRef={askBtnRef} />
         </PlateRoot>, body)}

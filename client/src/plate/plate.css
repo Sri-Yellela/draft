@@ -1307,6 +1307,24 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
   .pl-finder__land { mask-image: none; }
 }
 @media (prefers-reduced-motion: reduce) { .pl-finder__mountain { transition: none; } }
+/* ⭐ D204 (owner 11-29): the levels of detail — ranges (one per sector), the quiet neighbour names, the "+N more" hill, the
+   level buttons (the whole market · your neighbourhood) and the hill's role list in the fact box */
+.pl-finder__sector[role="button"] { cursor: pointer; transition: filter .25s ease; }
+.pl-finder__sector[role="button"]:hover, .pl-finder__sector[role="button"]:focus-visible { filter: var(--pl-finder-hover-shadow); outline: none; }
+.pl-finder__sector[data-open="true"] .pl-finder__contour[data-ring="0"] { fill-opacity: .55; }
+.pl-finder__sector .pl-finder__range { fill-opacity: .62; pointer-events: none; }
+.pl-finder__range[data-quiet="true"] { fill-opacity: .4; }
+.pl-finder__mountain:focus-visible { outline: none; }
+.pl-finder__mountain[data-hill="true"] .pl-finder__contour { fill-opacity: .6; }
+.pl-finder__levels { position: absolute; left: 22px; bottom: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
+.pl-finder__levels .pl-finder__reset { position: static; inset: auto; margin: 0; }
+.pl-finder__more { list-style: none; margin: 0; padding: 0; max-height: 210px; overflow-y: auto; display: grid; gap: 2px; border-top: var(--pl-line-thin) solid var(--pl-finder-fact-rule); padding-top: 6px; }
+.pl-finder__more button { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: var(--pl-r-small); font-size: var(--pl-t-small); color: var(--pl-map-ink); }
+.pl-finder__more button span:last-child { font: 700 var(--pl-t-mono-xs) var(--pl-mono); color: var(--pl-map-muted); }
+.pl-finder__more button:hover { background: var(--pl-paper-hover); }
+.pl-finder__more button:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 1px; }
+@media (max-width: 720px) { .pl-finder__levels { position: relative; left: auto; bottom: auto; margin: 0 12px 16px; } }
+@media (prefers-reduced-motion: reduce) { .pl-finder__sector[role="button"] { transition: none; } }
 .pl-finder__facts { position: absolute; right: 22px; top: 22px; box-sizing: border-box; width: 314px; background: var(--pl-map-card); color: var(--pl-map-ink); border: var(--pl-line) solid var(--pl-map-ink); border-radius: var(--pl-r-q); box-shadow: var(--pl-finder-fact-shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-family: var(--pl-sans); }
 .pl-finder__fact-header { display: contents; }
 .pl-finder__fact-kicker { color: var(--pl-map-muted); font: 700 var(--pl-t-mono-xs) var(--pl-mono); letter-spacing: var(--pl-track-mono); text-transform: uppercase; }
@@ -1377,6 +1395,9 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-finder__deck { all: unset; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 12px;
   border: 1.5px solid var(--pl-ink); background: var(--pl-card); color: var(--pl-ink); font-weight: 800; font-size: var(--pl-t-pg-14); box-shadow: var(--pl-s3-clay); }
 .pl-finder__deck:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+/* ⛔ owner 11-30: Import a job beside the deck (it left the area nav's More) — the quieter of the two: an ink shadow, not clay */
+.pl-finder__import { box-shadow: var(--pl-s1); font-weight: 700; }
+.pl-finder__import:hover { box-shadow: var(--pl-s3); }
 .pl-finder__card { fill: var(--pl-card); stroke: var(--pl-ink); stroke-width: 1.5; }
 .pl-finder__card--top { fill: var(--pl-clay); }
 /* ⛔ 47q audit (e): the panel fits the deck's column (390 px card column; 640 at ≥ 1440, homeDeckColumn) — at 980 the deck sat in its left half — and the scrim is darker so the market under it steps back */

@@ -56,15 +56,61 @@ button.appnav-item { border: 0; background: transparent; font-family: inherit; }
    PHONE (< 980 px) — the rail becomes the bottom bar: the same items and badges, fixed to the screen's foot; the shell
    keeps the bar's height free at its foot. The /d tile and search live in the area nav's top bar (ShellAreaNav). */
 .appnav-plate { display: contents; }
-.appnav-plate > nav[data-nav-dock][data-place="side"] {
-  position: fixed; left: 14px; top: 14px; margin: 0; z-index: 250; /* Z.NAV */
-  max-height: calc(100vh - 28px); overflow-y: auto; scrollbar-width: none;
+/* ⛔ D204 (owner 11-29 / 11-30, supersedes the left rail above): ON TOP by default — a horizontal plate bar centred across the
+   top (the market's top is free: it draws no area nav). On a page whose top holds its own nav (Atlas and every other area),
+   or when the person pins a side (the peek's dock setting), it docks LEFT or RIGHT — BORDERLESS: no card, no ink border, no
+   hard shadow, just the icons floating over a translucent blur strip; hover / focus opens it and the names slide out beside
+   the icons; prefers-reduced-motion shows them without the slide. */
+.appnav-plate > nav[data-nav-dock][data-place="top"] {
+  position: fixed; top: 10px; left: 50%; transform: translateX(-50%); margin: 0; z-index: 250; /* Z.NAV */
+  width: auto; max-width: calc(100vw - 28px); flex-direction: row; align-items: center; gap: 4px; padding: 6px 10px;
+  overflow-x: auto; scrollbar-width: none;
 }
+.appnav-plate > nav[data-nav-dock][data-place="top"]::-webkit-scrollbar { display: none; }
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__logo { padding: 0 4px 0 0; }
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-logo { width: 38px; height: 38px; }
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__rule { width: 1.5px; height: 34px; margin: 0 6px; flex: 0 0 auto; }
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__sep { width: 1px; height: 30px; margin: 0 4px; flex: 0 0 auto; }
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__item { flex: 0 0 auto; min-width: 64px; min-height: 50px; padding: 6px 8px; width: auto; }
+:root[data-dock-place="top"] [data-app-shell] { padding-top: 84px; }
+
+.appnav-plate > nav[data-nav-dock][data-place="side"] {
+  position: fixed; left: 10px; top: 10px; margin: 0; z-index: 250; /* Z.NAV */
+  max-height: calc(100vh - 20px); overflow-y: auto; overflow-x: hidden; scrollbar-width: none;
+  width: 64px; padding: 8px 6px; border: 0; box-shadow: none; border-radius: var(--pl-r-plate);
+  background: color-mix(in srgb, var(--pl-paper) 58%, transparent);
+  -webkit-backdrop-filter: blur(14px) saturate(1.15); backdrop-filter: blur(14px) saturate(1.15);
+  transition: width .22s cubic-bezier(.2, .7, .2, 1);
+}
+.appnav-plate > nav[data-nav-dock][data-place="side"][data-side="right"] { left: auto; right: 10px; }
 .appnav-plate > nav[data-nav-dock][data-place="side"]::-webkit-scrollbar { display: none; }
+.appnav-plate > nav[data-nav-dock][data-place="side"]:hover,
+.appnav-plate > nav[data-nav-dock][data-place="side"]:focus-within,
+.appnav-plate > nav[data-nav-dock][data-place="side"][data-open="true"] { width: 196px; }
+.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__logo { justify-content: flex-start; padding: 4px 0 8px 4px; }
+.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__rule { background: var(--pl-rule-2); height: 1px; }
+.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__item {
+  flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 44px; padding: 10px 12px; white-space: nowrap;
+}
+.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__item[aria-current="page"],
+.appnav-plate > nav[data-nav-dock][data-place="side"] button.pl-dock__item[aria-expanded="true"] {
+  background: var(--pl-card); border-color: transparent; box-shadow: none;
+}
+.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__label {
+  font-size: 13px; opacity: 0; transform: translateX(-6px); transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+}
+.appnav-plate > nav[data-nav-dock][data-place="side"]:hover .pl-dock__label,
+.appnav-plate > nav[data-nav-dock][data-place="side"]:focus-within .pl-dock__label,
+.appnav-plate > nav[data-nav-dock][data-place="side"][data-open="true"] .pl-dock__label { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .appnav-plate > nav[data-nav-dock][data-place="side"],
+  .appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__label { transition: none; transform: none; }
+}
 .appnav-plate > nav[data-nav-dock][data-place="phone"] {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 250; /* Z.NAV */
 }
-:root[data-dock-place="side"] [data-app-shell] { padding-left: 98px; }
+:root[data-dock-place="side"] [data-app-shell] { padding-left: 78px; }
+:root[data-dock-place="side"][data-dock-side="right"] [data-app-shell] { padding-left: 0; padding-right: 78px; }
 :root[data-dock-place="phone"] [data-app-shell] { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 /* the area nav across the top of the content column (App mounts ShellAreaNav first in the shell) */
 .appnav-areanav { position: relative; z-index: 30; }
