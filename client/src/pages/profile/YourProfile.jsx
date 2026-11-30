@@ -121,13 +121,13 @@ function VisaPage({ vis, onSet }) {
   return (
     <div className="pl-pp-visa" data-who-can-see="">
       <div className="pl-pp-visa__row" data-visa-row="page">
-        <b>The whole passport</b>
+        <b>Your whole profile</b>
         <VisibilityControl value={vis.page} onChange={choose} label="Who can see your profile" />
       </div>
       {asking ? (
         <div role="alertdialog" aria-label={`Make your profile ${WORD[asking].toLowerCase()}`} data-visibility-consent={asking}>
           <SettingsSheet kicker={asking === "public" ? "IF YOU MAKE IT PUBLIC" : "IF YOU SHOW IT TO CONNECTIONS"}
-            title={asking === "public" ? "Make your passport public?" : "Show your passport to your connections?"}
+            title={asking === "public" ? "Make your profile public?" : "Show your profile to your connections?"}
             rows={PUBLIC_CONSENT_ITEMS[asking].map((p) => ({ label: `${p.ok ? "✓" : "✕"} ${p.text}`, control: <span /> }))}
             actions={<>
               <button type="button" className="pl-btn pl-btn--ink" data-consent-yes="" onClick={() => { onSet({ page: asking }); setAsking(null); }}>
@@ -136,7 +136,7 @@ function VisaPage({ vis, onSet }) {
             </>} />
         </div>
       ) : null}
-      <p className="pl-pp-note">Each page of the passport has its own eye — it can be narrower than the passport, never wider. Contact details and everything under <b>the sealed pages</b> are never public.</p>
+      <p className="pl-pp-note">Each section has its own setting — it can be narrower than your profile, never wider. Contact details and your private details are never public.</p>
       {PASSPORT_SECTIONS.map(([id, name]) => (
         <div key={id} className="pl-pp-visa__row" data-section-eye={id}>
           <span>{name}</span>
@@ -234,11 +234,11 @@ function IdentityPage({ page, avatarUrl, editing, onSet, onPage }) {
   const publicUrl = h.handle ? `${window.location.origin}/in/${h.handle}` : null;
   const linkWords = publicUrl ? publicUrl.replace(/^https?:\/\//, "") : null;
   const fields = [
-    { label: "HANDLE", value: linkWords ? (isPublic
+    { label: "Your link", value: linkWords ? (isPublic
       ? <a href={publicUrl} target="_blank" rel="noopener noreferrer" data-public-link="">{linkWords}</a>
       : <span data-public-link="" title="Only you can see your profile — this link shows “This profile is private.”">{linkWords}</span>) : null },
-    { label: "FITS", value: p && !p.asks ? <span data-placement="">{p.subName} · {p.levelLabel}{p.also ? ` · also ${p.also.subName}` : ""}</span> : null },
-    { label: "LOCATION · YEARS", value: [h.location, h.years != null ? `${h.years} year${h.years === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ") || null },
+    { label: "Fits", value: p && !p.asks ? <span data-placement="">{p.subName} · {p.levelLabel}{p.also ? ` · also ${p.also.subName}` : ""}</span> : null },
+    { label: "Based in · years", value: [h.location, h.years != null ? `${h.years} year${h.years === 1 ? "" : "s"}` : null].filter(Boolean).join(" · ") || null },
   ];
   const open = [h.openToWork ? "Open to work" : null, h.referrals ? "referrals welcome" : null].filter(Boolean).join(" · ");
   return (
@@ -386,7 +386,7 @@ function ReplaceWhatChanged({ r, onKeep, onUndo, busy, onPage }) {
   const shown = review ? r.lines : r.lines.slice(0, 6);
   return (
     <section className="pl-card pl-pp-changed" data-what-changed="" aria-live="polite">
-      <div className="pl-card__strip"><span className="pl-label">NEW RÉSUMÉ{r.name ? ` · ${String(r.name).toUpperCase()}` : ""} · READ {day(r.at).toUpperCase()}</span><span className="pl-label">YOUR PASSPORT NOW FOLLOWS IT</span></div>
+      <div className="pl-card__strip"><span className="pl-label">NEW RÉSUMÉ{r.name ? ` · ${String(r.name).toUpperCase()}` : ""} · READ {day(r.at).toUpperCase()}</span><span className="pl-label">YOUR PROFILE NOW FOLLOWS IT</span></div>
       <div className="pl-card__body">
         {r.lines.length ? (
           <ul className="pl-pp-list">{shown.map((l, i) => l.what === "apply_for_me" ? (
@@ -414,16 +414,16 @@ function PublicPreview({ view, avatarUrl }) {
   if (!view) return <div className="pl-page"><Skeleton label="Loading the public view" height={260} lines={4} /></div>;
   if (view.private) return (
     <PassportLeg n={1} id="pp-public" meta="WHAT A VISITOR SEES" title="This profile is private" data={{ "data-public-preview": "private" }}>
-      <p className="pl-body">A visitor sees only this line. Choose Connections or Public on the visa page to show it.</p>
+      <p className="pl-body">A visitor sees only this line. Choose Connections or Public above to show it.</p>
     </PassportLeg>
   );
   const h = view.header, s = view.sections;
   const sec = (k) => s[k] != null;
   return (
     <div data-public-preview="">
-      <PassportLeg n={1} id="pp-public" meta="WHAT A VISITOR SEES · THE SERVER'S OWN ANSWER" title={h.name}>
+      <PassportLeg n={1} id="pp-public" meta="WHAT A VISITOR SEES" title={h.name}>
         <PassportIdentity name={h.name} headline={h.headline} photo={h.avatar && avatarUrl ? avatarUrl : null} region="V" level="public"
-          fields={[{ label: "LOCATION", value: h.location || null }]}
+          fields={[{ label: "Based in", value: h.location || null }]}
           open={[h.openToWork ? "Open to work" : null, h.openToWork ? h.area : null, h.referrals ? "referrals welcome" : null].filter(Boolean).join(" · ") || null} />
       </PassportLeg>
       {s.about?.summary ? <PassportLeg n={2} id="pp-pub-about" meta="ABOUT" title="About"><p className="pl-body">{s.about.summary}</p></PassportLeg> : null}
@@ -450,8 +450,8 @@ function PublicPreview({ view, avatarUrl }) {
           {s.education.items.map((x) => <FactSheet key={x.id} kicker={String(x.school || "").toUpperCase()} rows={[{ label: [x.degree, x.field].filter(Boolean).join(", ") || "—", value: x.end || "" }]} />)}
         </PassportLeg>
       ) : null}
-      <PassportLeg n={8} id="pp-pub-sealed" meta="NEVER SHOWN TO THE PUBLIC" title="The sealed pages" data={{ "data-not-shown": "" }}
-        side={<RegionEmblem kind="lock" region="V" size={96} label="Security emblem: a lock — the sealed pages" />}>
+      <PassportLeg n={8} id="pp-pub-sealed" meta="NEVER SHOWN TO THE PUBLIC" title="What stays private" data={{ "data-not-shown": "" }}
+        side={<RegionEmblem kind="lock" region="V" size={96} label="A lock: what stays private" />}>
         <p className="pl-body">Contact details, application defaults, job profiles and saved answers{view.hidden.length ? `, and: ${view.hidden.join(", ")}` : ""}.</p>
       </PassportLeg>
     </div>
@@ -470,31 +470,6 @@ function SealedRow({ id, title, summary, open, onOpen, children }) {
       <div className="pl-pp-sealed__body">{mounted ? children : null}</div>
     </details>
   );
-}
-
-/** The drawing's mono fields from the person's own page (never the board's example person). */
-function passportDrawing(page, seenBy) {
-  const h = page.header, sk = page.sections.skills;
-  const words = String(h.name || "").trim().split(/\s+/).filter(Boolean);
-  const last = words.length > 1 ? words[words.length - 1] : words[0] || "";
-  const first = words.length > 1 ? words.slice(0, -1).join(" ") : "";
-  const up = (s) => String(s || "").toUpperCase();
-  const mrzWord = (s) => up(s).replace(/[^A-Z0-9]+/g, "<");
-  const p = h.placement && !h.placement.asks ? h.placement : null;
-  return {
-    name: words.length ? up(first ? `${last}, ${first}` : last) : "NOT SET",
-    handle: h.handle ? `@${h.handle}` : "NOT SET",
-    fits: p ? up([p.subName, p.levelLabel].filter(Boolean).join(" · ")) : "NOT SET",
-    place: h.location ? up(h.location) : "NOT SET",
-    years: h.years != null ? String(h.years) : "—",
-    openTo: [h.openToWork ? "WORK" : null, h.referrals ? "REFERRALS" : null].filter(Boolean).join(" · ") || "NOT SAID",
-    mrz: [["P", "DRAFT", mrzWord(last), "", mrzWord(first)].join("<").padEnd(25, "<").slice(0, 25), `${sk.counts.fromResume}LISTED`.padEnd(25, "<").slice(0, 25)],
-    // ⛔ 47p (owner 11-28): no proven stamps — the generated drawing's stamp slots are left empty (hidden).
-    stamps: [],
-    notYet: "",
-    seenBy,
-    label: `Your passport, open at its identity page: ${h.name || "your name"}${p ? `, ${p.subName}` : ""}; this page is seen by ${seenBy}`,
-  };
 }
 
 export default function YourProfile({ behind = null }) {
@@ -609,11 +584,10 @@ export default function YourProfile({ behind = null }) {
     try { await replaceInto(page.activeProfileId, choice.text, choice.name); setChoice(null); window.dispatchEvent(new Event(RESUME_REPLACED_EVENT)); }
     catch (e) { setReplaceErr(e.message || "The résumé could not be replaced."); showNote(); } finally { setReplacing(false); }
   };
-  const drawing = useMemo(() => (page ? passportDrawing(page, SEEN_BY[page.visibility.page] || SEEN_BY.only_me) : null), [page]);
 
   if (!page) return (
     <div className="pl-page pl-pp-loading" data-your-profile="">
-      {loadErr ? <ErrorLine text={loadErr} onRetry={load} /> : <Skeleton label="Loading your passport" height={420} lines={5} />}
+      {loadErr ? <ErrorLine text={loadErr} onRetry={load} /> : <Skeleton label="Loading your profile" height={420} lines={5} />}
     </div>
   );
   const vis = page.visibility;
@@ -627,8 +601,8 @@ export default function YourProfile({ behind = null }) {
   const jump = (id) => () => document.getElementById(id)?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   const shownCount = PASSPORT_SECTIONS.filter(([id]) => RANK[vis.effective[id] || vis.page] >= 1).length;
   const caption = preview
-    ? (preview.view?.private ? "Seen by the public: only “This profile is private.”" : `Seen by the public: ${PASSPORT_SECTIONS.length - (preview.view?.hidden?.length || 0)} of ${PASSPORT_SECTIONS.length} sections shown, the sealed pages never.`)
-    : `Your view. Your passport is seen by ${SEEN_BY[vis.page]}.`;
+    ? (preview.view?.private ? "Seen by the public: only “This profile is private.”" : `Seen by the public: ${PASSPORT_SECTIONS.length - (preview.view?.hidden?.length || 0)} of ${PASSPORT_SECTIONS.length} sections shown; your private details never.`)
+    : `Your view. Your profile is seen by ${SEEN_BY[vis.page]}.`;
   const firstEmpty = completeness && completeness.done < completeness.of ? "pp-about" : "pp-visa";
 
   // ⭐ 47q cdx-06 · the pieces' editors — each opens IN PLACE and saves through the D101 section save it always used.
@@ -701,9 +675,9 @@ export default function YourProfile({ behind = null }) {
   const p = h.placement;
   const head = {
     name: h.name, headline: h.headline, links: (S.links || []).slice(0, 2).map((l) => ({ url: l.url })).concat(publicUrl && vis.page === "public" ? [{ url: publicUrl }] : []),
-    fits: p && !p.asks ? `${p.categoryName || p.subName}${p.subName && p.categoryName ? ` · ${p.subName}` : ""}`.toUpperCase() : "",
-    place: (h.location || "").toUpperCase(), years: h.years ?? null,
-    openTo: [h.openToWork ? "FULL-TIME" : null, h.referrals ? "REFERRALS" : null].filter(Boolean).join(" · "),
+    fits: p && !p.asks ? `${p.categoryName || p.subName}${p.subName && p.categoryName ? ` · ${p.subName}` : ""}` : "",
+    place: h.location || "", years: h.years ?? null,
+    openTo: [h.openToWork ? "Full-time work" : null, h.referrals ? "Referrals" : null].filter(Boolean).join(" · "),
   };
   const projects = S.projects.map((x) => ({ id: x.id, name: x.name, description: x.description, link: x.evidence?.[0] ? { url: x.evidence[0].url, label: String(x.evidence[0].kind || "LINK").toUpperCase() } : null }));
   const chooseLevel = (k) => { if (k === vis.page) return; if (widens(vis.page, k)) setAsking(k); else set({ page: k }); };
@@ -711,7 +685,7 @@ export default function YourProfile({ behind = null }) {
   return (
     <div className="pl-pp pf-page" data-your-profile="">
       <div className="pf-bar">
-        <span className="pf-bar__line">Your profile is your passport: one page, read like your résumé. Click anything on it to change it.</span>
+        <span className="pf-bar__line">Your profile: one page, read like your résumé. Click anything on it to change it.</span>
         <div className="pf-bar__actions">
           <button type="button" className="pl-btn pf-btn" onClick={togglePreview} aria-pressed={!!preview} data-view-as-public="">{preview ? "Back to your view" : "View as the public"}</button>
           <button type="button" className="pl-btn pf-btn" onClick={share} disabled={!publicUrl} data-share-link=""
@@ -723,7 +697,7 @@ export default function YourProfile({ behind = null }) {
       {preview ? <PublicPreview view={preview.view} avatarUrl={avatarUrl} /> : (
         <>
           <div className="pf-source" data-source-line="">
-            <span className="pf-k">{page.source ? `BUILT FROM ${String(page.source.name).toUpperCase()}${page.source.at ? ` · READ ${day(page.source.at).toUpperCase()}` : ""}` : "NO RÉSUMÉ YET"}</span>
+            <span className="pf-source__k">{page.source ? `Built from ${page.source.name}${page.source.at ? `, read ${day(page.source.at)}` : ""}` : "No résumé yet"}</span>
             <button type="button" className="pf-link" onClick={replace} data-replace-resume="">{page.source ? "Replace résumé" : "Add your résumé"}</button>
             {page.source ? <><span className="pf-sep">·</span><SourceEditorLink /></> : null}
           </div>
@@ -739,7 +713,7 @@ export default function YourProfile({ behind = null }) {
           {asking ? (
             <div role="alertdialog" aria-label={`Make your profile ${WORD[asking].toLowerCase()}`} data-visibility-consent={asking} className="pf-consent">
               <SettingsSheet kicker={asking === "public" ? "IF YOU MAKE IT PUBLIC" : "IF YOU SHOW IT TO CONNECTIONS"}
-                title={asking === "public" ? "Make your passport public?" : "Show your passport to your connections?"}
+                title={asking === "public" ? "Make your profile public?" : "Show your profile to your connections?"}
                 rows={PUBLIC_CONSENT_ITEMS[asking].map((x) => ({ label: `${x.ok ? "✓" : "✕"} ${x.text}`, control: <span /> }))}
                 actions={<>
                   <button type="button" className="pl-btn pl-btn--ink" data-consent-yes="" onClick={() => { set({ page: asking }); setAsking(null); }}>{asking === "public" ? "Make it public" : "Show it to connections"}</button>
@@ -791,7 +765,7 @@ function SourceEditorLink() {
 
 /** PURE. The field book's three pencilled lines from the summary (≈ 30 characters each, at word breaks). */
 export function fieldBookLines(summary) {
-  const words = String(summary || "Your summary, in your words — Edit About to write it.").split(/\s+/).filter(Boolean);
+  const words = String(summary || "").split(/\s+/).filter(Boolean);
   const lines = ["", "", ""];
   let i = 0;
   for (const w of words) {

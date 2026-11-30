@@ -6,6 +6,10 @@
 .pl-passport { min-width: 0; background: var(--pl-card); border: var(--pl-border); border-radius: var(--pl-r-plate); box-shadow: var(--pl-s6); overflow: hidden; }
 .pl-passport__strip { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; padding: 10px 16px;
   border-bottom: var(--pl-border); background: var(--pl-region-tint); }
+/* ⛔ D205 (2): the strip and the field labels in plain sentence case (no mono caps); ink on the region tint, both theme-following */
+.pl-passport__k { font-size: var(--pl-t-small); font-weight: 700; color: var(--pl-ink); }
+.pl-passport__field .pl-passport__k { font-weight: 600; color: var(--pl-ink-soft); }
+.pl-passport__seen { font-size: var(--pl-t-small); font-weight: 600; color: var(--pl-ink); }
 .pl-passport__body { display: flex; flex-wrap: wrap; gap: 20px; padding: 18px 16px; }
 .pl-passport__photo { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
 .pl-passport__photo > img, .pl-passport__photo > span { width: 112px; height: 136px; box-sizing: border-box; border: var(--pl-border); border-radius: var(--pl-r-small);
@@ -16,7 +20,7 @@
 .pl-passport__headline { margin: 0; font-size: var(--pl-t-lead); font-weight: 500; line-height: 1.45; color: var(--pl-ink-soft); overflow-wrap: anywhere; }
 .pl-passport__fields { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 8px 16px; padding-top: 10px; border-top: var(--pl-border-rule); }
 .pl-passport__field { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.pl-passport__field dd { margin: 0; font-family: var(--pl-mono); font-size: var(--pl-t-mono-lg); font-weight: 700; letter-spacing: .04em; overflow-wrap: anywhere; }
+.pl-passport__field dd { margin: 0; font-size: var(--pl-t-small); font-weight: 700; color: var(--pl-ink); overflow-wrap: anywhere; }
 .pl-passport__open { margin: 0; font-size: var(--pl-t-small); font-weight: 700; }
 .pl-passport__actions { display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 16px; border-top: var(--pl-border); background: var(--pl-paper-warm); }
 

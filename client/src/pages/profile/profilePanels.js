@@ -62,7 +62,7 @@ export function profilePanelFor(routeKey, hash = "") {
 // /app/plans, D197 #17' "In-app Plans into Settings"). App's shell slot draws it (ShellAreaNav); the hrefs are the same
 // addresses the nav card wrote (routing unchanged, P5 / P6).
 export const PASSPORT_VIEWS = Object.freeze([
-  { id: "about", label: "Your passport", href: "/app/profile/about", icon: "starred" },
+  { id: "about", label: "Your profile", href: "/app/profile/about", icon: "starred" },   // ⛔ D205 (2): plain words
   { id: "answers", label: "Saved answers", href: "/app/profile/answers", icon: "list" },
   { id: "autoapply", label: "Auto-apply", href: "/app/profile/autoapply", icon: "progress" },
   { id: "connections", label: "Connections", href: "/app/profile/connections", icon: "network" },

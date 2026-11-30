@@ -16,7 +16,7 @@
 //   · /p/<handle> (D109's proof page) answers 301 → /in/<handle> (routes/proofPage.js).
 import { profileViewerFor, networkEnabled } from "../services/network/connections.js";   // D180 P1: a connection's view
 import { durationLabel } from "../shared/durationLabel.js";
-import { machineLine, entryStamp, roadStops } from "../shared/passportLine.js";   // ⭐ 47q-PROFILE: the same printed lines as the app's sheet   // A153 (45o): "2 yrs 4 mos" on the public page too
+import { entryStamp, roadStops } from "../shared/passportLine.js";   // ⭐ 47q-PROFILE: the same printed lines as the app's sheet   // A153 (45o): "2 yrs 4 mos" on the public page too
 import express from "express";
 import crypto from "node:crypto";
 import fs from "node:fs";
@@ -118,11 +118,9 @@ ${index ? "" : `<meta name="robots" content="noindex">\n`}<title>${esc(title)}</
   .pf-headline { font-size: 17px; font-weight: 600; }
   .pf-printeds { display: flex; flex-wrap: wrap; gap: 12px 18px; }
   .pf-printed { flex: 1 1 140px; display: flex; flex-direction: column; gap: 3px; border-bottom: 1px solid var(--pf-v3); padding-bottom: 6px; }
-  .pf-printed .pf-k { color: var(--pf-v7); }
-  .pf-printed b { font: 700 13.5px 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .04em; }
-  .pf-mrz { font: 700 13px/1.6 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .18em; color: var(--pf-soft); border-top: 1px dashed var(--pf-v3); padding-top: 4px; overflow-wrap: anywhere; }
-  .pf-visa { flex: 0 0 auto; width: 128px; height: 128px; box-sizing: border-box; border-radius: 50%; border: 3px double var(--pf-v7); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transform: rotate(-7deg); color: var(--pf-v7); text-align: center; }
-  .pf-visa i { font: 400 19px Georgia, serif; color: var(--pf-v8); }
+  .pf-pk { font-size: 12px; font-weight: 600; color: var(--pf-soft); }
+  .pf-seen { flex: 0 0 auto; font-size: 13px; font-weight: 700; color: var(--pf-ink); }
+  .pf-printed b { font-size: 15px; font-weight: 700; }
   .pf-summary { font-size: 17px; line-height: 1.6; margin: 0; max-width: 720px; }
   .pf-road svg { display: block; width: 100%; height: auto; }
   .pf-role { display: flex; gap: 14px; align-items: flex-start; }
@@ -197,25 +195,24 @@ export function renderPublicProfile({ view, handle }, { origin = "", connect = f
   const name = h.name || "A draft member";
   const open = [h.openToWork ? "Open to work" : null, h.openToWork && h.area ? esc(h.area).toLowerCase() : null, h.referrals ? "referrals welcome" : null].filter(Boolean).join(" · ");
   // ⭐ 47q-PROFILE (the YourProfile board): the public page is the person's own sheet, read-only — the identity page (photo,
-  // name, headline, the printed fields, the machine-readable line) with the visa stamp saying who sees it, the summary, the road
+  // name, headline, the plain fields) with who sees it said plainly (D205), the summary, the road
   // so far into the roles (each with its entry stamp), skills, projects, schooling. What viewFor hid is not here at all.
   const roles = s.experience?.items || [];
   const fits = h.placement && !h.placement.asks ? [h.placement.categoryName, h.placement.subName].filter(Boolean).join(" · ") : "";
-  const openTo = [h.openToWork ? "FULL-TIME" : null, h.referrals ? "REFERRALS" : null].filter(Boolean).join(" · ");
-  const mrz = machineLine({ name, fits, years: h.years ?? null, place: h.location || "", open: !!openTo });
-  const printed = (k, v) => `<span class="pf-printed"><span class="pf-k">${k}</span><b>${esc(v || "—")}</b></span>`;
+  // ⛔ D205 (2): plain sentence-case labels; no passport kicker, no printed name strip, no seal (the
+  // visibility said plainly), no passport foot
+  const openTo = [h.openToWork ? "Full-time work" : null, h.referrals ? "Referrals" : null].filter(Boolean).join(" · ");
+  const printed = (k, v) => `<span class="pf-printed"><span class="pf-pk">${k}</span><b>${esc(v || "—")}</b></span>`;
   const parts = [];
   const sheet = [];
   sheet.push(`<div class="pf-head" data-public-header="">
   <div class="pf-head__main">
-    <span class="pf-k">PASSPORT · IDENTITY PAGE</span>
     <div class="pf-who">${h.avatar ? `<img class="pf-photo" src="/in/${esc(handle)}/photo" alt="">` : `<div class="pf-photo" aria-hidden="true">${esc(name.charAt(0).toUpperCase())}</div>`}
       <div><h1 class="pf-name">${esc(name)}</h1>${h.headline ? `<div class="pf-headline">${esc(h.headline)}</div>` : ""}
       ${open ? `<div class="open">${open}</div>` : ""}</div></div>
-    <div class="pf-printeds">${printed("FITS", fits.toUpperCase())}${printed("BASED IN", String(h.location || "").toUpperCase())}${printed("YEARS", h.years != null ? String(h.years) : "")}${printed("OPEN TO", openTo)}</div>
-    <div class="pf-mrz" aria-label="The passport's machine-readable line">${esc(mrz[0])}<br>${esc(mrz[1])}</div>
+    <div class="pf-printeds">${printed("Fits", fits)}${printed("Based in", String(h.location || ""))}${printed("Years", h.years != null ? String(h.years) : "")}${printed("Open to", openTo)}</div>
   </div>
-  <div class="pf-visa" aria-label="Seen by the public"><span class="pf-k">VISA · SEEN BY</span><i>the public</i></div>
+  <div class="pf-seen">Seen by the public</div>
 </div>`);
   if (s.about?.summary) sheet.push(`<div class="pf-piece" data-section="about"><p class="pf-summary">${esc(s.about.summary)}</p></div>`);
   if (roles.length) {
@@ -226,7 +223,7 @@ export function renderPublicProfile({ view, handle }, { origin = "", connect = f
       sheet.push(`<div class="pf-piece pf-role role">${x.logo ? `<span class="pf-tile"><img src="${esc(x.logo)}" alt=""></span>` : `<span class="pf-tile" aria-hidden="true">${esc(String(x.company || "?").charAt(0).toUpperCase())}</span>`}
   <div class="pf-role__body"><b>${esc(x.title || "")}</b><div>${companyLine(x)}</div>${len ? `<span class="pf-k">${esc(len)}</span>` : ""}
     ${(x.bullets || []).length ? `<ul>${x.bullets.map((bl) => `<li>${esc(bl)}</li>`).join("")}</ul>` : ""}</div>
-  <span class="pf-stamp" aria-label="${esc(`${st.inn} to ${st.out}${st.where ? `, ${st.where}` : ""}`)}"><span class="pf-k">ENTRY${st.where ? ` · ${esc(st.where.toUpperCase())}` : ""}</span><i>${esc(`${st.inn} – ${st.out}`)}</i></span></div>`);
+  <span class="pf-stamp" aria-label="${esc(`${st.inn} to ${st.out}${st.where ? `, ${st.where}` : ""}`)}">${st.where ? `<span class="pf-pk">${esc(st.where)}</span>` : ""}<i>${esc(`${st.inn} – ${st.out}`)}</i></span></div>`);
     }
   }
   // ⛔ 47p (owner 11-28): one list — the "Proven on draft" column and its note went with proving a skill.
@@ -235,7 +232,6 @@ export function renderPublicProfile({ view, handle }, { origin = "", connect = f
   if (s.achievements?.items?.length) sheet.push(`<div class="pf-piece" data-section="achievements"><ul>${s.achievements.items.map((a) => `<li>${esc(a.title)}${a.year ? ` · ${esc(a.year)}` : a.at ? ` · ${day(a.at)}` : ""}${a.source === "atlas" ? ` <span class="muted">· finished on draft</span>` : ""}</li>`).join("")}</ul></div>`);
   if (s.education?.items?.length) sheet.push(`<div class="pf-piece" data-section="education"><ul>${s.education.items.map((e) => `<li>${e.logo ? `<img class="logo" src="${esc(e.logo)}" alt="">` : ""}<b>${esc(e.school)}</b>${[e.degree, e.field].filter(Boolean).length ? ` — ${esc([e.degree, e.field].filter(Boolean).join(", "))}` : ""}${e.end ? ` · ${esc(String(e.end).slice(0, 4))}` : ""}</li>`).join("")}</ul></div>`);
   if (s.links?.items?.length) sheet.push(`<div class="pf-piece links" data-section="links">${s.links.items.map((l) => linkMark(l.url, name)).join("")}</div>`);
-  sheet.push(`<div class="pf-foot" aria-hidden="true"><span class="pf-k">DRAFT · ${esc(name.toUpperCase())}'S PASSPORT</span><span class="pf-k">— 1 —</span></div>`);
   parts.push(`<article class="pf-sheet" aria-label="${esc(name)}'s profile"><span class="pf-edge" aria-hidden="true"></span>${sheet.join("\n")}</article>`);
   parts.push(`<section class="card" data-share-row=""><p class="muted" data-share="">Share: <a href="/in/${esc(handle)}">${esc(`${origin.replace(/^https?:\/\//, "")}/in/${handle}`)}</a></p>
   ${connect ? `<p data-connect=""><a href="/app/network?connect=${encodeURIComponent(handle)}">Connect on draft</a> · <a data-message="" href="/app/network?message=${encodeURIComponent(handle)}">Message</a> <span class="muted">— a request they can accept or ignore</span></p>` : ""}</section>`);

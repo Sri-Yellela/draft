@@ -8,12 +8,11 @@
 // Each runs plateState() first (R1) and wears only plate tokens (plate/person.css). Synthetic data only (registry.js).
 import { useRef, useState } from "react";
 import { plateState, NoData } from "./PlateState.jsx";
-import { Stamp } from "./Marks.jsx";
 import "./person.css";
 
 export const VISIBILITY_LEVELS = Object.freeze([["only_me", "Only you"], ["connections", "Connections"], ["public", "Public"]]);
 const RANK = { only_me: 0, connections: 1, public: 2 };
-const STAMP_WORD = { only_me: "ONLY YOU", connections: "CONNECTIONS", public: "PUBLIC" };
+const SEEN_WORD = { only_me: "only you", connections: "your connections", public: "the public" };
 
 /**
  * The identity page. `fields` = [{ label, value }] (HANDLE, FITS, LOCATION · YEARS …; a null value says "not set");
@@ -25,9 +24,10 @@ export function PassportIdentity({ name, headline, photo, region, fields = [], l
   const letter = (String(name || "").trim()[0] || "?").toUpperCase();
   return (
     <section className="pl-passport" aria-label="Identity page" data-region={region}>
+      {/* ⛔ D205 (2): plain words — no passport kicker, no stamp; who sees it, said plainly */}
       <div className="pl-passport__strip">
-        <span className="pl-label">PASSPORT · IDENTITY PAGE</span>
-        <Stamp tone={level === "public" ? "ink" : "region"} rotate={-6} land={false}>{`SEEN BY · ${STAMP_WORD[level] || STAMP_WORD.only_me}`}</Stamp>
+        <span className="pl-passport__k">Your profile</span>
+        <span className="pl-passport__seen">Seen by {SEEN_WORD[level] || SEEN_WORD.only_me}</span>
       </div>
       <div className="pl-passport__body">
         <div className="pl-passport__photo">
@@ -36,13 +36,13 @@ export function PassportIdentity({ name, headline, photo, region, fields = [], l
         </div>
         <div className="pl-passport__text">
           <h2 className="pl-passport__name">{name || "Your name"}</h2>
-          {headline ? <p className="pl-passport__headline">{headline}</p> : <p className="pl-passport__headline pl-muted">No headline yet — Edit to add one.</p>}
+          {headline ? <p className="pl-passport__headline">{headline}</p> : null}
           {fields.length ? (
             <dl className="pl-passport__fields">
               {fields.map((f) => (
                 <div key={f.label} className="pl-passport__field">
-                  <dt className="pl-label pl-muted">{f.label}</dt>
-                  <dd>{f.value == null ? <NoData>NOT SET</NoData> : f.value}</dd>
+                  <dt className="pl-passport__k">{f.label}</dt>
+                  <dd>{f.value == null ? <NoData>Not set</NoData> : f.value}</dd>
                 </div>
               ))}
             </dl>

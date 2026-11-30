@@ -95,7 +95,7 @@ export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn =
             <QuizQuestion n={3} done={done[2]} title="How recently?" help="Recruiters read “now” differently from “years ago”.">
               <div className="sq-choices">{RECENCY_CHOICES.map(([k, t]) => <Choice key={k} on={recency === k} onClick={() => setRecency(k)} title={t}/>)}</div>
             </QuizQuestion>
-            <QuizQuestion n={4} done={done[3]} title="In your words — one line" help="Optional, and the most useful: what it did and what came of it. We change nothing you type.">
+            <QuizQuestion n={4} done={done[3]} title="A line about it (optional)" help="What it did and what came of it. We change nothing you type.">
               <label className="sq-line"><span className="sq-sr">Your line</span><textarea className="sq-line__input" rows={3} maxLength={160} value={line} onChange={(e) => setLine(e.target.value)}/></label>
               <span className="sq-k">{line.length} / 160 · LEAVE IT EMPTY AND WE USE ONLY YOUR CHOICES ABOVE</span>
             </QuizQuestion>
@@ -115,7 +115,7 @@ export default function SkillQuestionnaire({ skill: given = "", roles: rolesIn =
             <div className="sq-after__actions">
               <button type="button" className="pl-btn sq-btn sq-btn--ink" disabled={!name || busy} onClick={add} data-questionnaire-add="">Add to my résumé</button>
               <button type="button" className="pl-btn sq-btn" onClick={onClose}>Back</button>
-              <span className="sq-note">You can edit or remove it any time in Your passport.</span>
+              <span className="sq-note">You can edit or remove it any time in Your profile.</span>
             </div>
           </div>
         </section>
