@@ -229,7 +229,9 @@ export function profilePage(db, userId, { now = new Date() } = {}) {
   const text = safe(() => baseResumeText(db, userId), "");
   const years = Number.isFinite(Number(row.years_of_experience)) && row.years_of_experience != null && row.years_of_experience !== ""
     ? Number(row.years_of_experience) : safe(() => yearsOfWork(plain(text), now.getUTCFullYear()), null);
-  const exp = (s.experience || []).map(x => ({ ...x, duration: durationLabel(x.start, x.current ? null : x.end, now) }));
+  // ⛔ A255: a missing end is never "now" — a row with a start and no end that is not marked current gets no length
+  // (the "1 yr 1 mo" on a heading row was its start counted to today).
+  const exp = (s.experience || []).map(x => ({ ...x, duration: x.current || x.end ? durationLabel(x.start, x.current ? null : x.end, now) : null }));
   const titles = exp.map(x => x.title).concat(row.current_job_title ? [row.current_job_title] : []);
   // ⭐ (B)-1 (45o): the job profile's STORED placement is the one source; the résumé is read only for a profile never placed.
   const stored = safe(() => storedPlacement(db, userId), null);

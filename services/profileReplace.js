@@ -13,7 +13,10 @@
 //     résumé text and name, the job profile's role / domain / level / titles / lists, and the contact fields a résumé
 //     may have moved. The route then re-extracts the signals from the restored text.
 // ⛔ No model reads the résumé here — the parse is the same deterministic one the page already uses.
-import { profileFromResume } from "./structuredProfile.js";
+import { profileFromResume, writeResumeProjects } from "./structuredProfile.js";
+import { PROJECT_SECTION_TITLES, sectionHeadingOf, techLineOf } from "./resumeFormatter.js";   // A255
+import { splitSkillPhrase } from "./payloadResume.js";   // A255
+import { activeTrialSampleId } from "./sampleResumes.js";   // A255: a trial sample is not the person (A140)
 import { profilePage } from "./profilePage.js";
 import { PREFILL_FIELDS } from "../shared/resumePrefill.js";
 
@@ -39,7 +42,8 @@ export function snapshotForReplace(db, userId, profileId, { content = "", name =
   const contact = Object.fromEntries(PREFILL_FIELDS.filter(f => f in up).map(f => [f, up[f]]).concat("location" in up ? [["location", up.location]] : []));
   return {
     sections: { summary: sec?.summary ?? null, summarySource: sec?.summary_source ?? null, importedBasis: sec?.imported_basis ?? null,
-      experience: rows("profile_experience"), education: rows("profile_education"), skills: rows("profile_skills"), links: rows("profile_links") },
+      experience: rows("profile_experience"), education: rows("profile_education"), skills: rows("profile_skills"), links: rows("profile_links"),
+      projects: rows("profile_projects") },   // A255: a replace now writes the résumé's projects too — Undo puts them back
     base: { profileId, content: String(content || ""), name },
     domainProfile: dp,
     contact,
@@ -58,6 +62,7 @@ export function pageDigest(db, userId) {
     experience: (p.sections.experience.items || []).map(x => ({ company: x.company, title: x.title, start: x.start, end: x.current ? null : x.end,
       current: !!x.current, bullets: (x.bullets || []).length, logo: !!x.logo })),
     fromResume: (p.sections.skills.fromResume || []).map(s => s.name),
+    projects: (p.sections.projects?.items || []).map(x => x.name),   // A255
   };
 }
 
@@ -106,8 +111,59 @@ export function refillFromResume(db, userId) {
     links.forEach((x, i) => (linksSrc
       ? db.prepare(`INSERT INTO profile_links (user_id, kind, url, position, source) VALUES (?, ?, ?, ?, ?)`).run(userId, x.kind, x.url, i, x.source)
       : db.prepare(`INSERT INTO profile_links (user_id, kind, url, position) VALUES (?, ?, ?, ?)`).run(userId, x.kind, x.url, i)));
+    // ⭐ A255: the résumé's projects (its own section, never experience); the person's own projects are kept.
+    writeResumeProjects(db, userId, parsed.projects || []);
   })();
   return { ok: true, kept };
+}
+
+// ── ⭐ A255 (owner 11-29) · RE-READ WHAT THE OLD PARSER GOT WRONG — ON THE PERSON'S OWN NEXT READ ──────────────────
+// The stored sections were written by the old parse; a fixed parser changes nothing on the page until they are written
+// again. So the page's own read (GET /api/profile/page · /sections — never a boot pass over every profile, which froze
+// production before: 45q / A158) checks the résumé-sourced rows for the old parser's four marks, and when the FIXED parse
+// no longer has them, re-fills through THIS file's replace flow — hand edits kept (A140), What changed recorded, Undo for
+// 30 days. One-shot by construction: after the refill the marks are gone, and a parse that still has them is left alone.
+const PROJECTS_WORDS = (s) => { const h = sectionHeadingOf(s || ""); return !!h && PROJECT_SECTION_TITLES.includes(h.title); };
+/** PURE. The old parser's marks on a profile's résumé rows: a projects heading as a row, a stack line as a company, a
+ *  wrapped bullet's tail as a company, two skills joined by "and" — the first one found, or null. */
+export function staleSignature({ experience = [], skills = [] } = {}) {
+  for (const r of experience) {
+    if (PROJECTS_WORDS(r.company) || PROJECTS_WORDS(r.title)) return "projects_heading_row";
+    const co = String(r.company || "").trim();
+    if (co && String(co).split(/\s*(?:,|·|•|\|)\s*/).length >= 3 && techLineOf(co)) return "stack_as_company";
+    if (/^[a-z]{2}/.test(co) && co.split(/\s+/).length >= 5) return "bullet_tail_as_company";
+  }
+  if (skills.some(s => splitSkillPhrase(s.name ?? s).length > 1)) return "joined_skill";
+  return null;
+}
+const fromResumeRow = (r) => r.source == null || r.source === "resume";
+
+/** The re-read, when the stored rows carry a mark and the fixed parse does not. Returns the replacement's id, or null. */
+export function reparseIfStale(db, userId) {
+  if (safe(() => activeTrialSampleId(db, userId), null)) return null;
+  const stored = {
+    experience: safe(() => db.prepare(`SELECT company, title, source FROM profile_experience WHERE user_id = ?`).all(userId), []).filter(fromResumeRow),
+    skills: safe(() => db.prepare(`SELECT name, source FROM profile_skills WHERE user_id = ?`).all(userId), []).filter(fromResumeRow),
+  };
+  const why = staleSignature(stored);
+  if (!why) return null;
+  // Undone once = the person's answer: never re-read it again on their behalf (they can still Replace résumé).
+  if (safe(() => db.prepare(`SELECT 1 FROM profile_replacements WHERE user_id = ? AND status = 'undone' AND changes_json LIKE '%"what":"reread"%' LIMIT 1`).get(userId), null)) return null;
+  const parsed = safe(() => profileFromResume(db, userId), null);
+  if (!parsed?.ok || staleSignature(parsed)) return null;   // the fixed parse reads it the same way — nothing to correct
+  const base = safe(() => db.prepare(`SELECT pbr.profile_id AS profileId, pbr.content, pbr.name FROM profile_base_resumes pbr JOIN domain_profiles dp ON dp.id = pbr.profile_id
+    WHERE pbr.user_id = ? AND dp.is_active = 1 AND TRIM(COALESCE(pbr.content, '')) != '' LIMIT 1`).get(userId), null)
+    || safe(() => ({ profileId: null, ...db.prepare(`SELECT content, name FROM base_resume WHERE user_id = ?`).get(userId) }), null) || {};
+  const snap = snapshotForReplace(db, userId, base.profileId ?? null, { content: base.content || "", name: base.name || null });
+  const before = pageDigest(db, userId);
+  const refill = refillFromResume(db, userId);
+  if (!refill.ok) return null;
+  const projects = safe(() => db.prepare("SELECT COUNT(*) FROM profile_projects WHERE user_id = ? AND source = 'user'").pluck().get(userId), 0) || 0;
+  const changes = whatChanged(before, pageDigest(db, userId), refill.kept, { projects });
+  changes.lines.unshift({ kind: "changed", what: "reread", text: "Your résumé was read again with a corrected reader",
+    detail: "projects sit under Projects, not Experience · skills joined by “and” are separate · wrapped bullets are whole" });
+  console.log(`[a255] user ${userId}: profile re-read (${why})`);
+  return Number(recordReplacement(db, userId, base.profileId ?? null, snap, changes, { name: base.name || null }));
 }
 
 /** PURE. The What changed lines from two digests and what the refill kept. */
@@ -137,6 +193,12 @@ export function whatChanged(before, after, kept = {}, { handAchievements = 0, pr
   const addedS = after.fromResume.filter(n => !bs.has(low(n))), removedS = before.fromResume.filter(n => !as.has(low(n)));
   if (addedS.length) lines.push({ kind: "added", what: "skills", text: `Skills from your résumé: ${addedS.join(" · ")}` });
   if (removedS.length) lines.push({ kind: "removed", what: "skills", text: `Skills from your résumé: ${removedS.join(" · ")}`, detail: "no longer in the résumé" });
+  // A255: projects read from the résumé (a digest from before A255 has no list — nothing is said then).
+  if (Array.isArray(before.projects) && Array.isArray(after.projects)) {
+    const bp = new Set(before.projects.map(low));
+    const addedP = after.projects.filter(n => !bp.has(low(n)));
+    if (addedP.length) lines.push({ kind: "added", what: "projects", text: `Projects from your résumé: ${addedP.join(" · ")}` });
+  }
   const bp = before.placement, ap = after.placement;
   if ((bp?.path || "") !== (ap?.path || "") || (bp?.level || "") !== (ap?.level || "")) {
     lines.push({ kind: "changed", what: "fit",
@@ -213,6 +275,12 @@ export function undoReplacement(db, userId, id, now = Math.floor(Date.now() / 10
     sec.links.forEach((x) => (linksSrc
       ? db.prepare(`INSERT INTO profile_links (user_id, kind, url, position, source) VALUES (?, ?, ?, ?, ?)`).run(userId, x.kind, x.url, x.position, x.source ?? null)
       : db.prepare(`INSERT INTO profile_links (user_id, kind, url, position) VALUES (?, ?, ?, ?)`).run(userId, x.kind, x.url, x.position)));
+    // A255: a snapshot taken before A255 has no projects (the replace did not touch them then) — they are left as they are.
+    if (Array.isArray(sec.projects) && hasCol(db, "profile_projects", "name")) {
+      db.prepare(`DELETE FROM profile_projects WHERE user_id = ?`).run(userId);
+      sec.projects.forEach((x) => db.prepare(`INSERT INTO profile_projects (user_id, name, description, position, source) VALUES (?, ?, ?, ?, ?)`)
+        .run(userId, x.name, x.description, x.position, x.source));
+    }
     if (s.domainProfile && s.base.profileId != null) {
       // Only the fields the snapshot holds (a snapshot taken before 255 has no placement — it is left as it is).
       const f = dpFields(db).filter(k => k in s.domainProfile);

@@ -29,7 +29,9 @@ export function yearsOfWork(text, nowYear = new Date().getFullYear()) {
   let earliest = null, inEducation = false, prev = "";
   for (const line of String(text || "").split(/\r?\n/)) {
     // A degree's dates sit in the Education section, often on the line after the school — neither is work.
-    if (/^\s*(education|academic)/i.test(line)) inEducation = true;
+    // ⭐ A255: a projects heading of any kind ("Personal Projects", "Selected Projects · 2024", "Capstone") is not work
+    // either — a project's term never adds a year.
+    if (/^\s*(education|academic)/i.test(line) || /^\s*(?:(?:personal|selected|side|course|class|research|graduate|university|key)\s+)?projects?\b(?!\s+(?:manager|management|lead|coordinator|engineer))|^\s*capstone\b/i.test(line) && line.trim().length < 140) inEducation = true;
     else if (/^\s*(experience|work|employment|professional|skills|projects|summary|certifications?)\b/i.test(line)) inEducation = false;
     const skip = inEducation || EDUCATION_LINE.test(line) || EDUCATION_LINE.test(prev);
     prev = line;

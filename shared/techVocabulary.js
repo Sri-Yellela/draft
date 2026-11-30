@@ -119,3 +119,20 @@ export function technologiesIn(text) {
 
 /** name → group, for a reader. */
 export const TECH_GROUP_OF = Object.freeze(Object.fromEntries(TECHNOLOGIES.map(([n, g]) => [n, g])));
+
+// ⭐ A255 (owner 11-29): is this WHOLE term a technology (its name or an alias, as matched above)? The skills splitter
+// cuts "Observability and Prometheus" only when both sides are known — this is the technology half of "known".
+let _forms = null;
+/** The canonical name when `term` is, entirely, a technology's name or alias; else null. Pure. */
+export function knownTechName(term) {
+  const t = String(term || "").trim();
+  if (!t) return null;
+  if (!_forms) {
+    _forms = new Map();
+    for (const [name, , ...aliases] of TECHNOLOGIES) {
+      _forms.set(CASE_SENSITIVE.has(name) ? `=${name}` : name.toLowerCase(), name);
+      for (const a of aliases) _forms.set(a.toLowerCase(), name);
+    }
+  }
+  return _forms.get(`=${t}`) || _forms.get(t.toLowerCase()) || null;
+}

@@ -32,7 +32,7 @@ import { setEvidence, readProofPage, setProofPage } from "../services/proofLinks
 import { profilePage, viewFor, setVisibility, addAchievement, removeAchievement } from "../services/profilePage.js";
 import { refreshPerson } from "../services/peopleSearch.js";
 import { currentRoles, noteNewRole } from "../services/network/feed.js";   // D180 (4) (45s): *started a new role*, opt-in
-import { latestReplacement, keepReplacement, undoReplacement } from "../services/profileReplace.js";
+import { latestReplacement, keepReplacement, undoReplacement, reparseIfStale } from "../services/profileReplace.js";
 import { saveBaseResumeRecord, upsertSimpleApplyProfile } from "../services/simpleApplyProfile.js";
 
 /** @param opts.resolveLogo(db, { company }) — the logo lookup (injectable for tests); never awaited by a read. */
@@ -66,8 +66,11 @@ export default function profileSectionRoutes(app, db, requireAuth, { resolveLogo
     try { res.json(setFourThing(db, req.user.id, { key: String(req.body?.key || ""), value: req.body?.value ?? null, skip: req.body?.skip === true })); }
     catch (e) { fail(res, e); }
   });
+  // ⭐ A255: the person's own read re-reads rows the old parser got wrong (services/profileReplace.js reparseIfStale —
+  // per person, on their read, through the replace flow with Undo; never a boot pass). A failure leaves the page as it was.
+  const reread = (userId) => { try { reparseIfStale(db, userId); } catch (e) { console.warn("[a255] re-read:", e.message); } };
   app.get("/api/profile/sections", requireAuth, (req, res) => {
-    try { res.json(withEntities(readProfile(db, req.user.id))); lookUpLogos(req.user.id); } catch (e) { fail(res, e); }
+    try { reread(req.user.id); res.json(withEntities(readProfile(db, req.user.id))); lookUpLogos(req.user.id); } catch (e) { fail(res, e); }
   });
   app.post("/api/profile/sections/use-resume", requireAuth, (req, res) => {
     if (!useResumeSuggestion(db, req.user.id)) return res.status(409).json({ error: "nothing_to_use", message: "Your base résumé could not be read." });
@@ -123,7 +126,7 @@ export default function profileSectionRoutes(app, db, requireAuth, { resolveLogo
     try { pickPlacement(db, req.user.id, String(req.body?.subcategory || ""), getRegistry()); res.json(profilePage(db, req.user.id)); } catch (e) { fail(res, e); }
   });
   app.get("/api/profile/page", requireAuth, (req, res) => {
-    try { res.json(pageView(req)); lookUpLogos(req.user.id); } catch (e) { fail(res, e); }
+    try { reread(req.user.id); res.json(pageView(req)); lookUpLogos(req.user.id); } catch (e) { fail(res, e); }
   });
   app.put("/api/profile/page/visibility", requireAuth, (req, res) => {
     try { setVisibility(db, req.user.id, req.body || {}); res.json(profilePage(db, req.user.id)); } catch (e) { fail(res, e); }

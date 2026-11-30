@@ -23,6 +23,8 @@ import { markBacking } from "./resumeClaimGuard.js";
 import { logSkill, skillChanges } from "./skillLog.js";   // 47p: hand-added / removed skills are logged
 // ⛔ A140 (owner 11-08): a fictional sample résumé (the removed trial's) never fills or is offered as the person's profile.
 import { activeTrialSampleId } from "./sampleResumes.js";
+import { PROJECT_SECTION_TITLES } from "./resumeFormatter.js";   // A255
+import { projectDates, projectDescription, projectParts, stackOf } from "../shared/profileProject.js";   // A255
 
 // ── Application defaults: the groups, the keys, what each accepts ─────────────────────────────
 const YES_NO = ["yes", "no"];
@@ -157,16 +159,64 @@ export function profileFromResume(db, userId) {
       start: ym(from), end: current ? null : ym(to), current,
       bullets: String(w.description || "").split("\n").map(b => b.replace(/^•\s*/, "").trim()).filter(Boolean) };
   }).filter(x => x.company);
+  const { projects, projectsContext } = projectsFromStructured(payload.structured);
   return {
     basis: payload.ok ? payloadBasis(db, userId) : null,
     ok: payload.ok,
     summary,
     experience,
+    projects,           // A255: the résumé's projects — their own section, never experience
+    projectsContext,    // A255: the projects heading's qualifier ("M.S. Computer Science, …") — the section's, never an entry
     education: (e.education || []).map(d => ({ school: d.school, degree: d.degree, field: d.field, start: ym(d.from), end: ym(d.to) })).filter(d => d.school),
     skills: (e.skills || []).map(n => ({ name: n, category: null })),
     links: (e.websites || []).map(w => ({ kind: w.kind, url: w.url })),
   };
 }
+/**
+ * ⭐ A255 (owner 11-29) · THE RÉSUMÉ'S PROJECTS. Each entry of a PROJECTS / ACADEMIC PROJECTS section → { name,
+ * description (shared/profileProject.js's one shape), context, term, tech[], bullets[], start, end }. A project is never
+ * an employer, a job title, a year of experience or a current role — nothing here reaches the experience list.
+ * Names are unique (the evidence key) — a repeated one keeps its first. Pure over the structured parse.
+ */
+export function projectsFromStructured(structured) {
+  const projects = [], seen = new Set(), contexts = [];
+  for (const s of structured?.sections || []) {
+    if (s?.type !== "entries" || !PROJECT_SECTION_TITLES.includes(s.title)) continue;
+    if (s.qualifier) contexts.push(s.qualifier);
+    for (const e of s.entries || []) {
+      const name = String(e.company || e.role || "").trim().slice(0, 120);
+      if (!name || seen.has(evidenceKey(name))) continue;
+      seen.add(evidenceKey(name));
+      const context = String(e.company ? e.meta || "" : "").trim();
+      const term = String(e.date || "").trim();
+      const tech = stackOf(e.tech);
+      const bullets = (e.bullets || []).map(b => String(b).trim()).filter(Boolean);
+      if (!bullets.length && e.text) bullets.push(String(e.text).trim());
+      const d = projectDates(term);
+      projects.push({ name, context: context || null, term: term || null, tech, bullets, start: d.start, end: d.end,
+        description: projectDescription({ context, term, tech, bullets }) });
+    }
+  }
+  return { projects, projectsContext: contexts.join(" · ") || null };
+}
+
+/**
+ * ⭐ A255 · write the résumé's projects beside the person's own: the résumé's rows (source 'resume') are replaced; a
+ * project the person added or edited (source 'user') is kept, and wins over a résumé project of the same name. Evidence
+ * is keyed by the project's name, so it stays with it. No-op on a database without the table (before 184).
+ */
+export function writeResumeProjects(db, userId, projects = []) {
+  try {
+    const mine = db.prepare(`SELECT name, description, source FROM profile_projects WHERE user_id = ? AND source = 'user' ORDER BY position, id`).all(userId);
+    const keys = new Set(mine.map(r => evidenceKey(r.name)));
+    const rows = [...projects.filter(p => !keys.has(evidenceKey(p.name))).map(p => ({ name: p.name, description: p.description, source: "resume" })), ...mine];
+    db.prepare(`DELETE FROM profile_projects WHERE user_id = ?`).run(userId);
+    rows.forEach((x, i) => db.prepare(`INSERT INTO profile_projects (user_id, name, description, position, source) VALUES (?, ?, ?, ?, ?)`)
+      .run(userId, x.name, x.description ?? null, i, x.source));
+    return rows.length;
+  } catch { return 0; }
+}
+
 function payloadBasis(db, userId) {
   const row = db.prepare(`SELECT pbr.content FROM profile_base_resumes pbr JOIN domain_profiles dp ON dp.id = pbr.profile_id
     WHERE pbr.user_id = ? AND dp.is_active = 1 AND TRIM(COALESCE(pbr.content, '')) != '' LIMIT 1`).get(userId)
@@ -187,6 +237,7 @@ function writeSections(db, userId, p, source) {
     p.skills.forEach((x, i) => db.prepare(`INSERT INTO profile_skills (user_id, name, category, position, source) VALUES (?, ?, ?, ?, ?)`)
       .run(userId, x.name, x.category, i, source));
     p.links.forEach((x, i) => db.prepare(`INSERT INTO profile_links (user_id, kind, url, position) VALUES (?, ?, ?, ?)`).run(userId, x.kind, x.url, i));
+    if (Array.isArray(p.projects)) writeResumeProjects(db, userId, p.projects);   // A255
   })();
 }
 
@@ -219,7 +270,8 @@ function readSections(db, userId) {
   let projects = [];
   try {
     projects = db.prepare(`SELECT id, name, description, source FROM profile_projects WHERE user_id = ? ORDER BY position, id`).all(userId)
-      .map(r => { const evidence = linksOf("project", r.name); return { ...r, evidence, backed: evidence.length > 0 }; });
+      // A255: + the description read back (context · term, the stack, the bullets) for the page's project card.
+      .map(r => { const evidence = linksOf("project", r.name); return { ...r, ...projectParts(r.description), evidence, backed: evidence.length > 0 }; });
   } catch { projects = []; }
   return {
     summary: sec?.summary ?? null,
