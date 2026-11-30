@@ -1510,5 +1510,7 @@ body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-
 .pl-dbx--sq { width: auto; min-width: 38px; height: 38px; min-height: 38px; padding: 0 8px; justify-content: center; font-size: var(--pl-t-pg-16); }
 .pl-dbx__mark { font-family: var(--pl-sans); font-weight: 800; letter-spacing: -.02em; }
 .pl-dbx__slash { opacity: .8; }
-.pl-bub__match { min-width: 38px; height: 38px; box-sizing: border-box; padding: 0 6px; justify-content: center; align-items: center; border: 1.5px solid var(--pl-rule); border-radius: 11px; }
-.pl-bub__pct { font-size: var(--pl-t-pg-16); }
+/* ⭐ 47r (owner 11-30, second word: "the score … number font should match draft button size, it should be borderless"):
+   no box — the bare number is as tall as the 38 px /d and star buttons beside it */
+.pl-bub__match { height: 38px; justify-content: center; align-items: center; border: 0; padding: 0; }
+.pl-bub__pct { font-size: var(--pl-t-pg-38); line-height: 38px; }

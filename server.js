@@ -384,7 +384,7 @@ import { assessCleanupScope, cleanupBrakeOptions } from "./services/jobs/cleanup
 // CC3 — the confirmed synonym map, read on the scoring path. See atsSynonyms() below.
 import { loadConfirmedSynonyms } from "./services/kb/skillSynonyms.js";
 // A72 — the board's ranked local search (tiers, whole words, the same synonym map).
-import { registerBoardSearch, boardSearchSql, searchVariants } from "./services/jobs/boardSearch.js";
+import { registerBoardSearch, boardSearchSql, searchVariants, startSearchTextFill } from "./services/jobs/boardSearch.js";
 import { createReadPool } from "./services/db/readWorker.js";
 import { createAdminReports } from "./services/admin/reportWorker.js";
 import { createOffload, offloadCache } from "./services/db/offloadWorker.js";   // ⛔ A158 (45r)
@@ -8301,6 +8301,48 @@ let companyLinker = null;   // ⭐ D179 P4a (45l) — assigned in the migration 
         CREATE INDEX IF NOT EXISTS idx_lesson_progress_course ON lesson_progress(user_id, course_id);
       `,
     },
+    {
+      // ⭐ 47r: the board search's stored normalised text (services/jobs/boardSearch.js fillSearchText). Derived data only —
+      // dropping it costs speed, never an answer (a missing row falls back to the JS tier).
+      id: "288_job_search_text",
+      sql: `
+        CREATE TABLE IF NOT EXISTS job_search_text (
+          id       INTEGER PRIMARY KEY,
+          job_id   TEXT    NOT NULL UNIQUE,
+          title    TEXT    NOT NULL DEFAULT '',
+          company  TEXT    NOT NULL DEFAULT '',
+          skills   TEXT    NOT NULL DEFAULT ''
+        );
+        -- the description tier: the normalised summary + description, indexed only (no copy kept); its tokens are
+        -- tierOfRow's words ([a-z0-9+#] runs), so a phrase query is the same whole-word rule
+        CREATE VIRTUAL TABLE IF NOT EXISTS job_search_fts USING fts5(
+          summary, description, content='', contentless_delete=1, tokenize="unicode61 tokenchars '+#'"
+        );
+        CREATE TRIGGER IF NOT EXISTS job_search_text_ad AFTER DELETE ON job_search_text BEGIN
+          DELETE FROM job_search_fts WHERE rowid = OLD.id;
+        END;
+        -- the postings to (re-)store: inserted, changed, or active again since the boot sweep
+        CREATE TABLE IF NOT EXISTS job_search_dirty (job_id TEXT PRIMARY KEY);
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_ai AFTER INSERT ON scraped_jobs BEGIN
+          INSERT OR IGNORE INTO job_search_dirty (job_id) VALUES (NEW.job_id);
+        END;
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_au AFTER UPDATE OF job_id, title, company, skills_json, summary, description ON scraped_jobs
+          WHEN OLD.job_id IS NOT NEW.job_id OR OLD.title IS NOT NEW.title OR OLD.company IS NOT NEW.company
+            OR OLD.skills_json IS NOT NEW.skills_json OR OLD.summary IS NOT NEW.summary OR OLD.description IS NOT NEW.description
+        BEGIN
+          DELETE FROM job_search_text WHERE job_id = OLD.job_id;
+          INSERT OR IGNORE INTO job_search_dirty (job_id) VALUES (NEW.job_id);
+        END;
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_reactivated AFTER UPDATE OF is_active ON scraped_jobs
+          WHEN NEW.is_active = 1 AND OLD.is_active IS NOT 1
+        BEGIN
+          INSERT OR IGNORE INTO job_search_dirty (job_id) VALUES (NEW.job_id);
+        END;
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_ad AFTER DELETE ON scraped_jobs BEGIN
+          DELETE FROM job_search_text WHERE job_id = OLD.job_id;
+        END;
+      `,
+    },
   ];
 
   console.log("[boot] migrations: checking schema");
@@ -13228,9 +13270,10 @@ async function boardPageResponse(req, { measure = null, nowSec = null, warmOrder
     // OMITTED. The tier leads the order (buildOrderKeys' `search`), ATS match breaks ties. The term's
     // synonyms are the scorer's own confirmed map (CC3), with equal weight.
     const searchPhrases = rawQuery ? searchVariants(rawQuery, atsSynonyms()) : [];
-    const boardSearch   = searchPhrases.length ? boardSearchSql(searchPhrases) : null;
-    const keyFilter = boardSearch ? `AND ${boardSearch.sql} IS NOT NULL` : '';
-    const keyArgs   = boardSearch ? boardSearch.params : [];
+    const boardSearch   = searchPhrases.length ? boardSearchSql(searchPhrases, { stored: true }) : null;   // 47r: migration 288's stored text
+    // ⭐ 47r · the WHERE is the search's set-based filter (the stored text matched once a statement), not the per-posting tier
+    const keyFilter = boardSearch ? `AND ${boardSearch.filter.sql}` : '';
+    const keyArgs   = boardSearch ? boardSearch.filter.params : [];
     // Location (opt-in) — ⛔ D29: NOT `sj.location LIKE %x%` ANY MORE. That substring matched "IN"
     // inside Washington and Berlin, "MA" inside Omaha and "CA" inside Canada, and found none of 370
     // San Francisco rows for "Bay Area" (D27). The text is RESOLVED into the tag vocabulary instead
@@ -17940,6 +17983,8 @@ app.listen(PORT, () => {
   const queued = atlasQueueLength(db);
   if (queued) console.log(`[atlas live] ${queued} posting(s) queued at boot — counted in the background`);
   startAtlasDrainer(db);
+  // ⭐ 47r · the board search's stored text, filled in small batches in the background (services/jobs/boardSearch.js).
+  if (process.env.SEARCH_TEXT_FILL !== "off") startSearchTextFill(db);
   console.log("[boot] scheduling background browser probe");
   probeBrowserAvailability().then(r => {
     if (r.available) console.log(`[server] browser ready — source=${r.source}`);

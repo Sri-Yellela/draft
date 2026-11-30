@@ -74,7 +74,8 @@ test("⛔ there is NO second synonym table: the board's search reads loadConfirm
 test("⛔ the substring filter is GONE from the board", () => {
   const src = fs.readFileSync("server.js", "utf8");
   assert.doesNotMatch(src, /sj\.title LIKE \? OR sj\.company LIKE \? OR sj\.description LIKE \?/);
-  assert.match(src, /const keyFilter = boardSearch \? `AND \$\{boardSearch\.sql\} IS NOT NULL` : '';/);
+  // ⭐ 47r: the WHERE is the search's set-based filter over the stored text (test/a47rSearchStored pins it equals the tier)
+  assert.match(src, /const keyFilter = boardSearch \? `AND \$\{boardSearch\.filter\.sql\}` : '';/);
   assert.match(src, /buildOrderKeys\(sort, richFilters\.rank\.keys,\s*\{ fit: fitRequested, search: boardSearch, established: richFilters\.established\.keys,\s*ineligible: ineligibleOrderKey\(boardEligInputs\.defaults\), ghost: boardHasGhosts, skillTier: boardSkillTier,[\s\S]*?contextual: flagOn\(db, BOARD_CONTEXTUAL_FLAG\) \}\)/);
   // ^ 45p D184 B-8 (0e4f5b0c): the order also takes skillTier after ghost (pin moved on purpose).
   assert.match(src, /registerBoardSearch\(db\);/);

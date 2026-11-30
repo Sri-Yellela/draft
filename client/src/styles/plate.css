@@ -93,6 +93,7 @@
   --pl-at-foot: #D9D2CC;          /* the footer's links, the next volume's name (on ink) */
   --pl-at-foot-dim: #B7AEA7;      /* the footer's line, THE VOLUMES, the next volume's tag (on ink) */
   --pl-at-navy-k: #AEBBD0;        /* a navy callout's kicker */
+  --pl-at-on-navy: #FFFFFF;       /* a navy callout's text */
   --pl-at-arrow: #F2C14E;         /* the arrow in a navy callout's code line */
   --pl-at-slash: #9A928C;
   --pl-at-start-tint: #EEF4F1; --pl-at-master-tint: #F3ECF4;   /* the field card's stage strips (Build / Deepen = IV / clay tints) */
@@ -388,7 +389,8 @@
   --pl-lit-deep: light-dark(#2F5446, #9FD3BE); --pl-lit-soft: light-dark(#9FD3BE, #2F5446);
   /* the ink footer / ink volumes column and the navy callout: their light-literal text read 1.4 : 1 once ink turned light */
   --pl-at-foot: color-mix(in srgb, var(--pl-on-ink) 85%, var(--pl-ink)); --pl-at-foot-dim: color-mix(in srgb, var(--pl-on-ink) 70%, var(--pl-ink));
-  --pl-at-navy-k: color-mix(in srgb, var(--pl-on-clay) 80%, var(--pl-r4)); --pl-at-arrow: light-dark(#F2C14E, var(--pl-on-clay));
+  --pl-at-on-navy: light-dark(#FFFFFF, #161412);   /* ⛔ 47r: r4 is navy in light, a pale blue in dark */
+  --pl-at-navy-k: color-mix(in srgb, var(--pl-at-on-navy) 80%, var(--pl-r4)); --pl-at-arrow: light-dark(#F2C14E, var(--pl-on-clay));
 }
 
 /* Region palettes a page or a component can wear. Clay (I) is a REGION here only on Atlas pages — never a sector. */
@@ -420,7 +422,7 @@
   --pl-card: #262220; --pl-card-veil: color-mix(in srgb, #262220 85%, transparent);
   --pl-ink: #EFE8E0; --pl-ink-soft: #CFC6BC; --pl-muted: #A39A90; --pl-muted-2: #8F867D; --pl-rule: #3A3430; --pl-rule-2: #3A3430;
   --pl-clay: #E27A57; --pl-clay-hover: #EC8E6E; --pl-clay-text: #F0A487; --pl-clay-tint: #3A2219;
-  --pl-lit: #7DB39A; --pl-on-ink: #161412; --pl-on-clay: #1B1B1B;
+  --pl-lit: #7DB39A; --pl-on-ink: #161412; --pl-on-clay: #1B1B1B; --pl-at-on-navy: #161412; --pl-at-navy-k: color-mix(in srgb, #161412 80%, var(--pl-r4));
   --pl-shade: #000000;
   --pl-s1: 2px 2px 0 #000000, 2px 2px 0 1.5px #3A3430; --pl-s3: 3px 3px 0 #000000, 3px 3px 0 1.5px #3A3430;
   --pl-s4: 4px 4px 0 #000000, 4px 4px 0 1.5px #3A3430; --pl-s5: 5px 5px 0 #000000, 5px 5px 0 1.5px #3A3430;

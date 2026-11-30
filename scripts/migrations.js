@@ -7604,4 +7604,46 @@ export const MIGRATIONS = [
         CREATE INDEX IF NOT EXISTS idx_lesson_progress_course ON lesson_progress(user_id, course_id);
       `,
     },
+    {
+      // ⭐ 47r: the board search's stored normalised text (services/jobs/boardSearch.js fillSearchText). Derived data only —
+      // dropping it costs speed, never an answer (a missing row falls back to the JS tier).
+      id: "288_job_search_text",
+      sql: `
+        CREATE TABLE IF NOT EXISTS job_search_text (
+          id       INTEGER PRIMARY KEY,
+          job_id   TEXT    NOT NULL UNIQUE,
+          title    TEXT    NOT NULL DEFAULT '',
+          company  TEXT    NOT NULL DEFAULT '',
+          skills   TEXT    NOT NULL DEFAULT ''
+        );
+        -- the description tier: the normalised summary + description, indexed only (no copy kept); its tokens are
+        -- tierOfRow's words ([a-z0-9+#] runs), so a phrase query is the same whole-word rule
+        CREATE VIRTUAL TABLE IF NOT EXISTS job_search_fts USING fts5(
+          summary, description, content='', contentless_delete=1, tokenize="unicode61 tokenchars '+#'"
+        );
+        CREATE TRIGGER IF NOT EXISTS job_search_text_ad AFTER DELETE ON job_search_text BEGIN
+          DELETE FROM job_search_fts WHERE rowid = OLD.id;
+        END;
+        -- the postings to (re-)store: inserted, changed, or active again since the boot sweep
+        CREATE TABLE IF NOT EXISTS job_search_dirty (job_id TEXT PRIMARY KEY);
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_ai AFTER INSERT ON scraped_jobs BEGIN
+          INSERT OR IGNORE INTO job_search_dirty (job_id) VALUES (NEW.job_id);
+        END;
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_au AFTER UPDATE OF job_id, title, company, skills_json, summary, description ON scraped_jobs
+          WHEN OLD.job_id IS NOT NEW.job_id OR OLD.title IS NOT NEW.title OR OLD.company IS NOT NEW.company
+            OR OLD.skills_json IS NOT NEW.skills_json OR OLD.summary IS NOT NEW.summary OR OLD.description IS NOT NEW.description
+        BEGIN
+          DELETE FROM job_search_text WHERE job_id = OLD.job_id;
+          INSERT OR IGNORE INTO job_search_dirty (job_id) VALUES (NEW.job_id);
+        END;
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_reactivated AFTER UPDATE OF is_active ON scraped_jobs
+          WHEN NEW.is_active = 1 AND OLD.is_active IS NOT 1
+        BEGIN
+          INSERT OR IGNORE INTO job_search_dirty (job_id) VALUES (NEW.job_id);
+        END;
+        CREATE TRIGGER IF NOT EXISTS scraped_jobs_search_text_ad AFTER DELETE ON scraped_jobs BEGIN
+          DELETE FROM job_search_text WHERE job_id = OLD.job_id;
+        END;
+      `,
+    },
   ];

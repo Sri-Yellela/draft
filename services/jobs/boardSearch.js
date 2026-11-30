@@ -170,10 +170,130 @@ export function registerBoardSearch(db) {
  */
 const STAMP_SQL = `(COALESCE(sj.updated_at, '') || '|' || COALESCE(octet_length(sj.title), '') || '|' || COALESCE(octet_length(sj.company), '')
   || '|' || COALESCE(octet_length(sj.skills_json), '') || '|' || COALESCE(octet_length(sj.summary), '') || '|' || COALESCE(octet_length(sj.description), ''))`;
-export function boardSearchSql(variants) {
+/** @param stored  true when the database has migration 288's job_search_text / job_search_fts (server.js always does);
+ *                false keeps the JS tier alone — a bare test database, or a handle opened before the migration. */
+export function boardSearchSql(variants, { stored = false } = {}) {
+  const js = `${SEARCH_TIER_FN}(sj.job_id, ${STAMP_SQL}, sj.title, sj.company, sj.skills_json, sj.summary, `
+    + `CASE WHEN ${SEARCH_CACHED_FN}(sj.job_id, ${STAMP_SQL}) THEN NULL ELSE sj.description END, ?)`;
+  const jsParams = [JSON.stringify(variants)];
+  const w = (variants || []).map(v => ` ${v} `);
+  if (!w.length || !stored) return { sql: js, params: jsParams, filter: { sql: `${js} IS NOT NULL`, params: jsParams } };
+  // ⭐ 47r (owner 11-30: "the main search is broken … returns nothing"): the STORED text, matched in SQLite. At 49k active
+  // postings the per-job cache below (20k) wiped itself on every search, so each new word re-normalised every description
+  // in JS — 10–13 s a search, 48 s for the facets, measured on the 100k fixture, with the board empty all the while.
+  // job_search_text holds each posting's normalised title / company / skills (small: a scan of it is milliseconds), and
+  // job_search_fts the normalised summary and description as a contentless FTS5 index — its tokens are tierOfRow's words
+  // ([a-z0-9+#] runs), so a phrase query is the same whole-word rule. Triggers on scraped_jobs drop a posting whose text
+  // changed, so a stored row IS fresh. A posting not stored yet falls through to the JS tier: the same answer, the old cost.
+  const p = [];
+  const any = (col, test) => w.map((v) => { p.push(v); return test(col); }).join(" OR ");
+  const fts = `t.id IN (SELECT rowid FROM ${SEARCH_FTS_TABLE} WHERE ${SEARCH_FTS_TABLE} MATCH ?)`;
+  // the tier (the ORDER key and the projection — computed for the rows the filter kept)
+  const tierSql = `(SELECT CASE WHEN ${any("t.title", c => `instr(${c}, ?) = 1`)} THEN 1`
+    + ` WHEN ${any("t.title", c => `instr(${c}, ?) > 0`)} THEN 2`
+    + ` WHEN ${any("t.company", c => `instr(${c}, ?) > 0`)} OR ${any("t.skills", c => `instr(${c}, ?) > 0`)} THEN 3`
+    + ` WHEN ${(p.push(ftsQuery(variants)), fts)} THEN 4 ELSE 0 END FROM ${SEARCH_TEXT_TABLE} t WHERE t.job_id = sj.job_id)`;
+  const tierParams = p.splice(0);
+  // the filter (the WHERE): the stored set, matched once per statement rather than once per posting
+  const setSql = `SELECT t.job_id FROM ${SEARCH_TEXT_TABLE} t WHERE ${any("t.title", c => `instr(${c}, ?) > 0`)}`
+    + ` OR ${any("t.company", c => `instr(${c}, ?) > 0`)} OR ${any("t.skills", c => `instr(${c}, ?) > 0`)}`
+    + ` UNION SELECT t.job_id FROM ${SEARCH_TEXT_TABLE} t WHERE ${(p.push(ftsQuery(variants)), fts)}`;
+  const setParams = p.splice(0);
   return {
-    sql: `${SEARCH_TIER_FN}(sj.job_id, ${STAMP_SQL}, sj.title, sj.company, sj.skills_json, sj.summary, `
-       + `CASE WHEN ${SEARCH_CACHED_FN}(sj.job_id, ${STAMP_SQL}) THEN NULL ELSE sj.description END, ?)`,
-    params: [JSON.stringify(variants)],
+    sql: `NULLIF(COALESCE(${tierSql}, ${js}), 0)`,
+    params: [...tierParams, ...jsParams],
+    filter: {
+      // ⛔ a CASE, not `NOT EXISTS (…) AND js IS NOT NULL`: SQLite evaluated the JS function first in that AND — every
+      // posting paid the old cost again (4.3 s, measured). The CASE runs the JS tier only for a posting not stored; as a
+      // per-posting OR it cost 380 ms, as a second set ~200 ms (100k fixture).
+      // Both halves are SETS, built once a statement (the unstored half is the JS tier over postings not stored yet).
+      sql: `(sj.job_id IN (${setSql}) OR sj.job_id IN (SELECT sj.job_id FROM scraped_jobs sj WHERE CASE WHEN EXISTS (SELECT 1 FROM ${SEARCH_TEXT_TABLE} t WHERE t.job_id = sj.job_id) THEN 0 ELSE ${js} IS NOT NULL END))`,
+      params: [...setParams, ...jsParams],
+    },
   };
+}
+
+/** The FTS5 query for the phrases: each a quoted phrase (normalised text holds no quote), OR'd — equal weight. */
+export function ftsQuery(variants) {
+  return (variants || []).map(v => `"${String(v).replace(/"/g, '""')}"`).join(" OR ");
+}
+
+// ─── the stored normalised text (47r) ────────────────────────────────────────────────────────────
+export const SEARCH_TEXT_TABLE = "job_search_text";
+export const SEARCH_FTS_TABLE = "job_search_fts";
+export const SEARCH_DIRTY_TABLE = "job_search_dirty";
+
+/** One posting's stored fields: tierOfRow's, skills joined by "|" so no phrase spans two skills. The summary and the
+ *  description stay two FTS columns: a phrase never spans columns, as tierOfRow's " summary  description " never does. */
+export function searchTextRow(title, company, skillsJson, summary, description) {
+  const r = normaliseRow(title, company, skillsJson, "", "");
+  return { title: r.title, company: r.company, skills: r.skills.length ? `|${r.skills.join("|")}|` : "",
+    summary: normaliseSearchText(summary), description: normaliseSearchText(description) };
+}
+
+function storeRows(db, rows) {
+  const put = db.prepare(`INSERT OR IGNORE INTO ${SEARCH_TEXT_TABLE} (job_id, title, company, skills) VALUES (?, ?, ?, ?)`);
+  const putFts = db.prepare(`INSERT INTO ${SEARCH_FTS_TABLE} (rowid, summary, description) VALUES (?, ?, ?)`);
+  let n = 0;
+  db.transaction(() => {
+    for (const r of rows) {
+      const t = searchTextRow(r.title, r.company, r.skills_json, r.summary, r.description);
+      const res = put.run(String(r.job_id), t.title, t.company, t.skills);
+      if (res.changes) { putFts.run(res.lastInsertRowid, t.summary, t.description); n++; }
+    }
+  })();
+  return n;
+}
+
+const COLS = "sj.rowid AS rid, sj.job_id, sj.title, sj.company, sj.skills_json, sj.summary, sj.description";
+const sweepAt = new WeakMap();   // db → the backfill sweep's last scraped_jobs rowid (per process: a boot sweeps once)
+
+/**
+ * One batch of work: the dirty queue first (postings inserted, changed or re-activated since), then the boot sweep over the
+ * active postings in rowid order. Each batch reads and writes at most `limit` postings.
+ * @returns { stored, dirty, swept, done } — done when the sweep has finished and the queue is empty
+ */
+export function fillSearchText(db, { limit = 40 } = {}) {
+  const ids = db.prepare(`SELECT job_id FROM ${SEARCH_DIRTY_TABLE} LIMIT ?`).all(limit).map(r => r.job_id);
+  let stored = 0, swept = 0;
+  if (ids.length) {
+    const marks = ids.map(() => "?").join(",");
+    const rows = db.prepare(`SELECT ${COLS} FROM scraped_jobs sj WHERE sj.job_id IN (${marks}) AND sj.is_active = 1
+       AND NOT EXISTS (SELECT 1 FROM ${SEARCH_TEXT_TABLE} t WHERE t.job_id = sj.job_id)`).all(...ids);
+    stored += storeRows(db, rows);
+    db.prepare(`DELETE FROM ${SEARCH_DIRTY_TABLE} WHERE job_id IN (${marks})`).run(...ids);
+  }
+  const room = limit - ids.length;
+  let at = sweepAt.get(db) ?? 0;
+  if (room > 0 && at !== Infinity) {
+    const page = db.prepare(`SELECT sj.rowid AS rid, sj.job_id FROM scraped_jobs sj WHERE sj.rowid > ? AND sj.is_active = 1 ORDER BY sj.rowid LIMIT ?`).all(at, room);
+    if (!page.length) at = Infinity;
+    else {
+      at = page[page.length - 1].rid; swept = page.length;
+      const want = page.filter(r => !db.prepare(`SELECT 1 FROM ${SEARCH_TEXT_TABLE} WHERE job_id = ?`).get(r.job_id)).map(r => r.rid);
+      if (want.length) stored += storeRows(db, db.prepare(`SELECT ${COLS} FROM scraped_jobs sj WHERE sj.rowid IN (${want.map(() => "?").join(",")})`).all(...want));
+    }
+    sweepAt.set(db, at);
+  }
+  return { stored, dirty: ids.length, swept, done: at === Infinity && ids.length < limit };
+}
+
+/**
+ * The background filler: small batches (each well under 100 ms of the one thread — memory: board reads freeze the site),
+ * back to back while there is work, then a look at the dirty queue every 15 s. Returns stop().
+ */
+export function startSearchTextFill(db, { batch = 40, busyMs = 30, idleMs = 15000, log = console } = {}) {
+  let timer = null, stopped = false, total = 0, t0 = Date.now();
+  const tick = () => {
+    if (stopped) return;
+    let r = { stored: 0, done: true };
+    try { r = fillSearchText(db, { limit: batch }); } catch (err) { log.warn?.(`[search-text] fill failed: ${err.message}`); }
+    total += r.stored;
+    if (r.done && total) { log.log?.(`[search-text] stored ${total} posting(s) in ${Math.round((Date.now() - t0) / 1000)} s`); total = 0; }
+    if (r.done) t0 = Date.now() + idleMs;
+    timer = setTimeout(tick, r.done ? idleMs : busyMs);
+    timer.unref?.();
+  };
+  timer = setTimeout(tick, busyMs); timer.unref?.();
+  return () => { stopped = true; clearTimeout(timer); };
 }
