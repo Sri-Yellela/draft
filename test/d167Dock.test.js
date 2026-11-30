@@ -180,7 +180,9 @@ test("d197ShellPlace → D204 (real Chrome): on the market the dock ON TOP at ev
     assert.equal(r.place, "top", s); assert.equal(r.bar, false); assert.equal(r.dockPosition, "fixed");
     assert.equal(Math.round(r.dock.top), 10, `${s}: 10 px from the top`);
     assert.ok(Math.abs(r.dock.left + r.dock.right - r.vw) <= 2, `${s}: centred (${r.dock.left} / ${r.dock.right})`);
-    assert.equal(r.shellPadTop, "84px", `${s}: the content starts under the dock`); assert.equal(r.shellPadLeft, "0px");
+    // ⛔ 47r (changed on purpose, owner 11-30 17dac5f8): the dock floats over the market map — the shell drops its 84 px pad and the
+    // map's own empty sea band (--pl-finder-band) keeps the dock clear of the land
+    assert.equal(r.shellPadTop, "0px", `${s}: the market's map runs under the floating dock`); assert.equal(r.shellPadLeft, "0px");
     assert.ok(r.dock.bottom <= 84, `${s}: the dock fits the pad (${r.dock.bottom})`);
     assert.equal(r.areaNav, null, `${s}: the market draws no area nav (owner 11-30: no section button, no Import dropdown, no drafts count)`);
     assert.ok(r.scrollW <= r.vw, `${s}: no sideways scroll (${r.wide})`);
@@ -191,7 +193,7 @@ test("d197ShellPlace → D204 (real Chrome): on the market the dock ON TOP at ev
   const L = out["1280"].node.pinnedLeft, R = out["1280"].node.pinnedRight;
   assert.equal(L.rest.place, "side"); assert.equal(L.rest.side, "left");
   assert.equal(Math.round(L.rest.dock.left), 10); assert.equal(L.rest.shellPadLeft, "78px");
-  assert.ok(L.peek.left >= L.peek.dockRight + 8, "pinned left: the peek beside the strip");
+  assert.ok(L.peek.left >= L.peek.dockRight + 8, `pinned left: the peek beside the strip (${JSON.stringify(L.peek)})`);
   assert.deepEqual(L.peek.pref, [["auto", "false"], ["left", "true"], ["right", "false"]], "the setting says left");
   assert.equal(R.rest.place, "side"); assert.equal(R.rest.side, "right");
   assert.equal(Math.round(R.rest.vw - R.rest.dock.right), 10, "pinned right: 10 px from the right");

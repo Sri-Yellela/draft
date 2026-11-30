@@ -113,7 +113,9 @@ test("d163DockOwnGutterVerticallyCentred → D167, the other screens (real Chrom
       assert.ok(m.dock.left > 0 && m.dock.right <= m.group.left, `${s} ${w}: left of the content`);
     } else if (m.place === "top") {
       assert.equal(m.dock.top, 10, `${s} ${w}: 10 px from the top (${m.dock.top})`);   // ⛔ D204: on top where the page's top is free
-      assert.ok(m.dock.bottom <= m.group.top, `${s} ${w}: above the content (${m.dock.bottom} vs ${m.group.top})`);
+      // ⛔ 47r (changed on purpose, owner 11-30 17dac5f8): on the market the dock floats over the map's empty sea band
+      if (s === "market") assert.ok(m.group.top <= m.dock.top, `${s} ${w}: the map runs under the floating dock (${m.group.top} vs ${m.dock.top})`);
+      else assert.ok(m.dock.bottom <= m.group.top, `${s} ${w}: above the content (${m.dock.bottom} vs ${m.group.top})`);
     } else {
       assert.ok(m.dock.top >= m.vh - 90, `${s} ${w}: the bottom bar at the foot (${m.dock.top} of ${m.vh})`);
     }

@@ -639,8 +639,11 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
     if (at === "side") {
       const top = Math.max(12, Math.min(window.innerHeight - h - 12, r.top + r.height / 2 - h / 2));
       // ⛔ D204: beside the strip — right of a left dock, left of a right dock
-      if (document.documentElement.getAttribute("data-dock-side") === "right") setPeekPos({ top, left: Math.round((d ? d.left : r.left) - w - 10) });
-      else setPeekPos({ top, left: Math.round((d ? d.right : r.right) + 10) });
+      // ⛔ 47r: beside the OPENED strip (196 px, AppNav.css) — the peek opens the strip, and measured mid-widening its edge sat
+      // under the widened strip (d167 pinnedLeft)
+      const OPEN_W = 196;
+      if (document.documentElement.getAttribute("data-dock-side") === "right") setPeekPos({ top, left: Math.round((d ? Math.min(d.left, d.right - OPEN_W) : r.left) - w - 10) });
+      else setPeekPos({ top, left: Math.round((d ? Math.max(d.right, d.left + OPEN_W) : r.right) + 10) });
     } else if (at === "top") {
       // ⛔ D204: under the top dock, its middle on the picture's
       setPeekPos({ top: Math.round((d ? d.bottom : r.bottom) + 10), left: Math.round(Math.max(12, Math.min(vw - w - 12, r.left + r.width / 2 - w / 2))) });

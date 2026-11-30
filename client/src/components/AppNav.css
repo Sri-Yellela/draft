@@ -105,7 +105,7 @@ button.appnav-item { border: 0; background: transparent; font-family: inherit; }
 }
 .appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__label {
   font-size: 13px; opacity: 0; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none;
-  display: none; text-align: center;
+  display: block; max-width: 100%; overflow: hidden;   /* ⛔ 47r: always in the row (hidden by opacity), so opening the strip never makes a row taller and moves the item under the pointer */ text-align: center;
 }
 .appnav-plate > nav[data-nav-dock][data-place="side"]:is(:hover, :focus-within, [data-open="true"]) .pl-dock__label { display: block; }
 .appnav-plate > nav[data-nav-dock][data-place="side"]:hover .pl-dock__label,
