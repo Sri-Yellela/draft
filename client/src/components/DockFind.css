@@ -41,3 +41,4 @@
 .df__panel { display: flex; flex-direction: column; gap: 10px; }
 .df[data-anchored] .df__panel { align-self: center; width: min(100%, 440px); box-sizing: border-box; max-height: calc(100vh - 120px); overflow-y: auto; padding: 10px 12px;
   background: var(--pl-paper); border: 1.5px solid var(--pl-ink); border-radius: 14px; box-shadow: var(--pl-s3); }
+.df__none { margin: 6px 0; font-size: var(--pl-t-pg-12); color: var(--pl-muted); }   /* 47r: a search that found no name says so (never a blank panel) */

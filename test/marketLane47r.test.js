@@ -20,7 +20,8 @@ test("marketLaneOneRow — search · The deck · sort · Import a job · Starred
 
 test("marketLaneSearchIsTheBoardsLocalSearch — the field writes localSearch (the board's debounced refetch)", () => {
   const s = fn("MarketLaneSearch");
-  assert.match(s, /const \{ localSearch, setLocalSearch \} = useJobBoard\(\)/);
+  assert.match(s, /const \{ localSearch, applyBarFilters \} = useJobBoard\(\)/);
+  assert.match(s, /const setLocalSearch = \(v\) => applyBarFilters\(\{ query: v \}, \{ fields: \["query"\] \}\)/);
   assert.match(s, /onChange=\{\(e\) => setLocalSearch\(e\.target\.value\)\}/);
   assert.match(s, /aria-label="Search the postings"/);
 });

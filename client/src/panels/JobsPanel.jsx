@@ -1523,6 +1523,8 @@ export default function JobsPanel({ user, onUserChange, refreshKey = 0, isActive
 
   latestSnapshotRef.current = makeProfileSnapshot();
 
+  const barQueryRef = useRef("");   // ⛔ 47r: this visit's search (the dock's or the lane's), kept across a profile restore
+  barQueryRef.current = barFilters?.query || "";
   const applyProfileSnapshot = useCallback((snapshot, profileKey = null) => {
     // Do NOT restore stale job rows from cache — they cause the "jobs appear then vanish"
     // flicker when the fresh fetch arrives with a filtered subset. Filter settings and
@@ -1547,7 +1549,9 @@ export default function JobsPanel({ user, onUserChange, refreshKey = 0, isActive
     // into it this visit (barFilters → localSearch; nothing writes localSearch back into the box), so a restored search
     // was an INVISIBLE filter: the owner's profile had `localSearch: "micro1"` saved, and every Home load asked for
     // `localSearch=micro1&job_functions=engineering` → the one micro1 posting, under an empty-looking search box.
-    setLocalSearch("");
+    // ⛔ 47r: "this visit's" search survives the restore — a search the dock handed over as the board mounted (barFilters.query,
+    // applied before the profile arrived) was wiped here, so the dock's search returned the whole board, unsearched.
+    setLocalSearch(String(barQueryRef.current || ""));
     setSortBy(sortFromCachedSnapshot(snapshot));
     // Restore every committed filter through the single writer, and re-stage the drawer to match, so
     // reopening it shows the filters the board is actually applying. Hand-listing them here is what

@@ -152,6 +152,34 @@ export function SignedInElsewhere({ user, admin = false }) {
     </div>
   );
 }
+// ⛔⛔ 47r (owner 11-30: "the main search is broken, i tried various searches and all of them are broken and returns nothing") ·
+// THE DOCK'S SEARCH REACHES THE BOARD AGAIN. The dock (DockFind) hands its words over through lib/boardSearch.js; the ONLY
+// listener was BoardSearchBar, and 47q-MARKET retired the market's search row — BoardSearchBar has been mounted nowhere since,
+// so every dock search (Filter the postings ↵, Search everywhere, a role or a skill picked, the extension's ?search=) was
+// stored and announced to nobody. The listener is now its own headless piece, mounted with the market (MarketSectionSlot).
+// A role or a skill waits until the board has published its headline (the patch it applies) — never dropped.
+export function useHandedBoardSearch() {
+  const { applyBarFilters, boardHeadline } = useJobBoard();
+  const waiting = useRef(null);
+  const apply = useRef(null);
+  apply.current = (d) => {
+    if (!d) return;
+    if (d.query != null) { applyBarFilters({ query: String(d.query) }, { fields: ["query"] }); return; }
+    if (!(d.role || d.tech)) return;
+    if (!boardHeadline?.onPatch) { waiting.current = d; return; }
+    waiting.current = null;
+    if (d.role) boardHeadline.onPatch({ subcategory: d.role.id, category: d.role.categoryId });
+    else boardHeadline.onPatch({ tech: d.tech.name });
+  };
+  useEffect(() => {
+    apply.current(takePendingBoardSearch());
+    const on = (e) => { takePendingBoardSearch(); apply.current(e.detail); };
+    window.addEventListener(BOARD_SEARCH_EVENT, on);
+    return () => window.removeEventListener(BOARD_SEARCH_EVENT, on);
+  }, []);
+  useEffect(() => { if (waiting.current && boardHeadline?.onPatch) apply.current(waiting.current); }, [boardHeadline]);
+}
+function BoardSearchListener() { useHandedBoardSearch(); return null; }
 // The board's search field. A separate component purely because AppDashboard RENDERS
 // <JobBoardProvider> and therefore sits outside it — useJobBoard() called up there would read a
 // null context. This is the smallest thing that can live inside the provider and still hand the
@@ -165,20 +193,7 @@ export function SignedInElsewhere({ user, admin = false }) {
 // Search button; the landing page keeps UnifiedSearchBar).
 function BoardSearchBar(props) {
   const { applyBarFilters, boardHeadline } = useJobBoard();
-  // ⭐ 45n: a search handed over by the dock (lib/boardSearch.js) — waiting when the board mounts, or announced while it is up.
-  const applyHanded = useRef(null);
-  applyHanded.current = (d) => {
-    if (!d) return;
-    if (d.query != null) applyBarFilters({ query: String(d.query) }, { fields: ["query"] });
-    else if (d.role && boardHeadline?.onPatch) boardHeadline.onPatch({ subcategory: d.role.id, category: d.role.categoryId });
-    else if (d.tech && boardHeadline?.onPatch) boardHeadline.onPatch({ tech: d.tech.name });
-  };
-  useEffect(() => {
-    applyHanded.current(takePendingBoardSearch());
-    const on = (e) => { takePendingBoardSearch(); applyHanded.current(e.detail); };
-    window.addEventListener(BOARD_SEARCH_EVENT, on);
-    return () => window.removeEventListener(BOARD_SEARCH_EVENT, on);
-  }, []);
+  useHandedBoardSearch();
   return (
     <BoardSearch
       {...props}
@@ -524,7 +539,9 @@ function SortIconButton() {
 // refetch — title, company and description); opened it covers the lane, Esc or leaving it empty retracts it. A search that
 // is still applied keeps the lane's search showing its words (never an invisible filter).
 function MarketLaneSearch({ open, setOpen }) {
-  const { localSearch, setLocalSearch } = useJobBoard();
+  const { localSearch, applyBarFilters } = useJobBoard();
+  // one writer for the board's search words (barFilters.query → JobsPanel's localSearch), the same the dock's search uses
+  const setLocalSearch = (v) => applyBarFilters({ query: v }, { fields: ["query"] });
   const inputRef = useRef(null);
   useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
   const close = () => setOpen(false);
@@ -614,6 +631,7 @@ function MarketSectionSlot({ deck, index }) {
   return (
     <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
       <section className="pl-finder-section" id="bearing" aria-label="Your bearing and the postings" data-market-section="">
+        <BoardSearchListener/>
         <BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>
         {index}
         <MarketPagerSlot />

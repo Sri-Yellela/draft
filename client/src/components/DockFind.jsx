@@ -90,7 +90,11 @@ export default function DockFind({ onClose, market = false }) {
   const openPanel = (key) => { board?.setBoardPanel?.((current) => nextBoardPanel(current, key)); onClose?.(); requestAnimationFrame(() => document.getElementById("bearing")?.scrollIntoView?.({ block: "start", behavior: "smooth" })); };
   const onKeyDown = (e) => { if (e.key === "Enter") { e.preventDefault(); if (e.shiftKey || scope === "everywhere") everywhere(); else if (scope === "page") filterPage(); } };
   const SCOPES = [market ? ["page", "This page"] : null, ["companies", "Companies"], ["atlas", "Atlas"], ["everywhere", "Everywhere"]].filter(Boolean);
-  const show = (k) => scope === k || scope === "everywhere";
+  // ⛔ 47r (owner 11-30: "all of them are broken and returns nothing"): on the market the default scope is This page, and it
+  // showed ONLY the page group — every company, role, skill and Atlas answer was hidden until another scope was pressed. This
+  // page now lists them under its own group; a named scope still narrows to itself.
+  const show = (k) => scope === k || scope === "everywhere" || scope === "page";
+  const wide = scope === "everywhere" || scope === "page";
   return (
     <div className="df" ref={box} role="search" aria-label="Search draft" data-dock-find="" data-anchored={at ? "true" : undefined}
       style={at ? { left: at.left, top: at.top, width: at.width } : undefined}>
@@ -126,7 +130,13 @@ export default function DockFind({ onClose, market = false }) {
               <span className="df__kind df__kind--co">PERSON</span><b>{p.name}</b>{p.label ? <span className="df__sub">{p.label}</span> : null}</button>)}
           </div>
         ) : null}
-        {scope === "everywhere" && (g?.roles?.length || g?.technologies?.length) ? (
+        {wide && g?.titles?.length ? (
+          <div className="df__group" data-find-group="titles"><span className="df__k">JOB TITLES</span>
+            {g.titles.slice(0, 4).map((t) => <button key={t.value} type="button" className="df__hit" onClick={() => { requestBoardSearch({ query: t.value }); if (!market) navigate("/app/jobs"); onClose?.(); }}>
+              <span className="df__kind">TITLE</span><b>{t.value}</b>{t.count != null ? <span className="df__sub">{t.count} open</span> : null}</button>)}
+          </div>
+        ) : null}
+        {wide && (g?.roles?.length || g?.technologies?.length) ? (
           <div className="df__group" data-find-group="roles"><span className="df__k">ROLES · TECHNOLOGIES</span>
             {(g.roles || []).slice(0, 3).map((r) => <button key={r.id} type="button" className="df__hit" onClick={() => { requestBoardSearch({ role: { id: r.id, categoryId: r.categoryId } }); navigate("/app/jobs"); onClose?.(); }}>
               <span className="df__kind">ROLE</span><b>{r.name}</b>{r.category ? <span className="df__sub">{r.category}</span> : null}</button>)}
@@ -140,6 +150,8 @@ export default function DockFind({ onClose, market = false }) {
               <span className="df__kind df__kind--at">ATLAS</span><b>{e.name}</b>{e.kind ? <span className="df__sub">{e.kind}</span> : null}</button>)}
           </div>
         ) : null}
+        {g && q.trim().length >= 2 && !entries.length && !(g.companies?.length || g.people?.length || g.roles?.length || g.technologies?.length || g.titles?.length)
+          ? <p className="df__none" data-find-none="">No company, role, skill or entry by that name — ↵ searches the postings{market ? " on this page" : ""} for it.</p> : null}
         {scope === "everywhere" ? <button type="button" className="df__hit" onClick={everywhere}><span className="df__kind">JOBS</span><b>Search every posting for “{boardQueryOf(parsed) || "…"}”</b></button> : null}
       </div>
       <span className="df__k df__help">↵ {market ? "FILTER THIS PAGE" : "SEARCH"} · ⇧↵ SEARCH EVERYWHERE · ESC RETRACTS THE DOCK</span>
