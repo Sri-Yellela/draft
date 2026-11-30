@@ -271,7 +271,7 @@ export const PLATE_REGISTRY = [
   { name: "PassportIdentity", file: "Person.jsx", group: "Person",
     states: four({ name: "Maya Chen", headline: "Frontend engineer · checkout flows and design systems", region: "V", level: "only_me", open: "Open to work · referrals welcome",
       fields: [{ label: "HANDLE", value: "/in/maya-chen" }, { label: "FITS", value: "Frontend · mid · also Design systems" }, { label: "LOCATION · YEARS", value: "Boston, MA · 4 years" }] },
-      "Upload your résumé and your passport fills itself.", { partial: { state: "partial", name: "Maya Chen", level: "public", fields: [{ label: "HANDLE", value: null }] } }),
+      "Upload your résumé and your profile fills itself.", { partial: { state: "partial", name: "Maya Chen", level: "public", fields: [{ label: "HANDLE", value: null }] } }),
     extremes: { name: LONG, headline: LONG, level: "public", fields: [{ label: "FITS", value: LONG }] } },
   { name: "VisibilityControl", file: "Person.jsx", group: "Person",
     states: four({ value: "only_me" }, "Nothing to show yet.", { section_eye: { value: "only_me", cap: "connections", compact: true, label: "Who can see Experience" } }),

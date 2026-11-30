@@ -114,7 +114,7 @@ export function OverviewPanel({ base }) {
 export function YourRoutePanel({ base, signedIn }) {
   return (
     <div className="atl-pan" data-atlas-panel-body="your-route">
-      <PanelHead title="One tier on top of what you have"
+      <PanelHead title="The next level up from what you have"
         lead="Where you're headed, the skills in order with the lesson for each, and the roles to apply to while you learn." />
       {signedIn
         ? <Navigator base={base} fallback={<NotYet>Your route appears once your job profile names your current role and your résumé's skills are read.
@@ -170,7 +170,7 @@ export function AuditPanel({ base }) {
   }, [pick]);
   return (
     <div className="atl-pan" data-atlas-panel-body="the-audit">
-      <PanelHead title="Do you clear the bar?"
+      <PanelHead title="Do you meet what the jobs ask for?"
         lead="The role's card from the board's own jobs: how many are open, what they pay, what they ask for most." />
       {roles == null ? <p className="atl__quiet" role="status">Opening…</p> : !roles.length
         ? <NotYet>No role can be audited yet: a role needs reviewed questions and at least 30 open jobs.</NotYet>

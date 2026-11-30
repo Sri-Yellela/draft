@@ -175,7 +175,7 @@ export default function SettingOutPage() {
         <LegHeader meta="ONWARD" title={<span id="so-onward-t">Tickets out</span>} />
         <div className="pl-tickets">
           <Ticket kicker="THE MARKET" title="See your first picks" line="Ten a day, read against your résumé." go="Open →" href="/app/jobs" />
-          <Ticket kicker="YOUR PASSPORT" title="Your page, from your résumé" line="Only you can see it until you choose." go="Open →" href="/app/profile/about" />
+          <Ticket kicker="YOUR PROFILE" title="Your page, from your résumé" line="Only you can see it until you choose." go="Open →" href="/app/profile/about" />
           <Ticket kicker="THE AUDIT · 3 MINUTES" title="Take the 3-minute audit" line="Either order leads to the map." go="Take it →" href="/audit" />
         </div>
       </section>

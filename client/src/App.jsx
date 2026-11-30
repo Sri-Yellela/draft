@@ -420,8 +420,8 @@ function PassportAreaNav({ onHome }) {
   const monetisationEnabled = useMonetisationEnabled();
   const more = passportMore({ plans: monetisationEnabled });
   const here = pathname.startsWith("/app/plans") ? "plans" : (profilePanelFor(pathname.replace(/^\/app\//, "")) || "about");
-  return <ShellAreaNav area="Your passport" views={PASSPORT_VIEWS} current={here} more={more}
-    placeholder="Search your passport…" onGo={(id, href) => navigate(href)} onHome={onHome} />;
+  return <ShellAreaNav area="Your profile" views={PASSPORT_VIEWS} current={here} more={more}
+    placeholder="Search your profile and settings…" onGo={(id, href) => navigate(href)} onHome={onHome} />;
 }
 // ⭐ D197 Wave 1 #5 (47h, lane atlas) · ATLAS'S AREA NAV (the Shell board's figure C): the VOL. I pill (its panel = the
 // volumes and the eight regions), Your survey · Library · Today's question · League (with its switch), More (every other

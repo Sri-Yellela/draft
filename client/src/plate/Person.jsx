@@ -19,7 +19,7 @@ const SEEN_WORD = { only_me: "only you", connections: "your connections", public
  * `level` = who can see the page (its visa stamp); `open` = the open-to-work line; `actions` / `children` = the page's.
  */
 export function PassportIdentity({ name, headline, photo, region, fields = [], level = "only_me", open, actions = null, photoAction = null, children = null, ...s }) {
-  const gate = plateState(s, { height: 260, radius: "plate", label: "Loading your passport", lines: 4 });
+  const gate = plateState(s, { height: 260, radius: "plate", label: "Loading your profile", lines: 4 });
   if (gate) return gate;
   const letter = (String(name || "").trim()[0] || "?").toUpperCase();
   return (

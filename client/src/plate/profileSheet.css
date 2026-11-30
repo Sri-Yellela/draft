@@ -162,3 +162,6 @@
   .pf-name { font-size: var(--pl-t-pg-40); }
   .pf-role { flex-wrap: wrap; }
 }
+/* ⛔ D205 (c): Plain (D181, no tints) — the profile head, photo, road and crest sit on paper, not region V's tint. */
+.plate[data-plain] .pf-head, .plate[data-plain] .pf-photo, .plate[data-plain] .pf-tile--crest { background: var(--pl-paper); }
+.plate[data-plain] .pf-road__ground { fill: var(--pl-paper); }

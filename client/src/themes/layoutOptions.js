@@ -53,7 +53,7 @@ export const LAYOUT_OPTIONS = Object.freeze([
   {
     // ⭐ D197 #17 (47m, the approved DarkPlate board) · styled in styles/plate.css under [data-plate-face="…"].
     id: "plate", label: "Plate pages", attribute: LAYOUT_OPTION_IDS.plate.attribute,
-    description: "The map-paper pages — the market, Atlas, Home, Your passport. Paper follows your theme; Night is the plate's own dark version.",
+    description: "The map-paper pages — the market, Atlas, Home, Your profile. Paper follows your theme; Night is the plate's own dark version.",
     values: [
       { id: "paper", label: "Paper", ...def("plate", "paper"),
         description: "Warm paper and ink, in your theme's colours." },

@@ -784,7 +784,7 @@ export function roadOf(items = []) {
   const chrono = [...items].reverse();   // the résumé lists the latest first
   const cur = chrono[chrono.length - 1];
   const picks = chrono.length >= 3 ? [chrono[0], chrono[chrono.length - 2], cur] : chrono.length === 2 ? [chrono[0], null, cur] : [null, null, cur];
-  return { stops: picks.map((x) => (x ? stop(x, x === cur && (x.current || !x.end)) : null)),
+  return { stops: picks.map((x) => (x ? stop(x, x === cur && !!x.current) : null)),
     label: `The road so far: ${chrono.map((x) => x.company || x.title).filter(Boolean).join(", then ")}` };
 }
 /** PURE. The specimen drawer's five labelled compartments from the projects (an empty compartment stays blank). */

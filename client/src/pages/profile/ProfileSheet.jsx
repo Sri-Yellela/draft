@@ -95,7 +95,7 @@ export function SheetRoad({ roles }) {
         <rect className="pf-road__ground" width="880" height="96" rx="12"/>
         <path className="pf-road__edge" d="M90 50 L790 50"/><path className="pf-road__line" d="M90 50 L790 50"/>
         {picks.map((x, i) => {
-          const now = i === picks.length - 1 && (x.current || !x.end), at = xs[i];
+          const now = i === picks.length - 1 && !!x.current, at = xs[i];   // ⛔ D205 (b) / A255 F2: a missing end is never "now" — only a row marked current
           const anchor = at < 200 ? "start" : at > 700 ? "end" : "middle", dx = at < 200 ? -10 : at > 700 ? 14 : 0;
           return (
             <g key={`${x.company}-${i}`}>
@@ -162,7 +162,7 @@ export function RoleEditor({ x, i, onChange, onDone, onRemove, busy, err }) {
         <Field value={x.company} onChange={set("company")} label="Company" wide placeholder="Company"/>
         <div className="pf-role__dates">
           <Field value={x.start} onChange={set("start")} label="Started (a year, or YYYY-MM)" placeholder="2022"/><span>–</span>
-          {/* the end reads "now" for the role you're in — type now (or clear a year) to say so */}
+          {/* the end reads "now" for the role you're in — type now to say so (a cleared year is just unknown, D205 b) */}
           <Field value={x.current ? "now" : x.end} onChange={(v) => onChange({ ...x, current: /^now$/i.test(v.trim()), end: /^now$/i.test(v.trim()) ? null : v })} label="Ended (a year, YYYY-MM, or now)" placeholder="now"/>
           <Field value={x.location} onChange={set("location")} label="Where" placeholder="City"/>
         </div>

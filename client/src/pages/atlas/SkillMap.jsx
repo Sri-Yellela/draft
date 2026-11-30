@@ -59,7 +59,7 @@ function Head({ m, onRole }) {
   const roles = [...m.roles].sort((a, b) => rank(a) - rank(b));
   return (
     <section className="ys-head" data-skm-section="number" aria-labelledby="ys-n">
-      <div data-skm-who={who ? "" : undefined}><Kickers parts={["Your survey · Atlas", ...(who ? [who] : [])]} /></div>
+      <div data-skm-who={who ? "" : undefined}><Kickers parts={["Your skills against the jobs · Atlas", ...(who ? [who] : [])]} /></div>
       <h1 className="ys-h1" id="ys-n"><span className="ys-num" data-skm-applicable={m.applicable}>{fmt(m.applicable)}</span> jobs you can apply for today</h1>
       <p className="ys-lead">{heroLine(m)}</p>
       {m.levels && (
@@ -76,7 +76,7 @@ function Head({ m, onRole }) {
         <p className="ys-note" data-skm-no-skills="">Add your skills (or a résumé) and this number becomes yours.{" "}
           <Link to="/app/profile">Your profile</Link></p>
       )}
-      <div className="ys-roles" role="group" aria-label="Roles to survey" data-skm-roles="">
+      <div className="ys-roles" role="group" aria-label="Roles to compare" data-skm-roles="">
         {roles.map(r => (
           <button key={r.id} type="button" className="ys-chip" aria-pressed={r.id === m.role.id} data-skm-role-btn={r.slug} onClick={() => onRole(r.slug)}>
             {r.name}{roleTag(r)}
@@ -108,7 +108,7 @@ function ClosePanel({ m }) {
 
 function WantPanel({ m, view, setView, base }) {
   return (
-    <Leg n={2} id="want" section="wants" meta={`The survey · What ${m.role.name} jobs want · plots sized by demand`} title="What the jobs want, plot by plot"
+    <Leg n={2} id="want" section="wants" meta={`What ${m.role.name} jobs ask for · bigger = asked for more often`} title="What the jobs ask for, skill by skill"
       lead="Every skill these jobs ask for, as a plot sized by how many want it. Tap one to open its place in Atlas.">
       <div className="ys-keyrow">
         <StateLegend extra={view === "map" ? "Bigger plot = more jobs want it" : "Longer bar = more jobs want it"} />
@@ -266,7 +266,7 @@ export default function SkillMap({ base = "/app/atlas", signedIn = true, routeMo
     <PlateRoot className="ys" data-your-survey="" data-skm-state={state.status === "error" ? "error" : "loading"}>
       {state.status === "error"
         ? <ErrorLine text={`Your map could not be read: ${state.error}`} onRetry={() => setN(x => x + 1)} />
-        : <Skeleton label="Opening your survey" height={420} radius="plate" lines={4} />}
+        : <Skeleton label="Loading your skills" height={420} radius="plate" lines={4} />}
     </PlateRoot>
   );
   // "Aim for this" sets the aim through the navigator's own endpoint (D143), and the map follows it.

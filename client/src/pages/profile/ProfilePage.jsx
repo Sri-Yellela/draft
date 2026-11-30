@@ -54,7 +54,7 @@ export const ACCOUNT_CARDS = Object.freeze({
 function WorkingHead({ kicker, title, lead = null }) {
   return (
     <header className="pl-page pl-pp-head">
-      <Kickers parts={["YOUR PASSPORT", kicker]} />
+      <Kickers parts={["YOUR PROFILE", kicker]} />
       <h1 className="pl-pp-working">{title}</h1>
       {lead ? <p className="pl-lead pl-lead--body">{lead}</p> : null}
     </header>
@@ -101,7 +101,7 @@ function ProfileConnections({ go }) {
     <>
       <WorkingHead kicker="CONNECTIONS" title="What draft is connected to" lead="Each one says what draft does with it, and you can remove it any time." />
       <div className="pl-page pl-pp-body" data-profile-connections="">
-        <SettingsSheet kicker="CONNECTIONS · WHAT EACH ONE DOES" title="Connected" drawing={<RegionEmblem kind="net" region="V" size={72} label="Network emblem: what your passport is linked to" />}
+        <SettingsSheet kicker="CONNECTIONS · WHAT EACH ONE DOES" title="Connected" drawing={<RegionEmblem kind="net" region="V" size={72} label="Network emblem: what your profile is linked to" />}
           rows={[
             { label: "Browser extension", note: "Reads and fills application forms on this computer.",
               control: <span data-connection="extension"><b>{ext ? (EXTENSION_WORDS[ext.state] || EXTENSION_WORDS.not_installed) : "Checking…"}</b>{" "}

@@ -114,7 +114,7 @@ export function PassportNotifications() {
   };
   const cols = [pushOffered && "push", emailOffered && "email"].filter(Boolean);
   return (
-    <SettingsSheet kicker="YOUR PASSPORT · MORE · NOTIFICATIONS" title="Notifications" drawing={<span className="pl-pp-lamp"><NotificationsLamp label="A signal lamp, the notifications emblem" /></span>}
+    <SettingsSheet kicker="YOUR PROFILE · NOTIFICATIONS" title="Notifications" drawing={<span className="pl-pp-lamp"><NotificationsLamp label="A signal lamp, the notifications emblem" /></span>}
       lead="The bell at the top of draft always shows these. Choose which also reach you outside draft. Notifications never name a company or show your answers — only what happened.">
       {!pushOffered && !emailOffered ? <p className="pl-pp-note" data-notify-none="">Push and email notifications are not switched on for draft yet.</p> : null}
       {pushOffered && !here ? (

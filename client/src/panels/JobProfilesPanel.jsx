@@ -207,7 +207,7 @@ export function JobProfilesPanel() {
         <div className="pl-tickets">
           <Ticket tone={carried || toRefine ? "plain" : "clay-tint"} kicker="THE MARKET" title={active ? `Set out on ${active.profile_name}` : "The market"}
             line="Today's picks and every opening, read against this bearing." go="Open →" href="/app/jobs" />
-          <Ticket kicker="YOUR PASSPORT" title="Your page, from your résumé" line="Only you can see it until you choose." go="Open →" href="/app/profile/about" />
+          <Ticket kicker="YOUR PROFILE" title="Your page, from your résumé" line="Only you can see it until you choose." go="Open →" href="/app/profile/about" />
         </div>
       </section>
 

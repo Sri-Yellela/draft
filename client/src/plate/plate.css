@@ -1467,7 +1467,8 @@ body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-
 .pl-finder-section .pl-mk-op { border: 0; background: transparent; box-shadow: none; min-height: 34px; padding: 0 10px; justify-content: space-between; border-radius: var(--pl-r-small); font-weight: 600; }
 .pl-finder-section .pl-mk-op:hover { background: var(--pl-paper-hover); }
 .pl-finder-section .pl-mk-op[aria-checked="true"] { background: var(--pl-ink); color: var(--pl-on-ink); font-weight: 800; box-shadow: none; }
-.pl-finder-section .pl-mk-op[aria-checked="true"]::before { content: "✓"; margin-right: 6px; }   /* D205 (1): selected says so in a mark too, not only in the fill */
+.pl-finder-section .pl-mk-op[aria-checked]::before { content: "✓"; margin-right: 6px; visibility: hidden; }   /* D205 (d): every option reserves the mark's room, so choosing one never widens it */
+.pl-finder-section .pl-mk-op[aria-checked="true"]::before { visibility: visible; }   /* D205 (1): selected says so in a mark too, not only in the fill */
 .pl-finder-section .pl-mk-op[aria-checked="true"] { justify-content: flex-start; }
 .pl-finder-section .pl-mk-op[aria-checked="true"] .pl-mk-op__n { margin-left: auto; }
 .pl-finder-section .pl-mk-op__n { color: var(--pl-muted); opacity: 1; }
