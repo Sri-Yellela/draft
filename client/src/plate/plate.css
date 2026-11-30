@@ -1485,3 +1485,24 @@ body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-
 .pl-finder__sort[data-active="true"]::after { content: ""; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--pl-clay); }
 .pl-finder__sort:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
 .pl-finder__sort svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+/* ⭐ 47r (owner 11-30) · THE MARKET'S LANE: search · The deck · sort · Import a job · Starred in one row. Opened, the search covers
+   the whole lane (the buttons keep their room underneath, hidden and inert) and slides out from the search icon, like the dock's. */
+.pl-lane { position: relative; flex: 0 0 auto; display: flex; align-items: center; gap: 10px; min-height: 48px; }
+.pl-lane__rest { display: flex; align-items: center; gap: 10px; }
+.pl-lane[data-searching="true"] .pl-lane__rest { visibility: hidden; }
+.pl-lane__search { position: relative; width: auto; min-width: 48px; padding: 0 12px; gap: 8px; }
+.pl-lane__search svg, .pl-lane__field svg, .pl-lane__starred svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+.pl-lane__q { max-width: 14ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; font-size: var(--pl-t-pg-14); }
+.pl-lane__field { position: absolute; inset: 0; z-index: 2; display: flex; align-items: center; gap: 8px; box-sizing: border-box; padding: 0 8px 0 14px;
+  border: 1.5px solid var(--pl-ink); border-radius: 12px; background: var(--pl-card); color: var(--pl-ink); box-shadow: var(--pl-s3-clay);
+  transform-origin: left center; animation: pl-lane-open .2s ease-out; }
+.pl-lane__field input { all: unset; flex: 1 1 auto; min-width: 0; height: 44px; font-size: var(--pl-t-pg-14); color: var(--pl-ink); }
+.pl-lane__field input::placeholder { color: var(--pl-muted); }
+.pl-lane__clear, .pl-lane__done { all: unset; cursor: pointer; flex: 0 0 auto; padding: 6px 10px; border-radius: 8px; font-size: var(--pl-t-pg-12); font-weight: 700; color: var(--pl-ink); }
+.pl-lane__done { border: 1.5px solid var(--pl-ink); }
+.pl-lane__clear:focus-visible, .pl-lane__done:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-lane__starred[aria-pressed="true"] { background: var(--pl-ink); color: var(--pl-on-ink); }
+.pl-lane__starred[aria-pressed="true"] svg { fill: currentColor; }
+@keyframes pl-lane-open { from { clip-path: inset(0 calc(100% - 48px) 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
+@media (prefers-reduced-motion: reduce) { .pl-lane__field { animation: none; } }
+@media (max-width: 640px) { .pl-lane { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } }

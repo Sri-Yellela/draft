@@ -517,6 +517,64 @@ function SortIconButton() {
     </button>
   );
 }
+// ⭐ 47r (owner 11-30: "add a local search bar for the postings in the market as well and line the search bar, the deck button,
+// sort button, the import button, the starred button all in lane such that search bar opening up would take up the lane
+// temporarily over the other buttons and retracts otherwise just like the dock") · THE MARKET'S LANE: one row — search ·
+// The deck · sort · Import a job · Starred. The search is the board's own local search (localSearch, JobsPanel's debounced
+// refetch — title, company and description); opened it covers the lane, Esc or leaving it empty retracts it. A search that
+// is still applied keeps the lane's search showing its words (never an invisible filter).
+function MarketLaneSearch({ open, setOpen }) {
+  const { localSearch, setLocalSearch } = useJobBoard();
+  const inputRef = useRef(null);
+  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
+  const close = () => setOpen(false);
+  if (!open) {
+    const has = !!(localSearch || "").trim();
+    return (
+      <button type="button" className="pl-finder__sort pl-lane__search" data-lane-search="" data-active={has ? "true" : "false"}
+        aria-label={has ? `Search the postings: ${localSearch} — change it` : "Search the postings"} title="Search the postings"
+        aria-expanded="false" onClick={() => setOpen(true)}>
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+        {has ? <span className="pl-lane__q">{localSearch}</span> : null}
+      </button>
+    );
+  }
+  return (
+    <div className="pl-lane__field" data-lane-search-open="" role="search">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
+      <input ref={inputRef} type="search" value={localSearch || ""} placeholder="Search these postings — a title, a company, a word"
+        aria-label="Search the postings" onChange={(e) => setLocalSearch(e.target.value)}
+        onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (localSearch) setLocalSearch(""); else close(); } if (e.key === "Enter") close(); }}
+        onBlur={() => { if (!(localSearch || "").trim()) close(); }} />
+      {localSearch ? <button type="button" className="pl-lane__clear" aria-label="Clear the search" onMouseDown={(e) => e.preventDefault()}
+        onClick={() => { setLocalSearch(""); inputRef.current?.focus(); }}>Clear</button> : null}
+      <button type="button" className="pl-lane__done" onMouseDown={(e) => e.preventDefault()} onClick={close}>Done</button>
+    </div>
+  );
+}
+function StarredLaneButton() {
+  const { boardTab, setBoardTab } = useJobBoard();
+  const on = boardTab === "saved";
+  return (
+    <button type="button" className="pl-finder__deck pl-lane__starred" aria-pressed={on} data-lane-starred=""
+      title={on ? "Showing your starred postings — press for every posting" : "Show only your starred postings"}
+      onClick={() => setBoardTab?.(on ? "all" : "saved")}>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg>
+      Starred
+    </button>
+  );
+}
+function MarketLane({ deckButton, importButton }) {
+  const [searching, setSearching] = useState(false);
+  return (
+    <div className="pl-lane" data-market-lane="" data-searching={searching ? "true" : "false"}>
+      <MarketLaneSearch open={searching} setOpen={setSearching} />
+      <div className="pl-lane__rest" aria-hidden={searching ? "true" : undefined}>
+        {deckButton}<SortIconButton/>{importButton}<StarredLaneButton/>
+      </div>
+    </div>
+  );
+}
 function MarketSectionSlot({ deck, index }) {
   // ?deck=1 is the deck's own address (a link, a bookmark, the dock's probes) — the market opens with the deck's sheet up
   const [deckOpen, setDeckOpen] = useState(() => { try { return new URLSearchParams(window.location.search).get("deck") === "1"; } catch { return false; } });
@@ -556,7 +614,7 @@ function MarketSectionSlot({ deck, index }) {
   return (
     <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
       <section className="pl-finder-section" id="bearing" aria-label="Your bearing and the postings" data-market-section="">
-        <BoardHeadlineSlot aside={<>{deckButton}<SortIconButton/>{importButton}</>}/>
+        <BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>
         {index}
         <MarketPagerSlot />
       </section>

@@ -1,3 +1,4 @@
+// ⛔ 47r (changed on purpose): the sentence's aside is the market's lane (search · deck · sort · import · starred) — owner 11-30
 // ⭐ D152 (1) · HOME (owner 11-04, home-sketch.html approved): the Daily Deck and Full House become ONE screen — the deck
 // on the left, the filtering sentence, search, counts and every job on the right; no page titles. Laid out by CSS
 // (D153 (1)): one grid, the deck's column sticky in its own track; one column on a phone with the deck first.
@@ -22,7 +23,7 @@ test("d152OneHomeScreen: /app and /app/jobs both draw the one Home grid — the 
   assert.ok(body.indexOf("<DeckView") < body.indexOf("<JobsConsole"), "the deck's element is built before the board's");
   assert.match(body, /<DeckView canUseAPlusResume=\{canUseAPlusResumeHere\} home\/>/);
   for (const part of ["<BoardViews ", "<JobsConsole"]) assert.ok(body.includes(part), part);
-  assert.ok(APP.slice(at(APP, "function MarketSectionSlot(")).includes("<BoardHeadlineSlot aside={<>{deckButton}<SortIconButton/>{importButton}</>}/>"), "the sentence heads the one section");   // ⛔ 47q-MARKET (changed on purpose): the finder's open sentence with the deck button
+  assert.ok(APP.slice(at(APP, "function MarketSectionSlot(")).includes("<BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>"), "the sentence heads the one section");   // ⛔ 47q-MARKET (changed on purpose): the finder's open sentence with the deck button
   for (const gone of ["<BoardBar />", "<BoardCounts />"]) assert.ok(!APP.includes(gone), `${gone} is back (47j R2)`);
   // no second copy of either screen outside Home
   assert.equal(APP.split("<DeckView").length - 1, 1, "DeckView is drawn once");
