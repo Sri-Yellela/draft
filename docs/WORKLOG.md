@@ -2,7 +2,7 @@
 **STATE:** `main` = 47r's last commit (see `git log origin/main`); production booted 9359e6b8 clean (migration 288, ready 4.8 s, the search text 76,489 postings stored in 187 s). The search fix (stored text + FTS5) and the dock hand-off fix are LIVE; the walk on the 100k fixture: 7 / 10 search steps before the hand-off fix, **axe contrast 0 violations on 15 page × theme pairs**. Tiers on the final tree: see the 47r block's last line (the fast tier was started at the end of 47r; the browser batches were not run — owner "push now ignore the runs").
 
 **OPEN — agent work, in order**
-1. **The browser tier, batches 1–6** on the final tree (probes refilled in the FOREGROUND first), then the fast tier if 47r's didn't finish green — fix what's red, push.
+1. **The browser tier, batches 1–6** on `4630dada` — ⛔ 11-30: the probes were refilled (FILL DONE, after the last client edit), then **batch 1 was STOPPED by Claude Code for low memory after 2 results (both passing); batches 2–6 NOT run.** Re-run all six, one per call, with memory free (probes refilled in the FOREGROUND first), then the fast tier if 47r's didn't finish green — fix what's red, push.
 2. **Re-walk the search** — `node scripts/searchWalk47r.mjs` on a fresh copy of tmp/scale-100k (it waits for the stored fill): the role pick, the lane's "Site Reliability" and the no-match step must pass after `fd2f2592`'s hand-off fix (the walk's no-match step also reads `[data-find-none]`, which was absent — check whether the dock still says "No company, role, skill or entry by that name").
 3. D205 (f) the Dusk ramps — not measured. · resume-master `ea187c4` — not checked / pushed.
 
