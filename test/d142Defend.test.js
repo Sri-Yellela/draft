@@ -115,7 +115,8 @@ test("d142DefendNoModel · D190: the service and the panel call no model and sen
   const panel = page.slice(at(page, "function DefendWalk()"), at(page, "function Practise("));
   assert.match(panel, /useRead\("\/api\/interview\/defend"\)/);
   assert.doesNotMatch(panel, /method: "POST"|getUserMedia|SpeechRecognition/, "typed answers stay in the tab; nothing listens");
-  for (const w of ["THE INTERVIEWER ASKS", "Answer out loud", "Type it"]) assert.ok(panel.includes(w), w);
+  // ⛔ 47r (changed on purpose): D205 (2) sentence case
+  for (const w of ["The interviewer asks", "Answer out loud", "Type it"]) assert.ok(panel.includes(w), w);
 });
 
 test("d142DefendSteps · ask → answering → the harder follow-up → the line's next question → the next line", () => {

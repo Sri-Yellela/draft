@@ -133,7 +133,8 @@ test("d156DockIconsSameSizeThemeAccent → D197 #1 / d156ShortLogoInDock (pure):
   // ⛔ 47q (changed on purpose): + the Playground's </> — its own dock item (owner 11-28)
   assert.match(NAV, /const DOCK_ICON = Object\.freeze\(\{ "auto-apply" : "home", atlas: "atlas", interview: "interview", playground: "playground", network: "network", feed: "feed", messages: "messages" \}\);/);
   // the /d mark: the plate's PlateLogo tile on the rail, the short mark on the phone's bar (D197 #1, changed on purpose — was <DraftMark drawOut logo />)
-  assert.match(SHELL, /<PlateLogo\/><\/a>/);
+  // ⛔ 47r (changed on purpose): D205 (5) — the /d tile then the whole /draft wordmark (shown when the side dock opens)
+  assert.match(SHELL, /<PlateLogo\/>\s*\{\/\*[^*]*\*\/\}\s*<span className="pl-dock__word" aria-hidden="true"><Wordmark\/><\/span><\/a>/);
   // D180 P1 (45o, on purpose): + network. 46f (on purpose): + feed, messages.
   assert.match(NAV, /export const DOCK_NAMES = Object\.freeze\(\{ today: "draft", "auto-apply" ?: "Home", atlas: "Atlas", interview: "Interview", playground: "Playground", network: "Network", feed: "Feed", messages: "Messages" \}\);/, "slash for short, draft for long — the jobs");   // ⛔ 47q: + Playground
   assert.match(NAV, /\.\.\.\(avatarUrl \? \{ img: avatarUrl \} : \{ initials: initialsOf\(profile\.name\) \}\),/);

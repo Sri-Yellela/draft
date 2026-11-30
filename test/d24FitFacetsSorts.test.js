@@ -441,7 +441,8 @@ test("④ one statement for the headline and ONE per clause — never one per op
   const own = sentence.SENTENCE_CLAUSES.filter(c => !FOLDED.includes(c.key));
   assert.equal(calls.length, 4 + own.length);   // head · ★ · + · /d (A91) · the unfolded clauses
   // + the location clause's place read and (D179 (a), on purpose) the role clause's one grouped read, both on the head's bindings
-  assert.equal(prepares, 4 + own.length + 3);   // A145 (45o, on purpose): + tech's one grouped read (job_tech)
+  // ⛔ 47r (changed on purpose): + the role clause's median pay as its own read, cached per filter signature (the audit's (d)) — first call only
+  assert.equal(prepares, 4 + own.length + 4);   // A145 (45o, on purpose): + tech's one grouped read (job_tech)
   // Paging and the cursor are never forwarded (a list cursor must not 400 a facets call).
   for (const q of calls) { assert.ok(!("page" in q) && !("cursor" in q)); }
   // Each clause's base set drops exactly its own params — both of the age control's. (D30: six

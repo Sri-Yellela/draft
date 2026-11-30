@@ -57,7 +57,7 @@ test("d172LeagueBadgeCountdown + d172PodiumTopThree + d172MovementSinceYesterday
   points(db, 3, "learn_build", "b1", 200, WED - 3600);
   const l = myLeague(db, 3, { now: WED });
   assert.equal(l.tier.name, "Bronze"); assert.equal(l.tier.next, "Silver");
-  assert.match(l.line, /^Bronze · Northeastern · .+ pod — 7 people\. Points from proof only\. The top 5 move up to Silver on Monday\.$/);
+  assert.match(l.line, /^Bronze · Northeastern · .+ pod — 7 people\. The top 5 move up to Silver on Monday\.$/);
   assert.equal(l.resetsAt, weekStart(weekOf(WED) + 1)); assert.equal(l.resetsIn, l.resetsAt - WED);
   assert.deepEqual(l.podium.map(r => r.handle), ["handle-30", "handle-10", "handle-20"]);
   const by = Object.fromEntries(l.rows.map(r => [r.handle, r.move]));

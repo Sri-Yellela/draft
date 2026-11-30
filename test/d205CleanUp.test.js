@@ -68,9 +68,9 @@ test("d205SortMarkNeverWidens — every option reserves the ✓'s room", () => {
 test("d205NoPassportWordsOnLiveSurfaces — the area and its kickers say 'profile' (D205 (2) sweep, 4a)", () => {
   const app = read("client/src/App.jsx");
   assert.match(app, /area="Your profile"/);
-  assert.doesNotMatch(app, /area="Your passport"|Search your passport/);
+  assert.doesNotMatch(app, /area="Your passport"|placeholder="Search your passport/);
   for (const f of ["client/src/pages/profile/ProfilePage.jsx", "client/src/pages/profile/PassportSettings.jsx",
     "client/src/pages/settingout/SettingOutPage.jsx", "client/src/panels/JobProfilesPanel.jsx"]) {
-    assert.doesNotMatch(read(f), /YOUR PASSPORT/, f);
+    assert.doesNotMatch(read(f).replace(/^\s*\/\/.*$/gm, ""), /YOUR PASSPORT/, f);   // the code, not its history notes
   }
 });

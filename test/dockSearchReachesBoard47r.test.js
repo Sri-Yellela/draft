@@ -5,12 +5,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { at } from "../test-support/sourceAnchors.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const APP = read("client/src/App.jsx");
 const PANEL = read("client/src/panels/JobsPanel.jsx");
 const FIND = read("client/src/components/DockFind.jsx");
-const fn = (src, name) => { const i = src.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return src.slice(i, src.indexOf("\nfunction ", i + 10)); };
+const fn = (src, name) => { const i = at(src, `function ${name}(`), j = src.slice(i + 10).search(/\nfunction /); return src.slice(i, j < 0 ? src.length : i + 10 + j); };
 
 test("dockSearchHasAListener — the market mounts the handed-search listener", () => {
   assert.match(fn(APP, "MarketSectionSlot"), /<BoardSearchListener\/>/);

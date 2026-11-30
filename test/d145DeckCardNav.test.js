@@ -173,7 +173,8 @@ test("d145NoNavSymbols → d156: icons only in the Dock (house · /d · globe ·
   assert.match(items, /if \(item\.img\) return <img className="pl-avatar pl-avatar--img"/);
   assert.match(items, /if \(item\.initials\) return <span className="pl-avatar" aria-hidden="true">\{item\.initials\}<\/span>;/);
   assert.match(items, /return <Icon name=\{item\.icon\} size=\{size\}\/>;/);
-  assert.match(shell, /<PlateLogo\/><\/a>/, "the /d tile");
+  // ⛔ 47r (changed on purpose): D205 (5) — the /d tile then the whole /draft wordmark (shown when the side dock opens)
+  assert.match(shell, /<PlateLogo\/>\s*\{\/\*[^*]*\*\/\}\s*<span className="pl-dock__word" aria-hidden="true"><Wordmark\/><\/span><\/a>/, "the /d tile");
   assert.doesNotMatch(items, /[☰≡★⏳✦→←↑↓]/u);
   // 45n D145 / D152 decision (10) (ffd57262): the Menu button is retired, so there is no word button to check (pin moved on purpose).
   assert.doesNotMatch(nav, /className="appnav-menu-btn"/, "the Menu button came back");

@@ -140,7 +140,7 @@ test("⛔ forced-colors: every control, mark and depth box keeps a REAL border (
 
 test("⛔ nothing new leaves the page: one storage key, no new permission, the extension untouched", () => {
   const reg = read("client/src/themes/index.js");
-  assert.deepEqual([...reg.matchAll(/(?:get|set)Item\((\w+)/g)].map(m => m[1]).filter(k => k !== "THEME_STORAGE_KEY"), [],
+  assert.deepEqual([...reg.matchAll(/(?:get|set)Item\((\w+)/g)].map(m => m[1]).filter(k => k !== "THEME_STORAGE_KEY" && k !== "FOCUS_OUTLINES_KEY"), [],   // ⛔ 47r (changed on purpose): D205 (4) the per-device Show focus outlines choice
     "the registry reads or writes a key other than draft-theme");
   const ext = JSON.parse(fs.readFileSync("extension/manifest.json", "utf8"));
   assert.doesNotMatch(JSON.stringify(ext.permissions || []), /theme|appearance/i);

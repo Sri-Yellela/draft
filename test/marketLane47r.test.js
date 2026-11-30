@@ -4,11 +4,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { at } from "../test-support/sourceAnchors.js";
 
 const read = (p) => readFileSync(new URL(`../${p}`, import.meta.url), "utf8").replace(/\r\n/g, "\n");
 const APP = read("client/src/App.jsx");
 const CSS = read("client/src/plate/plate.css");
-const fn = (name) => { const i = APP.indexOf(`function ${name}(`); assert.ok(i >= 0, name); return APP.slice(i, APP.indexOf("\nfunction ", i + 10)); };
+const fn = (name) => { const i = at(APP, `function ${name}(`), j = APP.slice(i + 10).search(/\nfunction /); return APP.slice(i, j < 0 ? APP.length : i + 10 + j); };
 
 test("marketLaneOneRow — search · The deck · sort · Import a job · Starred, in that order", () => {
   const lane = fn("MarketLane");
@@ -29,7 +30,7 @@ test("marketLaneSearchIsTheBoardsLocalSearch — the field writes localSearch (t
 test("marketLaneSearchCoversTheLane — opened, it covers the lane; the buttons keep their room, hidden", () => {
   assert.match(CSS, /\.pl-lane__field \{ position: absolute; inset: 0;/);
   assert.match(CSS, /\.pl-lane\[data-searching="true"\] \.pl-lane__rest \{ visibility: hidden; \}/);
-  assert.match(CSS, /@media \(prefers-reduced-motion: reduce\) \{ \.pl-lane__field \{ animation: none; \} \}/);
+  assert.match(CSS, /\.plate \.pl-tape__word, \.pl-lane__field \{ animation: none; \}/);   // in the plate's one reduced-motion block (d196ReducedMotionStill)
 });
 
 test("marketLaneSearchRetracts — Esc clears then closes, an empty blur closes, and an applied search stays visible", () => {
