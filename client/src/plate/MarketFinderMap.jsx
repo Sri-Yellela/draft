@@ -200,10 +200,20 @@ function LodFacts({ item, week, inRange, onShow, onOpen, onSector, onPick }) {
   );
 }
 
+/** ⛔ owner 11-30: a clicked range sits at the centre of the view's LEFT half (its panel takes the right half) — the whole
+ *  circle fits the left half's width and the full height, at the world's aspect. */
+export function rangeView(s, pad = 1.12) {
+  const d = s.r * 2 * pad;
+  const w = Math.max(2 * d, d * WORLD[2] / WORLD[3]), h = w * WORLD[3] / WORLD[2];
+  return [s.x - w / 4, s.y - h / 2, w, h];
+}
+
 function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, onShow, week }) {
   // ⛔ owner 11-30: free traversal — scroll zooms about the pointer, a drag pans; the level buttons are icons (⤢ the whole
-  // market, ⌖ locate me); a role search sits on the map; the fact panel sits BESIDE the map (never over it), so the pointer
-  // reaching the panel never moves the map under it
+  // market, ⌖ locate me); a role search sits on the map.
+  // ⛔ owner 11-30 (second pass): the fact panel is back ON the map, centred in its right half; a clicked range glides to the
+  // centre of the LEFT half (rangeView), so the range and its panel sit side by side. After a click the hover previews hold
+  // still (locked) — crossing the map to reach the panel never swaps what it shows — until the map is moved, zoomed or left.
   const [level, setLevel] = useState("near");       // near | market | range | free
   const [rangeId, setRangeId] = useState(null);
   const [userView, setUserView] = useState(null);   // the free view (scroll / drag)
@@ -216,6 +226,15 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
   const drag = useRef(null);
   const dragged = useRef(false);
   const raf = useRef(0);
+  const locked = useRef(false);
+  const [wide, setWide] = useState(() => typeof window === "undefined" || !window.matchMedia || window.matchMedia("(min-width: 981px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia?.("(min-width: 981px)");
+    if (!mq) return undefined;
+    const on = () => setWide(mq.matches);
+    mq.addEventListener?.("change", on);
+    return () => mq.removeEventListener?.("change", on);
+  }, []);
   const sectorOfRole = (id) => (id ? roles.find((r) => r.id === id)?.sector ?? sectors.find((s) => s.mountains.some((m) => m.id === id))?.id ?? null : null);
   const yourSector = sectorOfRole(currentRole);
   const { you, near } = neighbourhood(sectors, yourSector);
@@ -234,7 +253,7 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
 
   const openSector = level === "range" && rangeId ? sectors.find((s) => s.id === rangeId) || null : null;
   const target = level === "free" && userView ? userView
-    : openSector ? frame([openSector], 1.12) : level === "near" && you ? frame([you, ...near], 1.12) : [...WORLD];
+    : openSector ? (wide ? rangeView(openSector) : frame([openSector], 1.12)) : level === "near" && you ? frame([you, ...near], 1.12) : [...WORLD];
   const k = target[2] / WORLD[2];
   const targetKey = level === "free" ? "free" : target.map((n) => n.toFixed(1)).join(" ");
 
@@ -262,6 +281,7 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
     return [Math.max(0, Math.min(WORLD[2] - nw, x)), Math.max(0, Math.min(WORLD[3] - nh, y)), nw, nh];
   };
   const commitFree = (v) => {
+    locked.current = false;
     cancelAnimationFrame(frameRef.current);
     setView(v);
     cancelAnimationFrame(raf.current);
@@ -302,24 +322,26 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
   const onPointerUp = () => { if (drag.current?.moved) dragged.current = true; drag.current = null; };
   const onClickCapture = (e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } };
 
-  const openRange = (id) => { clearTimeout(intent.current); setPreviewId(`s:${id}`); setRangeId(id); setLevel("range"); };
+  const openRange = (id) => { clearTimeout(intent.current); locked.current = true; setPreviewId(`s:${id}`); setRangeId(id); setLevel("range"); };
   const commit = (id) => {
-    clearTimeout(intent.current); setPreviewId(null);
+    clearTimeout(intent.current); setPreviewId(null); locked.current = true;
     const s = sectorOfRole(id);
     if (s) { setRangeId(s); setLevel("range"); }
     lastPicked.current = id;
     onPick(id);
   };
   const enterRange = (sector) => {   // hover previews the range's facts (no glide — the map stays under the pointer)
+    if (locked.current) return;
     clearTimeout(intent.current); clearTimeout(away.current);
     intent.current = setTimeout(() => setPreviewId(`s:${sector.id}`), 160);
   };
   const previewMountain = (m, now = false) => {
+    if (locked.current && !now) return;
     clearTimeout(intent.current); clearTimeout(away.current);
     if (now) setPreviewId(m.id); else intent.current = setTimeout(() => setPreviewId(m.id), 160);
   };
-  const leave = () => { clearTimeout(intent.current); away.current = setTimeout(() => setPreviewId(null), 500); };
-  const go = (next) => { setPreviewId(null); setUserView(null); setLevel(next); };
+  const leave = () => { clearTimeout(intent.current); if (locked.current) return; away.current = setTimeout(() => setPreviewId(null), 500); };
+  const go = (next) => { locked.current = false; setPreviewId(null); setUserView(null); setLevel(next); };
 
   // ── what is open: a picked range; your sector in the neighbourhood; when free, every range big enough on screen
   const isOpen = (s) => {
@@ -410,9 +432,9 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
           </button> : null}
         </div> : null}
         <p className="pl-sr" aria-live="polite">On the map: {onScreen.join(", ")}.</p>
+        {week && <LodFacts item={facts} week={week} inRange={inRange} onShow={onShow} onOpen={openRange}
+          onSector={(id) => { lastPicked.current = null; onSector?.(id); }} onPick={commit}/>}
       </div>
-      {week && <LodFacts item={facts} week={week} inRange={inRange} onShow={onShow} onOpen={openRange}
-        onSector={(id) => { lastPicked.current = null; onSector?.(id); }} onPick={commit}/>}
     </section>
   );
 }

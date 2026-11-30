@@ -73,6 +73,8 @@ button.appnav-item { border: 0; background: transparent; font-family: inherit; }
 .appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__sep { width: 1px; height: 30px; margin: 0 4px; flex: 0 0 auto; }
 .appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__item { flex: 0 0 auto; min-width: 64px; min-height: 50px; padding: 6px 8px; width: auto; }
 :root[data-dock-place="top"] [data-app-shell] { padding-top: 84px; }
+/* ⛔ owner 11-30: on the market the dock floats over the map — the map's own empty top band (plate.css --pl-finder-band) keeps it clear */
+:root[data-dock-place="top"] [data-app-shell]:has([data-plate-page="market"]) { padding-top: 0; }
 
 .appnav-plate > nav[data-nav-dock][data-place="side"] {
   position: fixed; left: 10px; top: 10px; margin: 0; z-index: 250; /* Z.NAV */

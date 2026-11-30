@@ -1317,19 +1317,26 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-finder__range[data-quiet="true"] { fill-opacity: .4; }
 .pl-finder__mountain:focus-visible { outline: none; }
 .pl-finder__mountain[data-hill="true"] .pl-finder__contour { fill-opacity: .6; }
-/* ⛔ owner 11-30: the live map never takes more than 66 % at full width — the map (2 fr) with the fact panel BESIDE it (1 fr),
-   never over it; margins all round and a fade on every side; scroll zooms, a drag pans (grab cursor) */
-.pl-finder[data-finder-lod] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 28px; align-items: start; padding: 28px 32px; box-sizing: border-box; }
-.pl-finder[data-finder-lod] .pl-finder__land { margin: 0; max-height: 66vh; touch-action: none;
+/* ⛔ owner 11-30: margins all round and a fade on every side; scroll zooms, a drag pans (grab cursor).
+   ⛔ owner 11-30 (second pass): "let the dock overlap onto the map … leave a little portion on the top of the map empty deliberately"
+   — on the market the shell drops the top dock's pad (AppNav.css) and the land carries an empty band of sea (--pl-finder-band) the
+   dock floats over; the map widens (its drawing at most 66 vh tall); the fact panel is ON the map, centred in its right half,
+   beside a clicked range centred in the left half (MarketFinderMap rangeView). */
+.pl-finder[data-finder-lod] { --pl-finder-band: 0px; display: block; padding: 0 16px 24px; box-sizing: border-box; }
+:root[data-dock-place="top"] .pl-finder[data-finder-lod] { --pl-finder-band: 84px; }
+.pl-finder[data-finder-lod] .pl-finder__land { margin: 0 auto; width: min(100%, calc(66vh * 1280 / 560)); box-sizing: border-box; padding-top: var(--pl-finder-band);
+  background: var(--pl-finder-sea); touch-action: none;
   /* a mask reads only alpha — any opaque token will do (the colour guards: no literals outside the token files) */
   -webkit-mask-image: linear-gradient(90deg, transparent, var(--pl-ink) 8%, var(--pl-ink) 92%, transparent), linear-gradient(180deg, transparent, var(--pl-ink) 10%, var(--pl-ink) 90%, transparent);
   -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, var(--pl-ink) 8%, var(--pl-ink) 92%, transparent), linear-gradient(180deg, transparent, var(--pl-ink) 10%, var(--pl-ink) 90%, transparent);
   mask-composite: intersect; }
-.pl-finder[data-finder-lod] .pl-finder__land svg { max-height: 66vh; cursor: grab; user-select: none; }
+.pl-finder[data-finder-lod] .pl-finder__land svg { width: 100%; height: auto; cursor: grab; user-select: none; }
 .pl-finder[data-finder-lod] .pl-finder__land svg:active { cursor: grabbing; }
-.pl-finder[data-finder-lod] .pl-finder__facts { position: sticky; top: 96px; inset: auto; width: auto; margin: 0; }
+.pl-finder[data-finder-lod] .pl-finder__mapwrap { margin: 0 auto; width: min(100%, calc(66vh * 1280 / 560)); }
+.pl-finder[data-finder-lod] .pl-finder__facts { position: absolute; inset: auto; left: 75%; top: calc(var(--pl-finder-band) + (100% - var(--pl-finder-band)) / 2);
+  transform: translate(-50%, -50%); width: min(340px, 40%); max-height: calc(100% - var(--pl-finder-band) - 24px); overflow-y: auto; margin: 0; z-index: 2; }
 .pl-finder__mapwrap { position: relative; min-width: 0; }
-.pl-finder__tools { position: absolute; right: 9%; top: 12%; display: flex; flex-direction: column; gap: 8px; }
+.pl-finder__tools { position: absolute; right: 9%; top: calc(var(--pl-finder-band, 0px) + 6%); display: flex; flex-direction: column; gap: 8px; z-index: 2; }
 .pl-finder__tool { all: unset; cursor: pointer; width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--pl-r-btn);
   border: var(--pl-line) solid var(--pl-map-ink); background: var(--pl-map-card); color: var(--pl-map-ink); box-shadow: var(--pl-s1); }
 .pl-finder__tool svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -1337,7 +1344,7 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-finder__tool:hover { box-shadow: var(--pl-s3); }
 .pl-finder__tool[aria-pressed="true"] { background: var(--pl-map-ink); color: var(--pl-map-card); }
 .pl-finder__tool:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
-.pl-finder__rolefind { position: absolute; left: 9%; top: 12%; width: min(260px, 40%); display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 40px; padding: 0 10px;
+.pl-finder__rolefind { position: absolute; left: 9%; top: calc(var(--pl-finder-band, 0px) + 6%); z-index: 2; width: min(260px, 40%); display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 40px; padding: 0 10px;
   border-radius: var(--pl-r-btn); border: var(--pl-line) solid var(--pl-map-ink); background: var(--pl-map-card); box-shadow: var(--pl-s1); color: var(--pl-map-ink); }
 .pl-finder__rolefind > svg { flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .pl-finder__rolefind input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: var(--pl-t-small); color: inherit; }
@@ -1349,8 +1356,8 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-finder__rolehits button > span:last-child { font: 700 var(--pl-t-mono-xs) var(--pl-mono); color: var(--pl-map-muted); }
 .pl-finder__rolehits [aria-selected="true"] button, .pl-finder__rolehits button:hover { background: var(--pl-paper-hover); }
 @media (max-width: 980px) {
-  .pl-finder[data-finder-lod] { grid-template-columns: minmax(0, 1fr); padding: 16px 12px; }
-  .pl-finder[data-finder-lod] .pl-finder__facts { position: relative; top: auto; }
+  .pl-finder[data-finder-lod] { padding: 16px 12px; }
+  .pl-finder[data-finder-lod] .pl-finder__facts { position: relative; top: auto; left: auto; transform: none; width: auto; max-height: none; margin: 12px 0 0; }
   .pl-finder__rolefind { left: 6%; top: 8%; width: min(240px, 60%); }
   .pl-finder__tools { right: 6%; top: 8%; }
 }
