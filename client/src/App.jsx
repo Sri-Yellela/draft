@@ -164,12 +164,19 @@ export function useHandedBoardSearch() {
   const apply = useRef(null);
   apply.current = (d) => {
     if (!d) return;
-    if (d.query != null) { applyBarFilters({ query: String(d.query) }, { fields: ["query"] }); return; }
+    // ⛔ 47r live walk: the dock is "find this" — each hand-off REPLACES the last. A role picked after a typed word kept the
+    // word ("data engineer" + Backend → 0 postings), and a word typed after a role pick stayed inside that role.
+    if (d.query != null) {
+      applyBarFilters({ query: String(d.query) }, { fields: ["query"] });
+      if (boardHeadline?.onPatch && (boardHeadline.params?.subcategory || boardHeadline.params?.tech)) boardHeadline.onPatch({ subcategory: "", category: "", tech: "" });
+      return;
+    }
     if (!(d.role || d.tech)) return;
     if (!boardHeadline?.onPatch) { waiting.current = d; return; }
     waiting.current = null;
-    if (d.role) boardHeadline.onPatch({ subcategory: d.role.id, category: d.role.categoryId });
-    else boardHeadline.onPatch({ tech: d.tech.name });
+    applyBarFilters({ query: "" }, { fields: ["query"] });
+    if (d.role) boardHeadline.onPatch({ subcategory: d.role.id, category: d.role.categoryId, tech: "" });
+    else boardHeadline.onPatch({ tech: d.tech.name, subcategory: "", category: "" });
   };
   useEffect(() => {
     apply.current(takePendingBoardSearch());
