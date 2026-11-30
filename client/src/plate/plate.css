@@ -1359,7 +1359,9 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-dbx--p { background: var(--pl-clay); color: var(--pl-on-clay); }
 .pl-dbx[aria-disabled="true"], .pl-dbx:disabled { opacity: .6; }
 @media (prefers-reduced-motion: reduce) { .pl-bub, .pl-dbx { transition: none; } }
-@media (max-width: 720px) { .pl-bubs__row { flex-direction: column; } .pl-bub { flex-basis: auto; height: auto; min-height: 92px; padding: 12px 14px; flex-wrap: wrap; } .pl-bub:hover, .pl-bub:focus-within { flex-grow: 1; } }
+@media (max-width: 720px) { .pl-bubs__row { flex-direction: column; } .pl-bub { flex-basis: auto; height: auto; min-height: 92px; padding: 12px 14px; flex-wrap: wrap; } .pl-bub:hover, .pl-bub:focus-within { flex-grow: 1; }
+  /* ⛔ 47q audit (h): with Send the four actions + a wide % (86 %) overflowed 390 px — the % rides the title row, the actions get their own */
+  .pl-bub__words { flex: 1 1 0; } .pl-bub__match { order: 2; } .pl-bub__acts { order: 3; flex-basis: 100%; } }
 
 /* ⭐ 47q-MARKET c · THE SENTENCE UNDER THE MAP (the MarketFinder board): big italic, its words dashed-underlined buttons, the deck a
    button beside it; the deck opens as a sheet over the page. */
