@@ -117,7 +117,8 @@ test("EVERY CONTROL THE PILL CARRIED IS STILL REACHABLE", () => {
   for (const id of ['"all"', '"saved"', '"imported"']) {
     assert.ok(app.includes(id), `the ${id} board view is gone`);
   }
-  assert.match(app, /<ShellAreaNav area="The market" views=\{views\}/, "the views are defined but never rendered");
+  // ⛔ OWNER 11-30 (D204, changed on purpose): the market draws no area nav at all — its top is the dock's
+  assert.match(app, /omitted\. The top is free, so the dock sits there \(components\/dockPlace\.js: "top" when the page's top is free\)\.\n  return null;/, "the market's area nav is back");
   // ...and the three that did NOT need moving are still reachable.
   // 47j R2 (changed on purpose): the sort is the cartouche's control beside the search (MarketSortSlot → MarketSortButton,
   // the classic in-field SortIcon deleted); its label says the current order.

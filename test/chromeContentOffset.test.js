@@ -64,7 +64,8 @@ test("the in-flow column RESERVES that height, which is what removes the overlap
   // it by accident — the hero's 80px top padding on Jobs, the search bar's own reserved box on the
   // others — and the second was wrong by 56px.
   assert.match(app, /const chromeHeight = useChromeHeight\(\);/);
-  assert.match(app, /paddingTop: chromeHeight,/,
+  // ⛔ D204 (changed on purpose): a 0 reserve is left out of the inline style, so the top dock's pad (AppNav.css) can apply
+  assert.match(app, /paddingTop: chromeHeight \|\| undefined,/,
     "the shell no longer reserves the chrome's height, so content starts underneath it again");
   // On the same element that owns the app's children, so every tab inherits the reserve rather than
   // each panel remembering to add it.

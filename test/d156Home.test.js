@@ -159,7 +159,9 @@ test("d156StarredImportedViews / d156ImportAJobInline / d156SortIconInSearch (pu
     "the existing import route, not a second import");
   // ⛔ 47q-MARKET (changed on purpose): the market's search lives in the dock (the board: "the legacy search in the menu should serve
   // dual purpose") — the finder's sentence carries no search row.
-  assert.match(APP, /more=\{\[\{ id: "import", label: "Import a job"/, "Import a job reachable from the area nav");
+  // ⛔ OWNER 11-30 (D204, changed on purpose): the market draws no area nav — Import a job is a button beside The deck
+  assert.match(APP, /className="pl-finder__deck pl-finder__import" onClick=\{openImportJob\} data-open-import=""/, "Import a job reachable beside the deck");
+  assert.match(APP, /window\.dispatchEvent\(new Event\(IMPORT_JOB_EVENT\)\)/, "it opens the same box");
   assert.doesNotMatch(APP, /BoardTitleRow|fh-title/, "no Sort button at the top");
 });
 

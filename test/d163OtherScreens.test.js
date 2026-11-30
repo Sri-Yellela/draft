@@ -70,7 +70,10 @@ test("d163ContentGroupCentred, the other screens (real Chrome, 1280 · 1440 · 1
     const m = out[s][w];
     if (!CENTRED_MEASURE.has(s)) assert.ok(m.leftFree <= 80 && m.rightFree <= 80, `${s} ${w}: fills the width (${m.leftFree} / ${m.rightFree})`);
     // ⭐ D197 #1 · A237 (changed on purpose — 46q put the dock at the top): the rail at the left, the content column beside it
-    if (s !== "admin") assert.equal(m.place, "side", `${s} ${w}: the rail at the left — the content column starts beside it`);
+    // ⛔ D204 (owner 11-29 / 11-30, changed on purpose): the market's top is free (no area nav) → the dock ON TOP; every other
+    // area's top holds its own nav → the borderless strip at the side
+    if (s === "market") assert.equal(m.place, "top", `${s} ${w}: the dock on top — the market draws no area nav`);
+    else if (s !== "admin") assert.equal(m.place, "side", `${s} ${w}: the strip at the side — the content column starts beside it`);
   }
 });
 
@@ -106,8 +109,11 @@ test("d163DockOwnGutterVerticallyCentred → D167, the other screens (real Chrom
     // ⭐ D197 #1 · A237 (changed on purpose): the rail 14 px from the top at the left, never over the content; below 980 px
     // the bottom bar at the screen's foot
     if (m.place === "side") {
-      assert.equal(m.dock.top, 14, `${s} ${w}: 14 px from the top (${m.dock.top})`);
+      assert.equal(m.dock.top, 10, `${s} ${w}: 10 px from the top (${m.dock.top})`);   // ⛔ D204: the borderless strip
       assert.ok(m.dock.left > 0 && m.dock.right <= m.group.left, `${s} ${w}: left of the content`);
+    } else if (m.place === "top") {
+      assert.equal(m.dock.top, 10, `${s} ${w}: 10 px from the top (${m.dock.top})`);   // ⛔ D204: on top where the page's top is free
+      assert.ok(m.dock.bottom <= m.group.top, `${s} ${w}: above the content (${m.dock.bottom} vs ${m.group.top})`);
     } else {
       assert.ok(m.dock.top >= m.vh - 90, `${s} ${w}: the bottom bar at the foot (${m.dock.top} of ${m.vh})`);
     }

@@ -18,7 +18,7 @@ const appCode = strip(app);
 // are looking at. D11's negatives (no greeting, no second line) still hold.
 test("D11 → D26: the header is ONE line — the filter sentence, where the caption was", () => {
   assert.doesNotMatch(appCode, /Let's get to work\./);
-  assert.match(appCode, /<BoardHeadlineSlot aside=\{deckButton\}\/>/);
+  assert.match(appCode, /<BoardHeadlineSlot aside=\{<>\{deckButton\}<SortIconButton\/>\{importButton\}<\/>\}\/>/);
   assert.doesNotMatch(appCode, /Your jobs\./);
   assert.doesNotMatch(appCode, /Pick up where you left off/);
   assert.doesNotMatch(appCode, /Welcome back, \$\{/);

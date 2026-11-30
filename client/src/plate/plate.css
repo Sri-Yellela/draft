@@ -1316,14 +1316,47 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-finder__range[data-quiet="true"] { fill-opacity: .4; }
 .pl-finder__mountain:focus-visible { outline: none; }
 .pl-finder__mountain[data-hill="true"] .pl-finder__contour { fill-opacity: .6; }
-.pl-finder__levels { position: absolute; left: 22px; bottom: 22px; display: flex; flex-wrap: wrap; gap: 8px; }
-.pl-finder__levels .pl-finder__reset { position: static; inset: auto; margin: 0; }
+/* ⛔ owner 11-30: the live map never takes more than 66 % at full width — the map (2 fr) with the fact panel BESIDE it (1 fr),
+   never over it; margins all round and a fade on every side; scroll zooms, a drag pans (grab cursor) */
+.pl-finder[data-finder-lod] { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 28px; align-items: start; padding: 28px 32px; box-sizing: border-box; }
+.pl-finder[data-finder-lod] .pl-finder__land { margin: 0; max-height: 66vh; touch-action: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  -webkit-mask-composite: source-in; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent), linear-gradient(180deg, transparent, #000 10%, #000 90%, transparent);
+  mask-composite: intersect; }
+.pl-finder[data-finder-lod] .pl-finder__land svg { max-height: 66vh; cursor: grab; user-select: none; }
+.pl-finder[data-finder-lod] .pl-finder__land svg:active { cursor: grabbing; }
+.pl-finder[data-finder-lod] .pl-finder__facts { position: sticky; top: 96px; inset: auto; width: auto; margin: 0; }
+.pl-finder__mapwrap { position: relative; min-width: 0; }
+.pl-finder__tools { position: absolute; right: 9%; top: 12%; display: flex; flex-direction: column; gap: 8px; }
+.pl-finder__tool { all: unset; cursor: pointer; width: 40px; height: 40px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; border-radius: var(--pl-r-btn);
+  border: var(--pl-line) solid var(--pl-map-ink); background: var(--pl-map-card); color: var(--pl-map-ink); box-shadow: var(--pl-s1); }
+.pl-finder__tool svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.pl-finder__tool .pl-finder__tool-dot { fill: currentColor; stroke: none; }
+.pl-finder__tool:hover { box-shadow: var(--pl-s3); }
+.pl-finder__tool[aria-pressed="true"] { background: var(--pl-map-ink); color: var(--pl-map-card); }
+.pl-finder__tool:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-finder__rolefind { position: absolute; left: 9%; top: 12%; width: min(260px, 40%); display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 40px; padding: 0 10px;
+  border-radius: var(--pl-r-btn); border: var(--pl-line) solid var(--pl-map-ink); background: var(--pl-map-card); box-shadow: var(--pl-s1); color: var(--pl-map-ink); }
+.pl-finder__rolefind > svg { flex: 0 0 auto; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.pl-finder__rolefind input { flex: 1 1 auto; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: var(--pl-t-small); color: inherit; }
+.pl-finder__rolefind:focus-within { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-finder__rolehits { position: absolute; left: -1.5px; right: -1.5px; top: calc(100% + 6px); z-index: 3; list-style: none; margin: 0; padding: 4px; background: var(--pl-map-card);
+  border: var(--pl-line) solid var(--pl-map-ink); border-radius: var(--pl-r-btn); box-shadow: var(--pl-s3); max-height: 280px; overflow-y: auto; }
+.pl-finder__rolehits button { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 8px; border-radius: var(--pl-r-small); font-size: var(--pl-t-small); }
+.pl-finder__rolehits button small { display: block; font-size: var(--pl-t-mono-xs); color: var(--pl-map-muted); }
+.pl-finder__rolehits button > span:last-child { font: 700 var(--pl-t-mono-xs) var(--pl-mono); color: var(--pl-map-muted); }
+.pl-finder__rolehits [aria-selected="true"] button, .pl-finder__rolehits button:hover { background: var(--pl-paper-hover); }
+@media (max-width: 980px) {
+  .pl-finder[data-finder-lod] { grid-template-columns: minmax(0, 1fr); padding: 16px 12px; }
+  .pl-finder[data-finder-lod] .pl-finder__facts { position: relative; top: auto; }
+  .pl-finder__rolefind { left: 6%; top: 8%; width: min(240px, 60%); }
+  .pl-finder__tools { right: 6%; top: 8%; }
+}
 .pl-finder__more { list-style: none; margin: 0; padding: 0; max-height: 210px; overflow-y: auto; display: grid; gap: 2px; border-top: var(--pl-line-thin) solid var(--pl-finder-fact-rule); padding-top: 6px; }
 .pl-finder__more button { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: flex; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: var(--pl-r-small); font-size: var(--pl-t-small); color: var(--pl-map-ink); }
 .pl-finder__more button span:last-child { font: 700 var(--pl-t-mono-xs) var(--pl-mono); color: var(--pl-map-muted); }
 .pl-finder__more button:hover { background: var(--pl-paper-hover); }
 .pl-finder__more button:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 1px; }
-@media (max-width: 720px) { .pl-finder__levels { position: relative; left: auto; bottom: auto; margin: 0 12px 16px; } }
 @media (prefers-reduced-motion: reduce) { .pl-finder__sector[role="button"] { transition: none; } }
 .pl-finder__facts { position: absolute; right: 22px; top: 22px; box-sizing: border-box; width: 314px; background: var(--pl-map-card); color: var(--pl-map-ink); border: var(--pl-line) solid var(--pl-map-ink); border-radius: var(--pl-r-q); box-shadow: var(--pl-finder-fact-shadow); padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-family: var(--pl-sans); }
 .pl-finder__fact-header { display: contents; }
@@ -1409,3 +1442,30 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-deck-sheet * { visibility: hidden !important; pointer-events: none !important; }   /* the cards set their own visibility inline */
 .pl-deck-sheet__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 10px; }
 @media (max-width: 720px) { .pl-finder-section { padding: 0 16px 48px; } .pl-finder__text { font-size: var(--pl-t-pg-28); } }
+
+/* ⛔ owner 11-30 ("the filters panel below the filter sentence still has the older design and is also choppy when loaded"): under
+   the finder's sentence the panel wears the map's look — a borderless soft card, options as quiet rows with their counts in mono,
+   no boxed chips — and it eases in (no jump; WordPanel's focus no longer scrolls the page) */
+@keyframes pl-finder-panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.pl-finder-section .pl-mk-panel { border: 0; border-radius: var(--pl-r-q); background: var(--pl-map-card); box-shadow: var(--pl-s1); padding: 16px 18px 18px; gap: 14px;
+  animation: pl-finder-panel-in .22s cubic-bezier(.2, .7, .2, 1) both; }
+.pl-finder-section .pl-mk-panel__sub, .pl-finder-section .pl-mk-role { border-top: var(--pl-line-thin) solid var(--pl-finder-fact-rule); }
+.pl-finder-section .pl-mk-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 10px; }
+.pl-finder-section .pl-mk-opts--open { max-height: 260px; }
+.pl-finder-section .pl-mk-op { border: 0; background: transparent; box-shadow: none; min-height: 34px; padding: 0 10px; justify-content: space-between; border-radius: var(--pl-r-small); font-weight: 600; }
+.pl-finder-section .pl-mk-op:hover { background: var(--pl-paper-hover); }
+.pl-finder-section .pl-mk-op[aria-checked="true"] { background: var(--pl-ink); color: var(--pl-on-ink); box-shadow: none; }
+.pl-finder-section .pl-mk-op__n { color: var(--pl-map-muted); opacity: 1; }
+.pl-finder-section .pl-mk-op[aria-checked="true"] .pl-mk-op__n { color: inherit; }
+.pl-finder-section .pl-mk-op[aria-disabled="true"] { border: 0; opacity: .5; }
+.pl-finder-section .pl-mk-find { border: var(--pl-line) solid var(--pl-finder-fact-rule); background: var(--pl-card); }
+@media (prefers-reduced-motion: reduce) { .pl-finder-section .pl-mk-panel { animation: none; } }
+
+/* ⛔ owner 11-30: the sort icon beside The deck and Import a job */
+.pl-finder__sort { all: unset; cursor: pointer; flex: 0 0 auto; width: 48px; height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 12px; border: 1.5px solid var(--pl-ink); background: var(--pl-card); color: var(--pl-ink); box-shadow: var(--pl-s1); position: relative; }
+.pl-finder__sort:hover { box-shadow: var(--pl-s3); }
+.pl-finder__sort[aria-expanded="true"] { background: var(--pl-ink); color: var(--pl-on-ink); }
+.pl-finder__sort[data-active="true"]::after { content: ""; position: absolute; top: 7px; right: 7px; width: 7px; height: 7px; border-radius: 50%; background: var(--pl-clay); }
+.pl-finder__sort:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-finder__sort svg { fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

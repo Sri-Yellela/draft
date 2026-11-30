@@ -96,7 +96,7 @@ function HeroDeck({ jobs }) {
             titleProps={{ role: "link", tabIndex: 0, style: { cursor: "pointer" }, onClick: open(job),
               onKeyDown: (e) => { if (e.key === "Enter") open(job)(); } }}
             actions={<>
-              <button type="button" className="pl-btn" onClick={next}>Pass</button>
+              <button type="button" className="pl-btn" onClick={next} aria-label="Next job">Next ›</button>
               <a className="pl-btn" href="/register" onClick={(e) => { e.preventDefault(); go("/register"); }}>Save</a>
               <span className="pl-grow"/>
               <a className="pl-btn pl-btn--ink" href="/register" onClick={(e) => { e.preventDefault(); go("/register"); }}>Draft</a>

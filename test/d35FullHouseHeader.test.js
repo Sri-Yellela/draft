@@ -367,7 +367,7 @@ test("D35 ⑦ every word is reachable by KEYBOARD, and the panel is reachable fr
   // ⛔ 47q-MARKET (changed on purpose, owner 11-29): no search row under the sentence (search lives in the dock); the postings follow
   assert.ok(!slotFn.includes("<MarketSearchRow "), "the search row is back");
   const section = app.slice(at(app, "function MarketSectionSlot("), at(app, "function MarketPagerSlot("));
-  assert.ok(at(section, "<BoardHeadlineSlot aside={deckButton}/>") < at(section, "{index}"));
+  assert.ok(at(section, "<BoardHeadlineSlot aside={<>{deckButton}<SortIconButton/>{importButton}</>}/>") < at(section, "{index}"));
   // On opening, focus moves INTO the panel: the find box, else the chosen option, else the first one a
   // press can change — never a dimmed one.
   const q = (map) => ({ querySelector: (sel) => map[sel] ?? null });
@@ -430,7 +430,7 @@ test("D35 §4: the VERTICAL ORDER is the sentence, the open panel, the openings,
   assert.ok(at(slotFn, "<PlateBearing ") < at(slotFn, "<WordPanel "), "sentence → panel");
   assert.ok(!slotFn.includes("<MarketSearchRow "), "the search row is back under the sentence");
   const section = app.slice(at(app, "function MarketSectionSlot("), at(app, "function MarketPagerSlot("));
-  assert.ok(at(section, "<BoardHeadlineSlot aside={deckButton}/>") < at(section, "{index}"), "the postings come after the sentence");
+  assert.ok(at(section, "<BoardHeadlineSlot aside={<>{deckButton}<SortIconButton/>{importButton}</>}/>") < at(section, "{index}"), "the postings come after the sentence");
   assert.ok(at(app, "<BoardViews ") < at(app, "<JobsConsole "), "the jobs come after the import box");
   for (const gone of ["function BoardBar()", "function BoardCounts()", "function BoardControlIcons()", "<StickyBar", "<BoardCounts />"])
     assert.ok(!app.includes(gone), `${gone} is back`);
@@ -454,7 +454,9 @@ test("D35 §3 → D40 → D199: the views (area nav, counts on the words), the s
   // ⛔ D40 (owner, 10-06): the standalone + square is gone, everywhere; Import a job is the area nav's More item
   assert.doesNotMatch(read("client/src/components/BoardBar.jsx"), /export function AddSquare|export function SortIcon|export function ViewSegment/);
   assert.doesNotMatch(app, /<AddSquare\b/);
-  assert.match(app, /more=\{\[\{ id: "import", label: "Import a job"/);
+  // ⛔ OWNER 11-30 (D204, changed on purpose): the market draws no area nav — Import a job is a button beside The deck
+  assert.match(app, /data-open-import=""/);
+  assert.doesNotMatch(app, /more=\{\[\{ id: "import"/, "Import a job left the area nav (owner 11-30)");
   const rules = cssRules(read(CSS_FILE));
   assert.ok(!rules.some(r => r.selector === ".fh-add"), "the + square's rule is back");
   assert.ok(!rules.some(r => r.selector.includes(".fh-sorti")), "the classic sort icon's rules are back");
@@ -765,7 +767,7 @@ test("D30 → D35: THE SENTENCE IS A PROJECTION — four permanent words, posted
   assert.deepEqual(allDomainsPatch(clause("domain"))[JOB_FUNCTIONS.param], JOB_FUNCTIONS.options.map(o => o.value));
   const app = strip(read("client/src/App.jsx"));
   assert.doesNotMatch(app, /Let's get to work\./);
-  assert.match(app, /<BoardHeadlineSlot aside=\{deckButton\}\/>/);
+  assert.match(app, /<BoardHeadlineSlot aside=\{<>\{deckButton\}<SortIconButton\/>\{importButton\}<\/>\}\/>/);
 });
 
 test("D26/D28: the board's bar is the search input only; a search never touches the sentence's filters", () => {

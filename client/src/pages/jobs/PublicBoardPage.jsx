@@ -234,7 +234,7 @@ export default function PublicBoardPage() {
                               onKeyDown: (e) => { if (e.key === "Enter") window.location.assign(j.path); } }}
                             actions={<>
                               <button type="button" className="pl-btn" onClick={() => setAt(Math.max(0, at - 1))} disabled={at === 0} aria-label="Back">‹</button>
-                              <button type="button" className="pl-btn" onClick={next}>Pass</button>
+                              <button type="button" className="pl-btn" onClick={next} aria-label="Next job">Next ›</button>
                               <a className="pl-btn" href={register(j.path)} onClick={linkTo(register(j.path))}>Save</a>
                               <a className="pl-btn" href={j.path}>Read it</a>
                               <span className="pl-grow"/>

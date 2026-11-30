@@ -201,15 +201,21 @@ function LodFacts({ item, week, inRange, onShow, onOpen, onSector, onPick }) {
 }
 
 function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, onShow, week }) {
-  const [level, setLevel] = useState("near");       // near | market | range
+  // ⛔ owner 11-30: free traversal — scroll zooms about the pointer, a drag pans; the level buttons are icons (⤢ the whole
+  // market, ⌖ locate me); a role search sits on the map; the fact panel sits BESIDE the map (never over it), so the pointer
+  // reaching the panel never moves the map under it
+  const [level, setLevel] = useState("near");       // near | market | range | free
   const [rangeId, setRangeId] = useState(null);
-  const [previewRange, setPreviewRange] = useState(null);
+  const [userView, setUserView] = useState(null);   // the free view (scroll / drag)
   const [previewId, setPreviewId] = useState(null);
   const svg = useRef(null);
   const view = useRef(WORLD);
   const frameRef = useRef(null);
   const intent = useRef(null);
   const away = useRef(null);
+  const drag = useRef(null);
+  const dragged = useRef(false);
+  const raf = useRef(0);
   const sectorOfRole = (id) => (id ? roles.find((r) => r.id === id)?.sector ?? sectors.find((s) => s.mountains.some((m) => m.id === id))?.id ?? null : null);
   const yourSector = sectorOfRole(currentRole);
   const { you, near } = neighbourhood(sectors, yourSector);
@@ -217,7 +223,7 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
   const summit = allMountains.reduce((best, m) => (Number.isFinite(m.fit) && (!best || m.fit > best.fit) ? m : best), null);
   const summitSector = summit ? sectors.find((s) => s.id === summit.sector) : null;
 
-  // a role picked from outside (the sentence's chooser) opens its range
+  // a role picked from outside (the sentence's chooser, the map's role search) opens its range, centred
   const lastPicked = useRef(picked);
   useEffect(() => {
     if (lastPicked.current === picked) return;
@@ -226,12 +232,13 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
     if (s) { setRangeId(s); setLevel("range"); }
   });
 
-  const shownRange = previewRange || (level === "range" ? rangeId : null);
-  const openSector = shownRange ? sectors.find((s) => s.id === shownRange) || null : null;
-  const target = openSector ? frame([openSector], 1.12) : level === "near" && you ? frame([you, ...near], 1.12) : [...WORLD];
+  const openSector = level === "range" && rangeId ? sectors.find((s) => s.id === rangeId) || null : null;
+  const target = level === "free" && userView ? userView
+    : openSector ? frame([openSector], 1.12) : level === "near" && you ? frame([you, ...near], 1.12) : [...WORLD];
   const k = target[2] / WORLD[2];
-  const targetKey = target.map((n) => n.toFixed(1)).join(" ");
+  const targetKey = level === "free" ? "free" : target.map((n) => n.toFixed(1)).join(" ");
 
+  const setView = (v) => { view.current = v; svg.current?.setAttribute("viewBox", v.map((n) => n.toFixed(2)).join(" ")); };
   const glide = useCallback((to) => {
     cancelAnimationFrame(frameRef.current);
     const start = performance.now();
@@ -240,50 +247,102 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
     function step(now) {
       const t = reduced ? 1 : Math.min(1, (now - start) / 650);
       const e = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-      view.current = from.map((value, i) => value + (to[i] - value) * e);
-      svg.current?.setAttribute("viewBox", view.current.map((n) => n.toFixed(2)).join(" "));
+      setView(from.map((value, i) => value + (to[i] - value) * e));
       if (t < 1) frameRef.current = requestAnimationFrame(step);
     }
     if (reduced) step(start); else frameRef.current = requestAnimationFrame(step);
   }, []);
-  useEffect(() => { glide(targetKey.split(" ").map(Number)); }, [targetKey, glide]);
-  useEffect(() => () => { cancelAnimationFrame(frameRef.current); clearTimeout(intent.current); clearTimeout(away.current); }, []);
+  useEffect(() => { if (targetKey !== "free") glide(targetKey.split(" ").map(Number)); }, [targetKey, glide]);
+  useEffect(() => () => { cancelAnimationFrame(frameRef.current); cancelAnimationFrame(raf.current); clearTimeout(intent.current); clearTimeout(away.current); }, []);
 
-  const openRange = (id) => { clearTimeout(intent.current); setPreviewRange(null); setPreviewId(`s:${id}`); setRangeId(id); setLevel("range"); };
+  // ── free traversal: the view clamped to the world, at most 8× in
+  const clampView = ([x, y, w, h]) => {
+    const minW = WORLD[2] / 8;
+    const nw = Math.max(minW, Math.min(WORLD[2], w)), nh = nw * WORLD[3] / WORLD[2];
+    return [Math.max(0, Math.min(WORLD[2] - nw, x)), Math.max(0, Math.min(WORLD[3] - nh, y)), nw, nh];
+  };
+  const commitFree = (v) => {
+    cancelAnimationFrame(frameRef.current);
+    setView(v);
+    cancelAnimationFrame(raf.current);
+    raf.current = requestAnimationFrame(() => { setUserView(v); setLevel("free"); });
+  };
+  useEffect(() => {
+    const el = svg.current;
+    if (!el) return undefined;
+    const onWheel = (e) => {
+      const [x, y, w, h] = view.current;
+      const f = Math.exp(Math.max(-0.6, Math.min(0.6, e.deltaY * 0.0015)));
+      if (f > 1 && w >= WORLD[2] - 0.5) return;            // already the whole world: let the page scroll
+      e.preventDefault();
+      const r = el.getBoundingClientRect();
+      const fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      const px = x + fx * w, py = y + fy * h;
+      const nw = w * f, nh = h * f;
+      commitFree(clampView([px - fx * nw, py - fy * nh, nw, nh]));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+  const onPointerDown = (e) => {
+    if (e.button !== 0 || e.target.closest?.("button, input")) return;
+    drag.current = { x: e.clientX, y: e.clientY, v: view.current, id: e.pointerId, moved: false };
+    dragged.current = false;
+  };
+  const onPointerMove = (e) => {
+    const d = drag.current;
+    if (!d) return;
+    const dx = e.clientX - d.x, dy = e.clientY - d.y;
+    if (!d.moved && Math.hypot(dx, dy) < 4) return;
+    if (!d.moved) { d.moved = true; try { svg.current?.setPointerCapture?.(d.id); } catch { /* not capturable */ } }
+    const r = svg.current.getBoundingClientRect();
+    const [x, y, w, h] = d.v;
+    commitFree(clampView([x - dx / r.width * w, y - dy / r.height * h, w, h]));
+  };
+  const onPointerUp = () => { if (drag.current?.moved) dragged.current = true; drag.current = null; };
+  const onClickCapture = (e) => { if (dragged.current) { e.stopPropagation(); e.preventDefault(); dragged.current = false; } };
+
+  const openRange = (id) => { clearTimeout(intent.current); setPreviewId(`s:${id}`); setRangeId(id); setLevel("range"); };
   const commit = (id) => {
-    clearTimeout(intent.current); setPreviewId(null); setPreviewRange(null);
+    clearTimeout(intent.current); setPreviewId(null);
     const s = sectorOfRole(id);
     if (s) { setRangeId(s); setLevel("range"); }
     lastPicked.current = id;
     onPick(id);
   };
-  const enterRange = (sector) => {   // L2: hover-intent previews the range (glides in) and its facts
+  const enterRange = (sector) => {   // hover previews the range's facts (no glide — the map stays under the pointer)
     clearTimeout(intent.current); clearTimeout(away.current);
-    intent.current = setTimeout(() => { setPreviewId(`s:${sector.id}`); if (level === "market") setPreviewRange(sector.id); }, 180);
+    intent.current = setTimeout(() => setPreviewId(`s:${sector.id}`), 160);
   };
   const previewMountain = (m, now = false) => {
     clearTimeout(intent.current); clearTimeout(away.current);
-    if (now) setPreviewId(m.id); else intent.current = setTimeout(() => setPreviewId(m.id), 180);
+    if (now) setPreviewId(m.id); else intent.current = setTimeout(() => setPreviewId(m.id), 160);
   };
-  const leave = () => {
-    clearTimeout(intent.current);
-    away.current = setTimeout(() => { setPreviewId(null); setPreviewRange(null); }, 500);
-  };
-  const go = (next) => { setPreviewRange(null); setPreviewId(null); setLevel(next); };
+  const leave = () => { clearTimeout(intent.current); away.current = setTimeout(() => setPreviewId(null), 500); };
+  const go = (next) => { setPreviewId(null); setUserView(null); setLevel(next); };
 
-  // ── what is named at this level (rules 1–4), then the collision pass (rule 2)
-  const isOpen = (s) => s === openSector || (!openSector && level === "near" && s === you);
+  // ── what is open: a picked range; your sector in the neighbourhood; when free, every range big enough on screen
+  const isOpen = (s) => {
+    if (openSector) return s === openSector;
+    if (level === "near") return s === you;
+    if (level === "free") {
+      const [x, y, w, h] = target;
+      return s.r * 2 >= w * 0.3 && s.x + s.r > x && s.x - s.r < x + w && s.y + s.r > y && s.y - s.r < y + h;
+    }
+    return false;
+  };
+  const openList = sectors.filter(isOpen);
   const rangeLabels = [];
   const mountainLabels = [];
   for (const s of sectors) {
     if (isOpen(s)) {
-      const named = [...s.mountains].sort((a, b) => b.count - a.count).slice(0, openSector ? MAX_NAMED + 1 : NEAR_NAMED);
+      const named = [...s.mountains].sort((a, b) => b.count - a.count).slice(0, level === "near" ? NEAR_NAMED : MAX_NAMED + 1);
       for (const m of named) {
         const w = Math.max(labelWidth(m.role, TEXT.role * k), labelWidth(fmt.format(m.count), TEXT.count * k));
-        if (w > m.r * 1.9) continue;   // it waits for hover / focus — the fact box names it
+        if (w > m.r * 1.9) continue;   // it waits for hover / focus — the fact panel names it
         mountainLabels.push({ id: m.id, x: m.x, y: m.y + m.r * 0.32, w, h: TEXT.role * k + TEXT.count * k * 1.6, count: m.count });
       }
-    } else if (!openSector && (level === "market" || near.includes(s))) {
+    } else if (level === "market" || level === "free" || (level === "near" && near.includes(s))) {
       const quiet = level === "near";
       const size = (quiet ? TEXT.quiet : TEXT.range) * k;
       const name = fittedName(s.name, size, s.r * 1.72);
@@ -299,8 +358,8 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
     for (const s of sectors) { const m = s.mountains.find((x) => x.id === id); if (m) return m; }
     return summit || (you ? { ...you, kind: "sector" } : null);
   })();
+  const inRange = !!facts && facts.kind === "sector" && openList.some((s) => s.id === facts.id);
 
-  const openList = sectors.filter(isOpen);
   const currentM = currentRole ? openList.flatMap((s) => s.mountains).find((m) => m.id === currentRole) : null;
   const youSector = sectors.find((s) => s.id === yourSector);
   const summitOpen = summit && openList.some((s) => s.id === summit.sector);
@@ -309,13 +368,16 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
     : summitSector ? { x: summitSector.x, y: summitSector.y - summitSector.r * 0.55, fit: summit.fit } : null;
   const youAt = currentM ? { x: currentM.x - currentM.r * 0.55, y: currentM.y + currentM.r * 0.5 }
     : youSector ? { x: youSector.x - youSector.r * 0.45, y: youSector.y + youSector.r * 0.45 } : null;
-  const onScreen = openSector ? openSector.mountains.map((m) => m.role) : level === "near" && you ? [you.name, ...near.map((s) => s.name)] : sectors.map((s) => s.name);
-  const shown = openSector ? "range" : level;
+  const onScreen = openList.length ? openList.flatMap((s) => s.mountains.map((m) => m.role)) : level === "near" && you ? [you.name, ...near.map((s) => s.name)] : sectors.map((s) => s.name);
+  const whole = level === "market" || (level === "free" && target[2] >= WORLD[2] - 0.5);
 
   return (
-    <section className="pl-finder" aria-label="The market" data-finder-level={shown} onPointerEnter={() => clearTimeout(away.current)} onPointerLeave={leave}>
+    <section className="pl-finder" aria-label="The market" data-finder-level={level} data-finder-lod="">
+      <div className="pl-finder__mapwrap" onPointerEnter={() => clearTimeout(away.current)} onPointerLeave={leave}>
       <div className="pl-finder__land">
-        <svg ref={svg} viewBox={WORLD.join(" ")} width="100%" aria-label="Market terrain. Range size shows openings; contours show your résumé's fit.">
+        <svg ref={svg} viewBox={WORLD.join(" ")} width="100%" aria-label="Market terrain. Range size shows openings; contours show your résumé's fit. Scroll to zoom, drag to move."
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClickCapture={onClickCapture}
+          data-dragging={drag.current?.moved ? "true" : undefined}>
           <rect width="1280" height="560" className="pl-finder__sea"/>
           {Array.from({ length: 16 }, (_, i) => <path key={i} className="pl-finder__wave"
             d={`M0 ${18 + i * 36} C 320 ${8 + i * 36}, 900 ${30 + i * 36}, 1280 ${14 + i * 36}`}/>)}
@@ -337,15 +399,50 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
           </g>}
           {!sectors.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="26" data-finder-empty="">THE MARKET IS STILL BEING COUNTED</text>}
         </svg>
-        {sectors.length ? <div className="pl-finder__levels" data-finder-levels="">
-          {shown !== "market" ? <button type="button" className="pl-finder__reset" data-level="market" onClick={() => go("market")}>⤤ The whole market</button> : null}
-          {shown !== "near" && you ? <button type="button" className="pl-finder__reset" data-level="near" onClick={() => go("near")}>◎ Your neighbourhood</button> : null}
+      </div>
+        {sectors.length ? <RoleSearch roles={roles} onPick={commit}/> : null}
+        {sectors.length ? <div className="pl-finder__tools" data-finder-levels="">
+          <button type="button" className="pl-finder__tool" data-level="market" aria-label="The whole market" title="The whole market" aria-pressed={whole} onClick={() => go("market")}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg>
+          </button>
+          {you ? <button type="button" className="pl-finder__tool" data-level="near" aria-label="Locate me — your neighbourhood" title="Locate me" aria-pressed={level === "near"} onClick={() => go("near")}>
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="2.2" className="pl-finder__tool-dot"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22"/></svg>
+          </button> : null}
         </div> : null}
         <p className="pl-sr" aria-live="polite">On the map: {onScreen.join(", ")}.</p>
       </div>
-      {week && <LodFacts item={facts} week={week} inRange={!!openSector} onShow={onShow} onOpen={openRange}
+      {week && <LodFacts item={facts} week={week} inRange={inRange} onShow={onShow} onOpen={openRange}
         onSector={(id) => { lastPicked.current = null; onSector?.(id); }} onPick={commit}/>}
     </section>
+  );
+}
+
+/** ⛔ owner 11-30: a small role search on the map — type, pick, and the map opens that role's range (the role is committed). */
+function RoleSearch({ roles, onPick }) {
+  const [q, setQ] = useState("");
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(0);
+  const needle = q.trim().toLowerCase();
+  const hits = needle.length < 1 ? [] : roles.filter((r) => String(r.role || "").toLowerCase().includes(needle))
+    .sort((a, b) => (String(a.role).toLowerCase().startsWith(needle) ? 0 : 1) - (String(b.role).toLowerCase().startsWith(needle) ? 0 : 1) || b.count - a.count).slice(0, 7);
+  const pick = (r) => { if (!r) return; onPick(r.id); setQ(""); setOpen(false); };
+  return (
+    <div className="pl-finder__rolefind" role="search" data-finder-role-search="">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
+      <input type="search" value={q} placeholder="Find a role on the map" aria-label="Find a role on the map" aria-expanded={open && hits.length > 0} aria-controls="pl-finder-rolehits"
+        onChange={(e) => { setQ(e.target.value); setOpen(true); setAt(0); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => Math.min(hits.length - 1, i + 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => Math.max(0, i - 1)); }
+          else if (e.key === "Enter") { e.preventDefault(); pick(hits[at]); }
+          else if (e.key === "Escape") { setQ(""); setOpen(false); }
+        }}/>
+      {open && hits.length ? <ul id="pl-finder-rolehits" className="pl-finder__rolehits" role="listbox">
+        {hits.map((r, i) => <li key={r.id} role="option" aria-selected={i === at}>
+          <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(r)}>
+            <span>{r.role}<small>{r.sectorName}</small></span><span>{fmt.format(r.count)}</span></button></li>)}
+      </ul> : null}
+    </div>
   );
 }
 

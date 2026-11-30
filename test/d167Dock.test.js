@@ -65,9 +65,25 @@ test("d197ShellPlace (pure): the rail from 980 px up, the bottom bar below; the 
   assert.equal(SIDE_MIN_PX, 980); assert.equal(DOCK_RAIL_PX, 84); assert.equal(DOCK_EDGE_PX, 14);
   for (const vw of [980, 1280, 1920, 2560, 5120]) assert.equal(dockPlace({ vw }), "side", vw);
   for (const vw of [979, 600, 390, 320]) assert.equal(dockPlace({ vw }), "phone", vw);
-  assert.match(CSS, /\.appnav-plate > nav\[data-nav-dock\]\[data-place="side"\] \{\n  position: fixed; left: 14px; top: 14px; margin: 0;/);
+  // ⛔ D204 (owner 11-29 / 11-30, changed on purpose): ON TOP where the page's top is free (the market), at the side where an
+  // area nav holds the top or the person pins a side; the phone's bar whatever the setting
+  for (const vw of [980, 1280, 2560]) {
+    assert.equal(dockPlace({ vw, topFree: true }), "top", vw);
+    assert.equal(dockPlace({ vw, topFree: false }), "side", vw);
+    assert.equal(dockPlace({ vw, topFree: true, pref: "left" }), "side", vw);
+    assert.equal(dockPlace({ vw, topFree: true, pref: "right" }), "side", vw);
+  }
+  assert.equal(dockPlace({ vw: 390, topFree: true, pref: "right" }), "phone");
+  const { dockSide } = await import("../client/src/components/dockPlace.js");
+  assert.equal(dockSide("auto"), "left"); assert.equal(dockSide("left"), "left"); assert.equal(dockSide("right"), "right");
+  assert.match(NAV, /const topFree = isJobs\(activeTab\);/, "the market's top is free (it draws no area nav)");
+  assert.match(CSS, /\.appnav-plate > nav\[data-nav-dock\]\[data-place="top"\] \{\n  position: fixed; top: 10px; left: 50%; transform: translateX\(-50%\); margin: 0;/);
+  assert.match(CSS, /\.appnav-plate > nav\[data-nav-dock\]\[data-place="side"\] \{\n  position: fixed; left: 10px; top: 10px; margin: 0;/);
+  assert.match(CSS, /\.appnav-plate > nav\[data-nav-dock\]\[data-place="side"\]\[data-side="right"\] \{ left: auto; right: 10px; \}/);
   assert.match(CSS, /\.appnav-plate > nav\[data-nav-dock\]\[data-place="phone"\] \{\n  position: fixed; left: 0; right: 0; bottom: 0;/);
-  assert.match(CSS, /:root\[data-dock-place="side"\] \[data-app-shell\] \{ padding-left: 98px; \}/, "14 + 84: the content column starts beside the rail");
+  assert.match(CSS, /:root\[data-dock-place="top"\] \[data-app-shell\] \{ padding-top: 84px; \}/, "the content starts under the top dock");
+  assert.match(CSS, /:root\[data-dock-place="side"\] \[data-app-shell\] \{ padding-left: 78px; \}/, "10 + 64: the content column starts beside the strip");
+  assert.match(CSS, /:root\[data-dock-place="side"\]\[data-dock-side="right"\] \[data-app-shell\] \{ padding-left: 0; padding-right: 78px; \}/);
   assert.match(NAV, /window\.addEventListener\("resize", schedule\);/, "re-placed on every resize");
   assert.doesNotMatch(CSS + NAV, /data-dock-push|--appnav-rail-w|--appnav-top-reserve/, "the D167 push and the top reserve are gone");
   // the chrome strip reserves nothing: the area nav is the content column's first thing (the board)
@@ -132,11 +148,15 @@ test("d197ShellRail (real Chrome): the places in order, the board's rule and Ask
     assert.deepEqual(r.labels, ["Search", "Home", "Atlas", "Interview", "Playground", "Profile", "Ask draft"], `${s}: the jobs' name is the /d tile itself`);
     assert.equal(r.shown, 7, `${s}: every name shown at rest (the board)`);   // ⛔ 47q: 5 → 6 (the Playground)
     assert.equal(r.rule, true); assert.equal(r.sep, true);
-    assert.deepEqual(r.rail, { left: 14, top: 14, width: 84 }, `${s}: the rail at the left, 14 px from the edges, 84 wide`);
+    // ⛔ D204 (owner 11-29 / 11-30, changed on purpose): the market's top is free, so the dock sits ON TOP, centred
+    assert.equal(r.place, "top", s);
+    assert.equal(Math.round(r.rail.top), 10, `${s}: 10 px from the top`);
+    assert.ok(Math.abs(r.rail.left + r.rail.right - r.vw) <= 2, `${s}: centred (${r.rail.left} / ${r.rail.right} / ${r.vw})`);
     assert.match(r.border, /^1(\.5)?px$/, "1.5 px (Chrome computes 1 px at DPR 1, as on the board)"); assert.equal(r.radius, "20px"); assert.match(r.shadow, /4px 4px 0px/);
     assert.equal(r.current.id, "today", `${s}: the market is current (the /d tile)`);
-    assert.equal(r.logo.w, 44); assert.equal(r.logo.h, 44); assert.equal(r.logo.text, "/d"); assert.match(r.logo.border, /^1(\.5)?px$/);
-    assert.equal(out[s].dock.hoverWidth, 84, `${s}: hovering never widens it (the hover-expand retired with the 60 px rail)`);
+    assert.equal(r.logo.w, 38); assert.equal(r.logo.h, 38);   // ⛔ D204: the top dock's /d tile is 38 (the side strip / bar keep 44 / 40)
+    assert.equal(r.logo.text, "/d"); assert.match(r.logo.border, /^1(\.5)?px$/);
+    assert.equal(Math.round(out[s].dock.hoverWidth), Math.round(r.rail.width), `${s}: hovering never widens the top dock`);
   }
 });
 
@@ -151,27 +171,32 @@ test("d197ShellKeys (real Chrome): M takes the keyboard into the dock and out; \
   }
 });
 
-test("d197ShellPlace (real Chrome): the rail beside the content column at every wide width; the bottom bar below 980; no sideways scroll", { timeout: 300000 }, (t) => {
+test("d197ShellPlace → D204 (real Chrome): on the market the dock ON TOP at every wide width, a pinned side remembered; the bottom bar below 980; no sideways scroll", { timeout: 300000 }, (t) => {
   const out = placed(t); if (!out) return;
   for (const s of ["1280", "1440", "1920", "2560", "980"]) {
     const r = out[s].node.rest;
-    assert.equal(r.place, "side", s); assert.equal(r.bar, false); assert.equal(r.dockPosition, "fixed");
-    assert.equal(Math.round(r.dock.left), 14, `${s}: 14 px from the left`); assert.equal(Math.round(r.dock.top), 14, `${s}: and the top`);
-    assert.equal(Math.round(r.dock.width), 84);
-    assert.equal(r.shellPadLeft, "98px", `${s}: the content column starts beside the rail`);
-    assert.ok(r.areaNav.left >= r.dock.right - 0.5, `${s}: the area nav never under the rail`);
-    assert.ok(r.areaNav.top <= 1, `${s}: the area nav is the column's top (${r.areaNav.top})`);
-    assert.ok(r.row.width <= 1180 + 0.5, `${s}: the nav row in its 1,180 px column (${r.row.width})`);
-    const col = { left: 98, right: r.vw };
-    assert.ok(Math.abs((r.row.left + r.row.right) / 2 - (col.left + col.right) / 2) <= 1, `${s}: centred in the column`);
-    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): no search in the area nav (it lives in the dock); the market's one view
-    assert.ok(!r.searchBox, `${s}: a search is back in the area nav`);
-    assert.deepEqual(r.views, ["The market"], `${s}: the market's views (${r.views.join(" | ")})`);
+    // ⛔ D204 (owner 11-29 / 11-30, changed on purpose): the market draws no area nav, so its top is free — the dock sits ON
+    // TOP there (d204DockTopByDefault), centred, the shell padded under it
+    assert.equal(r.place, "top", s); assert.equal(r.bar, false); assert.equal(r.dockPosition, "fixed");
+    assert.equal(Math.round(r.dock.top), 10, `${s}: 10 px from the top`);
+    assert.ok(Math.abs(r.dock.left + r.dock.right - r.vw) <= 2, `${s}: centred (${r.dock.left} / ${r.dock.right})`);
+    assert.equal(r.shellPadTop, "84px", `${s}: the content starts under the dock`); assert.equal(r.shellPadLeft, "0px");
+    assert.ok(r.dock.bottom <= 84, `${s}: the dock fits the pad (${r.dock.bottom})`);
+    assert.equal(r.areaNav, null, `${s}: the market draws no area nav (owner 11-30: no section button, no Import dropdown, no drafts count)`);
     assert.ok(r.scrollW <= r.vw, `${s}: no sideways scroll (${r.wide})`);
     const p = out[s].node.peek;
-    assert.equal(p.open, "true"); assert.ok(p.left >= p.dockRight + 8, `${s}: the peek beside the rail`);
+    assert.equal(p.open, "true"); assert.ok(p.top >= p.dockBottom + 8, `${s}: the peek under the top dock`);
   }
-  assert.ok(out["2560"].node.rest.row.left - 98 > 500, "2560: the extra width is margin, never a dock on top");
+  // d204DockSideRemembered: the person pins a side (the peek's setting) — left, then right; the shell padded on that side
+  const L = out["1280"].node.pinnedLeft, R = out["1280"].node.pinnedRight;
+  assert.equal(L.rest.place, "side"); assert.equal(L.rest.side, "left");
+  assert.equal(Math.round(L.rest.dock.left), 10); assert.equal(L.rest.shellPadLeft, "78px");
+  assert.ok(L.peek.left >= L.peek.dockRight + 8, "pinned left: the peek beside the strip");
+  assert.deepEqual(L.peek.pref, [["auto", "false"], ["left", "true"], ["right", "false"]], "the setting says left");
+  assert.equal(R.rest.place, "side"); assert.equal(R.rest.side, "right");
+  assert.equal(Math.round(R.rest.vw - R.rest.dock.right), 10, "pinned right: 10 px from the right");
+  assert.equal(R.rest.shellPadRight, "78px"); assert.equal(R.rest.shellPadLeft, "0px");
+  assert.ok(R.peek.right <= R.peek.dockLeft - 8, "pinned right: the peek left of the strip");
   for (const s of ["979", "phone"]) {
     const r = out[s].node.rest;
     assert.equal(r.place, "phone", s); assert.equal(r.bar, true);
@@ -181,14 +206,15 @@ test("d197ShellPlace (real Chrome): the rail beside the content column at every 
     assert.equal(r.shellPadLeft, "0px");
     assert.ok(parseFloat(r.shellPadBottom) >= r.dock.height - 1, `${s}: the shell keeps the bar's height free at its end (${r.shellPadBottom} vs ${r.dock.height})`);
     // ⛔ 47q-MARKET (changed on purpose, owner 11-29): search is the bar's own Search item — the top bar carries none
-    assert.ok(r.topBar, `${s}: the area nav's top bar (the /d tile)`); assert.equal(r.searchButton, false, `${s}: no second search in the top bar`);
+    // ⛔ owner 11-30 (changed on purpose): the market draws no area nav — no top bar on the phone either (the bar's Market item is home)
+    assert.equal(r.areaNav, null, `${s}: no area nav on the market`); assert.equal(r.searchButton, false, `${s}: no second search`);
     assert.ok(r.tiny.bottom <= r.dock.top, `${s}: Tiny's bubble above the bar`);
     assert.ok(r.scrollW <= r.vw, `${s}: no sideways scroll (${r.wide})`);
     const p = out[s].node.peek;
     assert.equal(p.open, "true"); assert.ok(p.bottom <= p.dockTop - 8, `${s}: the peek above the bar`); assert.ok(p.left >= 0 && p.right <= p.vw);
   }
   assert.equal(out["1920"].node.resized.place, "phone", "1920 → 900: the bar");
-  assert.equal(out.phone.node.resized.place, "side", "390 → 1280: the rail");
+  assert.equal(out.phone.node.resized.place, "top", "390 → 1280: the dock on top (the market's top is free)");
 });
 
 test("d167TinyFloats → d197 (real Chrome): the fox bubble opens a card OVER the page; the rail's Ask draft opens it too", { timeout: 300000 }, (t) => {
@@ -213,7 +239,7 @@ test("d167ProfilePeekBasics → d197 (real Chrome): beside the rail, the person,
     const d = out[s].dock, p = d.peekRest;
     assert.equal(d.peekAt150, "false", `${s}: a pass over the picture does not open it`);
     assert.equal(p.open, "true", `${s}: resting ≈ 350 ms opens it`);
-    assert.ok(p.left >= p.dockRight + 8, `${s}: never covers the dock (${p.left} vs ${p.dockRight})`);
+    assert.ok(p.top >= p.dockBottom + 8, `${s}: under the top dock, never over it (${p.top} vs ${p.dockBottom})`);
     assert.equal(p.name, "Ada Lovelace"); assert.equal(p.email, "ada@example.invalid");
     assert.deepEqual(p.links.map(([, h]) => h), ["/app/profile/about#profile-about", ...["answers", "connections", "appearance"].map((x) => `/app/profile/${x}`), "/app/profile"]);
     assert.deepEqual(p.mode.map(([l, pr]) => [l, pr]), [["Ask me first", "true"], ["Apply for me", "false"]]);
@@ -240,5 +266,23 @@ test("d167PeekClosesEscOutsideLeave (real Chrome): leaving it, Esc, a press outs
     assert.equal(d.peekAfterEsc, "false", `${s}: Esc closes it`);
     assert.equal(d.peekAfterPress2, "true");
     assert.equal(d.peekAfterOutside, "false", `${s}: a press outside closes it`);
+  }
+});
+
+test("d204SideDockBorderlessBlur + d204SideDockLabelsOnHover + d204SideDockReducedMotion (real Chrome): pinned to a side the dock is borderless over a blur strip; its names open on hover", { timeout: 300000 }, (t) => {
+  const out = measured(t); if (!out) return;
+  for (const s of SIZES) {
+    const { rest, hover } = out[s].dock.side;
+    assert.equal(rest.place, "side", s);
+    assert.equal(Math.round(rest.left), 10, `${s}: 10 px from the left`); assert.equal(Math.round(rest.top), 10);
+    assert.equal(rest.width, 64, `${s}: the strip is 64 px at rest`);
+    assert.ok(rest.border === "0px" || rest.borderStyle === "none", `${s}: no border (${rest.border} ${rest.borderStyle})`);
+    assert.equal(rest.shadow, "none", `${s}: no hard shadow`);
+    assert.match(rest.blur, /blur\(14px\)/, `${s}: a backdrop blur`);
+    assert.doesNotMatch(rest.bg, /^rgb\(/, `${s}: a translucent tint, not an opaque card (${rest.bg})`);
+    assert.equal(rest.shown, 0, `${s}: the names wait for hover / focus`);
+    assert.equal(hover.width, 196, `${s}: hover opens it`);
+    assert.equal(hover.shown, 7, `${s}: every name slides out`);
+    if (s === "rm") assert.equal(rest.transition, "0s", "reduced motion: no slide");
   }
 });

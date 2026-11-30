@@ -22,7 +22,7 @@ test("d152OneHomeScreen: /app and /app/jobs both draw the one Home grid — the 
   assert.ok(body.indexOf("<DeckView") < body.indexOf("<JobsConsole"), "the deck's element is built before the board's");
   assert.match(body, /<DeckView canUseAPlusResume=\{canUseAPlusResumeHere\} home\/>/);
   for (const part of ["<BoardViews ", "<JobsConsole"]) assert.ok(body.includes(part), part);
-  assert.ok(APP.slice(at(APP, "function MarketSectionSlot(")).includes("<BoardHeadlineSlot aside={deckButton}/>"), "the sentence heads the one section");   // ⛔ 47q-MARKET (changed on purpose): the finder's open sentence with the deck button
+  assert.ok(APP.slice(at(APP, "function MarketSectionSlot(")).includes("<BoardHeadlineSlot aside={<>{deckButton}<SortIconButton/>{importButton}</>}/>"), "the sentence heads the one section");   // ⛔ 47q-MARKET (changed on purpose): the finder's open sentence with the deck button
   for (const gone of ["<BoardBar />", "<BoardCounts />"]) assert.ok(!APP.includes(gone), `${gone} is back (47j R2)`);
   // no second copy of either screen outside Home
   assert.equal(APP.split("<DeckView").length - 1, 1, "DeckView is drawn once");

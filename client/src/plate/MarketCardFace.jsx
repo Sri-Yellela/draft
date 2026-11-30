@@ -80,24 +80,14 @@ export function pickStack(stack, max) {
   return [...head, gap];
 }
 
-const SEND_ICON = (
-  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 12l16-7-6 16-3-7z"/>
-  </svg>
-);
-
-/** The board's foot: Pass · Save · Send, a spacer, Draft this job. `tab` = -1 on a card that isn't on top. */
-export function TicketActions({ onDecide, onSend, tab, title = "" }) {
+/** The board's foot: Save, a spacer, Draft this job. `tab` = -1 on a card that isn't on top. (⛔ owner 11-30: Pass and Send are obsolete on a posting — removed site-wide.) */
+export function TicketActions({ onDecide, tab, title = "" }) {
   const act = (fn) => (e) => { stop(e); fn?.(); };
   const on = title ? ` ${title}` : "";
   return (
     <>
-      <button type="button" className="pl-tbtn" data-deck-action="pass" aria-keyshortcuts="X ArrowLeft" tabIndex={tab}
-        aria-label={`Pass${on}`} onClick={act(() => onDecide?.(DECISIONS.PASSED))}>Pass</button>
       <button type="button" className="pl-tbtn" data-deck-action="save" aria-keyshortcuts="S" tabIndex={tab}
         aria-label={`Save${on}`} onClick={act(() => onDecide?.(DECISIONS.SAVED))}>Save</button>
-      <button type="button" className="pl-tbtn" data-deck-action="send" tabIndex={tab}
-        aria-label={`Send${on}`} onClick={act(onSend)}>{SEND_ICON}Send</button>
       <span className="pl-tbtn__gap"/>
       <button type="button" className="pl-tbtn pl-tbtn--draft" data-deck-action="draft" aria-keyshortcuts="D ArrowRight" tabIndex={tab}
         aria-label={`Draft${on}`} onClick={act(() => onDecide?.(DECISIONS.DRAFTED))}>Draft this job</button>
@@ -137,7 +127,7 @@ export default function MarketCardFace({ card, headingRef, isFront, onSignal, on
         stamp={bare ? undefined : (node) => <H1bStampPopover company={o.company} tabIndex={tab}>{node}</H1bStampPopover>}
         logo={bare ? undefined : (tile) => <CompanyStackPopover company={o.company} tabIndex={tab}>{tile}</CompanyStackPopover>}
         chip={bare ? undefined : (t, node) => <StackChipPopover name={t.name} yours={t.yours} tabIndex={tab} onFilter={onFilterTech}>{node}</StackChipPopover>}
-        actions={bare ? null : <TicketActions onDecide={onDecide} onSend={onSend} tab={tab} title={o.title}/>}/>
+        actions={bare ? null : <TicketActions onDecide={onDecide} tab={tab} title={o.title}/>}/>
     </PlateRoot>
   );
 }

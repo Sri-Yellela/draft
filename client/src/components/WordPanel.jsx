@@ -63,7 +63,7 @@ function PanelBody({ open, params = {}, facets = null, facetsStatus = "idle", de
                      otherFilterCount = 0, onPatch, onOpen, onClose, onMoreFilters }) {
   const ref = useRef(null);
   const [find, setFind] = useState("");
-  useEffect(() => { panelFocusTarget(ref.current)?.focus?.(); }, []);
+  useEffect(() => { panelFocusTarget(ref.current)?.focus?.({ preventScroll: true });   /* ⛔ owner 11-30 "choppy when loaded": a bare focus scrolled the page to the panel */ }, []);
   const close = () => { onClose?.(); openerSlot(open)?.focus?.(); };
 
   const usable = facetsUsable(facets) && (facetsStatus === "ready" || facetsStatus === "loading") ? facets : null;

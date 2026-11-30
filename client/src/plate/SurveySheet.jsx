@@ -184,7 +184,7 @@ export default function SurveySheet({ data, match = null, inApp = false, base = 
                 { key: "location", label: "WHERE" },
                 { key: "act", label: "", render: (j) => <span className="pl-sv-acts">
                   {j.applyUrl ? <ApplyLink href={j.applyUrl} jobId={j.jobId} company={c.name} className="pl-btn pl-sv-apply" onOpen={applyOpen}>Apply ↗</ApplyLink> : null}
-                  {networkOn ? <button type="button" className="pl-btn" data-company-send="" onClick={() => onSend?.({ title: j.title, publicPath: j.path })}>Send</button> : null}
+                  {/* ⛔ owner 11-30: Send is obsolete on a posting — removed site-wide */}
                 </span> },
               ]}/>
             {sendPicker}

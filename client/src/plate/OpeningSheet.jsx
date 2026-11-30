@@ -278,7 +278,7 @@ export function OpeningSheetView({ data, company = null, fit = null, fitFront = 
         <div className="pl-op__barin">
           <span className="pl-op__barname"><b>{o.title}{o.company ? ` · ${o.company}` : ""}</b>
             <span className="pl-label pl-muted">{[m.score != null ? `${m.score} MATCH` : null, o.pay ? String(o.pay).toUpperCase() : null, o.mode ? String(o.mode).toUpperCase() : null].filter(Boolean).join(" · ")}</span></span>
-          <TicketActions onDecide={onDecide} onSend={onSend} title={o.title}/>
+          <TicketActions onDecide={onDecide} title={o.title}/>
         </div>
       </div>
     </PlateRoot>

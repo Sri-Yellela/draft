@@ -473,6 +473,8 @@ const SCREENS = {
           dock: box(dock), dockPosition: getComputedStyle(dock).position, bar: dock.classList.contains("pl-dock--bar"),
           labels: [...dock.querySelectorAll(".pl-dock__label")].filter((e) => e.getBoundingClientRect().width > 0).map((e) => e.textContent.trim()),
           shellPadLeft: getComputedStyle(shell).paddingLeft, shellPadBottom: getComputedStyle(shell).paddingBottom,
+          shellPadTop: getComputedStyle(shell).paddingTop, shellPadRight: getComputedStyle(shell).paddingRight,
+          side: document.documentElement.getAttribute("data-dock-side"),
           areaNav: box(nav), row: box(row), topBar: box(top), searchBox: box(nav?.querySelector(".pl-search")), searchButton: !!nav?.querySelector("[data-area-search-open]"),
           views: [...(nav?.querySelectorAll("[data-area-view]") || [])].map((a) => a.textContent.trim()),
           main: box(shell.querySelector("main")),
@@ -489,10 +491,28 @@ const SCREENS = {
       const pic = await page.evaluate(() => { const r = document.querySelector("[data-nav-dock] [data-nav-item='profile']").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
       await page.mouse.click(pic.x, pic.y); await sleep(600);
       out.peek = await page.evaluate(() => { const p = document.querySelector("[data-profile-peek]"), r = p.getBoundingClientRect(), d = document.querySelector("[data-nav-dock]").getBoundingClientRect();
-        return { open: p.getAttribute("data-open"), left: r.left, top: r.top, right: r.right, bottom: r.bottom, dockRight: d.right, dockTop: d.top, dockLeft: d.left, vw: document.documentElement.clientWidth }; });
+        return { open: p.getAttribute("data-open"), left: r.left, top: r.top, right: r.right, bottom: r.bottom, dockRight: d.right, dockTop: d.top, dockLeft: d.left, dockBottom: d.bottom, vw: document.documentElement.clientWidth }; });
       await page.keyboard.press("Escape"); await sleep(400);
       fs.mkdirSync(OUT, { recursive: true });
       fs.writeFileSync(path.join(OUT, `dock167place-${size}.png`), await page.screenshot({ type: "png" }));
+      // ⛔ D204 (owner 11-29): the person pins a side (the peek's dock setting, remembered) — left, then right; then back to auto
+      if (size === "1280") {
+        const pinned = async (side) => {
+          await page.evaluate((v) => { try { localStorage.setItem("draft.dock.place", v); } catch {} }, side);
+          await page.reload({ waitUntil: "networkidle2" }); await page.waitForSelector("[data-nav-dock]"); await sleep(1400);
+          const rest = await read();
+          const p = await page.evaluate(() => { const r = document.querySelector("[data-nav-item='profile']").getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+          await page.mouse.click(p.x, p.y); await sleep(600);
+          const peek = await page.evaluate(() => { const e = document.querySelector("[data-profile-peek]"), r = e.getBoundingClientRect(), d = document.querySelector("[data-nav-dock]").getBoundingClientRect();
+            return { open: e.getAttribute("data-open"), left: r.left, right: r.right, dockLeft: d.left, dockRight: d.right,
+              pref: [...e.querySelectorAll("[data-peek-dock] button")].map((b) => [b.getAttribute("data-dock-pref"), b.getAttribute("aria-pressed")]) }; });
+          await page.keyboard.press("Escape"); await sleep(300); await page.mouse.move(640, 500); await sleep(400);
+          return { rest, peek };
+        };
+        out.pinnedLeft = await pinned("left");
+        out.pinnedRight = await pinned("right");
+        await page.evaluate(() => { try { localStorage.removeItem("draft.dock.place"); } catch {} });
+      }
       // re-placed on resize: across the 980 threshold and back
       if (size === "1920" || size === "phone") {
         const [w, h] = size === "1920" ? [900, 800] : [1280, 800];
@@ -529,7 +549,8 @@ const SCREENS = {
         const cur = dock.querySelector('[aria-current="page"]'), ccs = cur && getComputedStyle(cur);
         const logo = dock.querySelector(".pl-logo"), lcs = logo && getComputedStyle(logo);
         return {
-          rail: { left: r.left, top: r.top, width: r.width }, border: cs.borderTopWidth, radius: cs.borderTopLeftRadius, shadow: cs.boxShadow, bg: cs.backgroundColor,
+          place: document.documentElement.getAttribute("data-dock-place"), vw: document.documentElement.clientWidth,
+          rail: { left: r.left, top: r.top, width: r.width, right: r.right, height: r.height }, border: cs.borderTopWidth, radius: cs.borderTopLeftRadius, shadow: cs.boxShadow, bg: cs.backgroundColor,
           places: [...dock.querySelectorAll("[data-nav-item]")].map((e) => e.getAttribute("data-nav-item")),
           labels: [...dock.querySelectorAll(".pl-dock__label")].map((e) => e.textContent.trim()),
           shown: [...dock.querySelectorAll(".pl-dock__label")].filter((e) => e.getBoundingClientRect().width > 0 && Number(getComputedStyle(e).opacity) > 0.5).length,
@@ -569,7 +590,7 @@ const SCREENS = {
       await sleep(500);
       const peekState = () => q(() => {
         const p = document.querySelector("[data-profile-peek]"), r = p.getBoundingClientRect(), d = document.querySelector("[data-nav-dock]").getBoundingClientRect(), cs = getComputedStyle(p);
-        return { open: p.getAttribute("data-open"), left: r.left, top: r.top, bottom: r.bottom, dockRight: d.right,
+        return { open: p.getAttribute("data-open"), left: r.left, top: r.top, bottom: r.bottom, dockRight: d.right, dockBottom: d.bottom,
           name: p.querySelector("[data-peek-name]")?.textContent, email: p.querySelector("[data-peek-email]")?.textContent,
           links: [...p.querySelectorAll("a")].map(a => [a.textContent.trim(), a.getAttribute("href")]),
           mode: [...p.querySelectorAll("[data-peek-mode] button")].map(b => [b.textContent, b.getAttribute("aria-pressed"), b.disabled]),
@@ -590,7 +611,8 @@ const SCREENS = {
       await q(() => document.querySelector('[data-peek-mode] [data-mode="auto"]')?.click()); await sleep(500);
       out.modeAfterApplyForMe = await q(() => [...document.querySelectorAll("[data-peek-mode] button")].map(b => b.getAttribute("aria-pressed")));
       // leaving it (the pointer far away) closes it
-      await page.mouse.move(900, 700); await sleep(700);
+      const away = { x: 24, y: (page.viewport()?.height || 800) - 24 };   // ⛔ D204: under a top dock the peek hangs down the middle — away = the bottom-left corner
+      await page.mouse.move(away.x, away.y); await sleep(700);
       out.peekAfterLeave = (await peekState()).open;
       // a press opens it; Esc closes it
       let pic2 = await box("[data-nav-dock] [data-nav-item='profile']");
@@ -603,7 +625,7 @@ const SCREENS = {
       pic2 = await box("[data-nav-dock] [data-nav-item='profile']");
       await page.mouse.click(pic2.left + pic2.width / 2, pic2.top + pic2.height / 2); await sleep(450);
       out.peekAfterPress2 = (await peekState()).open;
-      await page.mouse.click(1100, 500); await sleep(450);
+      await page.mouse.click(away.x, away.y); await sleep(450);
       out.peekAfterOutside = (await peekState()).open;
       // Tiny (D190) floats: the fox bubble at the bottom-right opens a card OVER the page; the page keeps its width
       await page.mouse.move(900, 400); await sleep(700);
@@ -629,6 +651,24 @@ const SCREENS = {
       await q(() => document.querySelector("[data-nav-dock] [data-nav-item='ask']")?.click()); await sleep(600);
       out.askFromDock = await q(() => ({ open: document.querySelector("[data-ask-draft]").getAttribute("data-open"), expanded: document.querySelector("[data-nav-dock] [data-nav-item='ask']")?.getAttribute("aria-expanded") }));
       await page.keyboard.press("Escape"); await sleep(400);
+      // ⛔ D204 (owner 11-29): pinned to a side the dock is BORDERLESS — icons over a translucent blur strip, the names hidden
+      // until hover / focus opens it (reduced motion: no slide)
+      await q(() => { try { localStorage.setItem("draft.dock.place", "left"); } catch {} });
+      await page.reload({ waitUntil: "networkidle2" }); await page.waitForSelector("[data-nav-dock]"); await sleep(1200);
+      await page.mouse.move(900, 600); await sleep(400);
+      const strip = () => q(() => {
+        const dock = document.querySelector("[data-nav-dock]"), r = dock.getBoundingClientRect(), cs = getComputedStyle(dock);
+        return { place: document.documentElement.getAttribute("data-dock-place"), left: r.left, top: r.top, width: Math.round(r.width),
+          border: cs.borderTopWidth, borderStyle: cs.borderTopStyle, shadow: cs.boxShadow, bg: cs.backgroundColor, blur: cs.backdropFilter || cs.webkitBackdropFilter || "",
+          shown: [...dock.querySelectorAll(".pl-dock__label")].filter((e) => Number(getComputedStyle(e).opacity) > 0.5).length,
+          transition: getComputedStyle(dock.querySelector(".pl-dock__label")).transitionDuration };
+      });
+      out.side = { rest: await strip() };
+      const s0 = await box("[data-nav-dock]");
+      await page.mouse.move(s0.left + 30, s0.top + 160); await sleep(700);
+      out.side.hover = await strip();
+      await page.mouse.move(900, 600); await sleep(600);
+      await q(() => { try { localStorage.removeItem("draft.dock.place"); } catch {} });
       return { dock: out };
     } },
   // ⭐ D163 · USE THE SPACE, the other screens — measured, not compared (`--styles screens163 [route,…]`): the tracker
@@ -1280,10 +1320,10 @@ const STYLE_PROBES = {
       const scopes = [curView()];
       for (let i = 0; i < 3; i++) { q('[data-word="scope"]')?.click(); await wait(350); scopes.push(curView()); }
       out.views = { inAreaNav: !!nav, areaViews: qa('[data-area-nav="The market"] [data-area-view]').filter(a => a.getAttribute("data-area-view") !== "import").map(a => a.textContent.trim()), scopes };
-      let imp = qa('[data-area-nav="The market"] [data-area-view="import"]')[0] || null;
-      if (!imp) { q('[data-area-nav="The market"] .pl-areanav__more')?.click(); await wait(250);
-        imp = qa('[data-area-nav="The market"] [role=menuitem]').find(a => /import a job/i.test(a.textContent)) || null; }
+      // ⛔ owner 11-30 (changed on purpose): the market draws no area nav — Import a job is a button beside The deck
+      const imp = q("[data-open-import]");
       out.views.importButton = imp?.textContent.trim() || null;
+      out.views.importBesideDeck = !!imp && imp.parentElement === q("[data-open-deck]")?.parentElement;
       imp?.click(); await wait(400);
       const ta = q("[data-import-box] textarea");
       out.importBox = { shown: !!ta, inBoard: !!ta && !!ta.closest("[data-market-section]"), placeholder: ta?.placeholder || null, overlay: !!q('[role="dialog"] [data-import-box]') };

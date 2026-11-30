@@ -30,3 +30,14 @@
 .df__sub { flex-basis: 100%; font-size: var(--pl-t-pg-12); color: var(--pl-muted); }
 .df__help { line-height: 1.6; }
 @media (max-width: 979px) { .df { left: 8px; right: 8px; top: 8px; width: auto; } }
+
+/* ⛔ owner 11-30: the dock IS the search bar — anchored on the dock's own box (DockFind measures it), the field in a bar that
+   looks like the dock, and a small companion panel under it (scopes, tags, results); the dock itself hides while you type */
+:root[data-dock-finding] nav[data-nav-dock] { visibility: hidden; }
+.df[data-anchored] { background: transparent; border: 0; box-shadow: none; padding: 0; gap: 8px; overflow: visible; max-height: none; }
+.df[data-anchored] .df__top { box-sizing: border-box; padding: 6px 10px; background: var(--pl-paper); border: 1.5px solid var(--pl-ink); border-radius: 20px; box-shadow: var(--pl-s4); }
+.df[data-anchored] .df__mark { width: 38px; height: 38px; }
+.df[data-anchored] .df__field { min-height: 40px; box-shadow: none; }
+.df__panel { display: flex; flex-direction: column; gap: 10px; }
+.df[data-anchored] .df__panel { align-self: center; width: min(100%, 440px); box-sizing: border-box; max-height: calc(100vh - 120px); overflow-y: auto; padding: 10px 12px;
+  background: var(--pl-paper); border: 1.5px solid var(--pl-ink); border-radius: 14px; box-shadow: var(--pl-s3); }

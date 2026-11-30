@@ -7,7 +7,7 @@
 // outside retracts. The existing reads only: the board's own search (requestBoardSearch), /api/public/suggest?q= (companies with
 // open jobs, people's public pages, roles, technologies — the old header search's own answer, so nothing it found is lost),
 // /api/atlas/search?q=. No model (D190).
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api } from "../lib/api.js";
 import { requestBoardSearch } from "../lib/boardSearch.js";
@@ -44,6 +44,27 @@ export default function DockFind({ onClose, market = false }) {
   const ref = useRef(null), box = useRef(null);
   const parsed = useMemo(() => parseFind(q), [q]);
   useEffect(() => { ref.current?.focus?.(); }, []);
+  // ⛔ owner 11-30: the DOCK is the search bar — the field takes the dock's own place (its box), and a small companion panel
+  // hangs under it with the scopes, the tags and the results. The dock hides while you type (<html data-dock-finding>).
+  const [at, setAt] = useState(null);
+  useLayoutEffect(() => {
+    const root = document.documentElement;
+    const place = () => {
+      const d = document.querySelector("[data-nav-dock]")?.getBoundingClientRect();
+      const vw = root.clientWidth || window.innerWidth;
+      if (!d || !d.width) { setAt(null); return; }
+      const where = root.getAttribute("data-dock-place");
+      const width = Math.min(vw - 16, Math.max(where === "top" ? d.width : 420, 420));
+      const side = root.getAttribute("data-dock-side");
+      let left = where === "top" ? d.left + d.width / 2 - width / 2 : side === "right" && where === "side" ? d.right - width : d.left;
+      left = Math.max(8, Math.min(vw - width - 8, left));
+      setAt(where === "phone" ? null : { left, top: d.top, width, height: where === "top" ? d.height : 56 });
+    };
+    place();
+    root.setAttribute("data-dock-finding", "true");
+    window.addEventListener("resize", place);
+    return () => { window.removeEventListener("resize", place); root.removeAttribute("data-dock-finding"); };
+  }, []);
   useEffect(() => {
     const onKey = (e) => { if (e.key === "Escape") onClose?.(); };
     const onDown = (e) => { if (box.current && !box.current.contains(e.target)) onClose?.(); };
@@ -71,8 +92,9 @@ export default function DockFind({ onClose, market = false }) {
   const SCOPES = [market ? ["page", "This page"] : null, ["companies", "Companies"], ["atlas", "Atlas"], ["everywhere", "Everywhere"]].filter(Boolean);
   const show = (k) => scope === k || scope === "everywhere";
   return (
-    <div className="df" ref={box} role="search" aria-label="Search draft" data-dock-find="">
-      <div className="df__top">
+    <div className="df" ref={box} role="search" aria-label="Search draft" data-dock-find="" data-anchored={at ? "true" : undefined}
+      style={at ? { left: at.left, top: at.top, width: at.width } : undefined}>
+      <div className="df__top" style={at ? { minHeight: at.height } : undefined}>
         <span className="df__mark" aria-hidden="true">/d</span>
         <label className="df__field">
           <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" className="df__glass"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M20 20l-4-4"/></svg>
@@ -81,6 +103,7 @@ export default function DockFind({ onClose, market = false }) {
             onChange={(e) => setQ(e.target.value)} onKeyDown={onKeyDown}/>
         </label>
       </div>
+      <div className="df__panel" data-find-panel="">
       <div className="df__scopes" role="group" aria-label="Where to search">
         {SCOPES.map(([k, w]) => <button key={k} type="button" className="df__scope" aria-pressed={scope === k} onClick={() => setScope(k)}>{w}</button>)}
       </div>
@@ -120,6 +143,7 @@ export default function DockFind({ onClose, market = false }) {
         {scope === "everywhere" ? <button type="button" className="df__hit" onClick={everywhere}><span className="df__kind">JOBS</span><b>Search every posting for “{boardQueryOf(parsed) || "…"}”</b></button> : null}
       </div>
       <span className="df__k df__help">↵ {market ? "FILTER THIS PAGE" : "SEARCH"} · ⇧↵ SEARCH EVERYWHERE · ESC RETRACTS THE DOCK</span>
+      </div>
     </div>
   );
 }

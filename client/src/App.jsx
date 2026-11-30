@@ -504,6 +504,19 @@ function MarketHeroSlot() {
 // never always present — then THE POSTINGS (the older bubbles) and the pager. Removed on purpose: the leg header and lead, the
 // cartouche box, its search row and filter chips, the stats box (the fact box on the map holds those numbers), the Deck · Terrain
 // · Index tabs. ⛔ 47q-MARKET (changed on purpose): "Where you’re headed, and what’s there" retired — owner 11-29.
+/** ⛔ owner 11-30: the sort icon beside The deck — it opens the board's one sort panel (the five orders, BoardSortSlot); a dot when chosen. */
+function SortIconButton() {
+  const { boardPanel, setBoardPanel, sortBy, atsSortAvailable } = useJobBoard();
+  const chosen = isSortChosen(sortBy);
+  const label = chosen ? (sortRows(atsSortAvailable).find((r) => r.value === sortBy)?.label || "") : "Best match";
+  const open = boardPanel === BOARD_PANEL.SORT;
+  return (
+    <button type="button" className="pl-finder__sort" data-board-icon="sort" data-active={chosen ? "true" : "false"} aria-haspopup="true" aria-expanded={open}
+      aria-label={`Sort: ${label} — change the order`} title={`Sort · ${label}`} onClick={() => setBoardPanel((current) => nextBoardPanel(current, BOARD_PANEL.SORT))}>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><path d="M7 4v16M3.5 16.5 7 20l3.5-3.5M17 20V4M13.5 7.5 17 4l3.5 3.5"/></svg>
+    </button>
+  );
+}
 function MarketSectionSlot({ deck, index }) {
   // ?deck=1 is the deck's own address (a link, a bookmark, the dock's probes) — the market opens with the deck's sheet up
   const [deckOpen, setDeckOpen] = useState(() => { try { return new URLSearchParams(window.location.search).get("deck") === "1"; } catch { return false; } });
@@ -543,7 +556,7 @@ function MarketSectionSlot({ deck, index }) {
   return (
     <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
       <section className="pl-finder-section" id="bearing" aria-label="Your bearing and the postings" data-market-section="">
-        <BoardHeadlineSlot aside={<>{deckButton}{importButton}</>}/>
+        <BoardHeadlineSlot aside={<>{deckButton}<SortIconButton/>{importButton}</>}/>
         {index}
         <MarketPagerSlot />
       </section>
@@ -852,7 +865,7 @@ function AppDashboard({ authUser, setAuthUser }) {
         <div data-app-shell
              style={{ fontFamily:"'DM Sans',system-ui,sans-serif", fontSize:ts(13),
                       minHeight:"100vh", display:"flex", flexDirection:"column",
-                      paddingTop: chromeHeight,
+                      paddingTop: chromeHeight || undefined,   /* ⛔ D204: a 0 reserve leaves the top to AppNav.css (the top dock's 84 px) — an inline 0 beat it */
                       color:theme.text }}>
 
           {/* The tab row moved INTO the bar (Y4). AppTopBar is the decorator that puts the

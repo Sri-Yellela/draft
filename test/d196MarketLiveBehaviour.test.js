@@ -65,15 +65,17 @@ test("d196MarketLiveOpensSheet (real Chrome, the plate market): the opening shee
 
 // ⭐ 47j (D199 C2 / 47h — re-pointed on purpose): the views are the shell's area nav, Import a job its More item (a view in
 // the phone's scroller, A245), search + sort the cartouche's row.
-test("d196MarketLiveBoard (real Chrome, the plate market): the area nav's views, Import a job, the sort beside the search; never a sideways scroll", { timeout: 300000 }, (t) => {
+test("d196MarketLiveBoard (real Chrome, the plate market): no area nav, Import a job beside the deck, the sort in the search; never a sideways scroll", { timeout: 300000 }, (t) => {
   const out = measured(t); if (!out) return;
   for (const size of SIZES) {
     const d = out[size];
-    assert.equal(d.views.inAreaNav, true, `${size}: the market's area nav`);
-    // ⛔ 47q-MARKET (changed on purpose, owner 11-29): one view in the area nav; which postings is the sentence's last word
-    assert.deepEqual(d.views.areaViews, ["The market"], `${size}: the area nav's one view`);
+    // ⛔ OWNER 11-30 (D204, changed on purpose): the market draws no area nav (no section button, no Import dropdown, no drafts
+    // count) — the top is the dock's; Import a job is a button beside The deck
+    assert.equal(d.views.inAreaNav, false, `${size}: no area nav on the market`);
+    assert.deepEqual(d.views.areaViews, [], `${size}: no area-nav views`);
     assert.deepEqual(d.views.scopes, ["all", "saved", "imported", "all"], `${size}: every posting → your starred → what you imported → every posting`);
     assert.equal(d.views.importButton, "Import a job", `${size}: Import a job is reachable`);
+    assert.equal(d.views.importBesideDeck, true, `${size}: beside The deck`);
     assert.equal(d.importBox.shown, true, `${size}: the import box opens`); assert.equal(d.importBox.inBoard, true, `${size}: in the openings, not over them`);
     assert.equal(d.importBox.overlay, false);
     assert.equal(d.importBox.noteKind, "ok", `${size}: an import answers on the board`);

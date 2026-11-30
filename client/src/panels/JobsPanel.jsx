@@ -3793,7 +3793,7 @@ function JobsColumn({ jobs, scraping, scrapeError, onClearScrapeError,
                 status: indexStatus(job.jobId, { drafted: isJobDrafted(job.jobId), submitted: submittedIds, needsYou: needsYouIds }) }))}
               onOpen={(job) => navigateSheet(job)}
               actionsFor={(r) => ({ drafted: isJobDrafted(r.id), drafting: draftingIds.has(r.id), draftBlocked: draftControls?.block, draftSlots: draftControls?.slots,
-                onPass: () => decideJob?.(r.job, DECISIONS.PASSED), onSave: () => decideJob?.(r.job, DECISIONS.SAVED), onDraft: () => decideJob?.(r.job, DECISIONS.DRAFTED), onSend: () => sendRow(r.job),
+                onSave: () => decideJob?.(r.job, DECISIONS.SAVED), onDraft: () => decideJob?.(r.job, DECISIONS.DRAFTED),   /* ⛔ owner 11-30: no Pass / Send on a posting */
                 onViewDraft: draftControls?.onView, onExplainDraft: (reason) => draftControls?.onExplain(r.job, reason) })}/>
           {sending && <SendJobPicker job={sending} onClose={() => setSending(null)} />}
           {sentWord ? <p className="pl-ixnote" role="status" data-index-sent="">{sentWord}</p> : null}

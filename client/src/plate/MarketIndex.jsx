@@ -104,7 +104,7 @@ export function RowBubble({ job, saved = false, drafted = false, drafting = fals
         aria-label={saved ? `Starred: ${what}` : `Star ${what}`} onClick={stop(saved ? null : onSave)}>
         <StarMark filled={saved}/><span>{saved ? "Starred" : "Star"}</span>
       </button>
-      {onSend ? (
+      {false && onSend ? (   /* ⛔ owner 11-30: Pass and Send are obsolete on a posting — removed site-wide */
         <button type="button" className="pl-ixrow__send" data-bubble-action="send" aria-label={`Send ${what}`} onClick={stop(onSend)}>Send</button>
       ) : null}
       {canDraft ? (
