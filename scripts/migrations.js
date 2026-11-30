@@ -7646,4 +7646,30 @@ export const MIGRATIONS = [
         END;
       `,
     },
+    {
+      // ⛔ 47r: 288's triggers queued with INSERT OR IGNORE — an UPSERT on scraped_jobs (aggregator.js upsertCanonicalJob)
+      // OVERRIDES a trigger's conflict clause, so a posting re-crawled while already queued threw UNIQUE on
+      // job_search_dirty and the crawl's write failed (test/dedupRetiresUserState). The queue now inserts only when absent.
+      id: "289_job_search_triggers_no_conflict",
+      sql: `
+        DROP TRIGGER IF EXISTS scraped_jobs_search_text_ai;
+        DROP TRIGGER IF EXISTS scraped_jobs_search_text_au;
+        DROP TRIGGER IF EXISTS scraped_jobs_search_text_reactivated;
+        CREATE TRIGGER scraped_jobs_search_text_ai AFTER INSERT ON scraped_jobs BEGIN
+          INSERT INTO job_search_dirty (job_id) SELECT NEW.job_id WHERE NOT EXISTS (SELECT 1 FROM job_search_dirty WHERE job_id = NEW.job_id);
+        END;
+        CREATE TRIGGER scraped_jobs_search_text_au AFTER UPDATE OF job_id, title, company, skills_json, summary, description ON scraped_jobs
+          WHEN OLD.job_id IS NOT NEW.job_id OR OLD.title IS NOT NEW.title OR OLD.company IS NOT NEW.company
+            OR OLD.skills_json IS NOT NEW.skills_json OR OLD.summary IS NOT NEW.summary OR OLD.description IS NOT NEW.description
+        BEGIN
+          DELETE FROM job_search_text WHERE job_id = OLD.job_id;
+          INSERT INTO job_search_dirty (job_id) SELECT NEW.job_id WHERE NOT EXISTS (SELECT 1 FROM job_search_dirty WHERE job_id = NEW.job_id);
+        END;
+        CREATE TRIGGER scraped_jobs_search_text_reactivated AFTER UPDATE OF is_active ON scraped_jobs
+          WHEN NEW.is_active = 1 AND OLD.is_active IS NOT 1
+        BEGIN
+          INSERT INTO job_search_dirty (job_id) SELECT NEW.job_id WHERE NOT EXISTS (SELECT 1 FROM job_search_dirty WHERE job_id = NEW.job_id);
+        END;
+      `,
+    },
   ];

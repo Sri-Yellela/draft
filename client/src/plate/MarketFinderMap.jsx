@@ -39,6 +39,9 @@ function targetFor(mountain) {
 
 const coast = outline(620, 300, 590, 250, 0.5, 1.6);
 
+// ⛔ 47r: the empty map's line — the board passes its own reason (no job profile yet) rather than "still being counted"
+const EMPTY_TEXT = "THE MARKET IS STILL BEING COUNTED";
+
 function Mountain({ mountain, summit, picked, onPick, onPreview }) {
   const { id, role, x, y, rx, ry, rings, fit, count, seed } = mountain;
   const px = x + rings * 3;
@@ -208,7 +211,7 @@ export function rangeView(s, pad = 1.12) {
   return [s.x - w / 4, s.y - h / 2, w, h];
 }
 
-function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, onShow, week }) {
+function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, onShow, week, emptyText = EMPTY_TEXT }) {
   // ⛔ owner 11-30: free traversal — scroll zooms about the pointer, a drag pans; the level buttons are icons (⤢ the whole
   // market, ⌖ locate me); a role search sits on the map.
   // ⛔ owner 11-30 (second pass): the fact panel is back ON the map, centred in its right half; a clicked range glides to the
@@ -419,7 +422,7 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
             <circle r="8"/><circle r="15" fill="none" strokeWidth="1.4"/>
             <text x="-18" y="24">YOU</text>
           </g>}
-          {!sectors.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="26" data-finder-empty="">THE MARKET IS STILL BEING COUNTED</text>}
+          {!sectors.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="26" data-finder-empty="">{emptyText}</text>}
         </svg>
       </div>
         {sectors.length ? <RoleSearch roles={roles} onPick={commit}/> : null}
@@ -469,7 +472,7 @@ function RoleSearch({ roles, onPick }) {
 }
 
 /** The approved MarketFinder board as drawn (hand-placed mountains + range labels — the board's fixture, its F5 pair). */
-function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week }) {
+function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week, emptyText = EMPTY_TEXT }) {
   const [previewId, setPreviewId] = useState(null);
   const svg = useRef(null);
   const view = useRef(BASE);
@@ -548,7 +551,7 @@ function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week
           {labels.map(({ name, x, y, rotation = 0, size }) => <text key={name} className="pl-finder__range"
             x={x} y={y} transform={`rotate(${rotation} ${x} ${y})`} fontSize={size}>{name.toUpperCase()}</text>)}
           {/* ⛔ 47q audit (c): with no counts the land was one empty island and said nothing — it says why */}
-          {!mountains.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="26" data-finder-empty="">THE MARKET IS STILL BEING COUNTED</text>}
+          {!mountains.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="26" data-finder-empty="">{emptyText}</text>}
           {mountains.map((mountain) => <Mountain key={mountain.id} mountain={mountain} summit={mountain === summit}
             picked={mountain === chosen} onPick={commit} onPreview={preview}/>)}
           {current && <g className="pl-finder__you" transform={`translate(${current.youX ?? current.x - 24} ${current.youY ?? current.y + 24})`}>

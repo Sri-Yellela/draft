@@ -23,8 +23,8 @@ const TERMS = ["ml", "machine learning", "node js", "js", "ai", "python", "c++",
 function fresh() {
   const db = new Database(":memory:");
   registerBoardSearch(db);
-  db.exec("CREATE TABLE scraped_jobs (job_id TEXT, is_active INT, title TEXT, company TEXT, skills_json TEXT, summary TEXT, description TEXT, updated_at TEXT)");
-  db.exec(MIGRATIONS.find((m) => m.id === "288_job_search_text").sql);
+  db.exec("CREATE TABLE scraped_jobs (job_id TEXT PRIMARY KEY, is_active INT, title TEXT, company TEXT, skills_json TEXT, summary TEXT, description TEXT, updated_at TEXT)");
+  for (const id of ["288_job_search_text", "289_job_search_triggers_no_conflict"]) db.exec(MIGRATIONS.find((m) => m.id === id).sql);
   const ins = db.prepare("INSERT INTO scraped_jobs VALUES (?, 1, ?, ?, ?, ?, ?, 1)");
   for (const r of ROWS) ins.run(...r);
   return db;
@@ -96,4 +96,14 @@ test("a batch never does more than its limit, and says when there is nothing lef
   assert.ok(first.dirty + first.swept <= 2 && !first.done);
   fillAll(db);
   assert.deepEqual(fillSearchText(db, { limit: 2 }), { stored: 0, dirty: 0, swept: 0, done: true });
+});
+
+test("⛔ 289: an UPSERT of a posting already queued does not throw (288's OR IGNORE was overridden by the outer statement)", () => {
+  const db = fresh();
+  assert.equal(db.prepare("SELECT count(*) n FROM job_search_dirty WHERE job_id = 'a'").get().n, 1, "queued by the insert");
+  const up = db.prepare(`INSERT INTO scraped_jobs (job_id, is_active, title, company, skills_json, summary, description, updated_at)
+    VALUES ('a', 1, 'ML Engineer II', 'Acme', '[]', '', 'x', 2) ON CONFLICT(job_id) DO UPDATE SET title = excluded.title, description = excluded.description`);
+  assert.doesNotThrow(() => up.run());
+  assert.doesNotThrow(() => up.run());
+  assert.equal(db.prepare("SELECT count(*) n FROM job_search_dirty WHERE job_id = 'a'").get().n, 1);
 });

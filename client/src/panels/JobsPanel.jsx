@@ -2033,15 +2033,17 @@ export default function JobsPanel({ user, onUserChange, refreshKey = 0, isActive
   const defaultDomain = null;
   const clauseParamsKey = JSON.stringify(clauseParams);
   const nothingMatches = !bgLoading && !!activeDomainProfile && boardTab === "all" && totalJobs === 0 && jobs.length === 0;
+  // ⛔ 47r: no job profile — the server answers no_active_profile; the market's map says so instead of "still being counted"
+  const noProfile = profilesState === "ready" && !activeDomainProfile;
   useEffect(() => {
     // D179 (a): the chosen role's own words for the sentence, from the facets' role options.
     const roleOpt = (facets.data?.clauses?.role || []).find(o => o.value === taxRole.subcategory)
       || (taxRole.category ? (facets.data?.clauses?.role || []).find(o => o.groupId === taxRole.category) : null);
     const roleLabel = taxRole.subcategory ? roleWord(roleOpt) : taxRole.category ? (roleOpt?.group || null) : null;
-    setBoardHeadline?.({ params: { ...clauseParams, role_label: roleLabel }, defaultDomain, nothingMatches,
+    setBoardHeadline?.({ params: { ...clauseParams, role_label: roleLabel }, defaultDomain, nothingMatches, noProfile,
       facets: facets.data, facetsStatus: facets.status, otherFilterCount,
       onPatch: onClausePatch, onMoreFilters, onClearAll });
-  }, [clauseParamsKey, defaultDomain, nothingMatches, facets, otherFilterCount, onClausePatch, onMoreFilters, onClearAll]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [clauseParamsKey, defaultDomain, nothingMatches, noProfile, facets, otherFilterCount, onClausePatch, onMoreFilters, onClearAll]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => setBoardHeadline?.(null), [setBoardHeadline]);
 
   // openLinkedInExtensionPopup / closeLinkedInImportTab / startLinkedInImport removed in cleanup

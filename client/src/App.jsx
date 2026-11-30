@@ -511,6 +511,7 @@ function MarketHeroSlot() {
   };
   const pickSector = (id) => boardHeadline?.onPatch?.({ category: id || "", subcategory: "" });
   return <MarketFinderMap sectors={sectors} mountains={mountains} picked={params.subcategory}
+    emptyText={boardHeadline?.noProfile ? "ADD YOUR RÉSUMÉ TO MAP YOUR MARKET" : undefined}
     currentRole={currentRole} onPick={pick} onSector={pickSector} week={isoWeek()}
     onShow={() => document.getElementById("bearing")?.scrollIntoView({ behavior: "smooth", block: "start" })}/>;
 }
