@@ -12731,7 +12731,7 @@ if (process.env.DISCOVERY_PAUSED !== "1") setTimeout(() => {
   try {
     const n = repairCandidateNames(db);
     if (n.renamed.length || n.rejected.length) console.log(`[discovery:names] renamed ${n.renamed.length} (${n.renamed.map(x => `${x.from} → ${x.to}`).join("; ").slice(0, 900)}) · rejected ${n.rejected.length} (${n.rejected.map(x => `${x.from}: ${x.why}`).join("; ").slice(0, 600)})`);
-    if (n.configuredSuspect.length) console.warn(`[discovery:names] ${n.configuredSuspect.length} configured compan${n.configuredSuspect.length === 1 ? "y has" : "ies have"} a name that may not be a name (not changed): ${n.configuredSuspect.join("; ").slice(0, 900)}`);
+    if (n.configuredSuspect.length) console.log(`[discovery:names] ${n.configuredSuspect.length} configured compan${n.configuredSuspect.length === 1 ? "y has" : "ies have"} a name that may not be a name (not changed): ${n.configuredSuspect.join("; ").slice(0, 900)}`);
   } catch (e) { console.warn("[discovery:names] failed:", e.message); }
 }, 90 * 1000).unref();
 cron.schedule("30 6 * * *", () => {

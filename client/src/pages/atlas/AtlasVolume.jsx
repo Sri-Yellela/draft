@@ -107,6 +107,21 @@ export function runWeek(run) {
 }
 
 /** Atlas's area nav (ShellAreaNav's props): the VOL. I pill and its panel, the four views, More, search, the run chip. */
+// ⛔ 47q audit (a): until a course is approved the Courses tab led to a coming-soon page — it waits in More until one is live.
+// One read per page load (the list is cached here); before it answers the tab shows, as D204 placed it.
+let coursesLive = null, coursesAsk = null;
+function useCoursesLive() {
+  const [live, setLive] = useState(coursesLive);
+  useEffect(() => {
+    if (coursesLive != null) return undefined;
+    let on = true;
+    coursesAsk ||= api("/api/atlas/courses").then((r) => { coursesLive = (r?.courses?.length || 0) > 0; return coursesLive; }).catch(() => { coursesAsk = null; return null; });
+    coursesAsk.then((v) => { if (on && v != null) setLive(v); });
+    return () => { on = false; };
+  }, []);
+  return live;
+}
+
 export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete = null } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
@@ -138,10 +153,13 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
     : /^(your-run|todays-question|the-audit|this-weeks-market|league|challenges|overview|check|library\/.+|bar\/.+)$/.test(slug) ? undefined
     : "gazetteer";   // a term's entry, /atlas/<slug>, is the Gazetteer's
   const inViews = new Set(["your-map", "library"]);
-  const more = [...folded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
+  const coursesShown = useCoursesLive() !== false;
+  const navViews = coursesShown ? views : views.filter((x) => x.id !== "courses");
+  const navFolded = coursesShown ? folded : [views[0], ...folded];
+  const more = [...navFolded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
   const week = runWeek(v.run);
   return {
-    area: "Atlas", views, current, more, placeholder: "Make sense of…",
+    area: "Atlas", views: navViews, current, more, placeholder: "Make sense of…",
     pill: { tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name,
       panel: <VolumesPanel regions={vol ? withHrefs(base, vol.regions) : []} onGo={go}
         volume={{ tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, href: base, line: vol ? `${VOLUME.title} · ${vol.regions.length} regions · ${vol.lessons} lessons` : VOLUME.title }}/> },

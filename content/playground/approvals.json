@@ -1,4 +1,9 @@
 {
   "note": "The owner's approvals of Playground problem batches (content/playground/problems-vN.json, cdx-03b). A batch listed here is served to everyone; an unlisted one is a draft only an admin previews. Review copy: docs/review/playground-v1.md.",
-  "approved": {}
+  "approved": {
+    "1": {
+      "by": "owner",
+      "at": "2026-11-30"
+    }
+  }
 }

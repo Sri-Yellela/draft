@@ -114,7 +114,9 @@ test("⛔ D200 Rule 1 · nothing lost — every Atlas panel is in Volume I's foo
   // ⛔ 47q D204 (changed on purpose, owner 11-29 answer (2)): the views are Courses · Gazetteer · Library; Your map, Routes and
   // Your survey are folded into More (still every place — nothing lost) until their forwards land.
   assert.match(src, /const views = \[\s*\{ id: "courses", label: "Courses"[\s\S]*?id: "gazetteer"[\s\S]*?id: "library"[\s\S]*?\];/);
-  assert.match(src, /const more = \[\.\.\.folded, \.\.\.atlasPlaces\(base, compete\)\.flatMap\(\(g\) => g\.links\)\.filter\(\(l\) => !inViews\.has\(l\.id\)\)\]/);
+  // ⛔ 47q audit (a) (changed on purpose): until a course is approved, Courses waits in More (navFolded) — never lost.
+  assert.match(src, /const navFolded = coursesShown \? folded : \[views\[0\], \.\.\.folded\];/);
+  assert.match(src, /const more = \[\.\.\.navFolded, \.\.\.atlasPlaces\(base, compete\)\.flatMap\(\(g\) => g\.links\)\.filter\(\(l\) => !inViews\.has\(l\.id\)\)\]/);
   // every old address still resolves to its page (AtlasPage), and the new ones exist
   const page = read("client/src/pages/atlas/AtlasPage.jsx");
   assert.match(page, /const regionN = slug && \/\^region\\\/\\d\+\$\/\.test\(slug\)/);

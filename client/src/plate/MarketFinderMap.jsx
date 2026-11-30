@@ -205,6 +205,8 @@ export default function MarketFinderMap({ mountains, labels, picked, currentRole
           <path className="pl-finder__coast" d={coast}/>
           {labels.map(({ name, x, y, rotation = 0, size }) => <text key={name} className="pl-finder__range"
             x={x} y={y} transform={`rotate(${rotation} ${x} ${y})`} fontSize={size}>{name.toUpperCase()}</text>)}
+          {/* ⛔ 47q audit (c): with no counts the land was one empty island and said nothing — it says why */}
+          {!mountains.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="20" data-finder-empty="">THE MARKET IS STILL BEING COUNTED — ITS RANGES RISE WHEN THE NUMBERS ARRIVE</text>}
           {mountains.map((mountain) => <Mountain key={mountain.id} mountain={mountain} summit={mountain === summit}
             picked={mountain === chosen} onPick={commit} onPreview={preview}/>)}
           {current && <g className="pl-finder__you" transform={`translate(${current.youX ?? current.x - 24} ${current.youY ?? current.y + 24})`}>
@@ -212,7 +214,7 @@ export default function MarketFinderMap({ mountains, labels, picked, currentRole
             <text x="-18" y="24">YOU</text>
           </g>}
         </svg>
-        <button type="button" className="pl-finder__reset" onClick={() => commit(null)}>⤢ The whole market</button>
+        {mountains.length ? <button type="button" className="pl-finder__reset" onClick={() => commit(null)}>⤢ The whole market</button> : null}
       </div>
       {week && <FactBox mountain={mountains.find((role) => role.id === previewId) || chosen || summit || mountains[0]}
         week={week} onShow={(id) => { commit(id); onShow?.(); }}/>}

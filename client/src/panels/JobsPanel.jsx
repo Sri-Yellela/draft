@@ -3514,7 +3514,7 @@ export default function JobsPanel({ user, onUserChange, refreshKey = 0, isActive
 
           {/* PANEL A - Jobs list (always visible, full width - detail in portal drawer) */}
           <Panel
-            ref={jobsPanelRef}
+            panelRef={jobsPanelRef /* ⛔ 47q audit: v4 takes panelRef; ref warned on every market load */}
             defaultSize={100}
             minSize={6}
             style={{ display: "flex", flexDirection: "column", minHeight:0, minWidth:0, overflow: "hidden" }}>
@@ -3793,7 +3793,7 @@ function JobsColumn({ jobs, scraping, scrapeError, onClearScrapeError,
                 status: indexStatus(job.jobId, { drafted: isJobDrafted(job.jobId), submitted: submittedIds, needsYou: needsYouIds }) }))}
               onOpen={(job) => navigateSheet(job)}
               actionsFor={(r) => ({ drafted: isJobDrafted(r.id), drafting: draftingIds.has(r.id), draftBlocked: draftControls?.block, draftSlots: draftControls?.slots,
-                onPass: () => decideJob?.(r.job, DECISIONS.PASSED), onSave: () => decideJob?.(r.job, DECISIONS.SAVED), onDraft: () => decideJob?.(r.job, DECISIONS.DRAFTED),
+                onPass: () => decideJob?.(r.job, DECISIONS.PASSED), onSave: () => decideJob?.(r.job, DECISIONS.SAVED), onDraft: () => decideJob?.(r.job, DECISIONS.DRAFTED), onSend: () => sendRow(r.job),
                 onViewDraft: draftControls?.onView, onExplainDraft: (reason) => draftControls?.onExplain(r.job, reason) })}/>
           {sending && <SendJobPicker job={sending} onClose={() => setSending(null)} />}
           {sentWord ? <p className="pl-ixnote" role="status" data-index-sent="">{sentWord}</p> : null}

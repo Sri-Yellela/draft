@@ -269,6 +269,7 @@ function AuthForm({ onLogin, initialTab = "login", registerRequest = 0 }) {
 export default function AuthScreen({ onLogin, initialTab = "login" }) {
   const { w } = useViewport();
   const wide = w >= 980;
+  const forPlayground = /^\/app\/playground(\/|\?|$)/.test(returnToFromSearch(window.location.search) || "");
   const [registerRequest, setRegisterRequest] = useState(0);
   const [trying, setTrying] = useState(false);
   const formRef = useRef(null);
@@ -289,8 +290,11 @@ export default function AuthScreen({ onLogin, initialTab = "login" }) {
         gridTemplateColumns: wide ? "minmax(0, 1fr) 420px" : "minmax(0, 1fr)" }}>
         <div style={{ display: "flex", flexDirection: "column", gap: 18, minWidth: 0 }}>
           <Kickers parts={["DRAFT", "SIGN IN OR START"]}/>
-          <PageTitle>Ten jobs a day, picked for you</PageTitle>
-          <p className="pl-lead">Not a search box. Every job on the board is read against your résumé, and the best ten are dealt to you each morning.</p>
+          {/* ⛔ 47q audit (b): signed out, /app/playground came here to a page about the job board only — it says what the Playground is */}
+          <PageTitle>{forPlayground ? "Practise one pattern at a time" : "Ten jobs a day, picked for you"}</PageTitle>
+          {forPlayground
+            ? <p className="pl-lead">The Playground: two coding problems for every pattern in the Atlas, each with its tests and a worked solution in JavaScript and Python. Sign in to run your code and keep your place.</p>
+            : <p className="pl-lead">Not a search box. Every job on the board is read against your résumé, and the best ten are dealt to you each morning.</p>}
           {wide ? <div className="pl-card" style={{ padding: 0, overflow: "hidden" }}><SignInMarketBehind/></div> : null}
           {wide ? tryFirst : null}
         </div>
