@@ -96,7 +96,8 @@ test("FIX-2 · d196TicketNeverClips — the whole ticket at 1280 / 1024 / 768 / 
     if (r.titleCut) bad.push(`${width}: the title is cut`);
     if (r.pageScroll) bad.push(`${width}: the page scrolls sideways`);
     if (r.artRight > r.vw) bad.push(`${width}: the ticket runs past the screen (${r.artRight} > ${r.vw})`);
-    if (r.actions !== 4) bad.push(`${width}: ${r.actions} actions on the ticket`);
+    // ⛔ 47r (changed on purpose, owner 11-30): Pass and Send are obsolete on a posting — the ticket keeps Save · Draft
+    if (r.actions !== 2) bad.push(`${width}: ${r.actions} actions on the ticket`);
     if (width < 900 && !r.sideBelow) bad.push(`${width}: the field card crushes the deck instead of wrapping under it`);
     await page.close();
   }
