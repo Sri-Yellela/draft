@@ -28,16 +28,18 @@ function Bubble({ row, onOpen, actions }) {
       </span>
       {actions ? (
         <span className="pl-bub__acts">
-          <button type="button" className="pl-dbx" aria-pressed={row.saved} onClick={stop(row.saved ? null : actions.onSave)} aria-label={`${row.saved ? "Saved" : "Save"} ${what}`}>{row.saved ? "Saved" : "Save"}</button>
+          {/* ⭐ 47r (owner 11-30): the star and the /d mark as short symbols, the same square as the % beside them */}
+          <button type="button" className="pl-dbx pl-dbx--sq" data-bub-star="" aria-pressed={row.saved} onClick={stop(row.saved ? null : actions.onSave)} title={row.saved ? "Starred" : "Star it"}
+            aria-label={`${row.saved ? "Starred" : "Star"} ${what}`}><span aria-hidden="true">{row.saved ? "★" : "☆"}</span></button>
           {/* ⛔ owner 11-30: Pass and Send are obsolete on a posting — removed site-wide (the bubble keeps Save · Draft) */}
           {row.job.applyUrl || row.job.url ? (
-            <button type="button" className="pl-dbx pl-dbx--p" data-draft-state={draft.kind} disabled={draft.disabled} aria-disabled={draft.ariaDisabled || undefined} title={draft.title}
+            <button type="button" className="pl-dbx pl-dbx--p pl-dbx--sq" data-draft-state={draft.kind} disabled={draft.disabled} aria-disabled={draft.ariaDisabled || undefined} title={draft.title || (draft.kind === "drafted" ? "Drafted" : draft.kind === "drafting" ? "Drafting…" : "Draft")}
               onClick={stop(draft.action === "draft" ? actions.onDraft : draft.action === "view" ? actions.onViewDraft : draft.action === "explain" ? () => actions.onExplainDraft?.(draft.title) : null)}
-              aria-label={draft.kind === "idle" ? `Draft ${what}` : `${draft.title}: ${what}`}>{draft.kind === "drafted" ? "Drafted" : draft.kind === "drafting" ? "Drafting…" : "Draft"}</button>
+              aria-label={draft.kind === "idle" ? `Draft ${what}` : `${draft.title}: ${what}`}><span className="pl-dbx__mark" aria-hidden="true"><span className="pl-dbx__slash">/</span>d{draft.kind === "drafted" ? "✓" : draft.kind === "drafting" ? "…" : ""}</span></button>
           ) : null}
         </span>
       ) : null}
-      <span className="pl-bub__match"><span className="pl-bub__pct">{row.match}</span><span className="pl-bub__mw">match</span></span>
+      <span className="pl-bub__match" title={row.match !== "—" ? `${row.match} match (the ATS score)` : "No ATS score yet"}><span className="pl-bub__pct">{row.match}</span></span>
     </article>
   );
 }

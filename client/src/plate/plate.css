@@ -1506,3 +1506,10 @@ body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-
 @keyframes pl-lane-open { from { clip-path: inset(0 calc(100% - 48px) 0 0 round 12px); } to { clip-path: inset(0 0 0 0 round 12px); } }
 @media (prefers-reduced-motion: reduce) { .pl-lane__field { animation: none; } }
 @media (max-width: 640px) { .pl-lane { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } }
+/* ⭐ 47r (owner 11-30: "let the ats score size on the postings match the size of the draft button and star button, and change
+   both of them to the draft logo and star short symbols"): the star, the /d and the % are one size — a 38 px square row */
+.pl-dbx--sq { width: auto; min-width: 38px; height: 38px; min-height: 38px; padding: 0 8px; justify-content: center; font-size: var(--pl-t-pg-16); }
+.pl-dbx__mark { font-family: var(--pl-sans); font-weight: 800; letter-spacing: -.02em; }
+.pl-dbx__slash { opacity: .8; }
+.pl-bub__match { min-width: 38px; height: 38px; box-sizing: border-box; padding: 0 6px; justify-content: center; align-items: center; border: 1.5px solid var(--pl-rule); border-radius: 11px; }
+.pl-bub__pct { font-size: var(--pl-t-pg-16); }
