@@ -131,10 +131,10 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #C259
               </g>
               <rect width="1400" height="720" fill="url(#atGrid)"></rect>
               <g font-family="Instrument Serif, Georgia, serif" font-style="italic" font-size="20" fill="#1B1B1B" letter-spacing="4">
-                <text x="70" y="690">LOWLANDS · START</text>
-                <text x="300" y="300" transform="rotate(-24 300 300)">FOOTHILLS · BUILD</text>
-                <text x="700" y="200" transform="rotate(-18 700 200)">HIGHLANDS · DEEPEN</text>
-                <text x="1110" y="60">SUMMIT · MASTER</text>
+                <text x="70" y="690">Start</text>
+                <text x="300" y="300" transform="rotate(-24 300 300)">Build</text>
+                <text x="700" y="200" transform="rotate(-18 700 200)">Deepen</text>
+                <text x="1110" y="60">Master</text>
               </g>
               <g font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#1B1B1B" opacity=".55">
                 <text x="180" y="22">A</text><text x="380" y="22">B</text><text x="580" y="22">C</text><text x="780" y="22">D</text><text x="980" y="22">E</text><text x="1180" y="22">F</text>
@@ -163,20 +163,20 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #C259
 
           <!-- field card -->
           <div style="position: absolute; right: 16px; top: 16px; width: 270px; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 18px; box-shadow: 5px 5px 0 #1B1B1B; overflow: hidden">
-            <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: {{ sel.stageTint }}; border-bottom: 1.5px solid #1B1B1B; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 700; letter-spacing: .1em"><span>GRID {{ sel.grid }}</span><span>{{ sel.stageCaps }}</span></div>
+            <div style="display: flex; justify-content: space-between; padding: 10px 14px; background: {{ sel.stageTint }}; border-bottom: 1.5px solid #1B1B1B; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 700; letter-spacing: .1em"><span>Square {{ sel.grid }}</span><span>{{ sel.stageCaps }}</span></div>
             <div style="padding: 14px; display: flex; flex-direction: column; gap: 10px">
               <span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 30px; line-height: 1">{{ sel.name }}</span>
               <span style="display: flex; gap: 4px; align-items: center">
                 <sc-for list="{{ sel.checks }}" as="c" hint-placeholder-count="3"><span style="width: 16px; height: 16px; border-radius: 3px; border: 1.5px solid #1B1B1B; background: {{ c.bg }}"></span></sc-for>
-                <span style="margin-left: 6px; font-size: 12.5px; color: #55504C">{{ sel.done }} of {{ sel.total }} checks</span>
+                <span style="margin-left: 6px; font-size: 12.5px; color: #55504C">{{ sel.done }} of {{ sel.total }} questions</span>
               </span>
               <span style="font-size: 13px; color: #3F3A36">{{ sel.status }}</span>
-              <span style="display: flex; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 700"><span style="padding: 4px 7px; border: 1.5px solid #1B1B1B; border-radius: 6px">{{ sel.notes }} FIELD NOTES</span></span>
-              <a href="{{ sel.href }}" style="display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #1B1B1B; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px">Open this place →</a>
+              <span style="display: flex; flex-wrap: wrap; gap: 6px; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; font-weight: 700"><span style="padding: 4px 7px; border: 1.5px solid #1B1B1B; border-radius: 6px">{{ sel.notes }} video</span></span>
+              <a href="{{ sel.href }}" style="display: inline-flex; justify-content: center; align-items: center; min-height: 44px; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #1B1B1B; color: #FFFFFF; text-decoration: none; font-weight: 700; font-size: 14px">Open this lesson →</a>
             </div>
           </div>
           <div style="position: absolute; left: 16px; bottom: 16px; display: flex; gap: 8px; align-items: center">
-            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 8px; padding: 7px 10px">DRAG TO EXPLORE · TAP A PLACE</span>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 8px; padding: 7px 10px">Drag to move the map · tap a lesson</span>
             <button type="button" onClick="{{ recenter }}" style="all: unset; cursor: pointer; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1.5px solid #1B1B1B; background: #1B1B1B; color: #FFFFFF; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center">Recenter</button>
           </div>
         </div>
@@ -186,7 +186,7 @@ a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #C259
       <sc-if value="{{ isRoute }}" hint-placeholder-val="{{ false }}">
         <div class="at-view" style="padding: 22px 22px 8px">
           <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; margin-bottom: 8px">
-            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700; letter-spacing: .1em">THE IV LINE · 15 STOPS · LOWLANDS → SUMMIT</span>
+            <span style="font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; font-weight: 700; letter-spacing: .1em">Region IV · 15 lessons in order</span>
             <span style="display: flex; flex-wrap: wrap; gap: 14px; font-size: 12.5px; font-weight: 600">
               <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 22px; height: 8px; background: #3E6B5A; border: 1px solid #1B1B1B"></span>Start</span>
               <span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 22px; height: 8px; background: #1F3A63; border: 1px solid #1B1B1B"></span>Build</span>

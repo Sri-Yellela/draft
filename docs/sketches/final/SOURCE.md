@@ -19,3 +19,19 @@ Shelves.
 **Refresh after a canvas change:** read the artifact's `project/` files again into this folder (the Artifact tool's read with
 `paths`, `out_dir` = `docs/sketches/final`), copy the runtime to `project/support.js`, update the version above, commit.
 All data on the boards is example data; the person is fictional.
+
+**⭐ 47r (owner 11-30, "Update the boards"): edited here to D205's words and shapes, not re-read from the artifact.** D205
+(owner 11-29) and the owner's 11-30 posting changes moved 17 F5 pairs on purpose; the owner chose to bring the boards to them
+rather than exempt the pairs. Each edit is scoped to the piece its pair crops, and is text plus removals only (no new design),
+except YourProfile, which also took D205's one-theme colours (the photo on #F4EDF5 / #EDE2EF, the road in #6A3E73, its years in sans):
+GazetteerIndex (filters Show / Browse by / Done; regions "Region I", "entries · done"; roles "on your résumé → your skills"),
+Gazetteer (routes: "On 3 routes", "entry 4 of 11"), Route (the stamp card: the ROUTE COMPLETE ring gone, "Finish all 11 entries…"),
+Home (hero kicker "Atlas · Computing, from silicon to software"; the volumes drop "Subjects", "Region I", "done"), Map (terrain
+labels Start / Build / Deepen / Master, the card "Square D3", "questions", "video", "Open this lesson →", the hint; the route
+"Region IV · 15 lessons in order"), Playground (#problem in sentence case), AtlasCourse (the rail in sentence case and plain
+words), SkillQuestionnaire (choice sublines, question 4 "A line about it (optional)"), YourProfile (the head without the
+passport kickers, the printed name strip and the seal, sentence-case labels, the visibility control under its label; the add
+seams, the entry stamps, the editor's words, "added 11-29", the footer gone, Only you's sentence), MarketFinder (the postings'
+☆ and /d squares, the % in the same 38 px square, Pass gone), Market (Pass and Send gone). The older canvas export
+`docs/sketches/Atlas plate system.html` ("The market · draft") lost Pass and Send the same way (its nested bundle re-packed).
+A re-read of the artifact would undo these — re-apply them, or ask the owner to make them on the canvas.

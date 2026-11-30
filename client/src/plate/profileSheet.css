@@ -109,7 +109,8 @@
 /* open fields overlap their own padding so the text stays where it reads closed (the board's field()) */
 .pf-field--big, .pf-field--wide, .pf-field--area { display: block; margin: -6px -8px; width: calc(100% + 16px); }
 .pf-field--area { line-height: 1.5; }
-.pf-field--big, .pf-field--wide { padding-top: 6.5px; padding-bottom: 6.5px; }   /* a text input sits 1 px shorter than the board's span at the same line height */
+/* ⛔ 47r: the 6.5 px padding (47q: "a text input sits 1 px shorter than the board's span") now made each input 1 px TALLER than its span
+   (title 33 vs 32, company 32 vs 31, measured in Chrome 11-30) — the editor ran 2 px low; the plain 6 px matches */
 .pf-field--big { font-size: var(--pl-t-17); font-weight: 800; }
 .pf-field--wide { font-size: var(--pl-t-pg-15); }
 .pf-field--area { font-size: var(--pl-t-pg-15); resize: none; field-sizing: content; vertical-align: top; }
@@ -122,9 +123,10 @@
 
 /* skills, projects, schooling */
 .pf-chips { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
-.pf-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; box-sizing: border-box; padding: 0 11px; border: 1.5px solid var(--pl-ink); border-radius: 9px; background: var(--pl-card); font-size: var(--pl-t-pg-14); font-weight: 700; color: var(--pl-ink); }
+.pf-chip { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; box-sizing: content-box; padding: 0 11px; border: 1.5px solid var(--pl-ink); border-radius: 9px; background: var(--pl-card); font-size: var(--pl-t-pg-14); font-weight: 700; color: var(--pl-ink); }
+/* ⛔ 47r: content-box, as the approved board draws them (34 px inside the border = 36–37 tall); border-box drew them 2 px short */
 .pf-chip__added { font-size: var(--pl-t-pg-12); font-weight: 600; color: var(--pl-ink-soft); }
-.pf-chip--add { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 34px; box-sizing: border-box; padding: 0 11px; border: 1.5px dashed var(--pl-ink); border-radius: 9px; font-size: var(--pl-t-pg-13); font-weight: 800; color: var(--pl-ink); }
+.pf-chip--add { all: unset; cursor: pointer; display: inline-flex; align-items: center; min-height: 34px; box-sizing: content-box; padding: 0 11px; border: 1.5px dashed var(--pl-ink); border-radius: 9px; font-size: var(--pl-t-pg-13); font-weight: 800; color: var(--pl-ink); }
 .pf-chip--add:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
 .pf-chip__x { all: unset; cursor: pointer; font-size: var(--pl-t-pg-11); color: var(--pl-clay-text); }
 .pf-projects { display: flex; flex-wrap: wrap; gap: 12px; }
