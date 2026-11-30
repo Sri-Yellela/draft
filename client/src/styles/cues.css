@@ -81,3 +81,7 @@ html[data-transparency="reduced"] *, html[data-transparency="reduced"] *::before
    indicator on every surface of every theme. !important because the suppressions are inline styles; it is
    :focus-visible only, so a mouse click on a button draws nothing new. Depth boxes keep their lift too. */
 :focus-visible { outline: 2px solid var(--c-accent-ink) !important; outline-offset: 2px !important; }
+/* ⭐ D205 (4): no ring after a mouse / touch press (a text field is :focus-visible on a click too — the search bar's rectangle);
+   rings only after a key, and none at all when Customise → Accessibility → "Show focus outlines" is off (themes/index.js) */
+html[data-input="pointer"] :focus-visible, html[data-input="pointer"] :focus-within,
+html[data-focus-outlines="off"] :focus-visible, html[data-focus-outlines="off"] :focus-within { outline: none !important; }

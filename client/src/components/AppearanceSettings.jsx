@@ -13,7 +13,7 @@ import DepthButton from "./DepthButton.jsx";
 import RadioCards from "./RadioCards.jsx";
 import { api } from "../lib/api.js";
 import { useStudioForUsers } from "../lib/monetisation.jsx";
-import { THEME_LIST, STUDIO_IDS, DUSK_IDS, ACTIVE_THEME, appearance, layout, setAppearance, pairPreference, resolve, CONTRAST_OFFER, dismissContrastOffer } from "../themes/index.js";
+import { THEME_LIST, STUDIO_IDS, DUSK_IDS, ACTIVE_THEME, appearance, layout, setAppearance, pairPreference, resolve, CONTRAST_OFFER, dismissContrastOffer, focusOutlines, setFocusOutlines } from "../themes/index.js";
 import { ts } from "../themes/shapes.js";   // A116 (46g): inline sizes follow Settings → Text size
 
 /** Save the whole appearance to the account (theme, cues and the layout options), then apply it (a reload). */
@@ -81,8 +81,18 @@ export function ThemeSection() {
 /** The Accessibility card: shape cues. */
 export function AccessibilitySection() {
   const cur = appearance();
+  const [rings, setRings] = useState(focusOutlines);   // D205 (4): per device, applied at once (no reload)
   return (
     <SettingsSection title="Accessibility">
+      <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: ts(13), color: "var(--c-ink)", marginBottom: 12 }}>
+        <input type="checkbox" role="switch" checked={rings !== "off"} aria-checked={rings !== "off"} data-focus-outline-setting=""
+          onChange={(e) => { const v = e.target.checked ? "keyboard" : "off"; setFocusOutlines(v); setRings(v); }} />
+        <span>Show focus outlines<br />
+          <span style={{ fontSize: ts(11), color: "var(--c-ink-faint)" }}>
+            A ring around the button or field you reach with the keyboard (Tab). Never shown after a mouse click. Turn it off to hide it everywhere.
+          </span>
+        </span>
+      </label>
       <label style={{ display: "flex", gap: 8, alignItems: "flex-start", fontSize: ts(13), color: "var(--c-ink)" }}>
         <input type="checkbox" role="switch" checked={cur.cues} aria-checked={cur.cues} data-appearance-cues=""
           onChange={(e) => saveAppearance({ pref: cur.pref, cues: e.target.checked })} />

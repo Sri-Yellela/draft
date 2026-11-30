@@ -240,3 +240,28 @@ export function prePaintScript() {
 }
 
 installColorVars();
+
+// ⭐ D205 (4) · THE FOCUS OUTLINE IS OPTIONAL (owner 11-29: "the accessibility rectangle in the search bar and other areas should
+// be optional"). A text field matches :focus-visible on a mouse click too, so the ring drew around the search bar on every
+// click. The last input's kind is kept on <html data-input="pointer|keyboard">: rings show only after a key (keyboard users keep
+// them, WCAG 2.4.7). Customise → Accessibility → "Show focus outlines" turns them off entirely (<html data-focus-outlines="off">).
+// A per-device choice (localStorage), read once at load.
+export const FOCUS_OUTLINES_KEY = "draft.focus.outlines";
+export function focusOutlines() {
+  try { return localStorage.getItem(FOCUS_OUTLINES_KEY) === "off" ? "off" : "keyboard"; } catch { return "keyboard"; }
+}
+export function setFocusOutlines(v) {
+  const next = v === "off" ? "off" : "keyboard";
+  try { localStorage.setItem(FOCUS_OUTLINES_KEY, next); } catch { /* private window: this page only */ }
+  if (typeof document !== "undefined") document.documentElement.setAttribute("data-focus-outlines", next);
+}
+function installFocusModality() {
+  if (typeof document === "undefined" || typeof window === "undefined") return;
+  const root = document.documentElement;
+  root.setAttribute("data-focus-outlines", focusOutlines());
+  root.setAttribute("data-input", "pointer");
+  const set = (v) => { if (root.getAttribute("data-input") !== v) root.setAttribute("data-input", v); };
+  window.addEventListener("pointerdown", () => set("pointer"), true);
+  window.addEventListener("keydown", (e) => { if (!e.metaKey && !e.ctrlKey && !e.altKey) set("keyboard"); }, true);
+}
+installFocusModality();

@@ -82,7 +82,9 @@ export function Dock({ home = { href: "/app/jobs", label: "draft — the market"
   return (
     <nav aria-label="Main" className="pl-dock" ref={navRef} {...(navProps || null)}>
       <a className="pl-dock__logo" href={home.href} aria-label={home.label} aria-current={current === homeId ? "page" : undefined}
-        {...(home.attrs || null)} onClick={(e) => go(e, { id: homeId, href: home.href })}><PlateLogo/></a>
+        {...(home.attrs || null)} onClick={(e) => go(e, { id: homeId, href: home.href })}><PlateLogo/>
+        {/* D205 (5): the side dock, opened, shows the whole /draft wordmark in the tile's place (AppNav.css) */}
+        <span className="pl-dock__word" aria-hidden="true"><Wordmark/></span></a>
       <span aria-hidden="true" className="pl-dock__rule"/>
       {items.map(item)}
       {ask ? <><span aria-hidden="true" className="pl-dock__sep"/>{item({ id: "ask", icon: "ask", label: "Ask draft", ...ask })}</> : null}

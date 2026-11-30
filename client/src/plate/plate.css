@@ -96,6 +96,7 @@
 .pl-dock { flex: 0 0 auto; width: var(--pl-dock-width); align-self: flex-start; margin: 14px 0 0 14px; box-sizing: border-box; background: var(--pl-paper);
   border: var(--pl-border); border-radius: var(--pl-r-plate); box-shadow: var(--pl-s4); padding: 8px 7px; display: flex; flex-direction: column; gap: 4px; }
 .pl-dock__logo { display: flex; justify-content: center; padding: 6px 0 8px; text-decoration: none; }
+.pl-dock__word { display: none; }   /* D205 (5): shown only by the opened side dock (components/AppNav.css) */
 .pl-logo { width: 44px; height: 44px; box-sizing: border-box; border-radius: var(--pl-r-input); border: var(--pl-border); background: var(--pl-card);
   display: inline-flex; align-items: center; justify-content: center; font-family: var(--pl-sans); font-weight: 800; font-size: var(--pl-t-num-sm); letter-spacing: -.04em; color: var(--pl-ink); line-height: 1; }
 .pl-logo--sm { width: 28px; height: 28px; border-radius: var(--pl-r-stamp); font-size: var(--pl-t-small); }
@@ -446,7 +447,7 @@
 /* ── Field-note card (dark 9:16 poster + label strip; the source's own look, posters only) ── */
 .pl-fieldnote { width: 184px; flex: 0 0 auto; display: flex; flex-direction: column; border: var(--pl-border); border-radius: var(--pl-r-q); overflow: hidden; box-shadow: var(--pl-s4); background: var(--pl-card); text-decoration: none; color: var(--pl-ink); }
 .pl-fieldnote:hover { transform: translate(-3px, -3px) rotate(-1deg); box-shadow: var(--pl-s-hover); }
-.pl-fieldnote__poster { aspect-ratio: 9 / 16; background: var(--pl-poster); color: var(--pl-on-clay); padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+.pl-fieldnote__poster { aspect-ratio: 9 / 16; background: var(--pl-poster); color: var(--pl-on-poster); padding: 14px; box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
 .pl-fieldnote__hi { background: var(--pl-poster-hi); color: var(--pl-poster); padding: 0 .15em; }
 .pl-fieldnote__text { font-weight: 800; font-size: var(--pl-t-lead); line-height: 1.15; overflow-wrap: anywhere; }
 .pl-fieldnote__bar { height: 4px; background: var(--pl-muted); }
@@ -1456,18 +1457,24 @@ body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-
    the finder's sentence the panel wears the map's look — a borderless soft card, options as quiet rows with their counts in mono,
    no boxed chips — and it eases in (no jump; WordPanel's focus no longer scrolls the page) */
 @keyframes pl-finder-panel-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
-.pl-finder-section .pl-mk-panel { border: 0; border-radius: var(--pl-r-q); background: var(--pl-map-card); box-shadow: var(--pl-s1); padding: 16px 18px 18px; gap: 14px;
+/* ⛔ D205 (1): the panel follows the page's theme — the card and the ink are one pair (it was the map's always-white card
+   under the theme's ink: cream on white in Dusk / Night). Counts in the muted ink, never the map's fixed grey. */
+.pl-finder-section .pl-mk-panel { border: 0; border-radius: var(--pl-r-q); background: var(--pl-card); color: var(--pl-ink); box-shadow: var(--pl-s1); padding: 16px 18px 18px; gap: 14px;
   animation: pl-finder-panel-in .22s cubic-bezier(.2, .7, .2, 1) both; }
-.pl-finder-section .pl-mk-panel__sub, .pl-finder-section .pl-mk-role { border-top: var(--pl-line-thin) solid var(--pl-finder-fact-rule); }
+.pl-finder-section .pl-mk-panel__sub, .pl-finder-section .pl-mk-role { border-top: var(--pl-line-thin) solid var(--pl-rule); }
 .pl-finder-section .pl-mk-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2px 10px; }
 .pl-finder-section .pl-mk-opts--open { max-height: 260px; }
 .pl-finder-section .pl-mk-op { border: 0; background: transparent; box-shadow: none; min-height: 34px; padding: 0 10px; justify-content: space-between; border-radius: var(--pl-r-small); font-weight: 600; }
 .pl-finder-section .pl-mk-op:hover { background: var(--pl-paper-hover); }
-.pl-finder-section .pl-mk-op[aria-checked="true"] { background: var(--pl-ink); color: var(--pl-on-ink); box-shadow: none; }
-.pl-finder-section .pl-mk-op__n { color: var(--pl-map-muted); opacity: 1; }
+.pl-finder-section .pl-mk-op[aria-checked="true"] { background: var(--pl-ink); color: var(--pl-on-ink); font-weight: 800; box-shadow: none; }
+.pl-finder-section .pl-mk-op[aria-checked="true"]::before { content: "✓"; margin-right: 6px; }   /* D205 (1): selected says so in a mark too, not only in the fill */
+.pl-finder-section .pl-mk-op[aria-checked="true"] { justify-content: flex-start; }
+.pl-finder-section .pl-mk-op[aria-checked="true"] .pl-mk-op__n { margin-left: auto; }
+.pl-finder-section .pl-mk-op__n { color: var(--pl-muted); opacity: 1; }
 .pl-finder-section .pl-mk-op[aria-checked="true"] .pl-mk-op__n { color: inherit; }
-.pl-finder-section .pl-mk-op[aria-disabled="true"] { border: 0; opacity: .5; }
-.pl-finder-section .pl-mk-find { border: var(--pl-line) solid var(--pl-finder-fact-rule); background: var(--pl-card); }
+.pl-finder-section .pl-mk-op[aria-disabled="true"] { border: 0; opacity: 1; color: var(--pl-muted); background: transparent; }   /* a zero: the muted ink at full strength (≥ 4.5 : 1), never a half-faded grey */
+.pl-finder-section .pl-mk-panel__note { color: var(--pl-muted); }
+.pl-finder-section .pl-mk-find { border: var(--pl-line) solid var(--pl-rule); background: var(--pl-card); color: var(--pl-ink); }
 
 /* ⛔ owner 11-30: the sort icon beside The deck and Import a job */
 .pl-finder__sort { all: unset; cursor: pointer; flex: 0 0 auto; width: 48px; height: 48px; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center;

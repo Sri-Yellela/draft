@@ -89,18 +89,25 @@ button.appnav-item { border: 0; background: transparent; font-family: inherit; }
 .appnav-plate > nav[data-nav-dock][data-place="side"]:hover,
 .appnav-plate > nav[data-nav-dock][data-place="side"]:focus-within,
 .appnav-plate > nav[data-nav-dock][data-place="side"][data-open="true"] { width: 196px; }
-.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__logo { justify-content: flex-start; padding: 4px 0 8px 4px; }
+.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__logo { justify-content: center; align-items: center; min-height: 52px; padding: 4px 0 8px; }
+/* ⭐ D205 (5) (owner 11-29: "the retracting dock on the left can show the full draft logo … and the section names center
+   aligned"): opened, the /d tile gives way to the whole /draft wordmark, and every item is its icon above its name, both centred */
+.appnav-plate > nav[data-nav-dock][data-place="side"]:is(:hover, :focus-within, [data-open="true"]) .pl-dock__logo .pl-logo { display: none; }
+.appnav-plate > nav[data-nav-dock][data-place="side"]:is(:hover, :focus-within, [data-open="true"]) .pl-dock__word { display: block; }
+.appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__word .pl-wordmark { font-size: 26px; }
 .appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__rule { background: var(--pl-rule-2); height: 1px; }
 .appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__item {
-  flex-direction: row; justify-content: flex-start; gap: 14px; min-height: 44px; padding: 10px 12px; white-space: nowrap;
+  flex-direction: column; justify-content: center; align-items: center; text-align: center; gap: 4px; min-height: 44px; padding: 10px 6px; white-space: nowrap;
 }
 .appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__item[aria-current="page"],
 .appnav-plate > nav[data-nav-dock][data-place="side"] button.pl-dock__item[aria-expanded="true"] {
   background: var(--pl-card); border-color: transparent; box-shadow: none;
 }
 .appnav-plate > nav[data-nav-dock][data-place="side"] .pl-dock__label {
-  font-size: 13px; opacity: 0; transform: translateX(-6px); transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+  font-size: 13px; opacity: 0; transform: translateY(-4px); transition: opacity .18s ease, transform .18s ease; pointer-events: none;
+  display: none; text-align: center;
 }
+.appnav-plate > nav[data-nav-dock][data-place="side"]:is(:hover, :focus-within, [data-open="true"]) .pl-dock__label { display: block; }
 .appnav-plate > nav[data-nav-dock][data-place="side"]:hover .pl-dock__label,
 .appnav-plate > nav[data-nav-dock][data-place="side"]:focus-within .pl-dock__label,
 .appnav-plate > nav[data-nav-dock][data-place="side"][data-open="true"] .pl-dock__label { opacity: 1; transform: none; }
