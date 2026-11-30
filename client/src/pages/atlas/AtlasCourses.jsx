@@ -5,7 +5,7 @@
 // step, the step's words and callout, the pseudocode with this step's lines lit, Back / Next, the steps rail, Onward).
 // A lesson is done when its steps are walked (answer (4)); it never gates. Written content only; no model (D190).
 // The scene primitives: `slots` (the isometric table, the board's drawing). Every other primitive gets its canvas sketch
-// before it is built (the plan) — until then a step's state shows as a plain list.
+// before it is built (the plan) — until then a step's state shows as a plain list. `bars` (47r) is drawn in the same projection, pending the owner's look.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PlateRoot from "../../plate/PlateRoot.jsx";
@@ -76,7 +76,38 @@ export function SlotsScene({ state, region = "III" }) {
 function PlainScene({ scene }) {
   return <pre className="co-scene co-scene--plain" aria-label={`The ${scene?.primitive} drawing (not drawn yet)`}>{JSON.stringify(scene?.state || {}, null, 1)}</pre>;
 }
-const Scene = ({ scene }) => (scene?.primitive === "slots" ? <SlotsScene state={scene.state}/> : <PlainScene scene={scene}/>);
+// ── THE BARS SCENE (47r item 6, Big O first): each item a column in the slots scene's projection, its height the number of
+// steps it takes, the step's `lit` items tinted and outlined; the count over each column, the name under it. ⏸ PENDING the
+// owner's look (drawn in the board's own projection and tokens; no separate canvas board yet). ─────
+export function BarsScene({ state }) {
+  const items = (state?.items || []).slice(0, 6), lit = new Set(state?.lit || []);
+  const max = Math.max(1, ...items.map((it) => Number(it.value) || 0)), gap = items.length > 4 ? 1.35 : 1.6;
+  const hOf = (v) => 0.2 + 2.2 * ((Number(v) || 0) / max);
+  return (
+    <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene="bars"
+      aria-label={`Steps each one takes: ${items.map((it) => `${it.label} ${it.value}${lit.has(it.label) ? " (this step)" : ""}`).join(", ") || "nothing yet"}.`}>
+      <defs><pattern id="co-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" className="co-hatch-ground"/><path d="M0 0 L0 6" className="co-hatch-line"/></pattern></defs>
+      <rect width="640" height="400" className="co-scene-ground"/>
+      <g transform="translate(40 80)">
+        <path d={GRID} className="co-scene-grid"/>
+        {items.map((it, i) => {
+          const x = i * gap, h = hOf(it.value), on = lit.has(it.label);
+          const top = P(x + 0.5, 0.5, h), foot = P(x + 0.5, 1.55, 0);
+          return (
+            <g key={`${it.label}-${i}`} data-bar={it.label} data-lit={on ? "" : undefined}>
+              <IsoBox x={x} y={0} z={0} w={1} d={1} h={h} top={on ? "co-iso-tint" : "co-iso-top"} right={on ? "co-iso-hatch" : "co-iso-right"} hot={on}/>
+              <text className="co-iso-label" x={top[0].toFixed(1)} y={(top[1] - 12).toFixed(1)}>{it.value}</text>
+              <text className="co-iso-n" x={foot[0].toFixed(1)} y={(foot[1] + 14).toFixed(1)}>{it.label}</text>
+            </g>
+          );
+        })}
+      </g>
+      <text className="co-scene-kicker" x="20" y="30">How many steps each one takes</text>
+    </svg>
+  );
+}
+const Scene = ({ scene }) => (scene?.primitive === "slots" ? <SlotsScene state={scene.state}/>
+  : scene?.primitive === "bars" ? <BarsScene state={scene.state}/> : <PlainScene scene={scene}/>);
 
 // ── /atlas/courses — every course ─────────────────────────────────────────────────────────────────────────────────
 export function CoursesPage({ base }) {
