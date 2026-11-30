@@ -42,14 +42,14 @@ function ProblemRow({ p }) {
 function ProblemList({ problems, drafts, view }) {
   if (!problems.length) {
     // ⛔ 47q audit: a visitor's words — the review is ours, not theirs to wait on
-    return <Drawer kicker="COMING SOON" title="The first problems are almost ready."
+    return <Drawer kicker="Coming soon" title="The first problems are almost ready."
       text={drafts ? `${drafts} problems, two for every pattern in the Atlas, each with its tests and a worked solution in JavaScript and Python.` : "Nothing here yet."}/>;
   }
   if (view === "pattern") {
     return (
       <div className="pg-groups">
         {byPattern(problems).map((g) => (
-          <GzCard key={g.pattern} title={g.name.toUpperCase()} right={`${g.solved} OF ${g.list.length} SOLVED`} data-pattern={g.pattern}>
+          <GzCard key={g.pattern} title={g.name} right={`${g.solved} of ${g.list.length} solved`} data-pattern={g.pattern}>
             <ul className="pg-rows">{g.list.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul>
           </GzCard>
         ))}
@@ -59,7 +59,7 @@ function ProblemList({ problems, drafts, view }) {
   if (view === "progress") {
     const t = progressTotals(problems);
     return (
-      <GzCard title="YOUR PROGRESS" right={`${t.solved} OF ${t.total} SOLVED`}>
+      <GzCard title="Your progress" right={`${t.solved} of ${t.total} solved`}>
         <dl className="pg-totals">
           <div><dt>Solved</dt><dd>{t.solved}</dd></div><div><dt>Attempted</dt><dd>{t.attempted}</dd></div><div><dt>Not started</dt><dd>{t.fresh}</dd></div>
           {Object.entries(t.by).map(([d, x]) => <div key={d}><dt>{DIFFICULTY[d]}</dt><dd>{x.solved} / {x.total}</dd></div>)}
@@ -68,7 +68,7 @@ function ProblemList({ problems, drafts, view }) {
       </GzCard>
     );
   }
-  return <GzCard title={`${problems.length} PROBLEMS · TWO PER PATTERN`} right="WRITTEN BY DRAFT · ITS OWN WORDS"><ul className="pg-rows">{problems.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul></GzCard>;
+  return <GzCard title={`${problems.length} problems · two per pattern`} right="Written by draft"><ul className="pg-rows">{problems.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul></GzCard>;
 }
 
 // ── THE CODE WINDOW ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -130,17 +130,17 @@ function rowWords(run, r, i) {
   return `${label}${args ? ` · ${args}` : ""} → ${show(r.got)}${r.ok ? "" : `, expected ${show(r.expected)}`}`;
 }
 function Console({ run, problem }) {
-  if (!run) return <div className="pg-console" aria-label="Console"><div className="pg-console__head"><span>NOT RUN YET</span></div><p className="pg-console__line">Run the examples to see each one pass or fail here.</p></div>;
-  if (run.busy) return <div className="pg-console" aria-label="Console" aria-busy="true"><div className="pg-console__head"><span>{run.language === "py" ? "LOADING PYTHON AND RUNNING…" : "RUNNING…"}</span></div></div>;
+  if (!run) return <div className="pg-console" aria-label="Console"><div className="pg-console__head"><span>Not run yet</span></div><p className="pg-console__line">Run the examples to see each one pass or fail here.</p></div>;
+  if (run.busy) return <div className="pg-console" aria-label="Console" aria-busy="true"><div className="pg-console__head"><span>{run.language === "py" ? "Loading Python and running…" : "Running…"}</span></div></div>;
   if (run.error) {
     const words = run.error === "timeout" ? "It ran past the time limit — an endless loop, or far too slow. Stopped." : run.error === "python_unavailable" ? "Python couldn't load in this browser. JavaScript still runs." : `It couldn't run: ${run.error}`;
-    return <div className="pg-console" aria-label="Console"><div className="pg-console__head"><span>STOPPED</span></div><p className="pg-console__line" data-bad="">{words}</p></div>;
+    return <div className="pg-console" aria-label="Console"><div className="pg-console__head"><span>Stopped</span></div><p className="pg-console__line" data-bad="">{words}</p></div>;
   }
   const s = consoleSummary(run.results);
-  const what = run.kind === "submit" ? `RAN ALL ${s.n} TESTS` : `RAN THE ${s.n} EXAMPLE${s.n === 1 ? "" : "S"}`;
+  const what = run.kind === "submit" ? `Ran all ${s.n} tests` : `Ran the ${s.n} example${s.n === 1 ? "" : "s"}`;
   return (
     <div className="pg-console" aria-label="Console" data-all={s.all ? "" : undefined}>
-      <div className="pg-console__head"><span>{what} · {run.ms} MS</span><span className="pg-console__count">{s.pass} OF {s.n} PASS</span></div>
+      <div className="pg-console__head"><span>{what} · {run.ms} ms</span><span className="pg-console__count">{s.pass} of {s.n} passed</span></div>
       {run.results.slice(0, run.kind === "submit" ? 12 : 3).map((r, i) => (
         <div key={i} className="pg-console__row" data-ok={r.ok ? "" : undefined}>
           <span className="pg-console__box" aria-label={r.ok ? "passed" : "failed"}/>
@@ -166,7 +166,7 @@ function Walk({ walk }) {
             <circle cx={x(i)} cy="50" r={here ? 17 : 13} className={here ? "pg-walk__stop pg-walk__stop--here" : "pg-walk__stop"}/>
             {here ? null : <path d={`M${x(i) - 6} 50 l4 4 8-9`} className="pg-walk__tick"/>}
             <text x={x(i)} y="92" dx={dx} textAnchor={anchor} className="pg-walk__name">{w.name}</text>
-            <text x={x(i)} y="110" dx={dx} textAnchor={anchor} className="pg-walk__cost">{w.time.toUpperCase()}</text>
+            <text x={x(i)} y="110" dx={dx} textAnchor={anchor} className="pg-walk__cost">{w.time}</text>
           </g>
         );
       })}
@@ -177,10 +177,10 @@ function Walk({ walk }) {
 function Solution({ problem, ran, open, onOpen }) {
   const [lang, setLang] = useState("js");
   const s = problem.solution;
-  const title = "02 · THE OPTIMAL SOLUTION · OPENS AFTER YOUR FIRST RUN";   // the board keeps the rule in its title, open or not
+  const title = "02 · The best solution · opens after your first run";   // the board keeps the rule in its title, open or not
   if (!open) {
     return (
-      <GzCard id="solution" title={title} right={`${s.time} TIME · ${s.space} SPACE`} label="The optimal solution" tone="region">
+      <GzCard id="solution" title={title} right={`Time ${s.time} · space ${s.space}`} label="The optimal solution" tone="region">
         <div className="pg-sol-closed">
           <p>{ran ? "You've run it — the optimal solution is ready when you are." : "Try it first: run the examples once, then the solution opens. It never locks — it just asks."}</p>
           <button type="button" className="pl-btn pl-btn--secondary" onClick={onOpen}>{ran ? "Show the solution" : "Show it anyway"}</button>
@@ -189,12 +189,12 @@ function Solution({ problem, ran, open, onOpen }) {
     );
   }
   return (
-    <GzCard id="solution" title={title} right={`${s.time} TIME · ${s.space} SPACE`} label="The optimal solution" tone="region">
+    <GzCard id="solution" title={title} right={`Time ${s.time} · space ${s.space}`} label="The optimal solution" tone="region">
       <div className="pg-walk-wrap"><Walk walk={s.walk}/></div>
       <div className="pg-sol">
         <div className="pg-sol__idea">
           {s.idea.map((t) => <p key={t}>{t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((x, k) => (x.startsWith("**") ? <b key={k}>{x.slice(2, -2)}</b> : x.startsWith("`") ? <code key={k}>{x.slice(1, -1)}</code> : x))}</p>)}
-          <p className="pg-k pg-k--10">TIME {s.time} · SPACE {s.space}{s.trade ? ` · ${s.trade}` : ""}</p>
+          <p className="pg-k pg-k--10">Time {s.time} · space {s.space}{s.trade ? ` · ${s.trade}` : ""}</p>
         </div>
         <div className="pg-sol__code">
           <div className="pg-sol__langs" role="group" aria-label="Solution language">
@@ -253,12 +253,12 @@ export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, 
     <div className="pg-page" data-problem={p.id}>
       <header className="pg-head">
         <div className="pg-head__main">
-          <span className="pg-k pg-k--region">PLAYGROUND · {patternName(p.pattern).toUpperCase()} · PROBLEM {p.n} OF {data.of}</span>
+          <span className="pg-k pg-k--region">Playground · {patternName(p.pattern)} · problem {p.n} of {data.of}</span>
           <h1 className="pg-head__title">{p.title}</h1>
           <div className="pg-head__facts">
             <Difficulty d={p.difficulty}/><span className="pg-sep">·</span>
             <span className="pl-gz-plate" data-region="III">PL. III</span><Link className="pg-head__entry" to={data.entry?.href || patternHref(p.pattern)}>{data.entry?.word || patternName(p.pattern).toLowerCase()}</Link>
-            <span className="pg-sep">·</span><span className="pg-head__sq"><GzSquares n={squaresOf(status)}/><span className="pg-k pg-k--tight">{statusWords(status)} · {squaresOf(status)} OF 3 SQUARES</span></span>
+            <span className="pg-sep">·</span><span className="pg-head__sq"><GzSquares n={squaresOf(status)}/><span className="pg-k pg-k--tight">{statusWords(status)} · {squaresOf(status)} of 3 squares</span></span>
           </div>
         </div>
         <div className="pg-head__nav">
@@ -267,19 +267,19 @@ export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, 
         </div>
       </header>
 
-      <GzCard id="problem" title="01 · THE PROBLEM" right="WRITTEN BY DRAFT · ITS OWN WORDS" label="The problem">
+      <GzCard id="problem" title="01 · The problem" right="Written by draft" label="The problem">
         <div className="pg-problem">
           <div className="pg-problem__text">{p.statement.map((t) => <p key={t}>{t.split(/(`[^`]+`)/).map((x, i) => (x.startsWith("`") ? <code key={i}>{x.slice(1, -1)}</code> : x))}</p>)}</div>
           <div className="pg-problem__examples">
             {p.examples.map((e, i) => (
               <div key={i} className="pg-example">
-                <div className="pg-example__strip"><span className="pg-k">EXAMPLE {i + 1}</span></div>
+                <div className="pg-example__strip"><span className="pg-k">Example {i + 1}</span></div>
                 <div className="pg-example__io"><span className="pg-k">IN</span><span>{e.input}</span><span className="pg-k">OUT</span><b>{e.output}</b></div>
                 {e.explanation ? <p className="pg-example__why">{e.explanation}</p> : null}
               </div>
             ))}
           </div>
-          <div className="pg-problem__limits"><span className="pg-k">CONSTRAINTS</span><ul>{p.constraints.map((c) => <li key={c}>{c}</li>)}</ul></div>
+          <div className="pg-problem__limits"><span className="pg-k">Constraints</span><ul>{p.constraints.map((c) => <li key={c}>{c}</li>)}</ul></div>
         </div>
       </GzCard>
 
@@ -304,12 +304,12 @@ export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, 
 
       <Solution problem={p} ran={ran} open={open} onOpen={onOpen}/>
 
-      <GzCard id="atlas" title="03 · UNDERSTAND IT IN THE ATLAS · EVERY LINK OPENS THE ENTRY" right="LIT SQUARES COUNT HERE TOO" label="Understand it in the Atlas">
+      <GzCard id="atlas" title="03 · Learn the idea in Atlas" right="Progress counts in Atlas too" label="Understand it in the Atlas">
         <div className="pg-atlas">
           <div className="pg-atlas__entries">
             {(data.entries || [{ word: patternName(p.pattern).toLowerCase(), href: patternHref(p.pattern), region: "III", squares: squaresOf(status),
               line: "The pattern this problem practises — its entry explains the idea, shows where it's used and links the rest of the Atlas.",
-              meta: `THE PATTERN · ${p.alsoKnownAs.toUpperCase()} IS ITS CLASSIC` }]).map((e) => (
+              meta: `The pattern · ${p.alsoKnownAs} is the classic example` }]).map((e) => (
               <div key={e.word} className="pg-entry">
                 <span className="pg-entry__head"><Link to={e.href} className="pg-entry__word">{e.word}</Link><span className="pl-gz-plate" data-region={e.region}>PL. {e.region}</span><span className="pg-gap"/><GzSquares n={e.squares || 0}/></span>
                 <span className="pg-entry__line">{e.line}</span>
@@ -318,7 +318,7 @@ export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, 
             ))}
           </div>
           <div className="pg-atlas__side">
-            <span className="pg-k">PRACTICE ELSEWHERE · OPENS THEIR SITE</span>
+            <span className="pg-k">Practise elsewhere · opens another site</span>
             <div className="pg-atlas__out">
               <a className="pg-out" href={`https://leetcode.com/problems/${p.leetcode}/`} target="_blank" rel="noopener noreferrer">LeetCode ↗</a>
               <a className="pg-out" href="https://neetcode.io/practice" target="_blank" rel="noopener noreferrer">NeetCode ↗</a>
@@ -360,7 +360,7 @@ export default function PlaygroundPage({ problemId = null }) {
       <div className="pg-page">
         <header className="pg-head">
           <div className="pg-head__main">
-            <span className="pg-k pg-k--region">PLAYGROUND · CODING PRACTICE · RUNS IN YOUR BROWSER</span>
+            <span className="pg-k pg-k--region">Playground · coding practice that runs in your browser</span>
             <h1 className="pg-head__title">{view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : "Problems"}</h1>
           </div>
         </header>
@@ -369,7 +369,7 @@ export default function PlaygroundPage({ problemId = null }) {
     );
   }, [problemId, err, list, view, load]);
   if (!wide) {
-    return <PlateRoot className="pl-playground" data-plate-page="playground" data-region="VI"><div className="pg-page"><Drawer kicker="ON A BIGGER SCREEN" title="The Playground is made for a keyboard" text="Open it on a computer: write the code, run the examples, then read the optimal solution and the Atlas entries that explain it."/></div></PlateRoot>;
+    return <PlateRoot className="pl-playground" data-plate-page="playground" data-region="VI"><div className="pg-page"><Drawer kicker="Best on a bigger screen" title="The Playground is made for a keyboard" text="Open it on a computer: write the code, run the examples, then read the optimal solution and the Atlas entries that explain it."/></div></PlateRoot>;
   }
   return <PlateRoot className="pl-playground" data-plate-page="playground" data-region="VI">{body}</PlateRoot>;
 }

@@ -33,7 +33,7 @@ test("D197 #5 · Volume I is the course: 8 regions in the board's order, 108 pla
   assert.equal(lit.regions[0].lit, 1);
   assert.equal(lit.regions[0].squares[0], "lit");
   assert.notEqual(lit.here.id, first.id, "you move on to the next unlit place");
-  assert.deepEqual(volumeStats(v).map((c) => c.label), ["REGIONS", "LESSONS", "FIELD NOTES"]);
+  assert.deepEqual(volumeStats(v).map((c) => c.label), ["Regions", "Lessons", "Videos"]);   // ⛔ D205 plain words
 });
 
 test("D197 #6 · a region: one next waypoint, every place on the 1400 × 720 terrain with its grid, stages rising to the summit", () => {
@@ -153,9 +153,10 @@ test("⛔ D200 Rule 2 · every mark answers on Atlas's three pages", () => {
   assert.match(lib, /<button key=\{c\.id\} type="button" className="pl-at-lcat"/);
   assert.match(lib, /<button key=\{c\.id\} type="button" className="pl-at-lchip"/);
   assert.match(lib, /<a className="pl-at-note" href=\{href\}/);
-  assert.match(lib, /action=\{\{ label: "I can explain it", href: lessonHref\(x\)/);
+  // ⛔ owner 11-29 D205 (changed on purpose): no prove-it button — the card goes to its lesson
+  assert.match(lib, /action=\{\{ label: "Go to its lesson", href: lessonHref\(x\)/);
   // an empty collection says so (never nothing)
-  assert.match(lib, /<span className="pl-at-empty__k">EMPTY DRAWER<\/span>/);
+  assert.match(lib, /<span className="pl-at-empty__k">Nothing here yet<\/span>/);
 });
 
 test("D200 Rule 3 · Atlas's three pages are destinations, so their serif titles stay (the one-line header is for working pages)", () => {

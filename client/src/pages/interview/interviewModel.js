@@ -20,7 +20,7 @@ export const INTERVIEW_GROUPS = Object.freeze([
     { id: "mock", label: "Mock interview" },
     { id: "coach", label: "Ask the coach" },
     { id: "drills", label: "Drills" },
-    { id: "defend", label: "Defend your résumé" },
+    { id: "defend", label: "Questions on your résumé" },
   ] },
   { label: "After", items: [
     { id: "past", label: "Past sessions" },

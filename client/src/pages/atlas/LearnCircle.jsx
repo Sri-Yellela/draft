@@ -95,7 +95,7 @@ export function CircleSvg({ pieces, layout, states, sel, route, onSelect }) {
         <g className="lrc__centre" aria-hidden="true">
           {title.map((l, i) => <text key={i} x={GEO.c} y={GEO.c - 14 + (i - (title.length - 1) / 2) * 21} textAnchor="middle" className="lrc__ctitle">{l}</text>)}
           <text x={GEO.c} y={GEO.c + 30 + title.length * 6} textAnchor="middle" className="lrc__csub">
-            {pieceOf(s, pieces.length)} · {st.opened}/{st.toOpen} opened · {st.explained}/{st.checkpoints} explained
+            {pieceOf(s, pieces.length)} · {st.opened}/{st.toOpen} opened · {st.explained}/{st.checkpoints} answered
           </text>
           {route && route.list.includes(s.id) && (
             <text x={GEO.c} y={GEO.c + 50 + title.length * 6} textAnchor="middle" className="lrc__csub lrc__csub--route">Step {route.list.indexOf(s.id) + 1} of {route.list.length} on this route</text>
@@ -193,7 +193,7 @@ export function PieceBody({ piece, pieces, states, marks = {}, explanations = {}
       {/* ⭐ D150 T14 (46y): the piece's approved bank questions and its checked state (nothing when it has none). */}
       <PieceQuestions pieceId={piece.id} signedIn={signedIn} />
       {st.build && <BuildLink step={piece.id} saved={builds[piece.id]} signedIn={signedIn} onBuild={onBuild} />}
-      {!signedIn && <p className="atl__quiet" data-learn-signin="">Sign in and the bar fills as you open, explain and build.</p>}
+      {!signedIn && <p className="atl__quiet" data-learn-signin="">Sign in and the bar fills as you open, answer and build.</p>}
       {!compact && (
         <div className="lrc__box" data-learn-unlocks={st.complete ? "done" : "todo"}>
           <h3 className="lrc__box-h">{st.complete ? "Unlocked on your map" : "Finishing this unlocks on your map"}</h3>

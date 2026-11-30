@@ -18,7 +18,8 @@ test("⛔ D200 · Atlas's map is the physical map: the terrain says so, and its 
   assert.match(terrain, /BANDS\.map\(\(d, i\) => <path key=\{i\} d=\{d\} strokeWidth="1\.4" data-contour="" data-elevation=\{i \+ 1\}/);
   assert.match(terrain, /CONTOURS\.map\(\(d, i\) => <path key=\{i\} d=\{d\} data-contour=""\/>/);
   // the stage names are the elevation bands, low to high
-  for (const s of ["LOWLANDS · START", "FOOTHILLS · BUILD", "HIGHLANDS · DEEPEN", "SUMMIT · MASTER"]) assert.ok(terrain.includes(s), s);
+  // ⛔ owner 11-29 D205 (changed on purpose): plain words — the bands are named by stage
+  for (const s of [">Start<", ">Build<", ">Deepen<", ">Master<"]) assert.ok(terrain.includes(s), s);
   // the bands are concentric round one summit (each starts at the summit's 1240 × 150 and steps out), deepest last
   const bands = [...src.matchAll(/"M1240 150 m-(\d+) 0/g)].map((m) => Number(m[1]));
   assert.deepEqual(bands.slice(0, 4), [1060, 740, 420, 160], "four bands, each inside the last");

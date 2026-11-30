@@ -18,7 +18,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PlateRoot from "../../plate/PlateRoot.jsx";
-import { LitSquares, Stamp } from "../../plate/Marks.jsx";
+import { LitSquares } from "../../plate/Marks.jsx";
 import { StatsStrip, LegHeader } from "../../plate/Plates.jsx";
 import { Ticket, QuestionTicket } from "../../plate/Tickets.jsx";
 import { Gazetteer, RouteLine } from "../../plate/Lists.jsx";
@@ -77,11 +77,11 @@ export function useInterviewAreaNav(panel) {
 // ── the header: the one-line title (D200 Rule 3), the stats strip, the hill ───────────────────────────────────────────
 function Header({ kicker, title, lead, cells, next, hill = { lit: 0, you: null }, children = null }) {
   const flag = next ? [`${(next.company || "AN APPLICATION").toUpperCase()} · ${(KIND_WORDS[next.kind] || "Interview").toUpperCase()}`, whenLine(next)] : null;
-  const label = `The proving ground: a hill with five rounds as benches, from ${TRACKS[0].label} at the foot to ${TRACKS[TRACKS.length - 1].label} at the top. `
+  const label = `Your five kinds of interview round, from ${TRACKS[0].label} to ${TRACKS[TRACKS.length - 1].label}. `
     + (next ? `${next.company || "An application"}'s ${(KIND_WORDS[next.kind] || "interview").toLowerCase()} is flagged: ${whenLine(next).toLowerCase()}.` : "No interview is flagged yet.");
   return (
     // ⭐ 47m (F5 pg-hero / pg-coming): the approved ProvingGround board's hero — the hill card first, the column beside it
-    <section className="pl-iv__top" aria-label="Proving ground">
+    <section className="pl-iv__top" aria-label="Your interview prep">
       <div className="pl-iv__hero">
         <ProvingGroundHill label={label} names={TRACKS.map((t) => t.label)} lit={hill.lit} you={hill.you} flag={flag}/>
       </div>
@@ -128,17 +128,17 @@ export function ComingUp({ up, reload, counts, onView, hill }) {   // exported f
   const survey = soonest?.company ? companyPath(soonest.company) : null;
   return (
     <>
-      <Header kicker={`PROVING GROUND · COMING UP · WEEK ${isoWeekOf()}`} title={up.status === "ready" ? upcomingHeadline(items) : "Your interviews"} next={soonest} hill={hill}
+      <Header kicker={`Interview · coming up · week ${isoWeekOf()}`} title={up.status === "ready" ? upcomingHeadline(items) : "Your interviews"} next={soonest} hill={hill}
         cells={[
-          { value: up.status === "ready" ? ahead.length : null, label: "AHEAD", onClick: () => document.getElementById("iv-up")?.scrollIntoView?.({ behavior: "smooth" }) },
-          { value: counts.questions, label: "QUESTIONS IN YOUR BANK", onClick: () => onView("tracks") },
-          { value: counts.stories, label: "STORIES", onClick: () => onView("tracks") },
-          { value: counts.debriefs, label: "DEBRIEFS", onClick: () => onView("debrief") },
+          { value: up.status === "ready" ? ahead.length : null, label: "Coming up", onClick: () => document.getElementById("iv-up")?.scrollIntoView?.({ behavior: "smooth" }) },
+          { value: counts.questions, label: "Questions saved", onClick: () => onView("tracks") },
+          { value: counts.stories, label: "Stories", onClick: () => onView("tracks") },
+          { value: counts.debriefs, label: "Debriefs", onClick: () => onView("debrief") },
         ]}>
         {ahead.length ? <section id="coming" aria-label="Coming up" className="pl-iv-coming" data-upcoming-list="">{ahead.map((it, i) => <ComingTicket key={it.applicationId} it={it} primary={i === 0} onGo={go}/>)}</section> : null}
       </Header>
       <section className="pl-section" aria-labelledby="iv-up-t" data-interview-section="upcoming">
-        <LegHeader n={1} meta="FOUND IN YOUR INBOX · MATCHED TO YOUR APPLICATIONS" title={<span id="iv-up-t">Your interviews</span>} id="iv-up"/>
+        <LegHeader n={1} meta="Found in your inbox and matched to your applications" title={<span id="iv-up-t">Your interviews</span>} id="iv-up"/>
         {up.status === "loading" ? <Skeleton label="Loading your interviews" height={170}/> : null}
         {up.status === "error" ? <ErrorLine text={`Your interviews could not be loaded: ${up.error}`} onRetry={reload}/> : null}
         {up.status === "ready" && !items.length ? (
@@ -148,10 +148,10 @@ export function ComingUp({ up, reload, counts, onView, hill }) {   // exported f
         ) : null}
         {past.length ? (
           <>
-            <p className="pl-label pl-muted pl-iv__sub">RECENT</p>
+            <p className="pl-label pl-muted pl-iv__sub">Recent</p>
             <div className="pl-tickets pl-iv__tight" data-upcoming-past="">
               {past.map((it) => (
-                <Ticket key={it.applicationId} kicker={`${(KIND_WORDS[it.kind] || "Interview").toUpperCase()} · ${whenLine(it)}`} title={it.company || "An application"}
+                <Ticket key={it.applicationId} kicker={`${KIND_WORDS[it.kind] || "Interview"} · ${whenLine(it)}`} title={it.company || "An application"}
                   line={[it.title, it.subject ? `“${it.subject}”` : null].filter(Boolean).join(" · ")} go="Prepare →"
                   href={`/app/job/${it.applicationId}?tab=prep`} onClick={go(`/app/job/${it.applicationId}?tab=prep`)}/>
               ))}
@@ -159,15 +159,15 @@ export function ComingUp({ up, reload, counts, onView, hill }) {   // exported f
           </>
         ) : null}
       </section>
-      <section className="pl-section pl-section--last" aria-label="Onward">
-        <LegHeader n={2} meta="ONWARD" title={soonest ? `Before ${soonest.company || "your next round"}` : "Before your next round"}/>
+      <section className="pl-section pl-section--last" aria-label="Next steps">
+        <LegHeader n={2} meta="Next steps" title={soonest ? `Before ${soonest.company || "your next round"}` : "Before your next round"}/>
         <div className="pl-tickets">
-          {survey ? <Ticket kicker={`SURVEY SHEET · ${soonest.company.toUpperCase()} · INTERVIEWING HERE`} title={`How ${soonest.company} interviews`}
-            line="Their stages and what people were asked — being written from shared debriefs." go="Open the survey sheet →"
+          {survey ? <Ticket kicker={`${soonest.company} · company page`} title={`How ${soonest.company} interviews`}
+            line="Their stages and what people were asked — being written from shared debriefs." go="Open the company page →"
             href={`${survey}#interviewing-here`} onClick={go(`${survey}#interviewing-here`)}/> : null}
-          <Ticket kicker="PRACTISE · DEFEND YOUR RÉSUMÉ" title="Every line you wrote, asked about" line="The follow-ups an interviewer would ask about your own bullets."
+          <Ticket kicker="Practise · questions on your résumé" title="Every line you wrote, asked about" line="The follow-ups an interviewer would ask about your own bullets."
             go="Start →" href={interviewPath("defend")} onClick={go(interviewPath("defend"))}/>
-          <Ticket kicker="AFTER · DEBRIEF" title="Log the round" line="Two minutes while it's fresh — its questions go into your bank." go="Debrief →"
+          <Ticket kicker="After the interview" title="Log the round" line="Two minutes while it's fresh — its questions are saved for next time." go="Debrief →"
             href={interviewPath("debrief")} onClick={go(interviewPath("debrief"))}/>
         </div>
       </section>
@@ -199,21 +199,21 @@ function Prepare({ up, questions, stories, reloadStories }) {
   const companies = [...new Map((up.data?.interviews || []).filter((i) => !isPast(i) && i.company).map((i) => [i.company, i])).values()];
   return (
     <>
-      <Header kicker="PROVING GROUND · PREPARE" title="Each kind of round" next={(up.data?.interviews || []).find((i) => !isPast(i)) || null}
+      <Header kicker="Interview · prepare" title="Each kind of round" next={(up.data?.interviews || []).find((i) => !isPast(i)) || null}
         lead="What you have for each round so far: the questions from your own debriefs, and your stories for behavioural rounds."/>
       <section className="pl-section" aria-labelledby="iv-rounds-t" data-interview-section="tracks" data-tracks="">
-        <LegHeader n={1} meta="FIVE ROUNDS · YOUR OWN BANK · PRACTICE TRACKS COMING" title={<span id="iv-rounds-t">The rounds</span>} id="iv-rounds"/>
+        <LegHeader n={1} meta="Five kinds of round · the questions you’ve saved" title={<span id="iv-rounds-t">The rounds</span>} id="iv-rounds"/>
         <RouteLine label="The rounds" stops={stops}/>
         <div className="pl-iv__gap">
           {questions.status === "loading" ? <Skeleton label="Loading your bank" height={200}/>
             : questions.status === "error" ? <ErrorLine text={`Your question bank could not be loaded: ${questions.error}`}/>
             : <Gazetteer label="Your bank by round" rowProps={(r) => ({ "data-track": r.id })}
-                cols={[{ key: "name", label: "ROUND", kind: "title" }, { key: "words", label: "YOUR BANK" }, { key: "stories", label: "STORIES" }]} rows={rows}/>}
+                cols={[{ key: "name", label: "Round", kind: "title" }, { key: "words", label: "Your saved questions" }, { key: "stories", label: "Stories" }]} rows={rows}/>}
         </div>
-        <p className="pl-label pl-muted pl-iv__sub">PRACTICE TRACKS FOR EACH ROUND ARE COMING; WHAT IS LISTED HERE IS YOUR OWN.</p>
+        <p className="pl-label pl-muted pl-iv__sub">Practice for each round is coming. What’s listed here is your own.</p>
       </section>
       <section className="pl-section" aria-labelledby="iv-stories-t" data-story-bank="">
-        <LegHeader n={2} meta="SITUATION · TASK · ACTION · RESULT · SHOWN IN EVERY INTERVIEW'S PREP" title={<span id="iv-stories-t">Your story bank</span>} id="iv-stories"/>
+        <LegHeader n={2} meta="Situation, task, action, result · shown when you prepare for an interview" title={<span id="iv-stories-t">Your story bank</span>} id="iv-stories"/>
         {stories.status === "loading" ? <Skeleton label="Loading your stories" height={160}/> : null}
         {stories.status === "error" ? <ErrorLine text={`Your stories could not be loaded: ${stories.error}`} onRetry={reloadStories}/> : null}
         {stories.status === "ready" && !list.length ? (
@@ -221,25 +221,25 @@ function Prepare({ up, questions, stories, reloadStories }) {
             actions={<button type="button" className="pl-btn" onClick={seed} disabled={busy} data-seed-stories="">Start from my experience</button>}/>
         ) : null}
         {list.length ? (
-          <Gazetteer label="Your stories" cols={[{ key: "title", label: "STORY", kind: "title" }, { key: "themes", label: "THEMES" }]}
-            rows={list.slice(0, 12).map((s) => ({ id: s.id, title: s.title || "A story", themes: (s.themes || []).join(" · ").toUpperCase() || "—" }))}/>
+          <Gazetteer label="Your stories" cols={[{ key: "title", label: "Story", kind: "title" }, { key: "themes", label: "Themes" }]}
+            rows={list.slice(0, 12).map((s) => ({ id: s.id, title: s.title || "A story", themes: (s.themes || []).join(" · ") || "—" }))}/>
         ) : null}
         {msg ? <p className="pl-muted pl-iv__meta" role="status">{msg}</p> : null}
       </section>
       <section className="pl-section pl-section--last" aria-labelledby="iv-guides-t" data-interview-section="guides">
-        <LegHeader n={3} meta="D203 (9) · LIVES ON EACH SURVEY SHEET" title={<span id="iv-guides-t">How each company interviews</span>} id="iv-guides"/>
+        <LegHeader n={3} meta="On each company’s page" title={<span id="iv-guides-t">How each company interviews</span>} id="iv-guides"/>
         {companies.length ? (
           <div className="pl-tickets">
             {companies.map((c) => {
               const href = companyPath(c.company);
-              return href ? <Ticket key={c.company} kicker={`SURVEY SHEET · ${c.company.toUpperCase()} · INTERVIEWING HERE`} title={`How ${c.company} interviews`}
-                line="The stages, what people were asked, and where it came from — being written from shared debriefs." go="Open the survey sheet →"
+              return href ? <Ticket key={c.company} kicker={`${c.company} · company page`} title={`How ${c.company} interviews`}
+                line="The stages, what people were asked, and where it came from — being written from shared debriefs." go="Open the company page →"
                 href={`${href}#interviewing-here`} onClick={go(`${href}#interviewing-here`)}/> : null;
             })}
           </div>
         ) : (
-          <Drawer kicker="BUILT FROM SHARED DEBRIEFS, WITH SOURCES" data-coming="guides"
-            text="How each company interviews, by level — the stages, what people were asked, and where it came from — lives on its survey sheet. Until then, each interview's Prepare reads its job: the skills it asks for against yours, and the rounds it likely has."
+          <Drawer kicker="Coming: built from shared debriefs, with sources" data-coming="guides"
+            text="How each company interviews, by level — the stages, what people were asked, and where it came from — will live on its company page. Until then, each interview's Prepare reads its job: the skills it asks for against yours, and the rounds it likely has."
             actions={<Link className="pl-btn" to={interviewPath("upcoming")}>Your interviews</Link>}/>
         )}
       </section>
@@ -271,21 +271,21 @@ function DefendWalk() {
   const advance = (next) => { setPos(next); setTyped(""); };
   const finishHarder = () => { setDone((d) => new Set(d).add(`${pos.line}:${pos.q}`)); advance(defendNext(pos, bullets)); };
   const squares = bullets.flatMap((x, li) => (x.questions || []).map((_, qi) => (done.has(`${li}:${qi}`) ? "lit" : li === pos.line && qi === pos.q ? "today" : null)));
-  const where = `LINE ${pos.line + 1} OF ${bullets.length}${b.employer ? ` · ${b.employer.toUpperCase()}` : ""} · QUESTION ${pos.q + 1} OF ${b.questions.length}`;
+  const where = `Line ${pos.line + 1} of ${bullets.length}${b.employer ? ` · ${b.employer}` : ""} · question ${pos.q + 1} of ${b.questions.length}`;
   const quote = <p className="pl-body pl-iv__quote">“{b.text}”</p>;
   const root = { "data-defend-line": b.id, "data-defend-kind": q.kind, "data-defend-stage": pos.stage };
   const another = bullets.length > 1 && pos.stage !== "harder"
     ? <button type="button" className="pl-btn" onClick={() => advance(defendAnotherLine(pos, bullets))} data-defend-another="">Another line</button> : null;
   let ticket;
   if (pos.stage === "harder") {
-    ticket = <QuestionTicket rootProps={root} kicker="THEN THE INTERVIEWER PUSHES" n={where} text={q.harder} kind="yesno" saveLabel={null} pressed={null} progress={squares}
+    ticket = <QuestionTicket rootProps={root} kicker="Then a harder follow-up" n={where} text={q.harder} kind="yesno" saveLabel={null} pressed={null} progress={squares}
       options={[pos.q + 1 < b.questions.length ? "Next question" : "Next line"]} onAnswer={finishHarder}>{quote}</QuestionTicket>;
   } else if (pos.stage === "answering" && pos.mode === "typed") {
-    ticket = <QuestionTicket rootProps={root} kicker="THE INTERVIEWER ASKS" n={where} text={q.ask} kind="draft" value={typed} onChange={setTyped} saveLabel={null}
+    ticket = <QuestionTicket rootProps={root} kicker="The interviewer asks" n={where} text={q.ask} kind="draft" value={typed} onChange={setTyped} saveLabel={null}
       onNext={() => advance(defendNext(pos, bullets))} nextLabel="Done" canNext={!!typed.trim()} progress={squares} more={another}>
-      {quote}<p className="pl-label pl-muted">STAYS ON THIS PAGE — NOTHING IS SENT OR KEPT</p></QuestionTicket>;
+      {quote}<p className="pl-label pl-muted">Stays on this page — nothing is sent or kept</p></QuestionTicket>;
   } else if (pos.stage === "answering") {
-    ticket = <QuestionTicket rootProps={root} kicker="THE INTERVIEWER ASKS" n={where} text={q.ask} kind="yesno" options={["Done"]} pressed={null} saveLabel={null} progress={squares}
+    ticket = <QuestionTicket rootProps={root} kicker="The interviewer asks" n={where} text={q.ask} kind="yesno" options={["Done"]} pressed={null} saveLabel={null} progress={squares}
       onAnswer={() => advance(defendNext(pos, bullets))} more={another}>
       {quote}
       <p className="pl-iv__clock" data-defend-clock="">
@@ -294,9 +294,9 @@ function DefendWalk() {
       </p>
     </QuestionTicket>;
   } else {
-    ticket = <QuestionTicket rootProps={root} kicker="THE INTERVIEWER ASKS" n={where} text={q.ask} kind="yesno" options={["Answer out loud", "Type it"]} pressed={null} saveLabel={null}
+    ticket = <QuestionTicket rootProps={root} kicker="The interviewer asks" n={where} text={q.ask} kind="yesno" options={["Answer out loud", "Type it"]} pressed={null} saveLabel={null}
       progress={squares} more={another} onAnswer={(o) => setPos({ ...pos, stage: "answering", mode: o === "Type it" ? "typed" : "voice" })}>
-      {quote}{q.because ? <p className="pl-label pl-muted" data-defend-because="">WHY IT’S ASKED · {q.because.toUpperCase()}</p> : null}
+      {quote}{q.because ? <p className="pl-label pl-muted" data-defend-because="">Why it’s asked: {q.because}</p> : null}
     </QuestionTicket>;
   }
   return (
@@ -307,9 +307,9 @@ function DefendWalk() {
       </div>
       <div className="pl-iv__side">
         <div className="pl-iv__frame"><ProvingGroundChair/></div>
-        <span className="pl-label">THIS SESSION</span>
+        <span className="pl-label">This session</span>
         <LitSquares squares={squares} size={16} label={`${done.size} of ${squares.length} follow-ups answered to the harder question`}/>
-        <p className="pl-muted pl-iv__meta">A square lights when you've answered the harder follow-up — never for opening a line.</p>
+        <p className="pl-muted pl-iv__meta">A square fills in when you’ve answered the harder follow-up.</p>
       </div>
     </div>
   );
@@ -319,29 +319,29 @@ function Practise({ up }) {
   const go = useGo();
   return (
     <>
-      <Header kicker="PROVING GROUND · PRACTISE" title="Every line you wrote, asked about" next={(up.data?.interviews || []).find((i) => !isPast(i)) || null}
+      <Header kicker="Interview · practise" title="Every line you wrote, asked about" next={(up.data?.interviews || []).find((i) => !isPast(i)) || null}
         lead="The coach picks a bullet and asks the follow-ups an interviewer would."/>
       <section className="pl-section" aria-labelledby="iv-defend-t" data-interview-section="defend">
-        <LegHeader n={1} meta="FROM YOUR BASE RÉSUMÉ · TEMPLATES, NO MODEL · NOTHING RECORDED" title={<span id="iv-defend-t">Defend your résumé</span>} id="iv-defend"/>
+        <LegHeader n={1} meta="From your main résumé · nothing is recorded" title={<span id="iv-defend-t">Questions on your résumé</span>} id="iv-defend"/>
         <DefendWalk/>
       </section>
       <section className="pl-section" aria-labelledby="iv-drills-t" data-interview-section="drills">
-        <LegHeader n={2} meta="TIMED · EXTENDED TIME · UNTIMED — NEVER COUNTS AGAINST YOU" title={<span id="iv-drills-t">Drills</span>} id="iv-drills"/>
+        <LegHeader n={2} meta="Timed, extended time or untimed · never counts against you" title={<span id="iv-drills-t">Drills</span>} id="iv-drills"/>
         <div className="pl-tickets">
           {/* 47p (owner 11-28): D142's quick check is gone — the drill is the Gazetteer's practice, due entries first. */}
-          <Ticket kicker="ATLAS · PRACTICE" title="Practise an entry in a few minutes" line="Timed, with extended time, or untimed practice." go="Start practising →"
+          <Ticket kicker="In Atlas" title="Practise an entry in a few minutes" line="Timed, with extended time, or untimed practice." go="Start practising →"
             href="/app/atlas/gazetteer?show=due" onClick={go("/app/atlas/gazetteer?show=due")}/>
-          <Ticket kicker="ATLAS · CODING INTERVIEW PATTERNS" title="Coding interview patterns" line="The patterns behind most interview problems — the idea, how to spot it, and problems to practise."
+          <Ticket kicker="In Atlas" title="Coding interview patterns" line="The patterns behind most interview problems — the idea, how to spot it, and problems to practise."
             go="Open the patterns →" href="/app/atlas/library/coding-interview-patterns" onClick={go("/app/atlas/library/coding-interview-patterns")}/>
         </div>
       </section>
       <section className="pl-section pl-section--last" aria-labelledby="iv-mock-t" data-interview-section="mock">
-        <LegHeader n={3} meta="D161 · NOT BUILT IN DRAFT YET" title={<span id="iv-mock-t">Mock interview and the coach</span>} id="iv-mock"/>
+        <LegHeader n={3} meta="Not built yet" title={<span id="iv-mock-t">Mock interview and the coach</span>} id="iv-mock"/>
         <div className="pl-iv__pair">
-          <Drawer kicker="MOCK INTERVIEW · NOT YET" data-coming="mock" title="Talk it through, like the real thing"
+          <Drawer kicker="Coming later" data-coming="mock" title="Talk it through, like the real thing"
             text="draft's own mock interview, with voice, is coming. Today you can run one in your own Claude: connect draft under Connections, and your Claude gets the posting, your experience and your own past questions as data to interview you with."
             actions={<><Link className="pl-btn" to="/app/profile/connections">Set it up</Link><Link className="pl-btn" to="/docs/claude">How it works</Link></>}/>
-          <Drawer kicker="ASK THE COACH · NOT YET" data-coming="coach" title="Ask a question, hear a strong answer"
+          <Drawer kicker="Coming later" data-coming="coach" title="Ask a question, hear a strong answer"
             text="Coming — not built yet. The coach will answer from your own résumé, each answer labelled as an example, never a claim you could not make yourself."/>
         </div>
       </section>
@@ -389,14 +389,14 @@ function DebriefSteps({ apps, onSaved }) {
   const next = () => { if (last) save(); else setI(i + 1); };
   const progress = steps.map((_, k) => (k < i ? "lit" : k === i ? "today" : null));
   return (
-    <QuestionTicket rootProps={{ "data-debrief-form": "", "data-debrief-step": st.key }} kicker="TWO MINUTES WHILE IT’S FRESH · PRIVATE TO YOU" n={`QUESTION ${i + 1} OF ${steps.length}`}
+    <QuestionTicket rootProps={{ "data-debrief-form": "", "data-debrief-step": st.key }} kicker="Private to you" n={`Question ${i + 1} of ${steps.length}`}
       text={st.text} kind={st.kind} options={st.options} pressed={st.kind === "yesno" ? shown ?? null : undefined}
       onAnswer={(o) => { set(o); if (!last) setI(i + 1); }} value={shown ?? ""} onChange={set} saveLabel={null}
       onNext={st.kind === "yesno" ? undefined : next} nextLabel={last ? "Save the debrief" : "Next"} canNext={!busy}
       onBack={i ? () => setI(i - 1) : undefined} backDisabled={!i}
       more={st.kind === "yesno" ? <button type="button" className="pl-btn" onClick={next} disabled={busy}>{last ? "Save the debrief" : "Skip"}</button> : null}
       progress={progress}>
-      {msg ? <p className={`pl-label ${/^Saved/.test(msg) ? "pl-tone-lit" : ""}`} role="status">{msg.toUpperCase()}</p> : null}
+      {msg ? <p className={`pl-label ${/^Saved/.test(msg) ? "pl-tone-lit" : ""}`} role="status">{msg}</p> : null}
     </QuestionTicket>
   );
 }
@@ -407,10 +407,10 @@ function After({ up, debriefs, reloadDebriefs }) {
   const list = debriefs.data?.debriefs || [];
   return (
     <>
-      <Header kicker="PROVING GROUND · AFTER" title="Two minutes while it's fresh" next={apps.find((i) => !isPast(i)) || null}
+      <Header kicker="Interview · after the round" title="Two minutes while it's fresh" next={apps.find((i) => !isPast(i)) || null}
         lead="What each round asked and how it went. Kept private to you — nothing here is shared."/>
       <section className="pl-section" aria-labelledby="iv-debrief-t" data-interview-section="debrief">
-        <LegHeader n={1} meta="ITS QUESTIONS GO INTO YOUR BANK, UNDER ITS ROUND" title={<span id="iv-debrief-t">Debrief</span>} id="iv-debrief"/>
+        <LegHeader n={1} meta="Its questions are saved under its round" title={<span id="iv-debrief-t">Debrief</span>} id="iv-debrief"/>
         <div className="pl-iv__split">
           <div className="pl-iv__main"><DebriefSteps apps={apps} onSaved={reloadDebriefs}/></div>
         </div>
@@ -420,18 +420,17 @@ function After({ up, debriefs, reloadDebriefs }) {
           {debriefs.status === "ready" && !list.length ? <Drawer text="No debriefs yet." data-debriefs-empty=""/> : null}
           {list.length ? (
             <Gazetteer label="Your debriefs" rowProps={(r) => ({ "data-debrief": r.id })}
-              cols={[{ key: "round", label: "ROUND", kind: "title" }, { key: "for", label: "FOR" }, { key: "when", label: "WHEN" }, { key: "went", label: "HOW IT WENT" }, { key: "qs", label: "QUESTIONS" }, { key: "notes", label: "NOTES" }]}
+              cols={[{ key: "round", label: "Round", kind: "title" }, { key: "for", label: "For" }, { key: "when", label: "When" }, { key: "went", label: "How it went" }, { key: "qs", label: "Questions" }, { key: "notes", label: "Notes" }]}
               rows={list.map((x) => ({ id: x.id, round: ROUND_WORDS[x.round] || x.round, for: (x.applicationId && nameOf(x.applicationId)) || "—", when: x.heldOn || "—",
                 went: WENT_WORDS[x.went] || "—", qs: x.questions?.length ? plural(x.questions.length, "question") : "—", notes: x.notes || "—" }))}/>
           ) : null}
         </div>
       </section>
       <section className="pl-section pl-section--last" aria-labelledby="iv-past-t" data-interview-section="past">
-        <LegHeader n={2} meta="EACH MOCK INTERVIEW WILL LEAVE A REPORT HERE" title={<span id="iv-past-t">Past sessions</span>} id="iv-past"/>
+        <LegHeader n={2} meta="Each mock interview will leave a report here" title={<span id="iv-past-t">Past sessions</span>} id="iv-past"/>
         <Drawer data-past-empty="" title="No practice sessions yet"
           text="Nothing is recorded until the mock interview runs in draft. Pace, filler words, structure and what to work on will show here. Your debriefs are above."
           actions={<Link className="pl-btn" to={interviewPath("debrief")}>Your debriefs</Link>}/>
-        <div className="pl-iv__gap"><Stamp tone="ink" rotate={-4}>NOT YET · D161</Stamp></div>
       </section>
     </>
   );

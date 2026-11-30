@@ -34,23 +34,23 @@ export const REGION_META = Object.freeze([
 
 /** The four stages (elevation bands) — Start · Build · Deepen · Master (the board's and D201's one scale). */
 export const STAGES = Object.freeze([
-  { id: "start", label: "Start", caps: "LOWLANDS · START" },
-  { id: "build", label: "Build", caps: "FOOTHILLS · BUILD" },
-  { id: "deepen", label: "Deepen", caps: "HIGHLANDS · DEEPEN" },
-  { id: "master", label: "Master", caps: "SUMMIT · MASTER" },
+  { id: "start", label: "Start", caps: "Start" },
+  { id: "build", label: "Build", caps: "Build" },
+  { id: "deepen", label: "Deepen", caps: "Deepen" },
+  { id: "master", label: "Master", caps: "Master" },
 ]);
 
 /** The Library's collections (the board's sidebar, in its order) and which link kinds file into each. `test` refines a kind. */
 const PAPER = /\bpaper\b|\bPDF\b|\bRFC\b/i;
 const LECTURE = /lecture|youtube\.com/i;
 export const COLLECTIONS = Object.freeze([
-  { id: "notes", label: "Field notes", icon: "notes", files: (x) => x.kind === "Video" },
-  { id: "sources", label: "Primary sources", icon: "sources", files: (x) => x.kind === "Article" && PAPER.test(`${x.title} ${x.by || ""}`) },
+  { id: "notes", label: "Videos", icon: "notes", files: (x) => x.kind === "Video" },
+  { id: "sources", label: "Papers", icon: "sources", files: (x) => x.kind === "Article" && PAPER.test(`${x.title} ${x.by || ""}`) },
   { id: "lectures", label: "Lectures", icon: "lectures", files: (x) => x.kind === "Playlist" || (x.kind === "Course" && LECTURE.test(`${x.title} ${x.url || ""}`)) },
   { id: "books", label: "Books", icon: "books", files: (x) => x.kind === "Book" },
   { id: "courses", label: "Courses elsewhere", icon: "courses", files: (x) => x.kind === "Course" && !LECTURE.test(`${x.title} ${x.url || ""}`) },
   { id: "essays", label: "Essays", icon: "essays", files: (x) => x.kind === "Article" && !PAPER.test(`${x.title} ${x.by || ""}`) },
-  { id: "grounds", label: "Practice grounds", icon: "grounds", files: (x) => x.kind === "Practice" || x.kind === "Sandbox" || x.kind === "Lab" },
+  { id: "grounds", label: "Practice sites", icon: "grounds", files: (x) => x.kind === "Practice" || x.kind === "Sandbox" || x.kind === "Lab" },
   { id: "guides", label: "Guides to follow", icon: "guides", files: (x) => x.kind === "Guide" },
   // the Glossary is Atlas's own (A10) — the drawer points there instead of holding outside items
   { id: "glossary", label: "Glossary", icon: "glossary", files: () => false, href: "glossary" },
@@ -94,9 +94,9 @@ export function volumeOf(course, marks = {}) {
 
 /** The volume's stats strip (the board's: 8 REGIONS · 108 LESSONS · 13 FIELD NOTES) — the course's own counts. */
 export const volumeStats = (v) => [
-  { value: v.regions.length, label: "REGIONS" },
-  { value: v.lessons, label: "LESSONS" },
-  { value: v.notes, label: "FIELD NOTES" },
+  { value: v.regions.length, label: "Regions" },
+  { value: v.lessons, label: "Lessons" },
+  { value: v.notes, label: "Videos" },
 ];
 
 /** The region's squares on its plate card / the run chip: one per place, lit = done. */
@@ -162,12 +162,12 @@ export function regionTrails(places, circle = null) {
 
 /** A place's status line on its field card (the board's four). `from` = the place the trail comes from. */
 export function placeStatus(p, from = null) {
-  if (p.state === "lit") return "Lit. You explained every checkpoint here.";
-  if (p.state === "next") return from ? `Your next waypoint. The trail from ${from} leads here.` : "Your next waypoint.";
-  if (p.state === "open") return "Underway. Finish the remaining checks to light it.";
-  return "Ahead on the route. Reach it from the places before it.";
+  if (p.state === "lit") return "Done. You’ve finished this lesson.";
+  if (p.state === "next") return from ? `Your next lesson. It follows ${from}.` : "Your next lesson.";
+  if (p.state === "open") return "Started. Answer the remaining questions to finish it.";
+  return "Not started yet. It comes after the lessons before it.";
 }
-export const STATUS_WORD = Object.freeze({ lit: "LIT", next: "UP NEXT", open: "UNDERWAY", later: "AHEAD" });
+export const STATUS_WORD = Object.freeze({ lit: "Done", next: "Up next", open: "Started", later: "Not started" });
 
 /** The Library's items: every outside link of the course, filed by collection and region. */
 export function libraryOf(course, marks = {}, volume = volumeOf(course, marks)) {

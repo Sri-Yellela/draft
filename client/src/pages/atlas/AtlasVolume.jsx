@@ -56,8 +56,8 @@ const withHrefs = (base, regions) => regions.map((r) => ({ ...r, href: regionHre
 
 /** The board's five turning words, each on its region's tape. */
 const TAPES = [{ text: "computers.", region: "I" }, { text: "the internet.", region: "IV" }, { text: "money.", region: "V" }, { text: "the physical world.", region: "VII" }, { text: "AI.", region: "VIII" }];
-const LEAD = "Every field is a territory. Atlas draws it as a map you walk lesson by lesson, and a square lights up only when you can explain what you learned.";
-const REGIONS_NOTE = "Each region opens on its own terrain. Squares stay dark until you’ve explained the lesson in your own words.";
+const LEAD = "Atlas lays out computing as eight topic areas, each a set of short lessons you take in order. A square fills in as you finish each lesson.";
+const REGIONS_NOTE = "Pick a region to see its lessons. A filled square is a lesson you’ve finished.";
 
 /** /atlas — Volume I. */
 export function AtlasVolumeHome({ base, signedIn, compete }) {
@@ -70,19 +70,19 @@ export function AtlasVolumeHome({ base, signedIn, compete }) {
   const started = !!vol && (vol.lit > 0 || Object.keys(v.marks || {}).length > 0);
   const summit = here ? v.course.modules[here.module - 1]?.lessons.slice(-1)[0] : null;
   const tags = vol && here ? {
-    here: { kicker: started ? "YOU ARE HERE" : "START HERE", line: here.title, href: learnStepHref(base, here.id), onClick: () => go(learnStepHref(base, here.id)),
+    here: { kicker: started ? "You are here" : "Start here", line: here.title, href: learnStepHref(base, here.id), onClick: () => go(learnStepHref(base, here.id)),
       squares: here.region.squares },
-    ...(next ? { next: { kicker: `NEXT · ${next.title.toUpperCase()}`, line: `Plate ${next.region.roman} · ${next.region.name}`, href: learnStepHref(base, next.id), onClick: () => go(learnStepHref(base, next.id)) } } : {}),
-    ...(summit && summit.id !== here.id ? { ahead: { kicker: `AHEAD · ${summit.title.toUpperCase()}`, line: `The summit of ${here.region.name}`, href: regionHref(base, here.module, summit.id), onClick: () => go(regionHref(base, here.module, summit.id)) } } : {}),
+    ...(next ? { next: { kicker: `Next: ${next.title}`, line: `Region ${next.region.roman} · ${next.region.name}`, href: learnStepHref(base, next.id), onClick: () => go(learnStepHref(base, next.id)) } } : {}),
+    ...(summit && summit.id !== here.id ? { ahead: { kicker: `Later: ${summit.title}`, line: `The last lesson in ${here.region.name}`, href: regionHref(base, here.module, summit.id), onClick: () => go(regionHref(base, here.module, summit.id)) } } : {}),
   } : {};
   const resume = here ? regionHref(base, here.module, here.id) : regionHref(base, 1);
   return (
     <PlateRoot region="I" className="pl-at-page" data-atlas-volume="">
       <AtlasHero tapes={TAPES} lead={LEAD} onGo={(href) => (href.includes("#") ? document.getElementById(href.split("#")[1])?.scrollIntoView({ behavior: "smooth", block: "start" }) : go(href))}
-        actions={{ primary: { label: started ? "Resume the route" : "Start the route", href: resume, onClick: () => go(resume) },
-          secondary: { label: "Open the atlas", href: regionHref(base, 1), onClick: () => go(regionHref(base, 1)) } }}
+        actions={{ primary: { label: started ? "Continue where you left off" : "Start the first lesson", href: resume, onClick: () => go(resume) },
+          secondary: { label: "See every region", href: regionHref(base, 1), onClick: () => go(regionHref(base, 1)) } }}
         stats={vol ? volumeStats(vol).map((c, i) => ({ ...c, href: [`${base}#pl-at-regions-title`, `${base}/library/${VOLUME.course}`, `${base}/library`][i] })) : []}
-        tags={tags} caption={["PLATE I · VOLUME I, COMPUTING", "— walked   - - ahead   ◆ summit"]}/>
+        tags={tags} caption={["Map of Volume I: computing", "— done   - - not yet   ◆ last lesson"]}/>
       {v.status === "error" ? (
         <p className="pl-at-msg" role="alert">The regions didn’t load. <button type="button" className="pl-btn" onClick={v.retry}>Try again</button></p>
       ) : v.status === "loading" ? (
@@ -95,7 +95,7 @@ export function AtlasVolumeHome({ base, signedIn, compete }) {
   );
 }
 
-/** The run chip's seven days: this week Monday → Sunday from Your run's month (lit = proof that day, today clay). */
+/** The run chip's seven days: this week Monday → Sunday from Your run's month (lit = practised that day, today clay). */
 export function runWeek(run) {
   const month = run?.month || [];
   if (!month.length) return null;
@@ -159,21 +159,21 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
   const more = [...navFolded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
   const week = runWeek(v.run);
   return {
-    area: "Atlas", views: navViews, current, more, placeholder: "Make sense of…",
+    area: "Atlas", views: navViews, current, more, placeholder: "Look up a term…",
     pill: { tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name,
       panel: <VolumesPanel regions={vol ? withHrefs(base, vol.regions) : []} onGo={go}
         volume={{ tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, href: base, line: vol ? `${VOLUME.title} · ${vol.regions.length} regions · ${vol.lessons} lessons` : VOLUME.title }}/> },
     chip: week ? { kind: "run", days: week, href: panelHref(base, "your-run"), onGo: go,
-      label: `Your run: ${week.filter((d) => d === "lit").length} of 7 days lit this week` } : null,
+      label: `Your streak: practised ${week.filter((d) => d === "lit").length} of 7 days this week` } : null,
     onGo: (id, href) => go(href),
   };
 }
 
 // ── /atlas/region/<n> ─────────────────────────────────────────────────────────────────────────────────────────────────
 const VIEWS = [
-  { id: "terrain", label: "Terrain", sub: "explore the ground" },
-  { id: "route", label: "Route", sub: "ride the line" },
-  { id: "index", label: "Index", sub: "look up a place" },
+  { id: "terrain", label: "Map", sub: "lessons on a map" },
+  { id: "route", label: "In order", sub: "lessons one after another" },
+  { id: "index", label: "List", sub: "find a lesson by name" },
 ];
 
 /** A region of Volume I: the plate header (emblem, name, its places, the dial), the next waypoint, then Terrain · Route · Index. */
@@ -193,7 +193,7 @@ export function AtlasRegionPage({ base, n, signedIn }) {
   const at = params.get("at");
   if (v.status === "error") return <PlateRoot className="pl-at-page"><p className="pl-at-msg" role="alert">This region didn’t load. <button type="button" className="pl-btn" onClick={v.retry}>Try again</button></p></PlateRoot>;
   if (v.status === "loading") return <PlateRoot className="pl-at-page"><p className="pl-at-msg" role="status">Opening the region…</p></PlateRoot>;
-  if (!module || !region) return <PlateRoot className="pl-at-page"><p className="pl-at-msg" role="status" data-atlas-missing="">There’s no region {n} in Volume I. <a href={base} onClick={(e) => { e.preventDefault(); go(base); }}>Back to Volume I</a></p></PlateRoot>;
+  if (!module || !region) return <PlateRoot className="pl-at-page"><p className="pl-at-msg" role="status" data-atlas-missing="">There’s no region {n} in Atlas. <a href={base} onClick={(e) => { e.preventDefault(); go(base); }}>Back to Atlas</a></p></PlateRoot>;
   const nextP = places.find((p) => p.state === "next") || null;
   const fromOf = (p) => { const t = trails.find((x) => x.id.endsWith(`>${p.id}`)); return t ? places.find((q) => q.id === t.id.split(">")[0])?.name : null; };
   const notes = places.reduce((a, p) => a + p.notes, 0);
@@ -202,9 +202,9 @@ export function AtlasRegionPage({ base, n, signedIn }) {
   return (
     <PlateRoot region={region.roman} className="pl-at-page" data-atlas-region-page={region.n}>
       <main className="pl-at-region" id="region">
-        <RegionHeader emblem={region.kind} roman={region.roman} name={region.name} lead={`${region.blurb} Climb from ${places[0]?.name} to ${places[places.length - 1]?.name}.`}
-          chips={[`${places.length} PLACES`, `${notes} FIELD NOTES`, `${region.lit} LIT`]} lit={region.lit} total={region.total}
-          waypoint={nextP ? { grid: nextP.grid, name: nextP.name, line: `${nextP.checks.total} check${nextP.checks.total === 1 ? "" : "s"}${fromOf(nextP) ? ` · from ${fromOf(nextP)}` : ""}`,
+        <RegionHeader emblem={region.kind} roman={region.roman} name={region.name} lead={`${region.blurb} Lessons run from ${places[0]?.name} to ${places[places.length - 1]?.name}.`}
+          chips={[`${places.length} lesson${places.length === 1 ? "" : "s"}`, `${notes} video${notes === 1 ? "" : "s"}`, `${region.lit} done`]} lit={region.lit} total={region.total}
+          waypoint={nextP ? { grid: nextP.grid, name: nextP.name, line: `${nextP.checks.total} question${nextP.checks.total === 1 ? "" : "s"}${fromOf(nextP) ? ` · after ${fromOf(nextP)}` : ""}`,
             href: placeHref(nextP), onClick: () => go(placeHref(nextP)) } : null}/>
         <RegionViews views={VIEWS} view={view} onView={setView} roman={region.roman} places={places} trails={trails} initial={at}
           card={(p) => ({ grid: p.grid, stage: stage[p.stage], name: p.name, checks: p.checks, status: placeStatus(p, fromOf(p)), notes: p.notes, href: placeHref(p), onOpen: () => go(placeHref(p)) })}

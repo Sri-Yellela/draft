@@ -73,7 +73,8 @@ test("d172RunPointsOnlyFromProof: yourRun — the total, level, streak, this wee
   assert.equal(r.level.n, 1);
   assert.equal(r.streak, 1);
   assert.equal(r.week, 10);
-  assert.match(r.rule, /only from proof/);
+  // ⛔ owner 11-29 D205 (changed on purpose): no "only from proof"
+  assert.match(r.rule, /lesson questions you answer/);
   // The seed path is read (no learn_content table here): the next idea to explain is s1's second checkpoint.
   const ex = r.quests.find(q => q.id === "explain");
   assert.equal(ex.stepId, "s1"); assert.equal(ex.points, 10); assert.equal(ex.done, true, "an idea was explained today");

@@ -10,7 +10,7 @@ import { RoleMap } from "./YourMap.jsx";
 import { SponsorshipChip } from "../../components/SponsorshipSignal.jsx";
 import { roleBoardParts, shareText, LEVEL_READ_LABEL, stepTitle, stepEmptyLine, relatedGroups, FEW_POSTINGS_LINE, computedLine, payLine } from "./atlasModel.js";
 
-const LABEL = { board: "On the board", map: "Its map", next: "To reach the next level", sponsors: "Sponsors who hire it", roles: "Roles that ask for it", pay: "Pay", related: "Related" };
+const LABEL = { board: "In job postings", map: "Its map", next: "To reach the next level", sponsors: "Sponsors who hire it", roles: "Roles that ask for it", pay: "Pay", related: "Related" };
 
 /** Which panes this entry has (the old nodePanes, minus what the entry draws itself: resources, Wikipedia). */
 export function entryMorePanes(node = {}) {
@@ -45,16 +45,16 @@ function RoleBoard({ base, rb, onGo }) {
   const pay = payLine(rb.pay);
   return (
     <div className="pl-gz-more__cols" data-atlas-role-board="">
-      {parts.skills ? <div data-role-skills=""><h3 className="pl-gz-more__h">SKILLS ITS JOBS ASK FOR</h3>
+      {parts.skills ? <div data-role-skills=""><h3 className="pl-gz-more__h">Skills its jobs ask for</h3>
         <ul className="pl-gz-more__list">{rb.topSkills.map((s) => <li key={s.slug}><GoLink href={`${base}/${encodeURIComponent(s.slug)}`} onGo={onGo}>{s.name}</GoLink>
           <span className="pl-gz-more__n" data-share={s.share}> · {shareText(s.share)}</span></li>)}</ul></div> : null}
-      {parts.levels ? <div data-role-levels=""><h3 className="pl-gz-more__h">LEVELS ITS JOBS ASK FOR</h3>
+      {parts.levels ? <div data-role-levels=""><h3 className="pl-gz-more__h">Levels its jobs ask for</h3>
         <ul className="pl-gz-more__list">{rb.levels.read.filter((l) => l.postings > 0).map((l) => <li key={l.level} data-level={l.level}>{LEVEL_READ_LABEL[l.level] || l.level}
           <span className="pl-gz-more__n"> · {l.postings} job{l.postings === 1 ? "" : "s"} · {l.share} %</span></li>)}</ul>
         {rb.levels.unread > 0 ? <p className="pl-gz-foot">{rb.levels.unread} more say nothing that reads as a level.</p> : null}</div> : null}
       {parts.pay && pay ? <div data-role-pay=""><h3 className="pl-gz-more__h">PAY RANGE</h3>
         <p className="pl-gz-empty" data-atlas-pay="">{pay} · from {rb.pay.n} job{rb.pay.n === 1 ? "" : "s"} that state pay</p></div> : null}
-      {parts.companies ? <div data-role-companies=""><h3 className="pl-gz-more__h">COMPANIES HIRING</h3>
+      {parts.companies ? <div data-role-companies=""><h3 className="pl-gz-more__h">Companies hiring</h3>
         <ul className="pl-gz-more__list">{rb.companies.items.map((c) => <li key={c.company}>{c.company}<span className="pl-gz-more__n"> · {c.postings}</span></li>)}</ul>
         {rb.companies.total > rb.companies.items.length ? <p className="pl-gz-foot">and {rb.companies.total - rb.companies.items.length} more</p> : null}</div> : null}
     </div>
@@ -118,7 +118,7 @@ export default function EntryMore({ base, node, onGo }) {
   };
   if (!panes.length && !node.fewOpenPostings) return null;
   return (
-    <GzCard title="MORE ABOUT IT · FROM THE BOARD" right={node.fewOpenPostings ? "FEW OPEN POSTINGS" : null} id="entry-more" data-atlas-more="">
+    <GzCard title="More about it from job postings" right={node.fewOpenPostings ? "Few open postings" : null} id="entry-more" data-atlas-more="">
       {node.fewOpenPostings ? <p className="pl-gz-foot" data-atlas-few="">{FEW_POSTINGS_LINE}</p> : null}
       {panes.length ? (
         <div className="pl-gz-more__panes" role="group" aria-label="Show" data-atlas-panes="">

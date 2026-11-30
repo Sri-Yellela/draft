@@ -36,35 +36,35 @@ export function RegionDial({ lit = 0, total = 1, size = 128 }) {
 }
 
 /** The region plate header + the next waypoint ticket. `waypoint` = { grid, name, line, href, onClick } or null (all lit). */
-export function RegionHeader({ emblem = "net", roman = "IV", volume = "I", name, lead, chips = [], lit = 0, total = 1, waypoint }) {
+export function RegionHeader({ emblem = "net", roman = "IV", name, lead, chips = [], lit = 0, total = 1, waypoint }) {
   return (
     <section className="pl-at-rhead" aria-labelledby="pl-at-region-title">
       <div className="pl-at-rhead__plate">
         <span className="pl-at-rhead__emblem"><RegionEmblem kind={emblem} region={roman} size={150}/></span>
         <div className="pl-at-rhead__text">
-          <span className="pl-at-rhead__k">REGION {roman} · PLATE {roman} · VOLUME {volume}</span>
+          <span className="pl-at-rhead__k">Region {roman}</span>
           <h1 className="pl-at-rhead__title" id="pl-at-region-title">{name}</h1>
           {lead ? <p className="pl-at-rhead__lead">{lead}</p> : null}
           <span className="pl-at-rhead__chips">{chips.map((c) => <span key={c} className="pl-at-mchip">{c}</span>)}</span>
         </div>
         <div className="pl-at-rhead__dial">
           <RegionDial lit={lit} total={total}/>
-          <span className="pl-at-rhead__lit">{lit} / {total} LIT</span>
+          <span className="pl-at-rhead__lit">{lit} of {total} done</span>
         </div>
       </div>
       {waypoint ? (
         <a className="pl-at-waypoint" href={waypoint.href} onClick={(e) => { if (waypoint.onClick && plain(e)) { e.preventDefault(); waypoint.onClick(); } }} data-atlas-waypoint="">
-          <span className="pl-at-waypoint__top"><span>NEXT WAYPOINT</span><span>GRID {waypoint.grid}</span></span>
+          <span className="pl-at-waypoint__top"><span>Next lesson</span><span>Square {waypoint.grid}</span></span>
           <span className="pl-at-waypoint__name">{waypoint.name}</span>
           <span className="pl-at-waypoint__tear" aria-hidden="true"/>
-          <span className="pl-at-waypoint__foot"><span>{waypoint.line}</span><span className="pl-at-waypoint__go">Set out →</span></span>
+          <span className="pl-at-waypoint__foot"><span>{waypoint.line}</span><span className="pl-at-waypoint__go">Start →</span></span>
         </a>
       ) : (
         <div className="pl-at-waypoint" data-done="">
-          <span className="pl-at-waypoint__top"><span>EVERY PLACE LIT</span><span>PLATE {roman}</span></span>
-          <span className="pl-at-waypoint__name">Summit reached</span>
+          <span className="pl-at-waypoint__top"><span>All lessons done</span><span>Region {roman}</span></span>
+          <span className="pl-at-waypoint__name">Region finished</span>
           <span className="pl-at-waypoint__tear" aria-hidden="true"/>
-          <span className="pl-at-waypoint__foot"><span>{total} of {total} places explained</span></span>
+          <span className="pl-at-waypoint__foot"><span>{total} of {total} lessons done</span></span>
         </div>
       )}
     </section>
@@ -122,19 +122,19 @@ function Terrain({ places = [], trails = [], selected, onSelect, card, uid = "at
   };
   return (
     <div className="pl-at-terrain at-in" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerLeave={up} onKeyDown={keys} tabIndex={0}
-      role="application" aria-label="The region's terrain: drag or use the arrow keys to explore; each place is a button" data-dragging={drag ? "" : undefined} data-map="physical">
+      role="application" aria-label="The region's map: drag or use the arrow keys to move it; each lesson is a button" data-dragging={drag ? "" : undefined} data-map="physical">
       <div className="pl-at-terrain__host" style={{ transform: `translate(${off.x}px, ${off.y}px)` }} data-easing={drag ? undefined : ""}>
         <svg aria-hidden="true" width="1400" height="720" viewBox="0 0 1400 720" className="pl-at-terrain__svg">
-          <defs><pattern id={`${uid}Grid`} width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" strokeWidth=".4" opacity=".14" style={{ stroke: "var(--pl-ink)" }}/></pattern></defs>
+          <defs><pattern id={`${uid}Grid`} width="40" height="40" patternUnits="userSpaceOnUse"><path d="M40 0H0V40" fill="none" strokeWidth=".4" opacity=".06" style={{ stroke: "var(--pl-ink)" }}/></pattern></defs>
           <rect width="1400" height="720" style={{ fill: "var(--pl-paper)" }}/>
           {BANDS.map((d, i) => <path key={i} d={d} strokeWidth="1.4" data-contour="" data-elevation={i + 1} style={{ fill: `var(--pl-at-band-${i})`, stroke: "var(--pl-ink)" }}/>)}
           <g fill="none" strokeWidth=".7" opacity=".35" style={{ stroke: "var(--pl-ink)" }}>{CONTOURS.map((d, i) => <path key={i} d={d} data-contour=""/>)}</g>
           <rect width="1400" height="720" fill={`url(#${uid}Grid)`}/>
           <g fontSize="20" fontStyle="italic" letterSpacing="4" style={{ fontFamily: "var(--pl-serif)", fill: "var(--pl-ink)" }}>
-            <text x="70" y="690">LOWLANDS · START</text>
-            <text x="300" y="300" transform="rotate(-24 300 300)">FOOTHILLS · BUILD</text>
-            <text x="700" y="200" transform="rotate(-18 700 200)">HIGHLANDS · DEEPEN</text>
-            <text x="1110" y="60">SUMMIT · MASTER</text>
+            <text x="70" y="690">Start</text>
+            <text x="300" y="300" transform="rotate(-24 300 300)">Build</text>
+            <text x="700" y="200" transform="rotate(-18 700 200)">Deepen</text>
+            <text x="1110" y="60">Master</text>
           </g>
           <g fontSize="10" fontWeight="700" opacity=".55" style={{ fontFamily: "var(--pl-mono)", fill: "var(--pl-ink)" }}>
             {"ABCDEF".split("").map((l, i) => <text key={l} x={180 + i * 200} y="22">{l}</text>)}
@@ -160,7 +160,7 @@ function Terrain({ places = [], trails = [], selected, onSelect, card, uid = "at
                 <span className="pl-at-pole" aria-hidden="true"/>
               </> : null}
               <button type="button" className="pl-at-mk" data-s={p.state} data-summit={p.summit ? "" : undefined} aria-pressed={isSel}
-                aria-label={`${p.name}, ${({ lit: "lit", next: "up next", open: "underway", later: "ahead" })[p.state]}`}
+                aria-label={`${p.name}, ${({ lit: "done", next: "up next", open: "started", later: "not started" })[p.state]}`}
                 style={p.summit ? { width: size, height: size } : { width: size, height: size, borderRadius: "50%" }}
                 onClick={() => { if (!moved.current) onSelect(p.id); }}>{p.state === "lit" ? "✓" : p.summit ? "▲" : ""}</button>
               <span className="pl-at-plabel" data-sel={isSel ? "" : undefined}>{p.name}</span>
@@ -170,21 +170,21 @@ function Terrain({ places = [], trails = [], selected, onSelect, card, uid = "at
       </div>
       {c ? (
         <div className="pl-at-pcard" aria-live="polite" data-atlas-place-card="">
-          <div className="pl-at-pcard__strip" style={{ background: STAGE_TINT[c.stage.id] }}><span>GRID {c.grid}</span><span>{c.stage.caps}</span></div>
+          <div className="pl-at-pcard__strip" style={{ background: STAGE_TINT[c.stage.id] }}><span>Square {c.grid}</span><span>{c.stage.caps}</span></div>
           <div className="pl-at-pcard__body">
             <span className="pl-at-pcard__name">{c.name}</span>
             <span className="pl-at-pcard__checks">
               {c.checks.squares.map((on, i) => <span key={i} className="pl-at-sq pl-at-sq--16" data-s={on ? "lit" : undefined}/>)}
-              <span className="pl-at-pcard__count">{c.checks.done} of {c.checks.total} checks</span>
+              <span className="pl-at-pcard__count">{c.checks.done} of {c.checks.total} questions</span>
             </span>
             <span className="pl-at-pcard__status">{c.status}</span>
-            <span className="pl-at-pcard__chips"><span className="pl-at-mchip pl-at-mchip--sm">{c.notes} FIELD NOTES</span></span>
-            <a className="pl-at-pcard__open" href={c.href} onClick={(e) => { if (c.onOpen && plain(e)) { e.preventDefault(); c.onOpen(); } }}>Open this place →</a>
+            <span className="pl-at-pcard__chips"><span className="pl-at-mchip pl-at-mchip--sm">{c.notes} video{c.notes === 1 ? "" : "s"}</span></span>
+            <a className="pl-at-pcard__open" href={c.href} onClick={(e) => { if (c.onOpen && plain(e)) { e.preventDefault(); c.onOpen(); } }}>Open this lesson →</a>
           </div>
         </div>
       ) : null}
       <div className="pl-at-terrain__foot">
-        <span className="pl-at-hint">DRAG TO EXPLORE · TAP A PLACE</span>
+        <span className="pl-at-hint">Drag to move the map · tap a lesson</span>
         <button type="button" className="pl-at-recenter" onClick={() => setOff(HOME)}>Recenter</button>
       </div>
     </div>
@@ -209,12 +209,12 @@ function Route({ roman, places = [], onInterchange, interchangeHref }) {
   return (
     <div className="pl-at-route at-in">
       <div className="pl-at-route__head">
-        <span className="pl-at-route__k">THE {roman} LINE · {places.length} STOPS · LOWLANDS → SUMMIT</span>
+        <span className="pl-at-route__k">Region {roman} · {places.length} lessons in order</span>
         <span className="pl-at-route__key">
           {["start", "build", "deepen", "master"].map((s) => <span key={s} className="pl-at-route__keyi"><span className="pl-at-route__sw" style={{ background: STAGE_COLOUR[s] }}/>{STAGE_LABEL[s]}</span>)}
         </span>
       </div>
-      <div className="pl-at-route__scroll" role="region" aria-label={`The ${roman} line, ${places.length} stops`} tabIndex={0}>
+      <div className="pl-at-route__scroll" role="region" aria-label={`Region ${roman}, ${places.length} lessons in order`} tabIndex={0}>
         <ol className="pl-at-route__line" style={{ height }}>
           <svg aria-hidden="true" width="1200" height={height} viewBox={`0 0 1200 ${height}`} className="pl-at-route__svg">
             <g fill="none" strokeLinecap="round" strokeLinejoin="round">
@@ -252,17 +252,17 @@ function Index({ roman, places = [], statusWord, onOpen }) {
   return (
     <div className="pl-at-index at-in">
       <div className="pl-at-index__head">
-        <span className="pl-at-index__title">Gazetteer of Region {roman}</span>
+        <span className="pl-at-index__title">Lessons in region {roman}</span>
         <label className="pl-at-index__find">
           <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" strokeWidth="2" strokeLinecap="round" style={{ stroke: "var(--pl-ink)" }}><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-          <span className="pl-sr">Find a place</span>
-          <input type="search" placeholder="Find a place…" value={q} onChange={(e) => setQ(e.target.value)}/>
+          <span className="pl-sr">Find a lesson</span>
+          <input type="search" placeholder="Find a lesson…" value={q} onChange={(e) => setQ(e.target.value)}/>
         </label>
       </div>
-      <div className="pl-at-index__box" role="region" aria-label={`Gazetteer of Region ${roman}`} tabIndex={0}>
+      <div className="pl-at-index__box" role="region" aria-label={`Lessons in region ${roman}`} tabIndex={0}>
         <div className="pl-at-index__table" role="table">
           <div className="pl-at-index__row pl-at-index__row--head" role="row">
-            {["GRID", "PLACE", "ELEVATION", "CHECKS", "FIELD NOTES", "STATUS"].map((h) => <span key={h} role="columnheader">{h}</span>)}
+            {["Square", "Lesson", "Stage", "Questions", "Videos", "Status"].map((h) => <span key={h} role="columnheader">{h}</span>)}
           </div>
           {rows.map((p) => (
             <button key={p.id} type="button" className="pl-at-index__row" role="row" onClick={() => onOpen(p.id)} data-place={p.id}>
@@ -270,7 +270,7 @@ function Index({ roman, places = [], statusWord, onOpen }) {
               <span role="cell" className="pl-at-index__name">{p.name}</span>
               <span role="cell" className="pl-at-index__stage"><span className="pl-at-index__sw" style={{ background: STAGE_COLOUR[p.stage] }}/>{STAGE_LABEL[p.stage]}</span>
               <span role="cell" className="pl-at-sqs pl-at-sqs--nowrap">{p.checks.squares.map((on, i) => <span key={i} className="pl-at-sq pl-at-sq--13" data-s={on ? "lit" : undefined}/>)}</span>
-              <span role="cell" className="pl-at-index__notes">{p.notesLabel ?? (p.notes ? `${p.notes} note${p.notes === 1 ? "" : "s"}` : "—")}</span>
+              <span role="cell" className="pl-at-index__notes">{p.notesLabel ?? (p.notes ? `${p.notes} video${p.notes === 1 ? "" : "s"}` : "—")}</span>
               <span role="cell" className="pl-at-stag" data-s={GZ_STATUS[p.state]}>{statusWord[p.state]}</span>
             </button>
           ))}

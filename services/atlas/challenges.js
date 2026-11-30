@@ -164,6 +164,6 @@ export function myChallenges(db, userId, { now = Date.now() } = {}) {
     bars: myBars(db, userId),
     timeAttack: { best: best || null, modes: CHALLENGE.MODES, seconds: CHALLENGE.SECONDS },
     duel: duelState(db, userId, { now }),
-    rule: "Challenges earn no points — points come only from proof. Extended time and an untimed mode are always there.",
+    rule: "Challenges earn no points. Extended time and an untimed mode are always there.",
   };
 }

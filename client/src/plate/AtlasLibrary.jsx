@@ -13,11 +13,11 @@ const CAT_ICONS = {
 };
 
 /** The side: the Library's title card and its collections (the current one in clay). */
-export function LibraryAside({ cats = [], current, onCat, title = "Everything the map was drawn from" }) {
+export function LibraryAside({ cats = [], current, onCat, title = "Outside reading and videos the lessons use" }) {
   return (
     <aside className="pl-at-laside" aria-label="Library collections">
       <div className="pl-at-laside__card">
-        <span className="pl-at-laside__k">THE LIBRARY</span>
+        <span className="pl-at-laside__k">Library</span>
         <span className="pl-at-laside__title">{title}</span>
       </div>
       <nav className="pl-at-laside__nav" aria-label="Collections">
@@ -67,7 +67,8 @@ export function LibraryNote({ code, kicker, duration, pre, hl, post, progress = 
   );
 }
 
-/** A catalogue card (a source on file): call number, where it appeared, the serif title, who, why it matters, its region. */
+/** A catalogue card (a source on file): call number, where it appeared, the serif title, who, why it matters, its region.
+ *  D205 (3): `explained` (its lesson is done) shows quietly as the button's plain "Lesson done" — no stamp. */
 export function LibrarySource({ call, venue, title, authors, why, region, href, explained, action, onOpen }) {
   return (
     <div className="pl-at-src" data-region={region?.roman} data-explained={explained ? "" : undefined}>
@@ -79,10 +80,10 @@ export function LibrarySource({ call, venue, title, authors, why, region, href, 
       <span className="pl-at-src__foot">
         <span className="pl-at-src__region">Region {region?.roman} · {region?.name}</span>
         {action ? (action.href
-          ? <a className="pl-at-src__btn" href={action.href} aria-pressed={explained ? "true" : "false"} onClick={(e) => { if (action.onClick && plain(e)) { e.preventDefault(); action.onClick(); } }}>{explained ? "✓ Explained" : action.label}</a>
-          : <button type="button" className="pl-at-src__btn" aria-pressed={!!explained} onClick={action.onClick}>{explained ? "✓ Explained" : action.label}</button>) : null}
+          ? <a className="pl-at-src__btn" href={action.href} aria-pressed={explained ? "true" : "false"} onClick={(e) => { if (action.onClick && plain(e)) { e.preventDefault(); action.onClick(); } }}>{explained ? "Lesson done" : action.label}</a>
+          : <button type="button" className="pl-at-src__btn" aria-pressed={!!explained} onClick={action.onClick}>{explained ? "Lesson done" : action.label}</button>) : null}
       </span>
-      {explained ? <span className="pl-at-src__stamp at-stamp" aria-hidden="true">EXPLAINED</span> : null}
+      {/* D205 (3): no EXPLAINED stamp — the button says "Lesson done" */}
     </div>
   );
 }
@@ -100,13 +101,13 @@ export function CollectionHead({ kicker, title, aside }) {
 /** A drawer of field notes for one region. */
 export function NotesDrawer({ region, count, children }) {
   return (
-    <section className="pl-at-drawer" data-region={region.roman} aria-label={`Drawer ${region.roman}, ${region.name}`}>
+    <section className="pl-at-drawer" data-region={region.roman} aria-label={`Region ${region.roman}, ${region.name}`}>
       <div className="pl-at-drawer__head">
         <span className="pl-at-drawer__emblem"><RegionEmblem kind={region.kind} region={region.roman} size={48}/></span>
-        <span className="pl-at-drawer__text"><span className="pl-at-drawer__k">DRAWER {region.roman}</span><span className="pl-at-drawer__name">{region.name}</span></span>
+        <span className="pl-at-drawer__text"><span className="pl-at-drawer__k">Region {region.roman}</span><span className="pl-at-drawer__name">{region.name}</span></span>
         <span className="pl-at-grow"/>
         <span aria-hidden="true" className="pl-at-drawer__pull"/>
-        <span className="pl-at-drawer__count">{count} NOTES</span>
+        <span className="pl-at-drawer__count">{count} video{count === 1 ? "" : "s"}</span>
       </div>
       <div className="pl-at-drawer__row">{children}</div>
     </section>
@@ -117,7 +118,7 @@ export function NotesDrawer({ region, count, children }) {
 export function EmptyDrawer({ title, text, action }) {
   return (
     <div className="pl-at-empty at-in" data-empty-drawer="">
-      <span className="pl-at-empty__k">EMPTY DRAWER</span>
+      <span className="pl-at-empty__k">Nothing here yet</span>
       <h1 className="pl-at-empty__title">{title}</h1>
       <p className="pl-at-empty__text">{text}</p>
       {action ? <a className="pl-at-src__btn" href={action.href} onClick={(e) => { if (action.onClick && plain(e)) { e.preventDefault(); action.onClick(); } }}>{action.label}</a> : null}
@@ -131,15 +132,15 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
   if (status === "error") return <main className="pl-at-lmain"><p className="pl-at-msg" role="alert">The Library didn’t load. <button type="button" className="pl-btn" onClick={onRetry}>Try again</button></p></main>;
   const regions = [];
   for (const x of items) if (!regions.some((r) => r.roman === x.region.roman)) regions.push(x.region);
-  const chips = [{ id: "all", tag: "ALL", label: "Every region", count: String(items.length) },
+  const chips = [{ id: "all", tag: "All", label: "Every region", count: String(items.length) },
     ...regions.map((r) => ({ id: r.roman, tag: r.roman, label: r.name, region: r.roman, count: String(items.filter((x) => x.region.roman === r.roman).length) }))];
   const shown = items.filter((x) => mod === "all" || x.region.roman === mod);
   if (view === "glossary") {
-    return <main className="pl-at-lmain"><EmptyDrawer title={cat.label} text="The plain-words list lives in the Atlas itself: every term, what it means, how many postings ask for it."
+    return <main className="pl-at-lmain"><EmptyDrawer title={cat.label} text="The glossary is part of Atlas: every term, what it means, and how many job postings ask for it."
       action={{ label: "Open the glossary", href: glossaryHref, onClick: onGlossary }}/></main>;
   }
   if (!items.length) {
-    return <main className="pl-at-lmain"><EmptyDrawer title={cat.label} text="Nothing filed here yet. Atlas’s own courses and guides are on their own shelf."
+    return <main className="pl-at-lmain"><EmptyDrawer title={cat.label} text="Nothing here yet. Atlas’s own courses and guides have their own page."
       action={{ label: "Courses and guides", href: shelfHref, onClick: onShelf }}/></main>;
   }
   const chipRow = <LibraryChips chips={chips} current={chips.some((c) => c.id === mod) ? mod : "all"} onChip={onMod}/>;
@@ -148,14 +149,14 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
       <main className="pl-at-lmain">
         {chipRow}
         <div className="pl-at-lview at-in">
-          <CollectionHead kicker="COLLECTION · FIELD NOTES" title="Short explainers, filed by region" aside={<span className="pl-at-lhead__note">Each note opens where it lives; opening it from here counts on its lesson.</span>}/>
+          <CollectionHead kicker="Videos" title="Short videos, by region" aside={<span className="pl-at-lhead__note">Each video opens on its own site. Opening it from here counts toward its lesson.</span>}/>
           {regions.filter((r) => mod === "all" || r.roman === mod).map((r) => {
             const notes = shown.filter((x) => x.region.roman === r.roman);
             return (
               <NotesDrawer key={r.roman} region={r} count={notes.length}>
                 {notes.map((x, i) => (
-                  <LibraryNote key={x.id} code={`FN-${r.roman}.${i + 1}`} kicker={x.kind.toUpperCase()} pre={x.lesson.title} title={x.title} creator={x.by}
-                    progress={x.opened ? 1 : 0} views={x.opened ? "OPENED" : null} href={x.url} onOpen={() => onOpen?.(x)}/>
+                  <LibraryNote key={x.id} code={`${r.roman}.${i + 1}`} kicker={x.kind} pre={x.lesson.title} title={x.title} creator={x.by}
+                    progress={x.opened ? 1 : 0} views={x.opened ? "Opened" : null} href={x.url} onOpen={() => onOpen?.(x)}/>
                 ))}
               </NotesDrawer>
             );
@@ -169,13 +170,13 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
     <main className="pl-at-lmain">
       {chipRow}
       <div className="pl-at-lview pl-at-lview--cards at-in">
-        <CollectionHead kicker={`COLLECTION · ${cat.label.toUpperCase()}`} title={cat.label}
-          aside={<span className="pl-at-lhead__count">{explained} / {shown.length} EXPLAINED</span>}/>
+        <CollectionHead kicker="Library" title={cat.label}
+          aside={<span className="pl-at-lhead__count">{explained} of {shown.length} lessons done</span>}/>
         <div className="pl-at-srcs">
           {shown.map((x, i) => (
             <LibrarySource key={x.id} call={callNumber(x, i)} venue={x.kind} title={x.title} authors={x.by} why={x.lesson.goal || x.lesson.title} region={x.region}
               href={x.url} onOpen={() => onOpen?.(x)} explained={x.explained}
-              action={{ label: "I can explain it", href: lessonHref(x), onClick: () => onLesson(x) }}/>
+              action={{ label: "Go to its lesson", href: lessonHref(x), onClick: () => onLesson(x) }}/>
           ))}
         </div>
       </div>

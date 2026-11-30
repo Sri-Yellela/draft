@@ -6,7 +6,7 @@
 //                                  rule, the streak / best / this week / points strip, the month of lit days (tap a day →
 //                                  what lit it), Weekdays only (PUT /api/atlas/prefs), the pod's rank and the live count
 //   02 Waypoints                   the day's quests — the day's leg (drawing), a ticket each, the first undone in clay
-//   03 Stamps                      a module finished = a stamp (D203 (7)); the next ones with done of total squares
+//   03 Finished regions            a module finished = a plain line (D205 (3): no stamp); the next ones with done of total squares
 //   04 Practice by skill           GET /api/learn/practice-progress (D203 (11) — it left Today's question's details)
 //   05 Standings (Compete)         GET|POST|DELETE /api/atlas/league[/join] — join, the tier as a stamp, the cairn, the rows,
 //                                  the promotion line, the gap and its move, the pod's proof, Leave the league
@@ -16,7 +16,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api.js";
-import { LitSquares, Stamp, LogbookDays, Kickers } from "../../plate/Marks.jsx";
+import { LitSquares, LogbookDays, Kickers } from "../../plate/Marks.jsx";
 import { StatsStrip, LegHeader } from "../../plate/Plates.jsx";
 import { Ticket } from "../../plate/Tickets.jsx";
 import { Gazetteer, RouteLine } from "../../plate/Lists.jsx";
@@ -41,10 +41,10 @@ const weekdayOf = (d) => (new Date(d * DAY_MS).getUTCDay() + 6) % 7;   // Monday
 export function logbookDays(month = []) {
   return month.map((x) => ({ day: isoOf(x.day), s: x.lit ? "lit" : x.today ? "today" : x.rest ? "rest" : x.off ? "off" : null }));
 }
-const WHAT_LIT = { lit: "Proof that day — an idea explained in your own words, today's question answered, or a build linked.",
+const WHAT_LIT = { lit: "You practised that day — a lesson question answered, today's question answered, or a build linked.",
   rest: "The week's rest day — it doesn't break your streak.", off: "A weekend — not counted (weekdays only is on).",
-  today: "Today — nothing lit yet. One real thing lights it.", none: "Nothing lit that day." };
-const QUEST_WORD = { explain: "an explanation", today: "one review", deck: "a mini-lesson" };
+  today: "Today — nothing done yet. One thing counts.", none: "Nothing done that day." };
+const QUEST_WORD = { explain: "a lesson question", today: "one review", deck: "a mini-lesson" };
 const ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
 const ordinal = (n) => `${n}${[, "ST", "ND", "RD"][n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "TH"}`;
 
@@ -89,12 +89,12 @@ function Standings({ base, n }) {
   const me = league?.rows?.find((r) => r.you) || null;
   return (
     <section className="pl-section" aria-labelledby="lb-standings-t" id="standings" data-logbook-section="standings">
-      <LegHeader n={n} meta={`COMPETE · OPT-IN · A HANDLE IS ALL ANYONE SEES${league?.resetsIn != null ? ` · ${resetWords(league.resetsIn).toUpperCase()}` : ""}`}
+      <LegHeader n={n} meta={`Optional · others see only your handle${league?.resetsIn != null ? ` · ${resetWords(league.resetsIn)}` : ""}`}
         title={<span id="lb-standings-t">Standings</span>}/>
       {err ? <ErrorLine text={err} onRetry={load}/> : null}
       {!league && !err ? <Skeleton label="Opening the league" height={220}/> : null}
       {league && !league.member ? (
-        <Drawer kicker="NOT IN THIS WEEK'S LEAGUE" title={`Join ${league.pod?.name || "your pod"}`} data-league-join="" text={league.rule}
+        <Drawer kicker="You haven't joined this week" title={`Join ${league.pod?.name || "your group"}`} data-league-join="" text={league.rule}
           actions={<>
             <label className="pl-lb__field">Your handle
               <input className="pl-q-input" value={handle} onChange={(e) => setHandle(e.target.value)} maxLength={24} autoComplete="off" spellCheck={false} data-league-handle=""/>
@@ -107,22 +107,22 @@ function Standings({ base, n }) {
       {league?.member ? (
         <div className="pl-lb__split" data-league-pod={league.pod?.size}>
           <div className="pl-lb__main">
-            <Kickers parts={[league.pod?.name, league.pod?.size ? `POD OF ${league.pod.size}` : null, league.line].filter(Boolean).map((x) => String(x).toUpperCase())}/>
+            <Kickers parts={[league.pod?.name, league.pod?.size ? `Group of ${league.pod.size}` : null, league.line].filter(Boolean).map((x) => String(x))}/>
             <Gazetteer label="This week's league" rowProps={(r) => ({ "data-league-row": r.place, ...(r.you ? { "aria-current": "true", "data-league-you": "" } : {}) })}
-              cols={[{ key: "place", label: "#" }, { key: "handle", label: "HANDLE", kind: "title" }, { key: "move", label: "SINCE YESTERDAY" }, { key: "points", label: "POINTS" }]}
+              cols={[{ key: "place", label: "#" }, { key: "handle", label: "Handle", kind: "title" }, { key: "move", label: "Since yesterday" }, { key: "points", label: "Points" }]}
               rows={(league.rows || []).map((r) => ({ id: r.handle, place: String(r.place), handle: `${r.handle}${r.you ? " (you)" : ""}`, move: moveOf(r.move).words || "—", points: String(r.points), you: r.you }))}/>
             {league.promotionLine ? <p className="pl-muted pl-lb__meta" data-league-promotion="">The line sits under place {league.promotionLine}: everyone above it moves up to {league.tier?.next} on Monday.</p> : null}
             {league.gap ? (
               <div className="pl-tickets" data-league-gap={league.gap.points}>
-                <Ticket kicker={`THE GAP · ${String(league.gap.words).toUpperCase()}`} title={league.gap.move.label} line={`+${league.gap.move.points} points — points come only from proof.`}
+                <Ticket kicker={`To move up · ${String(league.gap.words)}`} title={league.gap.move.label} line={`+${league.gap.move.points} points.`}
                   go="Start →" tone="plain" href={`${base}/your-map#waypoints`}
                   onClick={go(`${base}/your-map#waypoints`)}/>
-                <Ticket kicker="COMPETE · CHALLENGES" title="Challenge someone" line="Beat the bar, time attack or the Friday duel — they earn no points." go="Open the challenges →"
+                <Ticket kicker="Challenges" title="Challenge someone" line="Beat the bar, time attack or the Friday duel — they earn no points." go="Open the challenges →"
                   href={`${base}/challenges`} onClick={go(`${base}/challenges`)}/>
               </div>
             ) : null}
             {league.feed?.length ? (
-              <ul className="pl-body pl-lb__feed" aria-label="Proof in your pod" data-league-feed="">
+              <ul className="pl-body pl-lb__feed" aria-label="Recent points in your group" data-league-feed="">
                 {league.feed.map((f, i) => <li key={`${f.handle}-${f.at}-${i}`}><b>{f.handle}</b> {f.words} <span className="pl-label pl-tone-lit">+{f.points}</span></li>)}
               </ul>
             ) : null}
@@ -130,11 +130,11 @@ function Standings({ base, n }) {
             <div className="pl-actions"><button type="button" className="pl-btn" onClick={leave} data-league-leave="">Leave the league</button></div>
           </div>
           <div className="pl-lb__side">
-            {league.tier ? <LogbookTierStamp tier={`LEAGUE · TIER ${ROMAN[league.tier.n] || league.tier.n}`} name={league.tier.name} foot={`WEEK ${isoWeekOf()} · ${league.pod?.size || 0} IN THE POD`}
+            {league.tier ? <LogbookTierStamp tier={`LEAGUE · TIER ${ROMAN[league.tier.n] || league.tier.n}`} name={league.tier.name} foot={`Week ${isoWeekOf()} · ${league.pod?.size || 0} in your group`}
               label={`Your league tier: ${league.tier.name}, week ${isoWeekOf()}`}/> : null}
             <LogbookSummitCairn initials={(league.rows || []).slice(0, 4).map((r) => String(r.handle || "?").slice(0, 2).toUpperCase())}
-              kicker={`POD · WEEK ${isoWeekOf()}${me ? ` · YOU ARE ${ordinal(me.place)}` : ""}`}
-              label={`The pod's summit cairn: one stone for each of the top four this week${me ? `; you are place ${me.place}` : ""}`}/>
+              kicker={`Week ${isoWeekOf()}${me ? ` · you're ${ordinal(me.place)}` : ""}`}
+              label={`This week's top four in your group${me ? `; you are place ${me.place}` : ""}`}/>
           </div>
         </div>
       ) : null}
@@ -163,7 +163,7 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
   if (!signedIn) {
     return (
       <section className="pl-section" id="logbook" aria-label="The Logbook" data-logbook="">
-        <Drawer data-run-signed-out="" text="Sign in to start your run. Points come only from proof — an idea explained in your own words, or a build."
+        <Drawer data-run-signed-out="" text="Sign in to keep a streak and earn points for the lessons you finish and the things you build."
           actions={<Link className="pl-btn" to="/login">Get started</Link>}/>
       </section>
     );
@@ -186,19 +186,19 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
   return (
     <div className="pl-lb" data-logbook="" data-run-total={run.total}>
       <section className="pl-section" aria-labelledby="lb-level-t" id="logbook" data-logbook-section="days" data-run-level={run.level.n}>
-        <LegHeader n={next()} meta="THE LOGBOOK · POINTS COME ONLY FROM PROOF" title={<span id="lb-level-t">{l.level}</span>}/>
+        <LegHeader n={next()} meta="Your logbook · points and streak" title={<span id="lb-level-t">{l.level}</span>}/>
         <div className="pl-lb__row">
-          <CompassDial lit={Math.round((run.level.pct || 0) / 10)} total={10} label={`${l.level}: ${l.next} — ${Math.round((run.level.pct || 0) / 10)} of ten ticks lit`}/>
+          <CompassDial lit={Math.round((run.level.pct || 0) / 10)} total={10} label={`${l.level}: ${l.next} — ${Math.round((run.level.pct || 0) / 10)} of ten ticks filled`}/>
           <div className="pl-lb__col">
             <p className="pl-lead" data-run-next="">{l.next}</p>
             <StatsStrip label="Your run" cells={[
-              { value: run.streak, label: run.streak ? "DAY STREAK" : "STREAK", attrs: { "data-run-streak": run.streak }, onClick: () => document.getElementById("lb-days")?.scrollIntoView?.({ behavior: "smooth", block: "center" }) },
-              { value: run.best || 0, label: "BEST", attrs: { "data-run-best": run.best } },
-              { value: `+${run.week}`, label: "THIS WEEK", attrs: { "data-run-week": run.week }, onClick: () => document.getElementById("waypoints")?.scrollIntoView?.({ behavior: "smooth" }) },
-              { value: run.total, label: "POINTS" },
+              { value: run.streak, label: run.streak ? "Day streak" : "Streak", attrs: { "data-run-streak": run.streak }, onClick: () => document.getElementById("lb-days")?.scrollIntoView?.({ behavior: "smooth", block: "center" }) },
+              { value: run.best || 0, label: "Best", attrs: { "data-run-best": run.best } },
+              { value: `+${run.week}`, label: "This week", attrs: { "data-run-week": run.week }, onClick: () => document.getElementById("waypoints")?.scrollIntoView?.({ behavior: "smooth" }) },
+              { value: run.total, label: "Points" },
             ]}/>
-            <p className="pl-label pl-muted" data-run-rule="">{String(run.rule || "").toUpperCase()}</p>
-            {!run.streak ? <p className="pl-muted pl-lb__meta">Do one real thing today to start a streak.</p> : null}
+            <p className="pl-label pl-muted" data-run-rule="">{String(run.rule || "")}</p>
+            {!run.streak ? <p className="pl-muted pl-lb__meta">Do one thing today to start a streak.</p> : null}
             {(run.pod || run.live) ? (
               <p className="pl-body" data-run-social="">
                 {run.pod ? <Link to={`${base}/your-map#standings`} data-run-pod={run.pod.place}>{run.pod.line}</Link> : null}
@@ -211,42 +211,42 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
         {month.length ? (
           <div className="pl-lb__row pl-lb__days" id="lb-days" data-run-month="">
             <div className="pl-lb__col pl-lb__col--fit">
-              <span className="pl-label">LIT DAYS · THE LAST FOUR WEEKS</span>
-              <LogbookDays days={days} offset={weekdayOf(month[0].day)} label={`Your run: ${lit} of the last ${days.length} days lit`} onPick={setPicked} picked={picked}/>
+              <span className="pl-label">Days practised · the last four weeks</span>
+              <LogbookDays days={days} offset={weekdayOf(month[0].day)} label={`Your streak: practised ${lit} of the last ${days.length} days`} onPick={setPicked} picked={picked}/>
               <label className="pl-lb__check" data-run-weekdays={run.weekdaysOnly ? "on" : "off"}>
                 <input type="checkbox" className="pl-check" checked={!!run.weekdaysOnly} onChange={(e) => setWeekdays(e.target.checked)}/> Weekdays only — weekends never break it
               </label>
             </div>
             <div className="pl-lb__col">
               <p className="pl-body" aria-live="polite">
-                <b>{picked == null ? "Tap a day" : days[picked]?.day}</b>{" — "}{picked == null ? "to see what lit it." : WHAT_LIT[days[picked]?.s || "none"]}
+                <b>{picked == null ? "Tap a day" : days[picked]?.day}</b>{" — "}{picked == null ? "to see what you did." : WHAT_LIT[days[picked]?.s || "none"]}
               </p>
-              <p className="pl-muted pl-lb__meta">One real thing a day: a check passed, an idea explained in your own words, today's question answered, or something you built and linked. One rest day a week doesn't break your streak.</p>
+              <p className="pl-muted pl-lb__meta">One thing a day counts: a lesson question answered, today's question answered, or something you built and linked. One rest day a week doesn't break your streak.</p>
             </div>
           </div>
         ) : null}
       </section>
 
       <section className="pl-section" aria-labelledby="lb-way-t" id="waypoints" data-logbook-section="waypoints">
-        <LegHeader n={next()} meta={l.today.toUpperCase()} title={<span id="lb-way-t">Waypoints</span>}/>
+        <LegHeader n={next()} meta={l.today.toUpperCase()} title={<span id="lb-way-t">To do today</span>}/>
         {quests.length ? (
           <>
             <div className="pl-lb__row">
               <div className="pl-lb__leg">
                 <LogbookDaysLeg stops={quests.slice(0, 3).map((q) => QUEST_WORD[q.id] || q.title)} firstDone={!!quests[0]?.done}
-                  kicker={`TODAY · ${quests.filter((q) => q.done).length} OF ${quests.length}`}
-                  label={`Today's ${quests.length} waypoints as stops on a short trail; ${quests.filter((q) => q.done).length} done`}/>
+                  kicker={`Today · ${quests.filter((q) => q.done).length} of ${quests.length} done`}
+                  label={`Today's ${quests.length} tasks; ${quests.filter((q) => q.done).length} done`}/>
               </div>
               <div className="pl-lb__col">
-                <RouteLine label="Today's waypoints" stops={quests.map((q, i) => ({ name: q.title, state: q.done ? "lit" : i === firstUndone ? "next" : "ahead", stage: "build" }))}/>
+                <RouteLine label="Today's tasks" stops={quests.map((q, i) => ({ name: q.title, state: q.done ? "lit" : i === firstUndone ? "next" : "ahead", stage: "build" }))}/>
               </div>
             </div>
             <div className="pl-tickets">
               {quests.map((q, i) => {
                 const href = questHref(base, q);
-                const pts = q.points != null ? `+${q.points} POINTS` : `ABOUT ${q.minutes} MIN`;
+                const pts = q.points != null ? `+${q.points} points` : `About ${q.minutes} min`;
                 return (
-                  <Ticket key={q.id} kicker={q.done ? "✓ DONE TODAY" : i === firstUndone ? `NEXT WAYPOINT · ${pts}` : pts} title={q.title}
+                  <Ticket key={q.id} kicker={q.done ? "Done today" : i === firstUndone ? `Next · ${pts}` : pts} title={q.title}
                     line={[q.detail, q.lesson].filter(Boolean).join(" · ")} go={q.done ? null : "Start →"} href={q.done ? undefined : href}
                     onClick={q.done ? undefined : go(href)} tone={!q.done && i === firstUndone ? "clay" : "plain"}/>
                 );
@@ -261,12 +261,12 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
 
       {(marks.earned.length || marks.next.length) ? (
         <section className="pl-section" aria-labelledby="lb-stamps-t" data-logbook-section="stamps" data-run-marks="">
-          <LegHeader n={next()} meta="A STAMP WHEN A ROUTE IS COMPLETE · LATER ON YOUR PASSPORT" title={<span id="lb-stamps-t">Stamps</span>}/>
+          <LegHeader n={next()} meta="Each region you finish is listed here" title={<span id="lb-stamps-t">Finished regions</span>}/>
           <div className="pl-lb__stamps">
-            {marks.earned.map((m, i) => <span key={`e${m.module}`} data-mark={m.module}><Stamp tone="lit" rotate={i % 2 ? 4 : -6}>{`ROUTE COMPLETE · ${ROMAN[m.module] || m.module} · ${String(m.title).toUpperCase()}`}</Stamp></span>)}
+            {marks.earned.map((m) => <span key={`e${m.module}`} data-mark={m.module} className="pl-body"><b>Finished</b> · Region {ROMAN[m.module] || m.module} · {m.title}</span>)}
             {marks.next.map((m) => (
               <div key={`n${m.module}`} className="pl-lb__nextstamp" data-mark-next={m.module}>
-                <span className="pl-label pl-muted">{`NEXT · ${ROMAN[m.module] || m.module} · ${String(m.title).toUpperCase()} · ${m.done} OF ${m.total}`}</span>
+                <span className="pl-label pl-muted">{`Next · Region ${ROMAN[m.module] || m.module} · ${m.title} · ${m.done} of ${m.total}`}</span>
                 <LitSquares squares={Array.from({ length: Math.min(m.total, 30) }, (_, i) => (i < Math.round((m.done / Math.max(1, m.total)) * Math.min(m.total, 30)) ? "lit" : null))} size={12}
                   label={`${m.title}: ${m.done} of ${m.total} done`}/>
               </div>
@@ -277,12 +277,12 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
 
       {practice ? (
         <section className="pl-section" aria-labelledby="lb-practice-t" data-logbook-section="practice" data-practice-progress="">
-          <LegHeader n={next()} meta="THREE OR MORE ANSWERS · THE LAST 20 · NO CURVE" title={<span id="lb-practice-t">Practice by skill</span>}/>
+          <LegHeader n={next()} meta="From your last 20 answers, once a skill has three or more" title={<span id="lb-practice-t">Practice by skill</span>}/>
           {practice.streak?.rests > 0 ? <p className="pl-muted pl-lb__meta">Your streak counts {practice.streak.rests} rest day{practice.streak.rests === 1 ? "" : "s"} — one missed day in any seven doesn't break it.</p> : null}
           <div className="pl-iv__gap">
             {skills.length
               ? <Gazetteer label="Practice by skill" rowProps={(r) => ({ "data-skill-accuracy": r.id })}
-                  cols={[{ key: "skill", label: "SKILL", kind: "title" }, { key: "right", label: "RIGHT" }]}
+                  cols={[{ key: "skill", label: "Skill", kind: "title" }, { key: "right", label: "Right" }]}
                   rows={skills.slice(0, 12).map((s) => ({ id: s.skill, skill: String(s.skill).replace(/-/g, " "), right: `${s.right} of ${s.answered} right` }))}/>
               : <Drawer text="Answer three questions on a skill to see how you're doing on it."/>}
           </div>
@@ -293,9 +293,9 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
 
       {compete?.challenges ? (
         <section className="pl-section" aria-labelledby="lb-runs-t" id="challenges" data-logbook-section="runs">
-          <LegHeader n={next()} meta="COMPETE · TIMED RUNS · THEY EARN NO POINTS" title={<span id="lb-runs-t">Runs</span>}/>
+          <LegHeader n={next()} meta="Timed practice · earns no points" title={<span id="lb-runs-t">Runs</span>}/>
           <div className="pl-tickets">
-            <Ticket kicker="BEAT THE BAR · TIME ATTACK · FRIDAY DUEL" title="The challenges" line="Timed, extended time or untimed — share a score, race five questions, or duel your pod on Friday."
+            <Ticket kicker="Timed challenges" title="The challenges" line="Timed, extended time or untimed — share a score, race five questions, or duel your pod on Friday."
               go="Open the challenges →" href={`${base}/challenges`} onClick={go(`${base}/challenges`)}/>
           </div>
         </section>
@@ -314,10 +314,10 @@ export function StackOnTheBoard() {
   if (!s) return null;
   return (
     <section className="pl-section" aria-labelledby="lb-stack-t" data-stack-exposure="">
-      <LegHeader meta={`YOUR SURVEY · ${String(s.scope || "").toUpperCase()}`} title={<span id="lb-stack-t">Your stack on the board</span>}/>
+      <LegHeader meta={`Your skills · ${String(s.scope || "")}`} title={<span id="lb-stack-t">Your stack on the board</span>}/>
       {s.unmatched ? <Drawer text={s.unmatched}/> : (
         <Gazetteer label="Your stack on the board" rowProps={(r) => ({ "data-stack-tech": r.id, "data-trend": r.trend })}
-          cols={[{ key: "tech", label: "TECHNOLOGY", kind: "title" }, { key: "open", label: "OPEN" }, { key: "share", label: "SHARE" }, { key: "words", label: "TREND" }]}
+          cols={[{ key: "tech", label: "Technology", kind: "title" }, { key: "open", label: "Open jobs" }, { key: "share", label: "Share" }, { key: "words", label: "Trend" }]}
           rows={(s.stack || []).map((t) => ({ id: t.tech, tech: t.tech, trend: t.trend, open: Number(t.open || 0).toLocaleString("en-US"), share: `${t.share}%`, words: t.words }))}/>
       )}
       <p className="pl-muted pl-lb__meta">From the jobs draft has read, not the whole market: the last {s.windowDays} days against the {s.windowDays} before.</p>

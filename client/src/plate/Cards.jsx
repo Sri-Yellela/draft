@@ -2,7 +2,6 @@
 // card (a primary source) and the field-note card (a harvested reel). The boards' / the report's anatomy in plate classes.
 import { useId } from "react";
 import { plateState, NoData } from "./PlateState.jsx";
-import { Stamp } from "./Marks.jsx";
 
 /**
  * The field card. `alike` = lines that line up (lit squares), `gaps` = [{ text, link: { label, href } }] (dashed squares),
@@ -156,7 +155,7 @@ export function FactSheet({ kicker, rows = [], foot, label, ...s }) {
   );
 }
 
-/** A catalogue card — a primary source: call number tag, serif title, mono authors, punch hole; EXPLAINED when marked. */
+/** A catalogue card — a primary source: call number tag, serif title, mono authors, punch hole; D205 (3): "done" is the button's plain word, no stamp. */
 export function CatalogueCard({ call, title, authors, href, explained = false, onToggle, ...s }) {
   const gate = plateState(s, { height: 150, radius: "card", label: "Loading the source" });
   if (gate) return gate;
@@ -166,8 +165,7 @@ export function CatalogueCard({ call, title, authors, href, explained = false, o
       {call ? <span className="pl-catalogue__call">{call}</span> : null}
       {href ? <a className="pl-catalogue__title" href={href} style={{ color: "var(--pl-ink)" }}>{title}</a> : <span className="pl-catalogue__title">{title}</span>}
       {authors ? <span className="pl-catalogue__authors">{authors}</span> : null}
-      {onToggle ? <button type="button" className="pl-btn" aria-pressed={explained} onClick={onToggle} style={{ alignSelf: "flex-start" }}>{explained ? "Explained" : "Mark as explained"}</button> : null}
-      {explained ? <Stamp tone="lit" rotate={-6}>EXPLAINED</Stamp> : null}
+      {onToggle ? <button type="button" className="pl-btn" aria-pressed={explained} onClick={onToggle} style={{ alignSelf: "flex-start" }}>{explained ? "Done" : "Mark as done"}</button> : null}
     </div>
   );
 }

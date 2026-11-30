@@ -129,12 +129,12 @@ export function rollover(db, { now = Math.floor(Date.now() / 1000) } = {}) {
 
 const FEED_WORDS = {
   learn_build: () => "finished a build",
-  explained: () => "explained an idea",
+  explained: () => "answered a lesson question",
 };
 
 /** The one move that closes the gap: explaining an idea (47p: the "Prove X" move went with proving a skill). */
 function closingMove() {
-  return { kind: "explain", label: "Explain one idea", points: POINTS.explained };
+  return { kind: "explain", label: "Answer one lesson question", points: POINTS.explained };
 }
 
 /** This week's league for the person: not a member → the join card; a member → the pod, podium, rows, gap and feed. */
@@ -146,7 +146,7 @@ export function myLeague(db, userId, { now = Math.floor(Date.now() / 1000) } = {
   if (!me) {
     const place = podPlace(db, userId);
     return { member: false, suggestion: suggestHandle(), pod: { name: podName(place) }, resetsAt: to, resetsIn,
-      rule: "Points come only from proof. You join with a handle — it's all anyone sees — and you can leave any time." };
+      rule: "You join with a handle — it's all anyone sees — and you can leave any time." };
   }
   const members = db.prepare(`SELECT * FROM league_members WHERE pod_key = ? AND tier = ?`).all(me.pod_key, me.tier);
   for (const m of members.slice(0, LEAGUE.SYNC_MAX)) safe(() => syncPoints(db, m.user_id), 0);
@@ -172,8 +172,8 @@ export function myLeague(db, userId, { now = Math.floor(Date.now() / 1000) } = {
     member: true, handle: me.handle, tier: { n: me.tier, name: LEAGUE.TIERS[me.tier], next: canMoveUp ? LEAGUE.TIERS[me.tier + 1] : null },
     pod: { name: podName(place), size: members.length },
     line: canMoveUp
-      ? `${LEAGUE.TIERS[me.tier]} · ${podName(place)} — ${members.length} ${members.length === 1 ? "person" : "people"}. Points from proof only. The top ${LEAGUE.PROMOTE} move up to ${LEAGUE.TIERS[me.tier + 1]} on Monday.`
-      : `${LEAGUE.TIERS[me.tier]} · ${podName(place)} — ${members.length} ${members.length === 1 ? "person" : "people"}. Points from proof only. Gold is the top tier.`,
+      ? `${LEAGUE.TIERS[me.tier]} · ${podName(place)} — ${members.length} ${members.length === 1 ? "person" : "people"}. The top ${LEAGUE.PROMOTE} move up to ${LEAGUE.TIERS[me.tier + 1]} on Monday.`
+      : `${LEAGUE.TIERS[me.tier]} · ${podName(place)} — ${members.length} ${members.length === 1 ? "person" : "people"}. Gold is the top tier.`,
     resetsAt: to, resetsIn,
     podium: rows.slice(0, LEAGUE.PODIUM),
     rows, promotionLine: canMoveUp ? lineAt : null,

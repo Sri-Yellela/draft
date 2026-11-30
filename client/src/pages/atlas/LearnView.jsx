@@ -102,8 +102,8 @@ export default function LearnView({ signedIn = false }) {
 
       <footer className="lrn__foot">
         <p className="atl__quiet" data-learn-saved={saved}>{saved === "account"
-          ? `Saved to your account: a lesson counts when you open it, explain it or build it.${earned.ticked ? ` The ${earned.ticked} item${earned.ticked === 1 ? "" : "s"} you ticked before are kept but don't count.` : ""}`
-          : saved === "browser" ? "Sign in to keep your progress. A lesson counts when you open it, explain it or build it." : "Progress could not be saved just now."}</p>
+          ? `Saved to your account: a lesson counts when you open it, answer its questions or build it.${earned.ticked ? ` The ${earned.ticked} item${earned.ticked === 1 ? "" : "s"} you ticked before are kept but don't count.` : ""}`
+          : saved === "browser" ? "Sign in to keep your progress. A lesson counts when you open it, answer its questions or build it." : "Progress could not be saved just now."}</p>
         {c.linksNote && <p className="atl__quiet">{c.linksNote}</p>}
       </footer>
     </div>

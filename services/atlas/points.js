@@ -193,13 +193,13 @@ export function yourRun(db, userId, { now = Math.floor(Date.now() / 1000) } = {}
   // 47p: the "prove it in a minute" card went with proving a skill). The daily question and a deck light the day / teach,
   // but earn no POINTS — points stay proof-only (D172).
   const answeredToday = safe(() => !!db.prepare(`SELECT 1 FROM daily_questions WHERE user_id = ? AND answered_at >= ? LIMIT 1`).get(userId, today * DAY), false);
-  quests.push({ id: "today", title: "Today's question", detail: "About two minutes — answering lights today.", points: null, minutes: 2, done: answeredToday });
+  quests.push({ id: "today", title: "Today's question", detail: "About two minutes — answering counts for today.", points: null, minutes: 2, done: answeredToday });
   const mine = new Set(safe(() => yourSkillList(db, userId).map(s => String(s.name).toLowerCase()), []));
   const decks = safe(() => approvedDecks(), []);
   const deck = decks.find(d => (d.skills || []).some(k => mine.has(String(k).toLowerCase()))) || decks[0] || null;
   if (deck) quests.push({ id: "deck", title: "Read one deck", detail: deck.title, deckId: deck.id, points: null, minutes: 5, done: false });
   const ex = nextExplain(db, userId);
-  if (ex) quests.push({ id: "explain", title: "Explain one idea", detail: ex.idea, lesson: ex.lesson, stepId: ex.stepId, points: POINTS.explained,
+  if (ex) quests.push({ id: "explain", title: "Answer one lesson question", detail: ex.idea, lesson: ex.lesson, stepId: ex.stepId, points: POINTS.explained,
     minutes: 2, done: earnedToday("explained") });
   return {
     total, level: levelOf(total), streak: streakOf(days, now, prefs), weekdaysOnly: prefs.weekdaysOnly,
@@ -209,6 +209,6 @@ export function yourRun(db, userId, { now = Math.floor(Date.now() / 1000) } = {}
     week: rows.filter(r => r.at >= weekStart).reduce((a, r) => a + r.points, 0),
     latest: rows.slice(0, 5),
     quests,
-    rule: "Points come only from proof: an idea explained in your own words, a build finished.",
+    rule: "Points come from the lesson questions you answer and the things you build.",
   };
 }

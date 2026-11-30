@@ -17,12 +17,12 @@ import { lessonState } from "./libraryModel.js";
 import { REGION_META, STAGES, placeChecks } from "./volumeModel.js";
 
 export const SHOW = Object.freeze([
-  { id: "all", label: "All" }, { id: "due", label: "Due" }, { id: "lit", label: "Lit" }, { id: "started", label: "Started" }, { id: "notyet", label: "Not yet" },
+  { id: "all", label: "All" }, { id: "due", label: "Due" }, { id: "lit", label: "Done" }, { id: "started", label: "Started" }, { id: "notyet", label: "Not yet" },
 ]);
 export const BROWSE = Object.freeze([
   { id: "az", label: "A–Z" }, { id: "region", label: "Region" }, { id: "role", label: "Role" }, { id: "stage", label: "Stage" }, { id: "interview", label: "Interview" },
 ]);
-export const STAGE_BANDS = Object.freeze(["Lowlands", "Foothills", "Highlands", "Summit"]);
+export const STAGE_BANDS = Object.freeze(["First steps", "Building up", "Going deeper", "Expert level"]);
 export const KIND_WORD = Object.freeze({ role: "role", skill: "skill", tool: "tool", stack: "stack", concept: "concept", pattern: "pattern", place: "lesson", term: "term", word: "word · several meanings" });
 const COURSE_ID = "silicon-to-software", PATTERN_ID = "coding-interview-patterns";
 /** ≈ minutes a due review takes (the board's "Review 4 · about 6 min"): agent's pick, 1.5 min a question. */
@@ -319,7 +319,7 @@ export function myCopies(mine = {}, routes = []) {
 /** The practice ladder: the piece's bank questions on the one scale (agent's pick: in order, split in quarters). */
 export function practiceLadder(questions = []) {
   const n = questions.length;
-  const rungs = STAGES.map((s) => ({ id: s.id, label: s.label.toUpperCase(), questions: [] }));
+  const rungs = STAGES.map((s) => ({ id: s.id, label: s.label, questions: [] }));
   questions.forEach((q, i) => rungs[stageOf(i, n)].questions.push(q));
   return rungs;
 }

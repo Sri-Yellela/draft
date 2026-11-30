@@ -291,10 +291,10 @@
   background-image: linear-gradient(transparent 0 calc(100% - 1px), var(--pl-at-poster-grid) 0), linear-gradient(90deg, transparent 0 calc(100% - 1px), var(--pl-at-poster-grid) 0); background-size: 100% 24px, 24px 100%; }
 .pl-at-note__k { position: absolute; top: 12px; left: 12px; font-family: var(--pl-mono); font-size: var(--pl-t-9); font-weight: 700; letter-spacing: .14em; color: var(--pl-at-poster-k); }
 .pl-at-note__dur { position: absolute; top: 10px; right: 10px; font-family: var(--pl-mono); font-size: var(--pl-t-10); font-weight: 700; color: var(--pl-poster); background: var(--pl-poster-hi); padding: 2px 6px; border-radius: 5px; }
-.pl-at-note__text { font-size: var(--pl-t-at-18); font-weight: 800; line-height: 1.18; color: var(--pl-on-clay); letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.pl-at-note__text { font-size: var(--pl-t-at-18); font-weight: 800; line-height: 1.18; color: var(--pl-on-poster); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .pl-at-note__hi { background: var(--pl-poster-hi); color: var(--pl-poster); padding: 0 5px; border-radius: 4px; }
 .pl-at-note__play { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; }
-.pl-at-note__btn { width: 30px; height: 30px; border-radius: 50%; background: var(--pl-on-clay); display: inline-flex; align-items: center; justify-content: center; }
+.pl-at-note__btn { width: 30px; height: 30px; border-radius: 50%; background: var(--pl-on-poster); display: inline-flex; align-items: center; justify-content: center; }
 .pl-at-note__track { flex: 1; height: 3px; border-radius: 1px; background: var(--pl-at-poster-track); }
 .pl-at-note__track > span { display: block; height: 3px; border-radius: 1px; background: var(--pl-poster-hi); }
 .pl-at-note__strip { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; border-top: var(--pl-border); }

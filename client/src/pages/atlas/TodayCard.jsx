@@ -11,7 +11,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api } from "../../lib/api.js";
-import { LitSquares, Stamp } from "../../plate/Marks.jsx";
+import { LitSquares } from "../../plate/Marks.jsx";
 import { LegHeader } from "../../plate/Plates.jsx";
 import { QuestionTicket, Ticket } from "../../plate/Tickets.jsx";
 import { Drawer, ErrorLine, Skeleton } from "../../plate/PlateState.jsx";
@@ -108,13 +108,12 @@ export default function TodayCard({ base = "/app/atlas", signedIn = false }) {
         )}
         {r.lessons?.length ? <p className="pl-body">Go to lesson: {r.lessons.map((l, i) => <span key={l.path}>{i ? " · " : ""}<Link to={learnStepHref(base, l.stepId)}>{l.label}</Link></span>)}</p> : null}
         {r.decks?.length ? <p className="pl-body" data-daily-decks="">Mini-lesson: {r.decks.map((d, i) => <span key={d.id}>{i ? " · " : ""}<Link to={`${base}/library/${d.id}`}>{d.title}</Link></span>)}</p> : null}
-        {answeredRight ? <Stamp tone="lit" rotate={-6}>LIT</Stamp> : null}
-        <p className="pl-label pl-muted">COME BACK TOMORROW FOR THE NEXT ONE</p>
+        <p className="pl-label pl-muted">Come back tomorrow for the next one</p>
       </div>
     ) : null;
-    const kicker = `TODAY · PICKED FOR YOU${t.reasonWords ? ` · ${String(t.reasonWords).toUpperCase()}` : ""}`;
-    const skills = (q.skills || []).map(skillWord).join(" · ").toUpperCase();
-    const more = <span className="pl-label pl-muted">ABOUT TWO MINUTES · A REVIEW COMES BACK WHEN YOU MISS ONE</span>;
+    const kicker = `Picked for you${t.reasonWords ? ` · ${String(t.reasonWords)}` : ""}`;
+    const skills = (q.skills || []).map(skillWord).join(" · ");
+    const more = <span className="pl-label pl-muted">About two minutes · a missed question comes back for review</span>;
     const progress = [r ? (answeredRight ? "lit" : null) : "today"];
     card = choices ? (
       <QuestionTicket rootProps={{ "data-daily-question": q.id }} kicker={kicker} n={skills} text={q.stem} kind="yesno" options={choices}
@@ -130,22 +129,22 @@ export default function TodayCard({ base = "/app/atlas", signedIn = false }) {
   const entry = q?.skills?.[0] ? skillWord(q.skills[0]) : "today";
   return (
     <section className="pl-section" aria-labelledby="lb-today-t" id="today" data-today-card="" data-atlas-panel-body="todays-question">
-      <LegHeader n={null} meta={streak ? `THE PRACTICE ENGINE · YOUR ATLAS STREAK: ${streak} DAY${streak === 1 ? "" : "S"} — ANSWERING COUNTS FOR TODAY` : "THE PRACTICE ENGINE · ONE QUESTION A DAY"}
+      <LegHeader n={null} meta={streak ? `Your streak: ${streak} day${streak === 1 ? "" : "s"} · answering counts for today` : "One question a day"}
         title={<span id="lb-today-t">Today</span>}/>
       <div className="pl-iv__split">
         <div className="pl-iv__main">{card}{err && t ? <p className="pl-muted pl-lb__meta" role="alert">{err}</p> : null}</div>
         <div className="pl-iv__side">
           <div className="pl-iv__frame">
             <TodaySquareInset entry={entry} plate="ATLAS" mark={r ? (answeredRight ? "✓" : "·") : "?"}
-              label={`Today's square on the map: today's pick is on ${entry}; ${r ? (answeredRight ? "answered right, the square is lit" : "answered, a review comes back") : "one square waiting to be lit"}`}/>
+              label={`Today's square on the map: today's pick is on ${entry}; ${r ? (answeredRight ? "answered right, the square is filled" : "answered, it comes back for review") : "not answered yet"}`}/>
           </div>
-          <span className="pl-label">TODAY · IN THE LOGBOOK</span>
+          <span className="pl-label">Today in your logbook</span>
           <LitSquares squares={[r ? (answeredRight ? "lit" : null) : "today"]} size={16} label={r ? "Today's square: answered" : "Today's square: not yet"}/>
         </div>
       </div>
       {signedIn ? (
         <div className="pl-tickets">
-          <Ticket kicker="THE LOGBOOK · PRACTICE BY SKILL" title="How you're doing on each skill" line="Three or more answers, the last 20, no curve." go="Open the Logbook →" href="#logbook"/>
+          <Ticket kicker="Logbook" title="How you're doing on each skill" line="From your last 20 answers, once a skill has three or more." go="Open the Logbook →" href="#logbook"/>
         </div>
       ) : null}
       {signedIn && t ? <ReminderRow/> : null}

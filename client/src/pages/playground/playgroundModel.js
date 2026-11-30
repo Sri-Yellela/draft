@@ -24,7 +24,7 @@ export const patternHref = (slug) => `/app/atlas/gazetteer/${slug}`;
 
 /** The squares a problem lights: attempted = 1, solved = 3 (the Gazetteer's three squares). */
 export const squaresOf = (status) => (status === "solved" ? 3 : status === "attempted" ? 1 : 0);
-export const statusWords = (status) => (status === "solved" ? "SOLVED" : status === "attempted" ? "ATTEMPTED" : "NEW");
+export const statusWords = (status) => (status === "solved" ? "Solved" : status === "attempted" ? "Attempted" : "New");
 
 /** The list grouped by pattern, in the problems' own order. */
 export function byPattern(problems) {

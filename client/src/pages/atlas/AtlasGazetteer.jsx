@@ -127,12 +127,12 @@ function suggestions(base, q, entries, routes, questions) {
   const items = hits.map((e) => ({ id: e.key, href: entryHref(base, e), word: e.name, match: matchedPart(e.name, q), region: e.region, line: e.meaning, squares: e.squares }));
   const also = [];
   const qq = t ? (questions || []).find((x) => String(x.question || "").toLowerCase().includes(t)) : null;
-  if (qq && hits[0]) also.push({ id: `q:${qq.id}`, href: entryHref(base, hits[0]), kind: "question", kindLabel: "QUESTION", text: `“${qq.question}”`, tail: `→ ${hits[0].name}` });
+  if (qq && hits[0]) also.push({ id: `q:${qq.id}`, href: entryHref(base, hits[0]), kind: "question", kindLabel: "Question", text: `“${qq.question}”`, tail: `→ ${hits[0].name}` });
   const r = t ? routes.find((x) => x.stops.some((s) => hits.some((h) => h.key === s.key)) || x.name.toLowerCase().includes(t)) : null;
-  if (r) { const i = r.stops.findIndex((s) => hits.some((h) => h.key === s.key)); also.push({ id: `r:${r.id}`, href: routeHref(base, r.id), kind: "route", kindLabel: "ROUTE", text: r.name, tail: i >= 0 ? `· stop ${i + 1} of ${r.stops.length}` : `· ${r.stops.length} stops` }); }
+  if (r) { const i = r.stops.findIndex((s) => hits.some((h) => h.key === s.key)); also.push({ id: `r:${r.id}`, href: routeHref(base, r.id), kind: "route", kindLabel: "Route", text: r.name, tail: i >= 0 ? `· stop ${i + 1} of ${r.stops.length}` : `· ${r.stops.length} stops` }); }
   const m = hits.find((e) => e.postings);
-  if (m) also.push({ id: `m:${m.key}`, href: marketHref(base), kind: "market", kindLabel: "⇄ MARKET", text: `${num(m.postings)} openings ask for ${m.name}` });
-  return [{ id: "entries", label: "ENTRIES", items }, { id: "also", label: "ALSO MATCHES", items: also }];
+  if (m) also.push({ id: `m:${m.key}`, href: marketHref(base), kind: "market", kindLabel: "Jobs", text: `${num(m.postings)} job postings ask for ${m.name}` });
+  return [{ id: "entries", label: "Entries", items }, { id: "also", label: "Also matches", items: also }];
 }
 
 function Message({ status, onRetry, what }) {
@@ -184,13 +184,13 @@ export function GazetteerIndexPage({ base, signedIn }) {
   const iq = d.questions?.questions?.[0];
   if (d.status !== "ready") return <PlateRoot className="pl-at-page"><Message status={d.status} onRetry={d.retry} what="Gazetteer"/></PlateRoot>;
   const range = page.length ? `${page[0].name} — ${page[page.length - 1].name}` : null;
-  const regionTitle = pick ? (params.get("region") ? `PLATE ${params.get("region")}` : params.get("stage") ? params.get("stage").toUpperCase() : "THIS ROUND") : null;
+  const regionTitle = pick ? (params.get("region") ? `region ${params.get("region")}` : params.get("stage") ? `the ${params.get("stage")} stage` : "this interview") : null;
   return (
     <PlateRoot region="III" className="pl-at-page" data-gazetteer-index="">
       <div className="pl-gz-page">
-        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">THE GAZETTEER</span> Every concept is one entry. Start from a word, a region, a role, a stage, an interview, or whatever is due.</p>
+        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">Gazetteer</span> A dictionary of computing terms. Look up a word, or browse by region, job role, stage or interview.</p>
         <header className="pl-gz-ihead">
-          <span className="pl-gz-k">VOL. I · GAZETTEER · {num(total)} ENTRIES{signedIn ? ` · YOU’VE LIT ${num(lit)}` : ""}</span>
+          <span className="pl-gz-k">{num(total)} entries{signedIn ? ` · ${num(lit)} done` : ""}</span>
           <h1 className="pl-gz-ihead__title">Look anything up</h1>
           <LookUp value={q} onChange={setQ} onGo={go} groups={suggestions(base, q, entries, routes, d.questions?.questions)}
             onSubmit={async (v) => {
@@ -207,7 +207,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
         <div className="pl-gz-cols">
           <div className="pl-gz-main">
             {params.get("q") ? (
-              <GzCard title={`LOOKED UP · “${params.get("q").toUpperCase()}”`} right={`${searchEntries(entries, params.get("q"), 40).length} FOUND`} id="results">
+              <GzCard title={`Results for “${params.get("q")}”`} right={`${searchEntries(entries, params.get("q"), 40).length} found`} id="results">
                 {searchEntries(entries, params.get("q"), 40).length ? searchEntries(entries, params.get("q"), 40).map(row)
                   : <p className="pl-gz-empty" data-atlas-none="">Nothing in the Gazetteer matches “{params.get("q")}” yet. <button type="button" className="pl-btn" onClick={() => set("q", null)}>Clear</button></p>}
               </GzCard>
@@ -218,26 +218,26 @@ export function GazetteerIndexPage({ base, signedIn }) {
               empty={page.length ? null : show === "due" ? "Nothing is due for review today." : "Nothing here yet."}
               prev={li > 0 ? { letter: sorted[li - 1], onClick: () => set("letter", sorted[li - 1]) } : null}
               next={li >= 0 && li < sorted.length - 1 ? { letter: sorted[li + 1], onClick: () => set("letter", sorted[li + 1]) } : null}/>
-            <GzCard title="BROWSE BY REGION · THE EIGHT PLATES OF VOL. I" right="TAP A PLATE = ITS ENTRIES" id="by-region">
+            <GzCard title="Browse by region" right="Tap a region to see its entries" id="by-region">
               <PlateCards regions={regionCounts(entries)} onPick={(r) => { set("region", r.roman); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}/>
             </GzCard>
-            <GzCard title="BROWSE BY ROLE · WHAT THE MARKET ASKS, AND WHAT’S ON YOUR RÉSUMÉ" right="⇄ THE MARKET · YOUR SURVEY" id="by-role">
+            <GzCard title="Browse by job role" right="What jobs ask for, and what’s on your résumé" id="by-role">
               <RoleRows rows={roles} onGo={go} signedIn={signedIn} roleHref={(r) => `${base}/${encodeURIComponent(r.slug)}`} surveyHref={() => `${base}/your-map`}/>
-              <p className="pl-gz-foot">The counts come from the openings on the market this week; the % is the share of a role’s asks on your résumé.</p>
+              <p className="pl-gz-foot">The counts come from this week’s job postings; the % is how much of what a role asks for is on your résumé.</p>
             </GzCard>
-            <GzCard title="BROWSE BY STAGE · ONE SCALE FOR EVERYTHING" right="HEIGHT = THE STAGE" id="by-stage">
+            <GzCard title="Browse by stage" right="From first steps to expert" id="by-stage">
               <StageBands stages={stageCounts(entries)} onPick={(s) => { set("stage", s.id); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}/>
             </GzCard>
-            <GzCard title="BROWSE BY INTERVIEW" split id="by-interview">
+            <GzCard title="Browse by interview" split id="by-interview">
               <InterviewRows rows={interviewRows(entries, d.questions?.questions, entries.filter((e) => e.pattern))} onPick={(r) => { set("iv", r.id); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}
-                empty={signedIn ? "Log a round in Interview → Debrief and its questions file their entries here." : "Sign in: the rounds you log in Interview file their entries here."}/>
+                empty={signedIn ? "Log an interview round in Interview → Debrief and the terms it asked about show here." : "Sign in to see the terms from interview rounds you log in Interview."}/>
             </GzCard>
           </div>
           <IndexRail>
             {signedIn ? (
-              <GzCard title={`DUE FOR REVIEW · ${due.length}`} tone="clay" data-gazetteer-due="">
-                <p className="pl-gz-rail__lead">Entries you lit a while ago come back so they stay lit.</p>
-                {due.length ? due.slice(0, 4).map((e) => <DueRow key={e.key} word={e.name} href={`${entryHref(base, e)}#practice`} onGo={go} region={e.region} stage={STAGES[e.stage]?.label.toUpperCase() || "—"} when={`${e.due} DUE`}/>)
+              <GzCard title={`Due for review · ${due.length}`} tone="clay" data-gazetteer-due="">
+                <p className="pl-gz-rail__lead">Entries you finished a while ago come back so you don’t forget them.</p>
+                {due.length ? due.slice(0, 4).map((e) => <DueRow key={e.key} word={e.name} href={`${entryHref(base, e)}#practice`} onGo={go} region={e.region} stage={STAGES[e.stage]?.label || "—"} when={`${e.due} due`}/>)
                   : <p className="pl-gz-empty">Nothing is due today.</p>}
                 {due.length ? <div className="pl-gz-acts">
                   <GoLink className="pl-btn pl-btn--ink" href={`${entryHref(base, due[0])}#practice`} onGo={go}>Review {Math.min(4, due.length)} · about {dueMinutes(due.slice(0, 4).reduce((a, e) => a + e.due, 0))} min</GoLink>
@@ -245,20 +245,20 @@ export function GazetteerIndexPage({ base, signedIn }) {
                 </div> : null}
               </GzCard>
             ) : null}
-            <GzCard title="START ANYWHERE">
+            <GzCard title="Where to start">
               <div className="pl-gz-doors">
-                {firstMissing ? <Door kicker="A JOB’S MISSING SKILL" text={`${firstMissing.name}: the market asks for it`} href={entryHref(base, firstMissing)} onGo={go} tone="market"/> : null}
-                {iq ? <Door kicker="AN INTERVIEW QUESTION" text={`“${iq.question}”`} href={`${base}/gazetteer?by=interview`} onGo={go} tone="question"/> : null}
-                <Door kicker="A PLOT ON YOUR SURVEY" text="Your skills as plots: what a role needs, what’s on your résumé" href={`${base}/your-map`} onGo={go} tone="route"/>
-                {plateFirst ? <Door kicker="A PLACE ON THE MAP" text={`Region ${plateFirst.region?.roman} · ${plateFirst.name}`} href={regionHref(base, plateFirst)} onGo={go} tone="place"/> : null}
+                {firstMissing ? <Door kicker="A skill jobs ask for" text={`${firstMissing.name}: not on your résumé yet`} href={entryHref(base, firstMissing)} onGo={go} tone="market"/> : null}
+                {iq ? <Door kicker="An interview question" text={`“${iq.question}”`} href={`${base}/gazetteer?by=interview`} onGo={go} tone="question"/> : null}
+                <Door kicker="Your skills" text="What a role needs, and what’s on your résumé" href={`${base}/your-map`} onGo={go} tone="route"/>
+                {plateFirst ? <Door kicker="A lesson on the map" text={`Region ${plateFirst.region?.roman} · ${plateFirst.name}`} href={regionHref(base, plateFirst)} onGo={go} tone="place"/> : null}
               </div>
             </GzCard>
-            <GzCard title="YOUR ROUTES">
+            <GzCard title="Your routes">
               {yourRoutes.length ? yourRoutes.map((r) => { const p = routeProgress(r.stops); return <RouteRow key={r.id} name={r.name} lit={p.lit} total={p.total} href={routeHref(base, r.id)} onGo={go}/>; })
                 : <p className="pl-gz-empty">No route started yet.</p>}
               <div className="pl-gz-acts pl-gz-acts--tight"><GoLink className="pl-btn" href={`${base}/routes`} onGo={go}>All routes →</GoLink></div>
             </GzCard>
-            <GzCard title="RECENTLY LOOKED UP">
+            <GzCard title="Recently looked up">
               {recent.length ? <div className="pl-gz-words">{recent.map((x) => <WordChip key={x.key} href={x.slug ? `${base}/${encodeURIComponent(x.slug)}` : `${base}/gazetteer/${encodeURIComponent(x.lessonId)}`} onGo={go}>{x.name}</WordChip>)}</div>
                 : <p className="pl-gz-empty">The entries you open show here (kept in this browser).</p>}
             </GzCard>
@@ -272,10 +272,10 @@ export function GazetteerIndexPage({ base, signedIn }) {
 /** A row's "where it's used" line: ON N ROUTES · N QUESTIONS · N OPENINGS · its lesson. */
 function metaLine(e, routes) {
   const on = routes.filter((r) => r.stops.some((s) => s.key === e.key || (e.lessonId && s.lessonId === e.lessonId))).length;
-  const parts = [on ? `ON ${on} ROUTE${on === 1 ? "" : "S"}` : "NOT ON A ROUTE YET"];
-  if (e.postings) parts.push(`${num(e.postings)} OPENINGS`);
-  if (e.due) parts.push(`${e.due} DUE`);
-  if (e.fromWikipedia) parts.push("MEANING FROM WIKIPEDIA (CC BY-SA)");
+  const parts = [on ? `On ${on} route${on === 1 ? "" : "s"}` : "Not on a route yet"];
+  if (e.postings) parts.push(`${num(e.postings)} job postings`);
+  if (e.due) parts.push(`${e.due} due`);
+  if (e.fromWikipedia) parts.push("Meaning from Wikipedia (CC BY-SA)");
   return parts.join(" · ");
 }
 
@@ -302,7 +302,7 @@ function EntryPractice({ pieceId, signedIn, deckCheck, deckId, asked }) {
     return { ...rung, text: q?.stem || null, lit: !!right, asked: rung.id === "master" && asked ? asked : null,
       empty: rung.id === "start" && deckCheck ? "The explainer’s last slide asks one — Watch it." : undefined,
       action: q ? (signedIn ? <button type="button" className="pl-btn pl-gz-try" data-again={(d?.state?.due || []).includes(q.id) ? "" : undefined} onClick={() => { setCur(q.id); setR(null); setErr(""); }} data-gazetteer-try={q.id}>{(d?.state?.due || []).includes(q.id) ? "Again" : "Try it"}</button>
-        : <span className="pl-gz-k pl-gz-k--muted">SIGN IN TO ANSWER</span>) : null };
+        : <span className="pl-gz-k pl-gz-k--muted">Sign in to answer</span>) : null };
   });
   const q = qs.find((x) => x.id === cur) || null;
   const answer = async (chosen, response = null) => {
@@ -316,7 +316,7 @@ function EntryPractice({ pieceId, signedIn, deckCheck, deckId, asked }) {
   const due = d?.state?.due?.length || 0;
   return (
     <div id="practice">
-      <PracticeLadder rungs={rungs} right={qs.length ? `${qs.length} QUESTION${qs.length === 1 ? "" : "S"}${due ? ` · ${due} DUE` : ""}` : "NONE WRITTEN YET"}>
+      <PracticeLadder rungs={rungs} right={qs.length ? `${qs.length} question${qs.length === 1 ? "" : "s"}${due ? ` · ${due} due` : ""}` : "None written yet"}>
         {!qs.length ? <p className="pl-gz-foot">No approved question is filed against this entry yet{deckId ? "; its explainer ends in one" : ""}.</p> : null}
         {q ? (
           <div className="pl-gz-q" data-learn-question={q.id} aria-live="polite">
@@ -446,7 +446,7 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   // 47p (F5 gz-routes): the route drawn flat as the Gazetteer board draws it — eight stops around this one
   const drawn = drawnR ? (() => { const st = stopStates(drawnR.stops); const w = mapWindow(st, 8); const said = (k) => w.stops.filter((s) => s.mapState === k).map((s) => s.name);
     return <EntryRouteLine stops={w.stops.map((s) => ({ id: s.key, name: s.name, region: s.region?.roman || "III", state: s.mapState, href: stopHref(base, s) || undefined }))} onGo={go}
-      label={`The ${drawnR.name} route: ${[said("walked").length ? `${said("walked").join(", ")} walked` : "", said("here").length ? `${said("here").join(", ")} is where you are` : "", said("ahead").length ? `${said("ahead").join(", ")} lie ahead` : ""].filter(Boolean).join("; ")}`}/>; })() : null;
+      label={`The ${drawnR.name} route: ${[said("walked").length ? `${said("walked").join(", ")} done` : "", said("here").length ? `${said("here").join(", ")} is where you are` : "", said("ahead").length ? `${said("ahead").join(", ")} not started` : ""].filter(Boolean).join("; ")}`}/>; })() : null;
   const stats = n?.onTheBoard;
   const where = [];
   if (stats?.postings) where.push(<><b>{num(stats.postings)}</b> open postings ask for {name}{stats.topRoles?.length ? <>, most for {stats.topRoles.slice(0, 3).map((r, i) => <span key={r.slug}>{i ? ", " : ""}<GoLink href={`${base}/${encodeURIComponent(r.slug)}`} onGo={go} className="pl-gz-xref">{r.name}</GoLink></span>)}</> : null}.</>);
@@ -462,10 +462,10 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const L = letterOf(name);
   const near = neighbours(entries, self.key, 7).map((e) => ({ key: e.key, name: e.name, region: e.region, href: entryHref(base, e), current: e.key === self.key }));
   const qText = (lesson?.pattern && lesson.spot) ? `Spot it: ${lesson.spot}` : null;
-  // 47p (F5 gz-head): the board's kicker — GAZETTEER · ENTRY · the plate chip (a link to the region) · the stage and kind
-  const kicker = ["GAZETTEER · ENTRY", "·", <HeadPlate key="pl" region={region} href={region ? regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern }) : undefined} onGo={go}/>,
-    [...(stageI != null ? [`STAGE: ${STAGES[stageI].label.toUpperCase()}`] : []), n?.kind ? KIND_WORD[n.kind]?.toUpperCase() : lesson?.pattern ? "PATTERN" : "PLACE"].join(" · ")];
-  const also = [n?.kind ? KIND_WORD[n.kind] : lesson?.pattern ? "pattern" : "place",
+  // 47p (F5 gz-head): the board's kicker — Gazetteer · the region chip (a link to the region) · the stage and kind (D205 (2): sentence case)
+  const kicker = ["Gazetteer", "·", <HeadPlate key="pl" region={region} href={region ? regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern }) : undefined} onGo={go}/>,
+    [...(stageI != null ? [`Stage: ${STAGES[stageI].label}`] : []), n?.kind ? KIND_WORD[n.kind] : lesson?.pattern ? "pattern" : "lesson"].join(" · ")];
+  const also = [n?.kind ? KIND_WORD[n.kind] : lesson?.pattern ? "pattern" : "lesson",
     ...(location.state?.via === "alias" && location.state?.from ? [`“${location.state.from}” is another name for ${name}`] : [])].join(" · ");
   const aliases = n?.aliases?.length ? n.aliases.join(", ") : null;
   const explanations = d.earned?.explanations || {};
@@ -477,42 +477,42 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   return (
     <PlateRoot region={region?.roman || "III"} className="pl-at-page" data-gazetteer-entry-page={self.key} data-atlas-node={slug || undefined}>
       <div className="pl-gz-page">
-        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">THE GAZETTEER</span> One concept, one entry: what it means, the explainer, why it works, where it runs, its practice, links in every direction, and the routes it sits on.</p>
+        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">Gazetteer</span> What this term means, how it works, where jobs use it, and questions to practise.</p>
         <div className="pl-gz-cols">
           <EntrySide search={sideSearch} letters={LETTERS} letter={L} have={new Set(letters.keys())} onLetter={(x) => go(`${base}/gazetteer?letter=${x}`)}
-            heading={`${L} · ${(letters.get(L) || []).length} ENTRIES`} near={near} onGo={go}
+            heading={`${L} · ${(letters.get(L) || []).length} entries`} near={near} onGo={go}
             browse={BROWSE.filter((b) => b.id !== "az").map((b) => ({ id: b.id, label: b.label, href: `${base}/gazetteer?by=${b.id}#by-${b.id}` }))}/>
           <article className="pl-gz-entry" data-atlas-card="">
-            <EntryHead kicker={kicker} word={name} also={also} aliases={aliases} meaning={meaning} squares={<GzSquares big n={self.squares || 0} label={`${self.squares || 0} of 3 squares lit${lessonSt?.complete ? " — lit" : ""}`}/>}>
+            <EntryHead kicker={kicker} word={name} also={also} aliases={aliases} meaning={meaning} squares={<GzSquares big n={self.squares || 0} label={`${self.squares || 0} of 3 squares filled${lessonSt?.complete ? " — practised" : ""}`}/>}>
               {fromWiki ? <p className="pl-gz-foot" data-wiki-licence="">The meaning is the first line of Wikipedia’s article — {WIKI_LICENCE.line} · <a href={n.wikipedia.pageUrl || "https://en.wikipedia.org"} target="_blank" rel="noopener noreferrer">the article</a> · <a href={WIKI_LICENCE.url} target="_blank" rel="noopener noreferrer license">the licence</a></p> : null}
               {!meaningText && !fromWiki ? <p className="pl-gz-foot">draft’s own meaning for it has not been written yet.</p> : null}
               {n?.otherMeanings ? <p className="pl-gz-foot" data-atlas-other-meanings={n.otherMeanings.slug}>“{n.otherMeanings.word}” has {n.otherMeanings.count} meanings. This is one of them. <GoLink href={entryHref(base, { slug: n.otherMeanings.slug })} onGo={go} className="pl-gz-xref">See them all</GoLink></p> : null}
               {n?.you ? <p className="pl-gz-foot" data-atlas-you={n.you.status}>You: {n.you.status === "have" ? "on your résumé" : n.you.status === "partial" ? "partly there" : "not on your résumé yet"}{n.you.missing?.length ? ` · missing ${n.you.missing.map((m) => m.name).join(", ")}` : ""}.</p> : null}
               <div className="pl-gz-head__acts">
                 {region ? <GoLink className="pl-btn" href={regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern })} onGo={go}>Show on the map</GoLink> : null}
-                {slug && lesson ? <GoLink className="pl-btn" href={`${base}/gazetteer/${encodeURIComponent(lesson.id)}`} onGo={go} data-atlas-learn-it="">The place that teaches it</GoLink> : null}
+                {slug && lesson ? <GoLink className="pl-btn" href={`${base}/gazetteer/${encodeURIComponent(lesson.id)}`} onGo={go} data-atlas-learn-it="">The lesson that teaches it</GoLink> : null}
                 {walkThrough ? <GoLink className="pl-btn" href={`${base}/courses/${walkThrough.course}/${walkThrough.lesson}`} onGo={go} data-atlas-walk-it="">Walk through it · {walkThrough.title}</GoLink> : null}
                 {n?.kind === "pattern" ? <GoLink className="pl-btn" href="/app/playground?view=pattern" onGo={go} data-atlas-playground="">Practise it in the Playground</GoLink> : null}
-                {lessonId && n ? <GoLink className="pl-btn" href={`${base}/${encodeURIComponent(n.slug)}`} onGo={go}>{n.name} on the board</GoLink> : null}
+                {lessonId && n ? <GoLink className="pl-btn" href={`${base}/${encodeURIComponent(n.slug)}`} onGo={go}>{n.name} in job postings</GoLink> : null}
               </div>
             </EntryHead>
             {/* 47p (F5): the board's order — Watch it + Where it runs in the narrow column, Why it works wide beside them */}
             <div className="pl-gz-pair">
               <div className="pl-gz-main">
-                <WatchIt title={deck ? deck.title : video?.title} line={deck ? `${deck.slides || 5} slides · ▶ plays muted until you turn the sound on` : video ? `${video.source?.name || video.by || "a field note"} · opening it from here counts` : null}
+                <WatchIt title={deck ? deck.title : video?.title} line={deck ? `${deck.slides || 5} slides · ▶ plays muted until you turn the sound on` : video ? `${video.source?.name || video.by || "a video"} · opening it from here counts toward the lesson` : null}
                   href={deck ? `${base}/library/${encodeURIComponent(deck.id)}?play=watch` : video?.url} onGo={go} region={region}
-                  none="No explainer is drawn for it yet. Its Library sources are below."/>
-                <WhereItRuns lines={where} onGo={go} market={stats?.postings ? { href: marketHref(base), text: `${num(stats.postings)} openings ask for ${name} · the market` } : null}
+                  none="No explainer for it yet. Outside reading is below."/>
+                <WhereItRuns lines={where} onGo={go} market={stats?.postings ? { href: marketHref(base), text: `${num(stats.postings)} job postings ask for ${name}` } : null}
                   foot={stats ? computedLine(stats) : null}/>
               </div>
               <div className="pl-gz-main pl-gz-main--wide">
-                <WhyItWorks title={checks.length ? "WHY IT WORKS · EXPLAIN IT BACK" : "WHY IT WORKS"} flow={flow?.flow} figure={whyFigure(name)}
-                  line={lesson && !lesson.pattern ? `${lessonSt?.complete ? "LIT" : `${placeChecksLine(lesson, marks)}`} · A SQUARE LIGHTS ONLY WHEN YOU EXPLAIN IT IN YOUR OWN WORDS` : null}>
+                <WhyItWorks title={checks.length ? "How it works · questions" : "How it works"} flow={flow?.flow} figure={whyFigure(name)}
+                  line={lesson && !lesson.pattern ? (lessonSt?.complete ? "Practised" : placeChecksLine(lesson, marks)) : null}>
                   {lesson?.pattern ? <>{lesson.idea ? <p className="pl-gz-q__why"><AtlasProse text={lesson.idea} self={n?.slug || slug} domain={domain} hrefOf={(s) => entryHref(base, { slug: s })} onGo={go}/></p> : null}{lesson.why ? <p className="pl-gz-q__why"><AtlasProse text={lesson.why} self={n?.slug || slug} domain={domain} hrefOf={(s) => entryHref(base, { slug: s })} onGo={go}/></p> : null}</> : null}
                   {!flow && !checks.length && !lesson?.pattern ? <p className="pl-gz-empty">{n?.wikipedia?.extract ? <span className="pl-gz-wiki">{n.wikipedia.extract}</span> : "How it works hasn’t been drawn for this one yet."}</p> : null}
                   {checks.length ? <ul className="pl-gz-checks">{checks.map((c, i) => { const id = checkpointId(lesson.id, i); return <Explain key={id} id={id} question={c} saved={marks[id] ? explanations[id] || { text: "" } : null} signedIn={signedIn} onExplain={writes.onExplain}/>; })}</ul> : null}
                   {lesson?.build && signedIn ? <BuildLink step={lesson.id} saved={d.earned?.builds?.[lesson.id]} onBuild={writes.onBuild}/> : null}
-                  {checks.length && !signedIn ? <p className="pl-gz-foot">Sign in to explain them: a square lights only when you’ve explained it.</p> : null}
+                  {checks.length && !signedIn ? <p className="pl-gz-foot">Sign in to answer these and keep track of what you’ve practised.</p> : null}
                 </WhyItWorks>
               </div>
             </div>
@@ -520,7 +520,7 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
             <Compass word={name} up={compass.up} down={compass.down} side={compass.side} roles={compass.roles} link={linkLink}/>
             <ReadMore items={resources.slice(0, 8)} onOpen={(x) => x.id && !String(x.id).startsWith("http") && writes.onOpen(x)}/>
             <EntryRoutes routes={through.map((t) => ({ id: t.route.id, name: t.route.name, at: t.at, of: t.of, href: routeHref(base, t.route.id), current: t.route.id === drawnR?.id }))} onGo={go} drawn={drawn}
-              empty="It isn’t on a route yet. Any entry can start one: open Routes and copy one that passes near it."/>
+              empty="It isn’t on a route yet."/>
             <LinkedFrom base={base} name={name} linked={n?.linkedFrom} go={go}/>
             <EntryMore base={base} node={n} onGo={go}/>
           </article>
@@ -537,7 +537,7 @@ function LinkedFrom({ base, name, linked, go }) {
   if (!linked || (!linked.total && !linked.postings?.length)) return null;
   const href = (i) => (i.kind === "lesson" ? `${base}/gazetteer/${encodeURIComponent(i.ref)}` : entryHref(base, { slug: i.ref }));
   return (
-    <GzCard title={`LINKED FROM · ${linked.total} PAGE${linked.total === 1 ? "" : "S"} IN ${linked.domains} DOMAIN${linked.domains === 1 ? "" : "S"}`} right="EVERY LINK LEADS HERE" id="linked-from" data-atlas-linked-from={linked.total}>
+    <GzCard title={`Linked from ${linked.total} page${linked.total === 1 ? "" : "s"} in ${linked.domains} subject${linked.domains === 1 ? "" : "s"}`} right="Pages that link here" id="linked-from" data-atlas-linked-from={linked.total}>
       {linked.groups.length ? <ul className="pl-gz-where">{linked.groups.map((g) => (
         <li key={g.key} data-linked-domain={g.key}><b>{g.name}</b> · {g.items.map((i, k) => <span key={i.kind + i.ref}>{k ? ", " : ""}<GoLink href={href(i)} onGo={go} className="pl-gz-xref">{i.label}</GoLink></span>)}{g.count > g.items.length ? ` and ${g.count - g.items.length} more` : ""}</li>
       ))}</ul> : null}
@@ -551,10 +551,10 @@ function WordPage({ base, word, go }) {
   return (
     <PlateRoot region="III" className="pl-at-page" data-atlas-word-page={word.slug}>
       <div className="pl-gz-page">
-        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">THE GAZETTEER</span> One word, several meanings. Each meaning has its own entry.</p>
+        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">Gazetteer</span> One word, several meanings. Each meaning has its own entry.</p>
         <article className="pl-gz-entry">
-          <EntryHead kicker={["GAZETTEER · WORD", `${word.senses.length} MEANINGS`]} word={word.word} also="may mean" meaning={null}/>
-          <GzCard title={`“${String(word.word).toUpperCase()}” MAY MEAN`} right="PICK THE ONE YOU MEANT">
+          <EntryHead kicker={["Gazetteer", `${word.senses.length} meanings`]} word={word.word} also="may mean" meaning={null}/>
+          <GzCard title={`“${String(word.word)}” may mean`} right="Pick the one you meant">
             <ul className="pl-gz-where" data-word-senses="">{word.senses.map((s) => (
               <li key={s.slug}><GoLink href={entryHref(base, { slug: s.slug })} onGo={go} className="pl-gz-xref"><b>{s.name}</b></GoLink>{s.family ? ` · ${familyName(s.family) || s.family}` : ""}{s.meaning ? <> — {s.meaning}</> : null}</li>
             ))}</ul>
@@ -566,7 +566,7 @@ function WordPage({ base, word, go }) {
   );
 }
 
-const placeChecksLine = (lesson, marks) => { const ids = [...(lesson.checks || []), ...(lesson.build ? [buildId(lesson.id)] : [])]; const done = ids.filter((id) => marks[id]).length; return `${done} OF ${ids.length} EXPLAINED`; };
+const placeChecksLine = (lesson, marks) => { const ids = [...(lesson.checks || []), ...(lesson.build ? [buildId(lesson.id)] : [])]; const done = ids.filter((id) => marks[id]).length; return `${done} of ${ids.length} answered`; };
 
 /** The side index's small look-up (the same suggestions). */
 function SideLook({ base, entries, routes, go }) {
@@ -576,7 +576,7 @@ function SideLook({ base, entries, routes, go }) {
 }
 
 // ══ /atlas/routes — EVERY ROUTE ════════════════════════════════════════════════════════════════════════════════════
-const KIND_LABEL = { course: "COURSE", patterns: "STARTER ROUTE", guided: "GUIDED ROUTE", pathway: "PATHWAY", project: "PROJECT ROUTE", guides: "GUIDES", copy: "YOUR COPY" };
+const KIND_LABEL = { course: "Course", patterns: "Starter route", guided: "Guided route", pathway: "Pathway", project: "Project route", guides: "Guides", copy: "Your copy" };
 export function RoutesPage({ base, signedIn }) {
   const go = useGo();
   const d = useGazetteerData(signedIn, ["glossary", "course", "patterns", "circle", "pathways", "guides", "earned", "checks"]);
@@ -587,21 +587,21 @@ export function RoutesPage({ base, signedIn }) {
   const copies = myCopies(mine, routes);
   const joined = routes.filter((r) => mine[r.id]?.joined);
   const groups = [
-    { id: "yours", title: "YOUR ROUTES", list: [...joined, ...copies], empty: "Join a route below (or copy one to make it yours) and it shows here. Your progress lives on the entries either way." },
-    { id: "courses", title: "THE COURSES · A ROUTE IS A SAVED ORDER OF ENTRIES", list: routes.filter((r) => r.kind === "course" || r.kind === "patterns" || r.kind === "guides") },
-    { id: "guided", title: "GUIDED ROUTES THROUGH THE COURSE", list: routes.filter((r) => r.kind === "guided") },
-    { id: "pathways", title: "PATHWAYS · EACH ROLE FAMILY’S ROUTE", list: routes.filter((r) => r.kind === "pathway") },
-    { id: "projects", title: "PROJECT ROUTES · EACH ENDS IN A BUILD", list: routes.filter((r) => r.kind === "project") },
+    { id: "yours", title: "Your routes", list: [...joined, ...copies], empty: "Join a route below (or copy one to make it yours) and it shows here." },
+    { id: "courses", title: "Courses", list: routes.filter((r) => r.kind === "course" || r.kind === "patterns" || r.kind === "guides") },
+    { id: "guided", title: "Guided routes through the course", list: routes.filter((r) => r.kind === "guided") },
+    { id: "pathways", title: "Routes for each kind of job", list: routes.filter((r) => r.kind === "pathway") },
+    { id: "projects", title: "Project routes · each ends with something to build", list: routes.filter((r) => r.kind === "project") },
   ];
   const review = d.checks?.review?.count || 0;
   return (
     <PlateRoot region="III" className="pl-at-page" data-routes-page="">
       <div className="pl-gz-page">
-        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">ROUTES</span> A route is a saved order of entries drawn on the map. Progress lives on the entries, so a stop you lit on one route is already lit on every other.</p>
+        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">Routes</span> A route is a list of entries to learn in order. What you finish on one route counts on every route that shares it.</p>
         <header className="pl-gz-ihead">
-          <span className="pl-gz-k">VOL. I · ROUTES · {routes.length} ROUTES{signedIn && review ? ` · ${review} TO REVIEW` : ""}</span>
+          <span className="pl-gz-k">{routes.length} routes{signedIn && review ? ` · ${review} to review` : ""}</span>
           <h1 className="pl-gz-ihead__title">Routes through the Gazetteer</h1>
-          {signedIn && review ? <p className="pl-gz-empty" data-library-review={review}>{review} question{review === 1 ? "" : "s"} to review across your entries — <GoLink href={`${base}/gazetteer?show=due`} onGo={go}>the Gazetteer’s Due</GoLink>.</p> : null}
+          {signedIn && review ? <p className="pl-gz-empty" data-library-review={review}>{review} question{review === 1 ? "" : "s"} to review across your entries — <GoLink href={`${base}/gazetteer?show=due`} onGo={go}>see what’s due</GoLink>.</p> : null}
         </header>
         {groups.map((g) => (
           <GzCard key={g.id} title={g.title} right={g.list.length ? `${g.list.length}` : null} id={`routes-${g.id}`}>
@@ -611,11 +611,11 @@ export function RoutesPage({ base, signedIn }) {
                   const p = routeProgress(r.stops);
                   return (
                     <GoLink key={r.id} href={routeHref(base, r.id)} onGo={go} className="pl-gz-rcard" data-route-card={r.id}>
-                      <span className="pl-gz-k" data-tone={r.kind === "project" ? "market" : "route"}>{r.copy ? KIND_LABEL.copy : KIND_LABEL[r.kind]}{r.later ? " · LATER" : ""}</span>
+                      <span className="pl-gz-k" data-tone={r.kind === "project" ? "market" : "route"}>{r.copy ? KIND_LABEL.copy : KIND_LABEL[r.kind]}{r.later ? " · later" : ""}</span>
                       <span className="pl-gz-rcard__name">{r.name}</span>
                       <span className="pl-gz-rcard__about">{r.about}</span>
                       <span aria-hidden="true" className="pl-gz-bar pl-gz-bar--thin"><span style={{ width: `${p.total ? Math.round((100 * p.lit) / p.total) : 0}%` }}/></span>
-                      <span className="pl-gz-k pl-gz-k--muted">{p.lit} OF {p.total} STOPS LIT{p.here ? ` · NEXT: ${String(p.here.name).toUpperCase()}` : ""}</span>
+                      <span className="pl-gz-k pl-gz-k--muted">{p.lit} of {p.total} done{p.here ? ` · next: ${String(p.here.name)}` : ""}</span>
                     </GoLink>
                   );
                 })}
@@ -659,81 +659,81 @@ export function RoutePage({ base, signedIn, id, compete = null }) {
   const squares = st.map((s) => (s.mapState === "here" ? "here" : s.state === "lit" ? "lit" : "ahead"));
   const mapStops = w.stops.map((s) => ({ id: s.key, name: s.name, region: s.region?.roman || "IV", regionName: s.region?.name, stage: s.stage ?? 0, state: s.mapState, href: stopHref(base, s) || undefined }));
   if (route.round && mapStops.length) mapStops[mapStops.length - 1].round = true;
-  const stageWord = (s) => (s.stage != null ? STAGES[s.stage].label.toUpperCase() : null);
+  const stageWord = (s) => (s.stage != null ? STAGES[s.stage].label : null);
   let lastRegion = null;
   const rows = st.map((s, i) => {
-    const head = route.kind === "course" && s.region?.roman !== lastRegion ? (lastRegion = s.region?.roman, <li key={`g-${s.region?.roman}`} className="pl-gz-stop__group"><span className="pl-gz-k">PL. {s.region?.roman} · {String(s.region?.name || "").toUpperCase()}</span></li>) : null;
+    const head = route.kind === "course" && s.region?.roman !== lastRegion ? (lastRegion = s.region?.roman, <li key={`g-${s.region?.roman}`} className="pl-gz-stop__group"><span className="pl-gz-k">Region {s.region?.roman} · {String(s.region?.name || "")}</span></li>) : null;
     const href = stopHref(base, s);
     const open = s.mapState === "here" ? (
       <>
-        <div className="pl-gz-stop__next"><span className="pl-gz-k">UP NEXT IN THIS ENTRY · {stageWord(s) || "START"}</span><span className="pl-gz-stop__q">{s.planned ? "This topic isn’t written yet — it’s planned." : "Its next question, its explainer and its checkpoints are on the entry."}</span>
+        <div className="pl-gz-stop__next"><span className="pl-gz-k">Up next · {stageWord(s) || "Start"}</span><span className="pl-gz-stop__q">{s.planned ? "This topic isn’t written yet — it’s planned." : "Its next question, explainer and lesson questions are on the entry."}</span>
           <span className="pl-gz-acts">{href ? <GoLink className="pl-btn pl-btn--ink" href={`${href}#practice`} onGo={go}>Try it</GoLink> : null}{href ? <GoLink className="pl-btn" href={href} onGo={go}>Open the entry</GoLink> : null}</span></div>
-        {hereDeck ? <GoLink className="pl-gz-stop__watch" href={`${base}/library/${encodeURIComponent(hereDeck.id)}?play=watch`} onGo={go}><span className="pl-gz-k">WATCH IT · {hereDeck.slides || 5} SLIDES</span><span className="pl-gz-stop__wt">{hereDeck.title}</span><span className="pl-gz-stop__wl">plays muted until you turn the sound on</span></GoLink> : null}
+        {hereDeck ? <GoLink className="pl-gz-stop__watch" href={`${base}/library/${encodeURIComponent(hereDeck.id)}?play=watch`} onGo={go}><span className="pl-gz-k">Watch it · {hereDeck.slides || 5} slides</span><span className="pl-gz-stop__wt">{hereDeck.title}</span><span className="pl-gz-stop__wl">plays muted until you turn the sound on</span></GoLink> : null}
       </>
     ) : null;
     const tail = route.copy ? <button type="button" className="pl-gz-stop__drop" onClick={() => save(dropStop(mine, route.id, s.key))} aria-label={`Drop ${s.name} from your copy`}>drop</button> : null;
     return [head, <StopRow key={s.key + i} n={i + 1} word={s.name} href={href || undefined} onGo={go} region={s.region} regionHref={regionHref(base, s)} stage={stageWord(s)} stageId={s.stage != null ? STAGES[s.stage].id : null}
-      squares={s.squares || 0} state={s.mapState} meta={s.planned ? (s.drafted ? "DRAFTED" : "PLANNED") : s.kind === "deck" ? "EXPLAINER" : null} open={open} tail={tail}/>];
+      squares={s.squares || 0} state={s.mapState} meta={s.planned ? (s.drafted ? "Drafted" : "Planned") : s.kind === "deck" ? "Explainer" : null} open={open} tail={tail}/>];
   });
   const stamp = <RouteStamp done={!!p.total && p.lit === p.total} total={p.total} logbook={<GoLink href={`${base}/your-map#logbook`} onGo={go}>Logbook</GoLink>}/>;
   return (
     <PlateRoot region={romans[0] || "III"} className="pl-at-page" data-route-page={route.id} data-course-page={route.kind === "course" || route.kind === "patterns" ? route.id : undefined}>
       <div className="pl-gz-page">
-        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">A ROUTE</span> A route is a saved order of entries drawn on the map. Progress lives on the entries, so a stop you lit on another route is already lit here.</p>
+        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">Route</span> A list of entries to learn in order. What you finished on another route already counts here.</p>
         <nav aria-label="Breadcrumb" className="pl-gz-crumbs"><GoLink href={`${base}/routes`} onGo={go}>Routes</GoLink><span aria-hidden="true">/</span><span>{route.name}</span></nav>
-        <RouteHead kicker={`ROUTE · ${route.stops.length} STOPS${romans.length ? ` · PL. ${romans[0]}${romans.length > 1 ? ` → PL. ${romans[romans.length - 1]}` : ""}` : ""}${stagesSpan.length ? ` · ${["LOWLANDS", "FOOTHILLS", "HIGHLANDS", "SUMMIT"][stagesSpan[0]]} TO ${["LOWLANDS", "FOOTHILLS", "HIGHLANDS", "SUMMIT"][stagesSpan[stagesSpan.length - 1]]}` : ""}`}
-          name={route.name} line={<>{p.lit} of {p.total} stops lit{elsewhere ? ` — ${elsewhere} of them you lit on other routes` : ""}.{here ? <> Next: <b>{here.name}</b>.</> : " Every stop is lit."}</>}
+        <RouteHead kicker={`Route · ${route.stops.length} entries${romans.length ? ` · region ${romans[0]}${romans.length > 1 ? ` to ${romans[romans.length - 1]}` : ""}` : ""}${stagesSpan.length ? ` · ${STAGES[stagesSpan[0]]?.label || ""} to ${STAGES[stagesSpan[stagesSpan.length - 1]]?.label || ""}` : ""}`}
+          name={route.name} line={<>{p.lit} of {p.total} done{elsewhere ? ` — ${elsewhere} of them on other routes` : ""}.{here ? <> Next: <b>{here.name}</b>.</> : " All done."}</>}
           squares={squares.length > 60 ? squares.slice(Math.max(0, hereI - 20), Math.max(0, hereI - 20) + 60) : squares}
           actions={<>{here && stopHref(base, here) ? <GoLink className="pl-btn pl-btn--ink" href={stopHref(base, here)} onGo={go}>Continue at {here.name} →</GoLink> : null}
             <GoLink className="pl-btn" href={base} onGo={go}>Show on Your map</GoLink>
             {route.circle ? <button type="button" className="pl-btn" aria-pressed={view === "circle"} onClick={() => navigate(`${location.pathname}${view === "circle" ? "" : "?view=circle"}${location.hash}`, { replace: true })} data-course-view="circle">{view === "circle" ? "The map" : "The circle"}</button> : null}</>}/>
         {view === "circle" && route.circle ? (
-          <GzCard title="THE ROUTE AS A CIRCLE · EVERY LESSON, ITS LINKS BEFORE AND AFTER" data-course-circle-view=""><LearnView signedIn={signedIn}/></GzCard>
+          <GzCard title="The route as a circle · each lesson and what comes before and after it" data-course-circle-view=""><LearnView signedIn={signedIn}/></GzCard>
         ) : (
           <section aria-label="The route on the map" className="pl-gz-card">
-            <div className="pl-gz-card__strip"><span className="pl-gz-k">THE ROUTE ON THE PHYSICAL MAP{w.stops.length < st.length ? ` · STOPS ${w.from + 1}–${w.from + w.stops.length} OF ${st.length}` : ""}</span><span className="pl-gz-k pl-gz-k--muted">HEIGHT = STAGE · NO BORDERS ON ATLAS’S MAP</span></div>
+            <div className="pl-gz-card__strip"><span className="pl-gz-k">The route on the map{w.stops.length < st.length ? ` · entries ${w.from + 1}–${w.from + w.stops.length} of ${st.length}` : ""}</span><span className="pl-gz-k pl-gz-k--muted">Higher on the map = a later stage</span></div>
             <div style={{ overflowX: "auto" }}>
               {route.kind === "project" ? <ProjectRoute stops={route.stops.map((s) => ({ id: s.key, name: s.name, region: s.region?.roman || "IV", lit: s.state === "lit", href: stopHref(base, s) || undefined }))} build={route.build} onStop={(s) => s.href && go(s.href)}/>
                 : <RouteMap stops={mapStops} interchange={ir && ir.at >= 0 ? ir : null} onInterchange={(x) => go(x.href)} onStop={(s) => s.href && go(s.href)}/>}
             </div>
-            <RouteLegend last={route.kind === "project" ? "The last stop: the build" : route.round ? "The last stop: a practice round" : "The last stop: the route’s summit"}/>
+            <RouteLegend last={route.kind === "project" ? "The last stop: the build" : route.round ? "The last stop: a practice round" : "The last stop: the route’s final entry"}/>
           </section>
         )}
         <div className="pl-gz-cols">
           <div className="pl-gz-main">
-            <StopsList title={`THE STOPS · ${route.stops.length} ENTRIES IN ORDER`} stops={rows}/>
+            <StopsList title={`${route.stops.length} entries in order`} stops={rows}/>
             {route.kind === "project" && route.build ? (
-              <GzCard title="THE BUILD BRIEF · A PROJECT ROUTE ENDS IN A BUILD" right="IT COUNTS AS PROOF" data-route-build="">
+              <GzCard title="What to build" right="The route ends with this project" data-route-build="">
                 <p className="pl-gz-q__why"><AtlasProse text={route.build.brief} domain={["computing"]} hrefOf={(s) => entryHref(base, { slug: s })} onGo={go}/></p>
                 {route.build.steps?.length ? <ol className="pl-gz-where">{route.build.steps.map((x, i) => <li key={i}>{typeof x === "string" ? x : x.title || x.text}</li>)}</ol> : null}
                 {route.build.show ? <p className="pl-gz-foot">Show it: {typeof route.build.show === "string" ? route.build.show : JSON.stringify(route.build.show)}</p> : null}
               </GzCard>
             ) : null}
-            {route.stages?.length ? <GzCard title="ITS STAGES"><ul className="pl-gz-where">{route.stages.map((s) => <li key={s.id}>{s.title} · {s.n} topics</li>)}</ul></GzCard> : null}
-            {route.levels?.length ? <GzCard title="THE LADDER"><ul className="pl-gz-where">{route.levels.map((l) => <li key={l.id}>Level {l.level} · {l.name} · {l.written ? `${l.n} decks` : "not written yet"}</li>)}</ul></GzCard> : null}
+            {route.stages?.length ? <GzCard title="Its stages"><ul className="pl-gz-where">{route.stages.map((s) => <li key={s.id}>{s.title} · {s.n} topics</li>)}</ul></GzCard> : null}
+            {route.levels?.length ? <GzCard title="Levels"><ul className="pl-gz-where">{route.levels.map((l) => <li key={l.id}>Level {l.level} · {l.name} · {l.written ? `${l.n} decks` : "not written yet"}</li>)}</ul></GzCard> : null}
           </div>
           <aside aria-label="About this route" className="pl-gz-rail">
-            <GzCard title="THIS ROUTE">
-              <RouteFacts rows={[["MADE BY", route.made], ["CROSSES", romans.length ? romans.map((r) => `Plate ${r}`).join(" → ") : "no plate yet"], ["ABOUT", route.about || `${route.stops.length} stops`]]}/>
+            <GzCard title="About this route">
+              <RouteFacts rows={[["Made by", route.made], ["Regions", romans.length ? romans.map((r) => `Region ${r}`).join(" → ") : "none yet"], ["About", route.about || `${route.stops.length} entries`]]}/>
               <div className="pl-gz-acts">
                 {!route.copy ? <button type="button" className="pl-btn" onClick={() => { save(copyRoute(mine, route)); go(routeHref(base, `mine-${route.id}`)); }} data-route-copy="">Copy as my route</button> : null}
                 {joined ? <button type="button" className="pl-btn" onClick={() => { save(leaveRoute(mine, route.id)); if (route.copy) go(`${base}/routes`); }} data-route-leave="">Leave</button>
                   : <button type="button" className="pl-btn" onClick={() => save(joinRoute(mine, route.id))} data-route-join="">Join this route</button>}
               </div>
-              <p className="pl-gz-foot">A copy is yours to drop stops from. Your progress stays on the entries either way. (Kept in this browser for now.)</p>
+              <p className="pl-gz-foot">You can remove entries from your copy. What you’ve finished still counts either way. (Kept in this browser for now.)</p>
             </GzCard>
-            <GzCard title="THE STAMP AT THE END" tone="r5">{stamp}</GzCard>
+            <GzCard title="When you finish" tone="r5">{stamp}</GzCard>
             {/* 47p (F5 rt-chal): the board shows the card whether compete is on or off — off, it says how to turn it on */}
-            <GzCard title="CHALLENGES OVER THIS ROUTE" right={(compete?.challenges || compete?.league) ? "COMPETE ON" : "OFF"} data-route-challenges="">
-              <div className="pl-gz-chal"><span className="pl-gz-chal__t">Beat the bar</span><span className="pl-gz-chal__s">answer each stop’s BUILD question under the shared bar</span></div>
+            <GzCard title="Challenges on this route" right={(compete?.challenges || compete?.league) ? "On" : "Off"} data-route-challenges="">
+              <div className="pl-gz-chal"><span className="pl-gz-chal__t">Beat the bar</span><span className="pl-gz-chal__s">answer each entry’s build-stage question and beat a shared score</span></div>
               <div className="pl-gz-chal"><span className="pl-gz-chal__t">Time attack</span><span className="pl-gz-chal__s">the route’s {route.stops.length} questions against the clock</span></div>
               <div className="pl-gz-chal"><span className="pl-gz-chal__t">Friday duel</span><span className="pl-gz-chal__s">the same route as one person you follow</span></div>
               {(compete?.challenges || compete?.league) ? <div className="pl-gz-acts"><GoLink className="pl-btn" href={`${base}/challenges`} onGo={go}>Open the challenges</GoLink></div>
-                : <p className="pl-gz-chal__foot">ONLY WITH COMPETE TURNED ON · <GoLink href="/app/settings" onGo={go}>SETTINGS</GoLink></p>}
+                : <p className="pl-gz-chal__foot">Turn on challenges in <GoLink href="/app/settings" onGo={go}>Settings</GoLink></p>}
             </GzCard>
-            <GzCard title="ROUTES THAT CROSS THIS ONE">
+            <GzCard title="Routes that share entries with this one">
               {cross.length ? cross.slice(0, 5).map((c) => (
-                <GoLink key={c.route.id} href={routeHref(base, c.route.id)} onGo={go} className="pl-gz-cross"><span className="pl-gz-cross__n">⇄ {c.route.name}</span><span className="pl-gz-k pl-gz-k--muted">AT {String(c.at.name).toUpperCase()} · STOP {c.stop} OF {c.of}</span></GoLink>
+                <GoLink key={c.route.id} href={routeHref(base, c.route.id)} onGo={go} className="pl-gz-cross"><span className="pl-gz-cross__n">⇄ {c.route.name}</span><span className="pl-gz-k pl-gz-k--muted">At {String(c.at.name)} · entry {c.stop} of {c.of}</span></GoLink>
               )) : <p className="pl-gz-empty">No other route shares a stop with it yet.</p>}
             </GzCard>
           </aside>

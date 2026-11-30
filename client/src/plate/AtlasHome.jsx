@@ -45,7 +45,7 @@ function HeroTape({ words = [] }) {
  * `stats` = [{ value, label }] · `tags` = { here: { kicker, line, squares }, next: { kicker, line, code }, ahead: { kicker, words } }
  * (each optional — a tag with nothing to say is not drawn) · `caption` = [left, right].
  */
-export function AtlasHero({ kicker = ["VOL. I", "COMPUTING · MORE VOLUMES IN PREPARATION"], title = ["Find your way", "through"], tapes = [], lead, actions = {}, stats = [], tags = {}, caption = [], onGo }) {
+export function AtlasHero({ kicker = ["Atlas", "Computing, from silicon to software"], title = ["Find your way", "through"], tapes = [], lead, actions = {}, stats = [], tags = {}, caption = [], onGo }) {
   const go = (a) => (e) => { if (!a?.onClick) return; if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); a.onClick(); };
   return (
     <section className="pl-at-hero" id="top" aria-labelledby="pl-at-title">
@@ -60,7 +60,7 @@ export function AtlasHero({ kicker = ["VOL. I", "COMPUTING · MORE VOLUMES IN PR
           {actions.secondary ? <a className="pl-at-cta2" href={actions.secondary.href} onClick={go(actions.secondary)}>{actions.secondary.label}</a> : null}
         </div>
         {stats.length ? (
-          <div className="pl-at-stats" role="list" aria-label="Volume I in figures">
+          <div className="pl-at-stats" role="list" aria-label="Atlas in numbers">
             {stats.map((c) => (
               <span key={c.label} role="listitem" className="pl-at-stats__cell">
                 {c.href ? <a className="pl-at-stats__a" href={c.href} onClick={onGo ? (e) => { if (!e.button && !e.metaKey && !e.ctrlKey) { e.preventDefault(); onGo(c.href); } } : undefined}>
@@ -76,7 +76,7 @@ export function AtlasHero({ kicker = ["VOL. I", "COMPUTING · MORE VOLUMES IN PR
           <AtlasVolumePlate/>
           {tags.here ? (
             <div className="pl-at-tag pl-hide-sm at-bob1" data-tag="here" style={{ left: "30%", top: "70%", width: 186 }}>
-              <span className="pl-at-tag__k" data-tone="clay">{tags.here.kicker || "YOU ARE HERE"}</span>
+              <span className="pl-at-tag__k" data-tone="clay">{tags.here.kicker || "You are here"}</span>
               {tags.here.href ? <a className="pl-at-tag__line" href={tags.here.href} onClick={go(tags.here)}>{tags.here.line}</a> : <span className="pl-at-tag__line">{tags.here.line}</span>}
               {tags.here.squares ? <AtSquares squares={tags.here.squares} size={10}/> : null}
             </div>
@@ -109,21 +109,21 @@ function RegionPlate({ r, start, onGo }) {
   const click = onGo ? (e) => { if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo(r.href); } : undefined;
   return (
     <a className="pl-at-rplate" href={r.href} onClick={click} data-region={r.roman} data-atlas-region={r.n}
-      aria-label={`Plate ${r.roman}, ${r.name}: ${r.lit} of ${r.total} places lit`}>
-      <span className="pl-at-rplate__strip"><span>PLATE {r.roman}</span><span className="pl-at-rplate__count">{r.lit}/{r.total}</span></span>
+      aria-label={`Region ${r.roman}, ${r.name}: ${r.lit} of ${r.total} lessons done`}>
+      <span className="pl-at-rplate__strip"><span>Region {r.roman}</span><span className="pl-at-rplate__count">{r.lit}/{r.total}</span></span>
       <span className="pl-at-rplate__art"><RegionEmblem kind={r.kind} region={r.roman} size={132}/></span>
       <span className="pl-at-rplate__body">
         <span className="pl-at-rplate__name">{r.name}</span>
         <AtSquares squares={r.squares}/>
         <span className="pl-at-rplate__blurb">{r.blurb}</span>
       </span>
-      {start ? <span className="pl-at-begin">BEGIN HERE</span> : null}
+      {start ? <span className="pl-at-begin">Start here</span> : null}
     </a>
   );
 }
 
 /** "Eight plates, one territory". */
-export function RegionPlates({ regions = [], kicker = "THE REGIONS OF VOLUME I", title = "Eight plates, one territory", note, onGo }) {
+export function RegionPlates({ regions = [], kicker = "Regions", title = "Eight areas of computing", note, onGo }) {
   return (
     <section className="pl-at-regions" aria-labelledby="pl-at-regions-title">
       <div className="pl-at-regions__in">
@@ -148,16 +148,16 @@ export function VolumesPanel({ regions = [], volume = { tag: "VOL. I", name: "Co
   return (
     <div className="pl-at-vols" data-atlas-volumes="">
       <div className="pl-at-vols__col">
-        <span className="pl-at-vols__k">THE VOLUMES</span>
+        <span className="pl-at-vols__k">Subjects</span>
         <a className="pl-at-vols__vol" aria-current="true" href={volume.href} onClick={click(volume.href)}>
           <span className="pl-at-vols__tag">{volume.tag}</span>
           <span className="pl-at-vols__name">{volume.name}</span>
           <span className="pl-at-vols__line">{volume.line}</span>
         </a>
         <span className="pl-at-vols__vol" data-next="" aria-disabled="true">
-          <span className="pl-at-vols__tag">VOL. II · IN PREPARATION</span>
-          <span className="pl-at-vols__name">[Next field]</span>
-          <span className="pl-at-vols__line">Drawn on the same map, when it’s ready</span>
+          <span className="pl-at-vols__tag">Coming later</span>
+          <span className="pl-at-vols__name">Another subject</span>
+          <span className="pl-at-vols__line">Added here when it’s ready</span>
         </span>
       </div>
       <div className="pl-at-vols__grid">
@@ -165,9 +165,9 @@ export function VolumesPanel({ regions = [], volume = { tag: "VOL. I", name: "Co
           <a key={r.roman} className="pl-at-vols__row" href={r.href} onClick={click(r.href)} data-region={r.roman}>
             <RegionEmblem kind={r.kind} region={r.roman} size={56}/>
             <span className="pl-at-vols__text">
-              <span className="pl-at-vols__pl">PL. {r.roman}</span>
+              <span className="pl-at-vols__pl">Region {r.roman}</span>
               <span className="pl-at-vols__rname">{r.name}</span>
-              <span className="pl-at-vols__lit">{r.lit} of {r.total} lit</span>
+              <span className="pl-at-vols__lit">{r.lit} of {r.total} done</span>
             </span>
           </a>
         ))}
@@ -179,7 +179,7 @@ export function VolumesPanel({ regions = [], volume = { tag: "VOL. I", name: "Co
 /** The footer: Atlas, its line, and a column of links per group — every Atlas place, so none is lost (D200 Rule 1). */
 // 47j (w2-public, D197 #16): `brand` = the name at the top left (default Atlas) — the public pages' footer is this footer
 // with the /draft wordmark (A93: one footer, not a second implementation).
-export function AtlasFooter({ groups = [], line = "Your way through the market.", onGo, brand = "Atlas" }) {
+export function AtlasFooter({ groups = [], line = "Learn the skills jobs ask for.", onGo, brand = "Atlas" }) {
   const click = (href) => (e) => { if (!onGo || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo(href); };
   return (
     <footer className="pl-at-foot">

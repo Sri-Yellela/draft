@@ -136,10 +136,9 @@ function Proof({ data }) {
 }
 
 function Turn({ check, picked, onPick }) {
-  const right = picked != null && picked === check.answer;
   return (
     <div className="pl-xp__turn">
-      <span className="pl-xp__lab">REGISTER · ONE QUESTION</span>
+      <span className="pl-xp__lab">Quick check</span>
       <p className="pl-xp__q">{check.question}</p>
       <div className="pl-xp__opts" role="group" aria-label="Your answer">
         {check.options.map((opt, k) => (
@@ -149,7 +148,6 @@ function Turn({ check, picked, onPick }) {
           </button>
         ))}
       </div>
-      {right ? <Stamp tone="lit" rotate={-8} className="pl-xp__lit">LIT</Stamp> : null}
     </div>
   );
 }

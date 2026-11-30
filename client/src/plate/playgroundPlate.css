@@ -114,7 +114,7 @@
 .pg-row__pattern { font-size: var(--pl-t-pg-13); color: var(--pl-ink-soft); }
 .pg-totals { display: flex; flex-wrap: wrap; gap: 12px 28px; margin: 0 0 14px; }
 .pg-totals div { display: flex; flex-direction: column; }
-.pg-totals dt { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); text-transform: uppercase; }
+.pg-totals dt { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
 .pg-totals dd { margin: 0; font-family: var(--pl-serif); font-size: var(--pl-t-pg-32); }
 
 @media (max-width: 720px) {

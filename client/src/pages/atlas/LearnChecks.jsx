@@ -15,14 +15,14 @@ export function Explain({ id, question, saved, signedIn, onExplain }) {
   return (
     <li className="pl-gz-check" data-learn-checkpoint={id} data-done={saved ? "" : undefined}>
       <label className="pl-gz-check__q" htmlFor={`gz-exp-${id}`}>{question}</label>
-      <textarea id={`gz-exp-${id}`} className="pl-gz-check__box" value={text} data-learn-explain={id} placeholder="Explain it in your own words, as if teaching a friend (25 words or more)"
+      <textarea id={`gz-exp-${id}`} className="pl-gz-check__box" value={text} data-learn-explain={id} placeholder="Write a short answer (25 words or more)"
         onChange={(e) => { setText(e.target.value); setSay(""); }}
         onPaste={(e) => { const v = pasteVerdict(e.clipboardData?.getData("text") || ""); if (v.refused) { e.preventDefault(); setSay(v.message); } else setPasted((p) => Math.max(p, v.words)); }}/>
       <div className="pl-gz-check__foot">
-        <span aria-live="polite">{say || (saved ? `Explained · ${words} words` : `${words} of ${EXPLAIN_MIN_WORDS} words`)}</span>
+        <span aria-live="polite">{say || (saved ? `Answered · ${words} words` : `${words} of ${EXPLAIN_MIN_WORDS} words`)}</span>
         <button type="button" className="pl-btn" disabled={words < EXPLAIN_MIN_WORDS || text === saved?.text} data-learn-save={id}
-          onClick={async () => { const r = await onExplain(id, text, pasted); setSay(r?.ok ? "Saved. The square lights when every checkpoint is explained." : r?.message || "Could not save it just now."); if (r?.ok) setPasted(0); }}>
-          {saved ? "Save my changes" : "Save my explanation"}</button>
+          onClick={async () => { const r = await onExplain(id, text, pasted); setSay(r?.ok ? "Saved. The square fills in when every question is answered." : r?.message || "Could not save it just now."); if (r?.ok) setPasted(0); }}>
+          {saved ? "Save my changes" : "Save my answer"}</button>
       </div>
     </li>
   );
@@ -33,7 +33,7 @@ export function BuildLink({ step, saved, onBuild, signedIn = true }) {
   const [say, setSay] = useState("");
   return (
     <div data-learn-build={step}>
-      <p className="pl-gz-empty">This entry asks you to build something. Link it (a repository or a live demo) to light it.</p>
+      <p className="pl-gz-empty">This lesson ends with something to build. Add a link to it (a repository or a live demo) to finish the lesson.</p>
       {signedIn ? <div className="pl-gz-build">
         <select className="pl-gz-input" value={kind} onChange={(e) => setKind(e.target.value)} aria-label="What the link is"><option value="repository">Repository</option><option value="demo">Live demo</option></select>
         <input type="url" className="pl-gz-input pl-gz-input--grow" value={url} onChange={(e) => { setUrl(e.target.value); setSay(""); }} placeholder="https://github.com/you/your-project" aria-label="The link to what you built"/>

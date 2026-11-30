@@ -69,7 +69,7 @@ export function lessonStateLine(st) {
 export function earnChecklist(st) {
   const rows = [];
   if (st.toOpen > 0) rows.push({ key: "opened", text: `Open the material · ${st.opened} of ${st.toOpen}`, done: st.opened === st.toOpen });
-  if (st.checkpoints > 0) rows.push({ key: "explained", text: `Explain each idea in your own words · ${st.explained} of ${st.checkpoints}`, done: st.explained === st.checkpoints });
+  if (st.checkpoints > 0) rows.push({ key: "explained", text: `Answer each lesson question · ${st.explained} of ${st.checkpoints}`, done: st.explained === st.checkpoints });
   if (st.build) rows.push({ key: "built", text: "Do the build", done: !!st.built });
   return rows;
 }

@@ -33,6 +33,7 @@
   --pl-on-clay: #FFFFFF;
   --pl-poster: #111111;           /* field-note posters only */
   --pl-poster-hi: #FACC15;
+  --pl-on-poster: #FFFFFF;        /* D205 (1): text on a field-note poster — the poster stays #111 in every theme, so its text stays white (--pl-on-clay turns dark in Dusk / Night) */
 
   /* ── Region palettes I–VIII: colour · tint · ring (report § Color) ── */
   --pl-r1: #C2593A; --pl-r1-tint: #FBEFEA; --pl-r1-ring: #F6E1D8;
@@ -369,6 +370,25 @@
   --pl-r7-tint: light-dark(#F5EFE5, color-mix(in srgb, #7A5A2A 24%, var(--c-canvas, #1B1B1B))); --pl-r7-ring: light-dark(#EFE6D6, color-mix(in srgb, #7A5A2A 24%, var(--c-canvas, #1B1B1B)));
   --pl-r8: light-dark(#5A5F2E, color-mix(in srgb, #5A5F2E 50%, var(--c-ink, #FFFFFF)));
   --pl-r8-tint: light-dark(#F1F2E8, color-mix(in srgb, #5A5F2E 24%, var(--c-canvas, #1B1B1B))); --pl-r8-ring: light-dark(#E9EBDB, color-mix(in srgb, #5A5F2E 24%, var(--c-canvas, #1B1B1B)));
+  /* ⭐ D205 (1) (owner 11-29: "more confusing with the contrasting themes") · ONE THEME PER PAGE: in a dark scheme the plate's
+     drawings, terrain bands and ruled cards turn with the page, exactly as the Night face's table does (deep → mid ramps,
+     dark card paper) — before this a Dusk page drew light-teal hills and cream catalogue cards under the theme's white ink. */
+  --pl-i-0: light-dark(#FBEDE8, #522619); --pl-i-1: light-dark(#F6DFD8, #70311F); --pl-i-2: light-dark(#F2CEC3, #70311F); --pl-i-3: light-dark(#EBB8A9, #954128); --pl-i-4: light-dark(#DF9C88, #954128); --pl-i-5: light-dark(#CB7C65, #C2593A); --pl-i-6: light-dark(#C2593A, #C2593A); --pl-i-7: light-dark(#954128, #CB7C65); --pl-i-8: light-dark(#70311F, #CB7C65); --pl-i-9: light-dark(#522619, #DF9C88);
+  --pl-ii-0: light-dark(#EEEFFD, #282160); --pl-ii-1: light-dark(#E1E2FA, #372D82); --pl-ii-2: light-dark(#D2D4F8, #372D82); --pl-ii-3: light-dark(#BEC1F3, #4B3FA8); --pl-ii-4: light-dark(#A5A7EB, #4B3FA8); --pl-ii-5: light-dark(#8A8ADB, #6B66C9); --pl-ii-6: light-dark(#6B66C9, #6B66C9); --pl-ii-7: light-dark(#4B3FA8, #8A8ADB); --pl-ii-8: light-dark(#372D82, #8A8ADB); --pl-ii-9: light-dark(#282160, #A5A7EB);
+  --pl-iii-0: light-dark(#FBF1EA, #4A2211); --pl-iii-1: light-dark(#F5E2D6, #6B3119); --pl-iii-2: light-dark(#EFD0BE, #6B3119); --pl-iii-3: light-dark(#E6BA9F, #8F4122); --pl-iii-4: light-dark(#D99C78, #8F4122); --pl-iii-5: light-dark(#C97F55, #B4532A); --pl-iii-6: light-dark(#B4532A, #B4532A); --pl-iii-7: light-dark(#8F4122, #C97F55); --pl-iii-8: light-dark(#6B3119, #C97F55); --pl-iii-9: light-dark(#4A2211, #D99C78);
+  --pl-iv-0: light-dark(#E9EEF4, #0F1E36); --pl-iv-1: light-dark(#DCE4EE, #16294A); --pl-iv-2: light-dark(#CDD8E7, #16294A); --pl-iv-3: light-dark(#B9C8DC, #1F3A63); --pl-iv-4: light-dark(#9FB3CE, #1F3A63); --pl-iv-5: light-dark(#7F96B6, #5D79A3); --pl-iv-6: light-dark(#5D79A3, #5D79A3); --pl-iv-7: light-dark(#1F3A63, #7F96B6); --pl-iv-8: light-dark(#16294A, #7F96B6); --pl-iv-9: light-dark(#0F1E36, #9FB3CE);
+  --pl-v-0: light-dark(#F4EEF5, #3B2140); --pl-v-1: light-dark(#EBE1ED, #502D57); --pl-v-2: light-dark(#E1D1E4, #502D57); --pl-v-3: light-dark(#D3BDD7, #6A3E73); --pl-v-4: light-dark(#C0A3C6, #6A3E73); --pl-v-5: light-dark(#A986B0, #8E6396); --pl-v-6: light-dark(#8E6396, #8E6396); --pl-v-7: light-dark(#6A3E73, #A986B0); --pl-v-8: light-dark(#502D57, #A986B0); --pl-v-9: light-dark(#3B2140, #C0A3C6);
+  --pl-vi-0: light-dark(#EBF1F3, #183C45); --pl-vi-1: light-dark(#DCE7EA, #20515D); --pl-vi-2: light-dark(#C9DBE0, #20515D); --pl-vi-3: light-dark(#B2CBD2, #2F6B7A); --pl-vi-4: light-dark(#93B5BF, #2F6B7A); --pl-vi-5: light-dark(#729CA7, #497F8D); --pl-vi-6: light-dark(#497F8D, #497F8D); --pl-vi-7: light-dark(#2F6B7A, #729CA7); --pl-vi-8: light-dark(#20515D, #729CA7); --pl-vi-9: light-dark(#183C45, #93B5BF);
+  --pl-vii-0: light-dark(#F4EFEA, #453115); --pl-vii-1: light-dark(#EBE3DA, #5D431C); --pl-vii-2: light-dark(#E0D5C7, #5D431C); --pl-vii-3: light-dark(#D3C3AE, #7A5A2A); --pl-vii-4: light-dark(#C0AB8E, #7A5A2A); --pl-vii-5: light-dark(#A9906D, #8E7045); --pl-vii-6: light-dark(#8E7045, #8E7045); --pl-vii-7: light-dark(#7A5A2A, #A9906D); --pl-vii-8: light-dark(#5D431C, #A9906D); --pl-vii-9: light-dark(#453115, #C0AB8E);
+  --pl-viii-0: light-dark(#F0F1EB, #313417); --pl-viii-1: light-dark(#E4E6DB, #434720); --pl-viii-2: light-dark(#D7D9C9, #434720); --pl-viii-3: light-dark(#C5C8B2, #5A5F2E); --pl-viii-4: light-dark(#AEB293, #5A5F2E); --pl-viii-5: light-dark(#939873, #757A4D); --pl-viii-6: light-dark(#757A4D, #757A4D); --pl-viii-7: light-dark(#5A5F2E, #939873); --pl-viii-8: light-dark(#434720, #939873); --pl-viii-9: light-dark(#313417, #AEB293);
+  --pl-at-start-tint: light-dark(#EEF4F1, color-mix(in srgb, #7DB39A 18%, #161412)); --pl-at-master-tint: light-dark(#F3ECF4, color-mix(in srgb, #C0A3C6 18%, #161412));
+  --pl-at-card-paper: light-dark(#FFFDF8, color-mix(in srgb, var(--c-surface-solid, #262220) 88%, var(--c-ink, #EFE8E0))); --pl-at-card-line: light-dark(#E8E1D8, var(--c-border, #3A3430));
+  --pl-at-stamp-ground: color-mix(in srgb, var(--pl-at-card-paper) 85%, transparent);
+  --pl-r4-plate: light-dark(#C9D2DF, #1F2A3A); --pl-contour-1: light-dark(#CDBFB3, #3A3430); --pl-contour-2: light-dark(#D9CBBE, #332E2A); --pl-road: light-dark(#C9BFB6, #4A433D);
+  --pl-lit-deep: light-dark(#2F5446, #9FD3BE); --pl-lit-soft: light-dark(#9FD3BE, #2F5446);
+  /* the ink footer / ink volumes column and the navy callout: their light-literal text read 1.4 : 1 once ink turned light */
+  --pl-at-foot: color-mix(in srgb, var(--pl-on-ink) 85%, var(--pl-ink)); --pl-at-foot-dim: color-mix(in srgb, var(--pl-on-ink) 70%, var(--pl-ink));
+  --pl-at-navy-k: color-mix(in srgb, var(--pl-on-clay) 80%, var(--pl-r4)); --pl-at-arrow: light-dark(#F2C14E, var(--pl-on-clay));
 }
 
 /* Region palettes a page or a component can wear. Clay (I) is a REGION here only on Atlas pages — never a sector. */
@@ -427,4 +447,5 @@
   --pl-at-card-paper: #2A2522; --pl-at-card-line: #3A3430; --pl-at-stamp-ground: color-mix(in srgb, #2A2522 85%, transparent);
   --pl-r4-plate: #1F2A3A; --pl-contour-1: #3A3430; --pl-contour-2: #332E2A; --pl-road: #4A433D;
   --pl-lit-deep: #9FD3BE; --pl-lit-soft: #2F5446;
+  --pl-at-arrow: var(--pl-on-clay);   /* D205 (1): the navy callout is light here — a yellow arrow on it read 1.3 : 1 */
 }

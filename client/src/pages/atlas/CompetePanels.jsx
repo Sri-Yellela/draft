@@ -76,7 +76,7 @@ export function ChallengesPanel({ base }) {
   };
   return (
     <div className="atl-pan cmp" data-atlas-panel-body="challenges">
-      <PanelHead eyebrow="Compete" title="Challenges" lead={c?.rule || "Challenges earn no points — points come only from proof."} />
+      <PanelHead eyebrow="Compete" title="Challenges" lead={c?.rule || "Challenges earn no points."} />
       {err && <p className="atl__quiet" role="alert">{err}</p>}
       {run && <Runner start={run} onDone={() => load()} />}
       {run && <p><button type="button" className="atl__link" onClick={() => setRun(null)}>Back to challenges</button></p>}

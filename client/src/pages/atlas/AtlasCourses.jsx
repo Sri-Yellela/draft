@@ -69,7 +69,7 @@ export function SlotsScene({ state, region = "III" }) {
         return <g key={`f${j}`}><path className="co-drop" d={`M${pt(a)} L${pt(b)}`}/><IsoBox x={sx(k.slot) + 0.1} y={0.1} z={2.15} w={0.8} d={0.8} h={0.8} label={k.key} hot/></g>;
       })}
       {tagAt ? <g><rect className="co-scene-tag" x={tagAt[0].toFixed(1)} y={(tagAt[1] - 16).toFixed(1)} width="150" height="26" rx="6"/><text className="co-scene-tagtext" x={(tagAt[0] + 75).toFixed(1)} y={(tagAt[1] + 1).toFixed(1)}>{state.tag}</text></g> : null}
-      <text className="co-scene-kicker" x="20" y="30">PL. {region} · A TABLE OF {size} SLOTS</text>
+      <text className="co-scene-kicker" x="20" y="30">Region {region} · a table of {size} slots</text>
     </svg>
   );
 }
@@ -85,13 +85,13 @@ export function CoursesPage({ base }) {
   if (!data) return <PlateRoot className="co-page"><Skeleton label="Loading the courses" lines={5}/></PlateRoot>;
   return (
     <PlateRoot className="co-page" data-plate-page="courses">
-      <header className="co-head"><span className="co-k">ATLAS · COURSES · START ANYWHERE · NOTHING IS LOCKED</span><h1 className="co-title">Courses</h1></header>
+      <header className="co-head"><span className="co-k">Atlas · start any lesson, nothing is locked</span><h1 className="co-title">Courses</h1></header>
       {data.courses.length ? data.courses.map((c) => (
-        <GzCard key={c.id} title={`COURSE · ${c.sections.length} SECTIONS · ${c.total} LESSONS${c.draft ? " · DRAFT" : ""}`} right={`${c.done} OF ${c.total} DONE`}>
+        <GzCard key={c.id} title={`Course · ${c.sections.length} sections · ${c.total} lessons${c.draft ? " · draft" : ""}`} right={`${c.done} of ${c.total} done`}>
           <Link className="co-course-link" to={`${base}/courses/${c.id}`}>{c.title}</Link>
           <p className="co-line">{c.line}</p>
         </GzCard>
-      )) : <Drawer kicker="COMING SOON" title="The first course is almost ready." text="Data structures and algorithms — 12 sections, 82 lessons, each walked through one step at a time."/>}
+      )) : <Drawer kicker="Coming soon" title="The first course is almost ready." text="Data structures and algorithms — 12 sections, 82 lessons, each walked through one step at a time."/>}
     </PlateRoot>
   );
 }
@@ -144,7 +144,7 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
     <div className="co-course">
       <header className="co-chead">
         <div className="co-chead__main">
-          <span className="co-k co-k--region co-k--10">COURSE · {c.sections.length} SECTIONS · {c.total} LESSONS · PL. III ALGORITHMS{c.draft ? " · DRAFT" : ""}</span>
+          <span className="co-k co-k--region co-k--10">Course · {c.sections.length} sections · {c.total} lessons · region III, algorithms{c.draft ? " · draft" : ""}</span>
           <h1 className="co-chead__title">{c.title}</h1>
           <p className="co-chead__lead">{c.line}</p>
           <div className="co-map" role="img" aria-label={`${c.done} of ${c.total} lessons done${place ? `; you are on section ${two(place.s.n)}, lesson ${place.s.lessons.indexOf(place.l) + 1}` : ""}`}>
@@ -153,7 +153,7 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
                 <span className="co-map__sqs">{statesOf(s.lessons, (l) => l.id === hereId).map((st, k) => <Sq key={k} s={st} size={10}/>)}</span></span>
             ))}
           </div>
-          <span className="co-k co-k--10">{c.done} OF {c.total} LESSONS DONE · A LESSON IS DONE WHEN YOU’VE WALKED ITS STEPS</span>
+          <span className="co-k co-k--10">{c.done} of {c.total} lessons done · a lesson is done when you’ve gone through its steps</span>
         </div>
         <div className="co-chead__nav">
           {place ? <Link className="pl-btn co-btn co-btn--ink" to={lessonHref(place.l)}>Continue · {place.l.title} →</Link> : null}
@@ -163,7 +163,7 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
       <div className="co-course__cols">
         <div className="co-course__main">
           <section className="co-contents" aria-label="The contents">
-            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">THE CONTENTS · {c.sections.length} SECTIONS IN ORDER</span><span className="co-k">START ANYWHERE · NOTHING IS LOCKED</span></div>
+            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Contents · {c.sections.length} sections in order</span><span className="co-k">Start anywhere · nothing is locked</span></div>
             <ol className="co-contents__list">
               {c.sections.map((s) => {
                 const isOpen = open === s.n, minutes = s.lessons.reduce((m, l) => m + (l.minutes || 0), 0);
@@ -175,11 +175,11 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
                       <span className="co-csec__body">
                         <button type="button" className="co-csec__title" aria-expanded={isOpen} onClick={() => onToggle(s.n)}>{s.title}</button>
                         <span className="co-csec__line">{s.line}</span>
-                        <span className="co-k">{s.total} LESSONS · ABOUT {minutes} MIN</span>
+                        <span className="co-k">{s.total} lessons · about {minutes} min</span>
                       </span>
                       <span className="co-csec__count">
                         <span className="co-csec__sqs">{statesOf(s.lessons, (l) => isOpen && l.id === hereId).map((st, k) => <Sq key={k} s={st}/>)}</span>
-                        <span className="co-csec__done" data-s={s.done === s.total ? "done" : isOpen ? "here" : undefined}>{s.done === s.total ? "DONE · " : ""}{s.done} / {s.total}</span>
+                        <span className="co-csec__done" data-s={s.done === s.total ? "done" : isOpen ? "here" : undefined}>{s.done === s.total ? "Done · " : ""}{s.done} of {s.total}</span>
                       </span>
                       <button type="button" className="co-csec__chev" aria-label={isOpen ? `Close ${s.title}` : `Open ${s.title}`} aria-expanded={isOpen} onClick={() => onToggle(s.n)}>›</button>
                     </div>
@@ -194,7 +194,7 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
                                 <span className="co-crow__n">{two(s.n)}.{i + 1}</span>
                                 {l.steps ? <Link className="co-crow__title" to={lessonHref(l)}>{l.title}</Link> : <span className="co-crow__title" data-soon="">{l.title}</span>}
                                 <span className="co-crow__sqs">{Array.from({ length: l.steps || 0 }, (_, k) => <Sq key={k} size={9} s={st === "walked" ? "done" : st === "here" ? (k < l.step - 1 ? "done" : k === l.step - 1 ? "here" : "ahead") : "ahead"}/>)}</span>
-                                <span className="co-crow__state">{st === "walked" ? "DONE" : st === "here" && l.step ? `STEP ${l.step} OF ${l.steps}` : l.steps ? `${l.steps} STEPS · ${l.minutes} MIN` : "BEING WRITTEN"}</span>
+                                <span className="co-crow__state">{st === "walked" ? "Done" : st === "here" && l.step ? `Step ${l.step} of ${l.steps}` : l.steps ? `${l.steps} steps · ${l.minutes} min` : "Being written"}</span>
                                 {st === "here" ? <Link className="pl-btn co-btn co-btn--ink co-btn--flat" to={lessonHref(l)}>Continue →</Link> : null}
                               </li>
                             );
@@ -209,23 +209,23 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
           </section>
         </div>
         <aside className="co-course__rail" aria-label="About this course">
-          {place ? <RailCard title="YOUR PLACE" tone="region">
-            <span className="co-k co-k--region">{two(place.s.n)} {place.s.title.toUpperCase()} · LESSON {place.s.lessons.indexOf(place.l) + 1}{place.l.step ? ` · STEP ${place.l.step} OF ${place.l.steps}` : ""}</span>
+          {place ? <RailCard title="Where you are" tone="region">
+            <span className="co-k co-k--region">{two(place.s.n)} {place.s.title} · lesson {place.s.lessons.indexOf(place.l) + 1}{place.l.step ? ` · step ${place.l.step} of ${place.l.steps}` : ""}</span>
             <span className="co-rail-card__title">{place.l.title}</span>
             {place.nextUp ? <span className="co-rail-card__line">Next up: {place.nextUp}</span> : null}
             <span className="co-csec__sqs co-csec__sqs--left">{Array.from({ length: place.l.steps || 0 }, (_, k) => <Sq key={k} size={11} s={k < (place.l.step || 1) - 1 ? "done" : k === (place.l.step || 1) - 1 ? "here" : "ahead"}/>)}</span>
             <Link className="pl-btn co-btn co-btn--ink" to={lessonHref(place.l)}>Continue →</Link>
           </RailCard> : null}
-          <RailCard title="PRACTISE AS YOU GO · THE PLAYGROUND" tone="play">
+          <RailCard title="Practise in the Playground" tone="play">
             <span className="co-rail-card__text">Each section has two problems in the Playground.{place ? ` ${place.s.title}’s:` : ""}</span>
-            {practice.map((p) => <Link key={p.id} className="co-rail-row" to={`/app/playground/${p.id}`}><b>{p.title}</b><span className="co-rail-row__k" data-d={p.difficulty}>{p.difficulty.toUpperCase()} · {p.status ? p.status.toUpperCase() : "NEW"}</span></Link>)}
+            {practice.map((p) => <Link key={p.id} className="co-rail-row" to={`/app/playground/${p.id}`}><b>{p.title}</b><span className="co-rail-row__k" data-d={p.difficulty}>{p.difficulty} · {p.status ? p.status : "new"}</span></Link>)}
           </RailCard>
-          {words.length ? <RailCard title="THE WORDS IT TEACHES">
-            <span className="co-rail-card__text">Every lesson links the Gazetteer entries it explains — {words.length} in this course.</span>
+          {words.length ? <RailCard title="Terms it teaches">
+            <span className="co-rail-card__text">Each lesson links to the Gazetteer entries it covers — {words.length} in this course.</span>
             <span className="co-onward__words">{words.slice(0, 6).map((w) => <Link key={w} className="co-onward__word" to={`${base}/gazetteer/${w}`}>{w.replace(/-/g, " ")}</Link>)}</span>
           </RailCard> : null}
-          {others.length ? <RailCard title="OTHER COURSES">
-            {others.map((o) => <Link key={o.id} className="co-rail-other" to={`${base}/courses/${o.id}`}><span className="co-rail-other__title">{o.title}</span><span className="co-k">{o.sections.length} SECTIONS · {o.total} LESSONS{o.plates ? ` · ${o.plates}` : ""}</span></Link>)}
+          {others.length ? <RailCard title="Other courses">
+            {others.map((o) => <Link key={o.id} className="co-rail-other" to={`${base}/courses/${o.id}`}><span className="co-rail-other__title">{o.title}</span><span className="co-k">{o.sections.length} sections · {o.total} lessons{o.plates ? ` · ${o.plates}` : ""}</span></Link>)}
           </RailCard> : null}
         </aside>
       </div>
@@ -306,7 +306,7 @@ function TableSoFar({ state }) {
   const empty = Array.from({ length: size }, (_, i) => i).filter((i) => !at(i).length).length;
   return (
     <section className="co-panel co-sofar" aria-label="The table so far">
-      <div className="co-panel__strip"><span className="co-k co-k--ink">THE TABLE SO FAR</span></div>
+      <div className="co-panel__strip"><span className="co-k co-k--ink">The table so far</span></div>
       <div className="co-sofar__grid">
         {Array.from({ length: size }, (_, i) => (
           <div key={i} className="co-sofar__slot">
@@ -335,7 +335,7 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
       <div className="co-lesson-main">
         <header className="co-lhead">
           <div className="co-lhead__main">
-            <span className="co-k co-k--region co-k--10">COURSE · {outlined(s.n)} {s.title.toUpperCase()}{nth ? ` · LESSON ${nth} OF ${ofLessons.length}` : ""}</span>
+            <span className="co-k co-k--region co-k--10">Course · {outlined(s.n)} {s.title}{nth ? ` · lesson ${nth} of ${ofLessons.length}` : ""}</span>
             <h1 className="co-lhead__title">{l.title}</h1>
             <div className="co-lhead__facts">
               <span className="pl-gz-plate" data-region={data.course.region === "VI" ? "III" : (data.course.region || "III")}>PL. III</span>
@@ -350,7 +350,7 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
         </header>
         <section className="co-scene-card" aria-label="The scene"><Scene scene={st.scene}/></section>
         <nav className="co-strip" aria-label="This lesson's steps">
-          <span className="co-k co-strip__k">IN THIS LESSON</span>
+          <span className="co-k co-strip__k">In this lesson</span>
           {steps.map((x, k) => (
             <button key={k} type="button" title={x.title} className="co-strip__step" data-s={k < i ? "walked" : k === i ? "here" : undefined} aria-current={k === i ? "step" : undefined} onClick={() => onStep(k)}>
               {outlined(k + 1)}{k === i ? <span className="co-strip__t">{x.title}</span> : null}
@@ -358,7 +358,7 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
           ))}
         </nav>
         <section className="co-step" aria-label={`Step ${i + 1} of ${steps.length}`} aria-live="polite">
-          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">STEP {i + 1} / {steps.length}</span><span className="co-step__tag">{st.tag.toUpperCase()}</span></div>
+          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">Step {i + 1} of {steps.length}</span><span className="co-step__tag">{st.tag}</span></div>
           <h2 className="co-step__title">{st.title}</h2>
           {st.say.map((t) => <p key={t} className="co-step__say">{sayWords(t)}</p>)}
           {st.callout ? <div className="co-callout"><span aria-hidden="true" className="co-callout__mark">!</span><span className="co-callout__body"><span className="co-k">{st.callout.kicker}</span><span className="co-callout__text">{st.callout.text}</span></span></div> : null}
@@ -370,7 +370,7 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
         </section>
         <div className="co-pair">
           <section className="co-panel co-code" aria-label="Pseudocode">
-            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">PSEUDOCODE</span><span className="co-k">THIS STEP’S LINES LIT</span></div>
+            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Pseudocode</span><span className="co-k">This step’s lines are highlighted</span></div>
             <pre className="co-code__pre">{st.code.lines.map((line, k) => {
               const c = line.search(/\/\/.*$/);
               return <span key={k} className="co-code__line" data-s={st.code.lit.includes(k + 1) ? "lit" : k + 1 > maxLit && maxLit ? "ahead" : undefined}>
@@ -383,11 +383,11 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
           <span className="co-k co-k--ink">ONWARD</span>
           <div className="co-onward__row">
             {data.practice ? <Link className="co-onward__card co-onward__card--play" to={data.practice.href}>
-              <span className="co-onward__body"><span className="co-k co-k--play">PRACTISE IT · THE PLAYGROUND</span><span className="co-onward__title">{data.practice.title}</span><span className="co-onward__line">{data.practice.line}</span></span>
+              <span className="co-onward__body"><span className="co-k co-k--play">Practise it in the Playground</span><span className="co-onward__title">{data.practice.title}</span><span className="co-onward__line">{data.practice.line}</span></span>
               <span aria-hidden="true" className="co-onward__go">GO →</span></Link> : null}
-            {l.teaches.length ? <div className="co-onward__card"><span className="co-k co-k--ink">LOOK IT UP · THE GAZETTEER</span>
+            {l.teaches.length ? <div className="co-onward__card"><span className="co-k co-k--ink">Look it up in the Gazetteer</span>
               <span className="co-onward__words">{l.teaches.map((t) => <Link key={t} className="co-onward__word" to={`${base}/gazetteer/${t}`}>{t.replace(/-/g, " ")}</Link>)}</span></div> : null}
-            {next ? <Link className="co-onward__card co-onward__card--next" to={lessonHref(next)}><span className="co-k co-k--lit">NEXT LESSON</span><span className="co-onward__title">{next.title}</span>
+            {next ? <Link className="co-onward__card co-onward__card--next" to={lessonHref(next)}><span className="co-k co-k--lit">Next lesson</span><span className="co-onward__title">{next.title}</span>
               <span className="co-onward__line">Lesson {nth + 1} of {ofLessons.length}{next.steps ? ` · ${next.steps} steps` : ""}</span></Link> : null}
           </div>
         </section>
@@ -415,7 +415,7 @@ export function LessonPage({ base, course, id, signedIn = true }) {
   if (err) return <PlateRoot className="co-page"><ErrorLine text={err} onRetry={retry}/></PlateRoot>;
   if (!data) return <PlateRoot className="co-page"><Skeleton label="Loading the lesson" lines={8}/></PlateRoot>;
   if (!steps.length) {
-    return <PlateRoot className="co-page"><Drawer kicker="BEING WRITTEN" title={data.lesson.title} text="This lesson is listed in the course and not written yet."
+    return <PlateRoot className="co-page"><Drawer kicker="Being written" title={data.lesson.title} text="This lesson is listed in the course and not written yet."
       actions={<Link className="pl-btn pl-btn--secondary" to={`${base}/courses/${data.course.id}`}>← The contents</Link>}/></PlateRoot>;
   }
   const lessonHref = (x) => `${base}/courses/${data.course.id}/${x.id}`;
