@@ -190,25 +190,17 @@ export function facetClauses({ nowSec, visitSinceSec = null }) {
         const { joinClause, whereClause, baseArgs } = ctx;
         const cutoff = postedSinceSql(nowSec - 86400);
         const strong = fitBandsSql([FIT_BANDS.options[0].value], { scoreSql: ctx.fitScoreSql ?? FIT_SCORE_SQL });
+        // ⭐ 47r (the 47q audit (d)): the per-role median pay cost ≈ 430 ms vs 95 ms per facets request at 250k (window
+        // functions over every paid row). The counts stay live on every request; the medians — which move slowly — are read
+        // once per filter signature and kept ROLE_MEDIAN_TTL_MS (on the read pool either way, never the main thread).
         const rows = await readerOf(ctx).all(`
-          WITH role_rows AS (
-            SELECT jtr.subcategory AS role,
-                   CASE WHEN ${cutoff.sql} THEN 1 ELSE 0 END AS fresh,
-                   CASE WHEN ${strong} THEN 1 ELSE 0 END AS strong,
-                   CASE WHEN sj.salary_period = 'annual' THEN
-                     (COALESCE(sj.salary_min_usd, sj.salary_max_usd) + COALESCE(sj.salary_max_usd, sj.salary_min_usd)) / 2.0
-                   END AS pay
-            ${joinClause} JOIN job_taxonomy jtr ON jtr.job_id = sj.job_id ${whereClause}
-          ), paid AS (
-            SELECT role, pay, ROW_NUMBER() OVER (PARTITION BY role ORDER BY pay) AS rn,
-                   COUNT(*) OVER (PARTITION BY role) AS n
-            FROM role_rows WHERE pay > 0
-          ), median AS (
-            SELECT role, AVG(pay) AS pay FROM paid WHERE rn IN ((n + 1) / 2, (n + 2) / 2) GROUP BY role
-          )
-          SELECT r.role AS s, COUNT(*) AS n, SUM(r.fresh) AS fresh, SUM(r.strong) AS strong, m.pay AS medianPay
-          FROM role_rows r LEFT JOIN median m ON m.role = r.role GROUP BY r.role
+          SELECT jtr.subcategory AS s, COUNT(*) AS n,
+                 SUM(CASE WHEN ${cutoff.sql} THEN 1 ELSE 0 END) AS fresh,
+                 SUM(CASE WHEN ${strong} THEN 1 ELSE 0 END) AS strong
+          ${joinClause} JOIN job_taxonomy jtr ON jtr.job_id = sj.job_id ${whereClause} GROUP BY jtr.subcategory
         `, [...cutoff.params, ...baseArgs]);
+        const medians = await roleMedians(ctx.read ?? ctx.db, readerOf(ctx), joinClause, whereClause, baseArgs);
+        for (const row of rows) row.medianPay = medians.get(row.s) ?? null;
         const by = new Map(rows.map((row) => [row.s, row]));
         return Object.fromEntries(opts.flatMap((o, i) => {
           const row = by.get(o.value);
@@ -218,6 +210,40 @@ export function facetClauses({ nowSec, visitSinceSec = null }) {
       },
     },
   ];
+}
+
+// ⭐ 47r · THE ROLE MEDIANS, CACHED per filter signature (the audit's (d)): computed with window functions over the paid rows
+// once, then served from memory for ROLE_MEDIAN_TTL_MS. Bounded (ROLE_MEDIAN_MAX signatures, oldest out first).
+export const ROLE_MEDIAN_TTL_MS = 10 * 60 * 1000;
+const ROLE_MEDIAN_MAX = 200;
+const roleMedianCaches = new WeakMap();   // one cache per database / read pool
+export function clearRoleMedianCache(owner) { if (owner) roleMedianCaches.delete(owner); }
+async function roleMedians(owner, reader, joinClause, whereClause, baseArgs) {
+  let roleMedianCache = owner && typeof owner === "object" ? roleMedianCaches.get(owner) : null;
+  if (!roleMedianCache) { roleMedianCache = new Map(); if (owner && typeof owner === "object") roleMedianCaches.set(owner, roleMedianCache); }
+  const key = `${joinClause}|${whereClause}|${JSON.stringify(baseArgs)}`;
+  const hit = roleMedianCache.get(key);
+  if (hit && Date.now() - hit.at < ROLE_MEDIAN_TTL_MS) return hit.by;
+  let rows = [];
+  try {
+    rows = await reader.all(`
+      WITH paid AS (
+        SELECT jtr.subcategory AS role,
+               CASE WHEN sj.salary_period = 'annual' THEN
+                 (COALESCE(sj.salary_min_usd, sj.salary_max_usd) + COALESCE(sj.salary_max_usd, sj.salary_min_usd)) / 2.0
+               END AS pay
+        ${joinClause} JOIN job_taxonomy jtr ON jtr.job_id = sj.job_id ${whereClause}
+      ), ranked AS (
+        SELECT role, pay, ROW_NUMBER() OVER (PARTITION BY role ORDER BY pay) AS rn, COUNT(*) OVER (PARTITION BY role) AS n
+        FROM paid WHERE pay > 0
+      )
+      SELECT role, AVG(pay) AS pay FROM ranked WHERE rn IN ((n + 1) / 2, (n + 2) / 2) GROUP BY role
+    `, baseArgs);
+  } catch { rows = []; }
+  const by = new Map(rows.map((r) => [r.role, r.pay]));
+  if (roleMedianCache.size >= ROLE_MEDIAN_MAX) roleMedianCache.delete(roleMedianCache.keys().next().value);
+  roleMedianCache.set(key, { at: Date.now(), by });
+  return by;
 }
 
 const withoutKeys = (query, keys) => {
