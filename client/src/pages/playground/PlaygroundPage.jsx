@@ -41,8 +41,9 @@ function ProblemRow({ p }) {
 
 function ProblemList({ problems, drafts, view }) {
   if (!problems.length) {
-    return <Drawer kicker="WAITING ON REVIEW" title="The problems are written and waiting for the owner's review."
-      text={drafts ? `${drafts} problems, each with its tests and its solution in JavaScript and Python, go live once they're approved.` : "Nothing here yet."}/>;
+    // ⛔ 47q audit: a visitor's words — the review is ours, not theirs to wait on
+    return <Drawer kicker="COMING SOON" title="The first problems are almost ready."
+      text={drafts ? `${drafts} problems, two for every pattern in the Atlas, each with its tests and a worked solution in JavaScript and Python.` : "Nothing here yet."}/>;
   }
   if (view === "pattern") {
     return (

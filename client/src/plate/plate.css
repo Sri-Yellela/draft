@@ -1367,9 +1367,10 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-finder__sentence { display: flex; flex-direction: column; gap: 14px; }
 .pl-finder__row { position: relative; display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-end; }
 .pl-finder__text { flex: 1 1 760px; margin: 0; font-family: var(--pl-serif); font-style: italic; font-size: var(--pl-t-pg-40); line-height: 1.25; color: var(--pl-ink); }
-.pl-finder__word { all: unset; cursor: pointer; color: var(--pl-iv-7); text-decoration: underline; text-decoration-style: dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.pl-finder__count { font: inherit; color: var(--pl-iv-7); text-decoration: underline; text-decoration-style: dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; }
-.pl-finder__word[aria-expanded="true"] { background: var(--pl-iv-0); }
+/* ⛔ 47q audit: the live words wear region IV's colour (--pl-r4 = the sketch's #1F3A63 on paper, lifted toward the ink in a dark theme) — --pl-iv-7 stayed navy on a dark canvas */
+.pl-finder__word { all: unset; cursor: pointer; color: var(--pl-r4); text-decoration: underline; text-decoration-style: dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.pl-finder__count { font: inherit; color: var(--pl-r4); text-decoration: underline; text-decoration-style: dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+.pl-finder__word[aria-expanded="true"] { background: var(--pl-r4-tint); }
 .pl-finder__word:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
 .pl-finder__deck { all: unset; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 10px; min-height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 12px;
   border: 1.5px solid var(--pl-ink); background: var(--pl-card); color: var(--pl-ink); font-weight: 800; font-size: var(--pl-t-pg-14); box-shadow: var(--pl-s3-clay); }

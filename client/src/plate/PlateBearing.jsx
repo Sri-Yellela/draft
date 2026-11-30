@@ -33,7 +33,7 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
   finder = false, scope = "all", onScope = null, aside = null, count = null, sector = null }) {
   const { verb, slots } = sentenceParts(params, { defaultDomain, nothingMatches });
   if (finder) {
-    const words = (s) => {
+    const words = (s, after = null) => {
       const expanded = open === s.key;
       return (
         <Fragment key={s.key}>
@@ -41,10 +41,12 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
           <button type="button" className="pl-finder__word" data-slot={s.key} data-word={s.key}
             aria-pressed={s.active || !!s.clause.floor} aria-expanded={expanded} aria-controls={expanded ? PANEL_ID : undefined}
             title={`${s.clause.label} — ${expanded ? "close its options" : "change it"}`} onClick={() => onToggle?.(s.key)}>{s === slots[0] ? String(s.text).toLowerCase() : s.text}</button>
-          {s.noun ? ` ${s.noun}` : ""}
+          {after}{s.noun ? ` ${s.noun}` : ""}
         </Fragment>
       );
     };
+    const countWord = Number.isFinite(count) ? <> <span className="pl-finder__count" data-word="count">{count.toLocaleString("en-US")}</span></> : null;
+    const allRole = Number.isFinite(count) && String(slots[0]?.text || "").toLowerCase() === "all";
     const sc = SCOPE_WORDS.find(([k]) => k === scope) || SCOPE_WORDS[0];
     const next = SCOPE_WORDS[(SCOPE_WORDS.indexOf(sc) + 1) % SCOPE_WORDS.length];
     return (
@@ -52,9 +54,10 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
         <div className="pl-finder__row">
           <p className="pl-finder__text" id={SENTENCE_ID} data-board-headline="" data-nothing-matches={nothingMatches ? "true" : "false"}>
             {/* the live count and the role's sector ride in the sentence (the board: "discovering 1,204 frontend roles in software engineering …") */}
-            <span>{verb}</span>{Number.isFinite(count) ? <> <span className="pl-finder__count" data-word="count">{count.toLocaleString("en-US")}</span></> : null}
-            {slots.slice(0, 1).map(words)}{sector ? <> in <button type="button" className="pl-finder__word" data-word="sector" title="The sector — pick another role" onClick={() => onToggle?.(slots[0]?.key)}>{sector.toLowerCase()}</button></> : null}
-            {slots.slice(1).map(words)}, from{" "}
+            {/* ⛔ 47q audit: with no role picked the count follows the word — "discovering all 746 roles", never "746 all roles" */}
+            <span>{verb}</span>{Number.isFinite(count) && !allRole ? countWord : null}
+            {slots.slice(0, 1).map((x) => words(x, allRole ? countWord : null))}{sector ? <> in <button type="button" className="pl-finder__word" data-word="sector" title="The sector — pick another role" onClick={() => onToggle?.(slots[0]?.key)}>{sector.toLowerCase()}</button></> : null}
+            {slots.slice(1).map((x) => words(x))}, from{" "}
             <button type="button" className="pl-finder__word" data-word="scope" data-scope={sc[0]} title={`Which postings — now ${sc[1]}; press for ${next[1]}`}
               onClick={() => onScope?.(next[0])}>{sc[1]}</button>.
           </p>

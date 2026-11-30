@@ -91,7 +91,7 @@ export function CoursesPage({ base }) {
           <Link className="co-course-link" to={`${base}/courses/${c.id}`}>{c.title}</Link>
           <p className="co-line">{c.line}</p>
         </GzCard>
-      )) : <Drawer kicker="WAITING ON REVIEW" title="The first course is written and waiting for the owner's review." text="Data structures and algorithms — 12 sections, 82 lessons — goes live once it's approved."/>}
+      )) : <Drawer kicker="COMING SOON" title="The first course is almost ready." text="Data structures and algorithms — 12 sections, 82 lessons, each walked through one step at a time."/>}
     </PlateRoot>
   );
 }
