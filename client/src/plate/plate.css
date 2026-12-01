@@ -1432,14 +1432,7 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-finder__import:hover { box-shadow: var(--pl-s3); }
 .pl-finder__card { fill: var(--pl-card); stroke: var(--pl-ink); stroke-width: 1.5; }
 .pl-finder__card--top { fill: var(--pl-clay); }
-/* ⛔ 47q audit (e): the panel fits the deck's column (390 px card column; 640 at ≥ 1440, homeDeckColumn) — at 980 the deck sat in its left half — and the scrim is darker so the market under it steps back */
-.pl-deck-sheet { position: fixed; inset: 0; z-index: 58; background: var(--pl-deck-scrim); overflow-y: auto; padding: 32px 16px; box-sizing: border-box; display: flex; justify-content: center; align-items: flex-start; }
-.pl-deck-sheet__panel { width: 100%; max-width: 450px; background: var(--pl-paper); border: 1.5px solid var(--pl-ink); border-radius: 20px; box-shadow: var(--pl-s6-clay); padding: 14px 18px 22px; box-sizing: border-box; }
-@media (min-width: 1440px) { .pl-deck-sheet__panel { max-width: 700px; } }
-/* a posting opened from the deck (the opening sheet, inside the market's stacking) is drawn over it: the deck's sheet steps
-   aside while one is up and is there again, on the same card, after Back (47q audit: the posting opened behind the deck) */
-body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-deck-sheet * { visibility: hidden !important; pointer-events: none !important; }   /* the cards set their own visibility inline */
-.pl-deck-sheet__head { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding-bottom: 10px; }
+/* ⛔ 47s (owner 12-01): the deck sheet (47q-MARKET) is retired — the deck is the right half of the market's split (.pl-market-split__deck) */
 @media (max-width: 720px) { .pl-finder-section { padding: 0 16px 48px; } .pl-finder__text { font-size: var(--pl-t-pg-28); } }
 
 /* ⛔ owner 11-30 ("the filters panel below the filter sentence still has the older design and is also choppy when loaded"): under
@@ -1503,3 +1496,38 @@ body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-
    no box — the bare number is as tall as the 38 px /d and star buttons beside it */
 .pl-bub__match { height: 38px; justify-content: center; align-items: center; border: 0; padding: 0; }
 .pl-bub__pct { font-size: var(--pl-t-bub-pct); line-height: 38px; }   /* owner 11-30: "cut down the font size on the postings to 60%" */
+
+/* ⭐ 47s (owner 12-01: "make the map 50% of the screen and the deck 50 percent and also add a scrollable index wheel of role
+   families") — THE MARKET'S SPLIT: the map (the role-family wheel beside it) the left half, the deck the right half; stacked on a
+   phone. The deck's column keeps the same empty band at the top the dock floats over (the map's --pl-finder-band). */
+.pl-market-split { --pl-split-band: 0px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; padding-inline: var(--pl-gutter); }
+:root[data-dock-place="top"] .pl-market-split { --pl-split-band: 84px; }
+.pl-market-split__mapcol { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
+.pl-market-split__mapcol > .pl-finder { flex: 1 1 auto; min-width: 0; }
+.pl-market-split__mapcol > .pl-finder[data-finder-lod] { padding: 0 0 24px; }
+.pl-market-split__mapcol .pl-finder[data-finder-lod] .pl-finder__facts { left: 50%; top: auto; bottom: 12px; transform: translateX(-50%); width: min(340px, 86%); max-height: 46%; }
+.pl-market-split__deck { min-width: 0; padding-top: calc(var(--pl-split-band) + 8px); display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
+.pl-market-split__deck > .home__deck { width: 100%; max-width: 620px; margin-inline: auto; }
+.pl-wheel { flex: 0 0 176px; display: flex; flex-direction: column; gap: 6px; margin-top: calc(var(--pl-split-band) + 8px); }
+.pl-wheel__k { font-family: var(--pl-mono); font-size: var(--pl-t-mono-xs); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
+.pl-wheel__drum { position: relative; height: 264px; border: var(--pl-line) solid var(--pl-ink); border-radius: var(--pl-r-btn); background: var(--pl-card); overflow: hidden; box-shadow: var(--pl-s1); }
+.pl-wheel__drum:focus-within { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-wheel__list { position: relative; list-style: none; margin: 0; padding: 110px 0; height: 100%; box-sizing: border-box; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, var(--pl-ink) 30%, var(--pl-ink) 70%, transparent); mask-image: linear-gradient(180deg, transparent, var(--pl-ink) 30%, var(--pl-ink) 70%, transparent); }
+.pl-wheel__list::-webkit-scrollbar { display: none; }
+.pl-wheel__item { scroll-snap-align: center; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; cursor: pointer;
+  color: var(--pl-muted); font-size: var(--pl-t-small); transform: scale(.86); transition: transform .18s ease, color .18s ease; }
+.pl-wheel__item[data-near="true"] { transform: scale(.93); }
+.pl-wheel__item[aria-selected="true"] { color: var(--pl-ink); font-weight: 700; transform: none; }
+.pl-wheel__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-wheel__n { flex: 0 0 auto; font-family: var(--pl-mono); font-size: var(--pl-t-mono-xs); }
+.pl-wheel__line { position: absolute; left: 6px; right: 6px; top: 50%; height: 44px; transform: translateY(-50%); box-sizing: border-box; border-top: var(--pl-line) solid var(--pl-clay); border-bottom: var(--pl-line) solid var(--pl-clay); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pl-wheel__item { transition: none; } }
+@media (max-width: 900px) {
+  .pl-market-split { grid-template-columns: minmax(0, 1fr); }
+  .pl-market-split__mapcol { flex-direction: column; align-items: stretch; }
+  .pl-wheel { flex: 0 0 auto; margin-inline: 16px; }
+  .pl-wheel__drum { height: 176px; }
+  .pl-wheel__list { padding: 66px 0; }
+  .pl-market-split__deck { padding-top: 8px; }
+}

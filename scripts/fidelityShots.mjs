@@ -1051,7 +1051,7 @@ const STYLE_PROBES = {
     out.deck = { before, opened, back: state() };
     // ── ⛔ 47q-MARKET (changed on purpose, owner 11-29): a posting's BUBBLE (the Index rows are gone): the same sheet, and Back
     // to the market where it was. The deck is a modal sheet, so it is closed first (Close) and opened again after (THE DECK).
-    q("[data-close-deck]")?.click(); await until(() => !q("[data-deck-stage]")); await wait(200);
+    await wait(200);   // ⛔ 47s: the deck is beside the map (no sheet to close)
     q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.scrollIntoView({ block: "center" }); await wait(300);
     const rowBefore = state();
     q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.click(); await until(() => !!q("[data-opening-over] [data-opening-facts]"));
@@ -1192,7 +1192,7 @@ const STYLE_PROBES = {
       q("[data-opening-over] [data-opening-back]")?.click(); post.closedByBack = await waitFor(gone);
       // ⛔ 47q-MARKET (changed on purpose, owner 11-29): a posting's bubble (the Index rows are gone) opens the same sheet; Back
       // returns to the market with the bubbles. The deck's modal sheet is closed for it and opened again after.
-      q("[data-close-deck]")?.click(); await waitFor(() => !q("[data-deck-stage]"));
+      // ⛔ 47s: the deck is beside the map (no sheet to close)
       for (let i = 0; i < 4 && !sheetUp(); i++) { q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.click(); if (await waitFor(sheetUp, 2500)) break; }
       post.listOpensSheet = sheetUp(); post.listPath = location.pathname;
       esc(); await waitFor(gone); await wait(200);

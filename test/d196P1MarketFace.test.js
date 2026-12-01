@@ -229,7 +229,7 @@ test("D196 P1 · d196ExistingBubblesAndHoverKept — the tabs hold the app's own
   // 47j R2 (changed on purpose): the classic bar and counts strip are deleted (the cartouche carries search, sort and stats)
   for (const piece of ["<BoardBar />", "<BoardCounts />"]) assert.ok(!board.includes(piece), `${piece} is back`);
   // D199 (47h, moved on purpose): the plate market passes the same elements to its ONE section
-  assert.ok(app.includes("<MarketSectionSlot deck={homeDeck} index={homeBoard} />"), "the plate market passes the SAME elements");
+  assert.ok(app.includes("<MarketSplit deck={homeDeck}/><MarketSectionSlot index={homeBoard} />"), "the plate market passes the SAME elements");   // ⛔ 47s (changed on purpose): the deck beside the map
   assert.ok(!app.includes('<div className="home" data-home="">'), "47j R2: the classic grid is deleted");
   const deck = read("client/src/panels/DeckView.jsx");
   assert.ok(deck.includes("if (home && plateMarket) publishFrontCard("), "only the plate market publishes the front card");

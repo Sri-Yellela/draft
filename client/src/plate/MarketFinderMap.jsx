@@ -442,6 +442,69 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
   );
 }
 
+/** ⭐ 47s (owner 12-01: "add a scrollable index wheel of role families to select from") · THE ROLE-FAMILY WHEEL beside the map: the
+ *  map's own sectors (the families — Software engineering, Data …) as a snap-scrolling wheel, biggest first, "All roles" on top.
+ *  The family at the centre line is the one picked: a scroll that settles on one picks it (the same pick as a range clicked on
+ *  the map — onSector), a tap scrolls it to the centre and picks it, ↑ / ↓ step. `picked` (the board's category) keeps the
+ *  wheel on the family in force when the map or the dock changes it. */
+export function RoleFamilyWheel({ sectors, picked = "", onPick }) {
+  const items = [{ id: "", name: "All roles", count: (sectors || []).reduce((n, s) => n + (s.count || 0), 0) },
+    ...[...(sectors || [])].sort((a, b) => b.count - a.count || String(a.name).localeCompare(String(b.name)))];
+  const list = useRef(null);
+  const settle = useRef(0);
+  const steering = useRef(false);   // a scroll WE started (to show `picked`) never picks
+  const at = Math.max(0, items.findIndex((s) => s.id === (picked || "")));
+  const show = useCallback((i, smooth) => {
+    const el = list.current?.children?.[i];
+    if (!el || !list.current) return;
+    const top = Math.max(0, el.offsetTop - (list.current.clientHeight - el.offsetHeight) / 2);
+    if (Math.abs(list.current.scrollTop - top) < 2) return;   // already there: no scroll event will come to clear the flag
+    steering.current = true;
+    list.current.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+  }, []);
+  useEffect(() => { show(at, false); }, [at, items.length, show]);
+  const centred = () => {
+    const box = list.current;
+    if (!box) return -1;
+    const mid = box.scrollTop + box.clientHeight / 2;
+    let best = -1, gap = Infinity;
+    [...box.children].forEach((el, i) => { const d = Math.abs(el.offsetTop + el.offsetHeight / 2 - mid); if (d < gap) { gap = d; best = i; } });
+    return best;
+  };
+  const onScroll = () => {
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => {
+      const i = centred();
+      if (steering.current) { steering.current = false; return; }
+      if (i >= 0 && items[i] && items[i].id !== (picked || "")) onPick?.(items[i].id);
+    }, 160);
+  };
+  useEffect(() => () => clearTimeout(settle.current), []);
+  const choose = (i) => { if (!items[i]) return; show(i, true); if (items[i].id !== (picked || "")) onPick?.(items[i].id); };
+  if (!sectors?.length) return null;
+  return (
+    <div className="pl-wheel" data-family-wheel="">
+      <span className="pl-wheel__k" id="pl-wheel-label">ROLE FAMILIES</span>
+      <div className="pl-wheel__drum">
+        <ul ref={list} className="pl-wheel__list" role="listbox" aria-labelledby="pl-wheel-label" tabIndex={0} onScroll={onScroll}
+          aria-activedescendant={`pl-wheel-${at}`}
+          onKeyDown={(e) => {
+            if (e.key === "ArrowDown") { e.preventDefault(); choose(Math.min(items.length - 1, at + 1)); }
+            else if (e.key === "ArrowUp") { e.preventDefault(); choose(Math.max(0, at - 1)); }
+          }}>
+          {items.map((s, i) => (
+            <li key={s.id || "all"} id={`pl-wheel-${i}`} role="option" aria-selected={i === at} className="pl-wheel__item"
+              data-family={s.id || "all"} data-near={Math.abs(i - at) === 1 ? "true" : undefined} onClick={() => choose(i)}>
+              <span className="pl-wheel__name">{s.name}</span><span className="pl-wheel__n">{fmt.format(s.count || 0)}</span>
+            </li>
+          ))}
+        </ul>
+        <span className="pl-wheel__line" aria-hidden="true"/>
+      </div>
+    </div>
+  );
+}
+
 /** ⛔ owner 11-30: a small role search on the map — type, pick, and the map opens that role's range (the role is committed). */
 function RoleSearch({ roles, onPick }) {
   const [q, setQ] = useState("");

@@ -17,7 +17,8 @@ test("d152OneHomeScreen: /app and /app/jobs both draw the one Home grid — the 
   // 47f: since 47e (D196 P1) the deck and the board are built ONCE as elements (homeDeck, homeBoard) that both the classic
   // grid and the plate market render; the grid draws them in that order, and the pieces live in the two elements.
   // 47j R2 (changed on purpose): the classic grid is deleted — the plate market's one section draws the deck, then the board
-  assert.ok(APP.includes("<MarketSectionSlot deck={homeDeck} index={homeBoard} />"), "the deck comes before the board");
+  // ⛔ 47s (changed on purpose, owner 12-01: "the map 50% … the deck 50 percent"): the deck beside the map (MarketSplit), before the board
+  assert.ok(APP.includes("<MarketSplit deck={homeDeck}/><MarketSectionSlot index={homeBoard} />"), "the deck comes before the board");
   assert.ok(!APP.includes('<div className="home" data-home="">'), "the classic grid is back");
   const body = APP.slice(at(APP, "const homeDeck = ("), at(APP, "    <JobBoardProvider>"));
   assert.ok(body.indexOf("<DeckView") < body.indexOf("<JobsConsole"), "the deck's element is built before the board's");
