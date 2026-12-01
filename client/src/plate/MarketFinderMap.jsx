@@ -578,7 +578,7 @@ function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week
 /** ⛔ owner 12-01 (fifth pass: "remove the map entirely put the sentence right below the find any role search … let the card beside it
  *  show stats of the selected filters just like it is now"): THE FINDER PANEL — the role search, the sentence under it (`sentence`), and
  *  the map's own stats card beside them: the picked role's, else the picked family's, else the whole market's. */
-export function MarketFinderPanel({ sectors = [], mountains = [], picked = null, category = null, week, onPick, onSector, onShow, sentence = null, emptyText = "", preview = null }) {
+export function MarketFinderPanel({ sectors = [], mountains = [], picked = null, category = null, week, onPick, onSector, onShow, sentence = null, emptyText = "", preview = null, tools = null }) {
   // ⭐ 47s (owner 12-01: "stats card should update when we scroll through filters, let the postings lazily update"): a wheel's centre row
   // is previewed here — a role or family row shows that role's / family's card; any other word's row shows the card in force with that
   // option's posting count — and nothing is filtered (the postings move only on a pick)
@@ -604,7 +604,10 @@ export function MarketFinderPanel({ sectors = [], mountains = [], picked = null,
         {mountains.length ? <RoleSearch roles={mountains} onPick={onPick} current={current}/> : <p className="pl-mfp__empty" data-finder-empty="">{emptyText}</p>}
         {sentence}
       </div>
-      {shown && week ? <LodFacts item={shown} week={week} inRange onShow={onShow} onOpen={() => {}} onSector={(id) => onSector?.(id)} onPick={onPick}/> : null}
+      <div className="pl-mfp__side">
+        {shown && week ? <LodFacts item={shown} week={week} inRange onShow={onShow} onOpen={() => {}} onSector={(id) => onSector?.(id)} onPick={onPick}/> : null}
+        {tools}
+      </div>
     </section>
   );
 }

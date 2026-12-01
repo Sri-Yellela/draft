@@ -1555,4 +1555,6 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-mfp .pl-finder__facts { position: relative; inset: auto; right: auto; top: auto; transform: none; width: auto; max-height: none; margin: 0; }
 .pl-mfp .pl-finder__sentence { padding: 0; }
 .pl-mfp__empty { margin: 0; color: var(--pl-muted); }
+.pl-mfp__side { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.pl-mfp__side .pl-lane { flex-wrap: wrap; justify-content: flex-start; }
 @media (max-width: 900px) { .pl-mfp { grid-template-columns: minmax(0, 1fr); padding-top: 8px; } }

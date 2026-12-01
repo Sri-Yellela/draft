@@ -517,7 +517,7 @@ function MarketHeroSlot() {
       <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
         <MarketFinderPanel sectors={sectors} mountains={mountains} picked={params.subcategory || null} category={params.category || null} week={isoWeek()}
           emptyText={boardHeadline?.noProfile ? "Add your résumé to map your market." : "The market is still being counted."}
-          onPick={pick} onSector={pickSector} preview={preview} sentence={<MarketSentence onPreview={setPreview}/>}
+          onPick={pick} onSector={pickSector} preview={preview} sentence={<MarketSentence onPreview={setPreview}/>} tools={<MarketTools/>}
           onShow={() => document.getElementById("bearing")?.scrollIntoView({ behavior: "smooth", block: "start" })}/>
       </PlateRoot>
     </div>
@@ -597,7 +597,7 @@ function StarredLaneButton() {
     </button>
   );
 }
-function MarketLane({ deckButton, importButton }) {
+function MarketLane({ deckButton = null, importButton }) {
   const [searching, setSearching] = useState(false);
   return (
     <div className="pl-lane" data-market-lane="" data-searching={searching ? "true" : "false"}>
@@ -613,25 +613,24 @@ function MarketLane({ deckButton, importButton }) {
 // ⛔ owner 12-01 (fifth pass: "remove the map entirely put the sentence right below the find any role search and link the filters and
 // the full postings index to the search"): THE SENTENCE (with the deck / sort / import buttons) is drawn in the finder panel, under the
 // role search; the section below keeps the postings and the pager. All three read and write the one set of board params.
+// ⛔ owner 12-01 (sixth pass: "the additional sort buttons, they now go under the stat card and also the deck button is not needed since
+// its on the page already"): the sentence carries no buttons; the lane (search · sort · Import a job · Starred) is MarketTools, drawn
+// under the stats card; "The deck" button is deleted (?deck=1 still scrolls to the deck).
 function MarketSentence({ onPreview = null }) {
-  const showDeck = useCallback(() => { document.getElementById("deck")?.scrollIntoView({ behavior: "smooth", block: "start" }); }, []);
   useEffect(() => {
     try { if (new URLSearchParams(window.location.search).get("deck") === "1") requestAnimationFrame(() => document.getElementById("deck")?.scrollIntoView({ block: "start" })); } catch { /* no address */ }
   }, []);
-  const deckButton = (
-    <button type="button" className="pl-finder__deck" aria-controls="deck" onClick={showDeck} data-open-deck="">
-      <svg aria-hidden="true" width="30" height="24" viewBox="0 0 30 24"><rect className="pl-finder__card" x="8" y="2" width="16" height="20" rx="3" transform="rotate(10 16 12)"/><rect className="pl-finder__card" x="5" y="2" width="16" height="20" rx="3" transform="rotate(-4 13 12)"/><rect className="pl-finder__card pl-finder__card--top" x="3" y="3" width="16" height="20" rx="3"/></svg>
-      The deck
-    </button>
-  );
-  // ⛔ OWNER 11-30: Import a job left the area nav's More — it is a quiet button beside the deck (opens the same box)
+  return <BoardHeadlineSlot onPreview={onPreview}/>;
+}
+function MarketTools() {
+  // ⛔ OWNER 11-30: Import a job left the area nav's More — a quiet button in the lane (opens the same box)
   const importButton = (
     <button type="button" className="pl-finder__deck pl-finder__import" onClick={openImportJob} data-open-import="">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 18 18"><path d="M9 2v10M4.5 7.5 9 12l4.5-4.5M3 15h12" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>
       Import a job
     </button>
   );
-  return <BoardHeadlineSlot onPreview={onPreview} aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>;
+  return <MarketLane importButton={importButton}/>;
 }
 function MarketSectionSlot({ index }) {
   return (
