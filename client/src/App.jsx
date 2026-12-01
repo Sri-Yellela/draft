@@ -478,6 +478,9 @@ function MarketHeroSlot() {
   const [fits, setFits] = useState({});
   const [currentRole, setCurrentRole] = useState(null);
   const [preview, setPreview] = useState(null);   // ⭐ 47s: the wheel's centre row — the stats card follows it, the postings wait for a pick
+  // ⛔ 47s seventh pass: the market's one search writes the board's word search (the same writer the dock and the old lane search used)
+  const { localSearch, applyBarFilters } = useJobBoard();
+  const setLocalSearch = useCallback((v) => applyBarFilters({ query: v }, { fields: ["query"] }), [applyBarFilters]);
   const ids = (options || []).filter((role) => role.count > 0 && role.groupId).map((role) => role.value).sort().join(",");
   useEffect(() => {
     if (!ids) return;
@@ -518,6 +521,7 @@ function MarketHeroSlot() {
         <MarketFinderPanel sectors={sectors} mountains={mountains} picked={params.subcategory || null} category={params.category || null} week={isoWeek()}
           emptyText={boardHeadline?.noProfile ? "Add your résumé to map your market." : "The market is still being counted."}
           onPick={pick} onSector={pickSector} preview={preview} sentence={<MarketSentence onPreview={setPreview}/>} tools={<MarketTools/>}
+          text={localSearch || ""} onText={setLocalSearch}
           onShow={() => document.getElementById("bearing")?.scrollIntoView({ behavior: "smooth", block: "start" })}/>
       </PlateRoot>
     </div>
@@ -554,37 +558,6 @@ function SortIconButton() {
 // The deck · sort · Import a job · Starred. The search is the board's own local search (localSearch, JobsPanel's debounced
 // refetch — title, company and description); opened it covers the lane, Esc or leaving it empty retracts it. A search that
 // is still applied keeps the lane's search showing its words (never an invisible filter).
-function MarketLaneSearch({ open, setOpen }) {
-  const { localSearch, applyBarFilters } = useJobBoard();
-  // one writer for the board's search words (barFilters.query → JobsPanel's localSearch), the same the dock's search uses
-  const setLocalSearch = (v) => applyBarFilters({ query: v }, { fields: ["query"] });
-  const inputRef = useRef(null);
-  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
-  const close = () => setOpen(false);
-  if (!open) {
-    const has = !!(localSearch || "").trim();
-    return (
-      <button type="button" className="pl-finder__sort pl-lane__search" data-lane-search="" data-active={has ? "true" : "false"}
-        aria-label={has ? `Search the postings: ${localSearch} — change it` : "Search the postings"} title="Search the postings"
-        aria-expanded="false" onClick={() => setOpen(true)}>
-        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-        {has ? <span className="pl-lane__q">{localSearch}</span> : null}
-      </button>
-    );
-  }
-  return (
-    <div className="pl-lane__field" data-lane-search-open="" role="search">
-      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>
-      <input ref={inputRef} type="search" value={localSearch || ""} placeholder="Search these postings — a title, a company, a word"
-        aria-label="Search the postings" onChange={(e) => setLocalSearch(e.target.value)}
-        onKeyDown={(e) => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (localSearch) setLocalSearch(""); else close(); } if (e.key === "Enter") close(); }}
-        onBlur={() => { if (!(localSearch || "").trim()) close(); }} />
-      {localSearch ? <button type="button" className="pl-lane__clear" aria-label="Clear the search" onMouseDown={(e) => e.preventDefault()}
-        onClick={() => { setLocalSearch(""); inputRef.current?.focus(); }}>Clear</button> : null}
-      <button type="button" className="pl-lane__done" onMouseDown={(e) => e.preventDefault()} onClick={close}>Done</button>
-    </div>
-  );
-}
 function StarredLaneButton() {
   const { boardTab, setBoardTab } = useJobBoard();
   const on = boardTab === "saved";
@@ -597,14 +570,12 @@ function StarredLaneButton() {
     </button>
   );
 }
-function MarketLane({ deckButton = null, importButton }) {
-  const [searching, setSearching] = useState(false);
+// ⛔ owner 12-01 (seventh pass): the lane's own search button is gone — its words are the market's one search (MarketSearch, beside
+// these buttons under the sentence)
+function MarketLane({ importButton }) {
   return (
-    <div className="pl-lane" data-market-lane="" data-searching={searching ? "true" : "false"}>
-      <MarketLaneSearch open={searching} setOpen={setSearching} />
-      <div className="pl-lane__rest" aria-hidden={searching ? "true" : undefined}>
-        {deckButton}<SortIconButton/>{importButton}<StarredLaneButton/>
-      </div>
+    <div className="pl-lane" data-market-lane="">
+      <div className="pl-lane__rest"><SortIconButton/>{importButton}<StarredLaneButton/></div>
     </div>
   );
 }

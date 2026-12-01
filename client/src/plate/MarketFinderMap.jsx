@@ -475,6 +475,43 @@ function RoleSearch({ roles, onPick, current = null }) {
   );
 }
 
+
+/** ⛔ owner 12-01 (seventh pass: "the search button can be removed now that theres a search above the filtering sentence, move all its
+ *  functions to that search bar, and move that search bar below the sentence alongside the sort and import buttons"): THE MARKET'S ONE
+ *  SEARCH. What you type IS the postings' word search (the board's localSearch — title, company, description; live, as the lane's search
+ *  was), and the roles it matches drop down under it: pick one (a click, or ↓ / ↑ then Enter) and the role is set and the word cleared
+ *  (each hand-off replaces the last). Esc clears the words, then leaves; Clear empties it. With no words it shows the role in force. */
+export function MarketSearch({ roles = [], onPick, current = null, text = "", onText }) {
+  const [open, setOpen] = useState(false);
+  const [at, setAt] = useState(-1);   // -1: no role row chosen — Enter keeps the words as the search
+  const q = text || "";
+  const needle = q.trim().toLowerCase();
+  const hits = needle.length < 1 ? [] : roles.filter((r) => String(r.role || "").toLowerCase().includes(needle))
+    .sort((a, b) => (String(a.role).toLowerCase().startsWith(needle) ? 0 : 1) - (String(b.role).toLowerCase().startsWith(needle) ? 0 : 1) || b.count - a.count).slice(0, 7);
+  const pick = (r) => { if (!r) return; onPick?.(r.id); onText?.(""); setOpen(false); setAt(-1); };
+  return (
+    <div className="pl-finder__rolefind pl-msearch" role="search" data-finder-role-search="" data-market-search="">
+      <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
+      <input type="search" value={q} placeholder={current ? `${current} — search the postings or find a role` : "Search the postings or find a role"}
+        aria-label={current ? `Search the postings or find a role — the role now ${current}` : "Search the postings or find a role"} data-role-current={current || undefined}
+        aria-expanded={open && hits.length > 0} aria-controls="pl-finder-rolehits"
+        onChange={(e) => { onText?.(e.target.value); setOpen(true); setAt(-1); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); setAt((i) => Math.min(hits.length - 1, i + 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); setAt((i) => Math.max(-1, i - 1)); }
+          else if (e.key === "Enter") { e.preventDefault(); if (at >= 0 && hits[at]) pick(hits[at]); else setOpen(false); }
+          else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (q) onText?.(""); else e.currentTarget.blur(); setOpen(false); setAt(-1); }
+        }}/>
+      {q ? <button type="button" className="pl-msearch__clear" aria-label="Clear the search" onMouseDown={(e) => e.preventDefault()} onClick={() => { onText?.(""); setAt(-1); }}>Clear</button> : null}
+      {open && hits.length ? <ul id="pl-finder-rolehits" className="pl-finder__rolehits" role="listbox" aria-label="Roles that match">
+        {hits.map((r, i) => <li key={r.id} role="option" aria-selected={i === at}>
+          <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(r)}>
+            <span>{r.role}<small>{r.sectorName} · ROLE</small></span><span>{fmt.format(r.count)}</span></button></li>)}
+      </ul> : null}
+    </div>
+  );
+}
+
 /** The approved MarketFinder board as drawn (hand-placed mountains + range labels — the board's fixture, its F5 pair). */
 function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week, emptyText = EMPTY_TEXT }) {
   const [previewId, setPreviewId] = useState(null);
@@ -578,7 +615,7 @@ function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week
 /** ⛔ owner 12-01 (fifth pass: "remove the map entirely put the sentence right below the find any role search … let the card beside it
  *  show stats of the selected filters just like it is now"): THE FINDER PANEL — the role search, the sentence under it (`sentence`), and
  *  the map's own stats card beside them: the picked role's, else the picked family's, else the whole market's. */
-export function MarketFinderPanel({ sectors = [], mountains = [], picked = null, category = null, week, onPick, onSector, onShow, sentence = null, emptyText = "", preview = null, tools = null }) {
+export function MarketFinderPanel({ sectors = [], mountains = [], picked = null, category = null, week, onPick, onSector, onShow, sentence = null, emptyText = "", preview = null, tools = null, text = "", onText = null }) {
   // ⭐ 47s (owner 12-01: "stats card should update when we scroll through filters, let the postings lazily update"): a wheel's centre row
   // is previewed here — a role or family row shows that role's / family's card; any other word's row shows the card in force with that
   // option's posting count — and nothing is filtered (the postings move only on a pick)
@@ -601,12 +638,16 @@ export function MarketFinderPanel({ sectors = [], mountains = [], picked = null,
   return (
     <section className="pl-mfp" aria-label="Find a role" data-market-finder-panel="">
       <div className="pl-mfp__main">
-        {mountains.length ? <RoleSearch roles={mountains} onPick={onPick} current={current}/> : <p className="pl-mfp__empty" data-finder-empty="">{emptyText}</p>}
+        {mountains.length ? null : <p className="pl-mfp__empty" data-finder-empty="">{emptyText}</p>}
         {sentence}
+        {/* ⛔ seventh pass: the one search, below the sentence, in a row with sort · Import a job · Starred */}
+        <div className="pl-mfp__tools" data-market-tools="">
+          <MarketSearch roles={mountains} onPick={onPick} current={current} text={text} onText={onText}/>
+          {tools}
+        </div>
       </div>
       <div className="pl-mfp__side">
         {shown && week ? <LodFacts item={shown} week={week} inRange onShow={onShow} onOpen={() => {}} onSector={(id) => onSector?.(id)} onPick={onPick}/> : null}
-        {tools}
       </div>
     </section>
   );
