@@ -20,6 +20,7 @@
   - **PATHS:** role-specific and company-style upskilling paths. ⛔ Never "asked at <company>". A company-style path is labelled by tier (e.g. **"FAAMG superset"**), built from the widely-known coverage; with the scenario format the items are draft's own anyway.
   - **SCALE:** ~2,000 reference problems → far fewer draft items (one scenario can cover several problems / a combination); the coverage map shows every reference problem landing on at least one item. Written content only (D190: no model generates it); each batch the owner approves before it is served (content/playground/approvals.json).
   - Applies to P2's course library too (system design, the IC4 set): scenario-first, concept, real-world use, foundations.
+- **COVERAGE LOG (owner 12-01): `docs/COVERAGE.md`** — a separate log of what is covered: concepts registry (the dedupe key) · by domain · by role · by skill · the draft items · the full LeetCode reference set · a dedupe register · changelog. Seeded from problems-v1 (56 items, 28 concepts) + the DSA course outline. ⛔ Every content batch updates it in the same commit.
 - **P5 · LOG + PUSH** — each piece its own commit with a TECH note; then the fast tier, then the browser batches 1–6 (owner: all builds and fixes precede the tests and browser runs).
 
 **👤 FOR THE OWNER'S REVIEW — logged 11-30, NOT built (each wants a sketch / a decision before code)**
