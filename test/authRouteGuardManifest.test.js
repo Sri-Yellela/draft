@@ -31,6 +31,8 @@ const PUBLIC = new Set([
   // 47q: the Playground's problems and the Atlas courses — written content, readable signed out (progress only when signed in).
   "GET /api/playground/problems",
   "GET /api/playground/problems/:id",
+  // 47s P4: the upskilling paths — written content (content/playground/paths.json), readable signed out like the problems
+  "GET /api/playground/paths",
   "GET /api/atlas/courses",
   "GET /api/atlas/courses/:course",
   "GET /api/atlas/courses/:course/:lesson",

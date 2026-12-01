@@ -108,7 +108,10 @@ test("a228PlainWords: jobs, not postings / asks / coverage — on every visible 
   const u = await loadUi();
   const text = visible(u.page(ANSWER())) + visible(u.page(ANSWER(), "list"));
   assert.doesNotMatch(text, /\bpostings?\b|\basks\b|\bcoverage\b|\bwithin reach\b|\bproficien/i);
-  for (const h of ["jobs you can apply for today", "How close you are to each job", "What Data Engineer jobs ask for", "Learn next", "Jobs you could move to"]) assert.ok(text.includes(h), h);
+  // ⛔ 12-01 (changed on purpose, owner: "remove the numbered section along with their descriptions"): "What Data Engineer jobs ask for"
+  // was section 02's description line (and "Learn next" / "Jobs you could move to" 03's / 04's), which LegHeader no longer draws —
+  // each section's own title is pinned instead
+  for (const h of ["jobs you can apply for today", "How close you are to each job", "What the jobs ask for, skill by skill", "The climb to every job", "Roles next door"]) assert.ok(text.includes(h), h);
   // ⛔ D190: the page reads one counted answer; it calls no model
   const src = ["SkillMap.jsx", "SkillTreemap.jsx", "JobsHistogram.jsx", "LearnNextChart.jsx", "MoveRolesScatter.jsx", "SkillMapBits.jsx", "skillMapModel.js"]
     .map(f => read(`client/src/pages/atlas/${f}`)).join("\n");

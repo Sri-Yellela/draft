@@ -9,7 +9,7 @@ import Database from "better-sqlite3";
 import { MIGRATIONS } from "../scripts/migrations.js";
 import { at, lastAt } from "../test-support/sourceAnchors.js";
 import { createHirebaseClient, createRateLimiter, hirebaseConfig, readUsageHeaders, HirebaseQuotaError, HirebaseRefusedError } from "../services/hirebase/client.js";
-import { checkSpend, usedSoFar, MONTH_CAP_KEY } from "../services/hirebase/spendGuard.js";
+import { checkSpend, usedSoFar, MONTH_CAP_KEY, DAY_CAP_KEY } from "../services/hirebase/spendGuard.js";
 import { mapHirebaseJob, normalizeHirebaseJob, salaryPeriodOf, sanitizeHirebaseJob } from "../services/hirebase/mapJob.js";
 import { setSetting } from "../services/appSettings.js";
 
@@ -56,6 +56,9 @@ test("hbSpendGuardRefusesOverCap: a request that would cross the month or the da
   assert.equal(checkSpend(db, 100).reason, "month_cap", "450 + 100 > 500 (Free)");
   assert.equal(checkSpend(db, 0).ok, true, "the estimate and the expired feed cost nothing");
   setSetting(db, MONTH_CAP_KEY, "25000");
+  // ⛔ 47s: on the 1st of a month the 450 above land on TODAY too, so the default day cap (200) refused this step — a calendar flake
+  // in the test (it failed on 12-01), not the guard; this step is about the month cap, so the day cap is lifted with it
+  setSetting(db, DAY_CAP_KEY, "25000");
   assert.equal(checkSpend(db, 100).ok, true);
   // Hirebase's own Included-Used wins over our sum when it is higher (their meter is the truth)
   db.prepare("INSERT INTO hirebase_usage (day, meter, units, included_used, period_end, updated_at) VALUES ('2099-01-01', 'm_jobs_api_calls', 0, 24950, '2999-01-01T00:00:00Z', 9999999999)").run();

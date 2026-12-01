@@ -8,7 +8,7 @@ import path from "node:path";
 import http from "node:http";
 import { finalBoards, pendingBoards, PENDING_LOOK, finalIndex, serveFinal, FINAL_DIR } from "../scripts/d196FinalCanvas.mjs";
 
-const APPROVED = ["Shell", "Market", "Opening", "Ledger", "Survey", "ATSCard", "Home", "Map", "Gazetteer", "YourSurvey", "Library", "Emblem", "Maps", "Explainer", "Storyboard",
+const APPROVED = ["Shell", "Market", "Ledger", "Survey", "ATSCard", "Home", "Map", "Gazetteer", "YourSurvey", "Library", "Emblem", "Maps", "Explainer", "Storyboard",
   // 47m: row 4, approved by the owner 11-27
   "GazetteerIndex", "Route", "AskRoute", "Passport", "ProvingGround", "DarkPlate", "DrawingsAtlas", "DrawingsJobs", "DrawingsPublic",
   // 47p: the Playground, redrawn and approved by the owner 11-28 ("yeah i like this one"), its own module
@@ -20,7 +20,9 @@ const APPROVED = ["Shell", "Market", "Opening", "Ledger", "Survey", "ATSCard", "
   // 47p: the market as terrain (MarketFinder), approved 11-29
   "MarketFinder",
   // 47p: the skills questionnaire, approved 11-29
-  "SkillQuestionnaire"];
+  "SkillQuestionnaire",
+  // ⛔ 47s D206 (changed on purpose): the owner answered R2–R4 on ShortPosting (11-30) — it replaces the Opening board, retired
+  "ShortPosting"];
 
 test("A244: every approved board's source is in the snapshot, in the canvas's order; retired boards are not listed", () => {
   const stems = finalBoards().map((b) => b.stem);
