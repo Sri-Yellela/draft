@@ -15,7 +15,7 @@ import { GzCard, GzSquares } from "../../plate/Gazetteer.jsx";
 import { ErrorLine, Skeleton, Drawer } from "../../plate/PlateState.jsx";
 import { api } from "../../lib/api.js";
 import { runTests } from "./runner.js";
-import { DIFFICULTY, LANGUAGES, playgroundPath, viewOf, patternName, patternHref, squaresOf, statusWords, byPattern,
+import { DIFFICULTY, LANGUAGES, PLAYGROUND_PATH, playgroundPath, viewOf, pathOf, pathProgress, patternName, patternHref, squaresOf, statusWords, byPattern,
   progressTotals, consoleSummary, indentAt } from "./playgroundModel.js";
 import "../../plate/playgroundPlate.css";
 
@@ -71,6 +71,49 @@ function ProblemList({ problems, drafts, view }) {
     );
   }
   return <GzCard title={`${problems.length} problems`} right="Written by draft"><ul className="pg-rows">{problems.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul></GzCard>;
+}
+
+// ── ⭐ 47s P4 · PATHS: role paths and the FAAMG superset tier (owner 12-01 — never "asked at"); a stop is an idea, its items
+// the problems that teach it, easiest first. A stop with no item yet says "coming" — it's never hidden.
+function PathsView({ search }) {
+  const [data, setData] = useState(null), [err, setErr] = useState(null);
+  const load = useCallback(() => { setErr(null); api("/api/playground/paths").then(setData).catch((e) => setErr(e?.message || "The paths didn't load.")); }, []);
+  useEffect(load, [load]);
+  if (err) return <ErrorLine text={err} onRetry={load}/>;
+  if (!data) return <Skeleton label="Loading the paths" lines={6}/>;
+  const open = data.paths.find((p) => p.id === pathOf(search));
+  if (!open) {
+    return (
+      <ul className="pg-paths" aria-label="Paths">
+        {data.paths.map((p) => {
+          const t = pathProgress(p);
+          return (
+            <li key={p.id} className="pg-path" data-kind={p.kind}>
+              <Link className="pg-path__name" to={`${PLAYGROUND_PATH}?view=paths&path=${p.id}`}>{p.name}</Link>
+              <span className="pg-path__line">{p.line}</span>
+              <span className="pg-k pg-k--tight">{t.stops} stops · {t.solved} of {t.items} solved</span>
+            </li>
+          );
+        })}
+      </ul>
+    );
+  }
+  const t = pathProgress(open);
+  return (
+    <section className="pg-route" aria-label={open.name}>
+      <p className="pg-route__line">{open.line} <span className="pg-k pg-k--tight">{t.solved} of {t.items} solved</span>
+        {t.next ? <> · <Link to={playgroundPath(t.next)}>Next up →</Link></> : null}</p>
+      <ol className="pg-stops">
+        {open.stops.map((s) => (
+          <li key={s.concept} className="pg-stop" data-concept={s.concept}>
+            <span className="pg-stop__name">{s.name}</span>
+            {s.items.length ? <ul className="pg-rows">{s.items.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul> : <span className="pg-k">Coming</span>}
+          </li>
+        ))}
+      </ol>
+      <p><Link to={`${PLAYGROUND_PATH}?view=paths`}>← Every path</Link></p>
+    </section>
+  );
 }
 
 // ── THE CODE WINDOW ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -362,13 +405,13 @@ export default function PlaygroundPage({ problemId = null }) {
         <header className="pg-head">
           <div className="pg-head__main">
             <span className="pg-k pg-k--region">Playground · coding practice that runs in your browser</span>
-            <h1 className="pg-head__title">{view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : "Problems"}</h1>
+            <h1 className="pg-head__title">{view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : "Problems"}</h1>
           </div>
         </header>
-        <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>
+        {view === "paths" ? <PathsView search={search}/> : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
       </div>
     );
-  }, [problemId, err, list, view, load]);
+  }, [problemId, err, list, view, search, load]);
   if (!wide) {
     return <PlateRoot className="pl-playground" data-plate-page="playground" data-region="VI"><div className="pg-page"><Drawer kicker="Best on a bigger screen" title="The Playground is made for a keyboard" text="Open it on a computer: write the code, run the examples, then read the optimal solution and the Atlas entries that explain it."/></div></PlateRoot>;
   }

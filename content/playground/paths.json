@@ -1,0 +1,17 @@
+{
+  "note": "⭐ 47s P4 — UPSKILLING PATHS (owner 12-01): role paths (the Atlas roles, content/atlas/roles.json) and one tier path. ⛔ Never 'asked at <company>' — a company-style path is a TIER, labelled by what it is (\"FAAMG superset\": the union of what large tech companies' coding rounds widely cover), built from the concepts, not from anyone's interview data. Each stop is a concept id (content/playground/concepts.json); its items are the served problems that teach it, easiest first. A stop with no served item shows as 'coming' — never hidden. Written by hand; no model (D190).",
+  "paths": [
+    { "id": "faamg-superset", "kind": "tier", "name": "FAAMG superset", "line": "Everything the big-tech coding rounds widely cover, in one order — a superset, so passing it covers any one of them.",
+      "stops": ["arrays-and-hashing", "two-pointers", "sliding-window", "stacks-and-monotonic-stacks", "binary-search", "linked-lists-and-fast-slow-pointers", "trees-and-tree-traversal", "binary-search-trees-and-balanced-trees", "tries", "heaps-and-priority-queues", "backtracking", "graphs-bfs-and-dfs", "matrix-and-grids", "topological-sort", "union-find", "shortest-paths-and-spanning-trees", "intervals", "greedy-algorithms", "dynamic-programming", "bit-manipulation", "math-and-geometry", "number-theory", "designing-data-structures"] },
+    { "id": "backend", "kind": "role", "role": "backend", "name": "Backend engineer", "line": "Data in motion: lookups, queues, ordering work, scheduling and the state a service keeps.",
+      "stops": ["arrays-and-hashing", "two-pointers", "sliding-window", "queues-and-ring-buffers", "stacks-and-monotonic-stacks", "heaps-and-priority-queues", "intervals", "graphs-bfs-and-dfs", "topological-sort", "designing-data-structures", "simulation", "state-machines-and-parsing", "dynamic-programming"] },
+    { "id": "data", "kind": "role", "role": "data", "name": "Data engineer", "line": "Counting, ranking and windowing big tables, and the order a pipeline runs in.",
+      "stops": ["arrays-and-hashing", "sorting", "prefix-sums", "sliding-window", "heaps-and-priority-queues", "intervals", "topological-sort", "union-find", "string-matching-and-rolling-hashes", "dynamic-programming"] },
+    { "id": "ml", "kind": "role", "role": "ml", "name": "Machine learning engineer", "line": "The maths under the models and the searches that tune them.",
+      "stops": ["arrays-and-hashing", "matrix-and-grids", "math-and-geometry", "combinatorics-and-probability", "binary-search", "heaps-and-priority-queues", "prefix-sums", "dynamic-programming", "graphs-bfs-and-dfs", "sorting"] },
+    { "id": "infra", "kind": "role", "role": "infra", "name": "Infrastructure / SRE", "line": "Networks, dependencies and capacity: who reaches whom, what deploys first, how much fits.",
+      "stops": ["queues-and-ring-buffers", "sliding-window", "heaps-and-priority-queues", "intervals", "graphs-bfs-and-dfs", "topological-sort", "union-find", "shortest-paths-and-spanning-trees", "matrix-and-grids", "simulation", "bit-manipulation"] },
+    { "id": "systems", "kind": "role", "role": "systems", "name": "Systems engineer", "line": "Memory, bits and structures built by hand.",
+      "stops": ["bit-manipulation", "linked-lists-and-fast-slow-pointers", "queues-and-ring-buffers", "designing-data-structures", "tries", "segment-trees-and-fenwick-trees", "binary-search-trees-and-balanced-trees", "string-matching-and-rolling-hashes", "state-machines-and-parsing", "number-theory"] }
+  ]
+}

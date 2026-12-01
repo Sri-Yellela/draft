@@ -166,7 +166,13 @@
           "js": "function pairSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return [];\n}\n",
           "py": "def pair_sum(nums, target):\n    seen = {}\n    for i, x in enumerate(nums):\n        if target - x in seen:\n            return [seen[target - x], i]\n        seen[x] = i\n    return []\n"
         }
-      }
+      },
+      "concepts": [
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "two-sum"
+      ]
     },
     {
       "id": "group-anagrams",
@@ -335,7 +341,13 @@
           "js": "function groupAnagrams(words) {\n  const groups = new Map();\n  for (const w of words) {\n    const key = w.split(\"\").sort().join(\"\");\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(w);\n  }\n  return [...groups.values()];\n}\n",
           "py": "def group_anagrams(words):\n    groups = {}\n    for w in words:\n        groups.setdefault(\"\".join(sorted(w)), []).append(w)\n    return list(groups.values())\n"
         }
-      }
+      },
+      "concepts": [
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "group-anagrams"
+      ]
     },
     {
       "id": "reads-the-same",
@@ -447,7 +459,13 @@
           "js": "function readsTheSame(s) {\n  const ok = (c) => /[a-z0-9]/i.test(c);\n  let i = 0, j = s.length - 1;\n  while (i < j) {\n    if (!ok(s[i])) { i++; continue; }\n    if (!ok(s[j])) { j--; continue; }\n    if (s[i].toLowerCase() !== s[j].toLowerCase()) return false;\n    i++; j--;\n  }\n  return true;\n}\n",
           "py": "def reads_the_same(s):\n    i, j = 0, len(s) - 1\n    while i < j:\n        if not s[i].isalnum():\n            i += 1\n        elif not s[j].isalnum():\n            j -= 1\n        elif s[i].lower() != s[j].lower():\n            return False\n        else:\n            i += 1\n            j -= 1\n    return True\n"
         }
-      }
+      },
+      "concepts": [
+        "two-pointers"
+      ],
+      "covers": [
+        "valid-palindrome"
+      ]
     },
     {
       "id": "biggest-tank",
@@ -597,7 +615,13 @@
           "js": "function biggestTank(heights) {\n  let i = 0, j = heights.length - 1, best = 0;\n  while (i < j) {\n    best = Math.max(best, Math.min(heights[i], heights[j]) * (j - i));\n    if (heights[i] < heights[j]) i++; else j--;\n  }\n  return best;\n}\n",
           "py": "def biggest_tank(heights):\n    i, j, best = 0, len(heights) - 1, 0\n    while i < j:\n        best = max(best, min(heights[i], heights[j]) * (j - i))\n        if heights[i] < heights[j]:\n            i += 1\n        else:\n            j -= 1\n    return best\n"
         }
-      }
+      },
+      "concepts": [
+        "two-pointers"
+      ],
+      "covers": [
+        "container-with-most-water"
+      ]
     },
     {
       "id": "best-day-to-sell",
@@ -735,7 +759,13 @@
           "js": "function bestProfit(prices) {\n  let low = Infinity, best = 0;\n  for (const p of prices) {\n    low = Math.min(low, p);\n    best = Math.max(best, p - low);\n  }\n  return best;\n}\n",
           "py": "def best_profit(prices):\n    low, best = float(\"inf\"), 0\n    for p in prices:\n        low = min(low, p)\n        best = max(best, p - low)\n    return best\n"
         }
-      }
+      },
+      "concepts": [
+        "sliding-window"
+      ],
+      "covers": [
+        "best-time-to-buy-and-sell-stock"
+      ]
     },
     {
       "id": "longest-unique-run",
@@ -852,7 +882,13 @@
           "js": "function longestUniqueRun(s) {\n  const last = new Map();\n  let start = 0, best = 0;\n  for (let i = 0; i < s.length; i++) {\n    if (last.has(s[i]) && last.get(s[i]) >= start) start = last.get(s[i]) + 1;\n    last.set(s[i], i);\n    best = Math.max(best, i - start + 1);\n  }\n  return best;\n}\n",
           "py": "def longest_unique_run(s):\n    last, start, best = {}, 0, 0\n    for i, c in enumerate(s):\n        if c in last and last[c] >= start:\n            start = last[c] + 1\n        last[c] = i\n        best = max(best, i - start + 1)\n    return best\n"
         }
-      }
+      },
+      "concepts": [
+        "sliding-window"
+      ],
+      "covers": [
+        "longest-substring-without-repeating-characters"
+      ]
     },
     {
       "id": "balanced-brackets",
@@ -970,7 +1006,13 @@
           "js": "function isBalanced(s) {\n  const pair = { \")\": \"(\", \"]\": \"[\", \"}\": \"{\" }, stack = [];\n  for (const c of s) {\n    if (c in pair) { if (stack.pop() !== pair[c]) return false; }\n    else stack.push(c);\n  }\n  return stack.length === 0;\n}\n",
           "py": "def is_balanced(s):\n    pair = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for c in s:\n        if c in pair:\n            if not stack or stack.pop() != pair[c]:\n                return False\n        else:\n            stack.append(c)\n    return not stack\n"
         }
-      }
+      },
+      "concepts": [
+        "stacks-and-monotonic-stacks"
+      ],
+      "covers": [
+        "valid-parentheses"
+      ]
     },
     {
       "id": "warmer-days",
@@ -1130,7 +1172,13 @@
           "js": "function warmerDays(temps) {\n  const out = new Array(temps.length).fill(0), stack = [];\n  for (let d = 0; d < temps.length; d++) {\n    while (stack.length && temps[stack[stack.length - 1]] < temps[d]) {\n      const p = stack.pop();\n      out[p] = d - p;\n    }\n    stack.push(d);\n  }\n  return out;\n}\n",
           "py": "def warmer_days(temps):\n    out, stack = [0] * len(temps), []\n    for d, t in enumerate(temps):\n        while stack and temps[stack[-1]] < t:\n            p = stack.pop()\n            out[p] = d - p\n        stack.append(d)\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "stacks-and-monotonic-stacks"
+      ],
+      "covers": [
+        "daily-temperatures"
+      ]
     },
     {
       "id": "ticket-line",
@@ -1263,7 +1311,13 @@
           "js": "function ticketTime(tickets, k) {\n  let t = 0;\n  for (let i = 0; i < tickets.length; i++) t += Math.min(tickets[i], i <= k ? tickets[k] : tickets[k] - 1);\n  return t;\n}\n",
           "py": "def ticket_time(tickets, k):\n    return sum(min(x, tickets[k] if i <= k else tickets[k] - 1) for i, x in enumerate(tickets))\n"
         }
-      }
+      },
+      "concepts": [
+        "queues-and-ring-buffers"
+      ],
+      "covers": [
+        "time-needed-to-buy-tickets"
+      ]
     },
     {
       "id": "ring-buffer",
@@ -1480,7 +1534,13 @@
           "js": "class RingBuffer {\n  constructor(size) { this.a = new Array(size); this.size = size; this.head = 0; this.n = 0; }\n  push(x) { if (this.n === this.size) return false; this.a[(this.head + this.n) % this.size] = x; this.n++; return true; }\n  pop() { if (!this.n) return false; this.head = (this.head + 1) % this.size; this.n--; return true; }\n  front() { return this.n ? this.a[this.head] : -1; }\n  rear() { return this.n ? this.a[(this.head + this.n - 1) % this.size] : -1; }\n  isEmpty() { return this.n === 0; }\n  isFull() { return this.n === this.size; }\n}\n",
           "py": "class RingBuffer:\n    def __init__(self, size):\n        self.a, self.size, self.head, self.n = [0] * size, size, 0, 0\n    def push(self, x):\n        if self.n == self.size:\n            return False\n        self.a[(self.head + self.n) % self.size] = x\n        self.n += 1\n        return True\n    def pop(self):\n        if not self.n:\n            return False\n        self.head = (self.head + 1) % self.size\n        self.n -= 1\n        return True\n    def front(self):\n        return self.a[self.head] if self.n else -1\n    def rear(self):\n        return self.a[(self.head + self.n - 1) % self.size] if self.n else -1\n    def isEmpty(self):\n        return self.n == 0\n    def isFull(self):\n        return self.n == self.size\n"
         }
-      }
+      },
+      "concepts": [
+        "queues-and-ring-buffers"
+      ],
+      "covers": [
+        "design-circular-queue"
+      ]
     },
     {
       "id": "range-totals",
@@ -1673,7 +1733,13 @@
           "js": "class RangeTotals {\n  constructor(nums) { this.pre = [0]; for (const x of nums) this.pre.push(this.pre[this.pre.length - 1] + x); }\n  total(lo, hi) { return this.pre[hi + 1] - this.pre[lo]; }\n}\n",
           "py": "class RangeTotals:\n    def __init__(self, nums):\n        self.pre = [0]\n        for x in nums:\n            self.pre.append(self.pre[-1] + x)\n    def total(self, lo, hi):\n        return self.pre[hi + 1] - self.pre[lo]\n"
         }
-      }
+      },
+      "concepts": [
+        "prefix-sums"
+      ],
+      "covers": [
+        "range-sum-query-immutable"
+      ]
     },
     {
       "id": "runs-adding-to-k",
@@ -1820,7 +1886,13 @@
           "js": "function runsAddingTo(nums, k) {\n  const seen = new Map([[0, 1]]);\n  let sum = 0, count = 0;\n  for (const x of nums) {\n    sum += x;\n    count += seen.get(sum - k) || 0;\n    seen.set(sum, (seen.get(sum) || 0) + 1);\n  }\n  return count;\n}\n",
           "py": "def runs_adding_to(nums, k):\n    seen, total, count = {0: 1}, 0, 0\n    for x in nums:\n        total += x\n        count += seen.get(total - k, 0)\n        seen[total] = seen.get(total, 0) + 1\n    return count\n"
         }
-      }
+      },
+      "concepts": [
+        "prefix-sums"
+      ],
+      "covers": [
+        "subarray-sum-equals-k"
+      ]
     },
     {
       "id": "turn-a-chain-around",
@@ -1954,7 +2026,13 @@
           "js": "function reverseChain(head) {\n  let prev = null;\n  while (head) { const next = head.next; head.next = prev; prev = head; head = next; }\n  return prev;\n}\n",
           "py": "def reverse_chain(head):\n    prev = None\n    while head:\n        head.next, prev, head = prev, head, head.next\n    return prev\n"
         }
-      }
+      },
+      "concepts": [
+        "linked-lists-and-fast-slow-pointers"
+      ],
+      "covers": [
+        "reverse-linked-list"
+      ]
     },
     {
       "id": "drop-from-the-end",
@@ -2096,7 +2174,13 @@
           "js": "function dropFromEnd(head, n) {\n  const dummy = { val: 0, next: head };\n  let fast = dummy, slow = dummy;\n  for (let i = 0; i < n; i++) fast = fast.next;\n  while (fast.next) { fast = fast.next; slow = slow.next; }\n  slow.next = slow.next.next;\n  return dummy.next;\n}\n",
           "py": "def drop_from_end(head, n):\n    dummy = ListNode(0, head)\n    fast = slow = dummy\n    for _ in range(n):\n        fast = fast.next\n    while fast.next:\n        fast, slow = fast.next, slow.next\n    slow.next = slow.next.next\n    return dummy.next\n"
         }
-      }
+      },
+      "concepts": [
+        "linked-lists-and-fast-slow-pointers"
+      ],
+      "covers": [
+        "remove-nth-node-from-end-of-list"
+      ]
     },
     {
       "id": "find-in-sorted",
@@ -2246,7 +2330,13 @@
           "js": "function findSorted(nums, target) {\n  let lo = 0, hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] === target) return mid;\n    if (nums[mid] < target) lo = mid + 1; else hi = mid - 1;\n  }\n  return -1;\n}\n",
           "py": "def find_sorted(nums, target):\n    lo, hi = 0, len(nums) - 1\n    while lo <= hi:\n        mid = (lo + hi) // 2\n        if nums[mid] == target:\n            return mid\n        if nums[mid] < target:\n            lo = mid + 1\n        else:\n            hi = mid - 1\n    return -1\n"
         }
-      }
+      },
+      "concepts": [
+        "binary-search"
+      ],
+      "covers": [
+        "binary-search"
+      ]
     },
     {
       "id": "smallest-after-a-turn",
@@ -2387,7 +2477,13 @@
           "js": "function smallestTurned(nums) {\n  let lo = 0, hi = nums.length - 1;\n  while (lo < hi) {\n    const mid = (lo + hi) >> 1;\n    if (nums[mid] > nums[hi]) lo = mid + 1; else hi = mid;\n  }\n  return nums[lo];\n}\n",
           "py": "def smallest_turned(nums):\n    lo, hi = 0, len(nums) - 1\n    while lo < hi:\n        mid = (lo + hi) // 2\n        if nums[mid] > nums[hi]:\n            lo = mid + 1\n        else:\n            hi = mid\n    return nums[lo]\n"
         }
-      }
+      },
+      "concepts": [
+        "binary-search"
+      ],
+      "covers": [
+        "find-minimum-in-rotated-sorted-array"
+      ]
     },
     {
       "id": "squares-in-order",
@@ -2534,7 +2630,13 @@
           "js": "function squaresInOrder(nums) {\n  const out = new Array(nums.length);\n  let i = 0, j = nums.length - 1;\n  for (let w = nums.length - 1; w >= 0; w--) {\n    if (Math.abs(nums[i]) > Math.abs(nums[j])) out[w] = nums[i] * nums[i++];\n    else out[w] = nums[j] * nums[j--];\n  }\n  return out;\n}\n",
           "py": "def squares_in_order(nums):\n    out, i, j = [0] * len(nums), 0, len(nums) - 1\n    for w in range(len(nums) - 1, -1, -1):\n        if abs(nums[i]) > abs(nums[j]):\n            out[w] = nums[i] * nums[i]\n            i += 1\n        else:\n            out[w] = nums[j] * nums[j]\n            j -= 1\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "sorting"
+      ],
+      "covers": [
+        "squares-of-a-sorted-array"
+      ]
     },
     {
       "id": "kth-largest",
@@ -2685,7 +2787,13 @@
           "js": "function kthLargest(nums, k) {\n  const pivot = nums[nums.length >> 1];\n  const big = nums.filter(x => x > pivot), same = nums.filter(x => x === pivot), small = nums.filter(x => x < pivot);\n  if (k <= big.length) return kthLargest(big, k);\n  if (k <= big.length + same.length) return pivot;\n  return kthLargest(small, k - big.length - same.length);\n}\n",
           "py": "def kth_largest(nums, k):\n    pivot = nums[len(nums) // 2]\n    big = [x for x in nums if x > pivot]\n    same = [x for x in nums if x == pivot]\n    if k <= len(big):\n        return kth_largest(big, k)\n    if k <= len(big) + len(same):\n        return pivot\n    return kth_largest([x for x in nums if x < pivot], k - len(big) - len(same))\n"
         }
-      }
+      },
+      "concepts": [
+        "sorting"
+      ],
+      "covers": [
+        "kth-largest-element-in-an-array"
+      ]
     },
     {
       "id": "no-clashes",
@@ -2845,7 +2953,13 @@
           "js": "function noClashes(meetings) {\n  const m = [...meetings].sort((a, b) => a[0] - b[0]);\n  for (let i = 1; i < m.length; i++) if (m[i][0] < m[i - 1][1]) return false;\n  return true;\n}\n",
           "py": "def no_clashes(meetings):\n    m = sorted(meetings)\n    return all(m[i][0] >= m[i - 1][1] for i in range(1, len(m)))\n"
         }
-      }
+      },
+      "concepts": [
+        "intervals"
+      ],
+      "covers": [
+        "meeting-rooms"
+      ]
     },
     {
       "id": "merge-overlaps",
@@ -3043,7 +3157,13 @@
           "js": "function mergeOverlaps(stretches) {\n  const s = [...stretches].sort((a, b) => a[0] - b[0]), out = [];\n  for (const [a, b] of s) {\n    if (out.length && a <= out[out.length - 1][1]) out[out.length - 1][1] = Math.max(out[out.length - 1][1], b);\n    else out.push([a, b]);\n  }\n  return out;\n}\n",
           "py": "def merge_overlaps(stretches):\n    out = []\n    for a, b in sorted(stretches):\n        if out and a <= out[-1][1]:\n            out[-1][1] = max(out[-1][1], b)\n        else:\n            out.append([a, b])\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "intervals"
+      ],
+      "covers": [
+        "merge-intervals"
+      ]
     },
     {
       "id": "the-odd-one-out",
@@ -3167,7 +3287,13 @@
           "js": "function oddOneOut(nums) {\n  return nums.reduce((a, b) => a ^ b, 0);\n}\n",
           "py": "def odd_one_out(nums):\n    x = 0\n    for n in nums:\n        x ^= n\n    return x\n"
         }
-      }
+      },
+      "concepts": [
+        "bit-manipulation"
+      ],
+      "covers": [
+        "single-number"
+      ]
     },
     {
       "id": "the-one-not-in-three",
@@ -3297,7 +3423,13 @@
           "js": "function notInATrio(nums) {\n  let out = 0;\n  for (let b = 0; b < 32; b++) {\n    let c = 0;\n    for (const x of nums) c += (x >> b) & 1;\n    if (c % 3) out |= 1 << b;\n  }\n  return out;\n}\n",
           "py": "def not_in_a_trio(nums):\n    out = 0\n    for b in range(32):\n        if sum((x >> b) & 1 for x in nums) % 3:\n            out |= 1 << b\n    return out - (1 << 32) if out >= 1 << 31 else out\n"
         }
-      }
+      },
+      "concepts": [
+        "bit-manipulation"
+      ],
+      "covers": [
+        "single-number-ii"
+      ]
     },
     {
       "id": "how-deep",
@@ -3423,7 +3555,13 @@
           "js": "function treeDepth(root) {\n  return root ? 1 + Math.max(treeDepth(root.left), treeDepth(root.right)) : 0;\n}\n",
           "py": "def tree_depth(root):\n    return 1 + max(tree_depth(root.left), tree_depth(root.right)) if root else 0\n"
         }
-      }
+      },
+      "concepts": [
+        "trees-and-tree-traversal"
+      ],
+      "covers": [
+        "maximum-depth-of-binary-tree"
+      ]
     },
     {
       "id": "level-by-level",
@@ -3588,7 +3726,13 @@
           "js": "function levelByLevel(root) {\n  const out = [];\n  let level = root ? [root] : [];\n  while (level.length) {\n    out.push(level.map(n => n.val));\n    level = level.flatMap(n => [n.left, n.right].filter(Boolean));\n  }\n  return out;\n}\n",
           "py": "def level_by_level(root):\n    out, level = [], [root] if root else []\n    while level:\n        out.append([n.val for n in level])\n        level = [c for n in level for c in (n.left, n.right) if c]\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "trees-and-tree-traversal"
+      ],
+      "covers": [
+        "binary-tree-level-order-traversal"
+      ]
     },
     {
       "id": "bst-range-total",
@@ -3741,7 +3885,13 @@
           "js": "function rangeTotal(root, lo, hi) {\n  if (!root) return 0;\n  if (root.val < lo) return rangeTotal(root.right, lo, hi);\n  if (root.val > hi) return rangeTotal(root.left, lo, hi);\n  return root.val + rangeTotal(root.left, lo, hi) + rangeTotal(root.right, lo, hi);\n}\n",
           "py": "def range_total(root, lo, hi):\n    if not root:\n        return 0\n    if root.val < lo:\n        return range_total(root.right, lo, hi)\n    if root.val > hi:\n        return range_total(root.left, lo, hi)\n    return root.val + range_total(root.left, lo, hi) + range_total(root.right, lo, hi)\n"
         }
-      }
+      },
+      "concepts": [
+        "binary-search-trees-and-balanced-trees"
+      ],
+      "covers": [
+        "range-sum-of-bst"
+      ]
     },
     {
       "id": "is-a-search-tree",
@@ -3888,7 +4038,13 @@
           "js": "function isSearchTree(root, low = -Infinity, high = Infinity) {\n  if (!root) return true;\n  if (root.val <= low || root.val >= high) return false;\n  return isSearchTree(root.left, low, root.val) && isSearchTree(root.right, root.val, high);\n}\n",
           "py": "def is_search_tree(root, low=float(\"-inf\"), high=float(\"inf\")):\n    if not root:\n        return True\n    if not low < root.val < high:\n        return False\n    return is_search_tree(root.left, low, root.val) and is_search_tree(root.right, root.val, high)\n"
         }
-      }
+      },
+      "concepts": [
+        "binary-search-trees-and-balanced-trees"
+      ],
+      "covers": [
+        "validate-binary-search-tree"
+      ]
     },
     {
       "id": "smash-the-stones",
@@ -4014,7 +4170,13 @@
           "js": "function lastStone(stones) {\n  const s = [...stones];\n  while (s.length > 1) {\n    s.sort((a, b) => a - b);\n    const y = s.pop(), x = s.pop();\n    if (y > x) s.push(y - x);\n  }\n  return s[0] || 0;\n}\n",
           "py": "import heapq\ndef last_stone(stones):\n    h = [-s for s in stones]\n    heapq.heapify(h)\n    while len(h) > 1:\n        y, x = -heapq.heappop(h), -heapq.heappop(h)\n        if y > x:\n            heapq.heappush(h, x - y)\n    return -h[0] if h else 0\n"
         }
-      }
+      },
+      "concepts": [
+        "heaps-and-priority-queues"
+      ],
+      "covers": [
+        "last-stone-weight"
+      ]
     },
     {
       "id": "nearest-points",
@@ -4224,7 +4386,13 @@
           "js": "function nearestPoints(points, k) {\n  const d = ([x, y]) => x * x + y * y;\n  return [...points].sort((a, b) => d(a) - d(b)).slice(0, k);\n}\n",
           "py": "import heapq\ndef nearest_points(points, k):\n    return heapq.nsmallest(k, points, key=lambda p: p[0] * p[0] + p[1] * p[1])\n"
         }
-      }
+      },
+      "concepts": [
+        "heaps-and-priority-queues"
+      ],
+      "covers": [
+        "k-closest-points-to-origin"
+      ]
     },
     {
       "id": "shared-start",
@@ -4345,7 +4513,13 @@
           "js": "function sharedStart(words) {\n  let i = 0;\n  while (i < words[0].length && words.every(w => w[i] === words[0][i])) i++;\n  return words[0].slice(0, i);\n}\n",
           "py": "def shared_start(words):\n    i = 0\n    while i < len(words[0]) and all(i < len(w) and w[i] == words[0][i] for w in words):\n        i += 1\n    return words[0][:i]\n"
         }
-      }
+      },
+      "concepts": [
+        "tries"
+      ],
+      "covers": [
+        "longest-common-prefix"
+      ]
     },
     {
       "id": "word-tree",
@@ -4515,7 +4689,14 @@
           "js": "class WordTree {\n  constructor() { this.root = {}; }\n  insert(word) { let n = this.root; for (const c of word) n = n[c] ||= {}; n.end = true; }\n  find(s) { let n = this.root; for (const c of s) { n = n[c]; if (!n) return null; } return n; }\n  search(word) { return !!this.find(word)?.end; }\n  startsWith(prefix) { return !!this.find(prefix); }\n}\n",
           "py": "class WordTree:\n    def __init__(self):\n        self.root = {}\n    def insert(self, word):\n        n = self.root\n        for c in word:\n            n = n.setdefault(c, {})\n        n[\"$\"] = True\n    def _find(self, s):\n        n = self.root\n        for c in s:\n            if c not in n:\n                return None\n            n = n[c]\n        return n\n    def search(self, word):\n        n = self._find(word)\n        return bool(n and n.get(\"$\"))\n    def startsWith(self, prefix):\n        return self._find(prefix) is not None\n"
         }
-      }
+      },
+      "concepts": [
+        "tries"
+      ],
+      "covers": [
+        "implement-trie-prefix-tree"
+      ],
+      "supersededBy": "names-starting-with"
     },
     {
       "id": "running-totals",
@@ -4656,7 +4837,13 @@
           "js": "function runningTotals(nums) {\n  let t = 0;\n  return nums.map(x => (t += x));\n}\n",
           "py": "def running_totals(nums):\n    out, t = [], 0\n    for x in nums:\n        t += x\n        out.append(t)\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "segment-trees-and-fenwick-trees"
+      ],
+      "covers": [
+        "running-sum-of-1d-array"
+      ]
     },
     {
       "id": "changing-range-totals",
@@ -4850,7 +5037,13 @@
           "js": "class ChangingTotals {\n  constructor(nums) { this.n = nums.length; this.a = [...nums]; this.t = new Array(this.n + 1).fill(0); nums.forEach((x, i) => this.add(i, x)); }\n  add(i, d) { for (i++; i <= this.n; i += i & -i) this.t[i] += d; }\n  prefix(i) { let s = 0; for (i++; i > 0; i -= i & -i) s += this.t[i]; return s; }\n  set(i, value) { this.add(i, value - this.a[i]); this.a[i] = value; }\n  total(lo, hi) { return this.prefix(hi) - this.prefix(lo - 1); }\n}\n",
           "py": "class ChangingTotals:\n    def __init__(self, nums):\n        self.n, self.a, self.t = len(nums), list(nums), [0] * (len(nums) + 1)\n        for i, x in enumerate(nums):\n            self._add(i, x)\n    def _add(self, i, d):\n        i += 1\n        while i <= self.n:\n            self.t[i] += d\n            i += i & -i\n    def _prefix(self, i):\n        s, i = 0, i + 1\n        while i > 0:\n            s += self.t[i]\n            i -= i & -i\n        return s\n    def set(self, i, value):\n        self._add(i, value - self.a[i])\n        self.a[i] = value\n    def total(self, lo, hi):\n        return self._prefix(hi) - self._prefix(lo - 1)\n"
         }
-      }
+      },
+      "concepts": [
+        "segment-trees-and-fenwick-trees"
+      ],
+      "covers": [
+        "range-sum-query-mutable"
+      ]
     },
     {
       "id": "root-to-leaf-paths",
@@ -4978,7 +5171,13 @@
           "js": "function rootToLeafPaths(root) {\n  const out = [], path = [];\n  const go = (n) => {\n    if (!n) return;\n    path.push(n.val);\n    if (!n.left && !n.right) out.push(path.join(\"->\"));\n    go(n.left); go(n.right);\n    path.pop();\n  };\n  go(root);\n  return out;\n}\n",
           "py": "def root_to_leaf_paths(root):\n    out, path = [], []\n    def go(n):\n        if not n:\n            return\n        path.append(str(n.val))\n        if not n.left and not n.right:\n            out.append(\"->\".join(path))\n        go(n.left)\n        go(n.right)\n        path.pop()\n    go(root)\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "backtracking"
+      ],
+      "covers": [
+        "binary-tree-paths"
+      ]
     },
     {
       "id": "every-subset",
@@ -5125,7 +5324,13 @@
           "js": "function everySubset(nums) {\n  const out = [], pick = [];\n  const go = (i) => {\n    out.push([...pick]);\n    for (let j = i; j < nums.length; j++) { pick.push(nums[j]); go(j + 1); pick.pop(); }\n  };\n  go(0);\n  return out;\n}\n",
           "py": "def every_subset(nums):\n    out, pick = [], []\n    def go(i):\n        out.append(pick[:])\n        for j in range(i, len(nums)):\n            pick.append(nums[j])\n            go(j + 1)\n            pick.pop()\n    go(0)\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "backtracking"
+      ],
+      "covers": [
+        "subsets"
+      ]
     },
     {
       "id": "the-majority",
@@ -5252,7 +5457,13 @@
           "js": "function majority(nums, lo = 0, hi = nums.length - 1) {\n  if (lo === hi) return nums[lo];\n  const mid = (lo + hi) >> 1, a = majority(nums, lo, mid), b = majority(nums, mid + 1, hi);\n  if (a === b) return a;\n  let ca = 0, cb = 0;\n  for (let i = lo; i <= hi; i++) { if (nums[i] === a) ca++; else if (nums[i] === b) cb++; }\n  return ca >= cb ? a : b;\n}\n",
           "py": "def majority(nums, lo=0, hi=None):\n    if hi is None:\n        hi = len(nums) - 1\n    if lo == hi:\n        return nums[lo]\n    mid = (lo + hi) // 2\n    a, b = majority(nums, lo, mid), majority(nums, mid + 1, hi)\n    if a == b:\n        return a\n    part = nums[lo:hi + 1]\n    return a if part.count(a) >= part.count(b) else b\n"
         }
-      }
+      },
+      "concepts": [
+        "divide-and-conquer"
+      ],
+      "covers": [
+        "majority-element"
+      ]
     },
     {
       "id": "raise-to-a-power",
@@ -5371,7 +5582,13 @@
           "js": "function power(x, n) {\n  if (n < 0) { x = 1 / x; n = -n; }\n  let out = 1;\n  while (n > 0) { if (n % 2 === 1) out *= x; x *= x; n = Math.floor(n / 2); }\n  return out;\n}\n",
           "py": "def power(x, n):\n    if n < 0:\n        x, n = 1 / x, -n\n    out = 1\n    while n:\n        if n % 2:\n            out *= x\n        x *= x\n        n //= 2\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "divide-and-conquer"
+      ],
+      "covers": [
+        "powx-n"
+      ]
     },
     {
       "id": "fill-a-region",
@@ -5558,7 +5775,13 @@
           "js": "function fillRegion(grid, r, c, colour) {\n  const old = grid[r][c];\n  if (old === colour) return grid;\n  const go = (i, j) => {\n    if (i < 0 || j < 0 || i >= grid.length || j >= grid[0].length || grid[i][j] !== old) return;\n    grid[i][j] = colour;\n    go(i + 1, j); go(i - 1, j); go(i, j + 1); go(i, j - 1);\n  };\n  go(r, c);\n  return grid;\n}\n",
           "py": "def fill_region(grid, r, c, colour):\n    old = grid[r][c]\n    if old == colour:\n        return grid\n    stack = [(r, c)]\n    while stack:\n        i, j = stack.pop()\n        if 0 <= i < len(grid) and 0 <= j < len(grid[0]) and grid[i][j] == old:\n            grid[i][j] = colour\n            stack += [(i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)]\n    return grid\n"
         }
-      }
+      },
+      "concepts": [
+        "graphs-bfs-and-dfs"
+      ],
+      "covers": [
+        "flood-fill"
+      ]
     },
     {
       "id": "count-the-islands",
@@ -5711,7 +5934,14 @@
           "js": "function countIslands(grid) {\n  let n = 0;\n  const sink = (i, j) => {\n    if (i < 0 || j < 0 || i >= grid.length || j >= grid[0].length || grid[i][j] !== \"1\") return;\n    grid[i][j] = \"0\";\n    sink(i + 1, j); sink(i - 1, j); sink(i, j + 1); sink(i, j - 1);\n  };\n  for (let i = 0; i < grid.length; i++) for (let j = 0; j < grid[0].length; j++) if (grid[i][j] === \"1\") { n++; sink(i, j); }\n  return n;\n}\n",
           "py": "def count_islands(grid):\n    n = 0\n    for i in range(len(grid)):\n        for j in range(len(grid[0])):\n            if grid[i][j] == \"1\":\n                n += 1\n                stack = [(i, j)]\n                while stack:\n                    a, b = stack.pop()\n                    if 0 <= a < len(grid) and 0 <= b < len(grid[0]) and grid[a][b] == \"1\":\n                        grid[a][b] = \"0\"\n                        stack += [(a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)]\n    return n\n"
         }
-      }
+      },
+      "concepts": [
+        "graphs-bfs-and-dfs"
+      ],
+      "covers": [
+        "number-of-islands"
+      ],
+      "supersededBy": "dry-land-after-the-flood"
     },
     {
       "id": "the-trusted-one",
@@ -5866,7 +6096,13 @@
           "js": "function trustedOne(n, trust) {\n  const score = new Array(n + 1).fill(0);\n  for (const [a, b] of trust) { score[a]--; score[b]++; }\n  for (let i = 1; i <= n; i++) if (score[i] === n - 1) return i;\n  return -1;\n}\n",
           "py": "def trusted_one(n, trust):\n    score = [0] * (n + 1)\n    for a, b in trust:\n        score[a] -= 1\n        score[b] += 1\n    for i in range(1, n + 1):\n        if score[i] == n - 1:\n            return i\n    return -1\n"
         }
-      }
+      },
+      "concepts": [
+        "topological-sort"
+      ],
+      "covers": [
+        "find-the-town-judge"
+      ]
     },
     {
       "id": "course-order",
@@ -6034,7 +6270,14 @@
           "js": "function courseOrder(n, prereqs) {\n  const need = new Array(n).fill(0), next = Array.from({ length: n }, () => []);\n  for (const [a, b] of prereqs) { need[a]++; next[b].push(a); }\n  const free = [], out = [];\n  for (let i = 0; i < n; i++) if (!need[i]) free.push(i);\n  while (free.length) {\n    free.sort((x, y) => x - y);\n    const c = free.shift();\n    out.push(c);\n    for (const d of next[c]) if (--need[d] === 0) free.push(d);\n  }\n  return out.length === n ? out : [];\n}\n",
           "py": "import heapq\ndef course_order(n, prereqs):\n    need, nxt = [0] * n, [[] for _ in range(n)]\n    for a, b in prereqs:\n        need[a] += 1\n        nxt[b].append(a)\n    free = [i for i in range(n) if not need[i]]\n    heapq.heapify(free)\n    out = []\n    while free:\n        c = heapq.heappop(free)\n        out.append(c)\n        for d in nxt[c]:\n            need[d] -= 1\n            if not need[d]:\n                heapq.heappush(free, d)\n    return out if len(out) == n else []\n"
         }
-      }
+      },
+      "concepts": [
+        "topological-sort"
+      ],
+      "covers": [
+        "course-schedule-ii"
+      ],
+      "supersededBy": "deploy-order"
     },
     {
       "id": "is-there-a-path",
@@ -6191,7 +6434,13 @@
           "js": "function pathExists(n, edges, start, end) {\n  const p = [...Array(n).keys()];\n  const find = (x) => (p[x] === x ? x : (p[x] = find(p[x])));\n  for (const [a, b] of edges) p[find(a)] = find(b);\n  return find(start) === find(end);\n}\n",
           "py": "def path_exists(n, edges, start, end):\n    p = list(range(n))\n    def find(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x\n    for a, b in edges:\n        p[find(a)] = find(b)\n    return find(start) == find(end)\n"
         }
-      }
+      },
+      "concepts": [
+        "union-find"
+      ],
+      "covers": [
+        "find-if-path-exists-in-graph"
+      ]
     },
     {
       "id": "the-extra-edge",
@@ -6369,7 +6618,13 @@
           "js": "function extraEdge(edges) {\n  const p = Array.from({ length: edges.length + 1 }, (_, i) => i);\n  const find = (x) => (p[x] === x ? x : (p[x] = find(p[x])));\n  for (const [a, b] of edges) {\n    const ra = find(a), rb = find(b);\n    if (ra === rb) return [a, b];\n    p[ra] = rb;\n  }\n  return [];\n}\n",
           "py": "def extra_edge(edges):\n    p = list(range(len(edges) + 1))\n    def find(x):\n        while p[x] != x:\n            p[x] = p[p[x]]\n            x = p[x]\n        return x\n    for a, b in edges:\n        ra, rb = find(a), find(b)\n        if ra == rb:\n            return [a, b]\n        p[ra] = rb\n    return []\n"
         }
-      }
+      },
+      "concepts": [
+        "union-find"
+      ],
+      "covers": [
+        "redundant-connection"
+      ]
     },
     {
       "id": "signal-delay",
@@ -6543,7 +6798,14 @@
           "js": "function signalDelay(links, n, k) {\n  const dist = new Array(n + 1).fill(Infinity), done = new Array(n + 1).fill(false);\n  dist[k] = 0;\n  for (let r = 0; r < n; r++) {\n    let u = -1;\n    for (let i = 1; i <= n; i++) if (!done[i] && (u < 0 || dist[i] < dist[u])) u = i;\n    if (dist[u] === Infinity) break;\n    done[u] = true;\n    for (const [a, b, w] of links) if (a === u && dist[u] + w < dist[b]) dist[b] = dist[u] + w;\n  }\n  const worst = Math.max(...dist.slice(1));\n  return worst === Infinity ? -1 : worst;\n}\n",
           "py": "import heapq\ndef signal_delay(links, n, k):\n    out = {}\n    for u, v, w in links:\n        out.setdefault(u, []).append((v, w))\n    dist, heap = {}, [(0, k)]\n    while heap:\n        d, u = heapq.heappop(heap)\n        if u in dist:\n            continue\n        dist[u] = d\n        for v, w in out.get(u, []):\n            if v not in dist:\n                heapq.heappush(heap, (d + w, v))\n    return max(dist.values()) if len(dist) == n else -1\n"
         }
-      }
+      },
+      "concepts": [
+        "shortest-paths-and-spanning-trees"
+      ],
+      "covers": [
+        "network-delay-time"
+      ],
+      "supersededBy": "cheapest-delivery"
     },
     {
       "id": "cheapest-wiring",
@@ -6713,7 +6975,13 @@
           "js": "function cheapestWiring(points) {\n  const n = points.length, best = new Array(n).fill(Infinity), inTree = new Array(n).fill(false);\n  best[0] = 0;\n  let total = 0;\n  for (let r = 0; r < n; r++) {\n    let u = -1;\n    for (let i = 0; i < n; i++) if (!inTree[i] && (u < 0 || best[i] < best[u])) u = i;\n    inTree[u] = true;\n    total += best[u];\n    for (let v = 0; v < n; v++) {\n      const d = Math.abs(points[u][0] - points[v][0]) + Math.abs(points[u][1] - points[v][1]);\n      if (!inTree[v] && d < best[v]) best[v] = d;\n    }\n  }\n  return total;\n}\n",
           "py": "def cheapest_wiring(points):\n    n = len(points)\n    best, in_tree, total = [float(\"inf\")] * n, [False] * n, 0\n    best[0] = 0\n    for _ in range(n):\n        u = min((i for i in range(n) if not in_tree[i]), key=lambda i: best[i])\n        in_tree[u] = True\n        total += best[u]\n        for v in range(n):\n            d = abs(points[u][0] - points[v][0]) + abs(points[u][1] - points[v][1])\n            if not in_tree[v] and d < best[v]:\n                best[v] = d\n    return total\n"
         }
-      }
+      },
+      "concepts": [
+        "shortest-paths-and-spanning-trees"
+      ],
+      "covers": [
+        "min-cost-to-connect-all-points"
+      ]
     },
     {
       "id": "one-or-two-steps",
@@ -6818,7 +7086,13 @@
           "js": "function waysUp(n) {\n  let a = 1, b = 1;\n  for (let i = 2; i <= n; i++) [a, b] = [b, a + b];\n  return b;\n}\n",
           "py": "def ways_up(n):\n    a, b = 1, 1\n    for _ in range(2, n + 1):\n        a, b = b, a + b\n    return b\n"
         }
-      }
+      },
+      "concepts": [
+        "dynamic-programming"
+      ],
+      "covers": [
+        "climbing-stairs"
+      ]
     },
     {
       "id": "make-change",
@@ -6958,7 +7232,14 @@
           "js": "function fewestCoins(coins, amount) {\n  const best = new Array(amount + 1).fill(Infinity);\n  best[0] = 0;\n  for (let a = 1; a <= amount; a++) for (const c of coins) if (c <= a) best[a] = Math.min(best[a], best[a - c] + 1);\n  return best[amount] === Infinity ? -1 : best[amount];\n}\n",
           "py": "def fewest_coins(coins, amount):\n    best = [0] + [float(\"inf\")] * amount\n    for a in range(1, amount + 1):\n        for c in coins:\n            if c <= a:\n                best[a] = min(best[a], best[a - c] + 1)\n    return -1 if best[amount] == float(\"inf\") else best[amount]\n"
         }
-      }
+      },
+      "concepts": [
+        "dynamic-programming"
+      ],
+      "covers": [
+        "coin-change"
+      ],
+      "supersededBy": "fewest-coins-for-change"
     },
     {
       "id": "hand-out-snacks",
@@ -7104,7 +7385,13 @@
           "js": "function happyChildren(want, sizes) {\n  const w = [...want].sort((a, b) => a - b), s = [...sizes].sort((a, b) => a - b);\n  let i = 0;\n  for (const x of s) if (i < w.length && x >= w[i]) i++;\n  return i;\n}\n",
           "py": "def happy_children(want, sizes):\n    w, i = sorted(want), 0\n    for x in sorted(sizes):\n        if i < len(w) and x >= w[i]:\n            i += 1\n    return i\n"
         }
-      }
+      },
+      "concepts": [
+        "greedy-algorithms"
+      ],
+      "covers": [
+        "assign-cookies"
+      ]
     },
     {
       "id": "best-run-total",
@@ -7238,7 +7525,13 @@
           "js": "function bestRunTotal(nums) {\n  let here = nums[0], best = nums[0];\n  for (let i = 1; i < nums.length; i++) { here = Math.max(nums[i], here + nums[i]); best = Math.max(best, here); }\n  return best;\n}\n",
           "py": "def best_run_total(nums):\n    here = best = nums[0]\n    for x in nums[1:]:\n        here = max(x, here + x)\n        best = max(best, here)\n    return best\n"
         }
-      }
+      },
+      "concepts": [
+        "greedy-algorithms"
+      ],
+      "covers": [
+        "maximum-subarray"
+      ]
     },
     {
       "id": "first-match",
@@ -7349,7 +7642,13 @@
           "js": "function firstMatch(hay, needle) {\n  for (let i = 0; i + needle.length <= hay.length; i++) if (hay.slice(i, i + needle.length) === needle) return i;\n  return -1;\n}\n",
           "py": "def first_match(hay, needle):\n    for i in range(len(hay) - len(needle) + 1):\n        if hay[i:i + len(needle)] == needle:\n            return i\n    return -1\n"
         }
-      }
+      },
+      "concepts": [
+        "string-matching-and-rolling-hashes"
+      ],
+      "covers": [
+        "find-the-index-of-the-first-occurrence-in-a-string"
+      ]
     },
     {
       "id": "repeated-ten-letters",
@@ -7457,7 +7756,13 @@
           "js": "function repeatedTens(s) {\n  const seen = new Set(), twice = new Set();\n  for (let i = 0; i + 10 <= s.length; i++) { const w = s.slice(i, i + 10); if (seen.has(w)) twice.add(w); else seen.add(w); }\n  return [...twice];\n}\n",
           "py": "def repeated_tens(s):\n    seen, twice = set(), set()\n    for i in range(len(s) - 9):\n        w = s[i:i + 10]\n        if w in seen:\n            twice.add(w)\n        seen.add(w)\n    return list(twice)\n"
         }
-      }
+      },
+      "concepts": [
+        "string-matching-and-rolling-hashes"
+      ],
+      "covers": [
+        "repeated-dna-sequences"
+      ]
     },
     {
       "id": "back-where-you-started",
@@ -7556,7 +7861,13 @@
           "js": "function backAtStart(moves) {\n  let x = 0, y = 0;\n  for (const m of moves) { if (m === \"U\") y++; else if (m === \"D\") y--; else if (m === \"L\") x--; else x++; }\n  return x === 0 && y === 0;\n}\n",
           "py": "def back_at_start(moves):\n    return moves.count(\"U\") == moves.count(\"D\") and moves.count(\"L\") == moves.count(\"R\")\n"
         }
-      }
+      },
+      "concepts": [
+        "state-machines-and-parsing"
+      ],
+      "covers": [
+        "robot-return-to-origin"
+      ]
     },
     {
       "id": "read-a-number",
@@ -7674,7 +7985,13 @@
           "js": "function readNumber(s) {\n  let i = 0, sign = 1, n = 0;\n  while (s[i] === \" \") i++;\n  if (s[i] === \"+\" || s[i] === \"-\") { if (s[i] === \"-\") sign = -1; i++; }\n  while (i < s.length && s[i] >= \"0\" && s[i] <= \"9\") { n = n * 10 + (s.charCodeAt(i) - 48); i++; }\n  return Math.max(-(2 ** 31), Math.min(2 ** 31 - 1, sign * n));\n}\n",
           "py": "def read_number(s):\n    i, sign, n = 0, 1, 0\n    while i < len(s) and s[i] == \" \":\n        i += 1\n    if i < len(s) and s[i] in \"+-\":\n        sign = -1 if s[i] == \"-\" else 1\n        i += 1\n    while i < len(s) and s[i].isdigit():\n        n = n * 10 + int(s[i])\n        i += 1\n    return max(-2 ** 31, min(2 ** 31 - 1, sign * n))\n"
         }
-      }
+      },
+      "concepts": [
+        "state-machines-and-parsing"
+      ],
+      "covers": [
+        "string-to-integer-atoi"
+      ]
     },
     {
       "id": "happy-numbers",
@@ -7784,7 +8101,13 @@
           "js": "function isHappy(n) {\n  const seen = new Set();\n  while (n !== 1 && !seen.has(n)) {\n    seen.add(n);\n    n = String(n).split(\"\").reduce((s, d) => s + d * d, 0);\n  }\n  return n === 1;\n}\n",
           "py": "def is_happy(n):\n    seen = set()\n    while n != 1 and n not in seen:\n        seen.add(n)\n        n = sum(int(d) ** 2 for d in str(n))\n    return n == 1\n"
         }
-      }
+      },
+      "concepts": [
+        "math-and-geometry"
+      ],
+      "covers": [
+        "happy-number"
+      ]
     },
     {
       "id": "spiral-read",
@@ -7985,7 +8308,14 @@
           "js": "function spiralRead(grid) {\n  const out = [];\n  let t = 0, b = grid.length - 1, l = 0, r = grid[0].length - 1;\n  while (t <= b && l <= r) {\n    for (let j = l; j <= r; j++) out.push(grid[t][j]);\n    t++;\n    for (let i = t; i <= b; i++) out.push(grid[i][r]);\n    r--;\n    if (t <= b) { for (let j = r; j >= l; j--) out.push(grid[b][j]); b--; }\n    if (l <= r) { for (let i = b; i >= t; i--) out.push(grid[i][l]); l++; }\n  }\n  return out;\n}\n",
           "py": "def spiral_read(grid):\n    out = []\n    t, b, l, r = 0, len(grid) - 1, 0, len(grid[0]) - 1\n    while t <= b and l <= r:\n        out += grid[t][l:r + 1]\n        t += 1\n        out += [grid[i][r] for i in range(t, b + 1)]\n        r -= 1\n        if t <= b:\n            out += grid[b][l:r + 1][::-1]\n            b -= 1\n        if l <= r:\n            out += [grid[i][l] for i in range(b, t - 1, -1)]\n            l += 1\n    return out\n"
         }
-      }
+      },
+      "concepts": [
+        "math-and-geometry"
+      ],
+      "covers": [
+        "spiral-matrix"
+      ],
+      "supersededBy": "spiral-label-printer"
     },
     {
       "id": "a-set-of-your-own",
@@ -8170,7 +8500,13 @@
           "js": "class OwnSet {\n  constructor() { this.b = Array.from({ length: 1009 }, () => []); }\n  bucket(k) { return this.b[k % 1009]; }\n  add(key) { const x = this.bucket(key); if (!x.includes(key)) x.push(key); }\n  remove(key) { const x = this.bucket(key), i = x.indexOf(key); if (i >= 0) x.splice(i, 1); }\n  contains(key) { return this.bucket(key).includes(key); }\n}\n",
           "py": "class OwnSet:\n    def __init__(self):\n        self.b = [[] for _ in range(1009)]\n    def add(self, key):\n        x = self.b[key % 1009]\n        if key not in x:\n            x.append(key)\n    def remove(self, key):\n        x = self.b[key % 1009]\n        if key in x:\n            x.remove(key)\n    def contains(self, key):\n        return key in self.b[key % 1009]\n"
         }
-      }
+      },
+      "concepts": [
+        "designing-data-structures"
+      ],
+      "covers": [
+        "design-hashset"
+      ]
     },
     {
       "id": "least-recently-used",
@@ -8401,7 +8737,13 @@
           "js": "class RecentCache {\n  constructor(capacity) { this.cap = capacity; this.m = new Map(); }\n  get(key) {\n    if (!this.m.has(key)) return -1;\n    const v = this.m.get(key); this.m.delete(key); this.m.set(key, v); return v;\n  }\n  put(key, value) {\n    this.m.delete(key); this.m.set(key, value);\n    if (this.m.size > this.cap) this.m.delete(this.m.keys().next().value);\n  }\n}\n",
           "py": "from collections import OrderedDict\nclass RecentCache:\n    def __init__(self, capacity):\n        self.cap, self.m = capacity, OrderedDict()\n    def get(self, key):\n        if key not in self.m:\n            return -1\n        self.m.move_to_end(key)\n        return self.m[key]\n    def put(self, key, value):\n        self.m[key] = value\n        self.m.move_to_end(key)\n        if len(self.m) > self.cap:\n            self.m.popitem(last=False)\n"
         }
-      }
+      },
+      "concepts": [
+        "designing-data-structures"
+      ],
+      "covers": [
+        "lru-cache"
+      ]
     }
   ]
 }

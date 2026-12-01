@@ -2,8 +2,9 @@
 // GET  /api/playground/problems          { problems: [row + your status], drafts: n waiting on the owner }
 // GET  /api/playground/problems/:id      { problem (statement, examples, starter, tests, solution), progress }
 // POST /api/playground/problems/:id/run  { language: js|py, code, solved } → { progress }
+// GET  /api/playground/paths             ⭐ 47s P4 { paths: [{ id, kind (role | tier), name, line, stops: [{ concept, name, items }] }] }
 // No code runs here (the runner is the browser's worker); no model (D190).
-import { playgroundProblems, problemRow, draftCount, progressFor, recordRun } from "../services/playground/problems.js";
+import { playgroundProblems, listedProblems, playgroundPaths, problemRow, draftCount, progressFor, recordRun } from "../services/playground/problems.js";
 
 const isAdmin = (req) => !!req.user?.isAdmin;
 
@@ -11,19 +12,29 @@ export default function playgroundRoutes(app, db, requireAuth) {
   app.get("/api/playground/problems", (req, res) => {
     try {
       const mine = progressFor(db, req.user?.id ?? null);
-      const problems = playgroundProblems({ drafts: isAdmin(req) }).map(p => ({ ...problemRow(p), status: mine[p.id]?.status || null }));
+      const problems = listedProblems({ drafts: isAdmin(req) }).map(p => ({ ...problemRow(p), status: mine[p.id]?.status || null }));
       res.json({ problems, drafts: draftCount() });
     } catch { res.status(500).json({ error: "read_failed", message: "The problems could not be read." }); }
   });
 
   app.get("/api/playground/problems/:id", (req, res) => {
     try {
-      const all = playgroundProblems({ drafts: isAdmin(req) });
-      const i = all.findIndex(p => p.id === req.params.id);
-      if (i < 0) return res.status(404).json({ error: "no_problem", message: "No such problem." });
-      const progress = progressFor(db, req.user?.id ?? null)[all[i].id] || null;
-      res.json({ problem: all[i], of: all.length, prev: all[i - 1]?.id || null, next: all[i + 1]?.id || null, progress });
+      // ⭐ 47s P4: next / prev walk the listed problems (a superseded v1 item still opens; it steps into the list from its place)
+      const every = playgroundProblems({ drafts: isAdmin(req) }), all = listedProblems({ drafts: isAdmin(req) });
+      const problem = every.find(p => p.id === req.params.id);
+      if (!problem) return res.status(404).json({ error: "no_problem", message: "No such problem." });
+      const progress = progressFor(db, req.user?.id ?? null)[problem.id] || null;
+      const prev = all.filter(p => p.n < problem.n).at(-1)?.id || null, next = all.find(p => p.n > problem.n)?.id || null;
+      res.json({ problem, of: all.length, prev, next, progress });
     } catch { res.status(500).json({ error: "read_failed", message: "The problem could not be read." }); }
+  });
+
+  app.get("/api/playground/paths", (req, res) => {
+    try {
+      const mine = progressFor(db, req.user?.id ?? null);
+      const rows = Object.fromEntries(listedProblems({ drafts: isAdmin(req) }).map(p => [p.id, { ...problemRow(p), status: mine[p.id]?.status || null }]));
+      res.json({ paths: playgroundPaths({ drafts: isAdmin(req) }).map(p => ({ ...p, stops: p.stops.map(s => ({ ...s, items: s.items.map(id => rows[id]).filter(Boolean) })) })) });
+    } catch { res.status(500).json({ error: "read_failed", message: "The paths could not be read." }); }
   });
 
   app.post("/api/playground/problems/:id/run", requireAuth, (req, res) => {

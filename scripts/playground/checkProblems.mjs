@@ -29,8 +29,23 @@ export function problemShape(p) {
   need(Array.isArray(p.tests?.hidden) && p.tests.hidden.length >= 1, "hidden tests");
   need(Array.isArray(p.solution?.idea) && p.solution.time && p.solution.space && Array.isArray(p.solution.walk) && p.solution.walk.length, "solution idea / time / space / walk");
   need(p.solution?.code?.js && p.solution?.code?.py, "solution code js + py");
+  need(Array.isArray(p.concepts) && p.concepts.length && p.concepts.every(c => KEBAB.test(c)), "concepts (ids from docs/COVERAGE.md §1)");
+  need(Array.isArray(p.covers) && p.covers.length, "covers (reference slugs)");
+  if (p.format === "scenario") {
+    // ⭐ 47s P4 (owner 12-01): the scenario leads, never naming the idea; what it teaches opens with the solution
+    need(Array.isArray(p.scenario) && p.scenario.length, "scenario");
+    for (const k of ["learn", "realWorld", "foundations"]) need([].concat(p.teach?.[k] || []).join("").length > 20, `teach.${k}`);
+    const told = [...(p.scenario || []), ...(p.statement || [])].join(" ");
+    const hit = GIVEAWAYS.find(rx => rx.test(told));
+    need(!hit, `the scenario / task names the idea (${hit})`);
+  }
   return e;
 }
+
+/** Words that would name the idea before the person finds it (a scenario must arrive unlabelled). */
+export const GIVEAWAYS = [/hash ?(map|table|set)/i, /\bheap\b/i, /priority queue/i, /\bstack\b/i, /\bdeque\b/i, /\btrie\b|prefix tree/i, /dynamic programming|\bDP\b|memoi[sz]/i,
+  /breadth[- ]first|depth[- ]first|\bBFS\b|\bDFS\b/i, /\bgraph\b/i, /two pointers?/i, /sliding window/i, /dijkstra|bellman|floyd/i, /topolog/i, /union[- ]find|disjoint set/i,
+  /\bgcd\b|greatest common divisor|euclid/i, /binary search/i, /backtrack/i, /greedy/i, /sweep line/i, /monotonic/i, /\brecursion\b/i];
 
 /** Compile a JS solution in this process (our own written content only — never a person's code). */
 export function compileJs(p, code) {

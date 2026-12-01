@@ -119,6 +119,19 @@
 .pg-totals dt { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
 .pg-totals dd { margin: 0; font-family: var(--pl-serif); font-size: var(--pl-t-pg-32); }
 
+/* ⭐ 47s P4 — paths: a plain list of paths; a path's stops in order, each with its problems */
+.pg-paths { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.pg-path { display: flex; flex-direction: column; gap: 4px; padding: 14px 0; border-top: 1px solid var(--pl-rule); }
+.pg-path__name { font-family: var(--pl-serif); font-size: var(--pl-t-pg-24); color: var(--pl-ink); text-decoration: none; }
+.pg-path__name:hover { text-decoration: underline; }
+.pg-path__line, .pg-route__line { font-size: var(--pl-t-pg-15); color: var(--pl-ink-soft); }
+.pg-route { display: flex; flex-direction: column; gap: 14px; }
+.pg-route p { margin: 0; }
+.pg-route a { color: var(--pl-ink); font-weight: 700; }
+.pg-stops { margin: 0; padding: 0 0 0 22px; display: flex; flex-direction: column; gap: 8px; }
+.pg-stop { padding: 8px 0; border-top: 1px solid var(--pl-rule); }
+.pg-stop__name { display: block; font-weight: 800; font-size: var(--pl-t-pg-15); margin-bottom: 2px; }
+
 @media (max-width: 720px) {
   .pg-page { padding: 14px 16px 48px; gap: 20px; }
   .pg-head__title { font-size: var(--pl-t-pg-40); }

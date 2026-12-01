@@ -40,6 +40,25 @@ export function playgroundProblems({ drafts = false, dir } = {}) {
   return out.sort((a, b) => (a.n ?? 999) - (b.n ?? 999));
 }
 
+/** ⭐ 47s P4: the list a person browses — a v1 item superseded by its scenario rewrite is left out (it still opens by address). */
+export function listedProblems(opts) {
+  const all = playgroundProblems(opts), ids = new Set(all.map(p => p.id));
+  return all.filter(p => !p.supersededBy || !ids.has(p.supersededBy));
+}
+
+/** ⭐ 47s P4: the upskilling paths (content/playground/paths.json) with each stop's served items, easiest first. */
+const DIFF_ORDER = { easy: 0, medium: 1, hard: 2 };
+export function playgroundPaths({ drafts = false, dir = PLAYGROUND_DIR } = {}) {
+  const paths = safe(() => JSON.parse(fs.readFileSync(path.join(dir, "paths.json"), "utf8")).paths, []) || [];
+  const names = Object.fromEntries((safe(() => JSON.parse(fs.readFileSync(path.join(dir, "concepts.json"), "utf8")).concepts, []) || []).map(c => [c.id, c.name]));
+  const list = listedProblems({ drafts, dir });
+  return paths.map(p => ({
+    id: p.id, kind: p.kind, role: p.role || null, name: p.name, line: p.line,
+    stops: p.stops.map(c => ({ concept: c, name: names[c] || c,
+      items: list.filter(q => (q.concepts || [q.pattern]).includes(c)).sort((a, b) => DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || a.n - b.n).map(q => q.id) })),
+  }));
+}
+
 /** The list row — no tests, no solution. */
 export const problemRow = (p) => ({ id: p.id, n: p.n, title: p.title, difficulty: p.difficulty, pattern: p.pattern, format: p.format || null, draft: !!p.draft });
 

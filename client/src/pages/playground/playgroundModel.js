@@ -3,6 +3,7 @@
 export const PLAYGROUND_PATH = "/app/playground";
 export const PLAYGROUND_VIEWS = Object.freeze([
   { id: "problems", label: "Problems", href: "/app/playground" },
+  { id: "paths", label: "Paths", href: "/app/playground?view=paths" },   // ⭐ 47s P4: role paths + the FAAMG superset tier
   { id: "pattern", label: "By pattern", href: "/app/playground?view=pattern" },
   { id: "progress", label: "Your progress", href: "/app/playground?view=progress" },
 ]);
@@ -12,7 +13,7 @@ export function playgroundRouteOf(routeKey) {
   const m = /^playground(?:\/([a-z0-9][a-z0-9-]*))?$/.exec(routeKey || "");
   return m ? { id: m[1] || null } : undefined;
 }
-export const viewOf = (search) => (/[?&]view=(pattern|progress)\b/.exec(search || "")?.[1] || "problems");
+export const viewOf = (search) => (/[?&]view=(paths|pattern|progress)\b/.exec(search || "")?.[1] || "problems");
 
 export const DIFFICULTY = Object.freeze({ easy: "Easy", medium: "Medium", hard: "Hard" });
 export const LANGUAGES = Object.freeze([{ id: "js", label: "JavaScript" }, { id: "py", label: "Python" }]);
@@ -62,4 +63,14 @@ export function indentAt(text, start, end, outdent = false) {
   const delta = next.length - block.length;
   const first = outdent ? Math.max(lineStart, start - (lines[0].match(/^ {1,2}/)?.[0].length || 0)) : start + 2;
   return { text: text.slice(0, lineStart) + next + text.slice(end), start: first, end: end + delta };
+}
+
+/** ⭐ 47s P4: the ?path= a Paths view opens (null = the list of paths). */
+export const pathOf = (search) => /[?&]path=([a-z0-9-]+)/.exec(search || "")?.[1] || null;
+/** A path's progress: stops with an item, items solved, the next item to do (the first unsolved, in stop order). */
+export function pathProgress(path) {
+  const seen = new Set();
+  const unique = (path?.stops || []).flatMap((s) => s.items).filter((i) => (seen.has(i.id) ? false : (seen.add(i.id), true)));
+  return { stops: path?.stops?.length || 0, ready: (path?.stops || []).filter((s) => s.items.length).length, items: unique.length,
+    solved: unique.filter((i) => i.status === "solved").length, next: unique.find((i) => i.status !== "solved")?.id || null };
 }

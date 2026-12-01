@@ -6,6 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { PROBLEMS_A } from "./problemsA.mjs";
 import { PROBLEMS_B } from "./problemsB.mjs";
+import { PROBLEMS_C } from "./problemsC.mjs";
 
 const snake = (s) => s.replace(/([A-Z])/g, "_$1").toLowerCase();
 const show = (v) => JSON.stringify(v).replace(/,/g, ", ").replace(/:/g, ": ");
@@ -17,7 +18,9 @@ function build(p, n) {
   const starter = kind === "design"
     ? { js: p.starterJs, py: p.starterPy }
     : { js: `function ${entry.js}(${params.join(", ")}) {\n  \n}\n`, py: `def ${entry.py}(${params.join(", ")}):\n    pass\n` };
-  const vis = p.tests.slice(0, 2), hidden = p.tests.slice(2);
+  // ⭐ 47s P4: a scenario item's answers come from its oracle (a slow, obviously-correct version), never from hand
+  const tests = p.oracle ? p.tests.map((t) => ({ ...t, expected: t.expected ?? p.oracle(...structuredClone(t.args)) })) : p.tests;
+  const vis = tests.slice(0, 2), hidden = tests.slice(2);
   const examples = kind === "design"
     ? vis.map((t, i) => ({ input: t.ops.map((o, j) => `${o}(${t.args[j].map(show).join(", ")})`).join(" → "), output: show(t.expected), explanation: p.explain?.[i] || "" }))
     : vis.map((t, i) => ({ input: params.map((k, j) => `${k} = ${show(t.args[j])}`).join(", "), output: show(t.expected), explanation: p.explain?.[i] || "" }));
@@ -26,15 +29,32 @@ function build(p, n) {
     statement: p.statement, examples, constraints: p.constraints || [], kind, entry, params,
     argTypes: p.argTypes || params.map(() => "json"), returnType: p.returnType || "json", compare: p.compare || "exact",
     starter, tests: { visible: vis, hidden },
-    solution: { idea: p.idea, time: p.time, space: p.space, walk: p.walk, code: { js: p.js.trim() + "\n", py: p.py.trim() + "\n" } },
+    solution: { idea: p.idea, time: p.time, space: p.space, walk: p.walk, ...(p.trade ? { trade: p.trade } : {}), code: { js: p.js.trim() + "\n", py: p.py.trim() + "\n" } },
+    // ⭐ 47s P4: every item names the concept ids it teaches (docs/COVERAGE.md §1) and the reference problems it covers
+    ...(p.scenario ? { format: "scenario", scenario: p.scenario, teach: p.teach, concepts: p.concepts, covers: p.covers } : { concepts: [p.pattern], covers: [p.lc] }),
   };
 }
 
 const all = [...PROBLEMS_A, ...PROBLEMS_B].map((p, i) => build(p, i + 1));
+const v2 = PROBLEMS_C.map((p, i) => build(p, all.length + i + 1));
+// ⭐ 47s P4 — the dedupe rule (docs/COVERAGE.md §7): a scenario item on the SAME primary reference supersedes the v1 statement
+// item — the list shows one; the old address still opens and its progress is kept
+for (const p of all) { const s = v2.find((q) => q.leetcode === p.leetcode); if (s) p.supersededBy = s.id; }
 const file = { version: 1, note: "The Playground's first 56 problems — two per Atlas pattern, in draft's own words. Served once content/playground/approvals.json lists version 1.", problems: all };
 const out = path.resolve("content/playground/problems-v1.json");
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, JSON.stringify(file, null, 2) + "\n");
+
+// ⭐ 47s P4 — batch 2: the first scenario items (the owner's 12-01 format)
+const out2 = path.resolve("content/playground/problems-v2.json");
+fs.writeFileSync(out2, JSON.stringify({ version: 2, note: "The Playground's first SCENARIO items (owner 12-01): a scenario that never names the idea, the task in draft's words, code on every item; what it teaches, where it is used and its foundations open with the solution. Every expected answer comes from a written brute-force oracle (scripts/playground/problemsC.mjs). Served once content/playground/approvals.json lists version 2.", problems: v2 }, null, 2) + "\n");
+const md2 = ["# Playground review — problems v2 (scenario format)", "", "> The first items in the owner's 12-01 format. Every expected answer comes from a slow written oracle; every JS and Python solution passes every test (`node scripts/playground/checkProblems.mjs`). Approved by the agent after the checks (owner 12-01: \"let the agent approve batches itself too\") — un-approve in content/playground/approvals.json.", ""];
+for (const p of v2) {
+  md2.push(`## ${p.n}. ${p.title} — ${p.difficulty} · ${p.concepts.join(" + ")}`, "", `_Covers: ${p.covers.join(", ")}_`, "", "**Scenario.** " + p.scenario.join(" "), "", "**Task.** " + p.statement.join(" "), "");
+  md2.push(`**Learn.** ${[].concat(p.teach.learn).join(" ")}`, "", `**Used.** ${[].concat(p.teach.realWorld).join(" ")}`, "", `**Foundations.** ${[].concat(p.teach.foundations).join(" ")}`, "", `Walk: ${p.solution.walk.map(w => `${w.name} (${w.time})`).join(" → ")} · ${p.tests.visible.length + p.tests.hidden.length} tests`, "");
+}
+fs.writeFileSync(path.resolve("docs/review/playground-v2.md"), md2.join("\n"));
+console.log(`wrote ${out2}: ${v2.length} scenario items`);
 
 const md = ["# Playground review — problems v1", "", "> Draft content for the owner's review (cdx-03b). Nothing is served until `content/playground/approvals.json` lists version 1. Every statement is draft's own; the classic name is only for the Practice elsewhere link. Each solution passes every test in JavaScript and Python (`node scripts/playground/checkProblems.mjs`).", ""];
 for (const p of all) {
