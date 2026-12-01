@@ -68,6 +68,7 @@ export function wheelItems(key, { params = {}, facets = null, clause = null, def
  *  or selections … let the scroll open on click and select on click / leave the box rather than hover and scroll"): SCROLLING NEVER
  *  PICKS. It only moves the wheel; the row on the centre line is marked. A pick is a click on a row, Enter, or the pointer leaving the
  *  word's box (WheelWord calls `commitRef`). Esc closes without a pick. */
+const PREVIEW_REST_MS = 500;
 export function WordWheel({ items, at, label, onPick, onClose, commitRef = null, onPreview = null }) {
   const list = useRef(null);
   const i0 = Math.max(0, items.findIndex((x) => x.id === at));
@@ -89,8 +90,10 @@ export function WordWheel({ items, at, label, onPick, onClose, commitRef = null,
     return best;
   };
   const take = (i) => { const x = items[i]; if (x && x.id !== at) onPick?.(x); };
-  // the centre row is previewed (the stats card follows it) — nothing is filtered until a pick
-  useEffect(() => { onPreview?.(items[hi] || null); }, [hi]);   // eslint-disable-line react-hooks/exhaustive-deps -- the row, not the list's identity
+  // the centre row is previewed (the stats card follows it) — nothing is filtered until a pick. ⛔ owner 12-01: "let scrolling pick and
+  // update when an option is left selected for more than 0.5 s and thats only for the stat card" — the card moves once a row has
+  // rested on the centre line for 500 ms; the postings still move only on a click or on leaving the box
+  useEffect(() => { const t = setTimeout(() => onPreview?.(items[hi] || null), PREVIEW_REST_MS); return () => clearTimeout(t); }, [hi]);   // eslint-disable-line react-hooks/exhaustive-deps -- the row, not the list's identity
   if (commitRef) commitRef.current = () => take(centred());
   return (
     <span className="pl-ww__drum">
