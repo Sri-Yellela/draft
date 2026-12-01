@@ -1547,3 +1547,12 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-market-split__mapcol .pl-finder__rolefind { left: 16px; top: calc(var(--pl-finder-band, 0px) + 16px); width: min(260px, 50%); }
 .pl-market-split__mapcol .pl-finder__tools { right: auto; left: 16px; top: calc(var(--pl-finder-band, 0px) + 68px); }
 .pl-market-split__mapcol .pl-finder__rolehits { max-height: 220px; }
+
+/* ⛔ owner 12-01 (fifth pass) — THE FINDER PANEL (the map removed): the role search, the sentence right under it, the stats card beside them */
+.pl-mfp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 20px; align-items: start; padding-top: calc(var(--pl-split-band, 0px) + 8px); }
+.pl-mfp__main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.pl-mfp .pl-finder__rolefind { position: relative; left: auto; top: auto; width: 100%; max-width: 420px; }
+.pl-mfp .pl-finder__facts { position: relative; inset: auto; right: auto; top: auto; transform: none; width: auto; max-height: none; margin: 0; }
+.pl-mfp .pl-finder__sentence { padding: 0; }
+.pl-mfp__empty { margin: 0; color: var(--pl-muted); }
+@media (max-width: 900px) { .pl-mfp { grid-template-columns: minmax(0, 1fr); padding-top: 8px; } }

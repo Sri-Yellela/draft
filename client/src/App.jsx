@@ -47,7 +47,7 @@ import { RecruiterPanel }        from "./panels/RecruiterPanel.jsx";
 import { JobsConsole }            from "./consoles/PlanConsoles.jsx";
 import { ALL_FILTERS_ID } from "./components/BoardHeadline.jsx";   // A146: the All filters word (47j R2: the classic sentence header is deleted)
 import PlateBearing from "./plate/PlateBearing.jsx";   // ⭐ D196 P1: the bearing as a cartouche (off until the owner's ok)
-import MarketFinderMap, { terrainFromFacets } from "./plate/MarketFinderMap.jsx";
+import { terrainFromFacets, MarketFinderPanel } from "./plate/MarketFinderMap.jsx";   // ⛔ 47s fifth pass: the map itself is not drawn
 import MarketOpenings from "./plate/MarketOpenings.jsx";   // ⭐ D196 P1: Deck · Terrain · Index + the field card
 import MarketPager from "./plate/MarketPager.jsx";   // ⭐ D199 C3: pages, not endless scroll
 import PlateRoot from "./plate/PlateRoot.jsx";
@@ -234,7 +234,7 @@ function useResumeSource() {
 // old Starred / Imported tabs — JobBoardContext's boardTab, the same state). ⛔ 47q-MARKET (changed on purpose): the cartouche's
 // search row, filter chips, Clear all and stats box are retired — owner 11-29 ("no need for the filters or tags below the sentence
 // and also the search bar"); the fact box on the map carries the numbers, search lives in the dock.
-function BoardHeadlineSlot({ aside = null }) {
+function BoardHeadlineSlot({ aside = null, onPreview = null }) {
   const { boardHeadline, boardPanel, setBoardPanel, boardTab, setBoardTab } = useJobBoard();
   if (!boardHeadline) return null;
   const { params, defaultDomain, nothingMatches, facets, facetsStatus, otherFilterCount, onPatch, onMoreFilters } = boardHeadline;
@@ -242,7 +242,7 @@ function BoardHeadlineSlot({ aside = null }) {
   return (
     <PlateBearing finder params={params} defaultDomain={defaultDomain} nothingMatches={nothingMatches} open={boardPanel} onToggle={toggle}
       scope={boardTab === "saved" || boardTab === "imported" ? boardTab : "all"} onScope={(v) => setBoardTab?.(v)} aside={aside}
-      count={Number.isFinite(facets?.total) ? facets.total : null} facets={facets} onPatch={onPatch}   /* ⭐ 47s: each word's wheel reads its options and picks through the same patch */
+      count={Number.isFinite(facets?.total) ? facets.total : null} facets={facets} onPatch={onPatch} onPreview={onPreview}   /* ⭐ 47s: each word's wheel reads its options and picks through the same patch */
       sector={params.subcategory ? ((facets?.clauses?.role || []).find((o) => String(o.value) === String(params.subcategory))?.group || null) : null}>
       <WordPanel open={boardPanel} params={params} defaultDomain={defaultDomain}
         facets={facets} facetsStatus={facetsStatus} otherFilterCount={otherFilterCount}
@@ -477,6 +477,7 @@ function MarketHeroSlot() {
   const params = boardHeadline?.params || {};
   const [fits, setFits] = useState({});
   const [currentRole, setCurrentRole] = useState(null);
+  const [preview, setPreview] = useState(null);   // ⭐ 47s: the wheel's centre row — the stats card follows it, the postings wait for a pick
   const ids = (options || []).filter((role) => role.count > 0 && role.groupId).map((role) => role.value).sort().join(",");
   useEffect(() => {
     if (!ids) return;
@@ -509,14 +510,16 @@ function MarketHeroSlot() {
     boardHeadline?.onPatch?.({ category: mountain?.sector || "", subcategory: mountain?.id || "" });
   };
   const pickSector = (id) => boardHeadline?.onPatch?.({ category: id || "", subcategory: "" });
-  // ⛔ 47s (owner 12-01, second pass): the role-family wheel beside the map is gone — the wheel is in the sentence (every filter
-  // word, PlateBearing WheelWord) and its space is the map's
+  // ⛔ 47s (owner 12-01, fifth pass: "remove the map entirely … let the card beside it show stats of the selected filters just like it is
+  // now"): the map is gone — the finder panel is the role search, the sentence right under it and the stats card beside them
   return (
     <div className="pl-market-split__mapcol" data-market-map-col="">
-      <MarketFinderMap sectors={sectors} mountains={mountains} picked={params.subcategory}
-        emptyText={boardHeadline?.noProfile ? "ADD YOUR RÉSUMÉ TO MAP YOUR MARKET" : undefined}
-        currentRole={currentRole} onPick={pick} onSector={pickSector} week={isoWeek()}
-        onShow={() => document.getElementById("bearing")?.scrollIntoView({ behavior: "smooth", block: "start" })}/>
+      <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
+        <MarketFinderPanel sectors={sectors} mountains={mountains} picked={params.subcategory || null} category={params.category || null} week={isoWeek()}
+          emptyText={boardHeadline?.noProfile ? "Add your résumé to map your market." : "The market is still being counted."}
+          onPick={pick} onSector={pickSector} preview={preview} sentence={<MarketSentence onPreview={setPreview}/>}
+          onShow={() => document.getElementById("bearing")?.scrollIntoView({ behavior: "smooth", block: "start" })}/>
+      </PlateRoot>
     </div>
   );
 }
@@ -607,7 +610,10 @@ function MarketLane({ deckButton, importButton }) {
 }
 // ⭐ 47s (owner 12-01: "make the map 50% of the screen and the deck 50 percent") · THE DECK IS BESIDE THE MAP, always there (the
 // market's split, MarketSplit) — the 11-29 sheet is gone. "The deck" (the button) and ?deck=1 (its address) bring it into view.
-function MarketSectionSlot({ index }) {
+// ⛔ owner 12-01 (fifth pass: "remove the map entirely put the sentence right below the find any role search and link the filters and
+// the full postings index to the search"): THE SENTENCE (with the deck / sort / import buttons) is drawn in the finder panel, under the
+// role search; the section below keeps the postings and the pager. All three read and write the one set of board params.
+function MarketSentence({ onPreview = null }) {
   const showDeck = useCallback(() => { document.getElementById("deck")?.scrollIntoView({ behavior: "smooth", block: "start" }); }, []);
   useEffect(() => {
     try { if (new URLSearchParams(window.location.search).get("deck") === "1") requestAnimationFrame(() => document.getElementById("deck")?.scrollIntoView({ block: "start" })); } catch { /* no address */ }
@@ -625,11 +631,13 @@ function MarketSectionSlot({ index }) {
       Import a job
     </button>
   );
+  return <BoardHeadlineSlot onPreview={onPreview} aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>;
+}
+function MarketSectionSlot({ index }) {
   return (
     <PlateRoot className="pl-marketbearing" data-plate-market-bearing="">
       <section className="pl-finder-section" id="bearing" aria-label="Your bearing and the postings" data-market-section="">
         <BoardSearchListener/>
-        <BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>
         {index}
         <MarketPagerSlot />
       </section>

@@ -64,23 +64,22 @@ export function wheelItems(key, { params = {}, facets = null, clause = null, def
   return { items, at: held ? `${held.kind}:${held.value}` : "" };
 }
 
-/** The wheel itself — a listbox; the option on the centre line is `at`. */
-export function WordWheel({ items, at, label, onPick, onClose, autoFocus = false }) {
+/** The wheel itself — a listbox; `at` is the option in force. ⛔ owner 12-01 (fifth pass: "the filters keep changing without any clicks
+ *  or selections … let the scroll open on click and select on click / leave the box rather than hover and scroll"): SCROLLING NEVER
+ *  PICKS. It only moves the wheel; the row on the centre line is marked. A pick is a click on a row, Enter, or the pointer leaving the
+ *  word's box (WheelWord calls `commitRef`). Esc closes without a pick. */
+export function WordWheel({ items, at, label, onPick, onClose, commitRef = null, onPreview = null }) {
   const list = useRef(null);
-  const settle = useRef(0);
-  const steering = useRef(false);   // a scroll WE started (to show `at`) never picks
   const i0 = Math.max(0, items.findIndex((x) => x.id === at));
+  const [hi, setHi] = useState(i0);
+  const raf = useRef(0);
   const show = useCallback((i, smooth) => {
     const box = list.current, el = box?.children?.[i];
     if (!el) return;
-    const top = Math.max(0, el.offsetTop - (box.clientHeight - el.offsetHeight) / 2);
-    if (Math.abs(box.scrollTop - top) < 2) return;   // already there: no scroll event will come to clear the flag
-    steering.current = true;
-    box.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+    box.scrollTo({ top: Math.max(0, el.offsetTop - (box.clientHeight - el.offsetHeight) / 2), behavior: smooth ? "smooth" : "auto" });
   }, []);
-  useLayoutEffect(() => { show(i0, false); }, [i0, items.length, show]);
-  useEffect(() => { if (autoFocus) list.current?.focus({ preventScroll: true }); }, [autoFocus]);
-  useEffect(() => () => clearTimeout(settle.current), []);
+  useLayoutEffect(() => { show(i0, false); setHi(i0); }, []);   // eslint-disable-line react-hooks/exhaustive-deps -- only on opening
+  useEffect(() => { list.current?.focus({ preventScroll: true }); return () => cancelAnimationFrame(raf.current); }, []);
   const centred = () => {
     const box = list.current;
     if (!box) return -1;
@@ -89,22 +88,23 @@ export function WordWheel({ items, at, label, onPick, onClose, autoFocus = false
     [...box.children].forEach((el, i) => { const d = Math.abs(el.offsetTop + el.offsetHeight / 2 - mid); if (d < gap) { gap = d; best = i; } });
     return best;
   };
-  const pick = (i) => { const x = items[i]; if (x && x.id !== at) onPick?.(x); };
-  const onScroll = () => {
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => { if (steering.current) { steering.current = false; return; } pick(centred()); }, 180);
-  };
-  const choose = (i) => { if (!items[i]) return; show(i, true); pick(i); };
+  const take = (i) => { const x = items[i]; if (x && x.id !== at) onPick?.(x); };
+  // the centre row is previewed (the stats card follows it) — nothing is filtered until a pick
+  useEffect(() => { onPreview?.(items[hi] || null); }, [hi]);   // eslint-disable-line react-hooks/exhaustive-deps -- the row, not the list's identity
+  if (commitRef) commitRef.current = () => take(centred());
   return (
     <span className="pl-ww__drum">
-      <ul ref={list} className="pl-ww__list" role="listbox" aria-label={label} tabIndex={0} onScroll={onScroll} aria-activedescendant={`pl-ww-${i0}`}
+      <ul ref={list} className="pl-ww__list" role="listbox" aria-label={label} tabIndex={0} aria-activedescendant={`pl-ww-${hi}`}
+        onScroll={() => { cancelAnimationFrame(raf.current); raf.current = requestAnimationFrame(() => setHi(centred())); }}
         onKeyDown={(e) => {
-          if (e.key === "ArrowDown") { e.preventDefault(); choose(Math.min(items.length - 1, i0 + 1)); }
-          else if (e.key === "ArrowUp") { e.preventDefault(); choose(Math.max(0, i0 - 1)); }
-          else if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onClose?.(); }
+          if (e.key === "ArrowDown") { e.preventDefault(); show(Math.min(items.length - 1, centred() + 1), true); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); show(Math.max(0, centred() - 1), true); }
+          else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); take(centred()); onClose?.(); }
+          else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); onClose?.(); }
         }}>
         {items.map((x, i) => (
-          <li key={x.id || "any"} id={`pl-ww-${i}`} role="option" aria-selected={i === i0} className="pl-ww__item" data-wheel-value={x.id || "any"} onClick={() => choose(i)}>
+          <li key={x.id || "any"} id={`pl-ww-${i}`} role="option" aria-selected={i === i0} data-centre={i === hi ? "true" : undefined}
+            className="pl-ww__item" data-wheel-value={x.id || "any"} onClick={() => { take(i); onClose?.(); }}>
             <span className="pl-ww__label">{x.label}</span>{x.count != null ? <span className="pl-ww__n">{Number(x.count).toLocaleString("en-US")}</span> : null}
           </li>
         ))}
@@ -114,42 +114,35 @@ export function WordWheel({ items, at, label, onPick, onClose, autoFocus = false
   );
 }
 
-/** A filter word that turns into its wheel on a held hover (1 s) / focus / tap.
- *  ⛔ owner 12-01 (third pass: "the dynamic shifting sentence is glitching heavily … select the one with the highest width to be the
- *  standard width of that filter, and wait for 1 sec before the wheel opens"); ⛔ fourth pass ("this creates a big space when the
- *  selector is not active … let the sentence move but fix the box size to the width of the longest option and let the box overlap
- *  on top and bottom instead of pushing content"): closed, the word is its own width; OPEN, its box is the widest option's width (a
- *  hidden sizer stack in the sentence's own type, same grid cell) — the sentence moves sideways once — and the wheel sits over the
- *  word, overlapping the lines above and below (absolute, centred), never pushing them. */
-const WHEEL_HOVER_MS = 1000;
-function WheelWord({ word, title, slot, wordKey, extra = {}, wheel, onPick }) {
+/** A filter word that opens its wheel on a CLICK (fifth pass — no hover). Closed, the word is its own width; open, its box is the widest
+ *  option's width (a hidden sizer stack in the sentence's own type) and the wheel sits over the word, overlapping the lines above and
+ *  below. The pointer leaving the box picks the row on the centre line and closes it; a click on a row picks it. */
+function WheelWord({ word, title, slot, wordKey, extra = {}, wheel, onPick, onPreview = null }) {
   const [open, setOpen] = useState(false);
-  const [keyed, setKeyed] = useState(false);
-  const box = useRef(null), timer = useRef(0);
+  const box = useRef(null), commit = useRef(null);
   const usable = (wheel?.items?.length || 0) > 1;
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const hold = (v, ms) => { clearTimeout(timer.current); timer.current = setTimeout(() => { setOpen(v); if (!v) setKeyed(false); }, ms); };
-  const close = () => { clearTimeout(timer.current); setOpen(false); setKeyed(false); requestAnimationFrame(() => box.current?.querySelector("button")?.focus({ preventScroll: true })); };
+  const close = (refocus = true) => { setOpen(false); commit.current = null; onPreview?.(null); if (refocus) requestAnimationFrame(() => box.current?.querySelector("button")?.focus({ preventScroll: true })); };
   return (
     <span ref={box} className="pl-ww" data-wheel-word={wordKey} data-open={open && usable ? "true" : "false"}
-      onPointerEnter={(e) => { if (usable && e.pointerType === "mouse") hold(true, WHEEL_HOVER_MS); }}
-      onPointerLeave={(e) => { if (e.pointerType === "mouse") hold(false, 260); }}
-      onBlur={(e) => { if (!box.current?.contains(e.relatedTarget)) hold(false, 120); }}>
+      onPointerLeave={() => { if (!open) return; commit.current?.(); close(false); }}
+      onBlur={(e) => { if (open && !box.current?.contains(e.relatedTarget)) close(false); }}>
       <button type="button" className="pl-finder__word" data-slot={slot} data-word={wordKey} {...extra} title={title}
-        onClick={() => { if (usable) { clearTimeout(timer.current); setKeyed(true); setOpen(true); } }}
-        onKeyDown={(e) => { if (usable && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setKeyed(true); setOpen(true); } }}>{word}</button>
+        aria-haspopup="listbox" aria-expanded={open && usable}
+        onClick={() => { if (usable) setOpen((v) => !v); }}
+        onKeyDown={(e) => { if (usable && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setOpen(true); } }}>{word}</button>
       {open && usable ? <span className="pl-ww__sizer" aria-hidden="true">
         {[word, ...(wheel?.items || []).map((x) => x.label)].map((l, i) => <span key={i} className="pl-ww__size">{l}</span>)}
       </span> : null}
       {open && usable ? <span className="pl-ww__pop">
-        <WordWheel items={wheel.items} at={wheel.at} label={title} autoFocus={keyed} onClose={close} onPick={onPick}/>
+        <WordWheel items={wheel.items} at={wheel.at} label={title} commitRef={commit} onClose={() => close(true)} onPick={onPick}
+          onPreview={onPreview ? (x) => onPreview(x ? { key: wordKey, ...x } : null) : null}/>
       </span> : null}
     </span>
   );
 }
 
 export default function PlateBearing({ params = {}, defaultDomain = null, nothingMatches = false, open = null, onToggle, allOpen = false, onAll, allSlot, from = null, children = null,
-  finder = false, scope = "all", onScope = null, aside = null, count = null, sector = null, facets = null, onPatch = null }) {
+  finder = false, scope = "all", onScope = null, aside = null, count = null, sector = null, facets = null, onPatch = null, onPreview = null }) {
   const { verb, slots } = sentenceParts(params, { defaultDomain, nothingMatches });
   if (finder) {
     const words = (s, after = null) => {
@@ -158,7 +151,7 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
           {s.lead}
           <WheelWord word={s.key === slots[0]?.key ? String(s.text).toLowerCase() : s.text} slot={s.key} wordKey={s.key} title={`${s.clause.label} — scroll to change it`}
             extra={{ "aria-pressed": s.active || !!s.clause.floor }} wheel={wheelItems(s.key, { params, facets, clause: s.clause, defaultDomain })}
-            onPick={(x) => onPatch?.(x.patch)}/>
+            onPick={(x) => onPatch?.(x.patch)} onPreview={onPreview}/>
           {after}{s.noun ? ` ${s.noun}` : ""}
         </Fragment>
       );
@@ -179,11 +172,11 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
             {slots.slice(0, 1).map((x) => (allRole || String(x.text || "").toLowerCase() === "all")
               ? <WheelWord key={x.key} word={x.noun || "roles"} slot={x.key} wordKey={x.key} title={`${x.clause.label} — scroll to change it`}
                   extra={{ "aria-pressed": x.active || !!x.clause.floor }} wheel={wheelItems(x.key, { params, facets, clause: x.clause, defaultDomain })}
-                  onPick={(p) => onPatch?.(p.patch)}/>
-              : words({ ...x, lead: null }))}{sector ? <> in <WheelWord word={sector.toLowerCase()} wordKey="sector" title="The sector — scroll to change it" wheel={wheelItems("sector", { params, facets })} onPick={(x) => onPatch?.(x.patch)}/></> : null}
+                  onPick={(p) => onPatch?.(p.patch)} onPreview={onPreview}/>
+              : words({ ...x, lead: null }))}{sector ? <> in <WheelWord word={sector.toLowerCase()} wordKey="sector" title="The sector — scroll to change it" wheel={wheelItems("sector", { params, facets })} onPick={(x) => onPatch?.(x.patch)} onPreview={onPreview}/></> : null}
             {slots.slice(1).map((x) => words(x))}, from{" "}
             <WheelWord word={sc[1]} wordKey="scope" extra={{ "data-scope": sc[0] }} title="Which postings — scroll to change it"
-              wheel={{ items: SCOPE_WORDS.map(([id, label]) => ({ id, label, count: null })), at: sc[0] }} onPick={(x) => onScope?.(x.id)}/>.
+              wheel={{ items: SCOPE_WORDS.map(([id, label]) => ({ id, label, count: null })), at: sc[0] }} onPick={(x) => onScope?.(x.id)} onPreview={onPreview}/>.
           </p>
           {aside}
         </div>

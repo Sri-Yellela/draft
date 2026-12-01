@@ -184,7 +184,7 @@ function LodFacts({ item, week, inRange, onShow, onOpen, onSector, onPick }) {
   return (
     <aside className="pl-finder__facts" aria-label={"About " + name} data-fact-kind={item.kind || "mountain"}>
       <div className="pl-finder__fact-header" aria-live="polite">
-        <span className="pl-finder__fact-kicker">{sector ? `${item.roleCount} ROLES` : item.sectorName} · WEEK {week}</span>
+        <span className="pl-finder__fact-kicker">{item.note ? `${item.note} · ` : ""}{sector ? `${item.roleCount} ROLES` : item.sectorName} · WEEK {week}</span>
         <span className="pl-finder__fact-role">{hill ? `${item.folded.length} more roles` : name}</span>
       </div>
       <p className="pl-finder__listings"><span>{number(item.count)}</span> listings</p>
@@ -575,6 +575,40 @@ function BoardMap({ mountains, labels, picked, currentRole, onPick, onShow, week
  * ⭐ D204: given `sectors` (terrainFromFacets — the live market) it draws the levels of detail; given hand-placed
  * `mountains` + `labels` (the approved board's fixture) it draws them as the board did.
  */
+/** ⛔ owner 12-01 (fifth pass: "remove the map entirely put the sentence right below the find any role search … let the card beside it
+ *  show stats of the selected filters just like it is now"): THE FINDER PANEL — the role search, the sentence under it (`sentence`), and
+ *  the map's own stats card beside them: the picked role's, else the picked family's, else the whole market's. */
+export function MarketFinderPanel({ sectors = [], mountains = [], picked = null, category = null, week, onPick, onSector, onShow, sentence = null, emptyText = "", preview = null }) {
+  // ⭐ 47s (owner 12-01: "stats card should update when we scroll through filters, let the postings lazily update"): a wheel's centre row
+  // is previewed here — a role or family row shows that role's / family's card; any other word's row shows the card in force with that
+  // option's posting count — and nothing is filtered (the postings move only on a pick)
+  const pp = preview?.patch || null;
+  if (pp && ("subcategory" in pp || "category" in pp)) { picked = pp.subcategory || null; category = pp.category || null; }
+  const sum = (xs, k) => { const v = xs.map((x) => x[k]).filter(Number.isFinite); return v.length ? v.reduce((n, x) => n + x, 0) : undefined; };
+  const item = (() => {
+    const m = picked ? mountains.find((x) => x.id === picked) : null;
+    if (m) return { ...m, kind: "mountain" };
+    const s = category ? sectors.find((x) => x.id === category) : null;
+    if (s) return { ...s, kind: "sector", newToday: s.newToday ?? sum(mountains.filter((x) => x.sector === s.id), "newToday"), strong: s.strong ?? sum(mountains.filter((x) => x.sector === s.id), "strong") };
+    if (!sectors.length) return null;
+    const fits = sectors.map((x) => x.fit).filter(Number.isFinite);
+    return { kind: "sector", id: "", name: "The whole market", roleCount: mountains.length, count: sum(sectors, "count") || 0,
+      newToday: sum(mountains, "newToday"), strong: sum(mountains, "strong"), fit: fits.length ? Math.max(...fits) : undefined };
+  })();
+  const shown = item && preview && !(pp && ("subcategory" in pp || "category" in pp))
+    ? { ...item, count: Number.isFinite(preview.count) ? preview.count : item.count, note: String(preview.label || "").toUpperCase() } : item;
+  const current = picked ? mountains.find((r) => r.id === picked)?.role || null : null;
+  return (
+    <section className="pl-mfp" aria-label="Find a role" data-market-finder-panel="">
+      <div className="pl-mfp__main">
+        {mountains.length ? <RoleSearch roles={mountains} onPick={onPick} current={current}/> : <p className="pl-mfp__empty" data-finder-empty="">{emptyText}</p>}
+        {sentence}
+      </div>
+      {shown && week ? <LodFacts item={shown} week={week} inRange onShow={onShow} onOpen={() => {}} onSector={(id) => onSector?.(id)} onPick={onPick}/> : null}
+    </section>
+  );
+}
+
 export default function MarketFinderMap(props) {
   return props.sectors ? <LodMap {...props} roles={props.mountains}/> : <BoardMap {...props}/>;
 }
