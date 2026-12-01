@@ -135,10 +135,6 @@ function figures(text) {
   return String(text).split(/(?<![A-Za-z])(\d[\d,.]*(?:\s%)?)(?![\dA-Za-z])/).map((part, i) => (i % 2 && !/^\d{4}$/.test(part) ? <b key={i}>{part}</b> : part));
 }
 
-function Item({ yet, children }) {
-  return <div className="pl-op__item"><span aria-hidden="true" className="pl-op__sq" data-yet={yet ? "" : undefined}/><span>{children}</span></div>;
-}
-
 /**
  * The sheet itself (pure of fetching): `opening` = { jobId, title, company, place, pay, type, level, mode, posted, live,
  * companyHref, logo, region, sponsors, match, applyUrl, description, publicPath }, `company` = the survey sheet's read,
@@ -195,23 +191,7 @@ export function OpeningSheetView({ data, company = null, fit = null, fitFront = 
         </div>
       </section>
 
-      <section className="pl-op__section" aria-labelledby="op-role">
-        <LegHeader n={1} id="role" meta="THE ROLE IN PLAIN WORDS · FROM THE POSTING" title={<span id="op-role">What you’d do</span>}/>
-        <p className="pl-op__lead">The posting’s own lines. The full text is in section 04.</p>
-        <div className="pl-op__row">
-          <div className="pl-op__does" data-opening-does="">
-            {m.does.length ? m.does.map((l, i) => <div key={i} className="pl-op__line"><span className="pl-op__n">{i + 1}</span><span>{l}</span></div>)
-              : <p className="pl-op__quiet">The posting doesn’t list its duties apart; read it whole in section 04.</p>}
-          </div>
-          <div className="pl-op__reqs">
-            <div className="pl-op__req"><span className="pl-label">MUST HAVE</span><div className="pl-op__items">
-              {m.must.length ? m.must.map((t, i) => <Item key={i}>{t}</Item>) : <span className="pl-op__quiet">The posting doesn’t say which are required.</span>}</div></div>
-            {m.nice.length ? <div className="pl-op__req" data-yet=""><span className="pl-label pl-muted">NICE TO HAVE</span><div className="pl-op__items">
-              {m.nice.map((t, i) => <Item key={i} yet>{t}</Item>)}</div></div> : null}
-          </div>
-        </div>
-      </section>
-
+      {/* ⛔ owner 12-01: "remove the in your words sections too" — the role in plain words (What you’d do · must / nice) is gone */}
       <section className="pl-op__section" aria-labelledby="op-fit">
         <LegHeader n={2} id="fit" meta="HOW YOU FIT · THE ATS CARD · NO AI" title={<span id="op-fit">{m.score != null ? `${numberWords(m.score)}, and why` : "How you fit"}</span>}/>
         <p className="pl-op__lead">Your résumé against this posting and their real stack. Every number shows its parts.</p>

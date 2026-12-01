@@ -85,14 +85,16 @@ export function LabelTape({ words = [], every = 2600, ...s }) {
   );
 }
 
-/** A leg / section header: the outlined serif numeral, mono meta, serif title, on a ruled bottom edge. */
+/** A leg / section header: the serif title on a ruled bottom edge.
+ *  ⛔ owner 12-01: "remove the numbered section along with their descriptions, completely scrap them across the site, they
+ *  serve no purpose" — the outlined numeral (`n`) and the mono description line (`meta`) are no longer drawn anywhere. The
+ *  props stay accepted so no caller breaks; they are ignored. */
+// eslint-disable-next-line no-unused-vars
 export function LegHeader({ n, meta, title, id, level = 2 }) {
   const H = `h${level}`;
   return (
     <div className="pl-leg" id={id}>
-      {n == null ? null : <span aria-hidden="true" className="pl-leg__num">{String(n).padStart(2, "0")}</span>}
       <div className="pl-leg__text">
-        {meta ? <span className="pl-kicker pl-muted">{meta}</span> : null}
         <H className="pl-leg__title">{title}</H>
       </div>
     </div>
