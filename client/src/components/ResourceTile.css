@@ -13,7 +13,9 @@ a.rt:focus-visible { outline: 2px solid var(--c-accent-ink); outline-offset: 2px
 .rt__pic--tall { aspect-ratio: 3 / 2; }
 .rt__pic--square { aspect-ratio: 2 / 1; }
 .rt__pic img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.rt__pic--tall img { object-fit: contain; }
+/* ⭐ 47s P3: a book cover is framed on its board — its own 2:3 shape, a thin ink edge and a hard shadow, never stretched */
+.rt__pic--tall { padding: 10px 0; box-sizing: border-box; }
+.rt__pic--tall img { width: auto; max-width: 100%; height: 100%; aspect-ratio: 2 / 3; object-fit: cover; border: 1px solid var(--c-ink); border-radius: 3px; box-shadow: var(--c-shadow-sm); }
 .rt__fb { display: grid; gap: 4px; place-items: center; text-align: center; padding: 10px; font-size: 12.5px; color: var(--c-ink-muted); overflow-wrap: anywhere; }
 .rt__fb b { color: var(--c-ink); }
 .rt__fb--site b { font: 800 italic 26px/1 var(--font-body); color: var(--c-accent-ink); }

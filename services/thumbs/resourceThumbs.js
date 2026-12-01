@@ -21,6 +21,9 @@
 //   ⚠ RESIZING (P2 "≤ 480 px wide, WebP") is NOT done here: draft has no image library (no sharp / jimp — a native
 //        dependency is the owner's call), so the bytes are stored as fetched, capped at 2 MB, and the tile scales them.
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { sniffImage } from "../jobs/companyLogoStore.js";
 
 export const THUMB_UA = "draft-thumbnails/1.0 (https://jobsviadraft.com; https://jobsviadraft.com/contact)";
@@ -41,6 +44,21 @@ export const thumbPath = (url) => `${THUMB_ROUTE}${urlHash(url)}`;
 
 const parse = (u) => { try { return new URL(String(u)); } catch { return null; } };
 
+// ⭐ 47s P3 (owner 12-01: "get their cover for the thumbnail … a sharp look"): each Atlas book's cover id, pinned once by
+// scripts/atlas/bookCovers.mjs — the exact cover, at the LARGE size, instead of a title search on every refresh.
+export const BOOK_COVERS_FILE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../content/atlas/book-covers.json");
+let coversCache = null;
+export function bookCovers(file = BOOK_COVERS_FILE) {
+  if (coversCache && coversCache.file === file) return coversCache.map;
+  let map = {};
+  try { map = JSON.parse(fs.readFileSync(file, "utf8")).covers || {}; } catch { /* no file: every book searches, as before */ }
+  coversCache = { file, map };
+  return map;
+}
+export const _resetBookCovers = () => { coversCache = null; };
+/** The stored row's note for a pinned cover — a refresh re-fetches a book whose note differs (the pin changed). */
+export const coverNote = (id) => `cover ${id}`;
+
 /** A YouTube video id from a watch URL, else null. */
 export function youtubeId(url) {
   const u = parse(url);
@@ -52,7 +70,7 @@ export function youtubeId(url) {
 }
 
 /** P1 · what a resource's picture is and where it would come from. Pure. item = { k (kind), u (url), t (title), s (source) } */
-export function thumbPlan(item, pinnedUrl = null) {
+export function thumbPlan(item, pinnedUrl = null, covers = bookCovers()) {
   const url = String(item?.u || "");
   const id = youtubeId(pinnedUrl || url);
   if (id) return { kind: "youtube", videoId: id, watchUrl: pinnedUrl || url,
@@ -62,6 +80,10 @@ export function thumbPlan(item, pinnedUrl = null) {
     return { kind: "youtube_search", query: u.searchParams.get("search_query") || "" };
   }
   if (item?.k === "Book") {
+    const pin = covers?.[item.id];
+    if (pin && Object.prototype.hasOwnProperty.call(pin, "cover")) {
+      return pin.cover ? { kind: "book", cover: pin.cover, image: `https://covers.openlibrary.org/b/id/${encodeURIComponent(pin.cover)}-L.jpg` } : { kind: "book", cover: null };
+    }
     const title = String(item.t || "").split(":")[0].trim(), author = String(item.s || "").split(/,| and /)[0].trim();
     return { kind: "book", title, author,
       api: `https://openlibrary.org/search.json?limit=1&fields=cover_i,title,author_name&title=${encodeURIComponent(title)}${author ? `&author=${encodeURIComponent(author)}` : ""}` };
@@ -148,6 +170,11 @@ export async function resolveThumb(db, item, { fetchImpl = globalThis.fetch, rob
       } catch { /* the picture stands without its title */ }
     } else if (plan.kind === "youtube_search") {
       row.note = `search: ${plan.query}`.slice(0, 200);   // ⛔ no picture invented for a search
+    } else if (plan.kind === "book" && plan.image) {
+      const img = await fetchImage(fetchImpl, plan.image);
+      Object.assign(row, { status: "ok", bytes: img.bytes, content_type: img.mime, attribution: "Cover: Open Library", note: coverNote(plan.cover) });
+    } else if (plan.kind === "book" && plan.cover === null) {
+      row.note = "no printed cover (an online book)";
     } else if (plan.kind === "book") {
       const r = JSON.parse((await get(fetchImpl, plan.api, 256 * 1024, "application/json")).buf.toString("utf8"));
       const cover = r?.docs?.[0]?.cover_i;
@@ -182,12 +209,15 @@ export async function refreshThumbs(db, items, { fetchImpl = globalThis.fetch, n
   const robots = new Map();
   const seen = new Set();
   const out = { checked: 0, ok: 0, failed: 0, none: 0, byKind: {} };
-  const due = db.prepare(`SELECT fetched_at, hidden_at FROM resource_thumbs WHERE url_hash = ?`);
+  const due = db.prepare(`SELECT fetched_at, hidden_at, note FROM resource_thumbs WHERE url_hash = ?`);
+  const covers = bookCovers();
   for (const it of items) {
     if (!it?.u || seen.has(it.u)) continue;
     seen.add(it.u);
     const r = due.get(urlHash(it.u));
-    if (r?.hidden_at || (r?.fetched_at && now - r.fetched_at < THUMBS.MAX_AGE_DAYS * 86400)) continue;
+    // ⭐ 47s P3: a book whose pinned cover isn't the one stored is due now, whatever its age
+    const pin = it.k === "Book" ? covers[it.id]?.cover : null, repin = !!pin && r?.note !== coverNote(pin);
+    if (r?.hidden_at || (!repin && r?.fetched_at && now - r.fetched_at < THUMBS.MAX_AGE_DAYS * 86400)) continue;
     if (out.checked >= limit) break;
     if (out.checked && pauseMs) await new Promise(ok => setTimeout(ok, pauseMs));
     const t = await resolveThumb(db, it, { fetchImpl, robots, now });

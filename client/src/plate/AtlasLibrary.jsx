@@ -69,10 +69,23 @@ export function LibraryNote({ code, kicker, duration, pre, hl, post, progress = 
 
 /** A catalogue card (a source on file): call number, where it appeared, the serif title, who, why it matters, its region.
  *  D205 (3): `explained` (its lesson is done) shows quietly as the button's plain "Lesson done" — no stamp. */
-export function LibrarySource({ call, venue, title, authors, why, region, href, explained, action, onOpen }) {
+/** ⭐ 47s P3 (owner 12-01: "for the books in the atlas, get their cover for the thumbnail and neatly frame it to give a sharp
+ *  look"): a book's cover, framed — a 2:3 board with a thin ink edge and the plate's hard shadow, the stored picture
+ *  (GET /api/thumbs/:hash, never hot-linked) or, with none, the title and author set in type on the same board. */
+export function BookCover({ src, title, authors }) {
   return (
-    <div className="pl-at-src" data-region={region?.roman} data-explained={explained ? "" : undefined}>
+    <span className="pl-at-cover" data-cover={src ? "picture" : "type"}>
+      {src ? <img src={src} alt={`Cover of ${title}`} loading="lazy" decoding="async"/>
+        : <span className="pl-at-cover__type" aria-hidden="true"><b>{title}</b>{authors ? <span>{authors}</span> : null}</span>}
+    </span>
+  );
+}
+
+export function LibrarySource({ call, venue, title, authors, why, region, href, explained, action, onOpen, cover }) {
+  return (
+    <div className="pl-at-src" data-region={region?.roman} data-explained={explained ? "" : undefined} data-has-cover={cover !== undefined ? "" : undefined}>
       <span aria-hidden="true" className="pl-at-src__hole"/>
+      {cover !== undefined ? <BookCover src={cover} title={title} authors={authors}/> : null}
       <span className="pl-at-src__top"><span className="pl-at-src__call">{call}</span>{venue ? <span className="pl-at-src__venue">{venue}</span> : null}</span>
       {href ? <a className="pl-at-src__title" href={href} target="_blank" rel="noopener noreferrer" onClick={() => onOpen?.()}>{title}</a> : <span className="pl-at-src__title">{title}</span>}
       {authors ? <span className="pl-at-src__authors">{authors}</span> : null}
@@ -175,7 +188,7 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
         <div className="pl-at-srcs">
           {shown.map((x, i) => (
             <LibrarySource key={x.id} call={callNumber(x, i)} venue={x.kind} title={x.title} authors={x.by} why={x.lesson.goal || x.lesson.title} region={x.region}
-              href={x.url} onOpen={() => onOpen?.(x)} explained={x.explained}
+              href={x.url} onOpen={() => onOpen?.(x)} explained={x.explained} cover={x.cover}
               action={{ label: "Go to its lesson", href: lessonHref(x), onClick: () => onLesson(x) }}/>
           ))}
         </div>

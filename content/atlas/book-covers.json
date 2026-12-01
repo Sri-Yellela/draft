@@ -1,0 +1,331 @@
+{
+  "note": "⭐ 47s P3 — each Atlas book's pinned Open Library cover id (scripts/atlas/bookCovers.mjs). services/thumbs/resourceThumbs.js fetches covers.openlibrary.org/b/id/<cover>-L.jpg once and stores it (never hot-linked). Attribution: \"Cover: Open Library\". A null cover = the typographic tile. Hand edits are kept on re-runs.",
+  "covers": {
+    "s1-code": {
+      "cover": 460968,
+      "title": "Code: The Hidden Language of Computer Hardware and Software",
+      "olTitle": "Code",
+      "olAuthor": "Charles Petzold",
+      "year": 1999
+    },
+    "s1-inno": {
+      "cover": 7313659,
+      "title": "The Innovators",
+      "olTitle": "The Innovators",
+      "olAuthor": "Walter Isaacson",
+      "year": 2014
+    },
+    "s1b-uc": {
+      "cover": 247440,
+      "title": "The Universal Computer: The Road from Leibniz to Turing",
+      "olTitle": "The Universal Computer",
+      "olAuthor": "Martin Davis",
+      "year": 2000
+    },
+    "c3-abs": {
+      "cover": 7363640,
+      "title": "Automate the Boring Stuff with Python",
+      "olTitle": "Automate the Boring Stuff with Python",
+      "olAuthor": "Al Sweigart",
+      "year": 2015
+    },
+    "c4-cp": {
+      "cover": null,
+      "title": "Composing Programs, chapters 1 and 2",
+      "note": "no matching cover on Open Library"
+    },
+    "s3x-book": {
+      "cover": 2341896,
+      "title": "The Elements of Computing Systems",
+      "olTitle": "The elements of computing systems",
+      "olAuthor": "Noam Nisan",
+      "year": 2004
+    },
+    "e1-pei": {
+      "cover": 55478,
+      "title": "Practical Electronics for Inventors",
+      "olTitle": "Practical Electronics for Inventors",
+      "olAuthor": "Paul Scherz",
+      "year": 2000
+    },
+    "s4-feyn": {
+      "cover": 135005,
+      "title": "The Feynman Lectures on Computation",
+      "olTitle": "Feynman lectures on computation",
+      "olAuthor": "Richard Phillips Feynman",
+      "year": null,
+      "by": "hand (47s): the search's author string missed"
+    },
+    "s4-idea": {
+      "cover": 7272459,
+      "title": "The Idea Factory",
+      "olTitle": "The Idea Factory",
+      "olAuthor": "Jon Gernter",
+      "year": 2012
+    },
+    "f1-cw": {
+      "cover": 12968901,
+      "title": "Chip War",
+      "olTitle": "Chip War",
+      "olAuthor": "Chris Miller",
+      "year": 2022
+    },
+    "a1-csapp": {
+      "cover": 12475555,
+      "title": "Computer Systems: A Programmer’s Perspective, chapters 1 to 6",
+      "olTitle": "Computer systems",
+      "olAuthor": "Randal Bryant",
+      "year": 2002
+    },
+    "a4-ph": {
+      "cover": 3935962,
+      "title": "Computer Organization and Design: RISC-V Edition",
+      "olTitle": "Computer Organization and Design",
+      "olAuthor": "John L. Hennessy",
+      "year": 1994
+    },
+    "cd1-hh": {
+      "cover": 10140705,
+      "title": "Digital Design and Computer Architecture",
+      "olTitle": "Digital Design and Computer Architecture",
+      "olAuthor": "Sarah Harris",
+      "year": 2010
+    },
+    "d0-bop": {
+      "cover": 10439715,
+      "title": "Book of Proof",
+      "olTitle": "Book of Proof",
+      "olAuthor": "Richard Hammack",
+      "year": 2009
+    },
+    "d0-pol": {
+      "cover": 8404335,
+      "title": "How to Solve It",
+      "olTitle": "How to solve it",
+      "olAuthor": "George Pólya",
+      "year": 1945
+    },
+    "d1-grok": {
+      "cover": 15110686,
+      "title": "Grokking Algorithms",
+      "olTitle": "Grokking Algorithms",
+      "olAuthor": "Aditya Y. Bhargava",
+      "year": 2016
+    },
+    "g2-je": {
+      "cover": 14649484,
+      "title": "Algorithms, chapters 1 and 2",
+      "olTitle": "Algorithms",
+      "olAuthor": "Jeff Erickson",
+      "year": null,
+      "by": "hand (47s)"
+    },
+    "g3-je": {
+      "cover": 14649484,
+      "title": "Algorithms, chapters 3 and 4",
+      "olTitle": "Algorithms",
+      "olAuthor": "Jeff Erickson",
+      "year": null,
+      "by": "hand (47s)"
+    },
+    "g3-sk": {
+      "cover": 245565,
+      "title": "The Algorithm Design Manual",
+      "olTitle": "The algorithm design manual",
+      "olAuthor": "Steven S. Skiena",
+      "year": 1998
+    },
+    "o1-ostep": {
+      "cover": 10401368,
+      "title": "Operating Systems: Three Easy Pieces, part 1 (virtualization)",
+      "olTitle": "Operating Systems",
+      "olAuthor": "Remzi H Arpaci-Dusseau",
+      "year": 2018
+    },
+    "o2-ostep": {
+      "cover": 10401368,
+      "title": "Operating Systems: Three Easy Pieces, part 3 (persistence)",
+      "olTitle": "Operating Systems",
+      "olAuthor": "Remzi H Arpaci-Dusseau",
+      "year": 2018
+    },
+    "o3-ostep": {
+      "cover": 10401368,
+      "title": "Operating Systems: Three Easy Pieces, part 2 (concurrency)",
+      "olTitle": "Operating Systems",
+      "olAuthor": "Remzi H Arpaci-Dusseau",
+      "year": 2018
+    },
+    "o3-sem": {
+      "cover": 8688806,
+      "title": "The Little Book of Semaphores",
+      "olTitle": "The little book of semaphores",
+      "olAuthor": "Allen B. Downey",
+      "year": 2008
+    },
+    "lx1-tlcl": {
+      "cover": 7087755,
+      "title": "The Linux Command Line",
+      "olTitle": "The Linux Command Line",
+      "olAuthor": "William E. Shotts",
+      "year": 2011
+    },
+    "lx1-lkmpg": {
+      "cover": 8688603,
+      "title": "The Linux Kernel Module Programming Guide",
+      "olTitle": "The Linux Kernel Module programming guide ; Kernel 2.6",
+      "olAuthor": "Peter Jay Salzman",
+      "year": 2009
+    },
+    "w1-kr": {
+      "cover": 193126,
+      "title": "Computer Networking: A Top-Down Approach",
+      "olTitle": "Computer networking",
+      "olAuthor": "James F. Kurose",
+      "year": 1900
+    },
+    "w1-dm": {
+      "cover": 402828,
+      "title": "The Dream Machine",
+      "olTitle": "The Dream Machine",
+      "olAuthor": "M. Mitchell Waldrop",
+      "year": 2001
+    },
+    "w2-hpbn": {
+      "cover": 7863302,
+      "title": "High Performance Browser Networking",
+      "olTitle": "High Performance Browser Networking",
+      "olAuthor": "Ilya Grigorik",
+      "year": 2013
+    },
+    "sig1-dsp": {
+      "cover": 730624,
+      "title": "The Scientist and Engineer’s Guide to Digital Signal Processing",
+      "olTitle": "The scientist and engineer's guide to digital signal processing",
+      "olAuthor": "Steven W. Smith",
+      "year": 1997
+    },
+    "rf1-pysdr": {
+      "cover": null,
+      "title": "PySDR: A Guide to SDR and DSP using Python",
+      "note": "no matching cover on Open Library"
+    },
+    "rf2-pysdr": {
+      "cover": null,
+      "title": "PySDR, the remaining chapters",
+      "note": "no matching cover on Open Library"
+    },
+    "x1-ddia": {
+      "cover": 8434671,
+      "title": "Designing Data-Intensive Applications",
+      "olTitle": "Designing Data-Intensive Applications",
+      "olAuthor": "Martin Kleppmann",
+      "year": 2017
+    },
+    "k1-cb": {
+      "cover": 8231826,
+      "title": "The Code Book",
+      "olTitle": "The Code Book",
+      "olAuthor": "Simon Singh",
+      "year": 1999
+    },
+    "sec2-sw": {
+      "cover": 10105047,
+      "title": "Sandworm",
+      "olTitle": "Sandworm",
+      "olAuthor": "Andy Greenberg",
+      "year": 2019
+    },
+    "sec3-ak": {
+      "cover": 8353939,
+      "title": "American Kingpin",
+      "olTitle": "American Kingpin",
+      "olAuthor": "Nick Bilton",
+      "year": 2017
+    },
+    "fin2-fb": {
+      "cover": 8260825,
+      "title": "Flash Boys",
+      "olTitle": "Flash Boys",
+      "olAuthor": "Michael Lewis",
+      "year": 2014
+    },
+    "l1-ci": {
+      "cover": 12075000,
+      "title": "Crafting Interpreters",
+      "olTitle": "Crafting Interpreters",
+      "olAuthor": "Robert Nystrom",
+      "year": 2021
+    },
+    "l2-swe": {
+      "cover": 10450993,
+      "title": "Software Engineering at Google",
+      "olTitle": "Software Engineering at Google",
+      "olAuthor": "Titus Winters",
+      "year": 2020
+    },
+    "l2-pp": {
+      "cover": 10143650,
+      "title": "The Pragmatic Programmer",
+      "olTitle": "The Pragmatic Programmer",
+      "olAuthor": "Andrew Hunt",
+      "year": 1999
+    },
+    "em1-mes": {
+      "cover": 7643570,
+      "title": "Making Embedded Systems",
+      "olTitle": "Making Embedded Systems",
+      "olAuthor": "Elecia White",
+      "year": 2011
+    },
+    "em4-fs": {
+      "cover": 9521690,
+      "title": "Feedback Systems",
+      "olTitle": "Feedback Systems: An Introduction for Scientists and Engineers",
+      "olAuthor": "Karl J Astrom",
+      "year": 2008
+    },
+    "ind1-ctzd": {
+      "cover": 8435306,
+      "title": "Countdown to Zero Day",
+      "olTitle": "Countdown to Zero Day: Stuxnet and the Launch of the World's First Digital Weapon",
+      "olAuthor": "Kim Zetter",
+      "year": 2014
+    },
+    "car1-chh": {
+      "cover": 13340143,
+      "title": "The Car Hacker’s Handbook",
+      "olTitle": "The Car Hacker's Handbook",
+      "olAuthor": "Smith, Craig (Reverse engineer)",
+      "year": 2016
+    },
+    "hack3-hhh": {
+      "cover": 12745273,
+      "title": "The Hardware Hacking Handbook",
+      "olTitle": "The Hardware Hacking Handbook",
+      "olAuthor": "Colin O'Flynn",
+      "year": 2021
+    },
+    "s8-mml": {
+      "cover": 10281784,
+      "title": "Mathematics for Machine Learning",
+      "olTitle": "Mathematics for Machine Learning",
+      "olAuthor": "Marc Peter Deisenroth",
+      "year": 2019
+    },
+    "ml1-ho": {
+      "cover": 9388208,
+      "title": "Hands-On Machine Learning",
+      "olTitle": "Hands-On Machine Learning with Scikit-Learn, Keras, and TensorFlow",
+      "olAuthor": "Aurélien Géron",
+      "year": 2019
+    },
+    "ml2-d2l": {
+      "cover": 14599340,
+      "title": "Dive into Deep Learning",
+      "olTitle": "Dive into Deep Learning",
+      "olAuthor": "Aston Zhang",
+      "year": 2023
+    }
+  }
+}

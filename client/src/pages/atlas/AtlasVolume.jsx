@@ -14,6 +14,7 @@ import PlateRoot from "../../plate/PlateRoot.jsx";
 import { AtlasHero, RegionPlates, AtlasFooter, VolumesPanel } from "../../plate/AtlasHome.jsx";
 import { RegionHeader, RegionViews } from "../../plate/AtlasRegion.jsx";
 import { LibraryAside, LibraryShelfView } from "../../plate/AtlasLibrary.jsx";
+import { useLearnThumbs } from "../../components/ResourceTile.jsx";   // ⭐ 47s P3: the stored book covers
 import { atlasPlaces, volumeOf, volumeStats, VOLUME, regionPlaces, regionTrails, placeStatus, STATUS_WORD, STAGES, libraryOf, COLLECTIONS, collectionView, callNumber } from "./volumeModel.js";
 import { learnStepHref, panelHref } from "./atlasPanels.js";
 
@@ -222,6 +223,7 @@ export function AtlasLibraryPage({ base, signedIn }) {
   const go = routerGo(navigate);
   const v = useVolume(signedIn);
   const params = new URLSearchParams(location.search);
+  const thumbs = useLearnThumbs();
   const cat = COLLECTIONS.some((c) => c.id === params.get("c")) ? params.get("c") : "notes";
   const [mod, setMod] = useState("all");
   const vol = useMemo(() => (v.course ? volumeOf(v.course, v.marks) : null), [v.course, v.marks]);
@@ -242,7 +244,7 @@ export function AtlasLibraryPage({ base, signedIn }) {
       <div className="pl-at-lib" id="lib">
         <LibraryAside cats={COLLECTIONS.map((k) => ({ id: k.id, label: k.label, icon: k.icon, count: k.id === "glossary" ? "—" : v.status === "ready" ? (counts[k.id] ? String(counts[k.id]) : "—") : "…" }))}
           current={cat} onCat={setCat}/>
-        <LibraryShelfView status={v.status} error={v.error} onRetry={v.retry} cat={c} view={collectionView(cat)} items={pool.map((x) => ({ ...x, opened: x.opened || !!opened[x.id] }))}
+        <LibraryShelfView status={v.status} error={v.error} onRetry={v.retry} cat={c} view={collectionView(cat)} items={pool.map((x) => ({ ...x, opened: x.opened || !!opened[x.id], ...(x.kind === "Book" ? { cover: thumbs[x.url]?.src || "" } : {}) }))}
           mod={mod} onMod={setMod} onOpen={open} callNumber={callNumber}
           lessonHref={(x) => learnStepHref(base, x.lesson.id)} onLesson={(x) => go(learnStepHref(base, x.lesson.id))}
           glossaryHref={panelHref(base, "glossary")} onGlossary={() => go(panelHref(base, "glossary"))}
