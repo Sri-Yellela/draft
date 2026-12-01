@@ -51,7 +51,10 @@ test("47s · the split: the map and the deck share the screen; no deck sheet, no
   assert.match(a, /<div className="pl-market-split__deck" id="deck" data-market-deck="">/);
   assert.ok(!/RoleFamilyWheel/.test(a) && !/pl-deck-sheet/.test(a), "no side wheel, no deck sheet");
   assert.match(a, /facets=\{facets\} onPatch=\{onPatch\}/, "the sentence's wheels read the facets and pick through the board's patch");
-  assert.match(bearing, /<WheelWord word=\{s === slots\[0\]/, "every sentence word is a wheel word");
+  assert.match(bearing, /<WheelWord word=\{s\.key === slots\[0\]\?\.key/, "every sentence word is a wheel word");
+  // ⛔ owner 12-01 fourth pass: the sentence opens on the count (no "discovering all"); the box is sized only while its wheel is open
+  assert.ok(!/<span>\{verb\}<\/span>/.test(bearing), "no 'discovering' verb before the count");
+  assert.match(bearing, /\{open && usable \? <span className="pl-ww__sizer"/, "closed, a word is its own width");
   assert.match(css, /\.pl-market-split \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/, "two equal halves");
   assert.match(css, /@media \(max-width: 900px\) \{\n  \.pl-market-split \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
   assert.match(css, /\.pl-ww__list \{[^}]*scroll-snap-type: y mandatory/, "the word wheel snaps");

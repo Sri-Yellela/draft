@@ -116,9 +116,11 @@ export function WordWheel({ items, at, label, onPick, onClose, autoFocus = false
 
 /** A filter word that turns into its wheel on a held hover (1 s) / focus / tap.
  *  ⛔ owner 12-01 (third pass: "the dynamic shifting sentence is glitching heavily … select the one with the highest width to be the
- *  standard width of that filter, and wait for 1 sec before the wheel opens"): the word's box is ALWAYS as wide as its widest
- *  option set in the sentence's own type (a hidden sizer stack in the same grid cell), and the wheel opens OVER the word (absolute,
- *  centred on it) — the sentence never reflows when a wheel opens, closes or a pick changes the word. */
+ *  standard width of that filter, and wait for 1 sec before the wheel opens"); ⛔ fourth pass ("this creates a big space when the
+ *  selector is not active … let the sentence move but fix the box size to the width of the longest option and let the box overlap
+ *  on top and bottom instead of pushing content"): closed, the word is its own width; OPEN, its box is the widest option's width (a
+ *  hidden sizer stack in the sentence's own type, same grid cell) — the sentence moves sideways once — and the wheel sits over the
+ *  word, overlapping the lines above and below (absolute, centred), never pushing them. */
 const WHEEL_HOVER_MS = 1000;
 function WheelWord({ word, title, slot, wordKey, extra = {}, wheel, onPick }) {
   const [open, setOpen] = useState(false);
@@ -136,9 +138,9 @@ function WheelWord({ word, title, slot, wordKey, extra = {}, wheel, onPick }) {
       <button type="button" className="pl-finder__word" data-slot={slot} data-word={wordKey} {...extra} title={title}
         onClick={() => { if (usable) { clearTimeout(timer.current); setKeyed(true); setOpen(true); } }}
         onKeyDown={(e) => { if (usable && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setKeyed(true); setOpen(true); } }}>{word}</button>
-      <span className="pl-ww__sizer" aria-hidden="true">
+      {open && usable ? <span className="pl-ww__sizer" aria-hidden="true">
         {[word, ...(wheel?.items || []).map((x) => x.label)].map((l, i) => <span key={i} className="pl-ww__size">{l}</span>)}
-      </span>
+      </span> : null}
       {open && usable ? <span className="pl-ww__pop">
         <WordWheel items={wheel.items} at={wheel.at} label={title} autoFocus={keyed} onClose={close} onPick={onPick}/>
       </span> : null}
@@ -154,7 +156,7 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
       return (
         <Fragment key={s.key}>
           {s.lead}
-          <WheelWord word={s === slots[0] ? String(s.text).toLowerCase() : s.text} slot={s.key} wordKey={s.key} title={`${s.clause.label} — scroll to change it`}
+          <WheelWord word={s.key === slots[0]?.key ? String(s.text).toLowerCase() : s.text} slot={s.key} wordKey={s.key} title={`${s.clause.label} — scroll to change it`}
             extra={{ "aria-pressed": s.active || !!s.clause.floor }} wheel={wheelItems(s.key, { params, facets, clause: s.clause, defaultDomain })}
             onPick={(x) => onPatch?.(x.patch)}/>
           {after}{s.noun ? ` ${s.noun}` : ""}
@@ -170,8 +172,15 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
           <p className="pl-finder__text" id={SENTENCE_ID} data-board-headline="" data-nothing-matches={nothingMatches ? "true" : "false"}>
             {/* the live count and the role's sector ride in the sentence (the board: "discovering 1,204 frontend roles in software engineering …") */}
             {/* ⛔ 47q audit: with no role picked the count follows the word — "discovering all 746 roles", never "746 all roles" */}
-            <span>{verb}</span>{Number.isFinite(count) && !allRole ? countWord : null}
-            {slots.slice(0, 1).map((x) => words(x, allRole ? countWord : null))}{sector ? <> in <WheelWord word={sector.toLowerCase()} wordKey="sector" title="The sector — scroll to change it" wheel={wheelItems("sector", { params, facets })} onPick={(x) => onPatch?.(x.patch)}/></> : null}
+            {/* ⛔ owner 12-01 (fourth pass: "remove the discovering all part of the sentence so the number and roles are the first part"):
+                the sentence opens on the count — "721 roles at all career levels …", "1,204 frontend roles in software engineering …";
+                with no role picked the role's wheel is the word "roles" itself */}
+            {Number.isFinite(count) ? <span className="pl-finder__count" data-word="count" data-verb={verb ? "" : undefined}>{count.toLocaleString("en-US")}</span> : null}{" "}
+            {slots.slice(0, 1).map((x) => (allRole || String(x.text || "").toLowerCase() === "all")
+              ? <WheelWord key={x.key} word={x.noun || "roles"} slot={x.key} wordKey={x.key} title={`${x.clause.label} — scroll to change it`}
+                  extra={{ "aria-pressed": x.active || !!x.clause.floor }} wheel={wheelItems(x.key, { params, facets, clause: x.clause, defaultDomain })}
+                  onPick={(p) => onPatch?.(p.patch)}/>
+              : words({ ...x, lead: null }))}{sector ? <> in <WheelWord word={sector.toLowerCase()} wordKey="sector" title="The sector — scroll to change it" wheel={wheelItems("sector", { params, facets })} onPick={(x) => onPatch?.(x.patch)}/></> : null}
             {slots.slice(1).map((x) => words(x))}, from{" "}
             <WheelWord word={sc[1]} wordKey="scope" extra={{ "data-scope": sc[0] }} title="Which postings — scroll to change it"
               wheel={{ items: SCOPE_WORDS.map(([id, label]) => ({ id, label, count: null })), at: sc[0] }} onPick={(x) => onScope?.(x.id)}/>.
