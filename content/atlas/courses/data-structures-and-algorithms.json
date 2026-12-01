@@ -2,6 +2,7 @@
   "id": "data-structures-and-algorithms",
   "title": "Data structures and algorithms",
   "region": "VI",
+  "kicker": "region III, algorithms",
   "line": "Every idea the coding rounds lean on, one short lesson at a time: a drawing that changes one thing per step, the words for it, and the code that does it.",
   "version": 1,
   "sections": [

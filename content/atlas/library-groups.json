@@ -1,0 +1,67 @@
+{
+  "note": "⭐ 47s P2 — the course library's GROUPS (owner 12-01: \"the fan out kinda library for grouped courses like system design etc and things like everything an amazon ic 4 would know\"). A group fans out to courses (content/atlas/courses/<id>.json) and, where it fits, a Playground path (content/playground/paths.json). ⛔ A company-style group is a TIER, never 'asked at <company>'. Written by scripts/atlas/coursesIC4.mjs.",
+  "groups": [
+    {
+      "id": "sde-ii-ic4",
+      "kind": "tier",
+      "title": "SDE II / IC4 — the FAAMG superset",
+      "line": "Everything a mid-level software engineer at a large tech company is expected to know, in one place: coding, design, systems, running it, and how you work.",
+      "courses": [
+        "data-structures-and-algorithms",
+        "system-design",
+        "object-oriented-design",
+        "distributed-systems-basics",
+        "operational-excellence",
+        "behavioural-stories"
+      ],
+      "path": "faamg-superset"
+    },
+    {
+      "id": "coding",
+      "kind": "track",
+      "title": "Coding interviews",
+      "line": "The data structures and algorithms the coding rounds lean on, then practice that runs in your browser.",
+      "courses": [
+        "data-structures-and-algorithms"
+      ],
+      "path": "faamg-superset"
+    },
+    {
+      "id": "system-design",
+      "kind": "track",
+      "title": "System design",
+      "line": "From one server to many: the building blocks, data at scale, and whole designs worked through.",
+      "courses": [
+        "system-design",
+        "distributed-systems-basics"
+      ]
+    },
+    {
+      "id": "design-in-code",
+      "kind": "track",
+      "title": "Design in code",
+      "line": "Classes, patterns and the classic low-level design rounds.",
+      "courses": [
+        "object-oriented-design"
+      ]
+    },
+    {
+      "id": "running-it",
+      "kind": "track",
+      "title": "Running it in production",
+      "line": "SLOs, safe deploys, incidents and learning from them.",
+      "courses": [
+        "operational-excellence"
+      ]
+    },
+    {
+      "id": "how-you-work",
+      "kind": "track",
+      "title": "How you work",
+      "line": "Your stories, told specifically — for behavioural rounds and beyond.",
+      "courses": [
+        "behavioural-stories"
+      ]
+    }
+  ]
+}

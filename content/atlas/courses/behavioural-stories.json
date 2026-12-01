@@ -1,0 +1,581 @@
+{
+  "id": "behavioural-stories",
+  "title": "Behavioural interviews: your stories",
+  "region": "VII",
+  "kicker": "region VII, people",
+  "line": "Turning what you've actually done into short, specific stories — a bank of them, ready for any question about how you work.",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "the-shape-of-a-story",
+      "title": "The shape of a story",
+      "line": "A structure that keeps you specific.",
+      "lessons": [
+        {
+          "id": "situation-task-action-result",
+          "title": "Situation, task, action, result",
+          "minutes": 8,
+          "teaches": [
+            "star-method"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "'Tell me about a time…'",
+              "tag": "setup",
+              "say": [
+                "Asked about a time you handled a hard deadline, most people talk about their team for three minutes and never say what they did.",
+                "The interviewer is listening for one thing: your actions, and what came of them."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "context",
+                      "value": 70
+                    },
+                    {
+                      "label": "your actions",
+                      "value": 10
+                    },
+                    {
+                      "label": "result",
+                      "value": 20
+                    }
+                  ],
+                  "lit": [
+                    "context"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "Situation: one or two sentences of context",
+                  "Task: what was yours to do",
+                  "Action: what YOU did, in order",
+                  "Result: what changed, with a number",
+                  "What you'd do differently"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Four parts, weighted to the action",
+              "tag": "idea",
+              "say": [
+                "Situation and task in two or three sentences; most of the time on the action — what you did, in order, and why; then the result, with a number if there is one.",
+                "Say 'I', not 'we', for the parts that were yours."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "situation + task",
+                      "value": 15
+                    },
+                    {
+                      "label": "action",
+                      "value": 60
+                    },
+                    {
+                      "label": "result",
+                      "value": 25
+                    }
+                  ],
+                  "lit": [
+                    "action"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "Situation: one or two sentences of context",
+                  "Task: what was yours to do",
+                  "Action: what YOU did, in order",
+                  "Result: what changed, with a number",
+                  "What you'd do differently"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "A number makes it real",
+              "tag": "step",
+              "say": [
+                "'It went well' is forgettable; 'the release shipped two days early and support tickets fell by a third' is a result.",
+                "If there's no number, say what changed for someone."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "vague",
+                      "value": 1
+                    },
+                    {
+                      "label": "specific",
+                      "value": 5
+                    }
+                  ],
+                  "lit": [
+                    "specific"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "Situation: one or two sentences of context",
+                  "Task: what was yours to do",
+                  "Action: what YOU did, in order",
+                  "Result: what changed, with a number",
+                  "What you'd do differently"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Leave room for the lesson",
+              "tag": "catch",
+              "say": [
+                "A story where everything went perfectly sounds rehearsed and teaches nothing.",
+                "End with what you learned or would do differently — it shows judgement, the thing being tested."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "The reflection is often what's actually scored."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "perfect story",
+                      "value": 2
+                    },
+                    {
+                      "label": "with a lesson",
+                      "value": 5
+                    }
+                  ],
+                  "lit": [
+                    "with a lesson"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "Situation: one or two sentences of context",
+                  "Task: what was yours to do",
+                  "Action: what YOU did, in order",
+                  "Result: what changed, with a number",
+                  "What you'd do differently"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Structured behavioural interviews at most large companies score exactly these parts; performance reviews and promotion cases use the same shape.",
+                "Foundation: past behaviour in similar situations is among the better predictors of future behaviour — which is why the questions ask for real examples, not hypotheticals."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "hypothetical",
+                      "value": 1
+                    },
+                    {
+                      "label": "real example",
+                      "value": 4
+                    }
+                  ],
+                  "lit": [
+                    "real example"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "Situation: one or two sentences of context",
+                  "Task: what was yours to do",
+                  "Action: what YOU did, in order",
+                  "Result: what changed, with a number",
+                  "What you'd do differently"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "two-minute-versions",
+          "title": "The two-minute version",
+          "minutes": 6,
+          "teaches": [],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "the-story-bank",
+      "title": "The story bank",
+      "line": "Eight to ten stories that cover the themes interviews ask about.",
+      "lessons": [
+        {
+          "id": "building-the-bank",
+          "title": "Building the bank",
+          "minutes": 9,
+          "teaches": [
+            "story-bank"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Twenty questions, ten stories",
+              "tag": "setup",
+              "say": [
+                "Interview loops ask about conflict, failure, ownership, ambiguity, a tight deadline, a customer, influencing without authority…",
+                "You can't prepare twenty stories — but most good stories answer several of those questions."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s1",
+                      "label": "the migration",
+                      "col": 0,
+                      "row": 0
+                    },
+                    {
+                      "id": "s2",
+                      "label": "the outage",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "t1",
+                      "label": "ownership",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "t2",
+                      "label": "failure",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "t3",
+                      "label": "deadline",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "t4",
+                      "label": "conflict",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s1",
+                      "t1"
+                    ],
+                    [
+                      "s1",
+                      "t3"
+                    ],
+                    [
+                      "s2",
+                      "t2"
+                    ],
+                    [
+                      "s2",
+                      "t1"
+                    ],
+                    [
+                      "s1",
+                      "t4"
+                    ]
+                  ],
+                  "lit": [
+                    "s1"
+                  ],
+                  "kicker": "One story, several themes"
+                }
+              },
+              "code": {
+                "lines": [
+                  "story · themes it can answer · the number",
+                  "the migration · ownership, deadline, conflict · 3 weeks early",
+                  "the outage · failure, ownership · 40 min → 6 min"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Map stories to themes",
+              "tag": "idea",
+              "say": [
+                "List 8–10 real situations from work, projects or study. For each, mark which themes it can answer.",
+                "Fill the gaps: a theme with no story is the one to think about before the interview."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s1",
+                      "label": "the migration",
+                      "col": 0,
+                      "row": 0
+                    },
+                    {
+                      "id": "s2",
+                      "label": "the outage",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "t1",
+                      "label": "ownership",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "t2",
+                      "label": "failure",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "t3",
+                      "label": "deadline",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "t4",
+                      "label": "conflict",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s1",
+                      "t1"
+                    ],
+                    [
+                      "s1",
+                      "t3"
+                    ],
+                    [
+                      "s2",
+                      "t2"
+                    ],
+                    [
+                      "s2",
+                      "t1"
+                    ],
+                    [
+                      "s1",
+                      "t4"
+                    ]
+                  ],
+                  "lit": [
+                    "t1",
+                    "t2",
+                    "t3",
+                    "t4"
+                  ],
+                  "kicker": "The themes covered"
+                }
+              },
+              "code": {
+                "lines": [
+                  "story · themes it can answer · the number",
+                  "the migration · ownership, deadline, conflict · 3 weeks early",
+                  "the outage · failure, ownership · 40 min → 6 min"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "The themes",
+              "tag": "step",
+              "say": [
+                "Common ones: owning an outcome end to end · working back from what the customer needs · digging into details · disagreeing, then committing · delivering under pressure · learning from a failure · raising the bar for a team · making a call with too little information.",
+                "Each is a value a company states; your story shows it rather than claims it."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "ownership",
+                      "value": 3
+                    },
+                    {
+                      "label": "customer",
+                      "value": 2
+                    },
+                    {
+                      "label": "details",
+                      "value": 2
+                    },
+                    {
+                      "label": "disagree",
+                      "value": 1
+                    },
+                    {
+                      "label": "failure",
+                      "value": 1
+                    },
+                    {
+                      "label": "ambiguity",
+                      "value": 0
+                    }
+                  ],
+                  "lit": [
+                    "ambiguity"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "a theme with 0 stories → find one before the loop"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Honest beats impressive",
+              "tag": "catch",
+              "say": [
+                "Inflating your part is easy to spot: two follow-up questions and the details run out.",
+                "Pick stories where you can answer 'why?' three times."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Follow-ups test whether it really happened the way you tell it."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "inflated",
+                      "value": 1
+                    },
+                    {
+                      "label": "true and specific",
+                      "value": 5
+                    }
+                  ],
+                  "lit": [
+                    "true and specific"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "Situation: one or two sentences of context",
+                  "Task: what was yours to do",
+                  "Action: what YOU did, in order",
+                  "Result: what changed, with a number",
+                  "What you'd do differently"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Every behavioural round, the 'tell me about yourself' opener, promotion packets, even salary conversations.",
+                "Foundation: retrieval practice — rehearsing a story out loud a few times makes it come back under pressure; reading notes doesn't."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "read notes",
+                      "value": 1
+                    },
+                    {
+                      "label": "said aloud 3×",
+                      "value": 4
+                    }
+                  ],
+                  "lit": [
+                    "said aloud 3×"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "practise each story aloud, 2 minutes, then take questions"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "the-failure-story",
+          "title": "The failure story",
+          "minutes": 7,
+          "teaches": [],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "the-conflict-story",
+          "title": "The conflict story",
+          "minutes": 7,
+          "teaches": [],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    }
+  ]
+}

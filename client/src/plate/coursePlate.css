@@ -14,6 +14,16 @@
 .co-progress { display: flex; flex-wrap: wrap; gap: 4px; }
 .co-progress__sec { font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; padding: 3px 6px; border: 1.5px solid var(--pl-ink); border-radius: 4px; background: var(--pl-card); }
 .co-progress__sec[data-done] { background: var(--pl-lit); color: var(--pl-on-ink); }
+/* ⭐ 47s P2 — the fan-out library: a group per heading, its courses as plain rows */
+.co-lib { display: flex; flex-direction: column; gap: 34px; }
+.co-lib-group { display: flex; flex-direction: column; gap: 8px; }
+.co-lib-group__title { margin: 0; font-family: var(--pl-serif); font-weight: 400; font-size: var(--pl-t-pg-32); color: var(--pl-ink); }
+.co-lib-group[data-kind="tier"] .co-lib-group__title { color: var(--pl-r4); }
+.co-lib-group .co-line a { color: var(--pl-ink); font-weight: 700; }
+.co-lib-rows { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; }
+.co-lib-row { display: flex; flex-direction: column; gap: 4px; padding: 12px 0; border-top: 1px solid var(--pl-rule); }
+.co-lib-row .co-course-link { font-size: var(--pl-t-pg-24); }
+.co-k--tight { letter-spacing: 0; }
 .co-course-link { font-family: var(--pl-serif); font-size: var(--pl-t-pg-32); color: var(--pl-ink); text-decoration: none; }
 
 /* the contents (the AtlasCourse board) */
@@ -171,6 +181,15 @@
 .co-drop { stroke: var(--pl-r3); stroke-width: 2.2; stroke-dasharray: 6 5; fill: none; }
 .co-scene-tag { fill: var(--pl-ink); }
 .co-scene-tagtext { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k-lg); font-weight: 700; letter-spacing: 1px; fill: var(--pl-on-ink); text-anchor: middle; }
+/* ⭐ 47s P2 — the graph scene: square-on boxes and arrows, the step's pieces tinted */
+.co-g-node { fill: var(--pl-card); stroke: var(--pl-ink); stroke-width: 1.5; }
+.co-g-node[data-kind="store"] { fill: var(--pl-paper); }
+.co-g-node--lit { fill: var(--pl-r3-tint); stroke-width: 2.5; }
+.co-g-label { font-family: var(--pl-mono); font-size: var(--pl-t-pg-11); font-weight: 700; fill: var(--pl-ink); text-anchor: middle; }
+.co-g-edge { stroke: var(--pl-muted); stroke-width: 1.5; fill: none; }
+.co-g-edge--lit { stroke: var(--pl-r3); stroke-width: 2.5; }
+.co-g-head { fill: var(--pl-muted); }
+.co-g-word { font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; fill: var(--pl-muted); text-anchor: middle; }
 .co-scene-kicker { font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; letter-spacing: 1.4px; fill: var(--pl-r3); }
 
 .co-strip { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

@@ -88,7 +88,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const domains = [...new Set(concepts.map(c => c.domain))];
   md = replaceBlock(md, "domains", ["| Domain | Concepts | With items | Scenario items | Reference landed |", "|---|---|---|---|---|",
     ...domains.map(d => { const cs = concepts.filter(c => c.domain === d); const ref2 = cs.reduce((a, c) => [a[0] + (byConcept[c.id]?.covered || 0), a[1] + (byConcept[c.id]?.total || 0)], [0, 0]); return `| ${d} | ${cs.length} | ${cs.filter(c => itemsOf(c.id).length).length} | ${new Set(cs.flatMap(c => itemsOf(c.id).filter(p => p.format === "scenario").map(p => p.id))).size} | ${ref2[0]} / ${ref2[1]} |`; }),
-    "| System design · distributed systems · networking · behavioural / leadership | 0 | — | — | P2's course library (not LeetCode-shaped) |"].join("\n"));
+    "| System design · distributed systems · operations · behavioural | — | — | — | the course library (§3c — not LeetCode-shaped) |"].join("\n"));
+  // ⭐ 47s P2 — the course library: every course, its groups, how much is written
+  const courseDir = "content/atlas/courses", capp = read(`${courseDir}/approvals.json`).approved || {};
+  const lib = fs.existsSync("content/atlas/library-groups.json") ? read("content/atlas/library-groups.json").groups : [];
+  const courses = fs.readdirSync(courseDir).filter(f => f.endsWith(".json") && f !== "approvals.json").map(f => read(`${courseDir}/${f}`));
+  md = replaceBlock(md, "courses", ["| Course | Groups | Sections | Lessons | Walkable | Words it teaches | Approved |", "|---|---|---|---|---|---|---|",
+    ...courses.map(c => { const ls = c.sections.flatMap(s => s.lessons); return `| ${c.title} (\`${c.id}\`) | ${lib.filter(g => g.courses.includes(c.id)).map(g => g.title).join(" · ") || "—"} | ${c.sections.length} | ${ls.length} | ${ls.filter(l => l.steps.length).length} | ${new Set(ls.flatMap(l => l.teaches)).size} | ${capp[c.id] ? `✅ ${capp[c.id].by}` : "draft"} |`; })].join("\n"));
   md = replaceBlock(md, "paths", ["| Path | Kind | Stops | Stops with an item | Items |", "|---|---|---|---|---|",
     ...paths.map(p => { const st = p.stops.map(itemsOf); return `| ${p.name} (\`${p.id}\`) | ${p.kind} | ${p.stops.length} | ${st.filter(x => x.length).length} | ${new Set(st.flat().map(x => x.id)).size} |`; })].join("\n"));
   md = replaceBlock(md, "items", [`${every.length} items in ${batches.length} batches (${batches.map(b => `v${b.v} ${approved[b.v] ? `✅ ${approved[b.v].by}` : "draft"}`).join(" · ")}); ${every.filter(p => p.supersededBy).length} v1 items superseded by their scenario rewrite (listed, not served in the list).`, "",

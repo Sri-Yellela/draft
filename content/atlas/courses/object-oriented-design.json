@@ -1,0 +1,858 @@
+{
+  "id": "object-oriented-design",
+  "title": "Object-oriented and low-level design",
+  "region": "VI",
+  "kicker": "region VI, design",
+  "line": "Turning a messy brief into classes with one job each, the patterns that keep them changeable, and the classic whiteboard designs.",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "principles",
+      "title": "Principles",
+      "line": "What makes code easy to change.",
+      "lessons": [
+        {
+          "id": "one-reason-to-change",
+          "title": "One reason to change",
+          "minutes": 7,
+          "teaches": [
+            "single-responsibility-principle",
+            "cohesion"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "The invoice that does everything",
+              "tag": "setup",
+              "say": [
+                "An `Invoice` class works out the totals, formats the PDF, emails the customer and saves itself to the database.",
+                "Finance asks for a new tax rule, design asks for a new PDF font — and both edit the same 600-line class."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "inv",
+                      "label": "Invoice",
+                      "col": 2,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [],
+                  "lit": [
+                    "inv"
+                  ],
+                  "kicker": "One class, four jobs"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Invoice:",
+                  "  total()       # money rules",
+                  "  to_pdf()      # layout",
+                  "  email()       # delivery",
+                  "  save()        # storage"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Split by who asks for changes",
+              "tag": "idea",
+              "say": [
+                "Give each reason to change its own class: the money rules, the layout, the delivery, the storage.",
+                "A tax change now touches one small class, and the PDF can't break because of it."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "inv",
+                      "label": "Invoice (totals)",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "pdf",
+                      "label": "InvoicePdf",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "mail",
+                      "label": "InvoiceMailer",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "repo",
+                      "label": "InvoiceStore",
+                      "col": 4,
+                      "row": 2,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "pdf",
+                      "inv",
+                      "reads"
+                    ],
+                    [
+                      "mail",
+                      "pdf",
+                      "attaches"
+                    ],
+                    [
+                      "repo",
+                      "inv",
+                      "saves"
+                    ]
+                  ],
+                  "lit": [
+                    "inv"
+                  ],
+                  "kicker": "One reason each"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Invoice:        total()",
+                  "class InvoicePdf:     render(invoice)",
+                  "class InvoiceMailer:  send(pdf, to)",
+                  "class InvoiceStore:   save(invoice)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Too far the other way",
+              "tag": "catch",
+              "say": [
+                "Splitting every method into its own class makes a maze nobody can follow.",
+                "The test is change, not size: things that always change together belong together."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Cohesion first: group what changes together, separate what doesn't."
+              },
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "TotalA",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "TotalB",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "TotalC",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "TotalD",
+                      "col": 3,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "Over-split"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Invoice:        total()"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Every codebase's service, repository and presenter layers are this rule applied.",
+                "Foundation: coupling and cohesion (Constantine, 1970s) — minimise the links between modules, maximise the relatedness within one."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "one big class",
+                      "value": 4
+                    },
+                    {
+                      "label": "four focused",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "four focused"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "edits per change request: 1 class, not 4 jobs' worth"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "depend-on-the-shape",
+          "title": "Depend on the shape, not the thing",
+          "minutes": 7,
+          "teaches": [
+            "dependency-inversion"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "open-for-extension",
+          "title": "Open for extension",
+          "minutes": 7,
+          "teaches": [
+            "open-closed-principle"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "patterns",
+      "title": "Patterns",
+      "line": "Named shapes that keep showing up.",
+      "lessons": [
+        {
+          "id": "strategy",
+          "title": "Swap the rule, keep the code",
+          "minutes": 7,
+          "teaches": [
+            "strategy-pattern"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Shipping prices",
+              "tag": "setup",
+              "say": [
+                "A shop charges shipping by weight in one country, a flat fee in another, and free over 50 in a third — one function full of `if country == …`.",
+                "Every new country edits it and risks breaking the others."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "co",
+                      "label": "checkout",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "ship",
+                      "label": "shippingCost()",
+                      "col": 3,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "co",
+                      "ship"
+                    ]
+                  ],
+                  "lit": [
+                    "ship"
+                  ],
+                  "kicker": "One function, every rule"
+                }
+              },
+              "code": {
+                "lines": [
+                  "shipping(order):",
+                  "  if country == 'A': return weight × 2",
+                  "  if country == 'B': return 5",
+                  "  if country == 'C': return 0 if total > 50 else 4"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Each rule an object",
+              "tag": "idea",
+              "say": [
+                "Write each rule as its own small object with the same method — `cost(order)` — and let checkout hold whichever one applies.",
+                "A new country is a new class; checkout never changes."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "co",
+                      "label": "checkout",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "i",
+                      "label": "ShippingRule",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "w",
+                      "label": "ByWeight",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "f",
+                      "label": "Flat",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "fr",
+                      "label": "FreeOver",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "co",
+                      "i",
+                      "uses"
+                    ],
+                    [
+                      "w",
+                      "i",
+                      "is a"
+                    ],
+                    [
+                      "f",
+                      "i",
+                      "is a"
+                    ],
+                    [
+                      "fr",
+                      "i",
+                      "is a"
+                    ]
+                  ],
+                  "lit": [
+                    "i"
+                  ],
+                  "kicker": "The strategy pattern"
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface ShippingRule: cost(order)",
+                  "class ByWeight:  cost = weight × 2",
+                  "class Flat:      cost = 5",
+                  "class FreeOver:  cost = 0 if total > 50 else 4",
+                  "checkout(order, rule): … rule.cost(order)"
+                ],
+                "lit": [
+                  1,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Sorting with a comparator, payment providers, pricing rules, retry policies — anything with 'one of several ways'.",
+                "Foundation: polymorphism — code written against an interface works with every implementation, including ones written later."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "if-chain edits per country",
+                      "value": 1
+                    },
+                    {
+                      "label": "edits to checkout",
+                      "value": 0
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "new country → new class, zero edits elsewhere"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "observer",
+          "title": "Tell everyone who's listening",
+          "minutes": 7,
+          "teaches": [
+            "observer-pattern"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "state-machines-in-objects",
+          "title": "Objects that change behaviour by state",
+          "minutes": 8,
+          "teaches": [
+            "state-pattern"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "factories",
+          "title": "Factories: one place that decides what to build",
+          "minutes": 6,
+          "teaches": [
+            "factory-pattern"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "classic-designs",
+      "title": "Classic designs",
+      "line": "The whiteboard rounds, worked through.",
+      "lessons": [
+        {
+          "id": "a-parking-garage",
+          "title": "A parking garage",
+          "minutes": 12,
+          "teaches": [
+            "object-modelling"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "The brief",
+              "tag": "setup",
+              "say": [
+                "A garage has three floors of small, regular and large spaces. Cars, motorbikes and vans arrive; each needs a space its size or bigger; they pay by the hour when they leave.",
+                "Before any code: what are the nouns, and who is responsible for what?"
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "g",
+                      "label": "Garage",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "f",
+                      "label": "Floor",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "Space",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "v",
+                      "label": "Vehicle",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "t",
+                      "label": "Ticket",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "g",
+                      "f",
+                      "has"
+                    ],
+                    [
+                      "f",
+                      "s",
+                      "has"
+                    ],
+                    [
+                      "t",
+                      "s",
+                      "for"
+                    ],
+                    [
+                      "t",
+                      "v",
+                      "for"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "The nouns"
+                }
+              },
+              "code": {
+                "lines": [
+                  "Garage: floors, park(vehicle) → ticket, leave(ticket) → fee",
+                  "Floor: spaces, free_space_for(size)",
+                  "Space: size, vehicle?",
+                  "Ticket: vehicle, space, entered_at"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Who finds the space?",
+              "tag": "idea",
+              "say": [
+                "The garage asks each floor for a free space that fits; the floor knows its own spaces. Nobody outside reaches into a floor's list.",
+                "Each class answers questions about its own data — that's encapsulation doing the design for you."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "g",
+                      "label": "Garage",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "f1",
+                      "label": "Floor 1",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "f2",
+                      "label": "Floor 2",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "f3",
+                      "label": "Floor 3",
+                      "col": 3,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "g",
+                      "f1",
+                      "free space?"
+                    ],
+                    [
+                      "g",
+                      "f2",
+                      "free space?"
+                    ],
+                    [
+                      "g",
+                      "f3"
+                    ]
+                  ],
+                  "lit": [
+                    "f2"
+                  ],
+                  "kicker": "Ask, don't reach in"
+                }
+              },
+              "code": {
+                "lines": [
+                  "park(vehicle):",
+                  "  for floor in floors:",
+                  "    space = floor.free_space_for(vehicle.size)",
+                  "    if space: return Ticket(vehicle, space, now)",
+                  "  raise Full"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Fast enough at 3,000 spaces",
+              "tag": "step",
+              "say": [
+                "Scanning every space on every arrival is fine for 50 and slow for 3,000.",
+                "Each floor keeps a set of free spaces per size; finding one is a pop, freeing one is a push."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "scan all",
+                      "value": 3000
+                    },
+                    {
+                      "label": "free set per size",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "free set per size"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "Floor: free = {small: set, regular: set, large: set}",
+                  "free_space_for(size): pop from the smallest set that fits"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "The fee rule will change",
+              "tag": "catch",
+              "say": [
+                "Weekend rates, monthly passes, the first hour free — the fee is the part that changes most.",
+                "Keep it out of `Garage`: a `FeeRule` strategy (the last lesson's pattern) takes a ticket and an exit time."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Find the part most likely to change and give it its own seam."
+              },
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "g",
+                      "label": "Garage",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "fee",
+                      "label": "FeeRule",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "h",
+                      "label": "Hourly",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "w",
+                      "label": "Weekend",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "g",
+                      "fee",
+                      "uses"
+                    ],
+                    [
+                      "h",
+                      "fee"
+                    ],
+                    [
+                      "w",
+                      "fee"
+                    ]
+                  ],
+                  "lit": [
+                    "fee"
+                  ],
+                  "kicker": "The fee as a strategy"
+                }
+              },
+              "code": {
+                "lines": [
+                  "leave(ticket): fee = fee_rule.fee(ticket, now)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "The same shape models hotel rooms, cloud instances, cinema seats — any pool of sized resources.",
+                "Foundation: model the domain's nouns as classes with their own invariants (a space holds at most one vehicle) and the verbs as methods on whoever owns the data."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "g",
+                      "label": "Garage",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "f",
+                      "label": "Floor",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "Space",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "t",
+                      "label": "Ticket",
+                      "col": 4,
+                      "row": 2
+                    },
+                    {
+                      "id": "fee",
+                      "label": "FeeRule",
+                      "col": 0,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "g",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "s"
+                    ],
+                    [
+                      "t",
+                      "s"
+                    ],
+                    [
+                      "g",
+                      "fee"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "The design"
+                }
+              },
+              "code": {
+                "lines": [
+                  "Garage · Floor · Space · Vehicle · Ticket · FeeRule"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "a-cache-with-eviction",
+          "title": "A cache with eviction",
+          "minutes": 10,
+          "teaches": [
+            "lru-cache"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "an-elevator-bank",
+          "title": "An elevator bank",
+          "minutes": 12,
+          "teaches": [
+            "scheduling"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    }
+  ]
+}

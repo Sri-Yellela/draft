@@ -35,6 +35,17 @@ export function courseProblems(c) {
         need(PRIMITIVES.includes(st.scene?.primitive), `${sa}: scene.primitive allowed`);
         need(st.scene?.state && typeof st.scene.state === "object", `${sa}: scene.state`);
         if (st.scene?.primitive === "slots") for (const k of st.scene.state.keys || []) need(Number.isInteger(k.slot) && k.slot >= 0 && k.slot < st.scene.state.size, `${sa}: slot within size`);
+        // ⭐ 47s P2: the graph scene — boxes on the 5 × 4 grid, no two on one cell, edges and lit items naming real boxes
+        if (st.scene?.primitive === "graph") {
+          const ns = st.scene.state.nodes || [], ids = new Set(ns.map(n => n.id)), cells = new Set();
+          need(ns.length >= 1 && ns.length <= 20, `${sa}: graph has 1–20 nodes`);
+          for (const n of ns) {
+            need(n.id && n.label && Number.isInteger(n.col) && n.col >= 0 && n.col <= 4 && Number.isInteger(n.row) && n.row >= 0 && n.row <= 3, `${sa}: node ${n.id} on the grid`);
+            need(!cells.has(`${n.col},${n.row}`), `${sa}: node ${n.id} shares a cell`); cells.add(`${n.col},${n.row}`);
+          }
+          for (const e of st.scene.state.edges || []) need(Array.isArray(e) && ids.has(e[0]) && ids.has(e[1]), `${sa}: edge ${JSON.stringify(e)} names real nodes`);
+          for (const x of st.scene.state.lit || []) need(ids.has(x) || (/^[^>]+>[^>]+$/.test(x) && (st.scene.state.edges || []).some(e => `${e[0]}>${e[1]}` === x)), `${sa}: lit ${x} is a node or an edge`);
+        }
         const lines = st.code?.lines;
         need(Array.isArray(lines) && lines.length, `${sa}: code lines`);
         need(Array.isArray(st.code?.lit) && st.code.lit.every(n => Number.isInteger(n) && n >= 1 && n <= (lines?.length || 0)), `${sa}: lit lines within the code`);

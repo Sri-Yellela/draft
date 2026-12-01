@@ -9,7 +9,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import PlateRoot from "../../plate/PlateRoot.jsx";
-import { GzCard, GzSquares } from "../../plate/Gazetteer.jsx";
+import { GzSquares } from "../../plate/Gazetteer.jsx";
 import { ErrorLine, Skeleton, Drawer } from "../../plate/PlateState.jsx";
 import { api } from "../../lib/api.js";
 import CourseGlyph from "./CourseGlyphs.jsx";   // ⭐ 47q D204: the AtlasCourse board's section drawings
@@ -106,23 +106,84 @@ export function BarsScene({ state }) {
     </svg>
   );
 }
+// ── ⭐ 47s P2 · THE GRAPH SCENE (system design, distributed systems, design): boxes on a small grid (col 0–4, row 0–3), arrows
+// between them with an optional word on each, the step's lit boxes and arrows tinted and outlined. Flat, not isometric — an
+// architecture drawing reads best square-on. state = { nodes: [{ id, label, col, row, kind? }], edges: [[from, to, word?]],
+// lit: [id | "from>to"], kicker? }. ─────
+const GX = (c) => 30 + c * 120, GY = (r) => 70 + r * 80, GW = 104, GH = 44;
+export function GraphScene({ state }) {
+  const nodes = (state?.nodes || []).slice(0, 20), at = Object.fromEntries(nodes.map((n) => [n.id, n])), lit = new Set(state?.lit || []);
+  const edges = (state?.edges || []).filter(([a, b]) => at[a] && at[b]);
+  const centre = (n) => [GX(n.col) + GW / 2, GY(n.row) + GH / 2];
+  // the arrow leaves the box's edge toward the other box's centre (clipped to the box)
+  const clip = (n, [tx, ty]) => {
+    const [cx, cy] = centre(n), dx = tx - cx, dy = ty - cy, s = Math.min(Math.abs((GW / 2) / (dx || 1e-9)), Math.abs((GH / 2) / (dy || 1e-9)));
+    return [cx + dx * s, cy + dy * s];
+  };
+  return (
+    <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene="graph"
+      aria-label={`${nodes.map((n) => n.label).join(", ")}${edges.length ? `; ${edges.map(([a, b, w]) => `${at[a].label} to ${at[b].label}${w ? ` (${w})` : ""}`).join(", ")}` : ""}.`}>
+      <defs><marker id="co-g-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" className="co-g-head"/></marker></defs>
+      <rect width="640" height="400" className="co-scene-ground"/>
+      {edges.map(([a, b, w]) => {
+        const A = at[a], B = at[b], [x1, y1] = clip(A, centre(B)), [x2, y2] = clip(B, centre(A)), on = lit.has(`${a}>${b}`);
+        return (
+          <g key={`${a}>${b}`} data-edge={`${a}>${b}`} data-lit={on ? "" : undefined}>
+            <path className={on ? "co-g-edge co-g-edge--lit" : "co-g-edge"} d={`M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}`} markerEnd="url(#co-g-arrow)"/>
+            {w ? <text className="co-g-word" x={((x1 + x2) / 2).toFixed(1)} y={((y1 + y2) / 2 - 6).toFixed(1)}>{w}</text> : null}
+          </g>
+        );
+      })}
+      {nodes.map((n) => {
+        const on = lit.has(n.id);
+        return (
+          <g key={n.id} data-node={n.id} data-lit={on ? "" : undefined}>
+            <rect className={on ? "co-g-node co-g-node--lit" : "co-g-node"} data-kind={n.kind || undefined} x={GX(n.col)} y={GY(n.row)} width={GW} height={GH} rx="8"/>
+            <text className="co-g-label" x={GX(n.col) + GW / 2} y={GY(n.row) + GH / 2 + 4}>{n.label}</text>
+          </g>
+        );
+      })}
+      <text className="co-scene-kicker" x="20" y="30">{state?.kicker || "How the pieces connect"}</text>
+    </svg>
+  );
+}
 const Scene = ({ scene }) => (scene?.primitive === "slots" ? <SlotsScene state={scene.state}/>
-  : scene?.primitive === "bars" ? <BarsScene state={scene.state}/> : <PlainScene scene={scene}/>);
+  : scene?.primitive === "bars" ? <BarsScene state={scene.state}/>
+  : scene?.primitive === "graph" ? <GraphScene state={scene.state}/> : <PlainScene scene={scene}/>);
 
 // ── /atlas/courses — every course ─────────────────────────────────────────────────────────────────────────────────
 export function CoursesPage({ base }) {
   const { data, err, retry } = useApi("/api/atlas/courses");
   if (err) return <PlateRoot className="co-page"><ErrorLine text={err} onRetry={retry}/></PlateRoot>;
   if (!data) return <PlateRoot className="co-page"><Skeleton label="Loading the courses" lines={5}/></PlateRoot>;
+  // ⭐ 47s P2 (owner 12-01: "the fan out kinda library for grouped courses like system design etc and … everything an amazon
+  // ic 4 would know"): the library fans out by GROUP — a tier (SDE II / IC4, the FAAMG superset — never "asked at") and the
+  // tracks — each listing its courses as plain rows; a course in no group is listed after them. Minimal: no card per course.
+  const byId = Object.fromEntries(data.courses.map((c) => [c.id, c]));
+  const groups = (data.groups || []).map((g) => ({ ...g, list: g.courses.map((id) => byId[id]).filter(Boolean) })).filter((g) => g.list.length);
+  const grouped = new Set(groups.flatMap((g) => g.courses)), rest = data.courses.filter((c) => !grouped.has(c.id));
+  const row = (c) => (
+    <li key={c.id} className="co-lib-row" data-course={c.id}>
+      <Link className="co-course-link" to={`${base}/courses/${c.id}`}>{c.title}</Link>
+      <span className="co-k co-k--tight">{c.total} lessons · {c.ready ?? c.total} ready{c.done ? ` · ${c.done} done` : ""}{c.draft ? " · draft" : ""}</span>
+      <span className="co-line">{c.line}</span>
+    </li>
+  );
   return (
     <PlateRoot className="co-page" data-plate-page="courses">
       <header className="co-head"><span className="co-k">Atlas · start any lesson, nothing is locked</span><h1 className="co-title">Courses</h1></header>
-      {data.courses.length ? data.courses.map((c) => (
-        <GzCard key={c.id} title={`Course · ${c.sections.length} sections · ${c.total} lessons${c.draft ? " · draft" : ""}`} right={`${c.done} of ${c.total} done`}>
-          <Link className="co-course-link" to={`${base}/courses/${c.id}`}>{c.title}</Link>
-          <p className="co-line">{c.line}</p>
-        </GzCard>
-      )) : <Drawer kicker="Coming soon" title="The first course is almost ready." text="Data structures and algorithms — 12 sections, 82 lessons, each walked through one step at a time."/>}
+      {data.courses.length ? (
+        <div className="co-lib">
+          {groups.map((g) => (
+            <section key={g.id} className="co-lib-group" data-group={g.id} data-kind={g.kind} aria-label={g.title}>
+              <h2 className="co-lib-group__title">{g.title}</h2>
+              <p className="co-line">{g.line}{g.path ? <> · <Link to={`/app/playground?view=paths&path=${g.path}`}>Practise it in the Playground →</Link></> : null}</p>
+              <ul className="co-lib-rows">{g.list.map(row)}</ul>
+            </section>
+          ))}
+          {rest.length ? <section className="co-lib-group" aria-label="More courses"><h2 className="co-lib-group__title">More courses</h2><ul className="co-lib-rows">{rest.map(row)}</ul></section> : null}
+        </div>
+      ) : <Drawer kicker="Coming soon" title="The first course is almost ready." text="Data structures and algorithms — 12 sections, 82 lessons, each walked through one step at a time."/>}
     </PlateRoot>
   );
 }
@@ -175,7 +236,7 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
     <div className="co-course">
       <header className="co-chead">
         <div className="co-chead__main">
-          <span className="co-k co-k--region co-k--10">Course · {c.sections.length} sections · {c.total} lessons · region III, algorithms{c.draft ? " · draft" : ""}</span>
+          <span className="co-k co-k--region co-k--10">Course · {c.sections.length} sections · {c.total} lessons{c.kicker ? ` · ${c.kicker}` : ""}{c.draft ? " · draft" : ""}</span>
           <h1 className="co-chead__title">{c.title}</h1>
           <p className="co-chead__lead">{c.line}</p>
           <div className="co-map" role="img" aria-label={`${c.done} of ${c.total} lessons done${place ? `; you are on section ${two(place.s.n)}, lesson ${place.s.lessons.indexOf(place.l) + 1}` : ""}`}>

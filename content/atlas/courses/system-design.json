@@ -1,0 +1,1966 @@
+{
+  "id": "system-design",
+  "title": "System design",
+  "region": "IV",
+  "kicker": "region IV, systems",
+  "line": "How a service grows from one box to many: the pieces every design uses, why each exists, and what each one costs.",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "foundations",
+      "title": "Foundations",
+      "line": "Requirements, back-of-the-envelope numbers and the shape of a design answer.",
+      "lessons": [
+        {
+          "id": "from-one-box-to-many",
+          "title": "From one box to many",
+          "minutes": 8,
+          "teaches": [
+            "scalability",
+            "load-balancing"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "A launch day",
+              "tag": "setup",
+              "say": [
+                "Your app runs on one server and one database. A newsletter mentions it and traffic goes up 40 times in an hour.",
+                "The server's CPU sits at 100 %; pages take 9 seconds. What do you change first?"
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "one",
+                      "label": "one server",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "one"
+                    ],
+                    [
+                      "one",
+                      "db"
+                    ]
+                  ],
+                  "lit": [
+                    "one"
+                  ],
+                  "kicker": "One server takes every request"
+                }
+              },
+              "code": {
+                "lines": [
+                  "requirements: who, what, how much",
+                  "estimate: requests / s, data / day",
+                  "draw the boxes and the arrows",
+                  "find the bottleneck",
+                  "fix it, say what it costs"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Bigger, or more?",
+              "tag": "idea",
+              "say": [
+                "Scaling up buys a bigger machine — simple, but there is a largest machine and it is one point of failure.",
+                "Scaling out runs several copies of the app behind something that spreads the requests between them."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "lb",
+                      "label": "load balancer",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "a1",
+                      "label": "app 1",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "a3",
+                      "label": "app 3",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "lb"
+                    ],
+                    [
+                      "lb",
+                      "a1"
+                    ],
+                    [
+                      "lb",
+                      "a2"
+                    ],
+                    [
+                      "lb",
+                      "a3"
+                    ],
+                    [
+                      "a1",
+                      "db"
+                    ],
+                    [
+                      "a2",
+                      "db"
+                    ],
+                    [
+                      "a3",
+                      "db"
+                    ]
+                  ],
+                  "lit": [
+                    "lb"
+                  ],
+                  "kicker": "Scaling out: copies behind a load balancer"
+                }
+              },
+              "code": {
+                "lines": [
+                  "requirements: who, what, how much",
+                  "estimate: requests / s, data / day",
+                  "draw the boxes and the arrows",
+                  "find the bottleneck",
+                  "fix it, say what it costs"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Keep the copies identical",
+              "tag": "step",
+              "say": [
+                "Out only works if any copy can answer any request: no copy keeps a person's session in its own memory.",
+                "Sessions move to a shared store, uploads to object storage — the app servers become stateless and interchangeable."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "lb",
+                      "label": "load balancer",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "a1",
+                      "label": "app 1",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "ss",
+                      "label": "session store",
+                      "col": 3,
+                      "row": 2,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "lb",
+                      "a1"
+                    ],
+                    [
+                      "lb",
+                      "a2"
+                    ],
+                    [
+                      "a1",
+                      "ss"
+                    ],
+                    [
+                      "a2",
+                      "ss"
+                    ],
+                    [
+                      "a1",
+                      "db"
+                    ],
+                    [
+                      "a2",
+                      "db"
+                    ]
+                  ],
+                  "lit": [
+                    "ss"
+                  ],
+                  "kicker": "Stateless app servers"
+                }
+              },
+              "code": {
+                "lines": [
+                  "requirements: who, what, how much",
+                  "estimate: requests / s, data / day",
+                  "draw the boxes and the arrows",
+                  "find the bottleneck",
+                  "fix it, say what it costs"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "The bottleneck moves",
+              "tag": "catch",
+              "say": [
+                "Three app servers now send three times the queries to one database — the slow part has moved, not gone.",
+                "Every design is a chain; the answer is always 'where is the next limit, and what does removing it cost?'"
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Scaling one tier pushes the load onto the next."
+              },
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a1",
+                      "label": "app 1",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "a3",
+                      "label": "app 3",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a1",
+                      "db"
+                    ],
+                    [
+                      "a2",
+                      "db"
+                    ],
+                    [
+                      "a3",
+                      "db"
+                    ]
+                  ],
+                  "lit": [
+                    "db"
+                  ],
+                  "kicker": "The database is the next limit"
+                }
+              },
+              "code": {
+                "lines": [
+                  "requirements: who, what, how much",
+                  "estimate: requests / s, data / day",
+                  "draw the boxes and the arrows",
+                  "find the bottleneck",
+                  "fix it, say what it costs"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Every web service you use runs stateless copies behind load balancers; the database is where the hard choices start.",
+                "Foundation: throughput adds across identical copies only when they share nothing — Amdahl's law says the shared part caps the gain."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "one server",
+                      "value": 1
+                    },
+                    {
+                      "label": "3 copies",
+                      "value": 3
+                    },
+                    {
+                      "label": "10 copies",
+                      "value": 10
+                    }
+                  ],
+                  "lit": [
+                    "10 copies"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "requirements: who, what, how much",
+                  "estimate: requests / s, data / day",
+                  "draw the boxes and the arrows",
+                  "find the bottleneck",
+                  "fix it, say what it costs"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "numbers-worth-knowing",
+          "title": "Numbers worth knowing",
+          "minutes": 7,
+          "teaches": [
+            "latency",
+            "capacity-planning"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Will it fit?",
+              "tag": "setup",
+              "say": [
+                "A photo app expects 10 million daily users, each uploading 2 photos of 2 MB.",
+                "Before drawing a single box: how much storage a day, and how many uploads a second at peak?"
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "users / day (M)",
+                      "value": 10
+                    },
+                    {
+                      "label": "photos each",
+                      "value": 2
+                    },
+                    {
+                      "label": "MB each",
+                      "value": 2
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "10,000,000 users × 2 photos × 2 MB",
+                  "= 40 TB a day",
+                  "uploads: 20,000,000 / 86,400 s ≈ 230 / s",
+                  "peak ≈ 3 × average ≈ 700 / s"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Round on purpose",
+              "tag": "idea",
+              "say": [
+                "Estimates use powers of ten and round hard: a day is about 100,000 seconds, a year about 30 million.",
+                "The point is the order of magnitude — 40 TB a day, not 39.7 — because it decides the design."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "seconds / day (×10k)",
+                      "value": 9
+                    },
+                    {
+                      "label": "≈ (×10k)",
+                      "value": 10
+                    }
+                  ],
+                  "lit": [
+                    "≈ (×10k)"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "10,000,000 users × 2 photos × 2 MB",
+                  "= 40 TB a day",
+                  "uploads: 20,000,000 / 86,400 s ≈ 230 / s",
+                  "peak ≈ 3 × average ≈ 700 / s"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "How far is the data?",
+              "tag": "step",
+              "say": [
+                "Reading memory takes about 100 nanoseconds; an SSD read about 100 microseconds; a round trip across a continent about 100 milliseconds.",
+                "Each is roughly a thousand times the one before — which is why caches and putting servers near people matter."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "memory",
+                      "value": 1
+                    },
+                    {
+                      "label": "SSD",
+                      "value": 3
+                    },
+                    {
+                      "label": "same datacentre",
+                      "value": 5
+                    },
+                    {
+                      "label": "across a continent",
+                      "value": 6
+                    }
+                  ],
+                  "lit": [
+                    "across a continent"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "memory ≈ 100 ns",
+                  "SSD read ≈ 100 µs",
+                  "round trip, same datacentre ≈ 0.5 ms",
+                  "round trip, across a continent ≈ 100 ms"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Peak, not average",
+              "tag": "catch",
+              "say": [
+                "Traffic isn't flat: evenings, launches and holidays run several times the daily average.",
+                "Size for the peak you expect, then leave headroom — a system at 100 % has no room for a slow disk or a retry storm."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "An average hides the hour that breaks you."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "average",
+                      "value": 1
+                    },
+                    {
+                      "label": "evening peak",
+                      "value": 3
+                    },
+                    {
+                      "label": "launch",
+                      "value": 8
+                    }
+                  ],
+                  "lit": [
+                    "launch"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "10,000,000 users × 2 photos × 2 MB",
+                  "= 40 TB a day",
+                  "uploads: 20,000,000 / 86,400 s ≈ 230 / s",
+                  "peak ≈ 3 × average ≈ 700 / s"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Capacity planning, cloud budgets and every design review start with these sums.",
+                "Foundation: Little's law — the number in the system = arrival rate × time each spends — links throughput, latency and how many workers you need."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "arrivals / s",
+                      "value": 700
+                    },
+                    {
+                      "label": "s each",
+                      "value": 1
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "in flight = rate × time",
+                  "700 / s × 0.2 s = 140 uploads at once",
+                  "→ about 140 workers busy at peak"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "requirements-first",
+          "title": "Requirements first: what, who, how much",
+          "minutes": 6,
+          "teaches": [
+            "requirements"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "the-shape-of-an-answer",
+          "title": "The shape of a design answer",
+          "minutes": 6,
+          "teaches": [],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "building-blocks",
+      "title": "Building blocks",
+      "line": "The pieces every design is made of, and what each one costs.",
+      "lessons": [
+        {
+          "id": "caching",
+          "title": "Caching: remembering the answer",
+          "minutes": 9,
+          "teaches": [
+            "cache",
+            "cache-invalidation"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "The same question, a million times",
+              "tag": "setup",
+              "say": [
+                "A product page shows the same price and description to everyone, and the database rebuilds it on every view — 50,000 views a minute.",
+                "The answer barely changes. Why ask the database every time?"
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "a2"
+                    ],
+                    [
+                      "a2",
+                      "db",
+                      "every view"
+                    ]
+                  ],
+                  "lit": [
+                    "db"
+                  ],
+                  "kicker": "Every view reaches the database"
+                }
+              },
+              "code": {
+                "lines": [
+                  "get page(id):",
+                  "  page = cache.get(id)",
+                  "  if page: return page          # a hit",
+                  "  page = db.build(id)           # a miss",
+                  "  cache.set(id, page, ttl=60)",
+                  "  return page"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Look in memory first",
+              "tag": "idea",
+              "say": [
+                "A cache keeps recent answers in fast memory. Check it first; only a miss goes to the database, and its answer is kept for next time.",
+                "With 99 % of views hitting the cache, the database sees 1 % of the load."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "cache",
+                      "col": 3,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "a2"
+                    ],
+                    [
+                      "a2",
+                      "c",
+                      "1st"
+                    ],
+                    [
+                      "a2",
+                      "db",
+                      "on a miss"
+                    ]
+                  ],
+                  "lit": [
+                    "c"
+                  ],
+                  "kicker": "Cache aside: the app asks the cache first"
+                }
+              },
+              "code": {
+                "lines": [
+                  "get page(id):",
+                  "  page = cache.get(id)",
+                  "  if page: return page          # a hit",
+                  "  page = db.build(id)           # a miss",
+                  "  cache.set(id, page, ttl=60)",
+                  "  return page"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "When the answer changes",
+              "tag": "step",
+              "say": [
+                "A price changes. The cache still holds the old page until its time-to-live runs out — or until the write deletes the cached copy.",
+                "Short TTLs bound how stale it gets; deleting on write keeps it fresh but every writer must remember to."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "cache",
+                      "col": 3,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a2",
+                      "db",
+                      "write"
+                    ],
+                    [
+                      "a2",
+                      "c",
+                      "delete key"
+                    ]
+                  ],
+                  "lit": [
+                    "a2>c"
+                  ],
+                  "kicker": "Invalidate on write"
+                }
+              },
+              "code": {
+                "lines": [
+                  "update price(id, p):",
+                  "  db.update(id, p)",
+                  "  cache.delete(id)              # the next read rebuilds it"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "The stampede",
+              "tag": "catch",
+              "say": [
+                "A popular key expires and 5,000 requests miss at the same moment — all 5,000 rebuild it from the database at once.",
+                "Fixes: let one request rebuild while the rest wait or serve the stale copy, and add random jitter to TTLs so keys don't expire together."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "A cache that empties at once is worse than none."
+              },
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a1",
+                      "label": "app 1",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "a3",
+                      "label": "app 3",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "db",
+                      "label": "database",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a1",
+                      "db"
+                    ],
+                    [
+                      "a2",
+                      "db"
+                    ],
+                    [
+                      "a3",
+                      "db"
+                    ]
+                  ],
+                  "lit": [
+                    "db"
+                  ],
+                  "kicker": "A cache miss storm"
+                }
+              },
+              "code": {
+                "lines": [
+                  "get page(id):",
+                  "  page = cache.get(id)",
+                  "  if page: return page",
+                  "  with lock(id):                # one rebuild, the rest wait",
+                  "    page = cache.get(id) or db.build(id)"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "CPU caches, browser caches, CDNs, Redis in front of a database — the same idea at every layer.",
+                "Foundation: locality — recently and frequently used data is likely to be used again (the long tail of popularity, often Zipf-shaped), so a small cache catches most reads."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "no cache",
+                      "value": 100
+                    },
+                    {
+                      "label": "90 % hits",
+                      "value": 10
+                    },
+                    {
+                      "label": "99 % hits",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "99 % hits"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "database load = misses",
+                  "= views × (1 − hit rate)"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "queues-and-async-work",
+          "title": "Queues: doing it later",
+          "minutes": 8,
+          "teaches": [
+            "message-queue",
+            "back-pressure"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "The slow part of a click",
+              "tag": "setup",
+              "say": [
+                "Signing up sends a welcome email, resizes an avatar and updates analytics — 3 seconds, while the person stares at a spinner.",
+                "None of it has to finish before the page says 'Welcome'."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "em",
+                      "label": "email",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "img",
+                      "label": "image resize",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "an",
+                      "label": "analytics",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "a2"
+                    ],
+                    [
+                      "a2",
+                      "em"
+                    ],
+                    [
+                      "a2",
+                      "img"
+                    ],
+                    [
+                      "a2",
+                      "an"
+                    ]
+                  ],
+                  "lit": [
+                    "a2"
+                  ],
+                  "kicker": "The request waits on everything"
+                }
+              },
+              "code": {
+                "lines": [
+                  "sign up(form):",
+                  "  save user",
+                  "  queue.put(welcome email)",
+                  "  queue.put(resize avatar)",
+                  "  return 'Welcome'             # in 80 ms"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Write it down, do it after",
+              "tag": "idea",
+              "say": [
+                "Put each job on a queue and answer at once. Workers take jobs off the queue at their own pace.",
+                "The request is fast, and a slow or broken email service no longer breaks sign-up."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "q",
+                      "label": "queue",
+                      "col": 3,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "w",
+                      "label": "workers",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "a2"
+                    ],
+                    [
+                      "a2",
+                      "q",
+                      "put"
+                    ],
+                    [
+                      "q",
+                      "w",
+                      "take"
+                    ]
+                  ],
+                  "lit": [
+                    "q"
+                  ],
+                  "kicker": "A queue between the request and the work"
+                }
+              },
+              "code": {
+                "lines": [
+                  "sign up(form):",
+                  "  save user",
+                  "  queue.put(welcome email)",
+                  "  queue.put(resize avatar)",
+                  "  return 'Welcome'             # in 80 ms"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Absorbing a spike",
+              "tag": "step",
+              "say": [
+                "When 10,000 sign-ups arrive in a minute, the queue grows and the workers drain it over the next few — nothing falls over.",
+                "The queue's length is the signal: add workers when it grows, remove them when it's empty."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "arriving / min",
+                      "value": 10
+                    },
+                    {
+                      "label": "workers drain / min",
+                      "value": 3
+                    }
+                  ],
+                  "lit": [
+                    "arriving / min"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "if queue.length > 5,000: add workers",
+                  "if queue.length == 0 for 10 min: remove one"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "At least once",
+              "tag": "catch",
+              "say": [
+                "A worker can crash after sending the email but before marking the job done — so the job runs again and the person gets two emails.",
+                "Queues deliver at least once; make every job safe to repeat (idempotent): record 'sent welcome to user 42' and skip it the second time."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Exactly once is a promise the network can't keep; idempotent jobs make 'at least once' safe."
+              },
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "q",
+                      "label": "queue",
+                      "col": 1,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "w",
+                      "label": "worker",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "log",
+                      "label": "done log",
+                      "col": 3,
+                      "row": 2,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "q",
+                      "w",
+                      "again"
+                    ],
+                    [
+                      "w",
+                      "log",
+                      "seen?"
+                    ]
+                  ],
+                  "lit": [
+                    "log"
+                  ],
+                  "kicker": "A repeated job, skipped"
+                }
+              },
+              "code": {
+                "lines": [
+                  "handle(job):",
+                  "  if done_log.has(job.id): return",
+                  "  send email",
+                  "  done_log.add(job.id)"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Email and notification pipelines, video encoding, order processing, event streams (Kafka, SQS, RabbitMQ).",
+                "Foundation: queueing theory — when arrivals outpace service for long, the queue grows without bound; utilisation near 100 % makes waits explode (waiting time grows like 1 / (1 − utilisation))."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "50 % busy",
+                      "value": 1
+                    },
+                    {
+                      "label": "80 % busy",
+                      "value": 4
+                    },
+                    {
+                      "label": "95 % busy",
+                      "value": 19
+                    }
+                  ],
+                  "lit": [
+                    "95 % busy"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "wait ∝ utilisation / (1 − utilisation)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "load-balancers",
+          "title": "Load balancers: spreading the requests",
+          "minutes": 7,
+          "teaches": [
+            "load-balancing"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "databases-and-indexes",
+          "title": "Databases and indexes",
+          "minutes": 9,
+          "teaches": [
+            "database-index"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "object-storage-and-cdns",
+          "title": "Object storage and CDNs",
+          "minutes": 7,
+          "teaches": [
+            "cdn"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "data-at-scale",
+      "title": "Data at scale",
+      "line": "When one database isn't enough: copies, pieces, and how they stay in agreement.",
+      "lessons": [
+        {
+          "id": "replication",
+          "title": "Replication: copies of the data",
+          "minutes": 8,
+          "teaches": [
+            "replication",
+            "read-replica"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Reads outnumber writes",
+              "tag": "setup",
+              "say": [
+                "A news site's database handles 200 writes a second and 20,000 reads. The reads are what's slowing it down.",
+                "What if other machines could answer the reads?"
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a1",
+                      "label": "app 1",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "p",
+                      "label": "primary",
+                      "col": 3,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a1",
+                      "p"
+                    ],
+                    [
+                      "a2",
+                      "p"
+                    ]
+                  ],
+                  "lit": [
+                    "p"
+                  ],
+                  "kicker": "One database answers everything"
+                }
+              },
+              "code": {
+                "lines": [
+                  "writes → primary",
+                  "reads  → any replica",
+                  "primary → replicas: the change log"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "One leader, many followers",
+              "tag": "idea",
+              "say": [
+                "The primary takes every write and streams its change log to replicas; reads spread over the replicas.",
+                "Twenty thousand reads over five replicas is four thousand each."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "primary",
+                      "col": 2,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r1",
+                      "label": "replica 1",
+                      "col": 1,
+                      "row": 2,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r2",
+                      "label": "replica 2",
+                      "col": 2,
+                      "row": 2,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r3",
+                      "label": "replica 3",
+                      "col": 3,
+                      "row": 2,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "r1",
+                      "log"
+                    ],
+                    [
+                      "p",
+                      "r2",
+                      "log"
+                    ],
+                    [
+                      "p",
+                      "r3",
+                      "log"
+                    ]
+                  ],
+                  "lit": [
+                    "r1",
+                    "r2",
+                    "r3"
+                  ],
+                  "kicker": "A primary and its replicas"
+                }
+              },
+              "code": {
+                "lines": [
+                  "writes → primary",
+                  "reads  → any replica",
+                  "primary → replicas: the change log"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Reading your own write",
+              "tag": "catch",
+              "say": [
+                "A person edits their profile, the page reloads from a replica that's 300 ms behind — and shows the old name.",
+                "Fix: read a person's own recent changes from the primary (or wait until the replica has caught up to that write)."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Replicas are slightly in the past — design for it."
+              },
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "primary",
+                      "col": 1,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r1",
+                      "label": "replica (behind)",
+                      "col": 3,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "r1",
+                      "300 ms late"
+                    ]
+                  ],
+                  "lit": [
+                    "r1"
+                  ],
+                  "kicker": "Replication lag"
+                }
+              },
+              "code": {
+                "lines": [
+                  "after a write: read from the primary for 5 s",
+                  "or: read from a replica that has seen log position ≥ mine"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "When the primary fails",
+              "tag": "step",
+              "say": [
+                "If the primary dies, a replica is promoted to take writes. Writes the old primary accepted but never sent are lost unless it waited for a replica to confirm.",
+                "Synchronous replication waits (safer, slower); asynchronous doesn't (faster, can lose the last moments)."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "primary ✗",
+                      "col": 1,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r1",
+                      "label": "new primary",
+                      "col": 3,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r2",
+                      "label": "replica",
+                      "col": 3,
+                      "row": 2,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "r1",
+                      "r2",
+                      "log"
+                    ]
+                  ],
+                  "lit": [
+                    "r1"
+                  ],
+                  "kicker": "Failover"
+                }
+              },
+              "code": {
+                "lines": [
+                  "sync: commit waits for ≥ 1 replica",
+                  "async: commit returns at once"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Read replicas in Postgres and MySQL, MongoDB replica sets, every managed database's 'high availability' switch.",
+                "Foundation: a write is durable only once enough copies have it; how many you wait for trades latency against how much a failure can lose."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "async",
+                      "value": 1
+                    },
+                    {
+                      "label": "sync, 1 replica",
+                      "value": 2
+                    },
+                    {
+                      "label": "sync, all",
+                      "value": 4
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "writes → primary",
+                  "reads  → any replica"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "sharding",
+          "title": "Sharding: splitting the data",
+          "minutes": 9,
+          "teaches": [
+            "sharding",
+            "partitioning"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "consistent-hashing",
+          "title": "Consistent hashing",
+          "minutes": 8,
+          "teaches": [
+            "consistent-hashing"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "consistency-models",
+          "title": "Consistency: what a reader may see",
+          "minutes": 9,
+          "teaches": [
+            "eventual-consistency"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 4,
+      "id": "patterns",
+      "title": "Patterns",
+      "line": "Answers that come up in design after design.",
+      "lessons": [
+        {
+          "id": "rate-limiting",
+          "title": "Rate limiting: a fair share for everyone",
+          "minutes": 8,
+          "teaches": [
+            "rate-limiting",
+            "token-bucket"
+          ],
+          "playground": [
+            "worst-delay-each-hour"
+          ],
+          "steps": [
+            {
+              "title": "One client, too many calls",
+              "tag": "setup",
+              "say": [
+                "A single customer's script calls your API 3,000 times a second and everyone else's requests slow down.",
+                "You want each client held to 100 a second, with short bursts allowed."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "noisy client",
+                      "value": 30
+                    },
+                    {
+                      "label": "everyone else",
+                      "value": 2
+                    }
+                  ],
+                  "lit": [
+                    "noisy client"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "bucket: capacity 200, refill 100 / s",
+                  "on request: refill by elapsed time",
+                  "  if tokens ≥ 1: tokens −= 1, allow",
+                  "  else: reject with 429, Retry-After"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A bucket of tokens",
+              "tag": "idea",
+              "say": [
+                "Give each client a bucket that refills at 100 tokens a second, up to 200. Each request spends one token; an empty bucket means 'slow down'.",
+                "Bursts up to 200 pass at once; the long-run rate can't exceed 100."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "bucket",
+                      "value": 200
+                    },
+                    {
+                      "label": "refill / s",
+                      "value": 100
+                    }
+                  ],
+                  "lit": [
+                    "bucket"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "bucket: capacity 200, refill 100 / s",
+                  "on request: refill by elapsed time",
+                  "  if tokens ≥ 1: tokens −= 1, allow",
+                  "  else: reject with 429, Retry-After"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Many servers, one limit",
+              "tag": "step",
+              "say": [
+                "With ten API servers, each counting alone lets a client through ten times over.",
+                "Keep the bucket in a shared store (one atomic check-and-spend per request), or give each server a tenth of the rate."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "lb",
+                      "label": "load balancer",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "a1",
+                      "label": "app 1",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "a2",
+                      "label": "app 2",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "a3",
+                      "label": "app 3",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "rl",
+                      "label": "shared counter",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "lb",
+                      "a1"
+                    ],
+                    [
+                      "lb",
+                      "a2"
+                    ],
+                    [
+                      "lb",
+                      "a3"
+                    ],
+                    [
+                      "a1",
+                      "rl"
+                    ],
+                    [
+                      "a2",
+                      "rl"
+                    ],
+                    [
+                      "a3",
+                      "rl"
+                    ]
+                  ],
+                  "lit": [
+                    "rl"
+                  ],
+                  "kicker": "One limit across servers"
+                }
+              },
+              "code": {
+                "lines": [
+                  "atomic: tokens = min(cap, tokens + rate × dt) − 1",
+                  "allow if tokens ≥ 0"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Rejecting kindly",
+              "tag": "catch",
+              "say": [
+                "A bare error makes clients retry instantly, which makes it worse.",
+                "Answer 429 with Retry-After; clients back off exponentially with jitter so their retries don't arrive together."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "A limit without back-off just moves the storm."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "retry at once",
+                      "value": 8
+                    },
+                    {
+                      "label": "back off + jitter",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "back off + jitter"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "HTTP 429 Too Many Requests",
+                  "Retry-After: 2",
+                  "client: wait 2^attempt × random(0.5, 1.5) s"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Every public API (GitHub, Stripe), login forms against password guessing, network routers shaping traffic.",
+                "Foundation: the token bucket bounds any window of length t to at most capacity + rate × t requests — a guarantee you can state and test."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "burst",
+                      "value": 200
+                    },
+                    {
+                      "label": "per second after",
+                      "value": 100
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "in any t seconds: ≤ 200 + 100·t requests"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "idempotency-keys",
+          "title": "Idempotency keys: safe to retry",
+          "minutes": 7,
+          "teaches": [
+            "idempotency"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "fan-out",
+          "title": "Fan-out on write, or on read",
+          "minutes": 8,
+          "teaches": [
+            "fan-out"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "pagination",
+          "title": "Pagination that doesn't drift",
+          "minutes": 6,
+          "teaches": [
+            "cursor-pagination"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 5,
+      "id": "case-studies",
+      "title": "Case studies",
+      "line": "Whole designs, start to finish, in the order an interview runs.",
+      "lessons": [
+        {
+          "id": "a-link-shortener",
+          "title": "A link shortener",
+          "minutes": 12,
+          "teaches": [
+            "hashing"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-news-feed",
+          "title": "A news feed",
+          "minutes": 14,
+          "teaches": [
+            "fan-out"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-chat-service",
+          "title": "A chat service",
+          "minutes": 14,
+          "teaches": [
+            "websockets"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "a-ride-matcher",
+          "title": "Matching riders and drivers",
+          "minutes": 14,
+          "teaches": [
+            "geohash"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    }
+  ]
+}

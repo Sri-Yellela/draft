@@ -1,0 +1,799 @@
+{
+  "id": "operational-excellence",
+  "title": "Operational excellence",
+  "region": "V",
+  "kicker": "region V, running it",
+  "line": "Running what you built: measuring it, being paged for it, shipping changes safely, and learning from what breaks.",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "measuring",
+      "title": "Measuring",
+      "line": "Knowing it's healthy before a customer tells you.",
+      "lessons": [
+        {
+          "id": "slos",
+          "title": "Service level objectives",
+          "minutes": 8,
+          "teaches": [
+            "slo",
+            "error-budget"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Is 99.9 % good?",
+              "tag": "setup",
+              "say": [
+                "Your API answered 99.9 % of requests last month. The product team says that's great; a big customer says it's been flaky all week.",
+                "Both can be right. What exactly should you promise, and measure?"
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "month",
+                      "value": 999
+                    },
+                    {
+                      "label": "last week",
+                      "value": 990
+                    }
+                  ],
+                  "lit": [
+                    "last week"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "SLI: % of requests answered OK in < 300 ms",
+                  "SLO: 99.9 % over 28 days",
+                  "error budget: 0.1 % ≈ 40 min a month"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Measure what people feel",
+              "tag": "idea",
+              "say": [
+                "An SLI is a ratio of good events to all events — good meaning answered, correctly, fast enough — measured where users are, not on the server's CPU.",
+                "The SLO is the target for that ratio over a window; the gap to 100 % is your error budget."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "good",
+                      "value": 999
+                    },
+                    {
+                      "label": "bad",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "bad"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "SLI: % of requests answered OK in < 300 ms",
+                  "SLO: 99.9 % over 28 days",
+                  "error budget: 0.1 % ≈ 40 min a month"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Spend the budget",
+              "tag": "step",
+              "say": [
+                "While budget remains, ship features. When a bad week burns most of it, the team slows releases and spends time on reliability.",
+                "It turns 'is it reliable enough?' from an argument into a number."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "budget at start",
+                      "value": 40
+                    },
+                    {
+                      "label": "after an outage",
+                      "value": 8
+                    }
+                  ],
+                  "lit": [
+                    "after an outage"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "budget left > 25 %: ship normally",
+                  "budget left < 25 %: freeze risky changes"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Averages hide the pain",
+              "tag": "catch",
+              "say": [
+                "Mean latency of 120 ms can hide 2 % of requests taking 4 seconds — and those 2 % may be your biggest customers.",
+                "Use percentiles (p95, p99) and per-customer views, not averages."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "No one experiences the average."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "mean",
+                      "value": 120
+                    },
+                    {
+                      "label": "p50",
+                      "value": 90
+                    },
+                    {
+                      "label": "p99",
+                      "value": 4000
+                    }
+                  ],
+                  "lit": [
+                    "p99"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "alert on p99 latency, not the mean"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Site reliability engineering teams run on SLOs and error budgets; cloud providers publish SLAs built from them.",
+                "Foundation: a percentile is a point in the latency distribution; heavy-tailed distributions make the tail, not the mean, decide what users feel."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "99 %",
+                      "value": 432
+                    },
+                    {
+                      "label": "99.9 %",
+                      "value": 43
+                    },
+                    {
+                      "label": "99.99 %",
+                      "value": 4
+                    }
+                  ],
+                  "lit": [
+                    "99.9 %"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "allowed downtime / month: 99 % ≈ 7 h · 99.9 % ≈ 43 min · 99.99 % ≈ 4 min"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "alerts-that-matter",
+          "title": "Alerts that matter",
+          "minutes": 7,
+          "teaches": [
+            "alerting"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "dashboards",
+          "title": "A dashboard per question",
+          "minutes": 6,
+          "teaches": [
+            "observability"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "changing-safely",
+      "title": "Changing it safely",
+      "line": "Most outages start with a change.",
+      "lessons": [
+        {
+          "id": "canaries-and-rollbacks",
+          "title": "Canaries and rollbacks",
+          "minutes": 8,
+          "teaches": [
+            "canary-release",
+            "rollback"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Friday's deploy",
+              "tag": "setup",
+              "say": [
+                "A new version goes to every server at once. Ten minutes later checkout errors jump from 0.1 % to 6 %.",
+                "Everyone is affected, and nobody is sure which of the 14 changes in the release did it."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "errors before",
+                      "value": 1
+                    },
+                    {
+                      "label": "errors after",
+                      "value": 60
+                    }
+                  ],
+                  "lit": [
+                    "errors after"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "deploy to 1 % → watch 10 min",
+                  "→ 10 % → watch → 50 % → 100 %",
+                  "any SLO breach: roll back automatically"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Try it on a few first",
+              "tag": "idea",
+              "say": [
+                "Send the new version to 1 % of traffic, compare its error rate and latency with the old version side by side, then widen in steps.",
+                "A bad change hurts 1 % for ten minutes instead of everyone for an hour."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "lb",
+                      "label": "load balancer",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "old",
+                      "label": "old version · 99 %",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "new",
+                      "label": "new version · 1 %",
+                      "col": 3,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "lb",
+                      "old",
+                      "99 %"
+                    ],
+                    [
+                      "lb",
+                      "new",
+                      "1 %"
+                    ]
+                  ],
+                  "lit": [
+                    "new"
+                  ],
+                  "kicker": "A canary"
+                }
+              },
+              "code": {
+                "lines": [
+                  "deploy to 1 % → watch 10 min",
+                  "→ 10 % → watch → 50 % → 100 %",
+                  "any SLO breach: roll back automatically"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Rollback is the first move",
+              "tag": "step",
+              "say": [
+                "When a canary looks wrong, roll back first and investigate after — restoring service beats finding the cause.",
+                "That only works if every change can be undone: database migrations that add before they remove, feature flags around new paths."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "debug live",
+                      "value": 60
+                    },
+                    {
+                      "label": "roll back, then debug",
+                      "value": 5
+                    }
+                  ],
+                  "lit": [
+                    "roll back, then debug"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "migration 1: add the new column (old code ignores it)",
+                  "deploy code that writes both",
+                  "migration 2: remove the old column — later"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "One change at a time",
+              "tag": "catch",
+              "say": [
+                "A release with 14 changes that fails tells you almost nothing. Small, frequent deploys make the bad one obvious.",
+                "Batching changes feels safer and is the opposite."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Big releases are big guesses."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "14 changes",
+                      "value": 14
+                    },
+                    {
+                      "label": "1 change",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "1 change"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "deploy often, deploy small"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Continuous delivery pipelines, Kubernetes rollouts, mobile staged releases, feature-flag platforms.",
+                "Foundation: a controlled experiment — the canary and the baseline see the same traffic at the same time, so a difference is the change's effect."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "baseline errors",
+                      "value": 1
+                    },
+                    {
+                      "label": "canary errors",
+                      "value": 1
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "compare canary vs baseline, same time, same traffic"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "feature-flags",
+          "title": "Feature flags",
+          "minutes": 6,
+          "teaches": [
+            "feature-flag"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "when-it-breaks",
+      "title": "When it breaks",
+      "line": "On call, incidents and learning from them.",
+      "lessons": [
+        {
+          "id": "running-an-incident",
+          "title": "Running an incident",
+          "minutes": 9,
+          "teaches": [
+            "incident-response",
+            "postmortem"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "3 a.m.",
+              "tag": "setup",
+              "say": [
+                "You're paged: logins failing for 30 % of users. Four engineers join the call and all start changing things at once.",
+                "Twenty minutes later nobody knows what's been tried."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "page",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "ic",
+                      "label": "incident lead",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "ops",
+                      "label": "fixers",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "com",
+                      "label": "comms",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "ic"
+                    ],
+                    [
+                      "ic",
+                      "ops",
+                      "one task each"
+                    ],
+                    [
+                      "ic",
+                      "com",
+                      "updates"
+                    ]
+                  ],
+                  "lit": [
+                    "ic"
+                  ],
+                  "kicker": "One lead, clear roles"
+                }
+              },
+              "code": {
+                "lines": [
+                  "1. declare: severity, a lead, a channel",
+                  "2. stop the bleeding (roll back, fail over)",
+                  "3. update every 30 min",
+                  "4. fix the cause after",
+                  "5. write the review, blameless"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "One lead, clear roles",
+              "tag": "idea",
+              "say": [
+                "One person leads and decides; others take one task each and report back; someone keeps customers and the company updated.",
+                "The lead doesn't debug — they keep the picture."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "page",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "ic",
+                      "label": "incident lead",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "ops",
+                      "label": "fixers",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "com",
+                      "label": "comms",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "ic"
+                    ],
+                    [
+                      "ic",
+                      "ops",
+                      "one task each"
+                    ],
+                    [
+                      "ic",
+                      "com",
+                      "updates"
+                    ]
+                  ],
+                  "lit": [
+                    "ic>ops",
+                    "ic>com"
+                  ],
+                  "kicker": "One lead, clear roles"
+                }
+              },
+              "code": {
+                "lines": [
+                  "1. declare: severity, a lead, a channel",
+                  "2. stop the bleeding (roll back, fail over)",
+                  "3. update every 30 min",
+                  "4. fix the cause after",
+                  "5. write the review, blameless"
+                ],
+                "lit": [
+                  1,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Mitigate before you understand",
+              "tag": "step",
+              "say": [
+                "Roll back the last change, fail over, turn off the new feature — whatever restores service fastest, even before the cause is known.",
+                "The root cause can wait until people can log in."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "find the cause first",
+                      "value": 90
+                    },
+                    {
+                      "label": "mitigate first",
+                      "value": 12
+                    }
+                  ],
+                  "lit": [
+                    "mitigate first"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "1. declare: severity, a lead, a channel",
+                  "2. stop the bleeding (roll back, fail over)",
+                  "3. update every 30 min",
+                  "4. fix the cause after",
+                  "5. write the review, blameless"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Blame stops the learning",
+              "tag": "catch",
+              "say": [
+                "If the review asks 'who did it?', people hide what they did, and the same failure comes back.",
+                "Ask what made the mistake easy to make and hard to catch — then fix that."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "The system let it happen; fix the system."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "blame",
+                      "value": 1
+                    },
+                    {
+                      "label": "blameless",
+                      "value": 5
+                    }
+                  ],
+                  "lit": [
+                    "blameless"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "review: timeline · impact · what made it possible · actions with owners"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "On-call rotations, incident command (borrowed from fire services), status pages, written postmortems at most large tech companies.",
+                "Foundation: safety science — failures come from several small conditions lining up (the 'Swiss cheese' model), so the fixes are layers, not a person."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "change",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "no canary",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "alert too late",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "outage",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "d"
+                  ],
+                  "kicker": "The holes line up"
+                }
+              },
+              "code": {
+                "lines": [
+                  "every layer is a chance to stop it"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "on-call-that-lasts",
+          "title": "On call that people can sustain",
+          "minutes": 6,
+          "teaches": [
+            "on-call"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "runbooks",
+          "title": "Runbooks",
+          "minutes": 5,
+          "teaches": [
+            "runbook"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    }
+  ]
+}

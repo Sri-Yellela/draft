@@ -71,7 +71,7 @@
 | DSA | 30 | 30 | 17 | 3263 / 3263 |
 | OOD / low-level design | 1 | 1 | 0 | 44 / 44 |
 | Math & probability | 4 | 4 | 3 | 349 / 349 |
-| System design · distributed systems · networking · behavioural / leadership | 0 | — | — | P2's course library (not LeetCode-shaped) |
+| System design · distributed systems · operations · behavioural | — | — | — | the course library (§3c — not LeetCode-shaped) |
 <!-- /coverage:domains -->
 
 ## 3 · Coverage by role
@@ -100,6 +100,19 @@ Roles from content/atlas/roles.json (14) + the IC4 set. "Concepts needed" is fil
 | Infrastructure / SRE (`infra`) | role | 11 | 11 | 27 |
 | Systems engineer (`systems`) | role | 10 | 10 | 22 |
 <!-- /coverage:paths -->
+
+## 3c · The course library (content/atlas/courses + content/atlas/library-groups.json — the fan-out, P2)
+
+<!-- coverage:courses -->
+| Course | Groups | Sections | Lessons | Walkable | Words it teaches | Approved |
+|---|---|---|---|---|---|---|
+| Behavioural interviews: your stories (`behavioural-stories`) | SDE II / IC4 — the FAAMG superset · How you work | 2 | 5 | 2 | 2 | ✅ agent |
+| Data structures and algorithms (`data-structures-and-algorithms`) | SDE II / IC4 — the FAAMG superset · Coding interviews | 12 | 82 | 6 | 27 | ✅ agent |
+| Distributed systems, the basics (`distributed-systems-basics`) | SDE II / IC4 — the FAAMG superset · System design | 3 | 8 | 2 | 10 | ✅ agent |
+| Object-oriented and low-level design (`object-oriented-design`) | SDE II / IC4 — the FAAMG superset · Design in code | 3 | 10 | 3 | 11 | ✅ agent |
+| Operational excellence (`operational-excellence`) | SDE II / IC4 — the FAAMG superset · Running it in production | 3 | 8 | 3 | 11 | ✅ agent |
+| System design (`system-design`) | SDE II / IC4 — the FAAMG superset · System design | 5 | 21 | 6 | 25 | ✅ agent |
+<!-- /coverage:courses -->
 
 ## 4 · Coverage by skill
 
@@ -223,4 +236,5 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 ## 8 · Changelog
 
 - **12-01** — created; seeded from problems-v1 (56 items, 28 concepts) and the DSA course outline; §6 waits for the reference snapshot (P4).
+- **12-01 (47s P2)** — the fan-out course library: five new courses (system design 21 lessons · object-oriented design 10 · distributed systems 8 · operational excellence 8 · behavioural stories 5; 16 walkable, scenario first, a recap with where it is used and its foundations), the groups (SDE II / IC4 — the FAAMG superset tier + five tracks), §3c generated; all six courses agent-approved after checkCourses.
 - **12-01 (47s P4)** — the reference snapshot stored (4,128 LeetCode problems, titles + tags only; walkccc/LeetCode marked where it has a reference solution, the owner's pointer); the registry moved to `content/playground/concepts.json` (38 concepts: +sql-and-databases, shell-scripting, concurrency (taught by a course, not runnable), network-flow-and-matching, graph-structure, game-theory, number-theory, combinatorics-and-probability, matrix-and-grids, simulation); batch v2 — the first 18 SCENARIO items (5 hard), agent-approved after checkProblems; the paths (FAAMG superset tier + 5 role paths); `scripts/coverage/buildCoverage.mjs` generates §1, §2, §3b, §5 and §6.

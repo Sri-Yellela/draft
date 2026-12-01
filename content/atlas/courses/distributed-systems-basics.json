@@ -1,0 +1,612 @@
+{
+  "id": "distributed-systems-basics",
+  "title": "Distributed systems, the basics",
+  "region": "IV",
+  "kicker": "region IV, systems",
+  "line": "What changes when the work runs on many machines that can fail on their own, and the tools for agreeing anyway.",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "failure",
+      "title": "Failure is normal",
+      "line": "Machines, networks and clocks — what can go wrong.",
+      "lessons": [
+        {
+          "id": "timeouts-and-retries",
+          "title": "Timeouts and retries",
+          "minutes": 8,
+          "teaches": [
+            "timeout",
+            "retry",
+            "exponential-backoff"
+          ],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Silence",
+              "tag": "setup",
+              "say": [
+                "Your service calls a payment API and hears nothing for 30 seconds. Did the payment fail, succeed, or never arrive?",
+                "From the outside, a slow server, a dead one and a lost reply all look exactly the same."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "you",
+                      "label": "your service",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "net",
+                      "label": "network",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "pay",
+                      "label": "payments",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "you",
+                      "net",
+                      "charge"
+                    ],
+                    [
+                      "net",
+                      "pay",
+                      "?"
+                    ]
+                  ],
+                  "lit": [
+                    "net"
+                  ],
+                  "kicker": "Unknown outcome"
+                }
+              },
+              "code": {
+                "lines": [
+                  "result = call(payments, timeout=2 s)",
+                  "on timeout: the outcome is UNKNOWN",
+                  "retry with the same idempotency key"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Decide how long to wait",
+              "tag": "idea",
+              "say": [
+                "A timeout turns 'forever' into a decision. Set it from the callee's real latency (a little above its slowest normal reply), not a round number.",
+                "When it fires, you don't know what happened — so a retry must be safe to repeat."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "p50 reply",
+                      "value": 1
+                    },
+                    {
+                      "label": "p99 reply",
+                      "value": 4
+                    },
+                    {
+                      "label": "timeout",
+                      "value": 5
+                    }
+                  ],
+                  "lit": [
+                    "timeout"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "result = call(payments, timeout=2 s)",
+                  "on timeout: the outcome is UNKNOWN",
+                  "retry with the same idempotency key"
+                ],
+                "lit": [
+                  1,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Retry, but spread out",
+              "tag": "step",
+              "say": [
+                "Retrying at once, from every client, hits a struggling server with a second wave just as it tries to recover.",
+                "Back off exponentially (1 s, 2 s, 4 s…), add random jitter, cap the attempts, and give up loudly."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "attempt 1",
+                      "value": 1
+                    },
+                    {
+                      "label": "attempt 2",
+                      "value": 2
+                    },
+                    {
+                      "label": "attempt 3",
+                      "value": 4
+                    },
+                    {
+                      "label": "attempt 4",
+                      "value": 8
+                    }
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "for attempt in 1..4:",
+                  "  try call(...)",
+                  "  sleep(2^attempt × random(0.5, 1.5))",
+                  "give up: report the failure"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Retries multiply",
+              "tag": "catch",
+              "say": [
+                "Three layers that each retry 3 times turn one failing call into 27 at the bottom.",
+                "Retry at one layer only, and use a retry budget (say, retries ≤ 10 % of requests) so a bad day can't multiply itself."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Every retry is extra load on the thing that's already failing."
+              },
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "1 layer",
+                      "value": 3
+                    },
+                    {
+                      "label": "2 layers",
+                      "value": 9
+                    },
+                    {
+                      "label": "3 layers",
+                      "value": 27
+                    }
+                  ],
+                  "lit": [
+                    "3 layers"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "retry budget: retries ≤ 10 % of calls"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Every HTTP client, database driver and cloud SDK has these knobs; most outages that cascade have them set wrong.",
+                "Foundation: in an asynchronous network you cannot tell a slow process from a crashed one (the FLP result's root) — timeouts are a guess, which is why the actions behind them must be idempotent."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "you",
+                      "label": "client",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "pay",
+                      "label": "server",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "you",
+                      "pay",
+                      "same key, again"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "Safe to repeat"
+                }
+              },
+              "code": {
+                "lines": [
+                  "idempotency key: the server does it once, answers every repeat"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "clocks-lie",
+          "title": "Clocks lie: ordering without time",
+          "minutes": 9,
+          "teaches": [
+            "lamport-clock"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "detecting-failure",
+          "title": "Detecting a failed machine",
+          "minutes": 7,
+          "teaches": [
+            "heartbeat"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 2,
+      "id": "agreement",
+      "title": "Agreeing on things",
+      "line": "Replication, consensus, and what CAP really says.",
+      "lessons": [
+        {
+          "id": "quorums",
+          "title": "Quorums: enough copies to trust",
+          "minutes": 9,
+          "teaches": [
+            "quorum"
+          ],
+          "playground": [
+            "placing-the-interns"
+          ],
+          "steps": [
+            {
+              "title": "Three copies, one slow",
+              "tag": "setup",
+              "say": [
+                "A value is stored on 3 machines. One is slow today. Must every write wait for all 3, and every read ask all 3?",
+                "Waiting for all is safe but as slow as the slowest; asking one is fast but may read an old value."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "client",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "r1",
+                      "label": "copy 1",
+                      "col": 3,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r2",
+                      "label": "copy 2",
+                      "col": 3,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r3",
+                      "label": "copy 3 (slow)",
+                      "col": 3,
+                      "row": 2,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "r1"
+                    ],
+                    [
+                      "c",
+                      "r2"
+                    ],
+                    [
+                      "c",
+                      "r3"
+                    ]
+                  ],
+                  "lit": [
+                    "r3"
+                  ],
+                  "kicker": "Three copies"
+                }
+              },
+              "code": {
+                "lines": [
+                  "N = 3 copies",
+                  "write waits for W",
+                  "read asks R",
+                  "R + W > N → every read meets the latest write"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Overlap guarantees it",
+              "tag": "idea",
+              "say": [
+                "Wait for W copies on a write and ask R on a read. If R + W > N, any read set and any write set share at least one copy — so the read sees the latest write.",
+                "With N = 3: W = 2 and R = 2 tolerate one slow or dead copy for both."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "r1",
+                      "label": "copy 1 ✓w ✓r",
+                      "col": 1,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r2",
+                      "label": "copy 2 ✓w",
+                      "col": 3,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r3",
+                      "label": "copy 3 ✓r",
+                      "col": 3,
+                      "row": 2,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [],
+                  "lit": [
+                    "r1"
+                  ],
+                  "kicker": "The overlap"
+                }
+              },
+              "code": {
+                "lines": [
+                  "N = 3 copies",
+                  "write waits for W",
+                  "read asks R",
+                  "R + W > N → every read meets the latest write"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Tuning the dial",
+              "tag": "step",
+              "say": [
+                "W = N, R = 1: reads are fast, writes wait for everyone. W = 1, R = N: the opposite.",
+                "Pick by which is more common and which must survive a failure."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "W=3 R=1",
+                      "value": 3
+                    },
+                    {
+                      "label": "W=2 R=2",
+                      "value": 2
+                    },
+                    {
+                      "label": "W=1 R=3",
+                      "value": 1
+                    }
+                  ],
+                  "lit": [
+                    "W=2 R=2"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "read-heavy: W = N, R = 1",
+                  "balanced: W = R = majority"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Overlap isn't everything",
+              "tag": "catch",
+              "say": [
+                "Two writers racing, a copy that comes back with old data, a write that reached only one copy before the client gave up — quorums alone don't settle these.",
+                "Real systems add version numbers (or vector clocks) and repair stale copies on read."
+              ],
+              "callout": {
+                "kicker": "THE CATCH",
+                "text": "Quorums bound staleness; versions resolve conflicts."
+              },
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "writer A",
+                      "col": 0,
+                      "row": 0
+                    },
+                    {
+                      "id": "b",
+                      "label": "writer B",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "r2",
+                      "label": "copy 2",
+                      "col": 3,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "r2",
+                      "v7"
+                    ],
+                    [
+                      "b",
+                      "r2",
+                      "v7?"
+                    ]
+                  ],
+                  "lit": [
+                    "r2"
+                  ],
+                  "kicker": "A race"
+                }
+              },
+              "code": {
+                "lines": [
+                  "each value carries a version",
+                  "read repair: write the newest back to stale copies"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Where it's used · the foundations",
+              "tag": "recap",
+              "say": [
+                "Cassandra and DynamoDB-style stores expose R and W; Raft and Paxos use majorities to elect leaders and commit entries.",
+                "Foundation: any two majorities of the same set intersect — the pigeonhole fact under every consensus protocol."
+              ],
+              "scene": {
+                "primitive": "bars",
+                "state": {
+                  "items": [
+                    {
+                      "label": "N",
+                      "value": 5
+                    },
+                    {
+                      "label": "majority",
+                      "value": 3
+                    }
+                  ],
+                  "lit": [
+                    "majority"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "two majorities of 5 share ≥ 1 member"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "leaders-and-consensus",
+          "title": "Leaders and consensus",
+          "minutes": 10,
+          "teaches": [
+            "raft"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "what-cap-says",
+          "title": "What CAP really says",
+          "minutes": 8,
+          "teaches": [
+            "cap-theorem"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    },
+    {
+      "n": 3,
+      "id": "exactly-once",
+      "title": "Exactly once, really",
+      "line": "Idempotency, deduplication and the outbox.",
+      "lessons": [
+        {
+          "id": "idempotent-operations",
+          "title": "Idempotent operations",
+          "minutes": 7,
+          "teaches": [
+            "idempotency"
+          ],
+          "playground": [],
+          "steps": []
+        },
+        {
+          "id": "the-outbox",
+          "title": "The outbox: a database write and a message, together",
+          "minutes": 9,
+          "teaches": [
+            "transactional-outbox"
+          ],
+          "playground": [],
+          "steps": []
+        }
+      ]
+    }
+  ]
+}

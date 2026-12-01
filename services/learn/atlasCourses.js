@@ -30,6 +30,16 @@ export function courseFiles({ dir = COURSES_DIR } = {}) {
   return list;
 }
 
+/** ⭐ 47s P2 — the library's groups (content/atlas/library-groups.json): each group fans out to courses (only the ones a
+ *  person may see) and, where it fits, a Playground path. A group with no visible course is left out. */
+export const LIBRARY_GROUPS_FILE = path.resolve("content/atlas/library-groups.json");
+export function libraryGroups({ drafts = false, dir, file = LIBRARY_GROUPS_FILE } = {}) {
+  const groups = safe(() => JSON.parse(fs.readFileSync(file, "utf8")).groups, []) || [];
+  const seen = new Set(visibleCourses({ drafts, dir }).map(c => c.course.id));
+  return groups.map(g => ({ id: g.id, kind: g.kind, title: g.title, line: g.line || "", path: g.path || null, courses: (g.courses || []).filter(id => seen.has(id)) }))
+    .filter(g => g.courses.length);
+}
+
 export const visibleCourses = ({ drafts = false, dir } = {}) => courseFiles({ dir }).filter(c => c.approved || drafts);
 export const findCourse = (id, opts) => visibleCourses(opts).find(c => c.course.id === id) || null;
 
@@ -50,7 +60,7 @@ export function courseOutline(db, userId, entry) {
     const lessons = (s.lessons || []).map(l => lessonRow(l, mine[l.id]));
     return { n: s.n, id: s.id, title: s.title, line: s.line || "", lessons, done: lessons.filter(l => l.done).length, total: lessons.length };
   });
-  return { id: c.id, title: c.title, region: c.region || null, line: c.line || "", draft: !entry.approved, sections,
+  return { id: c.id, title: c.title, region: c.region || null, kicker: c.kicker || null, line: c.line || "", draft: !entry.approved, sections,
     done: sections.reduce((n, s) => n + s.done, 0), total: sections.reduce((n, s) => n + s.total, 0) };
 }
 
