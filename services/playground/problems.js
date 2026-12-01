@@ -41,7 +41,7 @@ export function playgroundProblems({ drafts = false, dir } = {}) {
 }
 
 /** The list row — no tests, no solution. */
-export const problemRow = (p) => ({ id: p.id, n: p.n, title: p.title, difficulty: p.difficulty, pattern: p.pattern, draft: !!p.draft });
+export const problemRow = (p) => ({ id: p.id, n: p.n, title: p.title, difficulty: p.difficulty, pattern: p.pattern, format: p.format || null, draft: !!p.draft });
 
 /** How many problems wait on the owner's approval (the page says so instead of showing an empty list as broken). */
 export const draftCount = ({ dir } = {}) => playgroundBatches({ dir }).filter(b => !b.approved).reduce((n, b) => n + b.problems.length, 0);

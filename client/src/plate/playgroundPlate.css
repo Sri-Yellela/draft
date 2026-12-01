@@ -2,7 +2,7 @@
    (d196NoRawStylesOutsideTokens); no capsule anywhere (D60). */
 .pl-playground { --pg-region: var(--pl-vi-7, var(--pl-r6)); --pg-tint: var(--pl-vi-0, var(--pl-r6-tint)); --pg-tab-off: var(--pl-vi-1, var(--pl-r6-ring)); --pg-region-deep: var(--pl-vi-8, var(--pl-r6)); }
 .pg-page { max-width: var(--pl-page-gz); margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-direction: column; gap: 26px; }
-.pg-k { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
+.pg-k { font-family: var(--pl-mono); font-size: var(--pl-t-pg-k); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); text-transform: uppercase; }
 .pg-k--region { font-size: var(--pl-t-pg-10); color: var(--pg-region); }
 .pg-k--tight { letter-spacing: 0; }
 .pg-k--10 { font-size: var(--pl-t-pg-10); }
@@ -25,19 +25,19 @@
 .pg-diff[data-d="medium"] .pg-diff__dot { background: var(--pl-r7); }
 .pg-diff[data-d="hard"] .pg-diff__dot { background: var(--pl-clay); }
 
-/* 01 · the problem */
-.pg-problem { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
-.pg-problem__text { flex: 1.3 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 10px; font-size: var(--pl-t-pg-16); line-height: 1.55; }
-.pg-problem__text p { margin: 0; }
-.pg-problem__text code, .pg-sol code { font-family: var(--pl-mono); font-size: var(--pl-t-pg-135); }
-.pg-problem__examples { flex: 1.5 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.pg-example { border: 1.5px solid var(--pl-ink); border-radius: 12px; background: var(--pl-card); overflow: hidden; }
-.pg-example__strip { padding: 6px 12px; border-bottom: 1px solid var(--pl-rule); background: var(--pg-tint); }
-.pg-example__io { padding: 10px 12px; display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; align-items: baseline; font-family: var(--pl-mono); font-size: var(--pl-t-pg-13); overflow-wrap: anywhere; }
-.pg-example__why { margin: 0; padding: 0 12px 10px; font-size: var(--pl-t-pg-135); color: var(--pl-ink-soft); line-height: 1.45; }
-.pg-problem__limits { flex: .8 1 200px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
-.pg-problem__limits ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; font-family: var(--pl-mono); font-size: var(--pl-t-pg-12); }
-.pg-problem__limits li { padding: 8px 10px; border: 1px solid var(--pl-rule-2); border-radius: 8px; background: var(--pl-paper-warm); }
+/* ⭐ 47s P1 — the problem as plain text, no card: the scenario, the task, the examples as one-line rows, the limits as one line */
+.pg-sheet { display: flex; flex-direction: column; gap: 14px; max-width: 860px; }
+.pg-sheet p { margin: 0; }
+.pg-sheet__scene { display: flex; flex-direction: column; gap: 10px; font-family: var(--pl-serif); font-size: var(--pl-t-pg-19); line-height: 1.5; color: var(--pl-ink); }
+.pg-sheet__task { display: flex; flex-direction: column; gap: 10px; font-size: var(--pl-t-pg-16); line-height: 1.55; }
+.pg-sheet code, .pg-sol code, .pg-teach code { font-family: var(--pl-mono); font-size: var(--pl-t-pg-135); }
+.pg-ex { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--pl-rule); }
+.pg-ex__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--pl-rule); }
+.pg-ex__in, .pg-ex__out { font-family: var(--pl-mono); font-size: var(--pl-t-pg-13); overflow-wrap: anywhere; }
+.pg-ex__out { font-weight: 700; }
+.pg-ex__to { color: var(--pl-muted); }
+.pg-ex__why { flex: 1 1 260px; font-size: var(--pl-t-pg-135); color: var(--pl-ink-soft); }
+.pg-sheet__limits { font-family: var(--pl-mono); font-size: var(--pl-t-pg-12); color: var(--pl-muted); }
 
 /* the code window — no label */
 .pg-code { display: flex; flex-direction: column; }
@@ -70,9 +70,22 @@
 .pg-console__what { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .pg-console__ms { color: var(--pl-pg-console-muted); }
 
-/* 02 · the optimal solution */
-.pg-sol-closed { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; font-size: var(--pl-t-pg-15); }
-.pg-sol-closed p { margin: 0; flex: 1 1 320px; }
+/* ⭐ 47s P1 — the solution: one fold under the code (a rule above it, no card) */
+.pg-fold { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1.5px solid var(--pl-ink); font-size: var(--pl-t-pg-15); }
+.pg-fold > p { margin: 0; flex: 1 1 320px; }
+.pg-fold--open { flex-direction: column; align-items: stretch; gap: 18px; }
+.pg-fold__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
+.pg-fold__title { margin: 0; font-family: var(--pl-serif); font-weight: 400; font-size: var(--pl-t-pg-32); color: var(--pl-ink); }
+.pg-fold__meta { font-family: var(--pl-mono); font-size: var(--pl-t-pg-12); font-weight: 700; color: var(--pl-muted); }
+.pg-teach { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px 26px; }
+.pg-teach dt { font-weight: 800; font-size: var(--pl-t-pg-14); margin-bottom: 4px; }
+.pg-teach dd { margin: 0 0 6px; font-size: var(--pl-t-pg-14); line-height: 1.55; }
+.pg-more { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: var(--pl-t-pg-14); }
+.pg-more__k { font-weight: 800; }
+.pg-more__k--out { margin-left: 14px; }
+.pg-more a { color: var(--pl-ink); }
+.pg-more__word { font-family: var(--pl-serif); font-size: var(--pl-t-pg-19); }
+
 .pg-walk-wrap { overflow-x: auto; margin: -4px -6px 10px; }
 .pg-walk { display: block; width: 100%; min-width: 640px; }
 .pg-walk__road-edge { stroke: var(--pl-ink); stroke-width: 16; stroke-linecap: round; fill: none; }
@@ -91,17 +104,6 @@
 .pg-sol__langs button { all: unset; cursor: pointer; font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; padding: 3px 8px; border-radius: 6px; color: var(--pl-muted); }
 .pg-sol__langs button[aria-pressed="true"] { background: var(--pl-ink); color: var(--pl-on-ink); }
 .pg-sol__code pre { margin: 0; padding: 12px 14px; font-family: var(--pl-mono); font-size: var(--pl-t-pg-13); line-height: 1.7; white-space: pre-wrap; color: var(--pl-ink); overflow-x: auto; }
-
-/* 03 · the Atlas */
-.pg-atlas { display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start; }
-.pg-atlas__entries { flex: 1.4 1 420px; min-width: 0; margin-top: -12px; }
-.pg-entry { display: flex; flex-direction: column; gap: 5px; padding: 12px 0; border-top: 1px solid var(--pl-rule); }
-.pg-entry__head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.pg-entry__word { font-family: var(--pl-serif); font-size: var(--pl-t-pg-24); color: var(--pl-ink); text-decoration: none; }
-.pg-entry__line { font-size: var(--pl-t-pg-14); line-height: 1.5; }
-.pg-atlas__side { flex: 1 1 300px; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.pg-atlas__out { display: flex; flex-wrap: wrap; gap: 6px; }
-.pg-out { display: inline-flex; align-items: center; min-height: 34px; padding: 0 10px; border-radius: 9px; border: 1.5px solid var(--pl-ink); background: var(--pl-card); text-decoration: none; color: var(--pl-ink); font-size: var(--pl-t-pg-12); font-weight: 700; }
 
 /* the list */
 .pg-groups { display: flex; flex-direction: column; gap: 18px; }

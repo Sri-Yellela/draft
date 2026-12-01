@@ -32,13 +32,18 @@ const BOARD_PROBLEM = {
   kind: "function", entry: { js: "pairToTarget", py: "pair_to_target" }, params: ["tiles", "target"], argTypes: ["json", "json"], returnType: "json", compare: "exact",
   starter: { js: CODE, py: "def pair_to_target(tiles, target):\n    pass\n" },
   tests: { visible: [{ args: [[4, 8, 2, 7], 11], expected: [0, 3] }, { args: [[5, 5, 1], 10], expected: [0, 1] }], hidden: [] },
+  teach: {
+    learn: "Trading memory for time: a table that answers “have I seen it?” in one step turns a search into a lookup.",
+    realWorld: "Matching a payment to its invoice, finding a duplicate upload, joining two lists by key — any time you pair things by a value.",
+    foundations: "A hash function spreads keys over buckets so a lookup costs O(1) on average; the n lookups make the pass O(n).",
+  },
   solution: {
     idea: [
       "**Start with every pair.** Check each tile against every tile after it. It works, and it’s O(n²): 10,000 tiles is 50 million checks.",
       "**The turn.** For each tile you already know the partner it needs: `target − tile`. So ask “have I seen it?” instead of searching for it — a hash map answers that in one step.",
       "**One pass.** Walk the row once. Look up the partner; if it’s there you’re done, else remember this tile’s position.",
     ],
-    time: "O(n)", space: "O(n)", trade: "THE TRADE: MEMORY FOR SPEED",
+    time: "O(n)", space: "O(n)", trade: "The trade: memory for speed",
     walk: [{ name: "Every pair", time: "O(n²) time · O(1) space" }, { name: "Sort, then two pointers", time: "O(n log n) · loses the positions" }, { name: "One pass with a lookup", time: "O(n) time · O(n) space" }],
     code: {
       js: "const seen = new Map();            // number → its position\nfor (const [i, tile] of tiles.entries()) {\n  const other = target - tile;     // the partner it needs\n  if (seen.has(other)) return [seen.get(other), i];\n  seen.set(tile, i);\n}",

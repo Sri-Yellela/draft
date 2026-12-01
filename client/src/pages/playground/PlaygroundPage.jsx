@@ -1,10 +1,11 @@
 // ⭐ 47q · cdx-03d — THE PLAYGROUND, its own module (owner 11-28: "playground needs to be its own thing not to be twirled with
 // interview"), built to the approved board `Playground` (docs/sketches/final/project/Playground.dc.html, generator
-// scripts/sketches47l/playground.mjs): ONE column — the header (where it sits, difficulty, the pattern's entry, your squares,
-// ← All problems / Next problem →) · 01 THE PROBLEM (statement · examples · constraints side by side) · the code window, no
-// label (language as binder tabs, Run the examples / Submit, the line-numbered editor, the console dark under it) · 02 THE
-// OPTIMAL SOLUTION (opens after your first run — it asks, it never blocks; the walk from brute force drawn as a route, the
-// idea, the code per language) · 03 UNDERSTAND IT IN THE ATLAS (the pattern's entry, Practice elsewhere ↗). The list:
+// scripts/sketches47l/playground.mjs): ONE column — ⭐ 47s P1 (owner 12-01: "as minimal as possible with as less divided
+// sections as possible"): the header (difficulty, your squares, ← All problems / Next problem →; never the pattern's name) ·
+// the problem as plain text (the scenario first for 12-01 items, then the task, the examples as one-line rows, the limits as
+// one line) · the code window, no label · ONE fold, the solution (opens after your first run — it asks, it never blocks; the
+// walk, the idea + code, what it teaches / where it's used / the foundations, then the Atlas entries and Practise elsewhere
+// as two quiet lines). The list:
 // Problems · By pattern · Your progress (the area nav's views). ⛔ The person's code runs in THEIR browser (runner.js); no
 // model anywhere (D190); every problem's text is draft's own.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -33,7 +34,8 @@ function ProblemRow({ p }) {
       <span className="pg-row__n">{String(p.n).padStart(2, "0")}</span>
       <Link className="pg-row__title" to={playgroundPath(p.id)}>{p.title}</Link>
       <Difficulty d={p.difficulty}/>
-      <Link className="pg-row__pattern" to={patternHref(p.pattern)}>{patternName(p.pattern)}</Link>
+      {/* ⭐ 47s P1: a row names its idea only once it's solved — the problem arrives unlabelled */}
+      {p.status === "solved" ? <Link className="pg-row__pattern" to={patternHref(p.pattern)}>{patternName(p.pattern)}</Link> : <span className="pg-row__pattern">{p.format === "scenario" ? "A scenario" : ""}</span>}
       <span className="pg-row__sq"><GzSquares n={squaresOf(p.status)} label={statusWords(p.status).toLowerCase()}/></span>
     </li>
   );
@@ -68,7 +70,7 @@ function ProblemList({ problems, drafts, view }) {
       </GzCard>
     );
   }
-  return <GzCard title={`${problems.length} problems · two per pattern`} right="Written by draft"><ul className="pg-rows">{problems.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul></GzCard>;
+  return <GzCard title={`${problems.length} problems`} right="Written by draft"><ul className="pg-rows">{problems.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul></GzCard>;
 }
 
 // ── THE CODE WINDOW ────────────────────────────────────────────────────────────────────────────────────────────────
@@ -174,27 +176,37 @@ function Walk({ walk }) {
   );
 }
 
-function Solution({ problem, ran, open, onOpen }) {
+/** **bold** and `code` inside a written line. */
+const inline = (t) => String(t).split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((x, k) => (x.startsWith("**") ? <b key={k}>{x.slice(2, -2)}</b> : x.startsWith("`") ? <code key={k}>{x.slice(1, -1)}</code> : x));
+const lines = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
+// ⭐ 47s P1 (owner 12-01: "let the ui be as minimal as possible with as less divided sections as possible") — ONE fold under
+// the code: closed, a line and a button; open, the walk, the idea + the code, then (the 12-01 format) what it teaches, where
+// it's used and the foundations, then the Atlas entries and Practise elsewhere as two quiet lines — the old "03 · Learn the
+// idea in Atlas" card folded in. The pattern's name first appears HERE (a scenario arrives unlabelled).
+function Solution({ problem, entries, ran, open, onOpen }) {
   const [lang, setLang] = useState("js");
-  const s = problem.solution;
-  const title = "02 · The best solution · opens after your first run";   // the board keeps the rule in its title, open or not
+  const s = problem.solution, teach = problem.teach || {};
   if (!open) {
     return (
-      <GzCard id="solution" title={title} right={`Time ${s.time} · space ${s.space}`} label="The optimal solution" tone="region">
-        <div className="pg-sol-closed">
-          <p>{ran ? "You've run it — the optimal solution is ready when you are." : "Try it first: run the examples once, then the solution opens. It never locks — it just asks."}</p>
-          <button type="button" className="pl-btn pl-btn--secondary" onClick={onOpen}>{ran ? "Show the solution" : "Show it anyway"}</button>
-        </div>
-      </GzCard>
+      <section id="solution" className="pg-fold" aria-label="The solution">
+        <p>{ran ? "You've run it — the solution, and the idea behind it, are ready when you are." : "Try it first: run the examples once. The solution never locks — it just asks."}</p>
+        <button type="button" className="pl-btn pg-btn" onClick={onOpen}>{ran ? "Show the solution" : "Show it anyway"}</button>
+      </section>
     );
   }
+  const TEACH = [["What you learn", teach.learn], ["Where it's used", teach.realWorld], ["The foundations", teach.foundations]].filter(([, v]) => lines(v).length);
   return (
-    <GzCard id="solution" title={title} right={`Time ${s.time} · space ${s.space}`} label="The optimal solution" tone="region">
-      <div className="pg-walk-wrap"><Walk walk={s.walk}/></div>
+    <section id="solution" className="pg-fold pg-fold--open" aria-label="The solution">
+      <div className="pg-fold__head">
+        <h2 className="pg-fold__title">The solution</h2>
+        <span className="pg-fold__meta">{patternName(problem.pattern)} · time {s.time} · space {s.space}</span>
+      </div>
+      {s.walk?.length ? <div className="pg-walk-wrap"><Walk walk={s.walk}/></div> : null}
       <div className="pg-sol">
         <div className="pg-sol__idea">
-          {s.idea.map((t) => <p key={t}>{t.split(/(\*\*[^*]+\*\*|`[^`]+`)/).map((x, k) => (x.startsWith("**") ? <b key={k}>{x.slice(2, -2)}</b> : x.startsWith("`") ? <code key={k}>{x.slice(1, -1)}</code> : x))}</p>)}
-          <p className="pg-k pg-k--10">Time {s.time} · space {s.space}{s.trade ? ` · ${s.trade}` : ""}</p>
+          {s.idea.map((t) => <p key={t}>{inline(t)}</p>)}
+          {s.trade ? <p className="pg-k pg-k--10">{s.trade}</p> : null}
         </div>
         <div className="pg-sol__code">
           <div className="pg-sol__langs" role="group" aria-label="Solution language">
@@ -203,7 +215,19 @@ function Solution({ problem, ran, open, onOpen }) {
           <pre>{commentsMuted(s.code[lang])}</pre>
         </div>
       </div>
-    </GzCard>
+      {TEACH.length ? (
+        <dl className="pg-teach">
+          {TEACH.map(([k, v]) => <div key={k}><dt>{k}</dt>{lines(v).map((t) => <dd key={t}>{inline(t)}</dd>)}</div>)}
+        </dl>
+      ) : null}
+      <p className="pg-more" id="atlas">
+        <span className="pg-more__k">Learn it in the Atlas</span>
+        {entries.map((e, i) => <span key={e.word}>{i ? <span className="pg-sep"> · </span> : null}<Link to={e.href} className="pg-more__word" title={e.line}>{e.word}</Link></span>)}
+        <span className="pg-more__k pg-more__k--out">Practise elsewhere</span>
+        {problem.leetcode ? <a href={`https://leetcode.com/problems/${problem.leetcode}/`} target="_blank" rel="noopener noreferrer">LeetCode ↗</a> : null}
+        <a href="https://neetcode.io/practice" target="_blank" rel="noopener noreferrer">NeetCode ↗</a>
+      </p>
+    </section>
   );
 }
 
@@ -249,16 +273,18 @@ function ProblemPage({ id }) {
 export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, onGo, onOpen, onNext }) {
   const p = data.problem, status = data.progress?.status;
   const pick = onPick, edit = onEdit, go = onGo;
+  const entries = data.entries || [{ word: patternName(p.pattern).toLowerCase(), href: data.entry?.href || patternHref(p.pattern), line: "The idea this problem practises." }];
+  // ⭐ 47s P1: the header never names the pattern (owner 12-01: a scenario "triggers logic and problem solving before they get
+  // to the code part" — the idea's name would give it away); it shows in the solution once it opens.
   return (
-    <div className="pg-page" data-problem={p.id}>
+    <div className="pg-page pg-page--one" data-problem={p.id} data-format={p.format || "statement"}>
       <header className="pg-head">
         <div className="pg-head__main">
-          <span className="pg-k pg-k--region">Playground · {patternName(p.pattern)} · problem {p.n} of {data.of}</span>
+          <span className="pg-k pg-k--region">Playground · problem {p.n} of {data.of}</span>
           <h1 className="pg-head__title">{p.title}</h1>
           <div className="pg-head__facts">
             <Difficulty d={p.difficulty}/><span className="pg-sep">·</span>
-            <span className="pl-gz-plate" data-region="III">PL. III</span><Link className="pg-head__entry" to={data.entry?.href || patternHref(p.pattern)}>{data.entry?.word || patternName(p.pattern).toLowerCase()}</Link>
-            <span className="pg-sep">·</span><span className="pg-head__sq"><GzSquares n={squaresOf(status)}/><span className="pg-k pg-k--tight">{statusWords(status)} · {squaresOf(status)} of 3 squares</span></span>
+            <span className="pg-head__sq"><GzSquares n={squaresOf(status)}/><span className="pg-k pg-k--tight">{statusWords(status)}</span></span>
           </div>
         </div>
         <div className="pg-head__nav">
@@ -267,21 +293,19 @@ export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, 
         </div>
       </header>
 
-      <GzCard id="problem" title="01 · The problem" right="Written by draft" label="The problem">
-        <div className="pg-problem">
-          <div className="pg-problem__text">{p.statement.map((t) => <p key={t}>{t.split(/(`[^`]+`)/).map((x, i) => (x.startsWith("`") ? <code key={i}>{x.slice(1, -1)}</code> : x))}</p>)}</div>
-          <div className="pg-problem__examples">
-            {p.examples.map((e, i) => (
-              <div key={i} className="pg-example">
-                <div className="pg-example__strip"><span className="pg-k">Example {i + 1}</span></div>
-                <div className="pg-example__io"><span className="pg-k">IN</span><span>{e.input}</span><span className="pg-k">OUT</span><b>{e.output}</b></div>
-                {e.explanation ? <p className="pg-example__why">{e.explanation}</p> : null}
-              </div>
-            ))}
-          </div>
-          <div className="pg-problem__limits"><span className="pg-k">Constraints</span><ul>{p.constraints.map((c) => <li key={c}>{c}</li>)}</ul></div>
-        </div>
-      </GzCard>
+      <section id="problem" className="pg-sheet" aria-label="The problem">
+        {lines(p.scenario).length ? <div className="pg-sheet__scene">{lines(p.scenario).map((t) => <p key={t}>{inline(t)}</p>)}</div> : null}
+        <div className="pg-sheet__task">{p.statement.map((t) => <p key={t}>{inline(t)}</p>)}</div>
+        <ol className="pg-ex" aria-label="Examples">
+          {p.examples.map((e, i) => (
+            <li key={i} className="pg-ex__row">
+              <code className="pg-ex__in">{e.input}</code><span className="pg-ex__to" aria-label="gives">→</span><code className="pg-ex__out">{e.output}</code>
+              {e.explanation ? <span className="pg-ex__why">{e.explanation}</span> : null}
+            </li>
+          ))}
+        </ol>
+        {p.constraints?.length ? <p className="pg-sheet__limits">{p.constraints.join(" · ")}</p> : null}
+      </section>
 
       <section className="pg-code" aria-label="Your code">
         <div className="pg-code__bar">
@@ -302,30 +326,7 @@ export function ProblemView({ data, lang, code, run, open, ran, onPick, onEdit, 
           <button type="button" className="pg-link" onClick={() => edit(p.starter[lang])}>Start over</button></p>
       </section>
 
-      <Solution problem={p} ran={ran} open={open} onOpen={onOpen}/>
-
-      <GzCard id="atlas" title="03 · Learn the idea in Atlas" right="Progress counts in Atlas too" label="Understand it in the Atlas">
-        <div className="pg-atlas">
-          <div className="pg-atlas__entries">
-            {(data.entries || [{ word: patternName(p.pattern).toLowerCase(), href: patternHref(p.pattern), region: "III", squares: squaresOf(status),
-              line: "The pattern this problem practises — its entry explains the idea, shows where it's used and links the rest of the Atlas.",
-              meta: `The pattern · ${p.alsoKnownAs} is the classic example` }]).map((e) => (
-              <div key={e.word} className="pg-entry">
-                <span className="pg-entry__head"><Link to={e.href} className="pg-entry__word">{e.word}</Link><span className="pl-gz-plate" data-region={e.region}>PL. {e.region}</span><span className="pg-gap"/><GzSquares n={e.squares || 0}/></span>
-                <span className="pg-entry__line">{e.line}</span>
-                <span className="pg-k">{e.meta}</span>
-              </div>
-            ))}
-          </div>
-          <div className="pg-atlas__side">
-            <span className="pg-k">Practise elsewhere · opens another site</span>
-            <div className="pg-atlas__out">
-              <a className="pg-out" href={`https://leetcode.com/problems/${p.leetcode}/`} target="_blank" rel="noopener noreferrer">LeetCode ↗</a>
-              <a className="pg-out" href="https://neetcode.io/practice" target="_blank" rel="noopener noreferrer">NeetCode ↗</a>
-            </div>
-          </div>
-        </div>
-      </GzCard>
+      <Solution problem={p} entries={entries} ran={ran} open={open} onOpen={onOpen}/>
     </div>
   );
 }

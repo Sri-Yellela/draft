@@ -35,3 +35,5 @@ seams, the entry stamps, the editor's words, "added 11-29", the footer gone, Onl
 ☆ and /d squares, the % in the same 38 px square, Pass gone), Market (Pass and Send gone). The older canvas export
 `docs/sketches/Atlas plate system.html` ("The market · draft") lost Pass and Send the same way (its nested bundle re-packed).
 A re-read of the artifact would undo these — re-apply them, or ask the owner to make them on the canvas.
+
+**⭐ 47s P1 (owner 12-01: "let the ui be as minimal as possible with as less divided sections as possible"): `Playground` regenerated from `scripts/sketches47l/playground.mjs`** — the header no longer names the pattern or carries the plate chip; the problem is plain text (no card, the examples as one-line rows, the limits as one line); the solution is one fold under the code with what you learn / where it is used / the foundations and the Atlas entries + Practise elsewhere as two lines (the 03 Atlas card is gone). Not re-read from the artifact.
