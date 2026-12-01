@@ -1513,4 +1513,4 @@ body:has([data-opening-over]) .pl-deck-sheet, body:has([data-opening-over]) .pl-
 /* ⭐ 47r (owner 11-30, second word: "the score … number font should match draft button size, it should be borderless"):
    no box — the bare number is as tall as the 38 px /d and star buttons beside it */
 .pl-bub__match { height: 38px; justify-content: center; align-items: center; border: 0; padding: 0; }
-.pl-bub__pct { font-size: calc(var(--pl-t-pg-38) * .6); line-height: 38px; }   /* owner 11-30: "cut down the font size on the postings to 60%" */
+.pl-bub__pct { font-size: var(--pl-t-bub-pct); line-height: 38px; }   /* owner 11-30: "cut down the font size on the postings to 60%" */
