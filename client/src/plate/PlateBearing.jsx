@@ -114,41 +114,34 @@ export function WordWheel({ items, at, label, onPick, onClose, autoFocus = false
   );
 }
 
-/** A filter word that turns into its wheel on hover / focus / tap; its box glides between the two sizes. */
+/** A filter word that turns into its wheel on a held hover (1 s) / focus / tap.
+ *  ⛔ owner 12-01 (third pass: "the dynamic shifting sentence is glitching heavily … select the one with the highest width to be the
+ *  standard width of that filter, and wait for 1 sec before the wheel opens"): the word's box is ALWAYS as wide as its widest
+ *  option set in the sentence's own type (a hidden sizer stack in the same grid cell), and the wheel opens OVER the word (absolute,
+ *  centred on it) — the sentence never reflows when a wheel opens, closes or a pick changes the word. */
+const WHEEL_HOVER_MS = 1000;
 function WheelWord({ word, title, slot, wordKey, extra = {}, wheel, onPick }) {
   const [open, setOpen] = useState(false);
   const [keyed, setKeyed] = useState(false);
-  const box = useRef(null), inner = useRef(null), timer = useRef(0), last = useRef(null);
+  const box = useRef(null), timer = useRef(0);
   const usable = (wheel?.items?.length || 0) > 1;
-  // the glide: hold the old size, then move to the new one (and let go of it once there)
-  useLayoutEffect(() => {
-    const el = box.current, inn = inner.current;
-    if (!el || !inn) return undefined;
-    const from = last.current, to = { w: inn.offsetWidth, h: inn.offsetHeight };
-    last.current = to;
-    if (!from || (from.w === to.w && from.h === to.h)) return undefined;
-    el.style.width = `${from.w}px`; el.style.height = `${from.h}px`;
-    void el.offsetWidth;   // the old size laid out first, so the change animates
-    el.style.width = `${to.w}px`; el.style.height = `${to.h}px`;
-    const done = () => { el.style.width = ""; el.style.height = ""; };
-    const t = setTimeout(done, 320);
-    return () => clearTimeout(t);
-  }, [open]);
   useEffect(() => () => clearTimeout(timer.current), []);
   const hold = (v, ms) => { clearTimeout(timer.current); timer.current = setTimeout(() => { setOpen(v); if (!v) setKeyed(false); }, ms); };
   const close = () => { clearTimeout(timer.current); setOpen(false); setKeyed(false); requestAnimationFrame(() => box.current?.querySelector("button")?.focus({ preventScroll: true })); };
   return (
     <span ref={box} className="pl-ww" data-wheel-word={wordKey} data-open={open && usable ? "true" : "false"}
-      onPointerEnter={(e) => { if (usable && e.pointerType === "mouse") hold(true, 90); }}
+      onPointerEnter={(e) => { if (usable && e.pointerType === "mouse") hold(true, WHEEL_HOVER_MS); }}
       onPointerLeave={(e) => { if (e.pointerType === "mouse") hold(false, 260); }}
       onBlur={(e) => { if (!box.current?.contains(e.relatedTarget)) hold(false, 120); }}>
-      <span ref={inner} className="pl-ww__inner">
-        {open && usable
-          ? <WordWheel items={wheel.items} at={wheel.at} label={title} autoFocus={keyed} onClose={close} onPick={onPick}/>
-          : <button type="button" className="pl-finder__word" data-slot={slot} data-word={wordKey} {...extra} title={title}
-              onClick={() => { if (usable) { clearTimeout(timer.current); setKeyed(true); setOpen(true); } }}
-              onKeyDown={(e) => { if (usable && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setKeyed(true); setOpen(true); } }}>{word}</button>}
+      <button type="button" className="pl-finder__word" data-slot={slot} data-word={wordKey} {...extra} title={title}
+        onClick={() => { if (usable) { clearTimeout(timer.current); setKeyed(true); setOpen(true); } }}
+        onKeyDown={(e) => { if (usable && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setKeyed(true); setOpen(true); } }}>{word}</button>
+      <span className="pl-ww__sizer" aria-hidden="true">
+        {[word, ...(wheel?.items || []).map((x) => x.label)].map((l, i) => <span key={i} className="pl-ww__size">{l}</span>)}
       </span>
+      {open && usable ? <span className="pl-ww__pop">
+        <WordWheel items={wheel.items} at={wheel.at} label={title} autoFocus={keyed} onClose={close} onPick={onPick}/>
+      </span> : null}
     </span>
   );
 }

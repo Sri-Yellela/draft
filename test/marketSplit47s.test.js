@@ -55,5 +55,7 @@ test("47s · the split: the map and the deck share the screen; no deck sheet, no
   assert.match(css, /\.pl-market-split \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/, "two equal halves");
   assert.match(css, /@media \(max-width: 900px\) \{\n  \.pl-market-split \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
   assert.match(css, /\.pl-ww__list \{[^}]*scroll-snap-type: y mandatory/, "the word wheel snaps");
-  assert.match(css, /\.pl-ww \{[^}]*transition: width \.26s ease, height \.26s ease/, "the sentence opens smoothly");
+  // ⛔ owner 12-01 third pass: no glide — the box is fixed at its widest option and the wheel opens over the word
+  assert.match(css, /\.pl-ww__pop \{ position: absolute;/, "the wheel opens over the word");
+  assert.match(bearing, /const WHEEL_HOVER_MS = 1000;/, "a held hover of 1 s opens it");
 });
