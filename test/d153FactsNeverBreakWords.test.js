@@ -40,8 +40,9 @@ test("d153FactsNeverBreakWords (real Chrome, 1280 and 390): the opening sheet's 
   for (const [size, d] of Object.entries(out)) {
     assert.match(d.url || "", /^\/app\/jobs\/[^/]+$/, `${size}: the Index row opened the posting's own sheet (${d.url})`);
     assert.ok(d.facts, `${size}: the opened sheet has its glance strip`);
-    const keys = d.facts.cells.map(c => c.key);
-    assert.deepEqual(keys.slice(0, 3), ["pay", "type", "level"], `${size}: pay, type and level first (${keys.join(", ")})`);
+    // ⛔ 47s D206 (changed on purpose, owner 11-30): the strip is one facts line — pay first (or "Pay not posted"), then the rest
+    assert.match(d.facts.cells[0]?.text || "", /^\$|^Pay not posted$/, `${size}: pay first (${d.facts.cells.map(c => c.text).join(" · ")})`);
+    assert.ok(d.facts.cells.length >= 2, `${size}: more than the pay on the facts line`);
     assert.deepEqual(d.facts.broken, [], `${size}: a word broke across lines`);
     // the glance cells size to their own words (no fixed columns to squeeze, as PostingPanel's six-cell grid had): held by
     // "no word split" and "no cell overflows" above and below, and the strip staying inside the sheet at every width

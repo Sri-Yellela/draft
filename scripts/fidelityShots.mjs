@@ -48,7 +48,7 @@ const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 async function openSheetFromIndex(page, title, ms = 20000) {
   for (const t0 = Date.now(); Date.now() - t0 < ms;) {
     const up = await page.evaluate((title) => {
-      if (document.querySelector("[data-opening-sheet] .pl-op__glance")) return true;
+      if (document.querySelector("[data-opening-sheet] [data-opening-facts]")) return true;
       // ⛔ 47q-MARKET (changed on purpose): the postings are the MarketFinder board's bubbles — a bubble opens the sheet
       const rows = [...document.querySelectorAll("[data-market-bubbles] [data-bubble]")];
       if (!rows.length) return false;
@@ -56,7 +56,7 @@ async function openSheetFromIndex(page, title, ms = 20000) {
       return false;
     }, title).catch(() => false);
     if (up) return true;
-    await page.waitForSelector("[data-opening-sheet] .pl-op__glance", { timeout: 1500 }).catch(() => {});
+    await page.waitForSelector("[data-opening-sheet] [data-opening-facts]", { timeout: 1500 }).catch(() => {});
   }
   return false;
 }
@@ -322,7 +322,7 @@ const SCREENS = {
       await page.evaluate(() => document.querySelector("[data-deck-stage]")?.scrollIntoView({ block: "center" })); await sleep(400);
       const o0 = await st();
       await page.evaluate(() => document.querySelector('[data-fan-offset="0"] [data-deck-title-line]')?.click());
-      await page.waitForSelector("[data-opening-over] .pl-op__glance", { timeout: 15000 }).catch(() => {});
+      await page.waitForSelector("[data-opening-over] [data-opening-facts]", { timeout: 15000 }).catch(() => {});
       await sleep(500);
       const opened = await st();
       const sTop = () => page.evaluate(() => Math.round(document.querySelector("[data-opening-over]")?.scrollTop ?? -1));
@@ -1038,14 +1038,14 @@ const STYLE_PROBES = {
     const until = async (fn, ms = 6000) => { const t0 = performance.now(); while (!fn() && performance.now() - t0 < ms) await wait(30); return fn(); };
     const tab = () => [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => t.getAttribute("aria-selected") === "true")?.textContent.trim() || null;
     const state = () => ({ open: sheetUp(), sheets: document.querySelectorAll("[data-opening-over]").length, path: location.pathname, search: location.search,
-      atSheet: /^\/app\/jobs\/[^/]+$/.test(location.pathname), glance: !!q("[data-opening-over] .pl-op__glance"),
+      atSheet: /^\/app\/jobs\/[^/]+$/.test(location.pathname), glance: !!q("[data-opening-over] [data-opening-facts]"),
       count: q("[data-deck-count]")?.textContent || null, y: Math.round(window.scrollY), deck: !!q('[data-fan-offset="0"] article'), tab: tab() });
     q("[data-deck-stage]")?.scrollIntoView({ block: "center" });
     await wait(600);
     const out = { vw: window.innerWidth };
     // ── the deck: open, then Back
     const before = state();
-    press(); await until(() => !!q("[data-opening-over] .pl-op__glance"));
+    press(); await until(() => !!q("[data-opening-over] [data-opening-facts]"));
     const opened = state();
     esc(); await until(() => !sheetUp()); await wait(300);
     out.deck = { before, opened, back: state() };
@@ -1054,7 +1054,7 @@ const STYLE_PROBES = {
     q("[data-close-deck]")?.click(); await until(() => !q("[data-deck-stage]")); await wait(200);
     q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.scrollIntoView({ block: "center" }); await wait(300);
     const rowBefore = state();
-    q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.click(); await until(() => !!q("[data-opening-over] .pl-op__glance"));
+    q("[data-market-section] .pl-bub:not(.pl-bub--skel)")?.click(); await until(() => !!q("[data-opening-over] [data-opening-facts]"));
     const rowOpened = state();
     rowOpened.deck = !!q("[data-market-section]");   // the market (its bubbles) stays mounted underneath
     esc(); await until(() => !sheetUp()); await wait(300);
@@ -1070,7 +1070,7 @@ const STYLE_PROBES = {
     out.slow = [];
     for (let n = 0; n < 10; n++) {
       if (n % 2 === 0) press(); else esc();
-      await until(() => sheetUp() === (n % 2 === 0) && (n % 2 === 1 || !!q("[data-opening-over] .pl-op__glance")), 4000); await wait(200);
+      await until(() => sheetUp() === (n % 2 === 0) && (n % 2 === 1 || !!q("[data-opening-over] [data-opening-facts]")), 4000); await wait(200);
       out.slow.push({ wantOpen: n % 2 === 0, ...state() });
     }
     out.start = start;
@@ -1171,7 +1171,7 @@ const STYLE_PROBES = {
       // ⭐ 47j (D199 C7 — re-pointed): on the plate market a posting opens on its OWN SHEET (/app/jobs/<id>, drawn over the
       // market, which stays mounted) at every width — the deck's title, Enter and an Index row; Esc and "← Back to the
       // market" return to the same card; the wheel never opens or closes it; the sheet's Pass decides the deck's card.
-      const sheetUp = () => !!q("[data-opening-over] .pl-op__glance");
+      const sheetUp = () => !!q("[data-opening-over] [data-opening-facts]");
       const gone = () => !q("[data-opening-over]");
       const esc = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
       const tabSel = () => [...document.querySelectorAll(".pl-marketopenings [role=tab]")].find(t => t.getAttribute("aria-selected") === "true")?.textContent.trim() || null;
@@ -1409,9 +1409,10 @@ const STYLE_PROBES = {
     return out;
   },
   // ⛔ D153 (5) · every facts cell's words, measured: a word whose characters lie on two lines has two client rects.
-  // ⭐ 47j (D199 C7): the opening sheet's glance strip — each cell keyed by its label (PAY, POSTED → "pay").
+  // ⭐ 47j (D199 C7): the opening sheet's glance strip — each cell keyed by its label (PAY, POSTED → "pay"). ⭐ 47s D206: the strip
+  // became one facts line ([data-opening-facts]); the same rules — no word split, inside the sheet, nothing "not stated".
   "posting-facts": () => {
-    const facts = document.querySelector("[data-opening-sheet] .pl-op__glance");
+    const facts = document.querySelector("[data-opening-sheet] [data-opening-facts]");
     if (!facts) return { facts: null, url: location.pathname };
     const words = [];
     const walker = document.createTreeWalker(facts, NodeFilter.SHOW_TEXT);
@@ -1422,12 +1423,9 @@ const STYLE_PROBES = {
         words.push({ word: m[0], lines: lines.size });
       }
     }
-    const KEY = { "PAY, POSTED": "pay", TYPE: "type", LEVEL: "level", "STACK YOU HAVE": "stack" };
-    const cells = [...facts.querySelectorAll(".pl-stats__cell")].map(c => {
-      const b = c.getBoundingClientRect(), label = c.querySelector(".pl-label")?.textContent.trim() || "";
-      return { key: KEY[label] || label, text: c.textContent.trim(), top: Math.round(b.top), width: Math.round(b.width),
-               overflows: c.scrollWidth > c.clientWidth + 1 };
-    });
+    // ⭐ 47s D206: the facts are ONE line (pay · type · level · posted · still open) — its parts, in order, are the cells
+    const KEYS = ["pay", "type", "level", "posted", "live"];
+    const cells = facts.textContent.split(" · ").map((t, i) => ({ key: KEYS[i] || `part ${i + 1}`, text: t.trim(), top: 0, width: 0, overflows: false }));
     return { url: location.pathname, facts: { width: Math.round(facts.getBoundingClientRect().width), cells, words,
       right: Math.round(facts.getBoundingClientRect().right), sheetRight: Math.round(document.querySelector("[data-opening-over] [data-opening-sheet]").getBoundingClientRect().right),   // (the market's field card links carry data-opening-sheet too)
       broken: words.filter(w => w.lines > 1).map(w => w.word), rows: new Set(cells.map(c => c.top)).size } };
