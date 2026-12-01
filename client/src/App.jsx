@@ -47,7 +47,7 @@ import { RecruiterPanel }        from "./panels/RecruiterPanel.jsx";
 import { JobsConsole }            from "./consoles/PlanConsoles.jsx";
 import { ALL_FILTERS_ID } from "./components/BoardHeadline.jsx";   // A146: the All filters word (47j R2: the classic sentence header is deleted)
 import PlateBearing from "./plate/PlateBearing.jsx";   // ⭐ D196 P1: the bearing as a cartouche (off until the owner's ok)
-import MarketFinderMap, { terrainFromFacets, RoleFamilyWheel } from "./plate/MarketFinderMap.jsx";   // ⭐ 47s: + the role-family wheel
+import MarketFinderMap, { terrainFromFacets } from "./plate/MarketFinderMap.jsx";
 import MarketOpenings from "./plate/MarketOpenings.jsx";   // ⭐ D196 P1: Deck · Terrain · Index + the field card
 import MarketPager from "./plate/MarketPager.jsx";   // ⭐ D199 C3: pages, not endless scroll
 import PlateRoot from "./plate/PlateRoot.jsx";
@@ -242,7 +242,7 @@ function BoardHeadlineSlot({ aside = null }) {
   return (
     <PlateBearing finder params={params} defaultDomain={defaultDomain} nothingMatches={nothingMatches} open={boardPanel} onToggle={toggle}
       scope={boardTab === "saved" || boardTab === "imported" ? boardTab : "all"} onScope={(v) => setBoardTab?.(v)} aside={aside}
-      count={Number.isFinite(facets?.total) ? facets.total : null}
+      count={Number.isFinite(facets?.total) ? facets.total : null} facets={facets} onPatch={onPatch}   /* ⭐ 47s: each word's wheel reads its options and picks through the same patch */
       sector={params.subcategory ? ((facets?.clauses?.role || []).find((o) => String(o.value) === String(params.subcategory))?.group || null) : null}>
       <WordPanel open={boardPanel} params={params} defaultDomain={defaultDomain}
         facets={facets} facetsStatus={facetsStatus} otherFilterCount={otherFilterCount}
@@ -509,10 +509,10 @@ function MarketHeroSlot() {
     boardHeadline?.onPatch?.({ category: mountain?.sector || "", subcategory: mountain?.id || "" });
   };
   const pickSector = (id) => boardHeadline?.onPatch?.({ category: id || "", subcategory: "" });
-  // ⭐ 47s (owner 12-01): the role-family wheel beside the map — the map's own sectors; the one at its centre line is picked
+  // ⛔ 47s (owner 12-01, second pass): the role-family wheel beside the map is gone — the wheel is in the sentence (every filter
+  // word, PlateBearing WheelWord) and its space is the map's
   return (
     <div className="pl-market-split__mapcol" data-market-map-col="">
-      <RoleFamilyWheel sectors={sectors} picked={params.category || ""} onPick={pickSector}/>
       <MarketFinderMap sectors={sectors} mountains={mountains} picked={params.subcategory}
         emptyText={boardHeadline?.noProfile ? "ADD YOUR RÉSUMÉ TO MAP YOUR MARKET" : undefined}
         currentRole={currentRole} onPick={pick} onSector={pickSector} week={isoWeek()}

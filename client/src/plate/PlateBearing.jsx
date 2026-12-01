@@ -7,10 +7,10 @@
 // "FROM MAYA_CHEN.PDF · NOV 8" (47h): the active profile's résumé file and the day it was set (`from`, App reads
 // /api/base-resume); unknown → the strip keeps "SET FROM YOUR RÉSUMÉ · YOURS TO CHANGE". Not drawn yet: "Back to my
 // résumé's bearing" — the board has no reset action to call (nothing invented).
-import { Fragment } from "react";
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import PlateRoot from "./PlateRoot.jsx";
 import { Icon } from "./icons.jsx";
-import { sentenceParts } from "../lib/filterSentenceModel.js";
+import { sentenceParts, panelRows, panelPress, isOpenSet } from "../lib/filterSentenceModel.js";
 import { SENTENCE_ID, PANEL_ID, ALL_FILTERS_ID } from "../components/BoardHeadline.jsx";
 
 /** Pure: the strip's "FROM file · MON D" from the résumé's name and its set time (unix seconds) — null when no name. */
@@ -29,18 +29,141 @@ export function fromWords(from) {
 // buttons, then ", from <every posting · your starred · what you imported>" (the old Starred / Imported tabs, now a word) and the
 // deck button beside it (`aside`). The role word's panel (WordPanel, `children`) is the role chooser; picking a role moves the map.
 export const SCOPE_WORDS = Object.freeze([["all", "every posting"], ["saved", "your starred"], ["imported", "what you imported"]]);
+
+// ⭐ 47s (owner 12-01: "make the wheel part of the filtering sentence such that when i hover on a filter word it turns into a small
+// wheel dynamically shifting the sentence smoothly so that we can use the wheel for all the filter words") · THE WORD WHEEL.
+// Every filter word, hovered (or focused, or tapped), becomes a small snap-scrolling wheel of its own options in place; the
+// sentence opens around it (the word's box glides from the word's size to the wheel's and back). The option on the centre line
+// is the one in force: a scroll that settles on one picks it, a tap picks it, ↑ / ↓ step, Esc or Enter closes.
+/** Pure: a word's wheel — { items: [{ id, label, count, patch }], at } (`at` = the id in force). One choice: a pick replaces. */
+export function wheelItems(key, { params = {}, facets = null, clause = null, defaultDomain = null } = {}) {
+  const roles = (facets?.clauses?.role || []).filter((o) => o.count > 0 && o.groupId && o.value);
+  if (key === "domain" && roles.length) {
+    const items = [{ id: "", label: "all", count: Number.isFinite(facets?.total) ? facets.total : null, patch: { category: "", subcategory: "" } },
+      ...[...roles].sort((a, b) => b.count - a.count).map((o) => ({ id: String(o.value), label: String(o.label).toLowerCase(), count: o.count, patch: { category: o.groupId, subcategory: o.value } }))];
+    return { items, at: String(params.subcategory || "") };
+  }
+  if (key === "sector") {
+    const groups = new Map();
+    for (const o of roles) { const g = groups.get(o.groupId) || { id: String(o.groupId), label: String(o.group || o.groupId).toLowerCase(), count: 0 }; g.count += o.count; groups.set(o.groupId, g); }
+    const items = [...groups.values()].sort((a, b) => b.count - a.count).map((g) => ({ ...g, patch: { category: g.id, subcategory: "" } }));
+    return { items, at: String(params.category || "") };
+  }
+  if (!clause) return { items: [], at: "" };
+  let rows = panelRows(clause, params, facets, { defaultDomain }).filter((r) => r.kind !== "strict" && !r.disabled);
+  // an open set (places, kinds of work, technologies): the most-posted first, at most 60, the chosen ones kept
+  if (isOpenSet(clause)) { const head = rows.filter((r) => r.kind !== "option"), opts = rows.filter((r) => r.kind === "option").sort((a, b) => (b.selected - a.selected) || ((b.count ?? 0) - (a.count ?? 0))); rows = [...head, ...opts.slice(0, 60)]; }
+  const anyRow = rows.find((r) => r.kind === "any");
+  const cleared = anyRow ? panelPress(clause, params, anyRow) || {} : {};
+  const items = rows.map((r) => {
+    const id = `${r.kind}:${r.value}`;
+    if (r.kind === "any" || r.kind === "remote-us" || r.kind === "all") return { id, label: r.label, count: r.count ?? null, patch: panelPress(clause, params, { ...r, selected: false }) || cleared };
+    return { id, label: r.label, count: r.count ?? null, patch: { ...cleared, ...(panelPress(clause, { ...params, ...cleared }, r) || {}) } };
+  });
+  const held = rows.find((r) => r.selected && r.kind !== "any") || anyRow || rows[0];
+  return { items, at: held ? `${held.kind}:${held.value}` : "" };
+}
+
+/** The wheel itself — a listbox; the option on the centre line is `at`. */
+export function WordWheel({ items, at, label, onPick, onClose, autoFocus = false }) {
+  const list = useRef(null);
+  const settle = useRef(0);
+  const steering = useRef(false);   // a scroll WE started (to show `at`) never picks
+  const i0 = Math.max(0, items.findIndex((x) => x.id === at));
+  const show = useCallback((i, smooth) => {
+    const box = list.current, el = box?.children?.[i];
+    if (!el) return;
+    const top = Math.max(0, el.offsetTop - (box.clientHeight - el.offsetHeight) / 2);
+    if (Math.abs(box.scrollTop - top) < 2) return;   // already there: no scroll event will come to clear the flag
+    steering.current = true;
+    box.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
+  }, []);
+  useLayoutEffect(() => { show(i0, false); }, [i0, items.length, show]);
+  useEffect(() => { if (autoFocus) list.current?.focus({ preventScroll: true }); }, [autoFocus]);
+  useEffect(() => () => clearTimeout(settle.current), []);
+  const centred = () => {
+    const box = list.current;
+    if (!box) return -1;
+    const mid = box.scrollTop + box.clientHeight / 2;
+    let best = -1, gap = Infinity;
+    [...box.children].forEach((el, i) => { const d = Math.abs(el.offsetTop + el.offsetHeight / 2 - mid); if (d < gap) { gap = d; best = i; } });
+    return best;
+  };
+  const pick = (i) => { const x = items[i]; if (x && x.id !== at) onPick?.(x); };
+  const onScroll = () => {
+    clearTimeout(settle.current);
+    settle.current = setTimeout(() => { if (steering.current) { steering.current = false; return; } pick(centred()); }, 180);
+  };
+  const choose = (i) => { if (!items[i]) return; show(i, true); pick(i); };
+  return (
+    <span className="pl-ww__drum">
+      <ul ref={list} className="pl-ww__list" role="listbox" aria-label={label} tabIndex={0} onScroll={onScroll} aria-activedescendant={`pl-ww-${i0}`}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); choose(Math.min(items.length - 1, i0 + 1)); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); choose(Math.max(0, i0 - 1)); }
+          else if (e.key === "Escape" || e.key === "Enter") { e.preventDefault(); e.stopPropagation(); onClose?.(); }
+        }}>
+        {items.map((x, i) => (
+          <li key={x.id || "any"} id={`pl-ww-${i}`} role="option" aria-selected={i === i0} className="pl-ww__item" data-wheel-value={x.id || "any"} onClick={() => choose(i)}>
+            <span className="pl-ww__label">{x.label}</span>{x.count != null ? <span className="pl-ww__n">{Number(x.count).toLocaleString("en-US")}</span> : null}
+          </li>
+        ))}
+      </ul>
+      <span className="pl-ww__line" aria-hidden="true"/>
+    </span>
+  );
+}
+
+/** A filter word that turns into its wheel on hover / focus / tap; its box glides between the two sizes. */
+function WheelWord({ word, title, slot, wordKey, extra = {}, wheel, onPick }) {
+  const [open, setOpen] = useState(false);
+  const [keyed, setKeyed] = useState(false);
+  const box = useRef(null), inner = useRef(null), timer = useRef(0), last = useRef(null);
+  const usable = (wheel?.items?.length || 0) > 1;
+  // the glide: hold the old size, then move to the new one (and let go of it once there)
+  useLayoutEffect(() => {
+    const el = box.current, inn = inner.current;
+    if (!el || !inn) return undefined;
+    const from = last.current, to = { w: inn.offsetWidth, h: inn.offsetHeight };
+    last.current = to;
+    if (!from || (from.w === to.w && from.h === to.h)) return undefined;
+    el.style.width = `${from.w}px`; el.style.height = `${from.h}px`;
+    void el.offsetWidth;   // the old size laid out first, so the change animates
+    el.style.width = `${to.w}px`; el.style.height = `${to.h}px`;
+    const done = () => { el.style.width = ""; el.style.height = ""; };
+    const t = setTimeout(done, 320);
+    return () => clearTimeout(t);
+  }, [open]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const hold = (v, ms) => { clearTimeout(timer.current); timer.current = setTimeout(() => { setOpen(v); if (!v) setKeyed(false); }, ms); };
+  const close = () => { clearTimeout(timer.current); setOpen(false); setKeyed(false); requestAnimationFrame(() => box.current?.querySelector("button")?.focus({ preventScroll: true })); };
+  return (
+    <span ref={box} className="pl-ww" data-wheel-word={wordKey} data-open={open && usable ? "true" : "false"}
+      onPointerEnter={(e) => { if (usable && e.pointerType === "mouse") hold(true, 90); }}
+      onPointerLeave={(e) => { if (e.pointerType === "mouse") hold(false, 260); }}
+      onBlur={(e) => { if (!box.current?.contains(e.relatedTarget)) hold(false, 120); }}>
+      <span ref={inner} className="pl-ww__inner">
+        {open && usable
+          ? <WordWheel items={wheel.items} at={wheel.at} label={title} autoFocus={keyed} onClose={close} onPick={onPick}/>
+          : <button type="button" className="pl-finder__word" data-slot={slot} data-word={wordKey} {...extra} title={title}
+              onClick={() => { if (usable) { clearTimeout(timer.current); setKeyed(true); setOpen(true); } }}
+              onKeyDown={(e) => { if (usable && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); setKeyed(true); setOpen(true); } }}>{word}</button>}
+      </span>
+    </span>
+  );
+}
+
 export default function PlateBearing({ params = {}, defaultDomain = null, nothingMatches = false, open = null, onToggle, allOpen = false, onAll, allSlot, from = null, children = null,
-  finder = false, scope = "all", onScope = null, aside = null, count = null, sector = null }) {
+  finder = false, scope = "all", onScope = null, aside = null, count = null, sector = null, facets = null, onPatch = null }) {
   const { verb, slots } = sentenceParts(params, { defaultDomain, nothingMatches });
   if (finder) {
     const words = (s, after = null) => {
-      const expanded = open === s.key;
       return (
         <Fragment key={s.key}>
           {s.lead}
-          <button type="button" className="pl-finder__word" data-slot={s.key} data-word={s.key}
-            aria-pressed={s.active || !!s.clause.floor} aria-expanded={expanded} aria-controls={expanded ? PANEL_ID : undefined}
-            title={`${s.clause.label} — ${expanded ? "close its options" : "change it"}`} onClick={() => onToggle?.(s.key)}>{s === slots[0] ? String(s.text).toLowerCase() : s.text}</button>
+          <WheelWord word={s === slots[0] ? String(s.text).toLowerCase() : s.text} slot={s.key} wordKey={s.key} title={`${s.clause.label} — scroll to change it`}
+            extra={{ "aria-pressed": s.active || !!s.clause.floor }} wheel={wheelItems(s.key, { params, facets, clause: s.clause, defaultDomain })}
+            onPick={(x) => onPatch?.(x.patch)}/>
           {after}{s.noun ? ` ${s.noun}` : ""}
         </Fragment>
       );
@@ -48,7 +171,6 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
     const countWord = Number.isFinite(count) ? <> <span className="pl-finder__count" data-word="count">{count.toLocaleString("en-US")}</span></> : null;
     const allRole = Number.isFinite(count) && String(slots[0]?.text || "").toLowerCase() === "all";
     const sc = SCOPE_WORDS.find(([k]) => k === scope) || SCOPE_WORDS[0];
-    const next = SCOPE_WORDS[(SCOPE_WORDS.indexOf(sc) + 1) % SCOPE_WORDS.length];
     return (
       <div className="pl-finder__sentence" data-plate-bearing="" data-finder-sentence="">
         <div className="pl-finder__row">
@@ -56,10 +178,10 @@ export default function PlateBearing({ params = {}, defaultDomain = null, nothin
             {/* the live count and the role's sector ride in the sentence (the board: "discovering 1,204 frontend roles in software engineering …") */}
             {/* ⛔ 47q audit: with no role picked the count follows the word — "discovering all 746 roles", never "746 all roles" */}
             <span>{verb}</span>{Number.isFinite(count) && !allRole ? countWord : null}
-            {slots.slice(0, 1).map((x) => words(x, allRole ? countWord : null))}{sector ? <> in <button type="button" className="pl-finder__word" data-word="sector" title="The sector — pick another role" onClick={() => onToggle?.(slots[0]?.key)}>{sector.toLowerCase()}</button></> : null}
+            {slots.slice(0, 1).map((x) => words(x, allRole ? countWord : null))}{sector ? <> in <WheelWord word={sector.toLowerCase()} wordKey="sector" title="The sector — scroll to change it" wheel={wheelItems("sector", { params, facets })} onPick={(x) => onPatch?.(x.patch)}/></> : null}
             {slots.slice(1).map((x) => words(x))}, from{" "}
-            <button type="button" className="pl-finder__word" data-word="scope" data-scope={sc[0]} title={`Which postings — now ${sc[1]}; press for ${next[1]}`}
-              onClick={() => onScope?.(next[0])}>{sc[1]}</button>.
+            <WheelWord word={sc[1]} wordKey="scope" extra={{ "data-scope": sc[0] }} title="Which postings — scroll to change it"
+              wheel={{ items: SCOPE_WORDS.map(([id, label]) => ({ id, label, count: null })), at: sc[0] }} onPick={(x) => onScope?.(x.id)}/>.
           </p>
           {aside}
         </div>

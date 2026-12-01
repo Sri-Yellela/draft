@@ -1508,26 +1508,34 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-market-split__mapcol .pl-finder[data-finder-lod] .pl-finder__facts { left: 50%; top: auto; bottom: 12px; transform: translateX(-50%); width: min(340px, 86%); max-height: 46%; }
 .pl-market-split__deck { min-width: 0; padding-top: calc(var(--pl-split-band) + 8px); display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
 .pl-market-split__deck > .home__deck { width: 100%; max-width: 620px; margin-inline: auto; }
-.pl-wheel { flex: 0 0 176px; display: flex; flex-direction: column; gap: 6px; margin-top: calc(var(--pl-split-band) + 8px); }
-.pl-wheel__k { font-family: var(--pl-mono); font-size: var(--pl-t-mono-xs); font-weight: 700; letter-spacing: .12em; color: var(--pl-muted); }
-.pl-wheel__drum { position: relative; height: 264px; border: var(--pl-line) solid var(--pl-ink); border-radius: var(--pl-r-btn); background: var(--pl-card); overflow: hidden; box-shadow: var(--pl-s1); }
-.pl-wheel__drum:focus-within { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
-.pl-wheel__list { position: relative; list-style: none; margin: 0; padding: 110px 0; height: 100%; box-sizing: border-box; overflow-y: auto; scroll-snap-type: y mandatory; scrollbar-width: none; outline: none;
-  -webkit-mask-image: linear-gradient(180deg, transparent, var(--pl-ink) 30%, var(--pl-ink) 70%, transparent); mask-image: linear-gradient(180deg, transparent, var(--pl-ink) 30%, var(--pl-ink) 70%, transparent); }
-.pl-wheel__list::-webkit-scrollbar { display: none; }
-.pl-wheel__item { scroll-snap-align: center; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 12px; cursor: pointer;
-  color: var(--pl-muted); font-size: var(--pl-t-small); transform: scale(.86); transition: transform .18s ease, color .18s ease; }
-.pl-wheel__item[data-near="true"] { transform: scale(.93); }
-.pl-wheel__item[aria-selected="true"] { color: var(--pl-ink); font-weight: 700; transform: none; }
-.pl-wheel__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pl-wheel__n { flex: 0 0 auto; font-family: var(--pl-mono); font-size: var(--pl-t-mono-xs); }
-.pl-wheel__line { position: absolute; left: 6px; right: 6px; top: 50%; height: 44px; transform: translateY(-50%); box-sizing: border-box; border-top: var(--pl-line) solid var(--pl-clay); border-bottom: var(--pl-line) solid var(--pl-clay); pointer-events: none; }
-@media (prefers-reduced-motion: reduce) { .pl-wheel__item { transition: none; } }
 @media (max-width: 900px) {
   .pl-market-split { grid-template-columns: minmax(0, 1fr); }
   .pl-market-split__mapcol { flex-direction: column; align-items: stretch; }
-  .pl-wheel { flex: 0 0 auto; margin-inline: 16px; }
-  .pl-wheel__drum { height: 176px; }
-  .pl-wheel__list { padding: 66px 0; }
   .pl-market-split__deck { padding-top: 8px; }
 }
+
+/* ⭐ 47s (owner 12-01, second pass) — THE WORD WHEEL in the sentence: a hovered filter word becomes a small wheel of its options
+   (three rows, the centre one in force); the word's box glides between the two sizes, so the sentence opens around it. */
+.pl-ww { display: inline-block; vertical-align: middle; transition: width .26s ease, height .26s ease; }
+.pl-ww[data-open="true"] { overflow: hidden; }
+.pl-ww__inner { display: inline-block; vertical-align: middle; }
+.pl-ww__drum { position: relative; display: inline-block; vertical-align: middle; height: 108px; width: max-content; min-width: 7ch; max-width: 26ch;
+  border: var(--pl-line) solid var(--pl-ink); border-radius: var(--pl-r-btn); background: var(--pl-card); box-shadow: var(--pl-s1); overflow: hidden; }
+.pl-ww__drum:focus-within { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-ww__list { position: relative; display: block; list-style: none; margin: 0; padding: 36px 0; height: 100%; box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+  scroll-snap-type: y mandatory; scrollbar-width: none; outline: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent, var(--pl-ink) 32%, var(--pl-ink) 68%, transparent); mask-image: linear-gradient(180deg, transparent, var(--pl-ink) 32%, var(--pl-ink) 68%, transparent); }
+.pl-ww__list::-webkit-scrollbar { display: none; }
+.pl-ww__item { scroll-snap-align: center; height: 36px; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px;
+  cursor: pointer; white-space: nowrap; font-family: var(--pl-serif); font-style: italic; font-size: var(--pl-t-21); line-height: 1; color: var(--pl-muted); transform: scale(.86); transition: transform .18s ease, color .18s ease; }
+.pl-ww__item[aria-selected="true"] { color: var(--pl-ink); transform: none; }
+.pl-ww__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.pl-ww__n { flex: 0 0 auto; font-family: var(--pl-mono); font-style: normal; font-size: var(--pl-t-mono-xs); }
+.pl-ww__line { position: absolute; left: 4px; right: 4px; top: 50%; height: 36px; transform: translateY(-50%); box-sizing: border-box;
+  border-top: var(--pl-line) solid var(--pl-clay); border-bottom: var(--pl-line) solid var(--pl-clay); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .pl-ww, .pl-ww__item { transition: none; } }
+/* ⭐ 47s: the map's navigation and controls stay inside the map's own box (the half's column) */
+.pl-market-split__mapcol .pl-finder__mapwrap { overflow: hidden; contain: paint; }
+.pl-market-split__mapcol .pl-finder__rolefind { left: 16px; top: calc(var(--pl-finder-band, 0px) + 16px); width: min(260px, 50%); }
+.pl-market-split__mapcol .pl-finder__tools { right: 16px; top: calc(var(--pl-finder-band, 0px) + 16px); }
+.pl-market-split__mapcol .pl-finder__rolehits { max-height: 220px; }

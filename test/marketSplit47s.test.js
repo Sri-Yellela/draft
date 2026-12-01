@@ -1,6 +1,6 @@
-// ⭐ 47s (owner 12-01: "make the map 50% of the screen and the deck 50 percent and also add a scrollable index wheel of role
-//   families to select from") · the market's split (the map with the wheel the left half, the deck the right half, stacked on a
-//   phone) and the role-family wheel (plate/MarketFinderMap.jsx RoleFamilyWheel).
+// ⭐ 47s (owner 12-01: "make the map 50% of the screen and the deck 50 percent") · the market's split (the map the left half, the deck
+//   the right half, stacked on a phone). ⛔ 12-01 second pass ("remove the role families wheel and make the wheel part of the filtering
+//   sentence"): the side wheel is gone — every filter word in the sentence becomes a wheel of its options (PlateBearing wheelItems).
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -18,39 +18,42 @@ async function load() {
   fs.mkdirSync(path.dirname(out), { recursive: true });
   await esbuild.build({
     stdin: { resolveDir: CLIENT, loader: "jsx", contents: `
-      import * as React from "react";
-      import { renderToStaticMarkup } from "react-dom/server";
-      import { RoleFamilyWheel } from ${JSON.stringify(path.join(CLIENT, "src", "plate", "MarketFinderMap.jsx"))};
-      export const wheel = (props) => renderToStaticMarkup(React.createElement(RoleFamilyWheel, props));
+      export { wheelItems } from ${JSON.stringify(path.join(CLIENT, "src", "plate", "PlateBearing.jsx"))};
     ` },
     bundle: true, platform: "node", format: "esm", outfile: out, jsx: "automatic", logLevel: "silent",
-    loader: { ".css": "empty" }, define: { "process.env.NODE_ENV": '"production"' }, nodePaths: [path.join(CLIENT, "node_modules")],
+    loader: { ".css": "empty", ".woff2": "empty", ".woff": "empty", ".svg": "empty", ".png": "empty" }, define: { "process.env.NODE_ENV": '"production"' },
+    nodePaths: [path.join(CLIENT, "node_modules")],
     banner: { js: 'import { createRequire as __cr } from "node:module"; const require = __cr(import.meta.url);' },
   });
   bundle = await import(pathToFileURL(out).href);
   return bundle;
 }
-const SECTORS = [{ id: "data", name: "Data", count: 300 }, { id: "software-engineering", name: "Software engineering", count: 4793 }, { id: "design", name: "Design", count: 40 }];
+const FACETS = { total: 5133, clauses: { role: [
+  { groupId: "se", group: "Software engineering", value: "fe", label: "Frontend", count: 900 },
+  { groupId: "se", group: "Software engineering", value: "be", label: "Backend", count: 1200 },
+  { groupId: "data", group: "Data", value: "de", label: "Data engineer", count: 300 }] } };
 
-test("47s · the wheel: All roles on top, then the families biggest first, the picked one selected (the board's category)", async () => {
+test("47s · a word's wheel: the role word = all + every role, biggest first; the sector word = the families; a pick is a patch", async () => {
   const B = await load();
-  const html = B.wheel({ sectors: SECTORS, picked: "data" });
-  assert.deepEqual([...html.matchAll(/data-family="([^"]+)"/g)].map((m) => m[1]), ["all", "software-engineering", "data", "design"]);
-  assert.match(html, /role="listbox"/);
-  assert.match(html, /aria-selected="true"[^>]*data-family="data"/);
-  assert.equal((html.match(/aria-selected="true"/g) || []).length, 1);
-  assert.match(html, /data-family="all"[^>]*>.*?5,133/, "All roles counts every family");
-  assert.match(B.wheel({ sectors: SECTORS }), /aria-selected="true"[^>]*data-family="all"/, "no category: All roles");
-  assert.equal(B.wheel({ sectors: [] }), "", "no families counted yet: no wheel");
+  const role = B.wheelItems("domain", { params: { subcategory: "fe" }, facets: FACETS });
+  assert.deepEqual(role.items.map((x) => x.id), ["", "be", "fe", "de"]);
+  assert.equal(role.at, "fe");
+  assert.deepEqual(role.items[3].patch, { category: "data", subcategory: "de" });
+  assert.deepEqual(role.items[0].patch, { category: "", subcategory: "" });
+  const sector = B.wheelItems("sector", { params: { category: "se" }, facets: FACETS });
+  assert.deepEqual(sector.items.map((x) => [x.id, x.count]), [["se", 2100], ["data", 300]]);
+  assert.deepEqual(sector.items[1].patch, { category: "data", subcategory: "" });
 });
 
-test("47s · the split: the map (the wheel beside it) and the deck share the screen; the deck sheet is gone; stacked on a phone", () => {
-  const a = read("client/src/App.jsx"), css = read("client/src/plate/plate.css");
+test("47s · the split: the map and the deck share the screen; no deck sheet, no side wheel; the words are wheels; stacked on a phone", () => {
+  const a = read("client/src/App.jsx"), css = read("client/src/plate/plate.css"), bearing = read("client/src/plate/PlateBearing.jsx");
   assert.ok(a.includes('<PlateRoot className="pl-marketpage" data-plate-page="market"><MarketSplit deck={homeDeck}/><MarketSectionSlot index={homeBoard} /></PlateRoot>'));
-  assert.match(a, /<RoleFamilyWheel sectors=\{sectors\} picked=\{params\.category \|\| ""\} onPick=\{pickSector\}\/>/, "the wheel picks as a range on the map does");
   assert.match(a, /<div className="pl-market-split__deck" id="deck" data-market-deck="">/);
-  assert.ok(!/aria-label="The deck"[^>]*aria-modal|pl-deck-sheet/.test(a), "no deck sheet");
+  assert.ok(!/RoleFamilyWheel/.test(a) && !/pl-deck-sheet/.test(a), "no side wheel, no deck sheet");
+  assert.match(a, /facets=\{facets\} onPatch=\{onPatch\}/, "the sentence's wheels read the facets and pick through the board's patch");
+  assert.match(bearing, /<WheelWord word=\{s === slots\[0\]/, "every sentence word is a wheel word");
   assert.match(css, /\.pl-market-split \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/, "two equal halves");
   assert.match(css, /@media \(max-width: 900px\) \{\n  \.pl-market-split \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
-  assert.match(css, /\.pl-wheel__list \{[^}]*scroll-snap-type: y mandatory/, "the wheel snaps");
+  assert.match(css, /\.pl-ww__list \{[^}]*scroll-snap-type: y mandatory/, "the word wheel snaps");
+  assert.match(css, /\.pl-ww \{[^}]*transition: width \.26s ease, height \.26s ease/, "the sentence opens smoothly");
 });

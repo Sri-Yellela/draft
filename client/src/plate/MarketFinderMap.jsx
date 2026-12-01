@@ -317,8 +317,10 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
     if (!d) return;
     const dx = e.clientX - d.x, dy = e.clientY - d.y;
     if (!d.moved && Math.hypot(dx, dy) < 4) return;
-    if (!d.moved) { d.moved = true; try { svg.current?.setPointerCapture?.(d.id); } catch { /* not capturable */ } }
     const r = svg.current.getBoundingClientRect();
+    // ⭐ 47s (owner 12-01: "the navigation and controls of the map are restricted to the space it occupies"): a drag that leaves the map's box ends
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { onPointerUp(); return; }
+    if (!d.moved) { d.moved = true; try { svg.current?.setPointerCapture?.(d.id); } catch { /* not capturable */ } }
     const [x, y, w, h] = d.v;
     commitFree(clampView([x - dx / r.width * w, y - dy / r.height * h, w, h]));
   };
@@ -401,7 +403,7 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
       <div className="pl-finder__mapwrap" onPointerEnter={() => clearTimeout(away.current)} onPointerLeave={leave}>
       <div className="pl-finder__land">
         <svg ref={svg} viewBox={WORLD.join(" ")} width="100%" aria-label="Market terrain. Range size shows openings; contours show your résumé's fit. Scroll to zoom, drag to move."
-          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onClickCapture={onClickCapture}
+          onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={onPointerUp} onLostPointerCapture={onPointerUp} onClickCapture={onClickCapture}
           data-dragging={drag.current?.moved ? "true" : undefined}>
           <rect width="1280" height="560" className="pl-finder__sea"/>
           {Array.from({ length: 16 }, (_, i) => <path key={i} className="pl-finder__wave"
@@ -425,7 +427,7 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
           {!sectors.length && <text className="pl-finder__range" x="640" y="290" textAnchor="middle" fontSize="26" data-finder-empty="">{emptyText}</text>}
         </svg>
       </div>
-        {sectors.length ? <RoleSearch roles={roles} onPick={commit}/> : null}
+        {sectors.length ? <RoleSearch roles={roles} onPick={commit} current={roles.find((r) => r.id === picked)?.role || null}/> : null}
         {sectors.length ? <div className="pl-finder__tools" data-finder-levels="">
           <button type="button" className="pl-finder__tool" data-level="market" aria-label="The whole market" title="The whole market" aria-pressed={whole} onClick={() => go("market")}>
             <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5M4 4l6 6M20 4l-6 6M4 20l6-6M20 20l-6-6"/></svg>
@@ -442,71 +444,10 @@ function LodMap({ sectors, roles = [], picked, currentRole, onPick, onSector, on
   );
 }
 
-/** ⭐ 47s (owner 12-01: "add a scrollable index wheel of role families to select from") · THE ROLE-FAMILY WHEEL beside the map: the
- *  map's own sectors (the families — Software engineering, Data …) as a snap-scrolling wheel, biggest first, "All roles" on top.
- *  The family at the centre line is the one picked: a scroll that settles on one picks it (the same pick as a range clicked on
- *  the map — onSector), a tap scrolls it to the centre and picks it, ↑ / ↓ step. `picked` (the board's category) keeps the
- *  wheel on the family in force when the map or the dock changes it. */
-export function RoleFamilyWheel({ sectors, picked = "", onPick }) {
-  const items = [{ id: "", name: "All roles", count: (sectors || []).reduce((n, s) => n + (s.count || 0), 0) },
-    ...[...(sectors || [])].sort((a, b) => b.count - a.count || String(a.name).localeCompare(String(b.name)))];
-  const list = useRef(null);
-  const settle = useRef(0);
-  const steering = useRef(false);   // a scroll WE started (to show `picked`) never picks
-  const at = Math.max(0, items.findIndex((s) => s.id === (picked || "")));
-  const show = useCallback((i, smooth) => {
-    const el = list.current?.children?.[i];
-    if (!el || !list.current) return;
-    const top = Math.max(0, el.offsetTop - (list.current.clientHeight - el.offsetHeight) / 2);
-    if (Math.abs(list.current.scrollTop - top) < 2) return;   // already there: no scroll event will come to clear the flag
-    steering.current = true;
-    list.current.scrollTo({ top, behavior: smooth ? "smooth" : "auto" });
-  }, []);
-  useEffect(() => { show(at, false); }, [at, items.length, show]);
-  const centred = () => {
-    const box = list.current;
-    if (!box) return -1;
-    const mid = box.scrollTop + box.clientHeight / 2;
-    let best = -1, gap = Infinity;
-    [...box.children].forEach((el, i) => { const d = Math.abs(el.offsetTop + el.offsetHeight / 2 - mid); if (d < gap) { gap = d; best = i; } });
-    return best;
-  };
-  const onScroll = () => {
-    clearTimeout(settle.current);
-    settle.current = setTimeout(() => {
-      const i = centred();
-      if (steering.current) { steering.current = false; return; }
-      if (i >= 0 && items[i] && items[i].id !== (picked || "")) onPick?.(items[i].id);
-    }, 160);
-  };
-  useEffect(() => () => clearTimeout(settle.current), []);
-  const choose = (i) => { if (!items[i]) return; show(i, true); if (items[i].id !== (picked || "")) onPick?.(items[i].id); };
-  if (!sectors?.length) return null;
-  return (
-    <div className="pl-wheel" data-family-wheel="">
-      <span className="pl-wheel__k" id="pl-wheel-label">ROLE FAMILIES</span>
-      <div className="pl-wheel__drum">
-        <ul ref={list} className="pl-wheel__list" role="listbox" aria-labelledby="pl-wheel-label" tabIndex={0} onScroll={onScroll}
-          aria-activedescendant={`pl-wheel-${at}`}
-          onKeyDown={(e) => {
-            if (e.key === "ArrowDown") { e.preventDefault(); choose(Math.min(items.length - 1, at + 1)); }
-            else if (e.key === "ArrowUp") { e.preventDefault(); choose(Math.max(0, at - 1)); }
-          }}>
-          {items.map((s, i) => (
-            <li key={s.id || "all"} id={`pl-wheel-${i}`} role="option" aria-selected={i === at} className="pl-wheel__item"
-              data-family={s.id || "all"} data-near={Math.abs(i - at) === 1 ? "true" : undefined} onClick={() => choose(i)}>
-              <span className="pl-wheel__name">{s.name}</span><span className="pl-wheel__n">{fmt.format(s.count || 0)}</span>
-            </li>
-          ))}
-        </ul>
-        <span className="pl-wheel__line" aria-hidden="true"/>
-      </div>
-    </div>
-  );
-}
-
 /** ⛔ owner 11-30: a small role search on the map — type, pick, and the map opens that role's range (the role is committed). */
-function RoleSearch({ roles, onPick }) {
+// ⭐ 47s (owner 12-01: "sync the role selector to the wheel like it already is with the filtering sentence"): the box shows the role in
+// force (the board's subcategory — the same one the sentence's role wheel, the map and the dock set) whenever it is not being typed in.
+function RoleSearch({ roles, onPick, current = null }) {
   const [q, setQ] = useState("");
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(0);
@@ -517,7 +458,7 @@ function RoleSearch({ roles, onPick }) {
   return (
     <div className="pl-finder__rolefind" role="search" data-finder-role-search="">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
-      <input type="search" value={q} placeholder="Find a role on the map" aria-label="Find a role on the map" aria-expanded={open && hits.length > 0} aria-controls="pl-finder-rolehits"
+      <input type="search" value={q} placeholder={current || "Find a role on the map"} aria-label={current ? `Find a role on the map — now ${current}` : "Find a role on the map"} data-role-current={current || undefined} aria-expanded={open && hits.length > 0} aria-controls="pl-finder-rolehits"
         onChange={(e) => { setQ(e.target.value); setOpen(true); setAt(0); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
           if (e.key === "ArrowDown") { e.preventDefault(); setAt((i) => Math.min(hits.length - 1, i + 1)); }
