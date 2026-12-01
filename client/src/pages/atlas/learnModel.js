@@ -4,7 +4,7 @@
 // ⭐ D117 C8: progress is EARNED, never ticked — nothing here (or anywhere on the page) marks an item or a piece done.
 // Signed out, nothing is recorded; D115's browser ticks ("draft-learn-progress") are no longer read or written.
 import { matchCandidate } from "../../../../shared/atlasSearchNormalize.js";
-import { stepState, checkpointId, buildId, wordCount, EXPLAIN_MIN_WORDS, OWN_WORDS } from "../../../../shared/learnStepState.js";
+import { stepState, checkpointId, buildId, wordCount, EXPLAIN_MIN_WORDS, OWN_WORDS, PASTE_REFUSE_WORDS } from "../../../../shared/learnStepState.js";
 import { routeClosure, routeStart, goBackTo } from "../../../../shared/learnCircle.js";
 export { stepState, checkpointId, buildId, wordCount, EXPLAIN_MIN_WORDS, OWN_WORDS, routeClosure, routeStart, goBackTo };
 
@@ -158,7 +158,7 @@ export function unlockLine(unlocked) {
 /** C8 (2): a paste of 25+ words is refused before it lands. @returns the words pasted, and whether it is refused */
 export function pasteVerdict(text) {
   const words = wordCount(text);
-  return { words, refused: words >= EXPLAIN_MIN_WORDS, message: words >= EXPLAIN_MIN_WORDS ? OWN_WORDS : null };
+  return { words, refused: words >= PASTE_REFUSE_WORDS, message: words >= PASTE_REFUSE_WORDS ? OWN_WORDS : null };   // 47s: its own threshold
 }
 
 // ── C5 · routes ───────────────────────────────────────────────────────────────────────────────

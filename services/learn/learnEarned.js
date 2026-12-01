@@ -2,7 +2,7 @@
 // bar the user may not mark themselves complete"). One bar per piece, filled only by what the user actually does:
 //   (1) OPENED     an item opened FROM DRAFT — the link's click records piece, item and time (learn_opened); nothing is
 //                  tracked on the other site. Shown as "opened", never "done": draft cannot know a video was watched.
-//   (2) EXPLAINED  each checkpoint takes the user's answer IN THEIR OWN WORDS (learn_explanations): private, ≥ 25 words,
+//   (2) EXPLAINED  each checkpoint takes the user's answer IN THEIR OWN WORDS (learn_explanations): private, ≥ 3 words (47s; was 25),
 //                  a paste of ≥ 25 words refused ("Put it in your own words."), saved with the date, editable.
 //                  ⛔ No model reads or grades it (D17) — the act of writing it is the evidence. Only its author reads it.
 //   (3) BUILT      a piece with a required Build / Project item takes a link to what was built (learn_builds) — checked
@@ -13,12 +13,12 @@
 // D115's old ticks (learn_progress) stay stored as they were — never deleted, never counted (`ticked` says how many).
 import { learnContent, stepsOf } from "./learnContent.js";
 import { extraItemsByStep, teachesByStep } from "./learnCircle.js";
-import { stepState, checkpointId, buildId, buildRequired, wordCount, EXPLAIN_MIN_WORDS, OWN_WORDS } from "../../shared/learnStepState.js";
+import { stepState, checkpointId, buildId, buildRequired, wordCount, EXPLAIN_MIN_WORDS, OWN_WORDS, PASTE_REFUSE_WORDS } from "../../shared/learnStepState.js";
 import { checkEvidence } from "../proofLinks.js";
 
 export { wordCount, EXPLAIN_MIN_WORDS, OWN_WORDS };   // the one rule, shared with the page (shared/learnStepState.js)
 export const EXPLAIN_MAX_CHARS = 6000;
-export const PASTE_MAX_WORDS = EXPLAIN_MIN_WORDS - 1;   // a paste of 25 words or more is refused
+export const PASTE_MAX_WORDS = PASTE_REFUSE_WORDS - 1;   // a paste of 25 words or more is refused (47s: no longer the minimum's twin)
 export const BUILD_KINDS_ACCEPTED = Object.freeze(["repository", "demo"]);
 
 /** Every piece with its live P5 items appended (the tracker's own items untouched). */
@@ -117,7 +117,7 @@ export function saveExplanation(db, userId, checkpoint, text, { pastedWords = 0,
   if (body.length > EXPLAIN_MAX_CHARS) return fail(400, "too_long", `Keep it under ${EXPLAIN_MAX_CHARS} characters.`);
   if (Number(pastedWords) > PASTE_MAX_WORDS) return fail(400, "not_own_words", OWN_WORDS);
   const words = wordCount(body);
-  if (words < EXPLAIN_MIN_WORDS) return fail(400, "too_few_words", `Explain it in at least ${EXPLAIN_MIN_WORDS} words — you have ${words}.`);
+  if (words < EXPLAIN_MIN_WORDS) return fail(400, "too_few_words", `Write a short answer — at least ${EXPLAIN_MIN_WORDS} words.`);
   const was = stepState(piece, earnedMarks(db, userId));
   db.prepare(`INSERT INTO learn_explanations (user_id, checkpoint_id, step_id, body, words, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)
     ON CONFLICT(user_id, checkpoint_id) DO UPDATE SET body = excluded.body, words = excluded.words, updated_at = excluded.updated_at`)

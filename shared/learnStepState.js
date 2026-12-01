@@ -64,7 +64,11 @@ export function stepState(step, marks = {}) {
 }
 
 /** C8 (2): an explanation counts at this many words of the user's own; a paste of this many is refused. */
-export const EXPLAIN_MIN_WORDS = 25;
+// ⭐ 47s (47r item 5, the owner's decision — the agent's pick under the 12-01 standing order, reversible): the last prove-it
+// remnant relaxed. A checkpoint used to need 25 words; it now takes a short answer (3 words — a real answer, not "ok"). The
+// paste guard is its own number now (a pasted block of 25+ words is still refused) — it was the minimum's twin before.
+export const EXPLAIN_MIN_WORDS = 3;
+export const PASTE_REFUSE_WORDS = 25;
 export const OWN_WORDS = "Put it in your own words.";
 /** Words, as a person counts them: runs of letters or digits ("it's", "two-step" are one word each). */
 export const wordCount = (text) => (String(text ?? "").match(/[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu) || []).length;

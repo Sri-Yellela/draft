@@ -4,9 +4,12 @@
 // /atlas/courses/<course>/<lesson> (the lesson player — the approved board AtlasLesson: one drawing that changes one thing per
 // step, the step's words and callout, the pseudocode with this step's lines lit, Back / Next, the steps rail, Onward).
 // A lesson is done when its steps are walked (answer (4)); it never gates. Written content only; no model (D190).
-// The scene primitives: `slots` (the isometric table, the board's drawing). Every other primitive gets its canvas sketch
-// before it is built (the plan) — until then a step's state shows as a plain list. `bars` (47r) is drawn in the same projection, pending the owner's look.
-import { useCallback, useEffect, useMemo, useState } from "react";
+// The scene primitives: `slots` (the isometric table, the board's drawing) and `bars` (47r, the same projection — 47s: kept,
+// the agent's pick under the 12-01 standing order); ⭐ 47s: `graph`, `array`, `stack`, `queue`, `tree`, `heap`, `grid` drawn flat in the
+// same ink and tint (no canvas sketch first — the agent's pick, owner 12-01: never stop for a review). A phone plays a lesson as
+// a short video (LessonReel, the D198 explainer's clock).
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { timeline, frameAt, wordsOf } from "../../plate/explainer/explainerModel.js";   // ⭐ 47s: the lesson reel's clock
 import { Link, useNavigate } from "react-router-dom";
 import PlateRoot from "../../plate/PlateRoot.jsx";
 import { GzSquares } from "../../plate/Gazetteer.jsx";
@@ -147,9 +150,104 @@ export function GraphScene({ state }) {
     </svg>
   );
 }
-const Scene = ({ scene }) => (scene?.primitive === "slots" ? <SlotsScene state={scene.state}/>
-  : scene?.primitive === "bars" ? <BarsScene state={scene.state}/>
-  : scene?.primitive === "graph" ? <GraphScene state={scene.state}/> : <PlainScene scene={scene}/>);
+// ── ⭐ 47s · THE REST OF THE PRIMITIVES (the 47p plan's set: array, stack, queue, tree, heap, grid) — flat drawings in the graph
+// scene's style (boxes, ink edges, the step's lit cells tinted), so no lesson ever falls back to the JSON dump. Each takes a
+// small state: array / stack / queue { items, lit: [index], pointers?: { name: index } } · tree / heap { nodes: [value | null]
+// in level order (a heap: its array), lit: [index] } · grid { rows: [string | [cell]], lit: [[row, col]] }. ─────
+const cellText = (v) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
+function Cells({ items, lit, x0, y0, w, h, vertical = false, pointers = {}, kicker, label }) {
+  const on = new Set(lit || []);
+  const at = (i) => (vertical ? [x0, y0 - (i + 1) * h] : [x0 + i * w, y0]);
+  return (
+    <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene={label}
+      aria-label={`${kicker}: ${items.map((v, i) => `${cellText(v)}${on.has(i) ? " (this step)" : ""}`).join(", ") || "empty"}.`}>
+      <rect width="640" height="400" className="co-scene-ground"/>
+      {items.map((v, i) => {
+        const [x, y] = at(i);
+        return (
+          <g key={i} data-cell={i} data-lit={on.has(i) ? "" : undefined}>
+            <rect className={on.has(i) ? "co-g-node co-g-node--lit" : "co-g-node"} x={x} y={y} width={w - 6} height={h - 6} rx="6"/>
+            <text className="co-g-label" x={x + (w - 6) / 2} y={y + (h - 6) / 2 + 4}>{cellText(v)}</text>
+            {vertical ? null : <text className="co-iso-n" x={x + (w - 6) / 2} y={y + h + 12}>{i}</text>}
+          </g>
+        );
+      })}
+      {Object.entries(pointers || {}).filter(([, i]) => Number.isInteger(i) && i >= 0 && i < Math.max(items.length, 1)).map(([name, i]) => {
+        const [x, y] = at(i);
+        return <text key={name} className="co-g-word" data-pointer={name} x={x + (w - 6) / 2} y={vertical ? y + (h - 6) / 2 + 4 : y - 12} dx={vertical ? w : 0}>{vertical ? `← ${name}` : `${name} ↓`}</text>;
+      })}
+      <text className="co-scene-kicker" x="20" y="30">{kicker}</text>
+    </svg>
+  );
+}
+export function ArrayScene({ state }) {
+  const items = (state?.items || []).slice(0, 12), w = Math.min(70, Math.floor(600 / Math.max(items.length, 1)));
+  return <Cells label="array" kicker={state?.kicker || "The list, by position"} items={items} lit={state?.lit} pointers={state?.pointers} x0={(640 - w * items.length) / 2} y0={180} w={w} h={56}/>;
+}
+export function StackScene({ state }) {
+  const items = (state?.items || []).slice(-6);
+  return <Cells label="stack" vertical kicker={state?.kicker || "The stack · the top is the last one in"} items={items} lit={state?.lit} pointers={items.length ? { top: items.length - 1 } : {}} x0={250} y0={370} w={140} h={50}/>;
+}
+export function QueueScene({ state }) {
+  const items = (state?.items || []).slice(0, 10), w = Math.min(70, Math.floor(560 / Math.max(items.length, 1)));
+  const ptr = items.length ? { front: 0, back: items.length - 1 } : {};
+  return <Cells label="queue" kicker={state?.kicker || "The queue · in at the back, out at the front"} items={items} lit={state?.lit} pointers={ptr} x0={(640 - w * items.length) / 2} y0={180} w={w} h={56}/>;
+}
+/** A binary tree in level order (index i's children at 2i + 1, 2i + 2), up to 4 levels — the heap's own layout too. */
+export function TreeScene({ state, heap = false }) {
+  const nodes = (state?.nodes || []).slice(0, 15), on = new Set(state?.lit || []);
+  const pos = (i) => { const lvl = Math.floor(Math.log2(i + 1)), first = 2 ** lvl - 1, n = 2 ** lvl; return [40 + ((i - first + 0.5) * 560) / n, 70 + lvl * 80]; };
+  const kicker = state?.kicker || (heap ? "The heap · every parent beats its children" : "The tree");
+  return (
+    <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene={heap ? "heap" : "tree"}
+      aria-label={`${kicker}: ${nodes.map((v, i) => (v == null ? null : `${cellText(v)}${on.has(i) ? " (this step)" : ""}`)).filter(Boolean).join(", ") || "empty"}.`}>
+      <rect width="640" height="400" className="co-scene-ground"/>
+      {nodes.map((v, i) => {
+        if (v == null || i === 0) return null;
+        const p = Math.floor((i - 1) / 2);
+        if (nodes[p] == null) return null;
+        const [x1, y1] = pos(p), [x2, y2] = pos(i);
+        return <path key={`e${i}`} className={on.has(i) && on.has(p) ? "co-g-edge co-g-edge--lit" : "co-g-edge"} d={`M${x1.toFixed(1)} ${y1 + 18} L${x2.toFixed(1)} ${y2 - 18}`}/>;
+      })}
+      {nodes.map((v, i) => {
+        if (v == null) return null;
+        const [x, y] = pos(i);
+        return (
+          <g key={i} data-node={i} data-lit={on.has(i) ? "" : undefined}>
+            <circle className={on.has(i) ? "co-g-node co-g-node--lit" : "co-g-node"} cx={x.toFixed(1)} cy={y} r="18"/>
+            <text className="co-g-label" x={x.toFixed(1)} y={y + 4}>{cellText(v)}</text>
+          </g>
+        );
+      })}
+      <text className="co-scene-kicker" x="20" y="30">{kicker}</text>
+    </svg>
+  );
+}
+export function GridScene({ state }) {
+  const rows = (state?.rows || []).slice(0, 8).map((r) => (typeof r === "string" ? [...r] : r || []).slice(0, 12));
+  const R = rows.length, C = Math.max(1, ...rows.map((r) => r.length)), s = Math.min(48, Math.floor(300 / Math.max(R, 1)), Math.floor(560 / C));
+  const on = new Set((state?.lit || []).map(([r, c]) => `${r},${c}`)), x0 = (640 - C * s) / 2, y0 = 60 + (320 - R * s) / 2;
+  const kicker = state?.kicker || "The grid";
+  return (
+    <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene="grid" aria-label={`${kicker}: ${R} rows by ${C} columns${on.size ? `, ${on.size} cells this step` : ""}.`}>
+      <rect width="640" height="400" className="co-scene-ground"/>
+      {rows.flatMap((row, r) => row.map((v, c) => (
+        <g key={`${r},${c}`} data-cell={`${r},${c}`} data-lit={on.has(`${r},${c}`) ? "" : undefined}>
+          <rect className={on.has(`${r},${c}`) ? "co-g-node co-g-node--lit" : "co-g-node"} data-kind={v === "#" ? "store" : undefined} x={x0 + c * s} y={y0 + r * s} width={s - 3} height={s - 3} rx="4"/>
+          {v !== "." && v !== "" ? <text className="co-g-label" x={x0 + c * s + (s - 3) / 2} y={y0 + r * s + (s - 3) / 2 + 4}>{cellText(v)}</text> : null}
+        </g>
+      )))}
+      <text className="co-scene-kicker" x="20" y="30">{kicker}</text>
+    </svg>
+  );
+}
+const SCENES = { bars: BarsScene, graph: GraphScene, array: ArrayScene, stack: StackScene, queue: QueueScene, tree: TreeScene, grid: GridScene,
+  heap: (p) => <TreeScene {...p} heap/> };
+const Scene = ({ scene }) => {
+  if (scene?.primitive === "slots") return <SlotsScene state={scene.state}/>;
+  const S = SCENES[scene?.primitive];
+  return S ? <S state={scene.state}/> : <PlainScene scene={scene}/>;   // PlainScene: only an unknown primitive (checkCourses refuses one)
+};
 
 // ── /atlas/courses — every course ─────────────────────────────────────────────────────────────────────────────────
 export function CoursesPage({ base }) {
@@ -488,7 +586,68 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
   );
 }
 
+// ── ⭐ 47s · THE LESSON ON A PHONE = A SHORT VIDEO (owner 11-29: "courses are in the short video form that we wanted to make
+// exportable with narration"): the D198 explainer's clock (plate/explainer/explainerModel.js — each beat speaks its line, then
+// holds; with E3's audio a beat carries audioMs) over the lesson's own steps. The step's scene fills the top, its words run as
+// captions word by word, the squares show the beats; it plays on its own, a tap pauses, ‹ › step, Reduce motion shows each
+// line whole. lessonScript() is the explainer's script shape, so E3 (the Piper voice) and E4 (the export) can take a lesson as
+// they take an explainer. Walking to a beat records the step as the desktop player does. ─────
+/** A lesson → an explainer script: one beat per step, its words the step's `say` (and its callout), its title the kicker. */
+export function lessonScript(lesson) {
+  return { id: lesson?.id || "lesson", title: lesson?.title || "", aspect: "9:16",
+    beats: (lesson?.steps || []).map((st) => ({ kicker: st.title, say: [...(st.say || []), st.callout ? `${st.callout.text}` : null].filter(Boolean).join(" "), scene: st.scene, ...(Number.isFinite(st.audioMs) ? { audioMs: st.audioMs } : {}) })) };
+}
+const REDUCE_Q = "(prefers-reduced-motion: reduce)";
+export function LessonReel({ lesson, startAt = 0, onBeat, still = false }) {
+  const script = useMemo(() => lessonScript(lesson), [lesson]);
+  const tl = useMemo(() => timeline(script), [script]);
+  const reduce = typeof window !== "undefined" && window.matchMedia ? window.matchMedia(REDUCE_Q).matches : false;
+  const [ms, setMs] = useState(() => tl[Math.min(startAt, Math.max(tl.length - 1, 0))]?.start || 0);
+  const [playing, setPlaying] = useState(!still);
+  const f = frameAt(script, ms, { reduce });
+  const seen = useRef(-1);
+  useEffect(() => { if (f.i !== seen.current) { seen.current = f.i; onBeat?.(f.i); } }, [f.i, onBeat]);
+  useEffect(() => {
+    if (!playing || f.done) return undefined;
+    let last = performance.now(), raf = 0;
+    const tick = (now) => { setMs((m) => m + (now - last)); last = now; raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playing, f.done]);
+  const go = (i) => { const r = tl[Math.max(0, Math.min(i, tl.length - 1))]; if (r) setMs(r.start); };
+  const beat = script.beats[f.i] || {};
+  const words = wordsOf(beat.say);
+  return (
+    <section className="co-reel" aria-label={`${lesson.title} — a short video`} data-lesson-reel="" data-beat={f.i}>
+      <div className="co-reel__bar" aria-hidden="true">{script.beats.map((_, k) => <span key={k} className="co-reel__sq" data-s={k < f.i ? "done" : k === f.i ? "here" : "ahead"}/>)}</div>
+      <button type="button" className="co-reel__stage" onClick={() => setPlaying((p) => !p)} aria-label={playing && !f.done ? "Pause" : "Play"} data-reel-toggle="">
+        <Scene scene={beat.scene}/>
+      </button>
+      <p className="co-reel__kicker">{beat.kicker}</p>
+      <p className="co-reel__words" aria-live="polite">{words.map((w, k) => <span key={k} data-spoken={k < f.w ? "" : undefined}>{w} </span>)}</p>
+      <div className="co-reel__nav">
+        <button type="button" className="pl-btn" onClick={() => go(f.i - 1)} disabled={f.i === 0} aria-label="The step before">‹</button>
+        <span className="co-k co-k--tight">{f.i + 1} of {script.beats.length}{f.done ? " · the end" : playing ? "" : " · paused"}</span>
+        <button type="button" className="pl-btn" onClick={() => go(f.i + 1)} disabled={f.i >= script.beats.length - 1} aria-label="The next step">›</button>
+      </div>
+    </section>
+  );
+}
+const PHONE_Q = "(max-width: 720px)";
+function usePhone() {
+  const get = () => (typeof window !== "undefined" && window.matchMedia ? window.matchMedia(PHONE_Q).matches : false);
+  const [phone, setPhone] = useState(get);
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return undefined;
+    const m = window.matchMedia(PHONE_Q), on = () => setPhone(m.matches);
+    m.addEventListener?.("change", on);
+    return () => m.removeEventListener?.("change", on);
+  }, []);
+  return phone;
+}
+
 export function LessonPage({ base, course, id, signedIn = true }) {
+  const phone = usePhone();
   const navigate = useNavigate();
   const { data, err, retry } = useApi(`/api/atlas/courses/${encodeURIComponent(course)}/${encodeURIComponent(id)}`);
   const { data: o } = useApi(`/api/atlas/courses/${encodeURIComponent(course)}`);
@@ -514,6 +673,16 @@ export function LessonPage({ base, course, id, signedIn = true }) {
   const nextLesson = () => { walk(i); navigate(data.next?.ready ? lessonHref(data.next) : `${base}/courses/${data.course.id}`); };
   const practice = data.lesson.playground?.[0] ? { href: `/app/playground/${data.lesson.playground[0]}`, title: "A problem that uses it", line: "In the Playground" }
     : { href: "/app/playground?view=pattern", title: "Problems by pattern", line: "In the Playground" };
+  if (phone) {
+    return (
+      <PlateRoot className="co-page co-page--lesson co-page--reel" data-plate-page="lesson" data-region="III">
+        <Link className="co-reel__back" to={`${base}/courses/${data.course.id}`}>← {data.course.title}</Link>
+        <h1 className="co-reel__title">{data.lesson.title}</h1>
+        <LessonReel lesson={data.lesson} startAt={i} onBeat={(n) => { if (n > i) walk(n); }}/>
+        {data.next?.ready ? <Link className="pl-btn pl-btn--secondary" to={lessonHref(data.next)} onClick={() => walk(steps.length - 1)}>Next lesson: {data.next.title} →</Link> : null}
+      </PlateRoot>
+    );
+  }
   return (
     <PlateRoot className="co-page co-page--lesson" data-plate-page="lesson" data-region="III">
       <LessonView base={base} data={{ ...data, practice }} outline={o?.course} i={i} onStep={walk} onBack={() => setI(Math.max(0, i - 1))} onNextLesson={nextLesson}/>

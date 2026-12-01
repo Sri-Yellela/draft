@@ -90,15 +90,18 @@ test("D117 C8 · d117OpenedOnlyFromDraftClick — an item counts when its link i
   assert.deepEqual(writers.map(f => f.replace(/\\/g, "/")), ["services/learn/learnEarned.js"]);
 });
 
-test("D117 C8 · d117ExplainedNeedsOwnWords — under 25 words refused; a paste of 25+ words refused with 'Put it in your own words.'; 25+ typed saved with the date, and editable", async () => {
+test("D117 C8 · d117ExplainedNeedsOwnWords — under 3 words refused (47s: was 25); a paste of 25+ words refused with 'Put it in your own words.'; 25+ typed saved with the date, and editable", async () => {
   const db = fixtureDb();
   assert.equal(wordCount(OWN) >= 25, true);
   assert.equal(wordCount("it's a two-step, well-known idea"), 5);
   const s = await serve(db, 7);
   try {
-    const few = await s.call("PUT", "/api/learn/explained", { id: "s1#c0", text: SHORT });
+    // ⛔ 47s (changed on purpose — 47r item 5, the agent's pick under the owner's 12-01 standing order): a short answer counts
+    // (3 words); the 11-word answer that was refused now saves; one or two words are still refused. The paste guard (25+) stays.
+    const few = await s.call("PUT", "/api/learn/explained", { id: "s1#c0", text: "ok then" });
     assert.deepEqual([few.status, few.json.error], [400, "too_few_words"]);
-    assert.match(few.json.message, /at least 25 words — you have 11/);
+    assert.match(few.json.message, /at least 3 words/);
+    assert.equal((await s.call("PUT", "/api/learn/explained", { id: "s1#c0", text: SHORT })).status, 200, "an 11-word answer saves now");
     const pasted = await s.call("PUT", "/api/learn/explained", { id: "s1#c0", text: OWN, pasted: 30 });
     assert.deepEqual([pasted.status, pasted.json.error, pasted.json.message], [400, "not_own_words", OWN_WORDS]);
     assert.equal(OWN_WORDS, "Put it in your own words.");

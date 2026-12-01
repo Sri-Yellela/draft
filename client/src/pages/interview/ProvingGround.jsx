@@ -332,7 +332,7 @@ function Practise({ up }) {
           <Ticket kicker="In Atlas" title="Practise an entry in a few minutes" line="Timed, with extended time, or untimed practice." go="Start practising →"
             href="/app/atlas/gazetteer?show=due" onClick={go("/app/atlas/gazetteer?show=due")}/>
           <Ticket kicker="In Atlas" title="Coding interview patterns" line="The patterns behind most interview problems — the idea, how to spot it, and problems to practise."
-            go="Open the patterns →" href="/app/atlas/library/coding-interview-patterns" onClick={go("/app/atlas/library/coding-interview-patterns")}/>
+            go="Open the patterns →" href="/app/atlas/courses/data-structures-and-algorithms" onClick={go("/app/atlas/courses/data-structures-and-algorithms")}/>
         </div>
       </section>
       <section className="pl-section pl-section--last" aria-labelledby="iv-mock-t" data-interview-section="mock">

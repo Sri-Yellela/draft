@@ -255,3 +255,20 @@
   .co-lesson { grid-template-columns: 44px minmax(0, 1fr); }
   .co-lesson > .co-k, .co-lesson > :last-child { grid-column: 2; }
 }
+
+/* ⭐ 47s — the lesson on a phone: a short video (the explainer's clock over the lesson's steps) */
+.co-page--reel { padding: 14px 16px 40px; display: flex; flex-direction: column; gap: 12px; }
+.co-reel__back { font-weight: 700; color: var(--pl-ink); }
+.co-reel__title { margin: 0; font-family: var(--pl-serif); font-weight: 400; font-size: var(--pl-t-pg-32); line-height: 1.05; }
+.co-reel { display: flex; flex-direction: column; gap: 10px; }
+.co-reel__bar { display: flex; gap: 4px; }
+.co-reel__sq { flex: 1 1 0; height: 6px; border-radius: 2px; border: 1px solid var(--pl-ink); background: var(--pl-card); }
+.co-reel__sq[data-s="done"] { background: var(--pl-lit); }
+.co-reel__sq[data-s="here"] { background: var(--pl-ink); }
+.co-reel__stage { all: unset; cursor: pointer; display: block; border: var(--pl-border); border-radius: var(--pl-r-card); overflow: hidden; background: var(--pl-paper-warm); }
+.co-reel__stage:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 3px; }
+.co-reel__stage .co-scene { display: block; width: 100%; height: auto; }
+.co-reel__kicker { margin: 0; font-family: var(--pl-mono); font-size: var(--pl-t-pg-11); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--pl-muted); }
+.co-reel__words { margin: 0; min-height: 5.4em; font-size: var(--pl-t-pg-19); line-height: 1.45; color: var(--pl-muted-2); }
+.co-reel__words [data-spoken] { color: var(--pl-ink); }
+.co-reel__nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

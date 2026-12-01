@@ -46,6 +46,7 @@ import PlateRoot from "../../plate/PlateRoot.jsx";
 
 /** The two courses whose old pages are routes now (D201 (2)). */
 const ROUTE_COURSES = Object.freeze(["silicon-to-software", "coding-interview-patterns"]);
+const PATTERNS_ROUTE = "coding-interview-patterns", PATTERNS_COURSE = "data-structures-and-algorithms";
 
 /** ⭐ D201 (47m): where a retired Atlas address forwards now — pure (the tests read it). null = it has its own page. */
 export function forwardOf(base, slug, q = "", search = "", hash = "") {
@@ -56,6 +57,10 @@ export function forwardOf(base, slug, q = "", search = "", hash = "") {
   if (s === "your-skills" || s === "check") return `${base}/your-map`;
   if (s === "roles-and-skills") return `${base}/gazetteer?by=role`;
   if (s === "how-it-works") return `${base}/gazetteer?by=stage`;
+  // ⭐ 47s (the 47p plan's forwards, waiting on a course's approval — approved 12-01): the "Coding interview patterns" route IS
+  // the DSA course now (the same 28 patterns, re-cut into lessons) — its route page forwards there. "From silicon to software"
+  // keeps its route (no course re-cuts it yet) and Your survey keeps its page (D200: keep the skills map) — nothing lost.
+  if (s === `routes/${PATTERNS_ROUTE}`) return `${base}/courses/${PATTERNS_COURSE}`;
   if (s === "learn") {
     const m = /^#step-(.+)$/.exec(String(hash || ""));
     return m ? `${base}/gazetteer/${m[1]}` : `${base}/routes/silicon-to-software?view=circle`;
@@ -66,6 +71,7 @@ export function forwardOf(base, slug, q = "", search = "", hash = "") {
     const p = new URLSearchParams(search);
     const m = /^#step-(.+)$/.exec(String(hash || ""));
     if (m && p.get("view") === "circle") return `${base}/gazetteer/${m[1]}`;
+    if (course === PATTERNS_ROUTE) return `${base}/courses/${PATTERNS_COURSE}`;
     return `${base}/routes/${course}${p.get("view") === "circle" ? "?view=circle" : ""}`;
   }
   return null;
