@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The job posting, shorter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&amp;family=Instrument+Serif:ital@0;1&amp;family=JetBrains+Mono:wght@400;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#F4EFE9}
+a{color:#C2593A}a:hover{color:#AD4C30}
+button{font-family:inherit}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid #C2593A;outline-offset:3px}
+@keyframes atBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes atDrop{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+@keyframes atDraw{to{stroke-dashoffset:0}}
+@keyframes atMarch{to{stroke-dashoffset:-28}}
+@keyframes atTick{0%,100%{opacity:.25}50%{opacity:1}}
+@keyframes atIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes atStamp{from{opacity:0;transform:rotate(-10deg) scale(1.9)}to{opacity:1;transform:rotate(-8deg) scale(1)}}
+.at-bob1{animation:atBob 5.5s ease-in-out infinite}
+.at-bob2{animation:atBob 6.5s ease-in-out .8s infinite}
+.at-bob3{animation:atBob 6s ease-in-out 1.6s infinite}
+.at-drop{animation:atDrop .28s ease-out both}
+.at-in{animation:atIn .35s cubic-bezier(.2,.8,.2,1) both}
+.at-draw{stroke-dasharray:900;stroke-dashoffset:900;animation:atDraw 3.2s cubic-bezier(.4,0,.2,1) .3s forwards}
+.at-march{animation:atMarch 1.4s linear infinite}
+.at-tick{animation:atTick 1.2s ease-in-out infinite}
+.at-stamp{animation:atStamp .3s cubic-bezier(.2,.8,.2,1) both}
+.at-plate{transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.at-plate:hover{transform:translate(-3px,-3px);box-shadow:7px 7px 0 #1B1B1B}
+.at-link:hover{background:#EDE5DE}
+@media (max-width: 980px){.at-hide-sm{display:none}}
+@media (prefers-reduced-motion: reduce){.at-bob1,.at-bob2,.at-bob3,.at-drop,.at-in,.at-march,.at-tick,.at-stamp{animation:none}.at-draw{animation:none;stroke-dashoffset:0}}
+</style>
+</helmet>
+<div id="top" style="background: #F4EFE9; color: #1B1B1B; font-family: 'Inter Tight', system-ui, sans-serif; min-height: 100%">
+<div style="max-width: 1180px; margin: 0 auto; padding: 28px 24px 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; justify-content: space-between"><a href="#top" style="font-size: 14.5px; font-weight: 700; color: #1B1B1B">← Back to openings</a><span style="font-size: 13px; color: #55504C">A sketch of the shorter job posting (R2–R4) · example data · Pass and Send removed (owner 11-30)</span></div>
+  <section aria-label="The job" style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; padding: 22px 24px; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 22px; box-shadow: 6px 6px 0 #1B1B1B">
+  <div style="flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+      <span aria-hidden="true" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 11px; border: 1.5px solid #1B1B1B; background: #1F3A63; color: #FFFFFF; display: inline-flex; align-items: center; justify-content: center; font-family: 'Instrument Serif', Georgia, serif; font-size: 22px">K</span>
+      <a href="#company" style="color: #1B1B1B; font-weight: 700; font-size: 16px">Kestrel Payments</a><span style="color: #55504C; font-size: 15px">Boston, MA · Hybrid</span>
+    </div>
+    <h1 style="margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; font-size: 42px; line-height: 1.02">Frontend Engineer II, Checkout</h1>
+    <p style="margin: 0; font-size: 15.5px; color: #3F3A36">$150k–$180k · Full-time · Mid level · Posted 2 hours ago · Still open (checked today)</p>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; position: relative">
+      <button type="button" onClick="{{ toggleH1b }}" aria-expanded="{{ h1bOpen }}" style="all: unset; cursor: pointer; box-sizing: border-box; min-height: 36px; padding: 0 12px; display: inline-flex; align-items: center; gap: 8px; border-radius: 10px; border: 1.5px solid #1F3A63; color: #1F3A63; font-weight: 700; font-size: 13.5px; background: #EDF1F7">Has sponsored H-1B ▾</button>
+      <sc-if value="{{ h1bShow }}" hint-placeholder-val="{{ false }}"><div class="at-in" role="dialog" aria-label="Kestrel's visa filings" style="position: absolute; top: 44px; left: 0; z-index: 5; width: 300px; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 14px; box-shadow: 5px 5px 0 #1B1B1B; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px"><b style="font-size: 14px">Kestrel’s filings, FY2025</b><span style="font-size: 13.5px; line-height: 1.5">214 H-1B applications · 168 for software roles · 97% certified · 31 green-card (PERM)</span><span style="font-size: 12px; color: #55504C">From the U.S. Department of Labor. Past filings, not a promise.</span></div></sc-if>
+    </div>
+  </div>
+  <div style="flex: 1 1 280px; min-width: 0; display: flex; flex-direction: column; gap: 10px; align-items: stretch">
+    <div style="display: flex; align-items: baseline; gap: 10px"><span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 54px; line-height: 1">91%</span><span style="font-size: 15px; font-weight: 700">match</span></div>
+    <span style="font-size: 14px; color: #3F3A36">You have 25 of the 38 things this posting asks for.</span>
+    <span aria-hidden="true" style="display: flex; height: 10px; border: 1.5px solid #1B1B1B; border-radius: 4px; overflow: hidden; background: #FFFFFF"><span style="width: 65.8%; background: #3E6B5A"></span></span>
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px"><button type="button" style="all: unset; cursor: pointer; box-sizing: border-box; min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #C2593A; color: #FFFFFF; font-weight: 800; box-shadow: 4px 4px 0 #1B1B1B; font-size: 15px">Draft this job</button><button type="button" style="all: unset; cursor: pointer; box-sizing: border-box; min-height: 46px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #FFFFFF; color: #1B1B1B; font-weight: 700; font-size: 15px">Save</button></div>
+  </div>
+</section>
+  <div style="display: flex; flex-wrap: wrap; gap: 22px; align-items: flex-start"><article aria-label="The posting" style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 20px; padding: 6px 28px 20px">
+<div style="padding: 16px 0; border-top: 1px solid #E6DED8"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">About the team</h3><p style="margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: #2A2622">Checkout is the last thing a buyer sees before they pay. The team owns it end to end: the page, its speed and its accessibility.</p></div>
+<div style="padding: 16px 0; border-top: 1px solid #E6DED8"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">What you’ll do</h3><p style="margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: #2A2622">Rebuild checkout flows in React and Next.js with server rendering.</p><p style="margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: #2A2622">Improve Core Web Vitals across every marketplace that uses Kestrel.</p><p style="margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: #2A2622">Work with design on the components checkout shares.</p></div>
+<div style="padding: 16px 0; border-top: 1px solid #E6DED8"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">What you bring</h3><p style="margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: #2A2622">3+ years of React and TypeScript in production.</p><p style="margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: #2A2622">A habit of testing: unit tests and end-to-end checks.</p></div>
+<div style="padding: 16px 0; border-top: 1px solid #E6DED8"><h3 style="margin: 0 0 8px; font-size: 18px; font-weight: 700">Nice to have</h3><p style="margin: 0 0 6px; font-size: 16px; line-height: 1.6; color: #2A2622">Payments experience. Front-end monitoring such as Datadog RUM.</p></div>
+<details style="padding-top: 12px; border-top: 1px solid #E6DED8"><summary style="cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 700; font-size: 15px">Benefits and the equal-opportunity statement</summary><p style="margin: 0; font-size: 15px; color: #3F3A36">Kept as posted.</p></details>
+<a href="#top" style="display: inline-block; margin-top: 12px; font-size: 14.5px; font-weight: 700">Open the original posting ↗</a>
+</article><aside id="company" aria-label="How you fit" style="flex: 1 1 320px; min-width: 0; max-width: 420px; display: flex; flex-direction: column; gap: 16px">
+  <div style="background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 20px; box-shadow: 5px 5px 0 #1B1B1B; overflow: hidden">
+    <div style="padding: 12px 16px; border-bottom: 1px solid #E6DED8; display: flex; justify-content: space-between; align-items: baseline"><b style="font-size: 16px">How you fit</b><span style="font-size: 13px; color: #55504C">25 of 38</span></div>
+    <div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+      <span style="font-size: 13px; font-weight: 700; color: #3E6B5A">Lines up</span>
+      <div style="display: flex; gap: 9px; font-size: 14px; line-height: 1.45"><span aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 3px; border: 1px solid #1B1B1B; background: #3E6B5A"></span><span>Frontend, mid level — the same as your last role</span></div><div style="display: flex; gap: 9px; font-size: 14px; line-height: 1.45"><span aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 3px; border: 1px solid #1B1B1B; background: #3E6B5A"></span><span>React, TypeScript and Next.js are on your résumé</span></div><div style="display: flex; gap: 9px; font-size: 14px; line-height: 1.45"><span aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 3px; border: 1px solid #1B1B1B; background: #3E6B5A"></span><span>“Rebuild the checkout” matches your Toast work</span></div>
+      <span style="font-size: 13px; font-weight: 700; color: #8A3A22; margin-top: 4px">Not on your résumé yet</span>
+      <div style="display: flex; gap: 9px; font-size: 14px; line-height: 1.45"><span aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 3px; border: 1.5px dashed #1B1B1B; background: #FFFFFF"></span><span>Datadog RUM (they use it to watch the front end) <a href="#top" style="font-weight: 700">Learn it</a></span></div><div style="display: flex; gap: 9px; font-size: 14px; line-height: 1.45"><span aria-hidden="true" style="flex: 0 0 auto; margin-top: 3px; width: 12px; height: 12px; box-sizing: border-box; border-radius: 3px; border: 1.5px dashed #1B1B1B; background: #FFFFFF"></span><span>Payments experience</span></div>
+      <div style="display: grid; grid-template-columns: repeat(3,1fr); gap: 6px; padding-top: 10px; border-top: 1px solid #E6DED8"><div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #55504C">Role fit</span><span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 24px; line-height: 1">91</span></div><div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #55504C">Stack</span><span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 24px; line-height: 1">88</span></div><div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #55504C">Duties</span><span style="font-family: 'Instrument Serif', Georgia, serif; font-size: 24px; line-height: 1">80</span></div></div>
+      <button type="button" style="all: unset; cursor: pointer; box-sizing: border-box; min-height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #1B1B1B; color: #F4EFE9; font-weight: 800; font-size: 14px">See every word they ask for</button>
+    </div>
+  </div>
+  <div style="background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 20px; overflow: hidden">
+    <button type="button" onClick="{{ toggleCo }}" aria-expanded="{{ coOpen }}" style="all: unset; cursor: pointer; box-sizing: border-box; width: 100%; min-height: 52px; padding: 0 16px; display: flex; align-items: center; justify-content: space-between"><b style="font-size: 16px">More about Kestrel</b><span style="font-size: 18px">{{ coArrow }}</span></button>
+    <sc-if value="{{ coShow }}" hint-placeholder-val="{{ false }}"><div class="at-in" style="padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px; line-height: 1.5">
+      <span>Payment software for online marketplaces · 501–1,000 people · 38 open jobs, up since June.</span>
+      <span><b>What they build with:</b> Go, TypeScript, React, PostgreSQL, Kafka, AWS <span style="color: #55504C">(you have TypeScript and React)</span></span>
+      <span><b>Visa sponsorship:</b> 214 H-1B filings last year, 97% certified.</span>
+      <a href="#top" style="font-weight: 700">Kestrel’s company page →</a>
+    </div></sc-if>
+  </div>
+</aside></div>
+</div>
+<div style="position: sticky; bottom: 0; z-index: 40; background: rgba(244,239,233,.95); border-top: 1.5px solid #1B1B1B">
+  <div style="max-width: 1180px; margin: 0 auto; padding: 10px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">
+    <span style="flex: 1 1 240px; min-width: 0; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis"><b>Frontend Engineer II, Checkout</b> · Kestrel Payments · 91% match</span>
+    <button type="button" style="all: unset; cursor: pointer; box-sizing: border-box; min-height: 46px; padding: 0 16px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #FFFFFF; color: #1B1B1B; font-weight: 700; font-size: 15px">Save</button><button type="button" style="all: unset; cursor: pointer; box-sizing: border-box; min-height: 46px; padding: 0 20px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; border: 1.5px solid #1B1B1B; background: #C2593A; color: #FFFFFF; font-weight: 800; box-shadow: 4px 4px 0 #1B1B1B; font-size: 15px">Draft this job</button>
+  </div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":1500}}'>
+class Component extends DCLogic {
+  constructor(props){ super(props); this.state = { h1b: false, co: false }; }
+  renderVals() {
+    const s = this.state;
+    return { h1bShow: s.h1b, h1bOpen: s.h1b ? 'true' : 'false', toggleH1b: () => this.setState({ h1b: !s.h1b }),
+      coShow: s.co, coOpen: s.co ? 'true' : 'false', coArrow: s.co ? '−' : '+', toggleCo: () => this.setState({ co: !s.co }) };
+  }
+}
+</script>
+</body>
+</html>

@@ -107,8 +107,7 @@
     "Opening.dc.html": {
       "expand": "fill",
       "h": 3700,
-      "page": "final",
-      "title": "Opening sheet · the expanded job card, the ATS card as section 02",
+      "title": "Opening sheet · the expanded job card, the ATS card as section 02 · RETIRED by D206 (47s) — ShortPosting replaces it",
       "w": 1280,
       "x": 2720,
       "y": 0
@@ -300,6 +299,16 @@
       "w": 1280,
       "x": 7000,
       "y": 16300
+    },
+    "ShortPosting.dc.html": {
+      "x": 11660,
+      "y": 0,
+      "w": 1280,
+      "h": 1500,
+      "page": "final",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "The job posting, shorter (R2–R4) · no numbers, no diorama, match + Draft first, one fit card"
     }
   },
   "createdOnFiles": {
@@ -395,7 +404,8 @@
     "AtlasCourse.dc.html",
     "SkillQuestionnaire.dc.html",
     "YourProfile.dc.html",
-    "MarketFinder.dc.html"
+    "MarketFinder.dc.html",
+    "ShortPosting.dc.html"
   ],
   "pages": [
     {

@@ -180,7 +180,7 @@
   --pl-t-pg-85: calc(8.5px * var(--pl-scale)); --pl-pf-hover: #FDFBF8; --pl-pf-seam: #D9CEC4;
   --pl-s-v3: 3px 3px 0 var(--pl-v-7); --pl-s-v4: 4px 4px 0 var(--pl-v-7); --pl-s-v6: 6px 6px 0 var(--pl-v-7); --pl-s-pf-field: inset 0 -1.5px 0 var(--pl-ink);
   --pl-pf-guilloche: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='18'%3E%3Cpath d='M0 9 C 15 0, 15 18, 30 9 S 45 0, 60 9' fill='none' stroke='%23E1D1E4' stroke-width='1'/%3E%3Cpath d='M0 13 C 15 4, 15 22, 30 13 S 45 4, 60 13' fill='none' stroke='%23EBE1ED' stroke-width='1'/%3E%3C/svg%3E");   /* the passport's security lines in V's tints (the board's pattern) */
-  --pl-t-pg-38: calc(38px * var(--pl-scale)); --pl-t-bub-pct: calc(38px * .6 * var(--pl-scale));   /* 47s: the posting score at 60 % (owner 11-30), as a token */
+  --pl-t-pg-38: calc(38px * var(--pl-scale)); --pl-t-bub-pct: calc(38px * .6 * var(--pl-scale)); --pl-t-42: calc(42px * var(--pl-scale)); --pl-t-18: calc(18px * var(--pl-scale)); --pl-t-145: calc(14.5px * var(--pl-scale)); --pl-t-54: calc(54px * var(--pl-scale));   /* D206: the short posting's title and match */   /* 47s: the posting score at 60 % (owner 11-30), as a token */
   --pl-sq-scrim: rgba(27, 27, 27, .45); --pl-deck-scrim: rgba(27, 27, 27, .62); --pl-s-sq-mark: inset 0 -2px 0 var(--pl-clay);   /* 47q cdx-06: the skills questionnaire */
   --pl-s-bub: 0 10px 24px rgba(27, 27, 27, .10); --pl-s-dbx-up: 4px 5px 0 var(--pl-shade); --pl-t-pg-115: calc(11.5px * var(--pl-scale));   /* 47q-MARKET d: the bubbles */
   --pl-page-sheet: 940px;   /* 47q-PROFILE: Your profile's one sheet (the YourProfile board's column) */

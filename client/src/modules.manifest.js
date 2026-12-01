@@ -83,7 +83,7 @@ export const MODULES = Object.freeze({
       "components/UsbSuggest.jsx" /* 47m: the search suggest is a plate card (.pl-suggest) on /jobs, the market and the dock */,
       "plate/explainer/Explainer.jsx", "plate/explainer/explainerModel.js" /* D198 E1: the explainer engine */,
       "plate/FitCard.jsx" /* D202: the field card ⇄ the ATS card, one card on the market and the sheet */, "plate/OpeningSheet.jsx" /* D199 C7: the opening sheet, /app/jobs/<id> */, "plate/SheetResume.jsx" /* 47m: the sheet's 06 Your application */, "components/CoverLetterModal.jsx", "components/ByomResumeChoice.jsx", "components/WarmPathsBlock.jsx" /* 47m: the sheet's, from the deleted posting panel */,
-      "plate/TeamDiorama.jsx" /* D199 C7: the sheet's hero plate — the survey diorama with its words as props */, "plate/fitCardFixtures.jsx" /* the card lane's F5 fixtures */,
+      "plate/TeamDiorama.jsx" /* D199 C7: the survey diorama with its words as props — the survey sheet's (D206: no longer on the posting) */, "plate/fitCardFixtures.jsx" /* the card lane's F5 fixtures */,
       // ⭐ D197 Wave 1 #3 / #4 (47h): the ledger (Home) and the survey sheet (the company page), and the pages that mount them
       "plate/Ledger.jsx", "plate/ledgerModel.js", "plate/SurveySheet.jsx", "plate/surveySheet.js", "plate/surveyDrawings.jsx", "plate/sheetFixtures.jsx",
       "panels/AutoApplyPanel.jsx", "pages/companies/CompanyPage.jsx",

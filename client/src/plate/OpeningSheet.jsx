@@ -1,3 +1,4 @@
+// ⭐ D206 (owner 11-30, board `ShortPosting`) supersedes the layout below — see OpeningSheetView. History:
 // ⭐ D199 C7 (owner 11-25, board `Opening` on the final canvas) · THE OPENING SHEET — one posting opened becomes a sheet in
 // the survey sheet's language, at its own address /app/jobs/<id> (App.jsx), drawn OVER the market: the market stays mounted
 // underneath, so Back (the browser's, Esc, "← Back to the market") returns to the same card, page and scroll.
@@ -26,11 +27,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import PlateRoot from "./PlateRoot.jsx";
-import { LegHeader } from "./Plates.jsx";
-import { Breadcrumb, LetterTile, Stamp } from "./Marks.jsx";
-import { Ticket } from "./Tickets.jsx";
+import { LetterTile } from "./Marks.jsx";
 import FitCard, { fitCardFor } from "./FitCard.jsx";
-import TeamDiorama from "./TeamDiorama.jsx";
 import { TicketActions, openingFromCard } from "./MarketCardFace.jsx";
 import { sectorRegion } from "./marketPlate.js";
 import { api } from "../lib/api.js";
@@ -38,7 +36,8 @@ import { companyPath } from "../lib/companySlug.js";
 import { assistantAction } from "../lib/assistantBridge.js";
 import SendJobPicker from "../components/SendJobPicker.jsx";
 import { formatPosting } from "../../../shared/postingFormat.js";
-import { reportAsks } from "../../../shared/atsReportModel.js";   // the asks as the one report model reads them (T9)
+import { reportAsks, askCountWords } from "../../../shared/atsReportModel.js";   // the asks as the one report model reads them (T9)
+import { fitCardModel } from "../../../shared/fitCardModel.js";   // D206: the top card's count is the fit card's own (one implementation)
 import { postingClick } from "../lib/openPosting.js";
 import { useJobBoard } from "../contexts/JobBoardContext.jsx";
 import SheetResume from "./SheetResume.jsx";
@@ -62,7 +61,6 @@ export function numberWords(n) {
 }
 /** "Kestrel Payments" → "Kestrel Payments’", "Toast" → "Toast’s". */
 export const possessive = (name) => (name ? `${name}${/s$/i.test(String(name)) ? "’" : "’s"}` : "their");
-const firstWord = (name) => String(name || "").trim().split(/\s+/).shift().toUpperCase();   // "Kestrel Payments" → "KESTREL"
 const subName = (id) => String(id || "").split(".").map((p) => p.replace(/-/g, " ")).filter(Boolean);
 
 /** The posting's own sections: each of its headings with what follows it (paragraph lines and bullets as items). */
@@ -115,24 +113,11 @@ export function openingSheetModel({ opening, company = null, fit = null }) {
   };
 }
 
-/** The match dial: 20 ticks, the lit share of them green, the number and MATCH in the middle (the board's 140 px dial). */
-function MatchDial({ score }) {
-  const n = 20, lit = score == null ? 0 : Math.round((score / 100) * n);
-  return (
-    <svg role="img" aria-label={score == null ? "Match dial: not scored yet" : `Match dial: ${score} percent`} viewBox="0 0 140 140" width="140" height="140">
-      <circle cx="70" cy="70" r="64" strokeWidth="1.5" style={{ fill: "var(--pl-card)", stroke: "var(--pl-ink)" }}/>
-      {Array.from({ length: n }, (_, i) => (
-        <line key={i} x1="70" y1="10" x2="70" y2="22" strokeWidth={i < lit ? "3" : "1.4"} transform={`rotate(${i * 18} 70 70)`} style={{ stroke: i < lit ? "var(--pl-lit)" : "var(--pl-ink)" }}/>
-      ))}
-      <text x="70" y="78" textAnchor="middle" fontSize="40" style={{ fontFamily: "var(--pl-serif)", fill: "var(--pl-ink)" }}>{score ?? "—"}</text>
-      <text x="70" y="98" textAnchor="middle" fontSize="9" fontWeight="700" letterSpacing="1.2" style={{ fontFamily: "var(--pl-mono)", fill: "var(--pl-ink)" }}>MATCH</text>
-    </svg>
-  );
-}
-
-/** A sentence with its figures in bold ("214 H-1B applications in FY2025" → **214** …; a year after FY stays plain). */
+/** A sentence with its figures in bold ("214 H-1B applications in FY2025" → **214** …; a year after FY, and the 1 in H-1B
+ *  (47s: both were bolded — the look-behind skipped a digit after a letter, but not after a hyphen, and not mid-number:
+ *  "FY2025" became FY2 + **025**), stay plain). */
 function figures(text) {
-  return String(text).split(/(?<![A-Za-z])(\d[\d,.]*(?:\s%)?)(?![\dA-Za-z])/).map((part, i) => (i % 2 && !/^\d{4}$/.test(part) ? <b key={i}>{part}</b> : part));
+  return String(text).split(/(?<![A-Za-z\d.,-])(\d[\d,.]*(?:\s%)?)(?![\dA-Za-z])/).map((part, i) => (i % 2 && !/^\d{4}$/.test(part) ? <b key={i}>{part}</b> : part));
 }
 
 /**
@@ -148,121 +133,133 @@ export function OpeningSheetView({ data, company = null, fit = null, fitFront = 
   const o = data || {};
   const m = useMemo(() => openingSheetModel({ opening: o, company, fit }), [o, company, fit]);
   const co = o.companyHref || companyPath(o.company) || null;
-  const titleCrumb = String(o.title || "").split(",")[0].toUpperCase();
-  const glance = [
-    { label: "PAY, POSTED", value: o.pay || "Not posted" },
-    o.type ? { label: "TYPE", value: o.type } : null,
-    o.level ? { label: "LEVEL", value: o.level } : null,
-    m.stackHave ? { label: "STACK YOU HAVE", value: m.stackHave } : null,
-  ].filter(Boolean);
+  // ⭐ D206 (owner 11-30, the ShortPosting board — "the road like map for each posting at the top doesnt make sense, and many
+  // more sections across the job posting, its too long"): ONE short page. (1) the top card — the company (→ its page), the
+  // place, the title, ONE line of facts, the "Has sponsored H-1B" chip that opens the filings, and the match (the number, how
+  // many of the things the posting asks for you have, the bar) with Draft this job · Save; (2) the posting in full under its
+  // own headings; (3) beside it on wide screens (below the top card on a phone) ONE How you fit card (D202's FitCard, its
+  // "See every word" turn-over) and "More about <company>" folded; then your application folded; (4) the slim bar that stays.
+  // GONE: the breadcrumb + kicker rows (← Back to openings instead), the hero plate (the teams diorama + the match dial — "Yes,
+  // that one — remove it"), the numbered legs. Nothing lost (D200 Rule 1): each leg's facts live in (1)–(4) — the stack and the
+  // sponsorship in More about, the posting's dates in the facts line and the FitCard's History. Pass and Send stay gone (11-30).
+  const [h1bOpen, setH1bOpen] = useState(false);
   const back = (e) => { if (onBack) { e.preventDefault(); onBack(); } };
   const coLink = (children, cls) => (co ? <Link className={cls} to={co}>{children}</Link> : <span className={cls}>{children}</span>);
   const sp = m.sponsorship;
+  const fm = fitCardModel({ report: fit?.report || null }), asks = { matched: fm?.on || 0, total: fm?.total || 0 };
+  const facts = [o.pay || "Pay not posted", o.type, o.level ? `${String(o.level).replace(/\s*level$/i, "")} level` : null, postedWords(o.posted), liveWords(o.live)].filter(Boolean);
+  const trend = trendWords(company?.hiringTrend);
+  const yours = m.stack.filter((t) => t.yours).map((t) => t.name);
   return (
-    <PlateRoot region={o.region} className="pl-op" data-opening-sheet={o.jobId || ""}>
-      <section className="pl-op__top" aria-labelledby="op-title">
-        <div className="pl-op__crumbrow">
-          <Breadcrumb crumbs={[{ label: "MKT", href: backHref }, ...(m.sector ? [{ label: m.sector, href: backHref, region: true }] : []),
-            ...(o.company ? [{ label: String(o.company).toUpperCase(), href: co || undefined }] : []), { label: titleCrumb }]}/>
-          <span className="pl-op__grow"/>
-          <a className="pl-op__back" href={backHref} onClick={back} data-opening-back="">← Back to the market</a>
-        </div>
-        <div className="pl-op__hero">
+    <PlateRoot region={o.region} className="pl-op pl-op--short" data-opening-sheet={o.jobId || ""}>
+      <div className="pl-op__wrap">
+        <div className="pl-op__backrow"><a className="pl-op__back" href={backHref} onClick={back} data-opening-back="">← Back to openings</a></div>
+
+        <section className="pl-op__top" aria-label="The job" aria-labelledby="op-title" data-opening-top="">
           <div className="pl-op__head">
-            <div className="pl-kickers">
-              <span className="pl-kicker">OPENING SHEET</span>
-              {o.posted ? <><span className="pl-kicker pl-kickers__sep">·</span><span className="pl-kicker">{o.posted}</span></> : null}
-              {o.live ? <><span className="pl-kicker pl-kickers__sep">·</span><span className="pl-kicker pl-tone-lit">{o.live}</span></> : null}
-            </div>
             <div className="pl-op__co"><span className="pl-op__tile"><LetterTile name={o.company || ""} logo={o.logo} region={o.region}/></span>
               {coLink(o.company, "pl-op__coname")}{o.place ? <span className="pl-op__place">{o.place}</span> : null}</div>
-            <h1 id="op-title" className="pl-op__title">{o.title}<span className="pl-title__stop">.</span></h1>
-            <div className="pl-stats pl-op__glance" role="list" aria-label="The opening at a glance">
-              {glance.map((c) => <div key={c.label} role="listitem" className="pl-stats__cell"><span className="pl-stats__num">{c.value}</span><span className="pl-label">{c.label}</span></div>)}
-            </div>
-            {o.sponsors && sp?.fiscalYear ? <span className="pl-op__stamp"><Stamp land={!still}>FILED H-1B · FY{String(sp.fiscalYear).slice(-2)}</Stamp></span>
-              : o.sponsors ? <span className="pl-op__stamp"><Stamp land={!still}>FILED H-1B</Stamp></span> : null}
+            <h1 id="op-title" className="pl-op__title">{o.title}</h1>
+            <p className="pl-op__facts" data-opening-facts="">{facts.join(" · ")}</p>
+            {o.sponsors ? <H1bChip company={o.company} sponsorship={sp} open={h1bOpen} onToggle={() => setH1bOpen((v) => !v)}/> : null}
           </div>
-          <figure className="pl-op__fig">
-            <div className="pl-op__plate"><TeamDiorama company={o.company} team={m.team} left={m.teamLeft} right={m.teamRight} place={o.hq ?? (o.place ? String(o.place).split("·")[0].trim().toUpperCase() : "")}/></div>
-            <div className="pl-op__dial pl-hide-sm"><MatchDial score={m.score}/></div>
-            <figcaption className="pl-op__cap"><span className="pl-label">{m.team ? `PLATE · THIS ROLE SITS ON THE ${m.team} TEAM` : "PLATE · THE COMPANY’S TEAMS BY OPEN ROLES"}</span></figcaption>
-          </figure>
-        </div>
-      </section>
-
-      {/* ⛔ owner 12-01: "remove the in your words sections too" — the role in plain words (What you’d do · must / nice) is gone */}
-      <section className="pl-op__section" aria-labelledby="op-fit">
-        <LegHeader n={2} id="fit" meta="HOW YOU FIT · THE ATS CARD · NO AI" title={<span id="op-fit">{m.score != null ? `${numberWords(m.score)}, and why` : "How you fit"}</span>}/>
-        <p className="pl-op__lead">Your résumé against this posting and their real stack. Every number shows its parts.</p>
-        <div className="pl-op__fit" data-opening-fit="">
-          <FitCard jobId={still ? null : o.jobId} data={fit || null} {...(fitFront || {})} plausibility={fitPlausibility} company={o.company}
-            historyLines={[o.posted ? { label: "First posted", text: `${String(o.posted).replace(/^POSTED\s+/i, "").toLowerCase()}.` } : null,
-              o.live ? { label: "Live check", text: `${String(o.live).replace(/^LIVE\s*·?\s*/i, "").toLowerCase() || "the posting is up"}.` } : null].filter(Boolean)}/>
-        </div>
-      </section>
-
-      <section className="pl-op__section" aria-labelledby="op-stack">
-        <LegHeader n={3} id="stack" meta={`THEIR STACK${m.stack[0]?.of ? ` · FROM ${m.stack[0].of} POSTINGS` : ""}`} title={<span id="op-stack">What {o.company || "they"} build{o.company ? "s" : ""} with</span>}/>
-        <p className="pl-op__lead">Each technology’s share of {possessive(o.company)} postings; the square says whether it’s on your résumé.</p>
-        <div className="pl-op__card pl-op__stack" data-opening-stack="">
-          {m.stack.length ? m.stack.map((t) => (
-            <div key={t.name} className="pl-op__srow">
-              <span className="pl-op__ssq" data-yet={t.yours ? undefined : ""} aria-label={t.yours ? "on your résumé" : "not on your résumé yet"} role="img"/>
-              <b className="pl-op__sname">{t.name}</b>
-              <span aria-hidden="true" className="pl-op__sbar"><span style={{ width: `${Math.floor(t.share * 100)}%` }}/></span>
-              <span className="pl-op__sline">in <b>{t.postings} of {t.of}</b> postings{!t.yours && t.atlasSlug ? <> · <Link to={`/app/atlas/${t.atlasSlug}`}>Learn it →</Link></> : null}</span>
-            </div>
-          )) : <p className="pl-op__quiet">No stack on record for {o.company || "this company"} yet: it comes from their own postings, and we haven’t seen enough of them.</p>}
-        </div>
-      </section>
-
-      <section className="pl-op__section" aria-labelledby="op-posting">
-        <LegHeader n={4} id="posting" meta={`THE FULL POSTING${o.company ? ` · AS ${firstWord(o.company)} WROTE IT` : ""}`} title={<span id="op-posting">Read it all</span>}/>
-        <p className="pl-op__lead">Nothing cut; the posting’s own headings, set to read.</p>
-        <article className="pl-op__card pl-op__posting" data-opening-posting="">
-          {m.sections.length ? m.sections.map((s, i) => (
-            <div key={i} className="pl-op__block">{s.title ? <h3 className="pl-op__h3">{s.title}</h3> : null}{s.items.map((t, k) => <p key={k} className="pl-op__p">{t}</p>)}</div>
-          )) : (descNote || <p className="pl-op__quiet">This posting came without its text. Open the original to read it.</p>)}
-          {m.tail.length ? <details className="pl-op__tail"><summary>{m.tail.map((s) => s.title).join(" · ")}</summary>
-            {m.tail.map((s, i) => <div key={i}>{s.items.map((t, k) => <p key={k} className="pl-op__p">{t}</p>)}</div>)}</details> : null}
-          {o.applyUrl ? <a className="pl-op__orig" href={o.applyUrl} target="_blank" rel="noreferrer" onClick={(e) => postingClick({ jobId: o.jobId, url: o.applyUrl }, e, { url: o.applyUrl })}>Open the original posting ↗</a> : null}
-        </article>
-      </section>
-
-      <section className={`pl-op__section${application ? "" : " pl-op__section--last"}`} aria-labelledby="op-company">
-        <LegHeader n={5} id="company" meta="SPONSORSHIP AND THE COMPANY" title={<span id="op-company">Who you’d be joining</span>}/>
-        <p className="pl-op__lead">The short version of {possessive(o.company)} survey sheet.</p>
-        <div className="pl-op__row">
-          <div className="pl-op__visa" data-opening-visa="">
-            <span className="pl-label">VISA SPONSORSHIP · DOL DATA</span>
-            {sp?.parts?.length ? <p className="pl-op__visaline">{figures(sp.parts.map((p) => p.text).join(" · "))}.</p>
-              : <p className="pl-op__visaline">No filings found for {o.company || "this company"}.</p>}
-            <p className="pl-op__note">Past filings, not a promise to sponsor you.</p>
+          <div className="pl-op__match" data-opening-match="">
+            <div className="pl-op__pct"><span className="pl-op__pctn">{m.score != null ? `${m.score}%` : "—"}</span><span className="pl-op__pctw">match</span></div>
+            <span className="pl-op__asks">{asks.total ? `You have ${askCountWords(asks.matched, asks.total)}.` : m.score != null ? "Your résumé against this posting." : "Not scored yet — add a résumé to see your match."}</span>
+            <span aria-hidden="true" className="pl-op__mbar"><span style={{ width: `${asks.total ? (100 * asks.matched) / asks.total : m.score || 0}%` }}/></span>
+            <div className="pl-op__acts"><TicketActions onDecide={onDecide} title={o.title}/></div>
           </div>
-          {co ? <Ticket href={co} kicker={`SURVEY SHEET · ${String(o.company || "").toUpperCase()}`} title="The whole company"
-            line={`Their stack, their hiring${m.openRoles != null ? `, their ${m.openRoles} open roles` : ""}.`} go="Open the survey sheet →"/> : null}
-        </div>
-        {extras ? <div className="pl-op__extras" data-opening-extras="">{extras}</div> : null}
-      </section>
-
-      {application ? (
-        <section className="pl-op__section pl-op__section--last" aria-labelledby="op-apply">
-          <LegHeader n={6} id="apply" meta="YOUR APPLICATION · THE RÉSUMÉ, THE LETTER, THE RECORD" title={<span id="op-apply">Your résumé for this job</span>}/>
-          <p className="pl-op__lead">Tailored from your base résumé, previewed and edited in the editor, kept with every version.</p>
-          {application}
         </section>
-      ) : null}
+
+        <div className="pl-op__body">
+          <article className="pl-op__posting" aria-label="The posting" aria-labelledby="op-posting" data-opening-posting="">
+            <h2 id="op-posting" className="pl-op__sr">The posting</h2>
+            {m.sections.length ? m.sections.map((s, i) => (
+              <div key={i} className="pl-op__block">{s.title ? <h3 className="pl-op__h3">{s.title}</h3> : null}{s.items.map((t, k) => <p key={k} className="pl-op__p">{t}</p>)}</div>
+            )) : (descNote || <p className="pl-op__quiet">This posting came without its text. Open the original to read it.</p>)}
+            {m.tail.length ? <details className="pl-op__tail"><summary>{m.tail.map((s) => s.title).join(" · ")}</summary>
+              {m.tail.map((s, i) => <div key={i}>{s.items.map((t, k) => <p key={k} className="pl-op__p">{t}</p>)}</div>)}</details> : null}
+            {o.applyUrl ? <a className="pl-op__orig" href={o.applyUrl} target="_blank" rel="noreferrer" onClick={(e) => postingClick({ jobId: o.jobId, url: o.applyUrl }, e, { url: o.applyUrl })}>Open the original posting ↗</a> : null}
+          </article>
+
+          <aside className="pl-op__side" aria-label="How you fit" id="fit" data-opening-side="">
+            <div className="pl-op__fit" data-opening-fit="">
+              <FitCard jobId={still ? null : o.jobId} data={fit || null} {...(fitFront || {})} plausibility={fitPlausibility} company={o.company}
+                historyLines={[o.posted ? { label: "First posted", text: `${String(o.posted).replace(/^POSTED\s+/i, "").toLowerCase()}.` } : null,
+                  o.live ? { label: "Live check", text: `${String(o.live).replace(/^LIVE\s*·?\s*/i, "").toLowerCase() || "the posting is up"}.` } : null].filter(Boolean)}/>
+            </div>
+            <details className="pl-op__more" id="company" data-opening-company="">
+              <summary><b>More about {o.company || "the company"}</b></summary>
+              <div className="pl-op__morein">
+                {company?.about?.line || m.openRoles != null ? <span>{[company?.about?.line, m.openRoles != null ? `${m.openRoles} open job${m.openRoles === 1 ? "" : "s"}${trend ? `, ${trend}` : ""}` : null].filter(Boolean).join(" · ")}.</span> : null}
+                {m.stack.length ? <span data-opening-stack=""><b>What they build with:</b> {m.stack.map((t) => t.name).join(", ")}{yours.length ? <span className="pl-op__muted"> (you have {yours.join(" and ")})</span> : null}</span>
+                  : <span className="pl-op__muted">No stack on record yet: it comes from their own postings.</span>}
+                <span data-opening-visa=""><b>Visa sponsorship:</b> {sp?.parts?.length ? figures(sp.parts.map((p) => p.text).join(" · ")) : `no filings found for ${o.company || "this company"}`}. <span className="pl-op__muted">Past filings, not a promise.</span></span>
+                {extras ? <div className="pl-op__extras" data-opening-extras="">{extras}</div> : null}
+                {co ? <Link className="pl-op__colink" to={co}>{possessive(o.company)} company page →</Link> : null}
+              </div>
+            </details>
+          </aside>
+        </div>
+
+        {application ? (
+          <details className="pl-op__apply" data-opening-apply="">
+            <summary><b>Your résumé for this job</b><span className="pl-op__muted"> · tailored from your base résumé, kept with every version</span></summary>
+            {application}
+          </details>
+        ) : null}
+      </div>
 
       <div className="pl-op__bar" data-opening-actions="">
         <div className="pl-op__barin">
-          <span className="pl-op__barname"><b>{o.title}{o.company ? ` · ${o.company}` : ""}</b>
-            <span className="pl-label pl-muted">{[m.score != null ? `${m.score} MATCH` : null, o.pay ? String(o.pay).toUpperCase() : null, o.mode ? String(o.mode).toUpperCase() : null].filter(Boolean).join(" · ")}</span></span>
+          <span className="pl-op__barname"><b>{o.title}</b>{o.company ? ` · ${o.company}` : ""}{m.score != null ? ` · ${m.score}% match` : ""}</span>
           <TicketActions onDecide={onDecide} title={o.title}/>
         </div>
       </div>
     </PlateRoot>
   );
+}
+
+/** D206 / D200's every-mark-answers: the "Has sponsored H-1B" chip, and the filings it opens (FY totals, software roles,
+ *  certified %, PERM, the DOL line, "past filings, not a promise"). Stateless — the sheet holds open / closed. */
+export function H1bChip({ company, sponsorship: sp, open, onToggle }) {
+  return (
+    <div className="pl-op__chiprow">
+      <button type="button" className="pl-op__h1b" aria-expanded={open ? "true" : "false"} onClick={onToggle} data-opening-h1b="">Has sponsored H-1B ▾</button>
+      {open ? (
+        <div className="pl-op__filings" role="dialog" aria-label={`${possessive(company)} visa filings`} data-opening-filings="">
+          <b>{possessive(company)} filings{sp?.fiscalYear ? `, FY${sp.fiscalYear}` : ""}</b>
+          <span>{sp?.parts?.length ? figures(sp.parts.map((p) => p.text).join(" · ")) : "Filings on record; the numbers aren’t in yet."}</span>
+          <span className="pl-op__note">From the U.S. Department of Labor. Past filings, not a promise.</span>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** "POSTED 2 H AGO" → "Posted 2 hours ago" (the facts line's words; the board's kicker form is kept by the caller). */
+export function postedWords(p) {
+  if (!p) return null;
+  const s = String(p).replace(/^POSTED\s+/i, "").trim();
+  const m = /^(\d+)\s*(H|D|W|MO|M|Y)\b\s*AGO$/i.exec(s);
+  if (!m) return `Posted ${s.toLowerCase()}`;
+  const unit = { h: "hour", d: "day", w: "week", mo: "month", m: "minute", y: "year" }[m[2].toLowerCase()];
+  return `Posted ${m[1]} ${unit}${m[1] === "1" ? "" : "s"} ago`;
+}
+/** "LIVE · CHECKED TODAY" → "Still open (checked today)". */
+export function liveWords(l) {
+  if (!l) return null;
+  const s = String(l).replace(/^LIVE\s*·?\s*/i, "").trim().toLowerCase();
+  return s ? `Still open (${s})` : "Still open";
+}
+/** The hiring trend in words, from the company page's six months of first-seen postings: "up since June" / "down since June". */
+export function trendWords(rows) {
+  const r = (rows || []).filter((x) => Number.isFinite(x?.postings));
+  if (r.length < 3) return null;
+  const first = r[0], last = r[r.length - 1];
+  if (last.postings === first.postings) return null;
+  const month = new Date(`${first.month}-01T00:00:00Z`).toLocaleString("en-US", { month: "long", timeZone: "UTC" });
+  return `${last.postings > first.postings ? "up" : "down"} since ${month}`;
 }
 
 /** The opening as the sheet shows it, from the board's job (GET /api/jobs/by-id/:id) — MarketCardFace's own reading. */

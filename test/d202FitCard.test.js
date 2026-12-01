@@ -201,9 +201,10 @@ test("D202 · d202OneComponentTwoPlaces — the same FitCard beside the deck and
   assert.deepEqual(asks.filter((f) => !/components\/AtsReport\.jsx$/.test(f)), []);
   assert.match(read("shared/fitCardModel.js"), /things this posting asks for/);
   assert.match(read("client/src/plate/FitCard.jsx"), /fitWords\(model\)/);
-  // the sheet's section 02 renders the card (front, with Turn over)
+  // the sheet renders the card (front, with Turn over) — ⛔ D206 (changed on purpose, owner 11-30): beside the posting, not as a
+  // numbered section 02; "More about" follows it in the same column
   const html = B.sheet({ data: B.BOARD_OPENING, company: B.BOARD_COMPANY, fit: B.BOARD_FIT, still: true });
-  const fit = html.slice(at(html, 'data-opening-fit=""'), at(html, 'aria-labelledby="op-stack"'));
+  const fit = html.slice(at(html, 'data-opening-fit=""'), at(html, 'data-opening-company=""'));
   assert.match(fit, /class="pl-card pl-fieldcard pl-fitcard"/);
   assert.ok(text(fit).includes("↻ Turn over · the full ATS card"));
 });
@@ -224,11 +225,14 @@ test("D199 C7 · d199OpeningSheetRoute — /app/jobs/<id> is the sheet, over the
   assert.match(app, /\{openingRoute && <AreaErrorBoundary area="opening" \{\.\.\.areaGuard\}><OpeningSheet jobId=\{decodeURIComponent\(openingRoute\[1\]\)\}\/><\/AreaErrorBoundary>\}/);
   const html = B.sheet({ data: B.BOARD_OPENING, company: B.BOARD_COMPANY, fit: B.BOARD_FIT, still: true });
   const t = text(html);
-  for (const w of ["MKT", "SOFTWARE ENG. › FRONTEND", "KESTREL PAYMENTS", "FRONTEND ENGINEER II", "← Back to the market", "OPENING SHEET", "POSTED 2 H AGO", "LIVE · CHECKED TODAY",
-    "Kestrel Payments", "Boston, MA · Hybrid", "Frontend Engineer II, Checkout", "$150k–$180k", "PAY, POSTED", "Full-time", "Mid", "STACK YOU HAVE", "FILED H-1B · FY25",
-    "What you’d do", "MUST HAVE", "NICE TO HAVE", "Ninety-one, and why", "What Kestrel Payments builds with", "Read it all", "About the team", "What you’ll do",
-    "Who you’d be joining", "VISA SPONSORSHIP · DOL DATA", "Past filings, not a promise to sponsor you.", "Open the survey sheet →", "Open the original posting ↗", "91 MATCH"])
+  // ⛔ D206 (changed on purpose, owner 11-30 — "many more sections across the job posting, its too long"): the breadcrumb, the
+  // kickers, the glance strip, the FILED stamp, the numbered legs and their titles are gone; the short page's words instead
+  for (const w of ["← Back to openings", "Kestrel Payments", "Boston, MA · Hybrid", "Frontend Engineer II, Checkout", "$150k–$180k · Full-time · Mid level · Posted 2 hours ago · Still open (checked today)",
+    "Has sponsored H-1B ▾", "91%", "match", "things this posting asks for", "About the team", "What you’ll do", "More about Kestrel Payments", "What they build with:",
+    "Visa sponsorship:", "Past filings, not a promise.", "Kestrel Payments’ company page →", "Open the original posting ↗", "91% match"])
     assert.ok(t.includes(w), `the sheet lacks “${w}”`);
+  for (const w of ["MKT", "OPENING SHEET", "PAY, POSTED", "STACK YOU HAVE", "Ninety-one, and why", "Read it all", "Who you’d be joining", "PLATE · "])
+    assert.ok(!t.includes(w), `the sheet still says “${w}” (D206)`);
   // 04: nothing cut — every word of the posting is on the sheet, in order
   const words = B.BOARD_OPENING.description.split(/\s+/).filter(Boolean);
   const posting = text(html.slice(at(html, 'data-opening-posting=""')));
@@ -243,7 +247,7 @@ test("D199 C7 · d199OpeningSheetRoute — /app/jobs/<id> is the sheet, over the
   assert.match(src, /navigate\(-1\)/, "Back returns to the market as it was");
   // R2: no pay → said, no filings → no stamp
   const bare = text(B.sheet({ data: { ...B.BOARD_OPENING, pay: null, sponsors: false }, company: { stack: null }, still: true }));
-  assert.ok(bare.includes("Not posted") && !bare.includes("FILED H-1B") && bare.includes("No filings found"));
+  assert.ok(bare.includes("Pay not posted") && !bare.includes("Has sponsored H-1B") && bare.includes("no filings found"));   // ⛔ D206 (changed on purpose): the facts line and More about's words
   const m = B.openingSheetModel({ opening: B.BOARD_OPENING, company: B.BOARD_COMPANY, fit: B.BOARD_FIT });
   assert.equal(m.stack[0].name, "TypeScript", "their stack by share");
   assert.equal(m.tail[0].title, "Benefits and the equal-opportunity statement", "the boilerplate folds, kept whole");
