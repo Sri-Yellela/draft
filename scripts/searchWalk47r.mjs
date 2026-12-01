@@ -56,6 +56,12 @@ try {
   // long finished by the time anyone searches; the walk waits for it, and says how long it took
   { const f0 = Date.now(); while (!/\[search-text\] stored/.test(log) && Date.now() - f0 < 300000) await sleep(1000);
     console.log(`search text ${(log.match(/\[search-text\] stored.*/) || ["NOT stored in 5 min"])[0]}`); }
+  // ⭐ 47s: the fixture's boot fit passes (one per synthetic person, 20–55 s each, in the same read pool) held every read 4–20 s
+  // in the first walk — the searches answered, after the walk's waits. Production's searches come long after its boot; the walk
+  // waits until no [board-fit] line has arrived for 20 s (at most 8 minutes), and says how long that took.
+  { const q0 = Date.now(); let last = log.length, quietSince = Date.now();
+    while (Date.now() - q0 < 480000) { await sleep(1000); const tail = log.slice(last); last = log.length; if (/\[board-fit\]/.test(tail)) quietSince = Date.now(); else if (Date.now() - quietSince > 20000) break; }
+    console.log(`boot fit passes settled in ${Math.round((Date.now() - q0) / 1000)} s`); }
 
   const resolution = await resolveBrowserExecutable();
   browser = await puppeteer.launch({ executablePath: resolution.path, headless: "new", pipe: true, protocolTimeout: 240000, args: ["--no-first-run", "--no-default-browser-check"] });
@@ -154,10 +160,12 @@ try {
   const roleHit = await page.$("[data-find-group='roles'] .df__hit");
   if (roleHit) {
     const label = await roleHit.evaluate((e) => e.textContent.trim());
-    await roleHit.click(); await sleep(4000);
+    await roleHit.click();
+    // a role REPLACES the word: the read that counts is the role's without the typed word (the first can still carry it)
+    { const r0 = Date.now(); while (Date.now() - r0 < 25000 && !reads.some((r) => r.at >= t && /subcategory=/.test(r.params) && !/localSearch=/.test(r.params))) await sleep(400); }
     const after = reads.filter((r) => r.at >= t);
-    b = await board();
-    say("dock · role pick", after.length > 0 && b.rows.length > 0, `picked "${label}" · ${after.length} read(s), last ${after.at(-1)?.params?.slice(0, 160)} → ${after.at(-1)?.n} · on screen ${b.rows.length}: ${b.rows.slice(0, 3).map((r) => r.t).join(" | ")}`);
+    b = await waitRows((x) => x.rows.length > 0, 15000);
+    say("dock · role pick", after.some((r) => /subcategory=/.test(r.params) && !/localSearch=/.test(r.params) && r.n > 0) && b.rows.length > 0, `picked "${label}" · ${after.length} read(s), last ${after.at(-1)?.params?.slice(0, 160)} → ${after.at(-1)?.n} · on screen ${b.rows.length}: ${b.rows.slice(0, 3).map((r) => r.t).join(" | ")}`);
   } else say("dock · role pick", false, `no ROLES group for "Backend"`);
   await shot("4-role-pick");
 
@@ -201,9 +209,10 @@ try {
   // 7 · a word nothing matches: the board says so (never a blank page)
   t = Date.now();
   await openFind(); await typeFind("Zyxwvutq");
-  const none = await page.$eval("[data-find-none]", (e) => e.textContent.trim()).catch(() => null);
-  await page.keyboard.press("Enter"); await sleep(3500);
-  b = await board(); rd = lastRead(t);
+  const none = await page.waitForSelector("[data-find-none]", { timeout: 10000 }).then((h) => h.evaluate((e) => e.textContent.trim())).catch(() => null);
+  await page.keyboard.press("Enter");
+  { const r0 = Date.now(); while (Date.now() - r0 < 20000 && !reads.some((r) => r.at >= t && /localSearch=zyxwvutq/i.test(r.params))) await sleep(400); }
+  b = await waitRows((x) => x.rows.length === 0 && x.empty != null, 10000); rd = lastRead(t);
   say("dock · no match", none != null && b.rows.length === 0, `find says ${JSON.stringify(none)} · read search=${JSON.stringify(rd?.search)} → ${rd?.n} · board: ${b.rows.length} rows · empty note ${JSON.stringify(b.empty)}`);
   await shot("7-no-match");
 
@@ -228,6 +237,30 @@ try {
       console.log(`contrast ${theme} ${p} (data-theme=${applied}): ${r.error || `${r.n} violation node(s)`}`);
       for (const x of (r.nodes || []).slice(0, 12)) console.log(`   · ${x.why}  ${x.t.slice(0, 90)}  ${x.html.replace(/\s+/g, " ").slice(0, 100)}`);
       await page.screenshot({ path: path.join(OUT, `c-${theme}-${p.replace(/\//g, "_")}.png`) });
+      // ⭐ 47s · D205 (f): the region ramps' dark flip on the Market and the Profile — each ramp tint / ring resolved as the page
+      // renders it (a probe element inside the plate root), its luminance; in Dusk dark every tint must be dark (≤ 0.2) and the
+      // ink on it must still read (≥ 4.5 : 1), in the light themes the tints stay light (≥ 0.6).
+      if (p === "/app/jobs" || p === "/app/profile") {
+        const ramp = await page.evaluate(() => {
+          const host = document.querySelector(".plate, [data-plate-page]") || document.body;
+          const probe = document.createElement("span"); host.appendChild(probe);
+          const rgb = (v) => { probe.style.color = ""; probe.style.color = v; const c = getComputedStyle(probe).color, m = c.match(/[\d.]+/g); if (!m) return null; const k = /^color\(srgb/.test(c) ? 255 : 1; return m.slice(0, 3).map((x) => Number(x) * k); };   // color-mix() reads as color(srgb 0–1)
+          const lum = (c) => { if (!c) return null; const [r, g, b] = c.map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+          const ink = lum(rgb("var(--pl-ink)"));
+          const out = [];
+          for (let n = 1; n <= 8; n++) for (const k of ["tint", "ring"]) {
+            const c = rgb(`var(--pl-r${n}-${k})`); const L = lum(c);
+            out.push({ v: `--pl-r${n}-${k}`, L: L == null ? null : +L.toFixed(3), inkRatio: L == null || ink == null ? null : +((Math.max(L, ink) + 0.05) / (Math.min(L, ink) + 0.05)).toFixed(2) });
+          }
+          probe.remove();
+          return { ink: ink == null ? null : +ink.toFixed(3), out };
+        });
+        const known = ramp.out.filter((x) => x.L != null);
+        const dark = theme === "dusk-dark";
+        const off = known.filter((x) => (dark ? x.L > 0.2 || x.inkRatio < 4.5 : x.L < 0.6));
+        say(`D205 (f) ramps ${theme} ${p}`, known.length >= 8 && !off.length, `${known.length} ramp colours resolved; ink L ${ramp.ink}; ${off.length ? `off: ${off.map((x) => `${x.v} L ${x.L} ink ${x.inkRatio}:1`).join(", ")}` : dark ? "every tint dark, ink ≥ 4.5 : 1 on each" : "every tint light"}`);
+        reads.push({ ramps: `${theme} ${p}`, ...ramp });
+      }
     }
   }
   fs.writeFileSync(path.join(OUT, "contrast.json"), JSON.stringify(contrast, null, 2));
