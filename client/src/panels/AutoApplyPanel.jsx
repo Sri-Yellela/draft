@@ -1772,8 +1772,8 @@ export function AutoApplyPanel({ user = null } = {}) {
   // blocks, the identity-check banners, the register's heading and lead, the held-before-update banner, tickets out.
   const [workerOpen, setWorkerOpen] = useState(false);
   const lgTabCells = [
-    // ⛔ owner 12-02: the key line is gone — its symbols sit in their cells (▧ needs you · ⬚ not yet sent · □ underway · ■ done)
-    ...TRACKER_FILTERS.map(([id, label]) => ({ key: id, label: `${{ needs: "▧ ", ready: "⬚ ", progress: "□ ", sent: "■ " }[id] || ""}${id === "all" ? "APPLICATIONS" : label.toUpperCase()}`, value: fcounts[id] ?? 0,
+    // ⛔ owner 12-02: the area nav's views are gone — their icons sit in their cells (needs · progress · sent · replies)
+    ...TRACKER_FILTERS.map(([id, label]) => ({ key: id, icon: { needs: "needs", progress: "progress", sent: "sent", replies: "replies" }[id], label: id === "all" ? "APPLICATIONS" : label.toUpperCase(), value: fcounts[id] ?? 0,
       tone: id === "needs" && fcounts.needs ? "clay" : undefined, pressed: homeTab === "apps" && filter === id,
       aria: `${fcounts[id] ?? 0} ${id === "all" ? "applications" : label.toLowerCase()} — show them`,
       onClick: () => { setHomeTab("apps"); setListView("table"); setFilter(id); }, attrs: { "data-home-tab": id } })),

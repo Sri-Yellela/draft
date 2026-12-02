@@ -365,7 +365,13 @@ const LEDGER_AREA_VIEWS = [
   { id: "replies", cell: "replied", label: "Replies", href: "/app/auto-apply", icon: "replies" },
 ];
 const ledgerCell = (cell) => document.querySelector(`[data-ledger-count="${cell}"] button`);
+// ⛔ owner 12-02 ("the top bar … Needs you · In progress · Sent · Replies, this is the one i wanted gone and their symbols and function
+// transferred over inside the statbox"): Home's area nav draws no views now — the stat box's cells carry their icons and filter.
 function LedgerAreaNav({ onHome }) {
+  return <ShellAreaNav area="Home" onHome={onHome} />;
+}
+// eslint-disable-next-line no-unused-vars
+function LedgerAreaNavViews({ onHome }) {
   const [current, setCurrent] = useState(null);
   useEffect(() => {
     if (typeof MutationObserver === "undefined") return undefined;

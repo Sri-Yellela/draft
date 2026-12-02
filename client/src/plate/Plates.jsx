@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { plateState } from "./PlateState.jsx";
 import { Kickers } from "./Marks.jsx";
 import { usePlateMotion } from "./motion.js";
+import { Icon } from "./icons.jsx";
 
 /** A page title with its clay full stop ("The market."). Wraps, never clips (R2). */
 export function PageTitle({ children, id, stop = true, as: Tag = "h1" }) {
@@ -19,7 +20,7 @@ export function StatsStrip({ cells = [], label, ...s }) {
       {cells.map((c) => {
         const body = <>
           <span className="pl-stats__num">{c.value == null ? "—" : typeof c.value === "number" ? c.value.toLocaleString("en-US") : c.value}</span>
-          <span className="pl-label">{c.label}</span>
+          <span className="pl-label">{c.icon ? <Icon name={c.icon} size={14}/> : null}{c.label}</span>
         </>;
         // 47h (D200 Rule 2 — every number answers): a cell with `href` is a link, with `onClick` a button (`pressed` = the
         // filter it set is on); the look is the cell's. Without either, the markup is unchanged.

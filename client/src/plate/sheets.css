@@ -142,9 +142,16 @@
 /* ⭐ owner 12-02 · Home flipped: the key line on top, the tabs (65 %) beside the apply worker (35 %), the applications under them */
 .pl-lg-top { display: grid; grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); gap: 20px; align-items: start; margin-top: 12px; margin-bottom: 16px; }
 .pl-lg-tabsbox { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.pl-lg-tabsbox .pl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-self: stretch; }
-.pl-lg-tabsbox .pl-stats__cell:nth-child(4n + 1) { border-left: 0; }
-.pl-lg-tabsbox .pl-stats__cell:nth-child(n + 5) { border-top: var(--pl-border); }
+/* ⛔ owner 12-02: each cell a depth box (the current one deeper), the names at 75 % of the numbers */
+.pl-lg-tabsbox .pl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-self: stretch; border: 0; background: transparent; overflow: visible; padding: 0 6px 6px 0; }
+.pl-lg-tabsbox .pl-stats__cell, .pl-lg-tabsbox .pl-stats__cell + .pl-stats__cell { border: var(--pl-border); border-radius: var(--pl-r-small); background: var(--pl-card); box-shadow: var(--pl-s3);
+  transition: box-shadow .15s ease, transform .15s ease; }
+.pl-lg-tabsbox .pl-stats__cell:hover { box-shadow: var(--pl-s4); transform: translate(-1px, -1px); }
+.pl-lg-tabsbox .pl-stats__cell:has([aria-pressed="true"]) { box-shadow: var(--pl-s6); transform: translate(-3px, -3px); }
+.pl-lg-tabsbox .pl-stats__act { border-radius: inherit; }
+.pl-lg-tabsbox .pl-stats__act[aria-pressed="true"] { outline: 0; }
+.pl-lg-tabsbox .pl-stats .pl-label { font-size: calc(var(--pl-t-card) * .75); line-height: 1.1; display: inline-flex; align-items: center; gap: 6px; }
+@media (prefers-reduced-motion: reduce) { .pl-lg-tabsbox .pl-stats__cell { transition: none; } }
 .pl-lg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   --pl-map-card: var(--pl-card); --pl-map-ink: var(--pl-ink); --pl-map-muted: var(--pl-muted); }
 .pl-lg-tools .pl-finder__rolefind { position: relative; left: auto; top: auto; width: auto; flex: 1 1 240px; max-width: 420px; }
@@ -157,7 +164,8 @@
 .pl-datepick__clear:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
 .pl-datepick__pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; background: var(--pl-card); color: var(--pl-ink); border: var(--pl-border); border-radius: var(--pl-r-q); box-shadow: var(--pl-s1); font-family: var(--pl-sans); }
 .pl-datepick__pop .dbx-depth { box-shadow: none; border-radius: var(--pl-r-small); }
-.pl-datepick__pop [data-rm-day]:not([data-rm-day=""]):hover { background: var(--pl-paper-hover); }
+/* ⭐ owner 12-02: a day under the pointer is highlighted (the picked one keeps its clay) */
+.pl-datepick__pop [data-rm-day]:not([data-rm-day=""]):not([data-rm-sel]):hover { background: var(--pl-paper-hover); }
 .pl-lg-icon { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 /* ⛔ owner 12-02: in the tab cells the name sits beside its number */
 .pl-lg-tabsbox .pl-stats__act, .pl-lg-tabsbox .pl-stats__cell:not([data-act]) { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; }
@@ -190,9 +198,6 @@
 @media (max-width: 900px) {
   .pl-lg-top { grid-template-columns: minmax(0, 1fr); }
   .pl-lg-tabsbox .pl-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .pl-lg-tabsbox .pl-stats__cell:nth-child(4n + 1) { border-left: var(--pl-border); }
-  .pl-lg-tabsbox .pl-stats__cell:nth-child(2n + 1) { border-left: 0; }
-  .pl-lg-tabsbox .pl-stats__cell:nth-child(n + 3) { border-top: var(--pl-border); }
 }
 .pl-ledgerpage > .dh-page > section, .pl-ledgerpage > .dh-page > .pl-hero { width: 100%; }
 .pl-ledgerpage > .dh-page > :not(section):not(.pl-hero) { margin-left: var(--pl-gutter); margin-right: var(--pl-gutter); }

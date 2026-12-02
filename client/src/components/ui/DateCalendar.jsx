@@ -134,12 +134,13 @@ export function DateCalendar({ value, onChange, onClose, theme, markers = {}, on
             <div key={i}
               data-rm-day={day ? isoForDay(view.year, view.month, day) : ""}
               data-rm-marked={mark ? String(mark) : ""}
+              data-rm-sel={sel ? "" : undefined}
               title={mark ? `${mark} application${mark === 1 ? "" : "s"} on this date` : undefined}
               style={{
                 textAlign:"center", fontSize:ts(11), padding:"6px 2px", borderRadius:6,
                 cursor:day ? "pointer" : "default", userSelect:"none",
                 color:sel ? (theme.onAccent || "var(--c-on-accent)") : tod ? theme.accentText : day ? theme.text : "transparent",
-                background:sel ? theme.accent : "transparent",
+                background:sel ? theme.accent : undefined,
                 border:tod && !sel ? `1px solid ${theme.accent}` : "1px solid transparent",
                 fontWeight:sel || tod || mark ? 700 : 400,
                 position:"relative",
