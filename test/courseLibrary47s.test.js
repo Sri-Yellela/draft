@@ -18,7 +18,11 @@ test("P2: five new courses, every one valid, every one with walkable lessons and
     assert.deepEqual(courseProblems(c), [], c.id);
     const ls = c.sections.flatMap((s) => s.lessons);
     assert.ok(ls.filter((l) => l.steps.length).length >= 2, `${c.id}: at least two walkable lessons`);
-    assert.ok(ls.length > ls.filter((l) => l.steps.length).length, `${c.id}: the rest of the outline is listed, not hidden`);
+    // ⭐ 47s coverage run (12-02): the courses are being written out in full, so the pin is what it meant — the served outline lists
+    // every lesson, written or not (it used to require some lessons to still be unwritten)
+    _resetCourses();
+    const served = visibleCourses({ drafts: true }).find((v) => v.course.id === c.id);
+    assert.equal(courseOutline(null, null, served).total, ls.length, `${c.id}: the whole outline is listed, not hidden`);
     assert.ok(c.kicker && !/region III, algorithms/.test(c.kicker), `${c.id}: its own kicker`);
     for (const l of ls) for (const id of l.playground) assert.ok(problems.has(id), `${c.id}/${l.id}: Playground item ${id} exists`);
   }
