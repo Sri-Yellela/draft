@@ -20,7 +20,7 @@ import { REJECTION_REASONS, REJECTION_NOTE_MAX, RESPONSE_OUTCOME, RESPONSE_LABEL
 import { C } from "../styles/colorTokens.js";
 import { markStyle } from "../styles/mark.js";
 // U6 · the tree's search is the shared one (PanelControls), never redrawn.
-import { PanelSearch } from "../components/ui/PanelControls.jsx";
+import { PanelSearch, DateFilterButton } from "../components/ui/PanelControls.jsx";
 import WaitingLine from "../components/WaitingLine.jsx";
 import AutoSettingsDrawer from "../components/AutoSettingsDrawer.jsx";
 import DraftHouseTree, { Branch, RunCard } from "../components/DraftHouseTree.jsx";
@@ -702,6 +702,7 @@ export function AutoApplyPanel({ user = null } = {}) {
   const [filter, setFilter] = useState("all");
   const [q, setQ] = useState("");
   const [period, setPeriod] = useState("any");
+  const [onDate, setOnDate] = useState("");   // ⭐ owner 12-02: the Database's calendar — one day, "YYYY-MM-DD" (local), or none
   // D149: the search and the period sit behind the filter row's last button, Search (not on the sketch's first screen).
   const [findOpen, setFindOpen] = useState(false);
   // D149 (11-03): the table opens in the sketch's order — what needs you first (status), every header still sorts.
@@ -775,7 +776,10 @@ export function AutoApplyPanel({ user = null } = {}) {
   // ⭐ D146 · THE TABLE: one row per job — the nodes and The Table's history, merged (lib/trackerRows.js).
   const rows = trackerRows({ nodes, history, now });
   const periodDays = TRACKER_PERIODS.find(p => p[0] === period)?.[2] ?? null;
-  const shownRows = sortRows(trackerView(rows, { filter, q, periodDays, now }), sort);
+  const dayOf = (ms) => { if (!ms) return ""; const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const shownRows = sortRows(trackerView(rows, { filter, q, periodDays, now }), sort).filter(r => !onDate || dayOf(r.at) === onDate);
+  const dateMarkers = {};
+  for (const r of rows) { const k = dayOf(r.at); if (k) dateMarkers[k] = (dateMarkers[k] || 0) + 1; }
   const fcounts = filterCounts(rows);
   const summary = homeSummary(rows, now);
   const ready = readyToSend(rows);
@@ -1599,7 +1603,7 @@ export function AutoApplyPanel({ user = null } = {}) {
             <JobWorkspacePanel jobId={sideJob} embedded />
           </aside>
         ) : (
-          <DraftHouseTree view={view.filter(v => v.run.future || (v.items || []).length > 0)} open={open} onOpen={step} onBubble={(node) => openRow(node.key)} head={timelineHead}
+          <DraftHouseTree view={view.filter(v => !v.run.future && (v.items || []).length > 0)} open={open} onOpen={step} onBubble={(node) => openRow(node.key)} head={timelineHead}
             renderRunBranch={renderRunBranch}
             nextLine={fullAuto ? "Next look. Good matches are sent for you." : "Next look. You'll get one email with the picks."}
             empty={!view.some(v => !v.run.future) ? <p className="dht-empty">No runs yet. Each run's picks show here as they are made.</p> : null}
@@ -1782,6 +1786,7 @@ export function AutoApplyPanel({ user = null } = {}) {
       <button type="button" className="pl-register__barbtn" data-import-open="" aria-pressed={importing} onClick={() => setImporting(v => !v)}>Import CSV</button>
       <button type="button" className="pl-register__barbtn" data-export-kind="csv" disabled={!csvRows.length} title="Download the rows shown as a CSV"
         onClick={() => saveText(csvName(), historyToCsv(csvRows))}>Export CSV</button>
+      <button type="button" className="pl-register__barbtn" data-export-kind="excel" title="Download every application as an Excel workbook" onClick={exportExcel}>Export Excel</button>
     </>
   );
   const lgList = listView === "sheet" ? <div>{fullSheet}</div> : homeTab === "inbox" ? <div>{inboxEl}</div> : (
@@ -1805,6 +1810,9 @@ export function AutoApplyPanel({ user = null } = {}) {
               {lgSorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             <select className="pl-q-select pl-lg-sort" aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
               {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
+            {/* ⭐ owner 12-02: the pre-Atlas Database's calendar — pick a day; days with applications are dotted */}
+            <DateFilterButton theme={theme} value={onDate} markers={dateMarkers} onChange={setOnDate} onClear={() => setOnDate("")}
+              format={(iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} portalKey="home-date" label="Pick a date"/>
           </> : null}
           <span className="pl-grow"/>
           <button type="button" className="pl-btn pl-btn--primary pl-lg-runbtn" data-run-now="" disabled={held || runNowState.busy || !runBar} onClick={runNow}
