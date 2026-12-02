@@ -22,41 +22,41 @@
 | `sql-and-databases` | Databases & storage | SQL and databases | — | 0 / 310 | 📘 course, not runnable |
 | `shell-scripting` | Operating systems & concurrency | Shell scripting | — | 0 / 4 | 📘 course, not runnable |
 | `concurrency` | Operating systems & concurrency | Concurrency | — | 0 / 9 | 📘 course, not runnable |
-| `topological-sort` | DSA | Topological sort | #39, #60, #115 | 43 / 43 | 🟡 3 items (2 scenario) |
-| `union-find` | DSA | Union-find | #41, #42, #75 | 88 / 88 | 🟡 3 items (1 scenario) |
-| `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #44, #61 | 46 / 46 | 🟡 2 items (1 scenario) |
-| `network-flow-and-matching` | DSA | Network flow and matching | #74 | 11 / 11 | 🟡 1 item (1 scenario) |
-| `graph-structure` | DSA | Graph structure (components, bridges, cycles) | #73, #115 | 12 / 12 | 🟡 2 items (2 scenario) |
-| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #31, #32, #76, #116 | 108 / 108 | 🟡 4 items (2 scenario) |
+| `topological-sort` | DSA | Topological sort | #39, #60, #115, #131, #143 | 43 / 43 | 🟢 covered |
+| `union-find` | DSA | Union-find | #42, #75, #132, #144 | 86 / 86 | 🟢 covered |
+| `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #44, #61, #133, #145 | 50 / 50 | 🟢 covered |
+| `network-flow-and-matching` | DSA | Network flow and matching | #74, #134, #141 | 11 / 11 | 🟢 covered |
+| `graph-structure` | DSA | Graph structure (components, bridges, cycles) | #73, #115, #135 | 13 / 13 | 🟢 covered |
+| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #31, #32, #76, #116, #136 | 110 / 110 | 🟢 covered |
 | `tries` | DSA | Tries | #29, #67, #94, #118 | 62 / 62 | 🟢 covered |
-| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #49, #50, #63, #117 | 52 / 52 | 🟡 4 items (2 scenario) |
+| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #49, #50, #63, #117, #142 | 52 / 52 | 🟢 covered |
 | `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #7, #8, #64, #91, #104, #107, #128 | 170 / 170 | 🟢 covered |
 | `queues-and-ring-buffers` | DSA | Queues and ring buffers | #9, #10, #57, #92, #108 | 46 / 46 | 🟢 covered |
-| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #27, #28, #61, #65, #66, #93, #119, #124 | 144 / 144 | 🟢 covered |
-| `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #25, #26, #77, #97, #120 | 54 / 54 | 🟢 covered |
-| `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #13, #14, #78, #95, #121 | 60 / 60 | 🟢 covered |
-| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79 | 45 / 45 | 🟡 3 items (1 scenario) |
+| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #27, #28, #61, #65, #66, #93, #119, #124, #145 | 144 / 144 | 🟢 covered |
+| `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #25, #26, #77, #97, #120, #139 | 52 / 52 | 🟢 covered |
+| `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #13, #14, #78, #95, #121, #146 | 58 / 58 | 🟢 covered |
+| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79, #137, #146 | 47 / 47 | 🟢 covered |
 | `game-theory` | Math & probability | Game theory | #70, #106, #122 | 27 / 27 | 🟢 covered |
-| `backtracking` | DSA | Backtracking | #33, #34, #80, #118 | 100 / 100 | 🟡 4 items (2 scenario) |
-| `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127 | 539 / 539 | 🟢 covered |
+| `backtracking` | DSA | Backtracking | #33, #34, #80, #118, #134, #138 | 99 / 99 | 🟢 covered |
+| `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147 | 537 / 537 | 🟢 covered |
 | `sliding-window` | DSA | Sliding window | #5, #6, #57, #89, #92, #109, #120 | 120 / 120 | 🟢 covered |
-| `prefix-sums` | DSA | Prefix sums | #11, #12, #64, #84, #90, #127 | 155 / 155 | 🟢 covered |
+| `prefix-sums` | DSA | Prefix sums | #11, #12, #64, #84, #90, #127, #136 | 155 / 155 | 🟢 covered |
 | `two-pointers` | DSA | Two pointers | #3, #4, #64, #88, #95, #110 | 168 / 168 | 🟢 covered |
 | `binary-search` | DSA | Binary search | #15, #16, #79, #81, #98, #123 | 130 / 130 | 🟢 covered |
 | `intervals` | DSA | Intervals | #19, #20, #65, #100, #124 | 12 / 12 | 🟢 covered |
 | `trees-and-tree-traversal` | DSA | Trees and tree traversal | #23, #24, #77, #82, #96, #125 | 125 / 125 | 🟢 covered |
-| `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #37, #58, #59, #73, #74, #115 | 80 / 80 | 🟡 6 items (5 scenario) |
-| `divide-and-conquer` | DSA | Divide and conquer | #35, #36, #83, #114 | 39 / 39 | 🟡 4 items (2 scenario) |
+| `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #37, #58, #59, #73, #74, #115, #133, #141, #143 | 77 / 77 | 🟢 covered |
+| `divide-and-conquer` | DSA | Divide and conquer | #35, #36, #83, #114, #139 | 41 / 41 | 🟢 covered |
 | `greedy-algorithms` | DSA | Greedy algorithms | #47, #48, #84, #99, #108, #126 | 229 / 229 | 🟢 covered |
-| `bit-manipulation` | DSA | Bit manipulation | #21, #22, #85, #111 | 88 / 88 | 🟡 4 items (2 scenario) |
+| `bit-manipulation` | DSA | Bit manipulation | #21, #22, #85, #111, #138, #147 | 91 / 91 | 🟢 covered |
 | `number-theory` | Math & probability | Number theory | #68, #86, #106, #112 | 60 / 60 | 🟢 covered |
 | `combinatorics-and-probability` | Math & probability | Combinatorics and probability | #69, #105, #127 | 29 / 29 | 🟢 covered |
 | `math-and-geometry` | Math & probability | Math and geometry | #53, #86, #103, #113 | 238 / 238 | 🟢 covered |
-| `sorting` | DSA | Sorting | #17, #18, #65, #66, #83, #88, #110, #124, #130 | 90 / 90 | 🟢 covered |
-| `matrix-and-grids` | DSA | Matrices and grids | #58, #59, #69, #72, #101, #118, #128 | 56 / 56 | 🟢 covered |
+| `sorting` | DSA | Sorting | #17, #18, #65, #66, #83, #88, #110, #124, #130 | 88 / 88 | 🟢 covered |
+| `matrix-and-grids` | DSA | Matrices and grids | #58, #59, #69, #72, #101, #118, #128, #144, #145 | 56 / 56 | 🟢 covered |
 | `simulation` | DSA | Simulation | #71, #99, #104, #107, #108, #113, #116, #129 | 69 / 69 | 🟢 covered |
-| `state-machines-and-parsing` | DSA | State machines and parsing | #51, #52, #71, #129 | 2 / 2 | 🟡 4 items (2 scenario) |
-| `arrays-and-hashing` | DSA | Arrays and hashing | #1, #2, #66, #87, #109, #111, #120, #130 | 359 / 359 | 🟢 covered |
+| `state-machines-and-parsing` | DSA | State machines and parsing | #51, #52, #71, #129, #140 | 5 / 5 | 🟢 covered |
+| `arrays-and-hashing` | DSA | Arrays and hashing | #1, #2, #66, #87, #109, #111, #120, #130, #131, #146 | 356 / 356 | 🟢 covered |
 <!-- /coverage:concepts -->
 
 **Atlas DSA course sections → concept ids** (the course's own outline; same ids, no second names): Foundations → (complexity, big-o — ⬜ no concept row yet) · Arrays and strings → `arrays-and-hashing`, `two-pointers`, `sliding-window`, `string-matching-and-rolling-hashes` · Linked lists → `linked-lists-and-fast-slow-pointers` · Stacks and queues → `stacks-and-monotonic-stacks`, `queues-and-ring-buffers` · Hashing → `arrays-and-hashing` · Trees → `trees-and-tree-traversal`, `binary-search-trees-and-balanced-trees`, `tries`, `segment-trees-and-fenwick-trees` · Heaps → `heaps-and-priority-queues` · Graphs → `graphs-bfs-and-dfs`, `topological-sort`, `union-find`, `shortest-paths-and-spanning-trees` · Sorting and searching → `sorting`, `binary-search` · Greedy choices → `greedy-algorithms`, `intervals` · Backtracking → `backtracking` · Dynamic programming → `dynamic-programming`.
@@ -68,8 +68,8 @@
 |---|---|---|---|---|
 | Databases & storage | 1 | 0 | 0 | 0 / 310 |
 | Operating systems & concurrency | 2 | 0 | 0 | 0 / 13 |
-| DSA | 30 | 30 | 69 | 3257 / 3257 |
-| OOD / low-level design | 1 | 1 | 1 | 45 / 45 |
+| DSA | 30 | 30 | 85 | 3255 / 3255 |
+| OOD / low-level design | 1 | 1 | 3 | 47 / 47 |
 | Math & probability | 4 | 4 | 11 | 354 / 354 |
 | System design · distributed systems · operations · behavioural | — | — | — | the course library (§3c — not LeetCode-shaped) |
 <!-- /coverage:domains -->
@@ -93,12 +93,12 @@ Roles from content/atlas/roles.json (14) + the IC4 set. "Concepts needed" is fil
 <!-- coverage:paths -->
 | Path | Kind | Stops | Stops with an item | Items |
 |---|---|---|---|---|
-| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 103 |
-| Backend engineer (`backend`) | role | 13 | 13 | 67 |
-| Data engineer (`data`) | role | 10 | 10 | 53 |
-| Machine learning engineer (`ml`) | role | 10 | 10 | 56 |
-| Infrastructure / SRE (`infra`) | role | 11 | 11 | 49 |
-| Systems engineer (`systems`) | role | 10 | 10 | 42 |
+| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 115 |
+| Backend engineer (`backend`) | role | 13 | 13 | 76 |
+| Data engineer (`data`) | role | 10 | 10 | 61 |
+| Machine learning engineer (`ml`) | role | 10 | 10 | 65 |
+| Infrastructure / SRE (`infra`) | role | 11 | 11 | 57 |
+| Systems engineer (`systems`) | role | 10 | 10 | 50 |
 <!-- /coverage:paths -->
 
 ## 3c · The course library (content/atlas/courses + content/atlas/library-groups.json — the fan-out, P2)
@@ -125,7 +125,7 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 ## 5 · draft items (the problems we serve)
 
 <!-- coverage:items -->
-130 items in 5 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent); 6 v1 items superseded by their scenario rewrite (listed, not served in the list).
+147 items in 6 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent); 7 v1 items superseded by their scenario rewrite (listed, not served in the list).
 
 | # | draft id | Concepts | Diff | Primary reference | Covers | Format | Batch |
 |---|---|---|---|---|---|---|---|
@@ -169,7 +169,7 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 | 38 | `count-the-islands` → `dry-land-after-the-flood` | `graphs-bfs-and-dfs` | medium | `number-of-islands` | 1 | v1 statement | v1 ✅ |
 | 39 | `the-trusted-one` | `topological-sort` | easy | `find-the-town-judge` | 1 | v1 statement | v1 ✅ |
 | 40 | `course-order` → `deploy-order` | `topological-sort` | medium | `course-schedule-ii` | 1 | v1 statement | v1 ✅ |
-| 41 | `is-there-a-path` | `union-find` | easy | `find-if-path-exists-in-graph` | 1 | v1 statement | v1 ✅ |
+| 41 | `is-there-a-path` → `in-the-same-group` | `union-find` | easy | `find-if-path-exists-in-graph` | 1 | v1 statement | v1 ✅ |
 | 42 | `the-extra-edge` | `union-find` | medium | `redundant-connection` | 1 | v1 statement | v1 ✅ |
 | 43 | `signal-delay` → `cheapest-delivery` | `shortest-paths-and-spanning-trees` | medium | `network-delay-time` | 1 | v1 statement | v1 ✅ |
 | 44 | `cheapest-wiring` | `shortest-paths-and-spanning-trees` | medium | `min-cost-to-connect-all-points` | 1 | v1 statement | v1 ✅ |
@@ -259,6 +259,23 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 | 128 | `largest-clear-patch` | `matrix-and-grids` `stacks-and-monotonic-stacks` | hard | `maximal-rectangle` | 3 | scenario | v5 ✅ |
 | 129 | `set-the-type` | `simulation` `state-machines-and-parsing` | hard | `text-justification` | 2 | scenario | v5 ✅ |
 | 130 | `smallest-free-ticket-number` | `arrays-and-hashing` `sorting` | hard | `first-missing-positive` | 3 | scenario | v5 ✅ |
+| 131 | `where-the-trip-ends` | `topological-sort` `arrays-and-hashing` | easy | `destination-city` | 2 | scenario | v6 ✅ |
+| 132 | `in-the-same-group` | `union-find` | easy | `find-if-path-exists-in-graph` | 2 | scenario | v6 ✅ |
+| 133 | `fewest-hops-between-stations` | `shortest-paths-and-spanning-trees` `graphs-bfs-and-dfs` | easy | `open-the-lock` | 2 | scenario | v6 ✅ |
+| 134 | `can-everyone-get-a-shift` | `network-flow-and-matching` `backtracking` | easy | `maximum-number-of-accepted-invitations` | 1 | scenario | v6 ✅ |
+| 135 | `the-hub-airport` | `graph-structure` | easy | `find-center-of-star-graph` | 2 | scenario | v6 ✅ |
+| 136 | `how-many-scored-lower` | `segment-trees-and-fenwick-trees` `prefix-sums` | easy | `how-many-numbers-are-smaller-than-the-current-number` | 2 | scenario | v6 ✅ |
+| 137 | `car-park-barrier` | `designing-data-structures` | easy | `design-parking-system` | 2 | scenario | v6 ✅ |
+| 138 | `times-on-the-led-clock` | `backtracking` `bit-manipulation` | easy | `binary-watch` | 3 | scenario | v6 ✅ |
+| 139 | `balance-the-sorted-list` | `divide-and-conquer` `binary-search-trees-and-balanced-trees` | easy | `convert-sorted-array-to-binary-search-tree` | 2 | scenario | v6 ✅ |
+| 140 | `capitals-done-right` | `state-machines-and-parsing` | easy | `detect-capital` | 3 | scenario | v6 ✅ |
+| 141 | `most-water-through-the-pipes` | `network-flow-and-matching` `graphs-bfs-and-dfs` | medium | `maximum-number-of-accepted-invitations` | 1 | scenario | v6 ✅ |
+| 142 | `repeat-the-pattern` | `string-matching-and-rolling-hashes` | medium | `repeated-string-match` | 3 | scenario | v6 ✅ |
+| 143 | `an-unknown-alphabet` | `topological-sort` `graphs-bfs-and-dfs` | hard | `alien-dictionary` | 3 | scenario | v6 ✅ |
+| 144 | `islands-as-the-tide-drops` | `union-find` `matrix-and-grids` | hard | `number-of-islands-ii` | 3 | scenario | v6 ✅ |
+| 145 | `wading-across-at-low-water` | `shortest-paths-and-spanning-trees` `heaps-and-priority-queues` `matrix-and-grids` | hard | `swim-in-rising-water` | 3 | scenario | v6 ✅ |
+| 146 | `cache-that-keeps-the-favourites` | `designing-data-structures` `arrays-and-hashing` `linked-lists-and-fast-slow-pointers` | hard | `lfu-cache` | 3 | scenario | v6 ✅ |
+| 147 | `smallest-team-for-the-job` | `bit-manipulation` `dynamic-programming` | hard | `smallest-sufficient-team` | 3 | scenario | v6 ✅ |
 <!-- /coverage:items -->
 
 ## 6 · The full LeetCode reference set (the coverage checklist)
@@ -270,8 +287,8 @@ The LeetCode problems are the **reference list** that every concept and variant 
 |---|---|
 | Reference problems in the snapshot | 4128 (fetched 2026-12-01; 792 Premium; 3563 with a walkccc reference) |
 | Landed on a draft item | 3656 (88.6 %) |
-| …named directly by an item's `covers` | 246 |
-| …landed on a scenario-format item | 3569 (86.5 %) |
+| …named directly by an item's `covers` | 271 |
+| …landed on a scenario-format item | 3607 (87.4 %) |
 | Gaps (concept has no served item) | 472 — `sql-and-databases` 310 · `shell-scripting` 4 · `concurrency` 9 · `untagged` 149 |
 | By difficulty (landed / total) | easy 805 / 979 · medium 1944 / 2154 · hard 907 / 995 |
 
@@ -297,3 +314,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run, batch v3)** — 12 scenario items, one for each concept that had none: union-find (customer records), Fenwick tree (cheaper later), search-tree order (k-th ticket), linked lists (both ends of a playlist), design (settings as of a moment), backtracking (spend a budget exactly), search on the answer (slowest packing rate), tree diameter (hand-off chain), divide and conquer (surprising pairs), greedy (delivery loop start), bits (switch flips), geometry (stakes on a line) — 3 hard, 8 medium, 1 easy; agent-approved after checkProblems (86 items, every JS + Python solution passes). Reference problems on a scenario item: 1,478 → 2,536 (35.8 % → 61.4 %); every DSA concept now has at least one scenario item.
 - **12-02 (47s coverage run, batch v4)** — the EASY rung, 20 scenario items: arrays (first badge seen twice) · two pointers (merge two rosters) · sliding window (best run of days) · prefix sums (balance point) · stacks (typed with backspaces) · queues (calls in the last three seconds) · heaps (k-th loudest so far) · tries (how many start with it) · linked lists (merge two queues of orders) · trees (mirror the chart) · ordered trees (nearest locker) · search (first broken build) · greedy (change at the stall) · intervals (seat ranges) · matrices (both diagonals) · DP (cheapest way up) · math (spreadsheet column number) · simulation (scorekeeper's sheet) · combinatorics (number triangle row) · game theory (the number game); agent-approved (106 items, every JS + Python solution passes). On a scenario item: 2,536 → 3,162 (61.4 % → 76.6 %); 🟢 covered (easy + medium + hard scenarios): dynamic programming, prefix sums, sorting.
 - **12-02 (47s coverage run, batch v5)** — the HARD and MEDIUM rungs, 24 scenario items: medium — stacks (carts on one track) · queues (the council vote) · sliding window (longest run after repaints) · two pointers (three that cancel out) · bits (two names, no shared letter) · number theory (prime locker codes) · math (multiply on paper) · divide and conquer (every way to bracket it) · graph structure (rooms you can always leave) · Fenwick (most recent tools first); easy — string matching (the same ring); hard — tries (words on the letter grid) · heaps (the running middle) · ordered sets (near-duplicate readings) · linked lists (reverse in batches) · game theory (take one, two or three) · search (the middle of two sorted logs) · intervals (the tightest shift) · trees (the best chain of profits) · greedy (sweets for the class) · combinatorics (line-ups with k pairs out of order) · matrices (the largest clear patch) · simulation (set the type) · arrays (the smallest free ticket number); agent-approved (130 items, every JS + Python solution passes). On a scenario item: 3,162 → 3,569 (76.6 % → 86.5 %); 🟢 22 concepts.
+- **12-02 (47s coverage run, batch v6)** — the last missing rungs, 17 scenario items: easy — where the trip ends (topological) · in the same group? (union-find) · fewest hops between stations (shortest paths + BFS) · can everyone get a shift? (matching) · the hub airport (graph structure) · how many scored lower (Fenwick / counting) · the car-park barrier (design) · times on the LED clock (backtracking) · hang a sorted list evenly (divide and conquer) · capitals done right (state machines); medium — the most water through the pipes (max flow) · repeat the pattern until it fits (KMP); hard — an unknown alphabet (topological) · islands as the tide drops (union-find) · wading across at low water (bottleneck shortest path) · a cache that keeps the favourites (LFU design) · the smallest team for the job (bitmask DP); agent-approved (147 items, every JS + Python solution passes). **🟢 all 35 runnable concepts are covered at easy + medium + hard.** On a scenario item: 3,569 → 3,607 (87.4 %). The remaining gaps are the course-taught concepts (SQL 310, concurrency 9, shell 4) and 149 untagged references.

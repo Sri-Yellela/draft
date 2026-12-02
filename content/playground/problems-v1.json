@@ -6440,7 +6440,8 @@
       ],
       "covers": [
         "find-if-path-exists-in-graph"
-      ]
+      ],
+      "supersededBy": "in-the-same-group"
     },
     {
       "id": "the-extra-edge",

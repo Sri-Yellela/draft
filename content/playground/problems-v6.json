@@ -1,0 +1,3709 @@
+{
+  "version": 6,
+  "note": "Playground batch 6 (owner 12-01 scenario format): the last missing rungs — every runnable concept at easy, medium and hard. Every expected answer comes from a written brute-force oracle or a slow reference class (scripts/playground/problems*.mjs). Served once content/playground/approvals.json lists version 6.",
+  "problems": [
+    {
+      "id": "where-the-trip-ends",
+      "n": 131,
+      "title": "Where the trip ends",
+      "alsoKnownAs": "Destination City",
+      "leetcode": "destination-city",
+      "difficulty": "easy",
+      "pattern": "topological-sort",
+      "statement": [
+        "Write `lastStop(tickets)`: return the city that appears as a `to` and never as a `from`."
+      ],
+      "examples": [
+        {
+          "input": "tickets = [[\"London\", \"New York\"], [\"New York\", \"Lima\"], [\"Lima\", \"Sao Paulo\"]]",
+          "output": "\"Sao Paulo\"",
+          "explanation": "London → New York → Lima → Sao Paulo."
+        },
+        {
+          "input": "tickets = [[\"B\", \"C\"], [\"D\", \"B\"], [\"C\", \"A\"]]",
+          "output": "\"A\"",
+          "explanation": "B → C → D → A: A."
+        }
+      ],
+      "constraints": [
+        "1 ≤ tickets.length ≤ 100"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "lastStop",
+        "py": "last_stop"
+      },
+      "params": [
+        "tickets"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function lastStop(tickets) {\n  \n}\n",
+        "py": "def last_stop(tickets):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  "London",
+                  "New York"
+                ],
+                [
+                  "New York",
+                  "Lima"
+                ],
+                [
+                  "Lima",
+                  "Sao Paulo"
+                ]
+              ]
+            ],
+            "expected": "Sao Paulo"
+          },
+          {
+            "args": [
+              [
+                [
+                  "B",
+                  "C"
+                ],
+                [
+                  "D",
+                  "B"
+                ],
+                [
+                  "C",
+                  "A"
+                ]
+              ]
+            ],
+            "expected": "A"
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  "A",
+                  "Z"
+                ]
+              ]
+            ],
+            "expected": "Z"
+          },
+          {
+            "args": [
+              [
+                [
+                  "x",
+                  "y"
+                ],
+                [
+                  "w",
+                  "x"
+                ],
+                [
+                  "y",
+                  "z"
+                ],
+                [
+                  "v",
+                  "w"
+                ]
+              ]
+            ],
+            "expected": "z"
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**For each arrival city, check every ticket** for a departure: O(n²).",
+          "**The turn.** Put every departure city in a set; the arrival city not in the set is the end. In dependency terms, it's the one stop with nothing after it."
+        ],
+        "time": "O(n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Check every ticket per city",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "A set of departures",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function lastStop(tickets) {\n  const leaves = new Set(tickets.map((t) => t[0]));\n  for (const [, to] of tickets) if (!leaves.has(to)) return to;\n  return \"\";\n}\n",
+          "py": "def last_stop(tickets):\n    leaves = {f for f, _ in tickets}\n    for _, to in tickets:\n        if to not in leaves:\n            return to\n    return \"\"\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A travel agent's printer jammed and the tickets of a one-way trip came out shuffled. Each ticket is [from, to]. The trip never visits a city twice, so it has exactly one city you fly into and never leave: the destination."
+      ],
+      "teach": {
+        "learn": "In any chain of 'this comes before that', the end is the item that nothing comes after — the first thing an ordering by dependencies looks for (from the other end).",
+        "realWorld": [
+          "Finding the final step in a workflow, the leaf services in a call chain, and sinks in data pipelines."
+        ],
+        "foundations": "A path's last vertex has out-degree 0; every other vertex on it has out-degree exactly 1. Counting out-degrees (here, a set of sources) identifies it in one pass."
+      },
+      "concepts": [
+        "topological-sort",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "destination-city",
+        "find-the-town-judge"
+      ]
+    },
+    {
+      "id": "in-the-same-group",
+      "n": 132,
+      "title": "In the same group?",
+      "alsoKnownAs": "Find if Path Exists in Graph",
+      "leetcode": "find-if-path-exists-in-graph",
+      "difficulty": "easy",
+      "pattern": "union-find",
+      "statement": [
+        "Write `sameCircle(n, links, asks)`: users are `0 … n−1`, `links[i] = [a, b]` links two users, `asks[j] = [x, y]`. Return, for each ask, whether `x` and `y` are in the same circle."
+      ],
+      "examples": [
+        {
+          "input": "n = 4, links = [[0, 1], [2, 3]], asks = [[0, 1], [1, 2], [3, 2]]",
+          "output": "[true, false, true]",
+          "explanation": "0–1 linked; 1 and 2 not; 3–2 linked."
+        },
+        {
+          "input": "n = 1, links = [], asks = [[0, 0]]",
+          "output": "[true]",
+          "explanation": "A user is always in their own circle."
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 10⁴",
+        "0 ≤ links.length, asks.length ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "sameCircle",
+        "py": "same_circle"
+      },
+      "params": [
+        "n",
+        "links",
+        "asks"
+      ],
+      "argTypes": [
+        "json",
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function sameCircle(n, links, asks) {\n  \n}\n",
+        "py": "def same_circle(n, links, asks):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              4,
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  2,
+                  3
+                ]
+              ],
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            ],
+            "expected": [
+              true,
+              false,
+              true
+            ]
+          },
+          {
+            "args": [
+              1,
+              [],
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "expected": [
+              true
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              5,
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ]
+              ],
+              [
+                [
+                  0,
+                  2
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "expected": [
+              true,
+              false,
+              true,
+              true
+            ]
+          },
+          {
+            "args": [
+              6,
+              [
+                [
+                  0,
+                  5
+                ],
+                [
+                  5,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              [
+                [
+                  0,
+                  4
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ],
+                [
+                  3,
+                  3
+                ],
+                [
+                  3,
+                  0
+                ]
+              ]
+            ],
+            "expected": [
+              true,
+              false,
+              true,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Explore from x for every ask**: O(asks · links).",
+          "**The turn.** Join the circles once, as the links come: each user points at a representative, joining two circles moves one pointer. An ask is then 'same representative?' — almost O(1)."
+        ],
+        "time": "O((links + asks) · α(n))",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Explore per ask",
+            "time": "O(asks · links)",
+            "line": ""
+          },
+          {
+            "name": "Join once, compare representatives",
+            "time": "≈ O(links + asks)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function sameCircle(n, links, asks) {\n  const rep = Array.from({ length: n }, (_, i) => i);\n  const find = (x) => { while (rep[x] !== x) { rep[x] = rep[rep[x]]; x = rep[x]; } return x; };\n  for (const [a, b] of links) rep[find(a)] = find(b);\n  return asks.map(([x, y]) => find(x) === find(y));\n}\n",
+          "py": "def same_circle(n, links, asks):\n    rep = list(range(n))\n    def find(x):\n        while rep[x] != x:\n            rep[x] = rep[rep[x]]\n            x = rep[x]\n        return x\n    for a, b in links:\n        rep[find(a)] = find(b)\n    return [find(x) == find(y) for x, y in asks]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A messaging app links users who have chatted. Two users are in the same circle if they are linked directly or through a chain of links. Moderation asks a batch of questions: are these two in the same circle?"
+      ],
+      "teach": {
+        "learn": "When many 'are these connected?' questions follow one set of links, build the groups once with union-find and answer each in near-constant time.",
+        "realWorld": [
+          "Social-graph circles, network connectivity checks, de-duplicating records, and grouping pixels in image segmentation."
+        ],
+        "foundations": "Representatives with path shortening make each find near-O(1) (inverse Ackermann); 'same group' is find(x) === find(y)."
+      },
+      "concepts": [
+        "union-find"
+      ],
+      "covers": [
+        "find-if-path-exists-in-graph",
+        "number-of-provinces"
+      ]
+    },
+    {
+      "id": "fewest-hops-between-stations",
+      "n": 133,
+      "title": "Fewest hops between stations",
+      "alsoKnownAs": "Shortest Path in an Unweighted Network",
+      "leetcode": "open-the-lock",
+      "difficulty": "easy",
+      "pattern": "shortest-paths-and-spanning-trees",
+      "statement": [
+        "Write `fewestHops(n, lines, start, goal)`: stations are `0 … n−1`, `lines[i] = [a, b]` joins two stations. Return the fewest hops from `start` to `goal`, or `−1` if it can't be reached."
+      ],
+      "examples": [
+        {
+          "input": "n = 6, lines = [[0, 1], [1, 2], [2, 3], [0, 4], [4, 3], [3, 5]], start = 0, goal = 5",
+          "output": "3",
+          "explanation": "0 → 4 → 3 → 5."
+        },
+        {
+          "input": "n = 3, lines = [[0, 1]], start = 0, goal = 2",
+          "output": "-1",
+          "explanation": "Station 2 has no lines."
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "fewestHops",
+        "py": "fewest_hops"
+      },
+      "params": [
+        "n",
+        "lines",
+        "start",
+        "goal"
+      ],
+      "argTypes": [
+        "json",
+        "json",
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function fewestHops(n, lines, start, goal) {\n  \n}\n",
+        "py": "def fewest_hops(n, lines, start, goal):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              6,
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  0,
+                  4
+                ],
+                [
+                  4,
+                  3
+                ],
+                [
+                  3,
+                  5
+                ]
+              ],
+              0,
+              5
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              3,
+              [
+                [
+                  0,
+                  1
+                ]
+              ],
+              0,
+              2
+            ],
+            "expected": -1
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              1,
+              [],
+              0,
+              0
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              4,
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  0
+                ]
+              ],
+              0,
+              2
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              7,
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  4,
+                  5
+                ],
+                [
+                  5,
+                  6
+                ],
+                [
+                  2,
+                  6
+                ]
+              ],
+              1,
+              6
+            ],
+            "expected": 3
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every route**: exponential.",
+          "**The turn.** Visit stations in rings: first the start, then everything one hop away, then everything two hops away … The first time `to` appears, that ring number is the answer, because every shorter ring has already been searched."
+        ],
+        "time": "O(n + lines)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Every route",
+            "time": "exponential",
+            "line": ""
+          },
+          {
+            "name": "Rings outward from the start",
+            "time": "O(n + lines)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function fewestHops(n, lines, start, goal) {\n  const next = Array.from({ length: n }, () => []);\n  for (const [a, b] of lines) { next[a].push(b); next[b].push(a); }\n  const dist = new Array(n).fill(-1);\n  dist[start] = 0;\n  const ring = [start];\n  for (let h = 0; h < ring.length; h++) {\n    const u = ring[h];\n    if (u === goal) return dist[u];\n    for (const v of next[u]) if (dist[v] < 0) { dist[v] = dist[u] + 1; ring.push(v); }\n  }\n  return -1;\n}\n",
+          "py": "from collections import deque\n\ndef fewest_hops(n, lines, start, goal):\n    nxt = [[] for _ in range(n)]\n    for a, b in lines:\n        nxt[a].append(b)\n        nxt[b].append(a)\n    dist = [-1] * n\n    dist[start] = 0\n    q = deque([start])\n    while q:\n        u = q.popleft()\n        if u == goal:\n            return dist[u]\n        for v in nxt[u]:\n            if dist[v] < 0:\n                dist[v] = dist[u] + 1\n                q.append(v)\n    return -1\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A metro map links stations by direct lines (both ways). A rider asks the journey planner for the fewest hops from one station to another, counting each ride between neighbouring stations as one hop."
+      ],
+      "teach": {
+        "learn": "When every step costs the same, exploring in rings (breadth first) finds shortest paths with no priority queue — the simplest shortest-path algorithm.",
+        "realWorld": [
+          "Journey planners counting changes, social 'degrees of separation', network hop counts, and puzzle solvers (fewest moves)."
+        ],
+        "foundations": "Ring k holds exactly the stations at distance k: by induction, a station first reached from ring k − 1 can't be reached in fewer than k hops."
+      },
+      "concepts": [
+        "shortest-paths-and-spanning-trees",
+        "graphs-bfs-and-dfs"
+      ],
+      "covers": [
+        "minimum-genetic-mutation",
+        "open-the-lock"
+      ]
+    },
+    {
+      "id": "can-everyone-get-a-shift",
+      "n": 134,
+      "title": "Can everyone get a shift?",
+      "alsoKnownAs": "Bipartite Matching (perfect)",
+      "leetcode": "maximum-number-of-accepted-invitations",
+      "difficulty": "easy",
+      "pattern": "network-flow-and-matching",
+      "statement": [
+        "Write `everyoneGetsOne(offers, shifts)`: `offers[i]` lists the shift numbers (0 … shifts−1) person `i` could do. Return whether every person can get a different shift from their own list."
+      ],
+      "examples": [
+        {
+          "input": "offers = [[0, 1], [0], [1, 2]], shifts = 3",
+          "output": "true",
+          "explanation": "0 → shift 1, 1 → shift 0, 2 → shift 2."
+        },
+        {
+          "input": "offers = [[0], [0]], shifts = 1",
+          "output": "false",
+          "explanation": "Two people, one shift between them."
+        }
+      ],
+      "constraints": [
+        "1 ≤ offers.length ≤ 200",
+        "1 ≤ shifts ≤ 200"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "everyoneGetsOne",
+        "py": "everyone_gets_one"
+      },
+      "params": [
+        "offers",
+        "shifts"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function everyoneGetsOne(offers, shifts) {\n  \n}\n",
+        "py": "def everyone_gets_one(offers, shifts):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0
+                ],
+                [
+                  1,
+                  2
+                ]
+              ],
+              3
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                [
+                  0
+                ],
+                [
+                  0
+                ]
+              ],
+              1
+            ],
+            "expected": false
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ]
+              ],
+              2
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              [
+                []
+              ],
+              1
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              [
+                [
+                  2
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1
+                ]
+              ],
+              3
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                [
+                  1
+                ],
+                [
+                  0,
+                  1
+                ]
+              ],
+              2
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                [
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  3
+                ]
+              ],
+              4
+            ],
+            "expected": true
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every assignment**: exponential in the worst case.",
+          "**The turn.** Seat people one at a time. If someone's shifts are all taken, see whether the person holding one of them could move to another of THEIR shifts — and so on down the chain. Each person's chain search is one walk; if no chain frees a shift, the answer is no."
+        ],
+        "time": "O(people · edges)",
+        "space": "O(people + shifts)",
+        "walk": [
+          {
+            "name": "Every assignment",
+            "time": "exponential",
+            "line": ""
+          },
+          {
+            "name": "Seat each, re-route along a chain if blocked",
+            "time": "O(V · E)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function everyoneGetsOne(offers, shifts) {\n  const holder = new Array(shifts).fill(-1);\n  const seat = (p, tried) => {\n    for (const s of offers[p]) {\n      if (tried[s]) continue;\n      tried[s] = true;\n      if (holder[s] < 0 || seat(holder[s], tried)) { holder[s] = p; return true; }\n    }\n    return false;\n  };\n  for (let p = 0; p < offers.length; p++) if (!seat(p, new Array(shifts).fill(false))) return false;\n  return true;\n}\n",
+          "py": "def everyone_gets_one(offers, shifts):\n    holder = [-1] * shifts\n    def seat(p, tried):\n        for s in offers[p]:\n            if tried[s]:\n                continue\n            tried[s] = True\n            if holder[s] < 0 or seat(holder[s], tried):\n                holder[s] = p\n                return True\n        return False\n    for p in range(len(offers)):\n        if not seat(p, [False] * shifts):\n            return False\n    return True\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A café has a handful of weekend shifts and a few part-timers. Each part-timer has said which shifts they could do. Each shift needs one person and nobody does two. Can everyone be given one of the shifts they offered?"
+      ],
+      "teach": {
+        "learn": "Matching people to slots is solved by 'augmenting paths': when a slot is taken, ask its holder to move along a chain, freeing one slot at the end.",
+        "realWorld": [
+          "Shift rostering, assigning reviewers to papers, students to projects, and ad slots to bidders."
+        ],
+        "foundations": "Berge's lemma: a matching is maximum iff no augmenting path exists. Each search either grows the matching by one or proves this person can't be seated, so n searches decide it."
+      },
+      "concepts": [
+        "network-flow-and-matching",
+        "backtracking"
+      ],
+      "covers": [
+        "maximum-number-of-accepted-invitations"
+      ]
+    },
+    {
+      "id": "the-hub-airport",
+      "n": 135,
+      "title": "The hub airport",
+      "alsoKnownAs": "Find Center of Star Graph",
+      "leetcode": "find-center-of-star-graph",
+      "difficulty": "easy",
+      "pattern": "graph-structure",
+      "statement": [
+        "Write `hubOf(routes)`: `routes[i] = [a, b]`. Every route includes the hub and the routes reach every other airport once. Return the hub."
+      ],
+      "examples": [
+        {
+          "input": "routes = [[1, 2], [2, 3], [4, 2]]",
+          "output": "2",
+          "explanation": "2 is on every route."
+        },
+        {
+          "input": "routes = [[1, 2], [5, 1], [1, 3], [1, 4]]",
+          "output": "1",
+          "explanation": "1 is on every route."
+        }
+      ],
+      "constraints": [
+        "2 ≤ routes.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "hubOf",
+        "py": "hub_of"
+      },
+      "params": [
+        "routes"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function hubOf(routes) {\n  \n}\n",
+        "py": "def hub_of(routes):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  2
+                ]
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  5,
+                  1
+                ],
+                [
+                  1,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            ],
+            "expected": 1
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  3,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ]
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                [
+                  7,
+                  9
+                ],
+                [
+                  9,
+                  8
+                ],
+                [
+                  9,
+                  6
+                ],
+                [
+                  9,
+                  5
+                ],
+                [
+                  4,
+                  9
+                ]
+              ]
+            ],
+            "expected": 9
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Count every airport's routes**: O(n).",
+          "**The turn.** The hub is on every route — so it's the airport the first two routes share. Two look-ups."
+        ],
+        "time": "O(1)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Count degrees",
+            "time": "O(n)",
+            "line": ""
+          },
+          {
+            "name": "The airport the first two routes share",
+            "time": "O(1)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function hubOf(routes) {\n  const [a, b] = routes[0];\n  return a === routes[1][0] || a === routes[1][1] ? a : b;\n}\n",
+          "py": "def hub_of(routes):\n    a, b = routes[0]\n    return a if a in routes[1] else b\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A small airline's routes all go through one hub: every route joins the hub to another airport, and there are no other routes. Given the list of routes, which airport is the hub?"
+      ],
+      "teach": {
+        "learn": "Knowing the shape of a network (here, a star) turns a counting job into a constant-time observation — structure is information.",
+        "realWorld": [
+          "Spotting hub-and-spoke layouts in airline and logistics networks, central servers in network maps, and single points of failure."
+        ],
+        "foundations": "In a star with k ≥ 2 edges the centre has degree k and every leaf degree 1, so any two edges intersect exactly at the centre."
+      },
+      "concepts": [
+        "graph-structure"
+      ],
+      "covers": [
+        "find-center-of-star-graph",
+        "find-the-town-judge"
+      ]
+    },
+    {
+      "id": "how-many-scored-lower",
+      "n": 136,
+      "title": "How many scored lower",
+      "alsoKnownAs": "How Many Numbers Are Smaller Than the Current Number",
+      "leetcode": "how-many-numbers-are-smaller-than-the-current-number",
+      "difficulty": "easy",
+      "pattern": "segment-trees-and-fenwick-trees",
+      "statement": [
+        "Write `lowerThanEach(scores)`: for each score, return how many other scores are strictly lower. Every score is between 0 and 100."
+      ],
+      "examples": [
+        {
+          "input": "scores = [8, 1, 2, 2, 3]",
+          "output": "[4, 0, 1, 1, 3]",
+          "explanation": "8 is above 1, 2, 2, 3 — four."
+        },
+        {
+          "input": "scores = [7, 7, 7, 7]",
+          "output": "[0, 0, 0, 0]",
+          "explanation": "Equal scores are not lower."
+        }
+      ],
+      "constraints": [
+        "2 ≤ scores.length ≤ 500",
+        "0 ≤ scores[i] ≤ 100"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "lowerThanEach",
+        "py": "lower_than_each"
+      },
+      "params": [
+        "scores"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function lowerThanEach(scores) {\n  \n}\n",
+        "py": "def lower_than_each(scores):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                8,
+                1,
+                2,
+                2,
+                3
+              ]
+            ],
+            "expected": [
+              4,
+              0,
+              1,
+              1,
+              3
+            ]
+          },
+          {
+            "args": [
+              [
+                7,
+                7,
+                7,
+                7
+              ]
+            ],
+            "expected": [
+              0,
+              0,
+              0,
+              0
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                6,
+                5,
+                4,
+                8
+              ]
+            ],
+            "expected": [
+              2,
+              1,
+              0,
+              3
+            ]
+          },
+          {
+            "args": [
+              [
+                0,
+                100
+              ]
+            ],
+            "expected": [
+              0,
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                100,
+                0,
+                50,
+                50,
+                99
+              ]
+            ],
+            "expected": [
+              4,
+              0,
+              1,
+              1,
+              3
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Compare each pupil with every other**: O(n²).",
+          "**The turn.** Scores are bounded (0–100). Count how many pupils got each score, then run a total from 0 upward: the total before score x is how many scored lower. (When values aren't bounded or keep changing, the same running counts live in a binary indexed tree.)"
+        ],
+        "time": "O(n + 101)",
+        "space": "O(101)",
+        "walk": [
+          {
+            "name": "Compare with everyone",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Count per score, running total",
+            "time": "O(n + range)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function lowerThanEach(scores) {\n  const count = new Array(102).fill(0);\n  for (const s of scores) count[s + 1]++;\n  for (let v = 1; v < 102; v++) count[v] += count[v - 1];\n  return scores.map((s) => count[s]);\n}\n",
+          "py": "def lower_than_each(scores):\n    count = [0] * 102\n    for s in scores:\n        count[s + 1] += 1\n    for v in range(1, 102):\n        count[v] += count[v - 1]\n    return [count[s] for s in scores]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A school prints each pupil's result slip with one extra line: how many classmates scored strictly lower. Scores are whole numbers from 0 to 100, and the class is large."
+      ],
+      "teach": {
+        "learn": "Counting by value plus a running total answers 'how many are below x?' for all x at once — the static version of what a Fenwick tree does under updates.",
+        "realWorld": [
+          "Percentile ranks on result slips and dashboards, histogram equalisation in images, and counting sort."
+        ],
+        "foundations": "Let c[v] be how many scored v; then lower(x) = Σ_{v < x} c[v] = P[x], a prefix sum. A Fenwick tree stores the same prefix sums so that a changed count costs O(log range)."
+      },
+      "concepts": [
+        "segment-trees-and-fenwick-trees",
+        "prefix-sums"
+      ],
+      "covers": [
+        "how-many-numbers-are-smaller-than-the-current-number",
+        "rank-transform-of-an-array"
+      ]
+    },
+    {
+      "id": "car-park-barrier",
+      "n": 137,
+      "title": "The car-park barrier",
+      "alsoKnownAs": "Design Parking System",
+      "leetcode": "design-parking-system",
+      "difficulty": "easy",
+      "pattern": "designing-data-structures",
+      "statement": [
+        "Build `CarPark(big, medium, small)`: `arrive(kind)` (1 big, 2 medium, 3 small) returns `true` and fills a bay if one of that size is free, else `false`."
+      ],
+      "examples": [
+        {
+          "input": "CarPark(1, 1, 0) → arrive(1) → arrive(2) → arrive(3) → arrive(1)",
+          "output": "[null, true, true, false, false]",
+          "explanation": "One big and one medium bay; no small ones; the big bay is then full."
+        },
+        {
+          "input": "CarPark(0, 0, 0) → arrive(1) → arrive(3)",
+          "output": "[null, false, false]",
+          "explanation": "No bays at all."
+        }
+      ],
+      "constraints": [
+        "0 ≤ big, medium, small ≤ 1000",
+        "at most 1000 calls"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "CarPark",
+        "py": "CarPark"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class CarPark {\n  constructor(big, medium, small) {\n  }\n  arrive(kind) {}\n}\n",
+        "py": "class CarPark:\n    def __init__(self, big, medium, small):\n        pass\n    def arrive(self, kind): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "CarPark",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [
+                1,
+                1,
+                0
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                1
+              ]
+            ],
+            "expected": [
+              null,
+              true,
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "ops": [
+              "CarPark",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [
+                0,
+                0,
+                0
+              ],
+              [
+                1
+              ],
+              [
+                3
+              ]
+            ],
+            "expected": [
+              null,
+              false,
+              false
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "CarPark",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [
+                2,
+                0,
+                1
+              ],
+              [
+                1
+              ],
+              [
+                3
+              ],
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                3
+              ]
+            ],
+            "expected": [
+              null,
+              true,
+              true,
+              true,
+              false,
+              false
+            ]
+          },
+          {
+            "ops": [
+              "CarPark",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [
+                0,
+                3,
+                0
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                1
+              ]
+            ],
+            "expected": [
+              null,
+              true,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Keep one counter of free bays per size; an arrival checks its size's counter and takes one if it's above zero."
+        ],
+        "time": "O(1) per arrival",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "A free-bay counter per size",
+            "time": "O(1)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class CarPark {\n  constructor(big, medium, small) { this.free = [0, big, medium, small]; }\n  arrive(kind) {\n    if (this.free[kind] === 0) return false;\n    this.free[kind]--;\n    return true;\n  }\n}\n",
+          "py": "class CarPark:\n    def __init__(self, big, medium, small):\n        self.free = [0, big, medium, small]\n    def arrive(self, kind):\n        if self.free[kind] == 0:\n            return False\n        self.free[kind] -= 1\n        return True\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A car park has a fixed number of big, medium and small bays. The barrier at the entrance only opens for a car if a bay of its size is free; a car never takes a bay of another size. Write the barrier's logic."
+      ],
+      "teach": {
+        "learn": "A design question is first 'what state must I keep?': here three counters are the whole state, and each operation reads and updates one.",
+        "realWorld": [
+          "Barrier and turnstile controllers, seat and inventory holds, and connection-pool limits per class of client."
+        ],
+        "foundations": "The invariant 'counter = free bays of that size' holds after every call because an arrival decrements only when it parks; capacity is never exceeded."
+      },
+      "concepts": [
+        "designing-data-structures"
+      ],
+      "covers": [
+        "design-parking-system",
+        "design-hashset"
+      ]
+    },
+    {
+      "id": "times-on-the-led-clock",
+      "n": 138,
+      "title": "Times on the LED clock",
+      "alsoKnownAs": "Binary Watch",
+      "leetcode": "binary-watch",
+      "difficulty": "easy",
+      "pattern": "backtracking",
+      "statement": [
+        "Write `ledTimes(lit)`: return every time `\"h:mm\"` (hour without a leading zero, minutes with two digits) that uses exactly `lit` lit LEDs. The order doesn't matter."
+      ],
+      "examples": [
+        {
+          "input": "lit = 1",
+          "output": "[\"0: 01\", \"0: 02\", \"0: 04\", \"0: 08\", \"0: 16\", \"0: 32\", \"1: 00\", \"2: 00\", \"4: 00\", \"8: 00\"]",
+          "explanation": "One LED: one of the four hour LEDs or one of the six minute LEDs."
+        },
+        {
+          "input": "lit = 0",
+          "output": "[\"0: 00\"]",
+          "explanation": "No LEDs: midnight."
+        }
+      ],
+      "constraints": [
+        "0 ≤ lit ≤ 10"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "ledTimes",
+        "py": "led_times"
+      },
+      "params": [
+        "lit"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "unordered",
+      "starter": {
+        "js": "function ledTimes(lit) {\n  \n}\n",
+        "py": "def led_times(lit):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              1
+            ],
+            "expected": [
+              "0:01",
+              "0:02",
+              "0:04",
+              "0:08",
+              "0:16",
+              "0:32",
+              "1:00",
+              "2:00",
+              "4:00",
+              "8:00"
+            ]
+          },
+          {
+            "args": [
+              0
+            ],
+            "expected": [
+              "0:00"
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              9
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              2
+            ],
+            "expected": [
+              "0:03",
+              "0:05",
+              "0:06",
+              "0:09",
+              "0:10",
+              "0:12",
+              "0:17",
+              "0:18",
+              "0:20",
+              "0:24",
+              "0:33",
+              "0:34",
+              "0:36",
+              "0:40",
+              "0:48",
+              "1:01",
+              "1:02",
+              "1:04",
+              "1:08",
+              "1:16",
+              "1:32",
+              "2:01",
+              "2:02",
+              "2:04",
+              "2:08",
+              "2:16",
+              "2:32",
+              "3:00",
+              "4:01",
+              "4:02",
+              "4:04",
+              "4:08",
+              "4:16",
+              "4:32",
+              "5:00",
+              "6:00",
+              "8:01",
+              "8:02",
+              "8:04",
+              "8:08",
+              "8:16",
+              "8:32",
+              "9:00",
+              "10:00"
+            ]
+          },
+          {
+            "args": [
+              8
+            ],
+            "expected": [
+              "7:31",
+              "7:47",
+              "7:55",
+              "7:59",
+              "11:31",
+              "11:47",
+              "11:55",
+              "11:59"
+            ]
+          },
+          {
+            "args": [
+              5
+            ],
+            "expected": [
+              "0:31",
+              "0:47",
+              "0:55",
+              "0:59",
+              "1:15",
+              "1:23",
+              "1:27",
+              "1:29",
+              "1:30",
+              "1:39",
+              "1:43",
+              "1:45",
+              "1:46",
+              "1:51",
+              "1:53",
+              "1:54",
+              "1:57",
+              "1:58",
+              "2:15",
+              "2:23",
+              "2:27",
+              "2:29",
+              "2:30",
+              "2:39",
+              "2:43",
+              "2:45",
+              "2:46",
+              "2:51",
+              "2:53",
+              "2:54",
+              "2:57",
+              "2:58",
+              "3:07",
+              "3:11",
+              "3:13",
+              "3:14",
+              "3:19",
+              "3:21",
+              "3:22",
+              "3:25",
+              "3:26",
+              "3:28",
+              "3:35",
+              "3:37",
+              "3:38",
+              "3:41",
+              "3:42",
+              "3:44",
+              "3:49",
+              "3:50",
+              "3:52",
+              "3:56",
+              "4:15",
+              "4:23",
+              "4:27",
+              "4:29",
+              "4:30",
+              "4:39",
+              "4:43",
+              "4:45",
+              "4:46",
+              "4:51",
+              "4:53",
+              "4:54",
+              "4:57",
+              "4:58",
+              "5:07",
+              "5:11",
+              "5:13",
+              "5:14",
+              "5:19",
+              "5:21",
+              "5:22",
+              "5:25",
+              "5:26",
+              "5:28",
+              "5:35",
+              "5:37",
+              "5:38",
+              "5:41",
+              "5:42",
+              "5:44",
+              "5:49",
+              "5:50",
+              "5:52",
+              "5:56",
+              "6:07",
+              "6:11",
+              "6:13",
+              "6:14",
+              "6:19",
+              "6:21",
+              "6:22",
+              "6:25",
+              "6:26",
+              "6:28",
+              "6:35",
+              "6:37",
+              "6:38",
+              "6:41",
+              "6:42",
+              "6:44",
+              "6:49",
+              "6:50",
+              "6:52",
+              "6:56",
+              "7:03",
+              "7:05",
+              "7:06",
+              "7:09",
+              "7:10",
+              "7:12",
+              "7:17",
+              "7:18",
+              "7:20",
+              "7:24",
+              "7:33",
+              "7:34",
+              "7:36",
+              "7:40",
+              "7:48",
+              "8:15",
+              "8:23",
+              "8:27",
+              "8:29",
+              "8:30",
+              "8:39",
+              "8:43",
+              "8:45",
+              "8:46",
+              "8:51",
+              "8:53",
+              "8:54",
+              "8:57",
+              "8:58",
+              "9:07",
+              "9:11",
+              "9:13",
+              "9:14",
+              "9:19",
+              "9:21",
+              "9:22",
+              "9:25",
+              "9:26",
+              "9:28",
+              "9:35",
+              "9:37",
+              "9:38",
+              "9:41",
+              "9:42",
+              "9:44",
+              "9:49",
+              "9:50",
+              "9:52",
+              "9:56",
+              "10:07",
+              "10:11",
+              "10:13",
+              "10:14",
+              "10:19",
+              "10:21",
+              "10:22",
+              "10:25",
+              "10:26",
+              "10:28",
+              "10:35",
+              "10:37",
+              "10:38",
+              "10:41",
+              "10:42",
+              "10:44",
+              "10:49",
+              "10:50",
+              "10:52",
+              "10:56",
+              "11:03",
+              "11:05",
+              "11:06",
+              "11:09",
+              "11:10",
+              "11:12",
+              "11:17",
+              "11:18",
+              "11:20",
+              "11:24",
+              "11:33",
+              "11:34",
+              "11:36",
+              "11:40",
+              "11:48"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Choose which LEDs are on: walk the ten LEDs in order, deciding on / off for each while counting how many are left to light. Prune as soon as the hour passes 11 or the minutes pass 59."
+        ],
+        "time": "O(C(10, lit))",
+        "space": "O(10)",
+        "walk": [
+          {
+            "name": "Choose LEDs, prune impossible times",
+            "time": "O(C(10, lit))",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function ledTimes(lit) {\n  const weight = [8, 4, 2, 1, 32, 16, 8, 4, 2, 1], out = [];\n  const go = (i, left, h, m) => {\n    if (h > 11 || m > 59) return;\n    if (left === 0) { out.push(h + \":\" + String(m).padStart(2, \"0\")); return; }\n    if (i === weight.length) return;\n    if (i < 4) go(i + 1, left - 1, h + weight[i], m); else go(i + 1, left - 1, h, m + weight[i]);\n    go(i + 1, left, h, m);\n  };\n  go(0, lit, 0, 0);\n  return out;\n}\n",
+          "py": "def led_times(lit):\n    weight = [8, 4, 2, 1, 32, 16, 8, 4, 2, 1]\n    out = []\n    def go(i, left, h, m):\n        if h > 11 or m > 59:\n            return\n        if left == 0:\n            out.append(\"%d:%02d\" % (h, m))\n            return\n        if i == len(weight):\n            return\n        if i < 4:\n            go(i + 1, left - 1, h + weight[i], m)\n        else:\n            go(i + 1, left - 1, h, m + weight[i])\n        go(i + 1, left, h, m)\n    go(0, lit, 0, 0)\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A designer's clock shows the hour with 4 LEDs (8, 4, 2, 1) and the minute with 6 (32, 16, 8, 4, 2, 1). A shop window display has `lit` LEDs on, and a curious passer-by wants every time it could be showing. Hours run 0–11, minutes 0–59."
+      ],
+      "teach": {
+        "learn": "Choosing k of n items is the classic small backtracking search: decide each item in turn and abandon a branch as soon as it breaks a rule.",
+        "realWorld": [
+          "Generating configurations and test inputs, enumerating feature-flag combinations, and puzzle solvers."
+        ],
+        "foundations": "There are C(10, lit) ways to light lit LEDs; pruning invalid hours and minutes early skips whole branches. Equivalently, count bits of every valid (h, m) — 720 checks."
+      },
+      "concepts": [
+        "backtracking",
+        "bit-manipulation"
+      ],
+      "covers": [
+        "binary-watch",
+        "letter-case-permutation",
+        "subsets"
+      ]
+    },
+    {
+      "id": "balance-the-sorted-list",
+      "n": 139,
+      "title": "Hang a sorted list evenly",
+      "alsoKnownAs": "Convert Sorted Array to Binary Search Tree",
+      "leetcode": "convert-sorted-array-to-binary-search-tree",
+      "difficulty": "easy",
+      "pattern": "divide-and-conquer",
+      "statement": [
+        "Write `hangEvenly(nums)`: `nums` is sorted and distinct. Build the tree by that rule (top = `nums[⌊(lo + hi) / 2⌋]`) and return its root."
+      ],
+      "examples": [
+        {
+          "input": "nums = [-10, -3, 0, 5, 9]",
+          "output": "[0, -10, 5, null, -3, null, 9]",
+          "explanation": "0 at the top; −10 and 5 below it; −3 and 9 below them."
+        },
+        {
+          "input": "nums = [1, 3]",
+          "output": "[1, null, 3]",
+          "explanation": "1 at the top (the left middle), 3 to its right."
+        }
+      ],
+      "constraints": [
+        "0 ≤ nums.length ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "hangEvenly",
+        "py": "hang_evenly"
+      },
+      "params": [
+        "nums"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "tree",
+      "compare": "exact",
+      "starter": {
+        "js": "function hangEvenly(nums) {\n  \n}\n",
+        "py": "def hang_evenly(nums):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                -10,
+                -3,
+                0,
+                5,
+                9
+              ]
+            ],
+            "expected": [
+              0,
+              -10,
+              5,
+              null,
+              -3,
+              null,
+              9
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                3
+              ]
+            ],
+            "expected": [
+              1,
+              null,
+              3
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                1
+              ]
+            ],
+            "expected": [
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7
+              ]
+            ],
+            "expected": [
+              4,
+              2,
+              6,
+              1,
+              3,
+              5,
+              7
+            ]
+          },
+          {
+            "args": [
+              [
+                2,
+                4,
+                6,
+                8,
+                10,
+                12
+              ]
+            ],
+            "expected": [
+              6,
+              2,
+              10,
+              null,
+              4,
+              8,
+              12
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Split the list at its middle: that value is the top; the left half becomes the left branch and the right half the right branch — the same job on each half, until a half is empty."
+        ],
+        "time": "O(n)",
+        "space": "O(log n)",
+        "walk": [
+          {
+            "name": "Middle on top, the same for each half",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function hangEvenly(nums) {\n  const build = (lo, hi) => {\n    if (lo > hi) return null;\n    const mid = (lo + hi) >> 1;\n    return { val: nums[mid], left: build(lo, mid - 1), right: build(mid + 1, hi) };\n  };\n  return build(0, nums.length - 1);\n}\n",
+          "py": "def hang_evenly(nums):\n    def build(lo, hi):\n        if lo > hi:\n            return None\n        mid = (lo + hi) // 2\n        return TreeNode(nums[mid], build(lo, mid - 1), build(mid + 1, hi))\n    return build(0, len(nums) - 1)\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A library's catalogue numbers are sorted. To look them up quickly they're hung in an ordered tree (lower numbers to the left, higher to the right) that should be as shallow as possible. The rule: the middle number goes at the top — the left one of the two middles when the count is even — and each half is hung the same way below it."
+      ],
+      "teach": {
+        "learn": "Divide and conquer builds a balanced structure directly: the middle splits the problem into two halves of the same kind, so the depth is ⌈log₂(n + 1)⌉.",
+        "realWorld": [
+          "Bulk-loading B-trees and search indexes, building balanced decision trees, and k-d trees for spatial look-ups."
+        ],
+        "foundations": "Each level halves the range, so the height is O(log n); every value becomes exactly one node, so the work is O(n). The in-order walk returns the list, so the ordering rule holds."
+      },
+      "concepts": [
+        "divide-and-conquer",
+        "binary-search-trees-and-balanced-trees"
+      ],
+      "covers": [
+        "convert-sorted-array-to-binary-search-tree",
+        "convert-sorted-list-to-binary-search-tree"
+      ]
+    },
+    {
+      "id": "capitals-done-right",
+      "n": 140,
+      "title": "Capitals done right",
+      "alsoKnownAs": "Detect Capital",
+      "leetcode": "detect-capital",
+      "difficulty": "easy",
+      "pattern": "state-machines-and-parsing",
+      "statement": [
+        "Write `capitalsOk(word)`: return whether `word` (letters only) has one of the three allowed shapes."
+      ],
+      "examples": [
+        {
+          "input": "word = \"USA\"",
+          "output": "true",
+          "explanation": "All capitals."
+        },
+        {
+          "input": "word = \"FlaG\"",
+          "output": "false",
+          "explanation": "A capital in the middle."
+        }
+      ],
+      "constraints": [
+        "1 ≤ word.length ≤ 100"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "capitalsOk",
+        "py": "capitals_ok"
+      },
+      "params": [
+        "word"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function capitalsOk(word) {\n  \n}\n",
+        "py": "def capitals_ok(word):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "USA"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "FlaG"
+            ],
+            "expected": false
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              "leetcode"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "Google"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "g"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "gO"
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              "GG"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "Gg"
+            ],
+            "expected": true
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Read the word once with a tiny machine. After the first letter you're in one of three states — 'all caps so far', 'capital then lower', 'all lower' — and each next letter either keeps the state or breaks the rule."
+        ],
+        "time": "O(n)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "One pass, three states",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function capitalsOk(word) {\n  const up = (c) => c >= \"A\" && c <= \"Z\";\n  let state = up(word[0]) ? \"first-cap\" : \"lower\";\n  for (let i = 1; i < word.length; i++) {\n    const u = up(word[i]);\n    if (state === \"first-cap\") state = u ? \"caps\" : \"title\";\n    else if (state === \"caps\" && !u) return false;\n    else if ((state === \"title\" || state === \"lower\") && u) return false;\n  }\n  return true;\n}\n",
+          "py": "def capitals_ok(word):\n    state = \"first-cap\" if word[0].isupper() else \"lower\"\n    for ch in word[1:]:\n        u = ch.isupper()\n        if state == \"first-cap\":\n            state = \"caps\" if u else \"title\"\n        elif state == \"caps\" and not u:\n            return False\n        elif state in (\"title\", \"lower\") and u:\n            return False\n    return True\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A style checker for product names allows three shapes only: ALL CAPITALS (\"USA\"), all lower case (\"tea\"), or a capital first and the rest lower (\"Google\"). Anything else — \"FlaG\", \"gO\" — is flagged."
+      ],
+      "teach": {
+        "learn": "A finite-state machine turns a shape rule into a table of 'state + next character → next state', checked in one pass with no backtracking.",
+        "realWorld": [
+          "Input validation (identifiers, postcodes, phone numbers), lexers in compilers, and protocol parsers."
+        ],
+        "foundations": "The three allowed shapes are a regular language — ^[A-Z]+$ | ^[a-z]+$ | ^[A-Z][a-z]*$ — so a machine with a constant number of states accepts exactly those words."
+      },
+      "concepts": [
+        "state-machines-and-parsing"
+      ],
+      "covers": [
+        "detect-capital",
+        "check-if-all-as-appears-before-all-bs",
+        "check-if-a-string-contains-all-binary-codes-of-size-k"
+      ]
+    },
+    {
+      "id": "most-water-through-the-pipes",
+      "n": 141,
+      "title": "The most water through the pipes",
+      "alsoKnownAs": "Maximum Flow (Edmonds–Karp)",
+      "leetcode": "maximum-number-of-accepted-invitations",
+      "difficulty": "medium",
+      "pattern": "network-flow-and-matching",
+      "statement": [
+        "Write `mostFlow(n, pipes, source, sink)`: junctions are `0 … n−1`, `pipes[i] = [from, to, capacity]` (parallel pipes add up). Return the largest total flow from `source` to `sink`."
+      ],
+      "examples": [
+        {
+          "input": "n = 4, pipes = [[0, 1, 3], [0, 2, 2], [1, 2, 1], [1, 3, 2], [2, 3, 3]], source = 0, sink = 3",
+          "output": "5",
+          "explanation": "3 along 0→1, 2 along 0→2; 1→3 carries 2, 2→3 carries 3 (1 of it from 1→2)."
+        },
+        {
+          "input": "n = 2, pipes = [[0, 1, 7]], source = 0, sink = 1",
+          "output": "7",
+          "explanation": "One pipe of 7."
+        }
+      ],
+      "constraints": [
+        "2 ≤ n ≤ 100",
+        "0 ≤ pipes.length ≤ 1000",
+        "1 ≤ capacity ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "mostFlow",
+        "py": "most_flow"
+      },
+      "params": [
+        "n",
+        "pipes",
+        "source",
+        "sink"
+      ],
+      "argTypes": [
+        "json",
+        "json",
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function mostFlow(n, pipes, source, sink) {\n  \n}\n",
+        "py": "def most_flow(n, pipes, source, sink):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              4,
+              [
+                [
+                  0,
+                  1,
+                  3
+                ],
+                [
+                  0,
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  2,
+                  1
+                ],
+                [
+                  1,
+                  3,
+                  2
+                ],
+                [
+                  2,
+                  3,
+                  3
+                ]
+              ],
+              0,
+              3
+            ],
+            "expected": 5
+          },
+          {
+            "args": [
+              2,
+              [
+                [
+                  0,
+                  1,
+                  7
+                ]
+              ],
+              0,
+              1
+            ],
+            "expected": 7
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              3,
+              [
+                [
+                  0,
+                  1,
+                  5
+                ]
+              ],
+              0,
+              2
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              6,
+              [
+                [
+                  0,
+                  1,
+                  16
+                ],
+                [
+                  0,
+                  2,
+                  13
+                ],
+                [
+                  1,
+                  2,
+                  10
+                ],
+                [
+                  2,
+                  1,
+                  4
+                ],
+                [
+                  1,
+                  3,
+                  12
+                ],
+                [
+                  3,
+                  2,
+                  9
+                ],
+                [
+                  2,
+                  4,
+                  14
+                ],
+                [
+                  4,
+                  3,
+                  7
+                ],
+                [
+                  3,
+                  5,
+                  20
+                ],
+                [
+                  4,
+                  5,
+                  4
+                ]
+              ],
+              0,
+              5
+            ],
+            "expected": 23
+          },
+          {
+            "args": [
+              4,
+              [
+                [
+                  0,
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1,
+                  2
+                ],
+                [
+                  1,
+                  3,
+                  5
+                ],
+                [
+                  0,
+                  2,
+                  1
+                ],
+                [
+                  2,
+                  3,
+                  1
+                ]
+              ],
+              0,
+              3
+            ],
+            "expected": 4
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Push water along any route** until none is left: can get stuck below the best — an early choice may need undoing.",
+          "**The turn.** Keep a 'leftover' network: each pipe's spare capacity, plus a reverse pipe for every litre already sent (sending it back undoes it). While the leftover network has a route from source to sink, push its bottleneck along it. Finding the route with the fewest pipes each time (rings outward) bounds the rounds."
+        ],
+        "time": "O(V · E²)",
+        "space": "O(V²)",
+        "walk": [
+          {
+            "name": "Push along any route, never undo",
+            "time": "can stop short",
+            "line": ""
+          },
+          {
+            "name": "Leftover network with undo pipes, shortest route each time",
+            "time": "O(V · E²)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function mostFlow(n, pipes, source, sink) {\n  const cap = Array.from({ length: n }, () => new Array(n).fill(0));\n  for (const [u, v, c] of pipes) cap[u][v] += c;\n  let total = 0;\n  for (;;) {\n    const from = new Array(n).fill(-1);\n    from[source] = source;\n    const ring = [source];\n    for (let h = 0; h < ring.length && from[sink] < 0; h++) {\n      const u = ring[h];\n      for (let v = 0; v < n; v++) if (from[v] < 0 && cap[u][v] > 0) { from[v] = u; ring.push(v); }\n    }\n    if (from[sink] < 0) return total;\n    let push = Infinity;\n    for (let v = sink; v !== source; v = from[v]) push = Math.min(push, cap[from[v]][v]);\n    for (let v = sink; v !== source; v = from[v]) { cap[from[v]][v] -= push; cap[v][from[v]] += push; }\n    total += push;\n  }\n}\n",
+          "py": "from collections import deque\n\ndef most_flow(n, pipes, source, sink):\n    cap = [[0] * n for _ in range(n)]\n    for u, v, c in pipes:\n        cap[u][v] += c\n    total = 0\n    while True:\n        frm = [-1] * n\n        frm[source] = source\n        q = deque([source])\n        while q and frm[sink] < 0:\n            u = q.popleft()\n            for v in range(n):\n                if frm[v] < 0 and cap[u][v] > 0:\n                    frm[v] = u\n                    q.append(v)\n        if frm[sink] < 0:\n            return total\n        push, v = float(\"inf\"), sink\n        while v != source:\n            push = min(push, cap[frm[v]][v])\n            v = frm[v]\n        v = sink\n        while v != source:\n            cap[frm[v]][v] -= push\n            cap[v][frm[v]] += push\n            v = frm[v]\n        total += push\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A town's water network is a set of one-way pipes between junctions, each with a capacity in litres a second. Water enters at the reservoir and leaves at the treatment plant; at every other junction, what flows in must flow out.",
+        "The engineers want the most water a second the network can carry from the reservoir to the plant."
+      ],
+      "teach": {
+        "learn": "Max flow is found by repeatedly pushing along an augmenting path in the residual network, whose reverse edges let earlier choices be undone.",
+        "realWorld": [
+          "Network and pipeline capacity, matching and assignment, image segmentation (min cut), and airline crew scheduling."
+        ],
+        "foundations": "Max-flow min-cut theorem: the largest flow equals the smallest total capacity of pipes you must cut to separate source from sink. Edmonds–Karp's shortest augmenting paths make the number of rounds O(V · E)."
+      },
+      "concepts": [
+        "network-flow-and-matching",
+        "graphs-bfs-and-dfs"
+      ],
+      "covers": [
+        "maximum-number-of-accepted-invitations"
+      ]
+    },
+    {
+      "id": "repeat-the-pattern",
+      "n": 142,
+      "title": "Repeat the pattern until it fits",
+      "alsoKnownAs": "Repeated String Match",
+      "leetcode": "repeated-string-match",
+      "difficulty": "medium",
+      "pattern": "string-matching-and-rolling-hashes",
+      "statement": [
+        "Write `repeatsToFit(a, b)`: return the fewest copies of `a` joined end to end that contain `b`, or `−1` if no number of copies does."
+      ],
+      "examples": [
+        {
+          "input": "a = \"abcd\", b = \"cdabcdab\"",
+          "output": "3",
+          "explanation": "abcd·abcd·abcd contains cdabcdab."
+        },
+        {
+          "input": "a = \"a\", b = \"aa\"",
+          "output": "2",
+          "explanation": "aa needs two copies of a."
+        }
+      ],
+      "constraints": [
+        "1 ≤ a.length, b.length ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "repeatsToFit",
+        "py": "repeats_to_fit"
+      },
+      "params": [
+        "a",
+        "b"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function repeatsToFit(a, b) {\n  \n}\n",
+        "py": "def repeats_to_fit(a, b):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "abcd",
+              "cdabcdab"
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              "a",
+              "aa"
+            ],
+            "expected": 2
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              "a",
+              "a"
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              "abc",
+              "wxyz"
+            ],
+            "expected": -1
+          },
+          {
+            "args": [
+              "abc",
+              "cabcabca"
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              "aa",
+              "a"
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              "abab",
+              "aba"
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              "aaac",
+              "aac"
+            ],
+            "expected": 1
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Keep adding copies and searching** — but when do you stop?",
+          "**The turn.** b can only start inside the first copy, so once the joined text is at least |b| long, one more copy covers every possible start. So try k = ⌈|b| / |a|⌉ and k + 1, each with a linear-time search (here, a failure table that never re-reads text)."
+        ],
+        "time": "O(|a| + |b|)",
+        "space": "O(|b|)",
+        "walk": [
+          {
+            "name": "Add copies, search each time",
+            "time": "unbounded without the stopping rule",
+            "line": ""
+          },
+          {
+            "name": "Two candidates, one linear search each",
+            "time": "O(|a| + |b|)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function repeatsToFit(a, b) {\n  const fail = new Array(b.length).fill(0);\n  for (let i = 1, k = 0; i < b.length; i++) {\n    while (k && b[i] !== b[k]) k = fail[k - 1];\n    if (b[i] === b[k]) k++;\n    fail[i] = k;\n  }\n  const contains = (text) => {\n    for (let i = 0, k = 0; i < text.length; i++) {\n      while (k && text[i] !== b[k]) k = fail[k - 1];\n      if (text[i] === b[k]) k++;\n      if (k === b.length) return true;\n    }\n    return false;\n  };\n  const k = Math.ceil(b.length / a.length);\n  if (contains(a.repeat(k))) return k;\n  if (contains(a.repeat(k + 1))) return k + 1;\n  return -1;\n}\n",
+          "py": "def repeats_to_fit(a, b):\n    fail = [0] * len(b)\n    k = 0\n    for i in range(1, len(b)):\n        while k and b[i] != b[k]:\n            k = fail[k - 1]\n        if b[i] == b[k]:\n            k += 1\n        fail[i] = k\n    def contains(text):\n        k = 0\n        for ch in text:\n            while k and ch != b[k]:\n                k = fail[k - 1]\n            if ch == b[k]:\n                k += 1\n            if k == len(b):\n                return True\n        return False\n    k = -(-len(b) // len(a))\n    if contains(a * k):\n        return k\n    if contains(a * (k + 1)):\n        return k + 1\n    return -1\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A wallpaper roll repeats one strip of pattern `a` over and over. A customer brings a photo of a stretch of wallpaper `b` and asks how few repeats of the strip it takes to contain that stretch — or whether this roll can't have produced it at all."
+      ],
+      "teach": {
+        "learn": "A failure table (KMP) lets a search slide the pattern without re-reading the text: when a match breaks, it jumps to the longest prefix that is also a suffix of what matched.",
+        "realWorld": [
+          "Text search in editors and grep, DNA motif search, and intrusion-detection signatures in network traffic."
+        ],
+        "foundations": "Any occurrence of b starts at an offset < |a| in the repeated text, so ⌈|b|/|a|⌉ + 1 copies suffice if any do. KMP's table makes the search O(n + m) because the text pointer never moves back."
+      },
+      "concepts": [
+        "string-matching-and-rolling-hashes"
+      ],
+      "covers": [
+        "repeated-string-match",
+        "find-the-index-of-the-first-occurrence-in-a-string",
+        "shortest-palindrome"
+      ]
+    },
+    {
+      "id": "an-unknown-alphabet",
+      "n": 143,
+      "title": "An unknown alphabet",
+      "alsoKnownAs": "Alien Dictionary",
+      "leetcode": "alien-dictionary",
+      "difficulty": "hard",
+      "pattern": "topological-sort",
+      "statement": [
+        "Write `alphabetOf(words)`: return a string of every letter that appears, in an order under which `words` is sorted; when several orders work, the one that is smallest in ordinary alphabetical order. Return `\"\"` if none works (including a word followed by its own prefix)."
+      ],
+      "examples": [
+        {
+          "input": "words = [\"wrt\", \"wrf\", \"er\", \"ett\", \"rftt\"]",
+          "output": "\"wertf\"",
+          "explanation": "t before f, w before e, r before t, e before r: w e r t f."
+        },
+        {
+          "input": "words = [\"z\", \"x\"]",
+          "output": "\"zx\"",
+          "explanation": "z before x, then x before z — impossible."
+        }
+      ],
+      "constraints": [
+        "1 ≤ words.length ≤ 100",
+        "lower-case letters"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "alphabetOf",
+        "py": "alphabet_of"
+      },
+      "params": [
+        "words"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function alphabetOf(words) {\n  \n}\n",
+        "py": "def alphabet_of(words):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                "wrt",
+                "wrf",
+                "er",
+                "ett",
+                "rftt"
+              ]
+            ],
+            "expected": "wertf"
+          },
+          {
+            "args": [
+              [
+                "z",
+                "x"
+              ]
+            ],
+            "expected": "zx"
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                "z",
+                "x",
+                "z"
+              ]
+            ],
+            "expected": ""
+          },
+          {
+            "args": [
+              [
+                "abc",
+                "ab"
+              ]
+            ],
+            "expected": ""
+          },
+          {
+            "args": [
+              [
+                "ab",
+                "adc"
+              ]
+            ],
+            "expected": "abcd"
+          },
+          {
+            "args": [
+              [
+                "baa",
+                "abcd",
+                "abca",
+                "cab",
+                "cad"
+              ]
+            ],
+            "expected": "bdac"
+          },
+          {
+            "args": [
+              [
+                "z",
+                "z"
+              ]
+            ],
+            "expected": "z"
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every ordering of the letters**: factorial.",
+          "**The turn.** Each neighbouring pair of words gives one rule — the first differing letters, earlier before later. The rules form a 'must come before' network; an alphabet is an order that respects every arrow. Repeatedly take, among the letters with no unplaced letter before them, the A–Z-smallest. If letters remain but none is free, the rules loop: no alphabet."
+        ],
+        "time": "O(total letters + 26 log 26)",
+        "space": "O(26²)",
+        "walk": [
+          {
+            "name": "Every ordering",
+            "time": "O(k!)",
+            "line": ""
+          },
+          {
+            "name": "Rules from neighbours, take the smallest free letter",
+            "time": "O(total letters)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function alphabetOf(words) {\n  const letters = new Set(words.join(\"\")), after = new Map(), before = new Map();\n  for (const c of letters) { after.set(c, new Set()); before.set(c, 0); }\n  for (let i = 0; i + 1 < words.length; i++) {\n    const x = words[i], y = words[i + 1];\n    let j = 0;\n    while (j < x.length && j < y.length && x[j] === y[j]) j++;\n    if (j === x.length || j === y.length) { if (x.length > y.length) return \"\"; continue; }\n    if (!after.get(x[j]).has(y[j])) { after.get(x[j]).add(y[j]); before.set(y[j], before.get(y[j]) + 1); }\n  }\n  const free = [...letters].filter((c) => before.get(c) === 0);\n  let out = \"\";\n  while (free.length) {\n    free.sort();\n    const c = free.shift();\n    out += c;\n    for (const d of after.get(c)) { before.set(d, before.get(d) - 1); if (before.get(d) === 0) free.push(d); }\n  }\n  return out.length === letters.size ? out : \"\";\n}\n",
+          "py": "import heapq\n\ndef alphabet_of(words):\n    letters = set(\"\".join(words))\n    after = {c: set() for c in letters}\n    before = {c: 0 for c in letters}\n    for x, y in zip(words, words[1:]):\n        j = 0\n        while j < len(x) and j < len(y) and x[j] == y[j]:\n            j += 1\n        if j == len(x) or j == len(y):\n            if len(x) > len(y):\n                return \"\"\n            continue\n        if y[j] not in after[x[j]]:\n            after[x[j]].add(y[j])\n            before[y[j]] += 1\n    free = [c for c in letters if before[c] == 0]\n    heapq.heapify(free)\n    out = []\n    while free:\n        c = heapq.heappop(free)\n        out.append(c)\n        for d in after[c]:\n            before[d] -= 1\n            if before[d] == 0:\n                heapq.heappush(free, d)\n    return \"\".join(out) if len(out) == len(letters) else \"\"\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Archaeologists found a glossary in an unknown script, transcribed letter by letter into Latin letters, and they are fairly sure it is in alphabetical order for its own alphabet. Comparing neighbouring words tells you which letter comes first wherever they first differ.",
+        "They want an alphabet consistent with the glossary — the one that's earliest in our A–Z order when several fit — or to hear that the glossary can't be in order for any alphabet."
+      ],
+      "teach": {
+        "learn": "Ordering by 'must come before' rules is a topological sort: repeatedly take something with nothing left before it. Choosing the smallest free item each time gives the lexicographically smallest valid order.",
+        "realWorld": [
+          "Build systems and package managers (install order), course and task scheduling, spreadsheet recalculation order, and inferring orderings from sorted data."
+        ],
+        "foundations": "A valid order exists iff the rule network has no cycle (Kahn's algorithm empties it exactly then). Always taking the smallest available item yields the lexicographically smallest topological order."
+      },
+      "concepts": [
+        "topological-sort",
+        "graphs-bfs-and-dfs"
+      ],
+      "covers": [
+        "alien-dictionary",
+        "course-schedule-ii",
+        "sort-items-by-groups-respecting-dependencies"
+      ]
+    },
+    {
+      "id": "islands-as-the-tide-drops",
+      "n": 144,
+      "title": "Islands as the tide drops",
+      "alsoKnownAs": "Number of Islands II",
+      "leetcode": "number-of-islands-ii",
+      "difficulty": "hard",
+      "pattern": "union-find",
+      "statement": [
+        "Write `islandsAfterEach(m, n, cells)`: start with all water; `cells[i] = [r, c]` turns that cell to sand (a cell may appear twice). Return the number of islands after each cell."
+      ],
+      "examples": [
+        {
+          "input": "m = 3, n = 3, cells = [[0, 0], [0, 1], [1, 2], [2, 1]]",
+          "output": "[1, 1, 2, 3]",
+          "explanation": "(0,0) → 1; (0,1) joins it → 1; (1,2) alone → 2; (2,1) alone → 3."
+        },
+        {
+          "input": "m = 1, n = 1, cells = [[0, 0]]",
+          "output": "[1]",
+          "explanation": "One cell, one island."
+        }
+      ],
+      "constraints": [
+        "1 ≤ m, n ≤ 10⁴",
+        "1 ≤ m · n ≤ 10⁴",
+        "1 ≤ cells.length ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "islandsAfterEach",
+        "py": "islands_after_each"
+      },
+      "params": [
+        "m",
+        "n",
+        "cells"
+      ],
+      "argTypes": [
+        "json",
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function islandsAfterEach(m, n, cells) {\n  \n}\n",
+        "py": "def islands_after_each(m, n, cells):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              3,
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            "expected": [
+              1,
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "args": [
+              1,
+              1,
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "expected": [
+              1
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              2,
+              2,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "expected": [
+              1,
+              2,
+              1
+            ]
+          },
+          {
+            "args": [
+              3,
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  0
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  1
+                ]
+              ]
+            ],
+            "expected": [
+              1,
+              1,
+              1,
+              2,
+              2,
+              1
+            ]
+          },
+          {
+            "args": [
+              2,
+              3,
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  1,
+                  2
+                ]
+              ]
+            ],
+            "expected": [
+              1,
+              2,
+              3,
+              1,
+              1,
+              1
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Recount the whole bay after every cell**: O(cells · m · n).",
+          "**The turn.** A new sand cell is one more island — then it joins each sand neighbour's island, and every join of two different islands is one fewer. Keep islands as union-find groups, so each join is near-O(1)."
+        ],
+        "time": "O(cells · α(mn))",
+        "space": "O(mn)",
+        "walk": [
+          {
+            "name": "Recount after each cell",
+            "time": "O(k · m · n)",
+            "line": ""
+          },
+          {
+            "name": "New cell +1, each join of two islands −1",
+            "time": "≈ O(k)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function islandsAfterEach(m, n, cells) {\n  const rep = new Array(m * n).fill(-1);          // -1 = water\n  const find = (x) => { while (rep[x] !== x) { rep[x] = rep[rep[x]]; x = rep[x]; } return x; };\n  let count = 0;\n  return cells.map(([r, c]) => {\n    const id = r * n + c;\n    if (rep[id] >= 0) return count;\n    rep[id] = id; count++;\n    for (const [x, y] of [[r + 1, c], [r - 1, c], [r, c + 1], [r, c - 1]]) {\n      if (x < 0 || y < 0 || x >= m || y >= n || rep[x * n + y] < 0) continue;\n      const a = find(id), b = find(x * n + y);\n      if (a !== b) { rep[a] = b; count--; }\n    }\n    return count;\n  });\n}\n",
+          "py": "def islands_after_each(m, n, cells):\n    rep = [-1] * (m * n)\n    def find(x):\n        while rep[x] != x:\n            rep[x] = rep[rep[x]]\n            x = rep[x]\n        return x\n    count, out = 0, []\n    for r, c in cells:\n        i = r * n + c\n        if rep[i] < 0:\n            rep[i] = i\n            count += 1\n            for x, y in ((r + 1, c), (r - 1, c), (r, c + 1), (r, c - 1)):\n                if 0 <= x < m and 0 <= y < n and rep[x * n + y] >= 0:\n                    a, b = find(i), find(x * n + y)\n                    if a != b:\n                        rep[a] = b\n                        count -= 1\n        out.append(count)\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A tide-watching app shows a bay as an `m × n` grid, all water at high tide. As the tide drops, cells of sand appear one at a time. Sand cells touching up, down, left or right are one island. After every new cell the app shows the island count — for a large bay, live."
+      ],
+      "teach": {
+        "learn": "Union-find shines when connections only ever get added: keep a running count, +1 for each new item and −1 for each union of two different groups.",
+        "realWorld": [
+          "Live connectivity as a network grows, percolation simulations, merging regions in image processing, and clustering streamed points."
+        ],
+        "foundations": "Each cell adds one set; each successful union reduces the set count by one; so count = additions − successful unions, maintained in O(α) per operation."
+      },
+      "concepts": [
+        "union-find",
+        "matrix-and-grids"
+      ],
+      "covers": [
+        "number-of-islands-ii",
+        "number-of-islands",
+        "making-a-large-island"
+      ]
+    },
+    {
+      "id": "wading-across-at-low-water",
+      "n": 145,
+      "title": "Wading across at low water",
+      "alsoKnownAs": "Swim in Rising Water",
+      "leetcode": "swim-in-rising-water",
+      "difficulty": "hard",
+      "pattern": "shortest-paths-and-spanning-trees",
+      "statement": [
+        "Write `lowestWaders(grid)`: return the smallest `d` such that there's a path from `(0, 0)` to `(n−1, n−1)` through cells all with value ≤ `d`."
+      ],
+      "examples": [
+        {
+          "input": "grid = [[0, 2], [1, 3]]",
+          "output": "3",
+          "explanation": "Every path has to cross 3 (the end cell)."
+        },
+        {
+          "input": "grid = [[0, 1, 2, 3, 4], [24, 23, 22, 21, 5], [12, 13, 14, 15, 16], [11, 17, 18, 19, 20], [10, 9, 8, 7, 6]]",
+          "output": "16",
+          "explanation": "The spiral forces depth 16."
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 50",
+        "0 ≤ grid[i][j] < n², all distinct"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "lowestWaders",
+        "py": "lowest_waders"
+      },
+      "params": [
+        "grid"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function lowestWaders(grid) {\n  \n}\n",
+        "py": "def lowest_waders(grid):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  3
+                ]
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                [
+                  0,
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  24,
+                  23,
+                  22,
+                  21,
+                  5
+                ],
+                [
+                  12,
+                  13,
+                  14,
+                  15,
+                  16
+                ],
+                [
+                  11,
+                  17,
+                  18,
+                  19,
+                  20
+                ],
+                [
+                  10,
+                  9,
+                  8,
+                  7,
+                  6
+                ]
+              ]
+            ],
+            "expected": 16
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  0
+                ]
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                [
+                  3,
+                  2
+                ],
+                [
+                  0,
+                  1
+                ]
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                [
+                  0,
+                  1,
+                  4
+                ],
+                [
+                  5,
+                  2,
+                  3
+                ],
+                [
+                  8,
+                  7,
+                  6
+                ]
+              ]
+            ],
+            "expected": 6
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every depth from 0 up** and search for a path each time: O(n² · n²).",
+          "**The turn.** A path's cost is its deepest cell, and you want the path with the smallest such cost. Grow outward from the start always taking the reachable cell with the smallest depth next (a priority queue), tracking the deepest cell taken so far — the moment the far corner is taken, that's the answer. It's the shortest-path algorithm with 'max' in place of '+'."
+        ],
+        "time": "O(n² log n)",
+        "space": "O(n²)",
+        "walk": [
+          {
+            "name": "Every depth, a search each",
+            "time": "O(n⁴)",
+            "line": ""
+          },
+          {
+            "name": "Search on the answer + a search each",
+            "time": "O(n² log n)",
+            "line": ""
+          },
+          {
+            "name": "Shallowest-next growth, max instead of sum",
+            "time": "O(n² log n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class Heap {\n  constructor(less) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  push(v) {\n    const a = this.a; a.push(v);\n    for (let i = a.length - 1; i > 0; ) { const p = (i - 1) >> 1; if (!this.less(a[i], a[p])) break; [a[i], a[p]] = [a[p], a[i]]; i = p; }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1; let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]]; i = m;\n      }\n    }\n    return top;\n  }\n}\nfunction lowestWaders(grid) {\n  const n = grid.length, seen = grid.map((r) => r.map(() => false));\n  const heap = new Heap((x, y) => x[0] < y[0]);\n  heap.push([grid[0][0], 0, 0]);\n  seen[0][0] = true;\n  for (;;) {\n    const [d, a, b] = heap.pop();\n    if (a === n - 1 && b === n - 1) return d;\n    for (const [x, y] of [[a + 1, b], [a - 1, b], [a, b + 1], [a, b - 1]]) {\n      if (x < 0 || y < 0 || x >= n || y >= n || seen[x][y]) continue;\n      seen[x][y] = true;\n      heap.push([Math.max(d, grid[x][y]), x, y]);\n    }\n  }\n}\n",
+          "py": "import heapq\n\ndef lowest_waders(grid):\n    n = len(grid)\n    seen = [[False] * n for _ in range(n)]\n    heap = [(grid[0][0], 0, 0)]\n    seen[0][0] = True\n    while True:\n        d, a, b = heapq.heappop(heap)\n        if a == n - 1 and b == n - 1:\n            return d\n        for x, y in ((a + 1, b), (a - 1, b), (a, b + 1), (a, b - 1)):\n            if 0 <= x < n and 0 <= y < n and not seen[x][y]:\n                seen[x][y] = True\n                heapq.heappush(heap, (max(d, grid[x][y]), x, y))\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A field guide maps a marsh as a grid of how deep each cell floods (in cm). A hiker in waders can cross cells up to a depth `d` and moves up, down, left or right. To get from the top-left to the bottom-right she'll buy the shallowest waders that work. What depth must they be rated for?"
+      ],
+      "teach": {
+        "learn": "Dijkstra's idea works for any path cost that never decreases as the path grows — here 'the deepest cell so far' (a bottleneck / minimax path) instead of a sum.",
+        "realWorld": [
+          "Route planning by worst segment (flood depth, road grade, link bandwidth), minimum-effort hiking routes, and network paths limited by their weakest link."
+        ],
+        "foundations": "Because max(cost, next) ≥ cost, the first time a cell is popped its bottleneck value is optimal — the same exchange argument as Dijkstra's. Equivalently, it's the minimax path in a minimum spanning tree."
+      },
+      "concepts": [
+        "shortest-paths-and-spanning-trees",
+        "heaps-and-priority-queues",
+        "matrix-and-grids"
+      ],
+      "covers": [
+        "swim-in-rising-water",
+        "path-with-minimum-effort",
+        "path-with-maximum-minimum-value"
+      ]
+    },
+    {
+      "id": "cache-that-keeps-the-favourites",
+      "n": 146,
+      "title": "A cache that keeps the favourites",
+      "alsoKnownAs": "LFU Cache",
+      "leetcode": "lfu-cache",
+      "difficulty": "hard",
+      "pattern": "designing-data-structures",
+      "statement": [
+        "Build `UsageCache(capacity)`: `get(key)` returns the value or `−1`; `put(key, value)` stores it. When a put of a new key finds the cache full, first evict the key with the fewest uses, breaking ties by least recent use. Both calls in O(1)."
+      ],
+      "examples": [
+        {
+          "input": "UsageCache(2) → put(1, 1) → put(2, 2) → get(1) → put(3, 3) → get(2) → get(3) → put(4, 4) → get(1) → get(3) → get(4)",
+          "output": "[null, null, null, 1, null, -1, 3, null, -1, 3, 4]",
+          "explanation": "3 evicts 2 (1 was used twice); 4 then evicts 1 (used twice, but less recently than 3)."
+        },
+        {
+          "input": "UsageCache(1) → put(1, 10) → get(1) → put(2, 20) → get(1) → get(2)",
+          "output": "[null, null, 10, null, -1, 20]",
+          "explanation": "Capacity one: each new key evicts the last."
+        }
+      ],
+      "constraints": [
+        "1 ≤ capacity ≤ 10⁴",
+        "at most 2 · 10⁵ calls"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "UsageCache",
+        "py": "UsageCache"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class UsageCache {\n  constructor(capacity) {\n  }\n  get(key) {}\n  put(key, value) {}\n}\n",
+        "py": "class UsageCache:\n    def __init__(self, capacity):\n        pass\n    def get(self, key): pass\n    def put(self, key, value): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "UsageCache",
+              "put",
+              "put",
+              "get",
+              "put",
+              "get",
+              "get",
+              "put",
+              "get",
+              "get",
+              "get"
+            ],
+            "args": [
+              [
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                1
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              null,
+              1,
+              null,
+              -1,
+              3,
+              null,
+              -1,
+              3,
+              4
+            ]
+          },
+          {
+            "ops": [
+              "UsageCache",
+              "put",
+              "get",
+              "put",
+              "get",
+              "get"
+            ],
+            "args": [
+              [
+                1
+              ],
+              [
+                1,
+                10
+              ],
+              [
+                1
+              ],
+              [
+                2,
+                20
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              10,
+              null,
+              -1,
+              20
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "UsageCache",
+              "put",
+              "put",
+              "put",
+              "get",
+              "get",
+              "put",
+              "get",
+              "get",
+              "get"
+            ],
+            "args": [
+              [
+                2
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                1,
+                5
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              null,
+              null,
+              5,
+              2,
+              null,
+              5,
+              -1,
+              3
+            ]
+          },
+          {
+            "ops": [
+              "UsageCache",
+              "put",
+              "put",
+              "get",
+              "get",
+              "put",
+              "get",
+              "get",
+              "get",
+              "put",
+              "get"
+            ],
+            "args": [
+              [
+                3
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                2
+              ],
+              [
+                2
+              ],
+              [
+                2
+              ],
+              [
+                3,
+                3
+              ],
+              [
+                1
+              ],
+              [
+                3
+              ],
+              [
+                3
+              ],
+              [
+                4,
+                4
+              ],
+              [
+                1
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              null,
+              2,
+              2,
+              null,
+              1,
+              3,
+              3,
+              null,
+              -1
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Scan every key for the least used** on each eviction: O(n).",
+          "**The turn.** Group keys by use count; within a count, keep them in recency order (an insertion-ordered set — a linked list underneath). Remember the smallest count in use. A use moves a key from its count's group to the next one (O(1)); an eviction removes the oldest key of the smallest group (O(1)). A new key starts at count 1, which becomes the smallest."
+        ],
+        "time": "O(1) per call",
+        "space": "O(capacity)",
+        "walk": [
+          {
+            "name": "Scan for the least used",
+            "time": "O(n) per eviction",
+            "line": ""
+          },
+          {
+            "name": "Groups by count, recency inside, the smallest count remembered",
+            "time": "O(1)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class UsageCache {\n  constructor(capacity) { this.cap = capacity; this.val = new Map(); this.uses = new Map(); this.byUses = new Map(); this.least = 0; }\n  bump(key) {\n    const u = this.uses.get(key), group = this.byUses.get(u);\n    group.delete(key);\n    if (!group.size) { this.byUses.delete(u); if (this.least === u) this.least = u + 1; }\n    this.uses.set(key, u + 1);\n    if (!this.byUses.has(u + 1)) this.byUses.set(u + 1, new Set());\n    this.byUses.get(u + 1).add(key);\n  }\n  get(key) {\n    if (!this.val.has(key)) return -1;\n    this.bump(key);\n    return this.val.get(key);\n  }\n  put(key, value) {\n    if (this.val.has(key)) { this.val.set(key, value); this.bump(key); return; }\n    if (this.val.size >= this.cap) {\n      const group = this.byUses.get(this.least), old = group.values().next().value;\n      group.delete(old);\n      if (!group.size) this.byUses.delete(this.least);\n      this.val.delete(old); this.uses.delete(old);\n    }\n    this.val.set(key, value); this.uses.set(key, 1);\n    if (!this.byUses.has(1)) this.byUses.set(1, new Set());\n    this.byUses.get(1).add(key);\n    this.least = 1;\n  }\n}\n",
+          "py": "from collections import OrderedDict, defaultdict\n\nclass UsageCache:\n    def __init__(self, capacity):\n        self.cap, self.val, self.uses = capacity, {}, {}\n        self.by_uses = defaultdict(OrderedDict)\n        self.least = 0\n    def _bump(self, key):\n        u = self.uses[key]\n        del self.by_uses[u][key]\n        if not self.by_uses[u]:\n            del self.by_uses[u]\n            if self.least == u:\n                self.least = u + 1\n        self.uses[key] = u + 1\n        self.by_uses[u + 1][key] = None\n    def get(self, key):\n        if key not in self.val:\n            return -1\n        self._bump(key)\n        return self.val[key]\n    def put(self, key, value):\n        if key in self.val:\n            self.val[key] = value\n            self._bump(key)\n            return\n        if len(self.val) >= self.cap:\n            old, _ = self.by_uses[self.least].popitem(last=False)\n            if not self.by_uses[self.least]:\n                del self.by_uses[self.least]\n            del self.val[old]\n            del self.uses[old]\n        self.val[key] = value\n        self.uses[key] = 1\n        self.by_uses[1][key] = None\n        self.least = 1\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A map app caches map tiles on the phone. When the cache is full, it evicts the tile used the fewest times — the city centre stays, the field you once scrolled past goes. Between tiles used equally often, the one used least recently goes first. Both reading a tile and storing one count as a use, and both must be instant."
+      ],
+      "teach": {
+        "learn": "Two levels of grouping — by frequency, then by recency within it — plus 'the smallest frequency in use' make LFU's eviction O(1).",
+        "realWorld": [
+          "CDN and tile caches, database buffer pools (LFU / LRU-K), and recommendation 'popular recently' lists."
+        ],
+        "foundations": "The smallest count only changes when its group empties after a use (it rises by one) or a new key arrives (it becomes 1), so it is maintained in O(1) without a search."
+      },
+      "concepts": [
+        "designing-data-structures",
+        "arrays-and-hashing",
+        "linked-lists-and-fast-slow-pointers"
+      ],
+      "covers": [
+        "lfu-cache",
+        "lru-cache",
+        "all-oone-data-structure"
+      ]
+    },
+    {
+      "id": "smallest-team-for-the-job",
+      "n": 147,
+      "title": "The smallest team for the job",
+      "alsoKnownAs": "Smallest Sufficient Team",
+      "leetcode": "smallest-sufficient-team",
+      "difficulty": "hard",
+      "pattern": "bit-manipulation",
+      "statement": [
+        "Write `smallestTeam(needed, people)`: `needed` lists required skills; `people[i]` lists consultant `i`'s skills. Return the size of the smallest team covering every needed skill (one always exists)."
+      ],
+      "examples": [
+        {
+          "input": "needed = [\"java\", \"nodejs\", \"reactjs\"], people = [[\"java\"], [\"nodejs\"], [\"nodejs\", \"reactjs\"]]",
+          "output": "2",
+          "explanation": "One java person and the nodejs + reactjs person."
+        },
+        {
+          "input": "needed = [\"algorithms\", \"math\", \"java\", \"reactjs\", \"csharp\", \"aws\"], people = [[\"algorithms\", \"math\", \"java\"], [\"algorithms\", \"math\", \"reactjs\"], [\"java\", \"csharp\", \"aws\"], [\"reactjs\", \"csharp\"], [\"csharp\", \"math\"], [\"aws\", \"java\"]]",
+          "output": "2",
+          "explanation": "Two consultants cover all six skills."
+        }
+      ],
+      "constraints": [
+        "1 ≤ needed.length ≤ 16",
+        "1 ≤ people.length ≤ 60"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "smallestTeam",
+        "py": "smallest_team"
+      },
+      "params": [
+        "needed",
+        "people"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function smallestTeam(needed, people) {\n  \n}\n",
+        "py": "def smallest_team(needed, people):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                "java",
+                "nodejs",
+                "reactjs"
+              ],
+              [
+                [
+                  "java"
+                ],
+                [
+                  "nodejs"
+                ],
+                [
+                  "nodejs",
+                  "reactjs"
+                ]
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                "algorithms",
+                "math",
+                "java",
+                "reactjs",
+                "csharp",
+                "aws"
+              ],
+              [
+                [
+                  "algorithms",
+                  "math",
+                  "java"
+                ],
+                [
+                  "algorithms",
+                  "math",
+                  "reactjs"
+                ],
+                [
+                  "java",
+                  "csharp",
+                  "aws"
+                ],
+                [
+                  "reactjs",
+                  "csharp"
+                ],
+                [
+                  "csharp",
+                  "math"
+                ],
+                [
+                  "aws",
+                  "java"
+                ]
+              ]
+            ],
+            "expected": 2
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                "a"
+              ],
+              [
+                [
+                  "a"
+                ]
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                "a",
+                "b",
+                "c",
+                "d"
+              ],
+              [
+                [
+                  "a"
+                ],
+                [
+                  "b"
+                ],
+                [
+                  "c"
+                ],
+                [
+                  "d"
+                ],
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c",
+                  "d"
+                ]
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              [
+                [
+                  "a",
+                  "e"
+                ],
+                [
+                  "b"
+                ],
+                [
+                  "c",
+                  "d"
+                ],
+                [
+                  "b",
+                  "c"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "d",
+                  "e",
+                  "b"
+                ]
+              ]
+            ],
+            "expected": 3
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every team**: 2⁶⁰ — impossible.",
+          "**The turn.** Only which skills are covered matters, and 16 skills make 2¹⁶ = 65,536 possible 'covered sets', each one number. Work out the fewest people to reach each covered set: start from 'nothing covered' with 0 people; for each set reached, adding consultant i reaches set | skills(i) with one more person."
+        ],
+        "time": "O(2^k · people)",
+        "space": "O(2^k)",
+        "walk": [
+          {
+            "name": "Every team",
+            "time": "O(2^people)",
+            "line": ""
+          },
+          {
+            "name": "Fewest people per covered-skills mask",
+            "time": "O(2^skills · people)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function smallestTeam(needed, people) {\n  const id = new Map(needed.map((s, i) => [s, i])), full = (1 << needed.length) - 1;\n  const masks = people.map((p) => p.reduce((m, s) => (id.has(s) ? m | (1 << id.get(s)) : m), 0));\n  const fewest = new Array(full + 1).fill(Infinity);\n  fewest[0] = 0;\n  for (let have = 0; have <= full; have++) {\n    if (fewest[have] === Infinity) continue;\n    for (const m of masks) { const next = have | m; if (fewest[have] + 1 < fewest[next]) fewest[next] = fewest[have] + 1; }\n  }\n  return fewest[full];\n}\n",
+          "py": "def smallest_team(needed, people):\n    idx = {s: i for i, s in enumerate(needed)}\n    full = (1 << len(needed)) - 1\n    masks = []\n    for p in people:\n        m = 0\n        for s in p:\n            if s in idx:\n                m |= 1 << idx[s]\n        masks.append(m)\n    inf = float(\"inf\")\n    fewest = [inf] * (full + 1)\n    fewest[0] = 0\n    for have in range(full + 1):\n        if fewest[have] == inf:\n            continue\n        for m in masks:\n            nxt = have | m\n            if fewest[have] + 1 < fewest[nxt]:\n                fewest[nxt] = fewest[have] + 1\n    return fewest[full]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A consultancy staffs a project that needs a list of skills. Each available consultant has some of them. Staffing costs per head, so the partner wants the smallest team whose skills together cover every required skill. There are at most 16 required skills and up to 60 consultants."
+      ],
+      "teach": {
+        "learn": "When one dimension is small (≤ 20), encode subsets of it as bitmasks and run dynamic programming over all 2^k masks — 'bitmask DP'.",
+        "realWorld": [
+          "Team and crew staffing, set-cover style feature selection, and the travelling-salesman DP over visited sets."
+        ],
+        "foundations": "Set cover is NP-hard in general, but its cost here is exponential only in the number of skills k, not people: there are 2^k states and each transition is an OR."
+      },
+      "concepts": [
+        "bit-manipulation",
+        "dynamic-programming"
+      ],
+      "covers": [
+        "smallest-sufficient-team",
+        "shortest-path-visiting-all-nodes",
+        "partition-to-k-equal-sum-subsets"
+      ]
+    }
+  ]
+}
