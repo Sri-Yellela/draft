@@ -492,7 +492,9 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
                 {region ? <GoLink className="pl-btn" href={regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern })} onGo={go}>Show on the map</GoLink> : null}
                 {slug && lesson ? <GoLink className="pl-btn" href={`${base}/gazetteer/${encodeURIComponent(lesson.id)}`} onGo={go} data-atlas-learn-it="">The lesson that teaches it</GoLink> : null}
                 {walkThrough ? <GoLink className="pl-btn" href={`${base}/courses/${walkThrough.course}/${walkThrough.lesson}`} onGo={go} data-atlas-walk-it="">Walk through it · {walkThrough.title}</GoLink> : null}
-                {n?.kind === "pattern" ? <GoLink className="pl-btn" href="/app/playground?view=pattern" onGo={go} data-atlas-playground="">Practise it in the Playground</GoLink> : null}
+                {/* ⭐ D209 (c) (owner 12-02: "everything goes into playground"): every entry links its practice in the Playground —
+                    a pattern opens the Playground by pattern, anything else its problems */}
+                <GoLink className="pl-btn" href={n?.kind === "pattern" ? "/app/playground?view=pattern" : "/app/playground"} onGo={go} data-atlas-playground="">Practise this in the Playground</GoLink>
                 {lessonId && n ? <GoLink className="pl-btn" href={`${base}/${encodeURIComponent(n.slug)}`} onGo={go}>{n.name} in job postings</GoLink> : null}
               </div>
             </EntryHead>

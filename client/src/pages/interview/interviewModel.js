@@ -43,8 +43,8 @@ export const INTERVIEW_VIEWS = Object.freeze([
 export const INTERVIEW_HOMES = Object.freeze({
   upcoming: ["upcoming", null], prepare: ["prepare", null], practise: ["practise", null], after: ["after", null],
   guides: ["prepare", "iv-guides"], tracks: ["prepare", "iv-rounds"],
-  mock: ["practise", "iv-mock"], coach: ["practise", "iv-mock"], drills: ["practise", "iv-drills"], defend: ["practise", "iv-defend"],
-  past: ["after", "iv-past"], debrief: ["after", "iv-debrief"],
+  mock: ["practise", null], coach: ["practise", null], drills: ["practise", "iv-drills"], defend: ["practise", "iv-defend"],
+  past: ["after", null],   /* ⛔ D209: mock, coach and past are hidden until built — their addresses open the view's top */ debrief: ["after", "iv-debrief"],
 });
 const ADDRESS_IDS = Object.keys(INTERVIEW_HOMES);
 export const interviewViewOf = (id) => (INTERVIEW_HOMES[id] || INTERVIEW_HOMES[INTERVIEW_DEFAULT])[0];

@@ -10,6 +10,7 @@ const CAT_ICONS = {
   notes: "M7 3h10v18H7z M10 9l5 3-5 3z", sources: "M6 3h9l3 3v15H6z M9 10h6 M9 14h6 M9 18h4", lectures: "M3 5h18v11H3z M8 20h8 M12 16v4",
   books: "M5 4h6v16H5z M13 4h6v16h-6z", courses: "M3 9l9-5 9 5-9 5z M7 11v5c3 2 7 2 10 0v-5", essays: "M4 5h16v14H4z M8 9h8 M8 13h8 M8 17h5",
   grounds: "M4 20l6-10 4 6 2-3 4 7z M15 4v5 M15 4l4 1.5-4 1.5", guides: "M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M4 21c1-4 4-6 8-6s7 2 8 6", glossary: "M6 4h11v16H6z M9 8h5 M9 12h5",
+  subjects: "M4 5h7v14H4z M13 5h7v14h-7z M6 9h3 M15 9h3",   // ⭐ D209: the volumes
 };
 
 /** The side: the Library's title card and its collections (the current one in clay). */
@@ -74,7 +75,7 @@ export function LibraryNote({ code, kicker, duration, pre, hl, post, progress = 
 }
 
 /** A catalogue card (a source on file): call number, where it appeared, the serif title, who, why it matters, its region.
- *  D205 (3): `explained` (its lesson is done) shows quietly as the button's plain "Lesson done" — no stamp. */
+ *  (D209 (d): no lesson-done state on the card.) */
 /** ⭐ 47s P3 (owner 12-01: "for the books in the atlas, get their cover for the thumbnail and neatly frame it to give a sharp
  *  look"): a book's cover, framed — a 2:3 board with a thin ink edge and the plate's hard shadow, the stored picture
  *  (GET /api/thumbs/:hash, never hot-linked) or, with none, the title and author set in type on the same board. */
@@ -87,9 +88,11 @@ export function BookCover({ src, title, authors }) {
   );
 }
 
-export function LibrarySource({ call, venue, title, authors, why, region, href, explained, action, onOpen, cover }) {
+// ⛔ D209 (d) (owner 12-02: "yes"): the proof toggle, its stamp, the done state and the per-collection counter are removed —
+// the card keeps its call number, venue, title, authors, why it matters and region, and its lesson's link.
+export function LibrarySource({ call, venue, title, authors, why, region, href, action, onOpen, cover }) {
   return (
-    <div className="pl-at-src" data-region={region?.roman} data-explained={explained ? "" : undefined} data-has-cover={cover !== undefined ? "" : undefined}>
+    <div className="pl-at-src" data-region={region?.roman} data-has-cover={cover !== undefined ? "" : undefined}>
       <span aria-hidden="true" className="pl-at-src__hole"/>
       {cover !== undefined ? <BookCover src={cover} title={title} authors={authors}/> : null}
       <span className="pl-at-src__top"><span className="pl-at-src__call">{call}</span>{venue ? <span className="pl-at-src__venue">{venue}</span> : null}</span>
@@ -99,10 +102,9 @@ export function LibrarySource({ call, venue, title, authors, why, region, href, 
       <span className="pl-at-src__foot">
         <span className="pl-at-src__region">Region {region?.roman} · {region?.name}</span>
         {action ? (action.href
-          ? <a className="pl-at-src__btn" href={action.href} aria-pressed={explained ? "true" : "false"} onClick={(e) => { if (action.onClick && plain(e)) { e.preventDefault(); action.onClick(); } }}>{explained ? "Lesson done" : action.label}</a>
-          : <button type="button" className="pl-at-src__btn" aria-pressed={!!explained} onClick={action.onClick}>{explained ? "Lesson done" : action.label}</button>) : null}
+          ? <a className="pl-at-src__btn" href={action.href} onClick={(e) => { if (action.onClick && plain(e)) { e.preventDefault(); action.onClick(); } }}>{action.label}</a>
+          : <button type="button" className="pl-at-src__btn" onClick={action.onClick}>{action.label}</button>) : null}
       </span>
-      {/* D205 (3): no EXPLAINED stamp — the button says "Lesson done" */}
     </div>
   );
 }
@@ -146,9 +148,12 @@ export function EmptyDrawer({ title, text, action }) {
 }
 
 /** The Library's main column on real data (pages/atlas/AtlasVolume.jsx): chips, then the collection's view. */
-export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod = "all", onMod, onOpen, callNumber, lessonHref, onLesson, glossaryHref, onGlossary, shelfHref, onShelf }) {
+export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod = "all", onMod, onOpen, callNumber, lessonHref, onLesson, glossaryHref, onGlossary, shelfHref, onShelf,
+  courses = null, subjects = null, onGo }) {
   if (status === "loading") return <main className="pl-at-lmain"><p className="pl-at-msg" role="status">Opening the Library…</p></main>;
   if (status === "error") return <main className="pl-at-lmain"><p className="pl-at-msg" role="alert">The Library didn’t load. <button type="button" className="pl-btn" onClick={onRetry}>Try again</button></p></main>;
+  if (view === "courses" && courses) return <main className="pl-at-lmain"><CoursesShelf {...courses} onOpen={onOpen} onGo={onGo}/></main>;
+  if (view === "subjects" && subjects) return <main className="pl-at-lmain"><SubjectsShelf {...subjects} onGo={onGo}/></main>;
   const regions = [];
   for (const x of items) if (!regions.some((r) => r.roman === x.region.roman)) regions.push(x.region);
   const chips = [{ id: "all", tag: "All", label: "Every region", count: String(items.length) },
@@ -184,21 +189,79 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
       </main>
     );
   }
-  const explained = shown.filter((x) => x.explained).length;
   return (
     <main className="pl-at-lmain">
       {chipRow}
       <div className="pl-at-lview pl-at-lview--cards at-in">
-        <CollectionHead kicker="Library" title={cat.label}
-          aside={<span className="pl-at-lhead__count">{explained} of {shown.length} lessons done</span>}/>
+        <CollectionHead kicker="Library" title={cat.label}/>
         <div className="pl-at-srcs">
           {shown.map((x, i) => (
             <LibrarySource key={x.id} call={callNumber(x, i)} venue={x.kind} title={x.title} authors={x.by} why={x.lesson.goal || x.lesson.title} region={x.region}
-              href={x.url} onOpen={() => onOpen?.(x)} explained={x.explained} cover={x.cover}
+              href={x.url} onOpen={() => onOpen?.(x)} cover={x.cover}
               action={{ label: "Go to its lesson", href: lessonHref(x), onClick: () => onLesson(x) }}/>
           ))}
         </div>
       </div>
     </main>
+  );
+}
+
+// ⭐ D209 (owner 12-02) · THE COURSES COLLECTION: Atlas's own courses (opened in place) and the outside courses the lessons link
+// to (opened on their own site, never hosted), grouped by provider · domain · level · format. Each outside course names the
+// lesson it serves.
+export function CoursesShelf({ groupings = [], by = "provider", onBy, groups = [], onOpen, onGo }) {
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+  return (
+    <div className="pl-at-lview at-in" data-courses-shelf={by}>
+      <CollectionHead kicker="Library" title="Courses" aside={<span className="pl-at-lhead__note">Atlas’s own courses open here. Outside courses open on their own site.</span>}/>
+      <div className="pl-at-lchips" role="group" aria-label="Group the courses">
+        {groupings.map((g) => (
+          <button key={g.id} type="button" className="pl-at-lchip" aria-pressed={by === g.id} onClick={() => onBy?.(g.id)} data-course-grouping={g.id}>{g.label}</button>
+        ))}
+      </div>
+      {!total ? <EmptyDrawer title="Courses" text="No courses yet."/> : groups.map((g) => (
+        <section key={g.id} className="pl-at-cgroup" data-course-group={g.id} aria-label={g.title}>
+          <h2 className="pl-at-cgroup__title">{g.title}<span className="pl-at-lchip__count">{g.items.length}</span></h2>
+          <ul className="pl-at-cgroup__rows">
+            {g.items.map((c) => (
+              <li key={c.id} className="pl-at-crow" data-course-own={c.own ? "" : undefined} data-region={c.domain?.roman}>
+                {c.own
+                  ? <a className="pl-at-crow__title" href={c.href} onClick={(e) => { if (onGo && plain(e)) { e.preventDefault(); onGo(c.href); } }}>{c.title}</a>
+                  : <a className="pl-at-crow__title" href={c.href} target="_blank" rel="noopener noreferrer" onClick={() => onOpen?.(c)}>{c.title}</a>}
+                <span className="pl-at-crow__meta">{[c.provider, c.domain ? `Region ${c.domain.roman}` : null, c.level, c.format, c.own && c.lessons ? `${c.lessons} lessons` : null].filter(Boolean).join(" · ")}</span>
+                {c.line ? <span className="pl-at-crow__line">{c.own ? c.line : `For the lesson: ${c.lesson?.title || c.line}`}</span> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}
+
+// ⭐ D209 · THE SUBJECTS COLLECTION: the volumes (VOL. I Computing; the next in preparation) and the eight regions, each opening
+// the Gazetteer filtered to that region.
+export function SubjectsShelf({ volume, regions = [], onGo }) {
+  const go = (href) => (e) => { if (onGo && plain(e)) { e.preventDefault(); onGo(href); } };
+  return (
+    <div className="pl-at-lview at-in" data-subjects-shelf="">
+      <CollectionHead kicker="Library" title="Subjects"/>
+      <div className="pl-at-subjects">
+        <a className="pl-at-subject" href={volume.href} onClick={go(volume.href)} data-volume={volume.tag}>
+          <span className="pl-at-src__call">{volume.tag}</span><span className="pl-at-subject__name">{volume.name}</span><span className="pl-at-crow__line">{volume.line}</span>
+        </a>
+        <span className="pl-at-subject" data-next="" aria-disabled="true">
+          <span className="pl-at-src__call">VOL. II</span><span className="pl-at-subject__name">In preparation</span><span className="pl-at-crow__line">Added here when it’s ready</span>
+        </span>
+      </div>
+      <div className="pl-at-srcs">
+        {regions.map((r) => (
+          <a key={r.roman} className="pl-at-subject pl-at-subject--region" href={r.href} onClick={go(r.href)} data-region={r.roman}>
+            <RegionEmblem kind={r.kind} region={r.roman} size={56}/>
+            <span className="pl-at-src__call">Region {r.roman}</span><span className="pl-at-subject__name">{r.name}</span><span className="pl-at-crow__line">{r.line}</span>
+          </a>
+        ))}
+      </div>
+    </div>
   );
 }

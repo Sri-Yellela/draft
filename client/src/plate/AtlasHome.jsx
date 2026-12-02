@@ -176,6 +176,62 @@ export function VolumesPanel({ regions = [], volume = { tag: "VOL. I", name: "Co
   );
 }
 
+/** ⭐ D209 (owner 12-02: "a sub dropdown in the design style of the subjects drop down") · a bar panel in VolumesPanel's
+ *  anatomy: a dark column headed in mono with large cards (the current one clay, one with no href dashed), then a grid of
+ *  rows, each with its 56 px region Emblem, a coloured mono label, a bold name and one small line. Every card and row links. */
+export function BarPanel({ kicker, cards = [], rows = [], onGo, ...attrs }) {
+  const click = (href) => (e) => { if (!onGo || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo(href); };
+  return (
+    <div className="pl-at-vols" {...attrs}>
+      <div className="pl-at-vols__col">
+        <span className="pl-at-vols__k">{kicker}</span>
+        {cards.map((c) => (c.href ? (
+          <a key={c.name} className="pl-at-vols__vol" data-quiet={c.current ? undefined : ""} aria-current={c.current ? "true" : undefined} href={c.href} onClick={click(c.href)}>
+            <span className="pl-at-vols__tag">{c.tag}</span><span className="pl-at-vols__name">{c.name}</span><span className="pl-at-vols__line">{c.line}</span>
+          </a>
+        ) : (
+          <span key={c.name} className="pl-at-vols__vol" data-next="" aria-disabled="true">
+            <span className="pl-at-vols__tag">{c.tag}</span><span className="pl-at-vols__name">{c.name}</span><span className="pl-at-vols__line">{c.line}</span>
+          </span>
+        )))}
+      </div>
+      <div className="pl-at-vols__grid">
+        {rows.map((r) => (
+          <a key={r.key || r.href} className="pl-at-vols__row" href={r.href} onClick={click(r.href)} data-region={r.region}>
+            <RegionEmblem kind={r.kind} region={r.region} size={56}/>
+            <span className="pl-at-vols__text">
+              <span className="pl-at-vols__pl">{r.label}</span>
+              <span className="pl-at-vols__rname">{r.name}</span>
+              {r.line ? <span className="pl-at-vols__lit">{r.line}</span> : null}
+            </span>
+          </a>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** ⭐ D209 · the Library's dropdown: a menu of the Library's own collections (in the Library page's order); hovering or
+ *  focusing one opens its panel beside it (a BarPanel). Choosing a collection goes to that collection's page. */
+export function LibraryMenu({ sections = [], onGo }) {
+  const [at, setAt] = useState(sections.find((s) => s.panel)?.id || null);
+  const click = (href) => (e) => { if (!onGo || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo(href); };
+  const shown = sections.find((s) => s.id === at && s.panel);
+  return (
+    <div className="pl-at-libmenu" data-library-menu="">
+      <nav className="pl-at-libmenu__list" aria-label="Library collections">
+        {sections.map((s) => (
+          <a key={s.id} className="pl-at-libmenu__item" href={s.href} data-library-section={s.id} aria-current={s.id === at ? "true" : undefined}
+            onPointerEnter={() => setAt(s.id)} onFocus={() => setAt(s.id)} onClick={click(s.href)}>
+            <span>{s.label}</span>{s.count ? <span className="pl-at-libmenu__count">{s.count}</span> : null}
+          </a>
+        ))}
+      </nav>
+      {shown ? <BarPanel {...shown.panel} onGo={onGo} data-library-panel={shown.id}/> : null}
+    </div>
+  );
+}
+
 /** The footer: Atlas, its line, and a column of links per group — every Atlas place, so none is lost (D200 Rule 1). */
 // 47j (w2-public, D197 #16): `brand` = the name at the top left (default Atlas) — the public pages' footer is this footer
 // with the /draft wordmark (A93: one footer, not a second implementation).

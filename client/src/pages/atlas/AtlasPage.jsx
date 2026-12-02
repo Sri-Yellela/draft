@@ -30,10 +30,9 @@ import { OverviewPanel, YourRoutePanel, AuditPanel, AtlasMarketPanel } from "./A
 import { panelFor, isPanelSlug, PANEL_LABEL, navGroups, panelHref, courseIdOf, gazetteerOf } from "./atlasPanels.js";
 import { ChallengesPanel, SharedBar } from "./CompetePanels.jsx";   // A154 / D172 (4) (45s): behind their switches (47m: the league is the Logbook's Standings)
 import { LibraryItem } from "./LibraryGuides.jsx";
-// ⭐ D197 Wave 2 #11 (47m, M5): Your run → the Logbook, Today's question → the Today card, both on Your map (D203 (1) (3));
+// ⭐ D197 Wave 2 #11 (47m, M5): Your run → the Logbook on Your map (D203 (1)); ⛔ D209 (b): Today's question is removed (its address forwards to Your map);
 // stack exposure → Your survey (D203 (11)). The classic Your run / Today's question / League pages are retired (they forward).
 import Logbook, { StackOnTheBoard } from "./Logbook.jsx";
-import TodayCard from "./TodayCard.jsx";
 import TrackBoard from "./TrackBoard.jsx";
 import "./AtlasPage.css";
 // ⭐ D197 Wave 1 #5–#7 (47h, lane atlas): Volume I (the front page), a region, the Library — the plate pages
@@ -176,12 +175,11 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
           )} />
           <PlateRoot region="IV" className="pl-yourmap" data-your-map-parts="">
             {signedIn ? <StackOnTheBoard /> : null}
-            <TodayCard base={base} signedIn={signedIn} />
+            {/* ⛔ D209 (b) (owner 12-02: "remove all prove it and today's questions"): no Today card */}
             <Logbook base={base} signedIn={signedIn} compete={compete} />
           </PlateRoot>
         </div>
       )}
-      {panel === "todays-question" && <Navigate replace to={`${base}/your-map#today`} />}
       {panel === "the-audit" && <AuditPanel base={base} />}
       {panel === "this-weeks-market" && <AtlasMarketPanel base={base} />}
       {familyKey && <FamilyMap base={base} familyKey={familyKey} />}

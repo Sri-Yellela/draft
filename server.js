@@ -14370,7 +14370,8 @@ app.put("/api/learn/today/reminder", requireAuth, (req, res) => {
   catch (e) { auditFail(res, e); }
 });
 // Every 10 minutes: at most one reminder a person a local day, only while today's question is unanswered.
-if (process.env.DAILY_REMINDERS !== "off") setInterval(() => {
+// ⛔ D209 (b) (owner 12-02): Today's question is removed — the sweep runs only when DAILY_REMINDERS=on is set on purpose.
+if (process.env.DAILY_REMINDERS === "on") setInterval(() => {
   runDailyReminders(db, (userId, event, data) => notifyEvent(userId, event, data))
     .then(n => { if (n) console.log(`[daily] reminders sent: ${n}`); })
     .catch(e => console.warn(`[daily] reminders: ${e.message}`));

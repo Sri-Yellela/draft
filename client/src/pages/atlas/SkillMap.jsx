@@ -240,7 +240,8 @@ export function SkillMapView({ m, base = "/app/atlas", view = "map", setView = (
 }
 
 export default function SkillMap({ base = "/app/atlas", signedIn = true, routeMore = null }) {
-  const [role, setRole] = useState(null);   // null = the aim (the server's default)
+  // ⭐ D209 (owner 12-02): Your map opens on the person's CURRENT role ("current"); null = the aim (the server's default)
+  const [role, setRole] = useState("current");
   const [view, setView] = useState("map");
   const [state, setState] = useState({ status: "loading", m: null });
   const [aiming, setAiming] = useState(false);
@@ -261,7 +262,7 @@ export default function SkillMap({ base = "/app/atlas", signedIn = true, routeMo
     </PlateRoot>
   );
   // ⭐ 46u: Your map is Atlas's first screen now — "no map yet" is a page of its own, never a raw "Request failed (404)".
-  if (state.reason || (state.m && !state.m.role)) return <SkillMapEmpty base={base} reason={state.reason || "no_roles"} onBack={role ? () => setRole(null) : null} />;
+  if (state.reason || (state.m && !state.m.role)) return <SkillMapEmpty base={base} reason={state.reason || "no_roles"} onBack={role && role !== "current" ? () => setRole("current") : null} />;
   if (!state.m) return (
     <PlateRoot className="ys" data-your-survey="" data-skm-state={state.status === "error" ? "error" : "loading"}>
       {state.status === "error"

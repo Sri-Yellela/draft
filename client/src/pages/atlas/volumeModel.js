@@ -48,7 +48,11 @@ export const COLLECTIONS = Object.freeze([
   { id: "sources", label: "Papers", icon: "sources", files: (x) => x.kind === "Article" && PAPER.test(`${x.title} ${x.by || ""}`) },
   { id: "lectures", label: "Lectures", icon: "lectures", files: (x) => x.kind === "Playlist" || (x.kind === "Course" && LECTURE.test(`${x.title} ${x.url || ""}`)) },
   { id: "books", label: "Books", icon: "books", files: (x) => x.kind === "Book" },
-  { id: "courses", label: "Courses elsewhere", icon: "courses", files: (x) => x.kind === "Course" && !LECTURE.test(`${x.title} ${x.url || ""}`) },
+  // ⭐ D209 (owner 12-02: "the courses tab can be added into the courses tab inside library and can be grouped as by atlas, by
+  // harvard etc and grouped by domain"): Courses takes the place of the empty "Courses elsewhere" — it holds Atlas's own
+  // courses too (courseShelf) — and Subjects follows it (the volumes + their regions). Every other collection is untouched.
+  { id: "courses", label: "Courses", icon: "courses", files: (x) => x.kind === "Course" && !LECTURE.test(`${x.title} ${x.url || ""}`) },
+  { id: "subjects", label: "Subjects", icon: "subjects", files: () => false },
   { id: "essays", label: "Essays", icon: "essays", files: (x) => x.kind === "Article" && !PAPER.test(`${x.title} ${x.by || ""}`) },
   { id: "grounds", label: "Practice sites", icon: "grounds", files: (x) => x.kind === "Practice" || x.kind === "Sandbox" || x.kind === "Lab" },
   { id: "guides", label: "Guides to follow", icon: "guides", files: (x) => x.kind === "Guide" },
@@ -56,7 +60,49 @@ export const COLLECTIONS = Object.freeze([
   { id: "glossary", label: "Glossary", icon: "glossary", files: () => false, href: "glossary" },
 ]);
 /** How a collection's items are drawn: field notes as posters, the rest as catalogue cards. */
-export const collectionView = (id) => (id === "notes" ? "notes" : id === "glossary" ? "glossary" : "cards");
+export const collectionView = (id) => (id === "notes" ? "notes" : id === "glossary" ? "glossary" : id === "courses" ? "courses" : id === "subjects" ? "subjects" : "cards");
+
+/** ⭐ D209 · the Courses collection's four groupings (owner: "by atlas, by harvard etc … by domain and other relevant grouping"). */
+export const COURSE_GROUPINGS = Object.freeze([
+  { id: "provider", label: "By provider" }, { id: "domain", label: "By domain" }, { id: "level", label: "By level" }, { id: "format", label: "By format" },
+]);
+const PROVIDERS = [[/harvard|cs50|edx\.org\/.*harvard/i, "Harvard"], [/ocw\.mit|mit\.edu/i, "MIT OpenCourseWare"], [/stanford/i, "Stanford"],
+  [/berkeley/i, "UC Berkeley"], [/cmu\.edu|carnegie/i, "Carnegie Mellon"], [/coursera/i, "Coursera"], [/edx\.org/i, "edX"], [/udacity/i, "Udacity"],
+  [/khanacademy/i, "Khan Academy"], [/freecodecamp/i, "freeCodeCamp"], [/nand2tetris/i, "Nand2Tetris"]];
+/** Who offers an outside course: a known school or site from its address / maker, else the site's own name. */
+export function providerOf(item) {
+  const hay = `${item.url || ""} ${item.by || ""}`;
+  const hit = PROVIDERS.find(([re]) => re.test(hay));
+  if (hit) return hit[1];
+  if (item.by) return String(item.by).split(/[,·]/)[0].trim();
+  try { return new URL(item.url).hostname.replace(/^www\./, ""); } catch { return "Elsewhere"; }
+}
+/** A lesson's level from where it sits in its region (first third Start, then Build, then Deepen) — the board's stage scale. */
+const levelAt = (i, n) => (n <= 1 ? "Start" : i / n < 1 / 3 ? "Start" : i / n < 2 / 3 ? "Build" : "Deepen");
+
+/** ⭐ D209 · every course the Courses collection holds: Atlas's own (opened in place) + the outside ones the lessons link to
+ *  (opened on their own site, never hosted). → [{ id, title, line, provider, domain: region, level, format, href, own }] */
+export function courseShelf({ outside = [], atlas = [], regions = [], course = null, base = "/atlas" } = {}) {
+  const regionOf = (roman) => regions.find((r) => r.roman === roman) || null;
+  const pos = {};
+  for (const m of course?.modules || []) m.lessons.forEach((l, i) => { pos[l.id] = levelAt(i, m.lessons.length); });
+  const own = atlas.map((c) => ({ id: `atlas:${c.id}`, title: c.title, line: c.line || "", provider: "Atlas", domain: regionOf(c.region) || regionOf("III"),
+    level: c.level || "Start", format: "Interactive", href: `${base}/courses/${c.id}`, own: true, lessons: c.total || 0, done: c.done || 0 }));
+  const away = outside.map((x) => ({ id: x.id, title: x.title, line: x.lesson?.goal || x.lesson?.title || "", provider: providerOf(x), domain: x.region,
+    level: pos[x.lesson?.id] || "Start", format: /video|lecture|youtube/i.test(`${x.title} ${x.url}`) ? "Video lectures" : "Online course", href: x.url, own: false,
+    lesson: x.lesson }));
+  return [...own, ...away];
+}
+const LEVEL_ORDER = ["Start", "Build", "Deepen", "Master"];
+/** The shelf grouped one way → [{ id, title, items }] — providers with Atlas first, domains in region order, levels in order. */
+export function groupCourses(items = [], by = "provider") {
+  const keyOf = { provider: (x) => x.provider, domain: (x) => (x.domain ? `Region ${x.domain.roman} · ${x.domain.name}` : "Other"), level: (x) => x.level, format: (x) => x.format }[by] || ((x) => x.provider);
+  const groups = new Map();
+  for (const x of items) { const k = keyOf(x); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x); }
+  const rank = (k) => (by === "provider" ? (k === "Atlas" ? -1 : 0) : by === "level" ? LEVEL_ORDER.indexOf(k) : by === "domain" ? (REGION_META.findIndex((r) => r.roman === k.split(" ")[1]) + 1 || 99) : 0);
+  return [...groups.entries()].map(([title, list]) => ({ id: title, title, items: list }))
+    .sort((a, b) => rank(a.title) - rank(b.title) || (by === "provider" || by === "format" ? b.items.length - a.items.length || a.title.localeCompare(b.title) : 0));
+}
 
 const lessonsOf = (course) => (course?.modules || []).flatMap((m) => m.lessons.map((l) => ({ ...l, module: m.n })));
 
@@ -204,7 +250,7 @@ export function atlasPlaces(base, compete = null) {
   const groups = [
     { label: "You", links: [p("your-run", "Your run"), p("your-map", "Your survey")] },
     { label: "Grow", links: [{ id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer` }, { id: "routes", label: "Routes", href: `${base}/routes` }, p("library", "Library"),
-      p("todays-question", "Today’s question"), p("the-audit", "The audit")] },
+      p("the-audit", "The audit")] },   // ⛔ D209 (b): Today's question removed
     { label: "Compete", links: [...(compete?.league ? [p("league", "League")] : []), ...(compete?.challenges ? [p("challenges", "Challenges")] : [])] },
     { label: "Explore", links: [{ id: "roles", label: "Roles in the Gazetteer", href: `${base}/gazetteer?by=role` }, p("this-weeks-market", "This week’s market"),
       { id: "az", label: "The A–Z", href: `${base}/gazetteer` },

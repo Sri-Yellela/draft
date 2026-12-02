@@ -69,7 +69,7 @@ export const MODULES = Object.freeze({
       "plate/PublicPages.jsx", "plate/Correspondence.jsx",
       "pages/dev/platePages/publicFixtures.jsx", "pages/dev/platePages/PublicJobs.jsx", "pages/dev/platePages/PublicChrome.jsx",
       "pages/dev/platePages/Network.jsx", "pages/dev/platePages/OffTheMap.jsx", "pages/dev/platePages/Landing.jsx",
-      "pages/dev/platePages/Interview.jsx", "pages/dev/platePages/Logbook.jsx", "pages/dev/platePages/TodaysQuestion.jsx", "pages/dev/platePages/AskDraft.jsx" /* 47j lane w2-practice: #13, #11 ×2, #12 */,
+      "pages/dev/platePages/Interview.jsx", "pages/dev/platePages/Logbook.jsx", "pages/dev/platePages/AskDraft.jsx" /* 47j lane w2-practice: #13, #11 ×2, #12 */,
       "plate/Person.jsx" /* 47j (w2-person): the passport / setting out / settings pieces */, "pages/dev/platePages/Profile.jsx", "pages/dev/platePages/Onboarding.jsx", "pages/dev/platePages/Settings.jsx", "pages/dev/platePages/SignIn.jsx" /* 47j (w2-person): D197 Wave 2 #9 / #15 / #17 mocks */,
       // P1 (the market): the switch, the card face, and the deck that wears it
       "plate/marketPlate.js", "plate/MarketCardFace.jsx", "plate/PlateBearing.jsx", "plate/MarketHero.jsx", "plate/MarketOpenings.jsx", "panels/DeckView.jsx",
@@ -93,7 +93,7 @@ export const MODULES = Object.freeze({
       // the kit every admin panel is drawn from (plate tokens, pl-label), and the disk banner's ticket
       "components/AdminLayout.jsx", "panels/AdminPanel.jsx", "panels/adminKit.jsx", "panels/adminOps.jsx",
       // ⭐ D197 Wave 2 #13 / #11 (47m, lane practice, M5): the Proving ground (Interview) and Your map's Logbook + Today card
-      "pages/interview/ProvingGround.jsx", "pages/atlas/Logbook.jsx", "pages/atlas/TodayCard.jsx",
+      "pages/interview/ProvingGround.jsx", "pages/atlas/Logbook.jsx",
       "pages/playground/PlaygroundPage.jsx" /* 47q cdx-03d: the Playground, its own module */, "plate/playgroundFixtures.jsx" /* 47q: its F5 build page */, "pages/atlas/AtlasCourses.jsx" /* 47q D204: the course pages */, "plate/courseFixtures.jsx" /* 47q D204: their F5 build page */, "plate/profileFixtures.jsx" /* 47q cdx-06: its F5 build page */,
       "plate/practiceFixtures.jsx" /* 47m: the F5 build pages for the practice boards */,
       "plate/gazetteerFixtures.jsx" /* 47p: the F5 build page for the Gazetteer entry board */,
@@ -120,7 +120,7 @@ export const MODULES = Object.freeze({
   // (the panels), atlasPanels.js (which panel an address belongs to; docs/D167_ATLAS_MAP.md maps every older surface to its
   // panel); AtlasPanels.css is the panels' look.
   atlas: { why: "the Atlas pages (D105) — search, one node's page, its neighbourhood graph; Learn, the owner's path (D115); Your map, the tree (D116); its own navigation of panels (D167)", css: ["pages/atlas/AtlasPage.css", "pages/atlas/LearnView.css", "pages/atlas/LearnCircle.css", "pages/atlas/AtlasTree.css", "pages/atlas/AtlasPanels.css", "pages/atlas/LibraryPanel.css", "pages/atlas/TrackBoard.css", "pages/atlas/CompetePanels.css", "pages/atlas/SkillMap.css"],
-    members: ["App.jsx", "pages/atlas/AtlasPage.jsx", "pages/atlas/AtlasGraph.jsx", "pages/atlas/atlasModel.js", "pages/atlas/LearnView.jsx", "pages/atlas/learnModel.js", "pages/atlas/LearnCircle.jsx", "pages/atlas/LearnWheel.jsx", "pages/atlas/learnWheel.js", "pages/atlas/LibraryPanel.jsx", "pages/atlas/PathwayArt.jsx", "pages/atlas/libraryModel.js", "pages/atlas/Logbook.jsx", "pages/atlas/TodayCard.jsx" /* 47m: Your run → the Logbook, Today's question → the Today card */, "pages/atlas/yourRunModel.js", "pages/atlas/TrackBoard.jsx", "pages/atlas/trackModel.js", "pages/atlas/LibraryGuides.jsx", "pages/atlas/LessonDeck.jsx", "pages/atlas/DeckPlay.jsx", "pages/atlas/deckPlay.js",
+    members: ["App.jsx", "pages/atlas/AtlasPage.jsx", "pages/atlas/AtlasGraph.jsx", "pages/atlas/atlasModel.js", "pages/atlas/LearnView.jsx", "pages/atlas/learnModel.js", "pages/atlas/LearnCircle.jsx", "pages/atlas/LearnWheel.jsx", "pages/atlas/learnWheel.js", "pages/atlas/LibraryPanel.jsx", "pages/atlas/PathwayArt.jsx", "pages/atlas/libraryModel.js", "pages/atlas/Logbook.jsx", "pages/atlas/yourRunModel.js", "pages/atlas/TrackBoard.jsx", "pages/atlas/trackModel.js", "pages/atlas/LibraryGuides.jsx", "pages/atlas/LessonDeck.jsx", "pages/atlas/DeckPlay.jsx", "pages/atlas/deckPlay.js",
       // ⚠ D194 P4 (47c): the feed plays a shared deck with the Library's own player — a decided reuse, so FeedDeck is a member here too.
       "pages/network/FeedDeck.jsx",
       "pages/atlas/AtlasTree.jsx", "pages/atlas/atlasTreeLayout.js", "pages/atlas/atlasTreeModel.js", "pages/atlas/YourMap.jsx",

@@ -279,6 +279,12 @@ function chooseRole(db, userId, index, asked) {
   if (!index.roleMatcher) index.roleMatcher = safe(() => postingMatcher(db, index.roleNodes, { listOnly: true }), null);
   const currentId = index.roleMatcher ? safe(() => targetRoleIds(db, userId, index.roleMatcher)[0], null) ?? null : null;
   let roleId = null;
+  // ⭐ D209 (owner 12-02: "your map, with the user's current skill map as default not the target"): role=current opens on
+  // today's role (the résumé's), then the aim, then the biggest — the aim stays one chip away.
+  if (String(asked ?? "").trim() === "current") {
+    roleId = (currentId != null && index.roles.has(currentId) ? currentId : null);
+    asked = null;
+  }
   if (asked != null && String(asked).trim()) {
     const a = String(asked).trim();
     const n = /^\d+$/.test(a) ? byId.get(Number(a)) : index.roleNodes.find(r => r.slug === a);

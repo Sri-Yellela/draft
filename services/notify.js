@@ -61,7 +61,9 @@ export const NOTIFY_EVENTS = Object.freeze({
   // ⭐ D154 P1 (45m): the daily question's gentle reminder — OFF by default (both channels), sent once a day at the hour
   // the person chose, and only when today's question is still unanswered (services/learn/dailyReminder.js).
   daily_question: { label: "Today's question", what: "A reminder at the time you choose, only on days you haven't answered yet.",
-    url: "/app/atlas/todays-question", defaults: { push: false, email: false }, throttle: 0 },
+    // ⛔ D209 (b) (owner 12-02: "remove all prove it and today's questions"): retired — no longer listed in the settings and
+    // the sweep no longer runs (server.js); kept so past bell rows keep their words.
+    url: "/app/playground", defaults: { push: false, email: false }, throttle: 0, retired: true },
   // ⭐ D185-2 (45q, owner 11-09): new jobs that fit the résumé — top-tier matches only, a daily digest by default (email:
   // the owner's "digest default"; push stays off until the person turns it on), capped per day (services/jobs/newMatchAlerts.js).
   new_match: { label: "New jobs that fit you", what: "New postings that ask for most of your résumé's top skills — a daily digest, or as they arrive. At most 10 a day.",

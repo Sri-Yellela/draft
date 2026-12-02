@@ -22,7 +22,6 @@ export const ATLAS_NAV = Object.freeze([
     { id: "library", label: "Library" },
     // ⭐ A154 (45o, the D172 sketch): How it works — each idea as one picture (its flow), from the decks.
     { id: "how-it-works", label: "How it works" },
-    { id: "todays-question", label: "Today's question" },
     { id: "the-audit", label: "The audit" },
   ] },
   { group: "Explore", panels: [
@@ -53,7 +52,8 @@ export const PANEL_LABEL = Object.freeze(Object.fromEntries([...ATLAS_NAV, COMPE
 // opens Your map. Overview is Atlas's signed-OUT front page (signed in, the mount opens Your map — 46u; Your run before); Learn's address
 // redirects to the course's circle view (AtlasPage). Both stay reserved slugs, so no node can take them.
 // ⛔ 47p: /atlas/check and /atlas/your-skills (Your skills, D142's check) forward to Your map (AtlasPage forwardOf); both stay reserved.
-export const PANEL_ALIASES = Object.freeze({ check: "your-map", "your-skills": "your-map", "your-route": "your-map" });
+// ⛔ D209 (b) (owner 12-02): Today's question is removed — its address stays reserved and opens Your map.
+export const PANEL_ALIASES = Object.freeze({ check: "your-map", "your-skills": "your-map", "your-route": "your-map", "todays-question": "your-map" });
 export const RESERVED_PANELS = Object.freeze(["overview", "learn", "gazetteer", "routes"]);   // ⭐ D201 (47m): + the Gazetteer, Routes
 
 /** The panel an Atlas address belongs to. `slug` is the path after the mount ("" for the mount itself). */

@@ -78,11 +78,11 @@ export function OverviewView({ base, me, nav = null }) {
             <Link className="atl__link" to={panelHref(base, "library")}>Go to the Library</Link>
           </p>
         </section>
-        <section className="atl__section" data-atlas-overview-question="">
-          <h2 className="atl__h2">Today's question</h2>
-          {/* ⭐ D154 P1 (45l): built — one question a day, picked from your own gaps. */}
-          <p className="atl__quiet">One question a day, about two minutes, picked from your own gaps.</p>
-          <p className="atl-pan__actions"><Link className="dbx-depth atl-home__go" to={panelHref(base, "todays-question")}>Today's question</Link></p>
+        {/* ⛔ D209 (b): Today's question removed — practice is the Playground's */}
+        <section className="atl__section" data-atlas-overview-playground="">
+          <h2 className="atl__h2">Practise</h2>
+          <p className="atl__quiet">Every question, check and review lives in the Playground.</p>
+          <p className="atl-pan__actions"><Link className="dbx-depth atl-home__go" to="/app/playground">Practise in the Playground</Link></p>
         </section>
       </div>
       {!signedIn && (

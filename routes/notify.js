@@ -17,7 +17,7 @@ export default function notifyRoutes(app, db, requireAuth, { env = process.env, 
     return {
       push: { offered: offered.push, publicKey: offered.publicKey, devices: offered.push ? subscriptionCount(db, userId) : 0 },
       email: { offered: offered.email },
-      events: Object.entries(NOTIFY_EVENTS).filter(([, e]) => !e.network || networkEnabled(db))
+      events: Object.entries(NOTIFY_EVENTS).filter(([, e]) => !e.retired && (!e.network || networkEnabled(db)))
         .map(([key, e]) => ({ key, label: e.label, what: e.what, ...prefs[key] })),
     };
   };

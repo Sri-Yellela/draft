@@ -226,9 +226,10 @@ function Prepare({ up, questions, stories, reloadStories }) {
         ) : null}
         {msg ? <p className="pl-muted pl-iv__meta" role="status">{msg}</p> : null}
       </section>
+      {/* ⛔ D209 (owner 12-02: hide the "coming soon" Interview tabs): the section shows only when a company page exists */}
+      {companies.length ? (
       <section className="pl-section pl-section--last" aria-labelledby="iv-guides-t" data-interview-section="guides">
         <LegHeader n={3} meta="On each company’s page" title={<span id="iv-guides-t">How each company interviews</span>} id="iv-guides"/>
-        {companies.length ? (
           <div className="pl-tickets">
             {companies.map((c) => {
               const href = companyPath(c.company);
@@ -237,12 +238,8 @@ function Prepare({ up, questions, stories, reloadStories }) {
                 href={`${href}#interviewing-here`} onClick={go(`${href}#interviewing-here`)}/> : null;
             })}
           </div>
-        ) : (
-          <Drawer kicker="Coming: built from shared debriefs, with sources" data-coming="guides"
-            text="How each company interviews, by level — the stages, what people were asked, and where it came from — will live on its company page. Until then, each interview's Prepare reads its job: the skills it asks for against yours, and the rounds it likely has."
-            actions={<Link className="pl-btn" to={interviewPath("upcoming")}>Your interviews</Link>}/>
-        )}
       </section>
+      ) : null}
     </>
   );
 }
@@ -325,26 +322,15 @@ function Practise({ up }) {
         <LegHeader n={1} meta="From your main résumé · nothing is recorded" title={<span id="iv-defend-t">Questions on your résumé</span>} id="iv-defend"/>
         <DefendWalk/>
       </section>
-      <section className="pl-section" aria-labelledby="iv-drills-t" data-interview-section="drills">
+      <section className="pl-section pl-section--last" aria-labelledby="iv-drills-t" data-interview-section="drills">
         <LegHeader n={2} meta="Timed, extended time or untimed · never counts against you" title={<span id="iv-drills-t">Drills</span>} id="iv-drills"/>
         <div className="pl-tickets">
-          {/* 47p (owner 11-28): D142's quick check is gone — the drill is the Gazetteer's practice, due entries first. */}
-          <Ticket kicker="In Atlas" title="Practise an entry in a few minutes" line="Timed, with extended time, or untimed practice." go="Start practising →"
-            href="/app/atlas/gazetteer?show=due" onClick={go("/app/atlas/gazetteer?show=due")}/>
-          <Ticket kicker="In Atlas" title="Coding interview patterns" line="The patterns behind most interview problems — the idea, how to spot it, and problems to practise."
-            go="Open the patterns →" href="/app/atlas/courses/data-structures-and-algorithms" onClick={go("/app/atlas/courses/data-structures-and-algorithms")}/>
+          {/* ⭐ D209 (c) (owner 12-02: "everything goes into playground or a single module"): every drill is the Playground's */}
+          <Ticket kicker="In the Playground" title="Practise for the round" line="Problems by pattern, paths by role, and what’s due again — timed, extended time or untimed."
+            go="Practise in the Playground →" href="/app/playground" onClick={go("/app/playground")} data-interview-playground=""/>
         </div>
       </section>
-      <section className="pl-section pl-section--last" aria-labelledby="iv-mock-t" data-interview-section="mock">
-        <LegHeader n={3} meta="Not built yet" title={<span id="iv-mock-t">Mock interview and the coach</span>} id="iv-mock"/>
-        <div className="pl-iv__pair">
-          <Drawer kicker="Coming later" data-coming="mock" title="Talk it through, like the real thing"
-            text="draft's own mock interview, with voice, is coming. Today you can run one in your own Claude: connect draft under Connections, and your Claude gets the posting, your experience and your own past questions as data to interview you with."
-            actions={<><Link className="pl-btn" to="/app/profile/connections">Set it up</Link><Link className="pl-btn" to="/docs/claude">How it works</Link></>}/>
-          <Drawer kicker="Coming later" data-coming="coach" title="Ask a question, hear a strong answer"
-            text="Coming — not built yet. The coach will answer from your own résumé, each answer labelled as an example, never a claim you could not make yourself."/>
-        </div>
-      </section>
+      {/* ⛔ D209 (owner 12-02): the mock interview and the coach are hidden until they're built (their addresses open this view) */}
     </>
   );
 }
@@ -409,7 +395,7 @@ function After({ up, debriefs, reloadDebriefs }) {
     <>
       <Header kicker="Interview · after the round" title="Two minutes while it's fresh" next={apps.find((i) => !isPast(i)) || null}
         lead="What each round asked and how it went. Kept private to you — nothing here is shared."/>
-      <section className="pl-section" aria-labelledby="iv-debrief-t" data-interview-section="debrief">
+      <section className="pl-section pl-section--last" aria-labelledby="iv-debrief-t" data-interview-section="debrief">
         <LegHeader n={1} meta="Its questions are saved under its round" title={<span id="iv-debrief-t">Debrief</span>} id="iv-debrief"/>
         <div className="pl-iv__split">
           <div className="pl-iv__main"><DebriefSteps apps={apps} onSaved={reloadDebriefs}/></div>
@@ -426,12 +412,7 @@ function After({ up, debriefs, reloadDebriefs }) {
           ) : null}
         </div>
       </section>
-      <section className="pl-section pl-section--last" aria-labelledby="iv-past-t" data-interview-section="past">
-        <LegHeader n={2} meta="Each mock interview will leave a report here" title={<span id="iv-past-t">Past sessions</span>} id="iv-past"/>
-        <Drawer data-past-empty="" title="No practice sessions yet"
-          text="Nothing is recorded until the mock interview runs in draft. Pace, filler words, structure and what to work on will show here. Your debriefs are above."
-          actions={<Link className="pl-btn" to={interviewPath("debrief")}>Your debriefs</Link>}/>
-      </section>
+      {/* ⛔ D209 (owner 12-02): Past sessions is hidden until the mock interview records one (its address opens this view) */}
     </>
   );
 }

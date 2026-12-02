@@ -126,7 +126,7 @@ test("⛔ D200 Rule 1 · nothing lost — every Atlas panel is in Volume I's foo
   assert.ok(page.includes('if (course && ROUTE_COURSES.includes(course)) {'), "a course forwards to its route");
   assert.equal(courseIdOf("library/shelf"), "shelf");
   for (const [slug, panel] of [["your-map", "your-map"], ["your-run", "your-run"], ["your-skills", "your-map"], ["check", "your-map"], /* // ⛔ 47p (changed on purpose): "your-skills panel" retired — owner 11-28 / 11-29 removed claiming / proving skills */ ["library", "library"],
-    ["library/silicon-to-software", "library"], ["how-it-works", "how-it-works"], ["todays-question", "todays-question"], ["the-audit", "the-audit"],
+    ["library/silicon-to-software", "library"], ["how-it-works", "how-it-works"], ["todays-question", "your-map"] /* ⛔ D209 (b) (changed on purpose): Today's question removed, owner 12-02 */, ["the-audit", "the-audit"],
     ["roles-and-skills", "roles-and-skills"], ["this-weeks-market", "this-weeks-market"], ["glossary", "glossary"], ["league", "league"], ["challenges", "challenges"],
     ["overview", "overview"], ["family/data", "your-map"], ["kafka", "roles-and-skills"]]) assert.equal(panelFor(slug), panel, slug);
   // App: the nav slot draws Atlas's own nav

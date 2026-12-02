@@ -2,8 +2,8 @@
 //   /atlas                 Volume I, Atlas's front page (board `Home`)       → AtlasVolumeHome
 //   /atlas/region/<n>      a region: Terrain · Route · Index (board `Map`)   → AtlasRegionPage
 //   /atlas/library         the Library, outside resources only (`Library`)  → AtlasLibraryPage
-// and Atlas's area nav (the shell's ShellAreaNav slot, the Shell board's figure C: the VOL. I pill + its volumes panel ·
-// Your map · Library · Today's question · League (with its switch) · More · search · the run chip) → useAtlasAreaNav.
+// and Atlas's area nav → useAtlasAreaNav — ⭐ D209 (owner 12-02): Your map · Library ▾ (its collections, a panel beside each) ·
+// Gazetteer ▾ · More · search · the run chip (the VOL. I pill is the Library's Subjects collection now).
 // The data is Atlas's own (pages/atlas/volumeModel.js says where each number comes from); the plate components draw it
 // (plate/AtlasHome.jsx · AtlasRegion.jsx · AtlasLibrary.jsx). Nothing that was reachable before is lost (D200 Rule 1):
 // every other Atlas place stays at its address and in the nav's More (docs/revamp/atlas.md, "where each row lives now").
@@ -11,11 +11,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api.js";
 import PlateRoot from "../../plate/PlateRoot.jsx";
-import { AtlasHero, RegionPlates, AtlasFooter, VolumesPanel } from "../../plate/AtlasHome.jsx";
+import { AtlasHero, RegionPlates, AtlasFooter, BarPanel, LibraryMenu } from "../../plate/AtlasHome.jsx";
 import { RegionHeader, RegionViews } from "../../plate/AtlasRegion.jsx";
 import { LibraryAside, LibraryShelfView } from "../../plate/AtlasLibrary.jsx";
 import { useLearnThumbs } from "../../components/ResourceTile.jsx";   // ⭐ 47s P3: the stored book covers
-import { atlasPlaces, volumeOf, volumeStats, VOLUME, regionPlaces, regionTrails, placeStatus, STATUS_WORD, STAGES, libraryOf, COLLECTIONS, collectionView, callNumber } from "./volumeModel.js";
+import { atlasPlaces, volumeOf, volumeStats, VOLUME, regionPlaces, regionTrails, placeStatus, STATUS_WORD, STAGES, libraryOf, COLLECTIONS, collectionView, callNumber,
+  courseShelf, groupCourses, COURSE_GROUPINGS } from "./volumeModel.js";
 import { learnStepHref, panelHref } from "./atlasPanels.js";
 
 const COURSE_URL = `/api/learn/course/${VOLUME.course}`;
@@ -110,17 +111,60 @@ export function runWeek(run) {
 /** Atlas's area nav (ShellAreaNav's props): the VOL. I pill and its panel, the four views, More, search, the run chip. */
 // ⛔ 47q audit (a): until a course is approved the Courses tab led to a coming-soon page — it waits in More until one is live.
 // One read per page load (the list is cached here); before it answers the tab shows, as D204 placed it.
-let coursesLive = null, coursesAsk = null;
-function useCoursesLive() {
-  const [live, setLive] = useState(coursesLive);
+// ⭐ D209: the list itself is kept too — the Library's Courses collection and its bar panel list Atlas's own courses.
+let coursesList = null, coursesAsk = null;
+export function useAtlasCourses() {
+  const [list, setList] = useState(coursesList);
   useEffect(() => {
-    if (coursesLive != null) return undefined;
+    if (coursesList != null) return undefined;
     let on = true;
-    coursesAsk ||= api("/api/atlas/courses").then((r) => { coursesLive = (r?.courses?.length || 0) > 0; return coursesLive; }).catch(() => { coursesAsk = null; return null; });
-    coursesAsk.then((v) => { if (on && v != null) setLive(v); });
+    coursesAsk ||= api("/api/atlas/courses").then((r) => { coursesList = r?.courses || []; return coursesList; }).catch(() => { coursesAsk = null; return null; });
+    coursesAsk.then((v) => { if (on && v != null) setList(v); });
     return () => { on = false; };
   }, []);
-  return live;
+  return list;
+}
+
+const gzRegionHref = (base, roman) => `${base}/gazetteer?by=region&region=${encodeURIComponent(roman)}`;
+const libHref = (base, c, extra = "") => `${panelHref(base, "library")}?c=${c}${extra}`;
+const regionRow = (r, href, line) => ({ key: `${r.roman}:${href}`, kind: r.kind, region: r.roman, label: `Region ${r.roman}`, name: r.name, line, href });
+
+/** ⭐ D209 · the Library's dropdown: its own collections, in the Library page's order, each with a panel beside it. Pure. */
+export function libraryMenuSections({ base, vol = null, items = [], atlasCourses = [] }) {
+  const regions = vol?.regions || [];
+  const count = (id) => items.filter((x) => x.collection === id).length;
+  return COLLECTIONS.map((c) => {
+    const href = libHref(base, c.id);
+    if (c.id === "courses") {
+      return { id: c.id, label: c.label, href, count: String(count("courses") + atlasCourses.length || "") || null, panel: { kicker: "Courses", "data-bar-panel": "courses",
+        cards: COURSE_GROUPINGS.map((g, i) => ({ tag: g.label.toUpperCase(), name: g.label.replace(/^By /, ""), line: ["Atlas, Harvard, MIT …", "The region it teaches", "Start · Build · Deepen", "Interactive or video"][i],
+          href: libHref(base, "courses", `&by=${g.id}`), current: i === 0 })),
+        rows: atlasCourses.slice(0, 8).map((k) => { const r = regions.find((x) => x.roman === k.region) || regions[2] || { roman: "III", kind: "tree" };
+          return { key: k.id, kind: r.kind, region: r.roman, label: "Atlas course", name: k.title, line: `${k.total} lessons${k.done ? ` · ${k.done} done` : ""}`, href: `${base}/courses/${k.id}` }; }) } };
+    }
+    if (c.id === "subjects") {
+      return { id: c.id, label: c.label, href, count: "1", panel: { kicker: "Subjects", "data-bar-panel": "subjects",
+        cards: [{ tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, line: vol ? `${VOLUME.title} · ${regions.length} regions · ${vol.lessons} lessons` : VOLUME.title, href: base, current: true },
+          { tag: "VOL. II", name: "In preparation", line: "Added here when it’s ready" }],
+        rows: regions.map((r) => regionRow(r, gzRegionHref(base, r.roman), `${r.lit} of ${r.total} done`)) } };
+    }
+    if (c.id === "glossary") return { id: c.id, label: c.label, href: `${base}/gazetteer`, count: null, panel: null };
+    const n = count(c.id);
+    const held = regions.filter((r) => items.some((x) => x.collection === c.id && x.region?.roman === r.roman));
+    return { id: c.id, label: c.label, href, count: n ? String(n) : null, panel: n ? { kicker: c.label, "data-bar-panel": c.id,
+      cards: [{ tag: "LIBRARY", name: c.label, line: `${n} in every region`, href, current: true }],
+      rows: held.map((r) => regionRow(r, libHref(base, c.id, `&r=${r.roman}`), `${items.filter((x) => x.collection === c.id && x.region?.roman === r.roman).length} here`)) } : null };
+  });
+}
+
+/** ⭐ D209 · the Gazetteer's dropdown (D208's panel, kept): Search · By region · By role, then the regions → the Gazetteer by region. */
+export function gazetteerPanel({ base, vol = null }) {
+  const regions = vol?.regions || [];
+  return { kicker: "Gazetteer", "data-bar-panel": "gazetteer",
+    cards: [{ tag: "SEARCH", name: "Look anything up", line: "Every term, A–Z", href: `${base}/gazetteer`, current: true },
+      { tag: "BY REGION", name: "By region", line: "The eight regions’ entries", href: `${base}/gazetteer?by=region` },
+      { tag: "BY ROLE", name: "By role", line: "What each role’s jobs ask for", href: `${base}/gazetteer?by=role` }],
+    rows: regions.map((r) => regionRow(r, gzRegionHref(base, r.roman), r.blurb || `${r.total} lessons`)) };
 }
 
 export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete = null } = {}) {
@@ -130,40 +174,35 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
   const go = routerGo(navigate);
   const slug = decodeURIComponent(location.pathname.slice(base.length).replace(/^\/+|\/+$/g, ""));
   const vol = v.course ? volumeOf(v.course, v.marks) : null;
-  // ⭐ D201 (6) (47m, lane gaz): Atlas's nav shrinks to the five — Your map (Volume I, the physical map) · Gazetteer · Routes ·
-  // Library · Your survey (+ the run chip). Every other place stays in More (D200 Rule 1: nothing lost).
-  // ⭐ 47q · D204 (owner 11-29, answer (2)): the nav is Courses · Gazetteer · Library. Your map, Routes and Your survey move into
-  // More (D200 Rule 1: nothing lost) until their forwards land — Routes fold into Courses, Your map's regions become the
-  // course outline's colours, Your survey goes (its claimed / proven states were removed in 47p).
+  const atlasCourses = useAtlasCourses() || [];
+  const items = useMemo(() => (v.course && vol ? libraryOf(v.course, v.marks, vol) : []), [v.course, v.marks, vol]);
+  // ⭐ D209 (owner 12-02, the bar final + CORRECTED): Atlas's bar = Your map · Library ▾ · Gazetteer ▾ (+ search). The VOL. I
+  // subjects pill leaves the bar (Subjects is a Library collection now) and Courses moves into the Library's Courses collection.
+  // Your map has no dropdown; Library's hover opens a menu of its collections with a panel beside each; Gazetteer's hover opens
+  // its panel; a click on either goes to its page. Every other place stays in More (D200 Rule 1: nothing lost).
   const views = [
-    { id: "courses", label: "Courses", href: `${base}/courses`, icon: "route" },
-    { id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer`, icon: "gazetteer" },
-    { id: "library", label: "Library", href: panelHref(base, "library"), icon: "library" },
+    { id: "map", label: "Your map", href: panelHref(base, "your-map"), icon: "map" },
+    { id: "library", label: "Library", href: panelHref(base, "library"), icon: "library",
+      drop: <LibraryMenu sections={libraryMenuSections({ base, vol, items, atlasCourses })} onGo={go}/> },
+    { id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer`, icon: "gazetteer",
+      drop: <BarPanel {...gazetteerPanel({ base, vol })} onGo={go}/> },
   ];
   const folded = [
-    { id: "map", label: "Your map", href: base, icon: "map" },
+    { id: "home", label: "Atlas home", href: base, icon: "map" },
     { id: "routes", label: "Routes", href: `${base}/routes`, icon: "route" },
-    { id: "survey", label: "Your survey", href: panelHref(base, "your-map"), icon: "plots" },
   ];
-  const current = slug === "courses" || slug.startsWith("courses/") ? "courses"
+  const current = slug === "your-map" || slug === "your-route" || slug.startsWith("family/") ? "map"
+    : slug === "library" || slug === "courses" || slug.startsWith("courses/") ? "library"
     : !slug || slug.startsWith("region/") ? undefined
     : slug === "gazetteer" || slug.startsWith("gazetteer/") ? "gazetteer"
     : slug === "routes" || slug.startsWith("routes/") ? undefined
-    : slug === "your-map" || slug === "your-route" || slug.startsWith("family/") ? undefined
-    : slug === "library" ? "library"
     : /^(your-run|todays-question|the-audit|this-weeks-market|league|challenges|overview|check|library\/.+|bar\/.+)$/.test(slug) ? undefined
     : "gazetteer";   // a term's entry, /atlas/<slug>, is the Gazetteer's
-  const inViews = new Set(["your-map", "library"]);
-  const coursesShown = useCoursesLive() !== false;
-  const navViews = coursesShown ? views : views.filter((x) => x.id !== "courses");
-  const navFolded = coursesShown ? folded : [views[0], ...folded];
-  const more = [...navFolded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
+  const inViews = new Set(["your-map", "library", "gazetteer"]);
+  const more = [...folded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
   const week = runWeek(v.run);
   return {
-    area: "Atlas", views: navViews, current, more, placeholder: "Look up a term…",
-    pill: { tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name,
-      panel: <VolumesPanel regions={vol ? withHrefs(base, vol.regions) : []} onGo={go}
-        volume={{ tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, href: base, line: vol ? `${VOLUME.title} · ${vol.regions.length} regions · ${vol.lessons} lessons` : VOLUME.title }}/> },
+    area: "Atlas", views, current, more, placeholder: "Look up a term…", pill: null,
     chip: week ? { kind: "run", days: week, href: panelHref(base, "your-run"), onGo: go,
       label: `Your streak: practised ${week.filter((d) => d === "lit").length} of 7 days this week` } : null,
     onGo: (id, href) => go(href),
@@ -225,12 +264,20 @@ export function AtlasLibraryPage({ base, signedIn }) {
   const params = new URLSearchParams(location.search);
   const thumbs = useLearnThumbs();
   const cat = COLLECTIONS.some((c) => c.id === params.get("c")) ? params.get("c") : "notes";
-  const [mod, setMod] = useState("all");
+  const [mod, setMod] = useState(params.get("r") || "all");   // ⭐ D209: the bar panel's region rows open ?c=…&r=<roman>
+  useEffect(() => { setMod(params.get("r") || "all"); }, [location.search]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const atlasCourses = useAtlasCourses() || [];
+  const by = COURSE_GROUPINGS.some((g) => g.id === params.get("by")) ? params.get("by") : "provider";
   const vol = useMemo(() => (v.course ? volumeOf(v.course, v.marks) : null), [v.course, v.marks]);
   const items = useMemo(() => (v.course ? libraryOf(v.course, v.marks, vol) : []), [v.course, v.marks, vol]);
   const [opened, setOpened] = useState({});
-  const setCat = (id) => { const q = new URLSearchParams(location.search); q.set("c", id); setMod("all"); navigate(`${location.pathname}?${q}`, { replace: true }); };
+  const setCat = (id) => { const q = new URLSearchParams(location.search); q.set("c", id); q.delete("r"); q.delete("by"); setMod("all"); navigate(`${location.pathname}?${q}`, { replace: true }); };
+  const setBy = (id) => { const q = new URLSearchParams(location.search); q.set("by", id); navigate(`${location.pathname}?${q}`, { replace: true }); };
   const counts = Object.fromEntries(COLLECTIONS.map((c) => [c.id, items.filter((x) => x.collection === c.id).length]));
+  counts.courses += atlasCourses.length;   // ⭐ D209: Atlas's own courses are in the Courses collection
+  counts.subjects = 1;
+  const shelf = useMemo(() => courseShelf({ outside: items.filter((x) => x.collection === "courses"), atlas: atlasCourses, regions: vol?.regions || [], course: v.course, base }),
+    [items, atlasCourses, vol, v.course, base]);
   const pool = items.filter((x) => x.collection === cat);
   // ⭐ D117 C8: opening an outside link FROM DRAFT is an earned mark (the course page records it the same way)
   const open = (x) => {
@@ -248,7 +295,10 @@ export function AtlasLibraryPage({ base, signedIn }) {
           mod={mod} onMod={setMod} onOpen={open} callNumber={callNumber}
           lessonHref={(x) => learnStepHref(base, x.lesson.id)} onLesson={(x) => go(learnStepHref(base, x.lesson.id))}
           glossaryHref={panelHref(base, "glossary")} onGlossary={() => go(panelHref(base, "glossary"))}
-          shelfHref={`${base}/library/shelf`} onShelf={() => go(`${base}/library/shelf`)}/>
+          shelfHref={`${base}/library/shelf`} onShelf={() => go(`${base}/library/shelf`)} onGo={go}
+          courses={cat === "courses" ? { groupings: COURSE_GROUPINGS, by, onBy: setBy, groups: groupCourses(shelf, by) } : null}
+          subjects={cat === "subjects" ? { volume: { tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, href: base, line: vol ? `${VOLUME.title} · ${vol.regions.length} regions · ${vol.lessons} lessons` : VOLUME.title },
+            regions: (vol?.regions || []).map((r) => ({ ...r, href: gzRegionHref(base, r.roman), line: `${r.lit} of ${r.total} done · its entries in the Gazetteer` })) } : null}/>
       </div>
     </PlateRoot>
   );

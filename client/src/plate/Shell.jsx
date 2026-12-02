@@ -187,7 +187,8 @@ export function AreaNav({ area, pill, views = [], current, more = [], search, ch
       if (e.key !== "Escape") return;
       e.stopPropagation();
       setOpen(null);
-      rootRef.current?.querySelector(open === "pill" ? ".pl-areanav__pill" : ".pl-areanav__more")?.focus({ preventScroll: true });
+      const back = open === "pill" ? ".pl-areanav__pill" : open === "more" ? ".pl-areanav__more" : `[data-area-view="${String(open).slice(5)}"]`;
+      rootRef.current?.querySelector(back)?.focus({ preventScroll: true });
     };
     const onDown = (e) => { if (!rootRef.current?.contains(e.target)) setOpen(null); };
     document.addEventListener("keydown", onKey, true);
@@ -201,18 +202,29 @@ export function AreaNav({ area, pill, views = [], current, more = [], search, ch
     if (!onGo || !plainClick(e)) return;
     e.preventDefault(); onGo(v.id, v.href);
   };
-  const viewLinks = views.map((v) => (
-    <a key={v.id} className="pl-areanav__link" href={v.href} data-area-view={v.id} aria-current={current === v.id ? "page" : undefined} onClick={(e) => go(e, v)}>
-      {phone ? null : <Icon name={v.icon} size={16}/>}{v.label}
+  // ⭐ 47h (lane atlas): a link pressed inside an open panel (Atlas's volumes panel, More) closes it
+  const menu = (which, body) => open === which ? <div className="pl-menu pl-drop" role="menu" onClick={(e) => { if (e.target.closest?.("a")) setOpen(null); }}>{body}</div> : null;
+  // ⭐ D209 (owner 12-02: "if i hover it gives a drop down but a click takes me to the library home"): a view with a `drop`
+  // (its panel) opens it on hover or focus, and a click on the view goes to its page; leaving the bar closes it. The phone
+  // draws the views as plain links (no hover there).
+  const viewLink = (v) => (
+    <a key={v.id} className="pl-areanav__link" href={v.href} data-area-view={v.id} aria-current={current === v.id ? "page" : undefined}
+      aria-haspopup={!phone && v.drop ? "true" : undefined} aria-expanded={!phone && v.drop ? open === `view:${v.id}` : undefined}
+      onClick={(e) => go(e, v)} onFocus={!phone && v.drop ? () => setOpen(`view:${v.id}`) : undefined}>
+      {phone ? null : <Icon name={v.icon} size={16}/>}{v.label}{!phone && v.drop ? <Icon name="chevron" size={12} stroke={2.4}/> : null}
     </a>
-  ));
+  );
+  const viewLinks = views.map((v) => (phone || !v.drop ? viewLink(v) : (
+    <span key={v.id} className="pl-rel" data-area-drop={v.id} onPointerEnter={() => setOpen(`view:${v.id}`)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen((o) => (o === `view:${v.id}` ? null : o)); }}>
+      {viewLink(v)}{menu(`view:${v.id}`, v.drop)}
+    </span>
+  )));
   const pillButton = pill ? (
     <button type="button" className="pl-areanav__pill" aria-expanded={open === "pill"} aria-haspopup="true" onClick={() => setOpen(open === "pill" ? null : "pill")}>
       <span className="pl-areanav__tag">{pill.tag}</span><span className="pl-areanav__pillname">{pill.name}</span><Icon name="chevron" size={12} stroke={2.4}/>
     </button>
   ) : null;
-  // ⭐ 47h (lane atlas): a link pressed inside an open panel (Atlas's volumes panel, More) closes it
-  const menu = (which, body) => open === which ? <div className="pl-menu pl-drop" role="menu" onClick={(e) => { if (e.target.closest?.("a")) setOpen(null); }}>{body}</div> : null;
   if (phone) {
     const logo = home ? <a className="pl-topbar__logo" href={home.href} aria-label={home.label} onClick={(e) => go(e, { id: home.id || "home", href: home.href })}><PlateLogo size="phone"/></a> : <PlateLogo size="phone"/>;
     return (
@@ -230,7 +242,7 @@ export function AreaNav({ area, pill, views = [], current, more = [], search, ch
     );
   }
   return (
-    <header className="pl-areanav" ref={rootRef}>
+    <header className="pl-areanav" ref={rootRef} onPointerLeave={() => setOpen((o) => (String(o || "").startsWith("view:") ? null : o))}>
       <div className="pl-areanav__row">
         {pill ? <span className="pl-rel">{pillButton}{menu("pill", pill.panel)}</span> : null}
         {views.length || more.length ? (

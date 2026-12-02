@@ -113,6 +113,16 @@
 .pl-at-vols__pl { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); font-weight: 700; color: var(--pl-region); }
 .pl-at-vols__rname { font-size: var(--pl-t-small); font-weight: 700; line-height: 1.2; }
 .pl-at-vols__lit { font-size: var(--pl-t-12); color: var(--pl-muted-2); }
+/* ⭐ D209 · the bar's other panels (BarPanel) and the Library's menu of collections with its panel beside it (LibraryMenu) */
+.pl-at-vols__vol[data-quiet], .plate a.pl-at-vols__vol[data-quiet] { background: transparent; border: var(--pl-line) solid var(--pl-muted-2); }
+.pl-at-vols__vol[data-quiet]:hover { border-color: var(--pl-on-ink); }
+.pl-menu:has(> .pl-at-libmenu) { padding: 0; border: 0; background: transparent; box-shadow: none; width: min(1132px, calc(100vw - 150px)); }
+.pl-at-libmenu { display: flex; align-items: flex-start; gap: 10px; }
+.pl-at-libmenu__list { flex: 0 0 220px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--pl-card); border: var(--pl-border); border-radius: var(--pl-r-plate); box-shadow: var(--pl-s8); }
+.pl-at-libmenu__item, .plate a.pl-at-libmenu__item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: var(--pl-r-small); color: var(--pl-ink); text-decoration: none; font-size: var(--pl-t-small); font-weight: 600; }
+.pl-at-libmenu__item[aria-current] { background: var(--pl-paper-hover); }
+.pl-at-libmenu__count { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); color: var(--pl-muted-2); }
+.pl-at-libmenu > .pl-at-vols { flex: 1 1 auto; min-width: 0; }
 
 /* ══ MAP · a region ══ */
 .pl-at-page { min-height: 100%; line-height: 1.5; font-size: var(--pl-t-ui-lg); }
@@ -335,3 +345,19 @@
 .pl-at-empty__title { margin: 0; font-family: var(--pl-serif); font-weight: 400; font-size: var(--pl-t-match); }
 .pl-at-empty__text { margin: 0; max-width: 420px; color: var(--pl-ink-soft); }
 @media (prefers-reduced-motion: reduce) { .plate .pl-at-note, .plate .pl-at-note:hover { transition: none; transform: none; } }
+/* ⭐ D209 · the Library's Courses (grouped) and Subjects collections — the catalogue cards' paper, ink and region colour */
+.pl-at-cgroup { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.pl-at-cgroup__title { margin: 0; display: flex; align-items: baseline; gap: 10px; font-family: var(--pl-serif); font-weight: 400; font-size: var(--pl-t-card); line-height: 1.1; }
+.pl-at-cgroup__rows { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+.pl-at-crow { display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; background-color: var(--pl-at-card-paper); border: var(--pl-border); border-radius: var(--pl-r-small); }
+.pl-at-crow[data-course-own] { box-shadow: var(--pl-s4); }
+.pl-at-crow__title, .plate a.pl-at-crow__title { font-family: var(--pl-serif); font-size: var(--pl-t-body); line-height: 1.2; color: var(--pl-ink); text-decoration: none; }
+.pl-at-crow__title:hover { text-decoration: underline; }
+.pl-at-crow__meta { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); font-weight: 700; color: var(--pl-region); }
+.pl-at-crow__line { font-size: var(--pl-t-meta); color: var(--pl-ink-soft); }
+.pl-at-subjects { display: flex; flex-wrap: wrap; gap: 16px; margin: 18px 0 22px; }
+.pl-at-subject, .plate a.pl-at-subject { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; padding: 16px; min-width: 240px; background-color: var(--pl-at-card-paper); border: var(--pl-border); border-radius: var(--pl-r-small); color: var(--pl-ink); text-decoration: none; }
+.pl-at-subject[data-next] { border-style: dashed; color: var(--pl-muted-2); background: transparent; }
+a.pl-at-subject:hover { box-shadow: var(--pl-s4); }
+.pl-at-subject__name { font-family: var(--pl-serif); font-size: var(--pl-t-card); line-height: 1.05; }
+.pl-at-subject .pl-at-src__call { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); font-weight: 700; }
