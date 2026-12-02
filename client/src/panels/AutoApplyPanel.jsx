@@ -60,7 +60,7 @@ import { ts } from "../themes/shapes.js";   // A116 (46g): inline sizes follow S
 // here; plate/Ledger.jsx draws. ⛔ 47j R3 (w1-retire): the classic Home (`?plate=0` — the dh-head header, the dh-auto bar,
 // the needs cards, the classic table and its filters) is DELETED with the plate switch; Home is always the ledger.
 import { useBestCard, sectorRegion } from "../plate/marketPlate.js";
-import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute, PlateDatePick } from "../plate/Ledger.jsx";
+import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute, PlateDatePick, LedgerTabs, LedgerBubbles } from "../plate/Ledger.jsx";
 import { StatsStrip } from "../plate/Plates.jsx";
 import { FactSheet } from "../plate/Cards.jsx";
 import { MarketSearch } from "../plate/MarketFinderMap.jsx";
@@ -713,6 +713,7 @@ export function AutoApplyPanel({ user = null } = {}) {
   // ⭐ 46y · home-sketch.html: Home's two parts — Applications · Inbox ("4 new": messages newer than the newest one this
   // browser has shown; a per-viewer convenience, so localStorage, guarded).
   const [homeTab, setHomeTab] = useState("apps");
+  const [rowAsk, setRowAsk] = useState(null);   // ⛔ owner 12-02: the opened row whose answers box is open (the Filled stop opens it)
   const [inboxHead, setInboxHead] = useState({ total: 0, fresh: 0 });
   const INBOX_SEEN = "draft:inbox-seen-at";
   useEffect(() => {
@@ -1294,12 +1295,16 @@ export function AutoApplyPanel({ user = null } = {}) {
     const hasRoute = h?.steps?.length > 0;
     const postingUrl = row.applyUrl || row.hist?.applyUrl || null;
     const paneOf = { resume: "resume", attached: "resume", filled: "answers", you: "answers", sent: "emails" };
+    // ⛔ owner 12-02: the answers box is on demand — the Filled (form) stop, or You, opens it when the row has questions
+    const asksOpen = rowAsk === row.key;
     const onStop = (id) => {
       if (id === "posting") { if (postingUrl) { window.open(postingUrl, "_blank", "noopener,noreferrer"); return; } if (row.panes.includes("posting")) setPane(pane === "posting" ? null : "posting"); return; }
+      if ((id === "filled" || id === "you") && hq.length) { setRowAsk(asksOpen ? null : row.key); return; }
       const p = paneOf[id];
       if (p && row.panes.includes(p)) setPane(pane === p ? null : p);
     };
-    const canOpen = (id) => (id === "posting" ? !!postingUrl || row.panes.includes("posting") : !!paneOf[id] && row.panes.includes(paneOf[id]));
+    const canOpen = (id) => (id === "posting" ? !!postingUrl || row.panes.includes("posting")
+      : (id === "filled" || id === "you") && hq.length ? true : !!paneOf[id] && row.panes.includes(paneOf[id]));
     const acts = hasRoute ? rowActions(row).filter(a => a.id !== "again" && a.id !== "cancel") : rowActions(row);
     return (
       <RowOpen row={row} pane={pane} onPane={setPane} paneBody={paneFor(row)} actions={acts} onClose={() => step({ type: "close" })}
@@ -1312,7 +1317,7 @@ export function AutoApplyPanel({ user = null } = {}) {
                 questions were not named). ⛔ The user's own statement never starts filled. */}
             {/* ⛔ owner 12-02 ("the answers box at the top should replace the design inside each applications answer now button"): the
                 row's questions in the ledger's answers box — the plate stepper beside what was filled for you; Ask draft on demand */}
-            {hq.length > 0 && (
+            {hq.length > 0 && (asksOpen || !hasRoute) && (
               <div className="pl-lg-needs pl-lg-needs--row" data-row-answers="">
               <div className="pl-lg-ask">
               <HeldQuestionStepper face="plate" jobId={node.jobId} questions={hq} values={questionDrafts || {}}
@@ -1804,7 +1809,7 @@ export function AutoApplyPanel({ user = null } = {}) {
   const lgList = listView === "sheet" ? <div>{fullSheet}</div> : homeTab === "inbox" ? <div>{inboxEl}</div> : (
     <div data-tracker-table="" data-ledger-register="">
       {importing && <ImportPanel face="plate" onClose={() => setImporting(false)} onImported={() => { refreshTableRecords(); loadTableRows().then(setTableRows); }} />}
-      <Register label="Your applications" rows={lgRows} openId={open?.type === "job" ? open.key : null} renderOpen={(a) => renderRow(a.row)} message={bulkMsg || null}
+      <LedgerBubbles label="Your applications" rows={lgRows} openId={open?.type === "job" ? open.key : null} renderOpen={(a) => renderRow(a.row)} message={bulkMsg || null}
         onRowOpen={(a) => lgToggle(a.id)} tools={regTools}
         onBulk={lgBulk} {...(rows.length ? {} : { state: "empty", emptyText: nothingYet ? "Nothing drafted yet. Draft jobs from the market." : "Nothing to show yet." })}/>
       {rows.length > 0 && !shownRows.length ? <p className="pl-q-note">Nothing here with this filter or search.</p> : null}
@@ -1813,7 +1818,7 @@ export function AutoApplyPanel({ user = null } = {}) {
   const lgTop = (
     <div className="pl-lg-top" data-home-top="">
       <div className="pl-lg-tabsbox" data-home-tabs="">
-        <StatsStrip label="Show" cells={lgTabCells}/>
+        <LedgerTabs label="Show" cells={lgTabCells}/>
         <div className="pl-lg-tools" data-home-tools="">
           {homeTab === "apps" && listView !== "sheet" ? <>
             <MarketSearch noun="APPLICATION" placeholder="Search your applications" roles={lgFindItems} onPick={lgFindPick} text={q} onText={setQ}/>

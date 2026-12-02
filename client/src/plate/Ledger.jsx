@@ -14,6 +14,8 @@ import { FactSheet } from "./Cards.jsx";
 import { NoData } from "./PlateState.jsx";
 import { usePlateMotion } from "./motion.js";
 import { DateCalendar } from "../components/ui/DateCalendar.jsx";
+import { Icon } from "./icons.jsx";
+import { StatusTag } from "./Marks.jsx";
 import "./sheets.css";
 
 /** The page's root (paper, the plate tokens) — Home's own blocks that stay in the app's look sit inside it unchanged. */
@@ -179,6 +181,7 @@ const STOP_ICON = {
 };
 const STOP_NAME = { posting: "The posting", resume: "The tailored résumé", attached: "Uploaded", filled: "The filled answers", you: "Your answers", sent: "Submitted" };
 export function LedgerRoute({ stops = [], onStop = null, canOpen = () => true }) {
+  const motion = usePlateMotion();   // ⛔ owner 12-02: the current stop pulses (not under Reduce motion)
   const ref = useRef(null);
   const [w, setW] = useState(640);
   useEffect(() => {
@@ -210,6 +213,11 @@ export function LedgerRoute({ stops = [], onStop = null, canOpen = () => true })
             <g key={s.id} data-stop={s.id} data-stop-state={s.state} {...(open ? { role: "button", tabIndex: 0, "aria-label": `${name} — open it`, style: { cursor: "pointer" },
               onClick: () => onStop(s.id), onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onStop(s.id); } } } : { role: "img", "aria-label": name })}>
               <title>{name}</title>
+              {s.state === "now" ? (
+                <circle cx={x} cy="44" r="19" fill="none" strokeWidth="2" style={{ stroke: "var(--pl-clay)" }}>
+                  {motion ? <><animate attributeName="r" values="19;30" dur="1.8s" repeatCount="indefinite"/><animate attributeName="opacity" values="0.9;0" dur="1.8s" repeatCount="indefinite"/></> : null}
+                </circle>
+              ) : null}
               <circle cx={x} cy="44" r="19" strokeWidth="2" strokeDasharray={s.state === "ahead" ? "4 3" : undefined}
                 style={{ fill, stroke: s.state === "fail" ? "var(--pl-clay)" : "var(--pl-ink)" }}/>
               <g transform={`translate(${x - 9} 35) scale(.75)`} fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: line }}>{STOP_ICON[s.id] || null}</g>
@@ -250,6 +258,85 @@ export function PlateDatePick({ value = "", onChange, markers, label = "Pick a d
         </div>
       ) : null}
     </div>
+  );
+}
+
+/** ⛔ owner 12-02 ("make the stat box a single lane tab switcher, showing number and symbols only and only the current section reading
+ *  out"): one lane of depth tabs — a symbol and the number; the current tab also says its name and sits deepest. `cells` = the
+ *  StatsStrip cells ({ key, icon, label, value, pressed, onClick, aria, tone, attrs }). */
+export function LedgerTabs({ cells = [], label = "Show" }) {
+  return (
+    <div className="pl-lg-tabs" role="tablist" aria-label={label} data-ledger-tabs="">
+      {cells.map((c) => (
+        <button key={c.key} type="button" role="tab" aria-selected={!!c.pressed} className="pl-lg-tab" data-tone={c.tone} title={c.label}
+          aria-label={c.aria || `${c.value} ${String(c.label).toLowerCase()}`} onClick={c.onClick} {...c.attrs}>
+          {c.icon ? <Icon name={c.icon} size={18}/> : null}
+          <span className="pl-lg-tab__n">{c.value == null ? "—" : Number(c.value).toLocaleString("en-US")}</span>
+          {/* ⛔ owner 12-02 ("use the hide and show from the dock"): the name is always in the tab, shown only on the current one — the
+              dock's fade and drop (opacity + a 4 px lift, .18 s), with its width opening so the lane glides */}
+          <span className="pl-lg-tab__l" aria-hidden={c.pressed ? undefined : "true"}>{c.label}</span>
+        </button>
+      ))}
+    </div>
+  );
+}
+
+// ⛔ owner 12-02 ("use the bubbles system from the draft tab for the listings to open and show the progress bar and remove the progress
+// squares on each listing"): the applications as the market's bubbles (two to a row, the hovered or opened one widens), no squares; an
+// opened bubble's detail (the route first) opens under its row, across. The bar keeps select-all, the page's tools and the bulk.
+const BUB_TONES = ["iv", "vi", "rose", "iii", "ii", "lit"];
+const bubTone = (name) => BUB_TONES[[...String(name || "?")].reduce((n, ch) => n + ch.charCodeAt(0), 0) % BUB_TONES.length];
+export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen, onBulk, tools = null, message = null, label = "Your applications", state = null, emptyText = "" }) {
+  const [sel, setSel] = useState(() => new Set());
+  const all = rows.length > 0 && sel.size === rows.length;
+  const toggle = (id) => setSel((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const pairs = [];
+  for (let i = 0; i < rows.length; i += 2) pairs.push(rows.slice(i, i + 2));
+  const stop = (fn) => (e) => { e.stopPropagation(); fn?.(); };
+  return (
+    <section className="pl-lg-bubs" aria-label={label} data-ledger-bubbles="">
+      <div className="pl-register__bar">
+        <label className="pl-register__selectall">
+          <input type="checkbox" className="pl-check" style={{ accentColor: "var(--pl-clay)" }} checked={all} aria-label="Select all"
+            onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))}/>
+        </label>
+        {tools}
+        <span className="pl-grow"/>
+        <button type="button" className="pl-register__barbtn" disabled={!sel.size} onClick={() => onBulk?.("rerun", [...sel])}>Re-run selected · free</button>
+        <button type="button" className="pl-register__barbtn" data-dashed="" disabled={!sel.size} onClick={() => onBulk?.("cancel", [...sel])}>Cancel selected</button>
+        {message ? <span className="pl-register__msg" role="status">{message}</span> : null}
+      </div>
+      {state === "empty" ? <p className="pl-q-note pl-lg-bubs__empty">{emptyText}</p> : (
+        <div className="pl-bubs pl-lg-bubs__list">
+          {pairs.map((p, i) => {
+            const opened = p.find((a) => a.id === openId);
+            return (
+              <div key={i} style={{ display: "contents" }}>
+                <div className="pl-bubs__row">
+                  {p.map((a) => (
+                    <article key={a.id} className="pl-bub pl-lg-bub" tabIndex={0} aria-expanded={openId === a.id} data-hover={openId === a.id ? "" : undefined} {...a.attrs}
+                      aria-label={`${a.company}${a.role ? `, ${a.role}` : ""} — ${a.status}`}
+                      onClick={() => onRowOpen?.(a)} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); onRowOpen?.(a); } }}>
+                      <input type="checkbox" className="pl-check pl-lg-bub__check" aria-label={`Select ${a.company}`} checked={sel.has(a.id)}
+                        onClick={(e) => e.stopPropagation()} onChange={() => toggle(a.id)}/>
+                      <span className="pl-bub__logo" data-tone={bubTone(a.company)} aria-hidden="true">{a.logo ? <img src={a.logo} alt=""/> : String(a.company || a.role || "?").trim().charAt(0).toUpperCase()}</span>
+                      <span className="pl-bub__words">
+                        <span className="pl-bub__title">{a.role || a.company}</span>
+                        <span className="pl-bub__co">{a.company}</span>
+                        {a.where ? <span className="pl-bub__pay">{a.where}</span> : null}
+                      </span>
+                      {a.action ? <span className="pl-bub__acts"><button type="button" className="pl-dbx" onClick={stop(a.action.onClick)} {...a.action.attrs}>{a.action.label}</button></span> : null}
+                      <span className="pl-lg-bub__status"><StatusTag>{a.status}</StatusTag></span>
+                    </article>
+                  ))}
+                </div>
+                {opened && renderOpen ? <div className="pl-lg-bubopen" data-bubble-open={opened.id}>{renderOpen(opened)}</div> : null}
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </section>
   );
 }
 

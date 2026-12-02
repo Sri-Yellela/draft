@@ -152,6 +152,28 @@
 .pl-lg-tabsbox .pl-stats__act[aria-pressed="true"] { outline: 0; }
 .pl-lg-tabsbox .pl-stats .pl-label { font-size: calc(var(--pl-t-card) * .75); line-height: 1.1; display: inline-flex; align-items: center; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .pl-lg-tabsbox .pl-stats__cell { transition: none; } }
+/* ⛔ owner 12-02 · the tabs: one lane of plate depth tabs (symbol + number; the current one names itself and sits deepest) */
+.pl-lg-tabs { display: flex; gap: 10px; flex-wrap: nowrap; overflow-x: auto; padding: 2px 8px 10px 2px; scrollbar-width: thin; }
+.pl-lg-tab { all: unset; box-sizing: border-box; cursor: pointer; flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px;
+  border: var(--pl-border); border-radius: var(--pl-r-btn); background: var(--pl-card); color: var(--pl-ink); box-shadow: var(--pl-s3); transition: box-shadow .15s ease, transform .15s ease; }
+.pl-lg-tab:hover { box-shadow: var(--pl-s4); transform: translate(-1px, -1px); }
+.pl-lg-tab:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-lg-tab[aria-selected="true"] { background: var(--pl-ink); color: var(--pl-on-ink); box-shadow: var(--pl-s6); transform: translate(-3px, -3px); }
+.pl-lg-tab__n { font-family: var(--pl-serif); font-size: var(--pl-t-ui-lg); line-height: 1; }
+.pl-lg-tab__l { font: 700 calc(var(--pl-t-ui-lg) * .75) var(--pl-sans); letter-spacing: var(--pl-track-mono); white-space: nowrap; overflow: hidden;
+  max-width: 0; margin-left: -8px; opacity: 0; transform: translateY(-4px); transition: max-width .18s ease, margin-left .18s ease, opacity .18s ease, transform .18s ease; }
+.pl-lg-tab[aria-selected="true"] .pl-lg-tab__l { max-width: 16em; margin-left: 0; opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .pl-lg-tab__l { transition: none; transform: none; } }
+.pl-lg-tab[data-tone="clay"]:not([aria-selected="true"]) .pl-lg-tab__n { color: var(--pl-clay-text); }
+@media (prefers-reduced-motion: reduce) { .pl-lg-tab { transition: none; } }
+/* ⛔ owner 12-02 · the applications as the market's bubbles; the opened one's detail under its row, a plate card */
+.pl-lg-bubs { margin-top: 16px; border: var(--pl-border); border-radius: var(--pl-r-card); background: var(--pl-card); box-shadow: var(--pl-s5); overflow: hidden; }
+.pl-lg-bubs__list { padding: 16px; }
+.pl-lg-bubs__empty { padding: 16px; margin: 0; }
+.pl-lg-bub { cursor: pointer; }
+.pl-lg-bub__check { flex: 0 0 auto; }
+.pl-lg-bub__status { flex: 0 0 auto; }
+.pl-lg-bubopen { border: var(--pl-border); border-radius: var(--pl-r-q); background: var(--pl-paper); box-shadow: var(--pl-s3); padding: 14px 16px; }
 .pl-lg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   --pl-map-card: var(--pl-card); --pl-map-ink: var(--pl-ink); --pl-map-muted: var(--pl-muted); }
 .pl-lg-tools .pl-finder__rolefind { position: relative; left: auto; top: auto; width: auto; flex: 1 1 240px; max-width: 420px; }
