@@ -309,6 +309,15 @@
       "expand": "fill",
       "is_interactive": true,
       "title": "The job posting, shorter (R2–R4) · no numbers, no diorama, match + Draft first, one fit card"
+    },
+    "MarketOneBand.dc.html": {
+      "x": 14380,
+      "y": 0,
+      "w": 1280,
+      "h": 2500,
+      "page": "final",
+      "expand": "fill",
+      "title": "The market, one band (47s) · no map, no deck, one measure · A: the stats card beside the sentence · B: the stats on the cards · NEW, awaiting the owner’s look"
     }
   },
   "createdOnFiles": {
@@ -405,7 +414,8 @@
     "SkillQuestionnaire.dc.html",
     "YourProfile.dc.html",
     "MarketFinder.dc.html",
-    "ShortPosting.dc.html"
+    "ShortPosting.dc.html",
+    "MarketOneBand.dc.html"
   ],
   "pages": [
     {

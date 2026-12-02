@@ -31,7 +31,7 @@ export function finalIndex() {
 // 47p: YourProfile approved 11-29 ("approved design for the profile page").
 // 47p: MarketFinder approved 11-29 ("approved … let the buttons on the postings have a depth effect").
 // 47p: SkillQuestionnaire approved 11-29 ("the questionare sketch is approved") — none pending.
-export const PENDING_LOOK = Object.freeze([]);   // 47p: the skills questionnaire, sketched 11-29
+export const PENDING_LOOK = Object.freeze(["MarketOneBand"]);   // 47p: the skills questionnaire, sketched 11-29 · ⭐ 47s: the market, one band (12-01), awaiting the owner's look
 
 const onPage = (ix) => ix.order.filter((f) => ix.boards[f]?.page).map((f) => ({ file: f, stem: f.replace(/\.dc\.html$/, ""), ...ix.boards[f] }));
 
