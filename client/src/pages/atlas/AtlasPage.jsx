@@ -17,29 +17,36 @@
 //   /atlas/library/<course>    → /atlas/routes/<course>      (?view=circle kept: the circle is the route's overview)
 // A guide or a deck (/atlas/library/<guide-or-deck>) keeps its page (the deck's Watch is the entry's Watch it).
 // docs/revamp/gazetteer.md maps every element that existed to where it does its job now (D200 Rule 1).
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { api } from "../../lib/api.js";   // A154 (45s): the Compete switches
 import { Navigate, useLocation } from "react-router-dom";
 import ScrollDock from "../../components/ScrollDock.jsx";
 import { Footer } from "../../components/Footer.jsx";
 import { BRAND } from "../../../../shared/brand.js";
 import { FamilyMap } from "./YourMap.jsx";
-import SkillMap from "./SkillMap.jsx";   // ⭐ A228: Your map
 import PlaceNav from "../../components/PlaceNav.jsx";
 import { OverviewPanel, YourRoutePanel, AuditPanel, AtlasMarketPanel } from "./AtlasPanels.jsx";
-import { panelFor, isPanelSlug, PANEL_LABEL, navGroups, panelHref, courseIdOf, gazetteerOf } from "./atlasPanels.js";
+import { panelFor, isPanelSlug, PANEL_LABEL, navGroups, panelHref, courseIdOf, gazetteerOf, coursesOf } from "./atlasPanels.js";
 import { ChallengesPanel, SharedBar } from "./CompetePanels.jsx";   // A154 / D172 (4) (45s): behind their switches (47m: the league is the Logbook's Standings)
 import { LibraryItem } from "./LibraryGuides.jsx";
 // ⭐ D197 Wave 2 #11 (47m, M5): Your run → the Logbook on Your map (D203 (1)); ⛔ D209 (b): Today's question is removed (its address forwards to Your map);
 // stack exposure → Your survey (D203 (11)). The classic Your run / Today's question / League pages are retired (they forward).
-import Logbook, { StackOnTheBoard } from "./Logbook.jsx";
-import TrackBoard from "./TrackBoard.jsx";
 import "./AtlasPage.css";
 // ⭐ D197 Wave 1 #5–#7 (47h, lane atlas): Volume I (the front page), a region, the Library — the plate pages
 import { AtlasVolumeHome, AtlasRegionPage, AtlasLibraryPage, useAtlasAreaNav } from "./AtlasVolume.jsx";
 // ⭐ D197 Wave 1 #8 (47m, lane gaz): the Gazetteer — the index, an entry, Routes and a route
-import { GazetteerIndexPage, GazetteerEntryPage, RoutesPage, RoutePage } from "./AtlasGazetteer.jsx";
-import { CoursesPage, CoursePage, LessonPage, coursesOf } from "./AtlasCourses.jsx";   // ⭐ 47q D204: Atlas courses
+// ⭐ D208 L1 (47t): the Gazetteer, the courses and Your map's survey stack are their own chunks (atlasChunks.js), each with a
+// paper skeleton in the page's shape while it loads (never a spinner); the bar prefetches them on hover intent.
+import { loadGazetteer, loadCourses, loadYourMap } from "./atlasChunks.js";
+import { Skeleton } from "../../plate/PlateState.jsx";
+const pick = (load, name, i = null) => lazy(() => load().then((m) => ({ default: (i == null ? m : m[i])[name] })));
+const GazetteerIndexPage = pick(loadGazetteer, "GazetteerIndexPage"), GazetteerEntryPage = pick(loadGazetteer, "GazetteerEntryPage");
+const RoutesPage = pick(loadGazetteer, "RoutesPage"), RoutePage = pick(loadGazetteer, "RoutePage");
+const CoursesPage = pick(loadCourses, "CoursesPage"), CoursePage = pick(loadCourses, "CoursePage"), LessonPage = pick(loadCourses, "LessonPage");
+const SkillMap = pick(loadYourMap, "default", 0), StackOnTheBoard = pick(loadYourMap, "StackOnTheBoard", 1), Logbook = pick(loadYourMap, "default", 1);
+const TrackBoard = pick(loadYourMap, "default", 2);
+/** The paper skeleton a page shows while its chunk loads: hatched blocks at the page's size, so nothing shifts as it arrives. */
+const PageSkeleton = ({ label = "Loading the page", height = 520 }) => <div className="atl-plate" data-atlas-skeleton=""><Skeleton label={label} height={height} radius="plate" lines={4}/></div>;
 import { AreaNav } from "../../plate/Shell.jsx";
 import PlateRoot from "../../plate/PlateRoot.jsx";
 
@@ -139,7 +146,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
       : plateView === "routes" ? <RoutesPage base={base} signedIn={signedIn}/>
       : plateView === "routes-one" ? <RoutePage key={gz.id} base={base} signedIn={signedIn} id={gz.id} compete={compete}/>
       : <GazetteerEntryPage key={termSlug} base={base} signedIn={signedIn} slug={termSlug}/>;
-    const plate = <div className="atl-plate" data-atlas-page={plateView} data-atlas-panel={plateView === "library" ? "library" : undefined}>{page}</div>;
+    const plate = <div className="atl-plate" data-atlas-page={plateView} data-atlas-panel={plateView === "library" ? "library" : undefined}><Suspense fallback={<PageSkeleton/>}>{page}</Suspense></div>;
     if (!publicChrome) return plate;
     return (
       <div className="scroll-dock-page atl-page">
@@ -163,6 +170,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
        groups={navGroups(compete).map(g => ({ label: g.group, items: g.panels }))} current={panel} hrefFor={(id) => panelHref(base, id)}>
       {panelOnly && panel === "overview" && <OverviewPanel base={base} />}
       {panel === "your-map" && !familyKey && (
+        <Suspense fallback={<PageSkeleton label="Loading your map"/>}>
         <div className="atl-pan" data-atlas-panel-body="your-map">
           {/* ⭐ D200 (a) (47h): the page IS Your survey (its own head, SkillMap.jsx); D172 (4) / D178's track board and
               the route (D143's navigator) stay, inside its 05 "Your route, step by step" (routeMore). */}
@@ -179,6 +187,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
             <Logbook base={base} signedIn={signedIn} compete={compete} />
           </PlateRoot>
         </div>
+        </Suspense>
       )}
       {panel === "the-audit" && <AuditPanel base={base} />}
       {panel === "this-weeks-market" && <AtlasMarketPanel base={base} />}

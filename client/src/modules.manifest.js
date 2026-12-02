@@ -125,7 +125,7 @@ export const MODULES = Object.freeze({
       "pages/network/FeedDeck.jsx",
       "pages/atlas/AtlasTree.jsx", "pages/atlas/atlasTreeLayout.js", "pages/atlas/atlasTreeModel.js", "pages/atlas/YourMap.jsx",
       "pages/atlas/Navigator.jsx",
-      "pages/atlas/AtlasPanels.jsx", "pages/atlas/atlasPanels.js",
+      "pages/atlas/AtlasPanels.jsx", "pages/atlas/atlasPanels.js", "pages/atlas/atlasChunks.js" /* D208 L1 (47t): the pages' lazy chunks + the bar's prefetch */,
       // ⭐ D150 T14 (46y): a bank item's match / order answer + the local day, ONE implementation (moved out of AtlasPanels.jsx)
       // for the daily question and Learn's piece questions; PieceQuestions is a piece's questions and its checked state.
       "pages/atlas/BankAnswers.jsx", "pages/atlas/PieceQuestions.jsx",

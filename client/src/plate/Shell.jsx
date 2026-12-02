@@ -210,12 +210,13 @@ export function AreaNav({ area, pill, views = [], current, more = [], search, ch
   const viewLink = (v) => (
     <a key={v.id} className="pl-areanav__link" href={v.href} data-area-view={v.id} aria-current={current === v.id ? "page" : undefined}
       aria-haspopup={!phone && v.drop ? "true" : undefined} aria-expanded={!phone && v.drop ? open === `view:${v.id}` : undefined}
-      onClick={(e) => go(e, v)} onFocus={!phone && v.drop ? () => setOpen(`view:${v.id}`) : undefined}>
+      onClick={(e) => go(e, v)} onFocus={!phone && v.drop ? () => { setOpen(`view:${v.id}`); v.prefetch?.start(); } : v.prefetch ? () => v.prefetch.start() : undefined}
+      onPointerEnter={!v.drop && v.prefetch ? () => v.prefetch.start() : undefined} onPointerLeave={!v.drop && v.prefetch ? () => v.prefetch.cancel() : undefined}>
       {phone ? null : <Icon name={v.icon} size={16}/>}{v.label}{!phone && v.drop ? <Icon name="chevron" size={12} stroke={2.4}/> : null}
     </a>
   );
   const viewLinks = views.map((v) => (phone || !v.drop ? viewLink(v) : (
-    <span key={v.id} className="pl-rel" data-area-drop={v.id} onPointerEnter={() => setOpen(`view:${v.id}`)}
+    <span key={v.id} className="pl-rel" data-area-drop={v.id} onPointerEnter={() => { setOpen(`view:${v.id}`); v.prefetch?.start(); }} onPointerLeave={() => v.prefetch?.cancel()}
       onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen((o) => (o === `view:${v.id}` ? null : o)); }}>
       {viewLink(v)}{menu(`view:${v.id}`, v.drop)}
     </span>

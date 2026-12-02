@@ -80,6 +80,12 @@ export const isPanelSlug = (slug) => PANEL_IDS.includes(String(slug || "")) || C
 export const learnStepHref = (base, stepId) => `${base}/gazetteer/${encodeURIComponent(stepId)}`;
 /** ⭐ D201 (47m): the Gazetteer's and Routes' own addresses (reserved: no node can take "gazetteer" or "routes"). */
 export const GAZETTEER_SLUGS = Object.freeze(["gazetteer", "routes"]);
+/** ⭐ 47q D204: /atlas/courses[/<course>[/<lesson>]] → { course, lesson } | null. ⭐ D208 L1 (47t): here (pure), so AtlasPage reads
+ *  an address before the courses chunk loads — AtlasCourses.jsx re-exports it. */
+export const coursesOf = (slug) => {
+  const m = /^courses(?:\/([a-z0-9][a-z0-9-]*)(?:\/([a-z0-9][a-z0-9-]*))?)?$/.exec(String(slug || ""));
+  return m ? { course: m[1] || null, lesson: m[2] || null } : null;
+};
 export const gazetteerOf = (slug) => { const s = String(slug || ""); const m = /^(gazetteer|routes)(?:\/(.+))?$/.exec(s); return m ? { page: m[1], id: m[2] || null } : null; };
 
 /** A panel's address under a mount. Overview is the mount itself (/atlas/overview works too). */

@@ -18,6 +18,7 @@ import { useLearnThumbs } from "../../components/ResourceTile.jsx";   // ⭐ 47s
 import { atlasPlaces, volumeOf, volumeStats, VOLUME, regionPlaces, regionTrails, placeStatus, STATUS_WORD, STAGES, libraryOf, COLLECTIONS, collectionView, callNumber,
   courseShelf, groupCourses, COURSE_GROUPINGS } from "./volumeModel.js";
 import { learnStepHref, panelHref } from "./atlasPanels.js";
+import { CHUNK_FOR_VIEW, prefetchOnIntent } from "./atlasChunks.js";   // ⭐ D208 L1: prefetch a page's chunk on hover intent
 
 const COURSE_URL = `/api/learn/course/${VOLUME.course}`;
 // One load shared by the area nav and the page on the same view (both mount together); a fresh one after 20 s, so a mark
@@ -187,6 +188,8 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
     { id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer`, icon: "gazetteer",
       drop: <BarPanel {...gazetteerPanel({ base, vol })} onGo={go}/> },
   ];
+  // ⭐ D208 L1: each view prefetches its page's chunk on hover / focus intent (~150 ms), once
+  for (const view of views) if (CHUNK_FOR_VIEW[view.id]) view.prefetch = prefetchOnIntent(CHUNK_FOR_VIEW[view.id]);
   const folded = [
     { id: "home", label: "Atlas home", href: base, icon: "map" },
     { id: "routes", label: "Routes", href: `${base}/routes`, icon: "route" },

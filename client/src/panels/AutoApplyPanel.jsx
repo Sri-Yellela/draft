@@ -117,21 +117,7 @@ import { useAtlasSlugs, atlasHref } from "../lib/atlasLinks.js";
 // list. Answering slides it away (a short fade; none under Reduce motion — DraftHouse.css). After the last one: one line,
 // "All answered", and Finish. Nothing is sent from here: Finish saves the answers and re-runs THIS job (free — A181 (5a)),
 // which ends Ready to approve.
-// ⭐ A199 (2): the opened row's line for a held application whose questions are answered in Ask draft — the thread opens by
-// itself the first time the row opens (once per job), the button opens it again, and "answer here instead" keeps the stepper.
-function QuestionsInAskDraft({ node, count, opened, onOpen, onHere }) {
-  // keyed by the held RUN, so a Run again that comes back with questions opens its thread again
-  // ⛔ owner 12-01: on demand only — the thread opens when the person presses the button, never by itself when the row opens
-  return (
-    <div className="dht-step" data-held-in-ask-draft={String(node.jobId)}>
-      <p className="dht-step__meta">{count} question{count === 1 ? "" : "s"} — answered with Ask draft (the /d at the bottom-right). draft fills the form when you finish.</p>
-      <div className="dht-acts">
-        <button type="button" className="dh-btn" data-kind="primary" data-action="open-questions-thread" onClick={onOpen}>Answer them with Ask draft</button>
-        <button type="button" className="dh-btn dht-step__link" data-action="answer-here" onClick={onHere}>answer here instead</button>
-      </div>
-    </div>
-  );
-}
+// ⛔ 47t (47s item 4): QuestionsInAskDraft is deleted — unused since the stepper moved into the row (A93: nothing dead).
 
 function HeldQuestionStepper({ jobId, questions, values, setValue, remember, setRemember, onFinish, busy, message, face = null, kicker = null, onLeave = null, doneLine = null, askDraftLink = null }) {
   const [i, setI] = useState(0);

@@ -19,10 +19,7 @@ import CourseGlyph from "./CourseGlyphs.jsx";   // ⭐ 47q D204: the AtlasCourse
 import "../../plate/coursePlate.css";
 
 const two = (n) => String(n).padStart(2, "0");
-export const coursesOf = (slug) => {
-  const m = /^courses(?:\/([a-z0-9][a-z0-9-]*)(?:\/([a-z0-9][a-z0-9-]*))?)?$/.exec(String(slug || ""));
-  return m ? { course: m[1] || null, lesson: m[2] || null } : null;
-};
+export { coursesOf } from "./atlasPanels.js";   // ⭐ D208 L1: the pure address reader lives in atlasPanels.js (AtlasPage reads it before this chunk loads)
 
 // ⭐ 47s coverage · a taught word's Atlas address, from the server's teachLinks (a pattern page or a published term) — null
 // when it has none, and the word is drawn without a link. It used to be <base>/gazetteer/<word>, which only takes a lesson id.
