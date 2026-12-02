@@ -351,7 +351,166 @@
             "first-badge-seen-twice",
             "smallest-free-ticket-number"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Seats in a row",
+              "tag": "setup",
+              "say": [
+                "A cinema row has numbered seats side by side. To find seat 7 you don't walk past 0 to 6 — you count straight to it.",
+                "An array is that row: values stored next to each other in memory."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    4,
+                    8,
+                    15,
+                    16,
+                    23,
+                    42
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Six values, side by side"
+                }
+              },
+              "code": {
+                "lines": [
+                  "get(a, i):",
+                  "  return memory[start + i × size]",
+                  "set(a, i, x):",
+                  "  memory[start + i × size] = x"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Jump straight to a position",
+              "tag": "idea",
+              "say": [
+                "Because every slot is the same size, position i lives at start + i × size. One calculation, whatever i is: O(1)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    4,
+                    8,
+                    15,
+                    16,
+                    23,
+                    42
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {
+                    "i": 3
+                  },
+                  "kicker": "Position 3 is one calculation away"
+                }
+              },
+              "code": {
+                "lines": [
+                  "get(a, i):",
+                  "  return memory[start + i × size]",
+                  "set(a, i, x):",
+                  "  memory[start + i × size] = x"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Inserting in the middle costs",
+              "tag": "catch",
+              "say": [
+                "To put a value at the front, everything else has to shift one place right — n moves.",
+                "Reading is O(1); inserting or deleting in the middle is O(n)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    4,
+                    8,
+                    15,
+                    16,
+                    23,
+                    42
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {},
+                  "kicker": "Insert 7 at the front: six values shift"
+                }
+              },
+              "code": {
+                "lines": [
+                  "get(a, i):",
+                  "  return memory[start + i × size]",
+                  "set(a, i, x):",
+                  "  memory[start + i × size] = x"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Arrays are the default list in every language, the buffer behind strings and images, and the base of hash tables and heaps.",
+                "Their speed comes from being contiguous: the CPU reads neighbours in one go (cache lines)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    4,
+                    8,
+                    15,
+                    16,
+                    23,
+                    42
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "pointers": {},
+                  "kicker": "Contiguous memory: fast to read in order"
+                }
+              },
+              "code": {
+                "lines": [
+                  "get(a, i):",
+                  "  return memory[start + i × size]",
+                  "set(a, i, x):",
+                  "  memory[start + i × size] = x"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "strings-are-arrays-of-characters",
@@ -364,7 +523,209 @@
             "license-plate-mirror",
             "same-ring-different-start"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A word is a row of letters",
+              "tag": "setup",
+              "say": [
+                "'level' is five characters in positions 0 to 4. Everything you can do to an array — index it, walk it, compare positions — you can do to a string."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "l",
+                    "e",
+                    "v",
+                    "e",
+                    "l"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "'level', position by position"
+                }
+              },
+              "code": {
+                "lines": [
+                  "isPalindrome(s):",
+                  "  i, j = 0, len(s) − 1",
+                  "  while i < j:",
+                  "    if s[i] ≠ s[j]: return false",
+                  "    i += 1; j −= 1",
+                  "  return true"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Compare from both ends",
+              "tag": "idea",
+              "say": [
+                "To check whether it reads the same backwards, compare the first and last letters, then move both inwards."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "l",
+                    "e",
+                    "v",
+                    "e",
+                    "l"
+                  ],
+                  "lit": [
+                    0,
+                    4
+                  ],
+                  "pointers": {
+                    "i": 0,
+                    "j": 4
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "isPalindrome(s):",
+                  "  i, j = 0, len(s) − 1",
+                  "  while i < j:",
+                  "    if s[i] ≠ s[j]: return false",
+                  "    i += 1; j −= 1",
+                  "  return true"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Step inwards",
+              "tag": "step",
+              "say": [
+                "e and e match too. When the two positions meet, every pair has matched: it's a palindrome."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "l",
+                    "e",
+                    "v",
+                    "e",
+                    "l"
+                  ],
+                  "lit": [
+                    1,
+                    3
+                  ],
+                  "pointers": {
+                    "i": 1,
+                    "j": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "isPalindrome(s):",
+                  "  i, j = 0, len(s) − 1",
+                  "  while i < j:",
+                  "    if s[i] ≠ s[j]: return false",
+                  "    i += 1; j −= 1",
+                  "  return true"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Strings can't change in place",
+              "tag": "catch",
+              "say": [
+                "In many languages strings are immutable: 'changing' one builds a new copy. Building a long string by adding one piece at a time can cost O(n²) — collect the pieces in a list and join once."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "l",
+                    "e",
+                    "v",
+                    "e",
+                    "l"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {
+                    "i=j": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "isPalindrome(s):",
+                  "  i, j = 0, len(s) − 1",
+                  "  while i < j:",
+                  "    if s[i] ≠ s[j]: return false",
+                  "    i += 1; j −= 1",
+                  "  return true"
+                ],
+                "lit": [
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Validation, search, parsing and every text feature start here: a string is an array of characters with a few rules of its own (encoding, immutability)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "l",
+                    "e",
+                    "v",
+                    "e",
+                    "l"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "isPalindrome(s):",
+                  "  i, j = 0, len(s) − 1",
+                  "  while i < j:",
+                  "    if s[i] ≠ s[j]: return false",
+                  "    i += 1; j −= 1",
+                  "  return true"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "two-pointers-from-both-ends",
@@ -377,7 +738,183 @@
             "two-walls-most-water",
             "three-that-cancel-out"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Two prices that make the budget",
+              "tag": "setup",
+              "say": [
+                "A sorted price list and a gift budget of 10. Which two items add up to exactly 10? Trying every pair is n² checks."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    4,
+                    6,
+                    8,
+                    11
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Sorted prices, budget 10"
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairWithSum(sorted, target):",
+                  "  l, r = 0, len − 1",
+                  "  while l < r:",
+                  "    s = sorted[l] + sorted[r]",
+                  "    if s == target: return [l, r]",
+                  "    if s < target: l += 1",
+                  "    else: r −= 1"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Start at both ends",
+              "tag": "idea",
+              "say": [
+                "Put one finger on the cheapest item and one on the dearest: 1 + 11 = 12, too much. The dearest can't work with anything (everything else is ≥ 1), so move the right finger in."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    4,
+                    6,
+                    8,
+                    11
+                  ],
+                  "lit": [
+                    0,
+                    5
+                  ],
+                  "pointers": {
+                    "l": 0,
+                    "r": 5
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairWithSum(sorted, target):",
+                  "  l, r = 0, len − 1",
+                  "  while l < r:",
+                  "    s = sorted[l] + sorted[r]",
+                  "    if s == target: return [l, r]",
+                  "    if s < target: l += 1",
+                  "    else: r −= 1"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4,
+                  7
+                ]
+              }
+            },
+            {
+              "title": "Too little? Move the left finger",
+              "tag": "step",
+              "say": [
+                "1 + 8 = 9, too little: the cheapest can't work with anything left, so move the left finger up. 3 + 8 = 11, too much; 3 + 6 = 9, too little; 4 + 6 = 10."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    4,
+                    6,
+                    8,
+                    11
+                  ],
+                  "lit": [
+                    2,
+                    3
+                  ],
+                  "pointers": {
+                    "l": 2,
+                    "r": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairWithSum(sorted, target):",
+                  "  l, r = 0, len − 1",
+                  "  while l < r:",
+                  "    s = sorted[l] + sorted[r]",
+                  "    if s == target: return [l, r]",
+                  "    if s < target: l += 1",
+                  "    else: r −= 1"
+                ],
+                "lit": [
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Why it's safe",
+              "tag": "recap",
+              "say": [
+                "Each move throws away a whole row of pairs that can't work, so the fingers meet in at most n steps: O(n) after sorting.",
+                "Used for pair sums, 3-sum, container problems and merging."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    4,
+                    6,
+                    8,
+                    11
+                  ],
+                  "lit": [
+                    2,
+                    3
+                  ],
+                  "pointers": {
+                    "l": 2,
+                    "r": 3
+                  },
+                  "kicker": "4 + 6 = 10"
+                }
+              },
+              "code": {
+                "lines": [
+                  "pairWithSum(sorted, target):",
+                  "  l, r = 0, len − 1",
+                  "  while l < r:",
+                  "    s = sorted[l] + sorted[r]",
+                  "    if s == target: return [l, r]",
+                  "    if s < target: l += 1",
+                  "    else: r −= 1"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "two-pointers-at-two-speeds",
@@ -390,7 +927,179 @@
             "remove-the-nth-from-last",
             "both-ends-playlist"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Duplicates in a sorted log",
+              "tag": "setup",
+              "say": [
+                "A sorted list of customer ids has repeats. Keep each id once, in place, without a second list."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    1,
+                    2,
+                    3,
+                    3,
+                    3,
+                    4
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Sorted, with repeats"
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeDuplicates(sorted):",
+                  "  write = 1",
+                  "  for read in 1 .. len − 1:",
+                  "    if sorted[read] ≠ sorted[write − 1]:",
+                  "      sorted[write] = sorted[read]",
+                  "      write += 1",
+                  "  return write"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A reader and a writer",
+              "tag": "idea",
+              "say": [
+                "One finger reads every value; the other marks where the next kept value goes. The writer only moves when the reader finds something new."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    1,
+                    2,
+                    3,
+                    3,
+                    3,
+                    4
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "pointers": {
+                    "write": 1,
+                    "read": 1
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeDuplicates(sorted):",
+                  "  write = 1",
+                  "  for read in 1 .. len − 1:",
+                  "    if sorted[read] ≠ sorted[write − 1]:",
+                  "      sorted[write] = sorted[read]",
+                  "      write += 1",
+                  "  return write"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Keep what's new",
+              "tag": "step",
+              "say": [
+                "The reader reaches 2, which differs from the last kept value (1): copy it to the writer's slot and move the writer on. Repeats are skipped."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    2,
+                    3,
+                    3,
+                    3,
+                    4
+                  ],
+                  "lit": [
+                    1,
+                    2
+                  ],
+                  "pointers": {
+                    "write": 2,
+                    "read": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeDuplicates(sorted):",
+                  "  write = 1",
+                  "  for read in 1 .. len − 1:",
+                  "    if sorted[read] ≠ sorted[write − 1]:",
+                  "      sorted[write] = sorted[read]",
+                  "      write += 1",
+                  "  return write"
+                ],
+                "lit": [
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "The front is the answer",
+              "tag": "recap",
+              "say": [
+                "At the end the first `write` slots hold each id once: 1, 2, 3, 4. One pass, no extra room.",
+                "The same fast / slow pattern finds the middle of a list and detects cycles."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    3,
+                    3,
+                    4
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {
+                    "write": 4
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeDuplicates(sorted):",
+                  "  write = 1",
+                  "  for read in 1 .. len − 1:",
+                  "    if sorted[read] ≠ sorted[write − 1]:",
+                  "      sorted[write] = sorted[read]",
+                  "      write += 1",
+                  "  return write"
+                ],
+                "lit": [
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "a-window-that-slides",
@@ -403,7 +1112,175 @@
             "best-run-of-days",
             "worst-delay-each-hour"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "The best three days",
+              "tag": "setup",
+              "say": [
+                "A shop's daily takings, and the question: which three days in a row took the most? Adding up every stretch from scratch repeats almost all the work."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    1,
+                    5,
+                    1,
+                    3,
+                    2
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Daily takings"
+                }
+              },
+              "code": {
+                "lines": [
+                  "bestWindow(xs, k):",
+                  "  total = sum(xs[0 .. k − 1])",
+                  "  best = total",
+                  "  for i in k .. len − 1:",
+                  "    total += xs[i] − xs[i − k]",
+                  "    best = max(best, total)",
+                  "  return best"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Add the first window once",
+              "tag": "idea",
+              "say": [
+                "Add days 0–2: 2 + 1 + 5 = 8. That's the first window's total."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    1,
+                    5,
+                    1,
+                    3,
+                    2
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {
+                    "start": 0
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "bestWindow(xs, k):",
+                  "  total = sum(xs[0 .. k − 1])",
+                  "  best = total",
+                  "  for i in k .. len − 1:",
+                  "    total += xs[i] − xs[i − k]",
+                  "    best = max(best, total)",
+                  "  return best"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Slide: one in, one out",
+              "tag": "step",
+              "say": [
+                "Moving one day on, day 3 joins and day 0 leaves: 8 + 1 − 2 = 7. Each move is two operations, not k."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    1,
+                    5,
+                    1,
+                    3,
+                    2
+                  ],
+                  "lit": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {
+                    "start": 1
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "bestWindow(xs, k):",
+                  "  total = sum(xs[0 .. k − 1])",
+                  "  best = total",
+                  "  for i in k .. len − 1:",
+                  "    total += xs[i] − xs[i − k]",
+                  "    best = max(best, total)",
+                  "  return best"
+                ],
+                "lit": [
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Rolling totals, moving averages, rate limits over the last k requests: a fixed window costs O(n) for the whole list."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    1,
+                    5,
+                    1,
+                    3,
+                    2
+                  ],
+                  "lit": [
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {
+                    "start": 2
+                  },
+                  "kicker": "5 + 1 + 3 = 9 — the best"
+                }
+              },
+              "code": {
+                "lines": [
+                  "bestWindow(xs, k):",
+                  "  total = sum(xs[0 .. k − 1])",
+                  "  best = total",
+                  "  for i in k .. len − 1:",
+                  "    total += xs[i] − xs[i − k]",
+                  "    best = max(best, total)",
+                  "  return best"
+                ],
+                "lit": [
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "a-window-that-grows-and-shrinks",
@@ -416,7 +1293,191 @@
             "longest-run-without-repeats",
             "longest-run-after-repaints"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "The longest stretch with no repeats",
+              "tag": "setup",
+              "say": [
+                "In 'abcabcbb', what's the longest run of letters with no letter twice? The window's size isn't fixed this time."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "a",
+                    "b",
+                    "c",
+                    "a",
+                    "b",
+                    "c",
+                    "b",
+                    "b"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "'abcabcbb'"
+                }
+              },
+              "code": {
+                "lines": [
+                  "longestNoRepeat(s):",
+                  "  seen = {}; left = 0; best = 0",
+                  "  for right, ch in s:",
+                  "    if ch in seen and seen[ch] ≥ left:",
+                  "      left = seen[ch] + 1",
+                  "    seen[ch] = right",
+                  "    best = max(best, right − left + 1)",
+                  "  return best"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Grow on the right",
+              "tag": "idea",
+              "say": [
+                "Extend the window while letters are new: a, b, c — length 3."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "a",
+                    "b",
+                    "c",
+                    "a",
+                    "b",
+                    "c",
+                    "b",
+                    "b"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {
+                    "left": 0,
+                    "right": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "longestNoRepeat(s):",
+                  "  seen = {}; left = 0; best = 0",
+                  "  for right, ch in s:",
+                  "    if ch in seen and seen[ch] ≥ left:",
+                  "      left = seen[ch] + 1",
+                  "    seen[ch] = right",
+                  "    best = max(best, right − left + 1)",
+                  "  return best"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  6,
+                  7
+                ]
+              }
+            },
+            {
+              "title": "Shrink on a repeat",
+              "tag": "step",
+              "say": [
+                "The next a repeats the one at 0: move the left edge just past it. The window is still valid, and each letter enters and leaves once."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "a",
+                    "b",
+                    "c",
+                    "a",
+                    "b",
+                    "c",
+                    "b",
+                    "b"
+                  ],
+                  "lit": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {
+                    "left": 1,
+                    "right": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "longestNoRepeat(s):",
+                  "  seen = {}; left = 0; best = 0",
+                  "  for right, ch in s:",
+                  "    if ch in seen and seen[ch] ≥ left:",
+                  "      left = seen[ch] + 1",
+                  "    seen[ch] = right",
+                  "    best = max(best, right − left + 1)",
+                  "  return best"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Grow-and-shrink windows answer 'the longest / shortest stretch that satisfies a rule' in one pass: unique sessions, quality runs, minimum covering windows."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "a",
+                    "b",
+                    "c",
+                    "a",
+                    "b",
+                    "c",
+                    "b",
+                    "b"
+                  ],
+                  "lit": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {
+                    "left": 1,
+                    "right": 3
+                  },
+                  "kicker": "Best length: 3"
+                }
+              },
+              "code": {
+                "lines": [
+                  "longestNoRepeat(s):",
+                  "  seen = {}; left = 0; best = 0",
+                  "  for right, ch in s:",
+                  "    if ch in seen and seen[ch] ≥ left:",
+                  "      left = seen[ch] + 1",
+                  "    seen[ch] = right",
+                  "    best = max(best, right − left + 1)",
+                  "  return best"
+                ],
+                "lit": [
+                  8
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "prefix-sums",
@@ -429,7 +1490,164 @@
             "balance-point",
             "stretches-that-hit-the-target"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Many totals, one list",
+              "tag": "setup",
+              "say": [
+                "A dashboard is asked all day for the total sales between two days. Adding the days each time is slow when the questions pile up."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    1,
+                    4,
+                    1,
+                    5,
+                    9
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Daily sales"
+                }
+              },
+              "code": {
+                "lines": [
+                  "build(xs):",
+                  "  P = [0]",
+                  "  for x in xs: P.append(P[−1] + x)",
+                  "rangeSum(lo, hi):",
+                  "  return P[hi + 1] − P[lo]"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Running totals",
+              "tag": "idea",
+              "say": [
+                "Precompute the running total: P[i] is the sum of the first i days. One pass."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    0,
+                    3,
+                    4,
+                    8,
+                    9,
+                    14,
+                    23
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "P: totals so far"
+                }
+              },
+              "code": {
+                "lines": [
+                  "build(xs):",
+                  "  P = [0]",
+                  "  for x in xs: P.append(P[−1] + x)",
+                  "rangeSum(lo, hi):",
+                  "  return P[hi + 1] − P[lo]"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Any range is a subtraction",
+              "tag": "step",
+              "say": [
+                "Days 2 to 4 (4 + 1 + 5) = P[5] − P[2] = 14 − 4 = 10. Every question is now O(1)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    0,
+                    3,
+                    4,
+                    8,
+                    9,
+                    14,
+                    23
+                  ],
+                  "lit": [
+                    2,
+                    5
+                  ],
+                  "pointers": {
+                    "lo": 2,
+                    "hi+1": 5
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "build(xs):",
+                  "  P = [0]",
+                  "  for x in xs: P.append(P[−1] + x)",
+                  "rangeSum(lo, hi):",
+                  "  return P[hi + 1] − P[lo]"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Range queries in analytics, counting runs that hit a target, 2-D image integral tables — and the idea a Fenwick tree keeps fast when values change."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    0,
+                    3,
+                    4,
+                    8,
+                    9,
+                    14,
+                    23
+                  ],
+                  "lit": [
+                    2,
+                    5
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "build(xs):",
+                  "  P = [0]",
+                  "  for x in xs: P.append(P[−1] + x)",
+                  "rangeSum(lo, hi):",
+                  "  return P[hi + 1] − P[lo]"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "moving-things-in-place",
@@ -442,7 +1660,164 @@
             "smallest-free-ticket-number",
             "square-the-readings"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Push the blanks to the end",
+              "tag": "setup",
+              "say": [
+                "A form's list of answers has blanks (0) scattered through it. The app wants the answers first, in order, then the blanks — without a second list."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    0,
+                    1,
+                    0,
+                    3,
+                    12
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Answers with blanks"
+                }
+              },
+              "code": {
+                "lines": [
+                  "zerosToEnd(xs):",
+                  "  write = 0",
+                  "  for x in xs:",
+                  "    if x ≠ 0: xs[write] = x; write += 1",
+                  "  for i in write .. len − 1: xs[i] = 0"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Write the keepers forward",
+              "tag": "idea",
+              "say": [
+                "Walk the list; each non-blank is written at the next write position. The keepers end up at the front, still in order."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    12,
+                    3,
+                    12
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {
+                    "write": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "zerosToEnd(xs):",
+                  "  write = 0",
+                  "  for x in xs:",
+                  "    if x ≠ 0: xs[write] = x; write += 1",
+                  "  for i in write .. len − 1: xs[i] = 0"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Fill the rest",
+              "tag": "step",
+              "say": [
+                "Everything from the write position on becomes a blank. One pass plus a fill: O(n), O(1) extra room."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    12,
+                    0,
+                    0
+                  ],
+                  "lit": [
+                    3,
+                    4
+                  ],
+                  "pointers": {
+                    "write": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "zerosToEnd(xs):",
+                  "  write = 0",
+                  "  for x in xs:",
+                  "    if x ≠ 0: xs[write] = x; write += 1",
+                  "  for i in write .. len − 1: xs[i] = 0"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "In-place partitioning is the heart of quicksort, of removing items from arrays, and of memory-tight code on devices."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    12,
+                    0,
+                    0
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "zerosToEnd(xs):",
+                  "  write = 0",
+                  "  for x in xs:",
+                  "    if x ≠ 0: xs[write] = x; write += 1",
+                  "  for i in write .. len − 1: xs[i] = 0"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "rotating-and-reversing",
@@ -455,7 +1830,176 @@
             "same-ring-different-start",
             "play-the-chain-backwards"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Turn the carousel",
+              "tag": "setup",
+              "say": [
+                "A homepage carousel shows items in order; rotating it right by 2 moves the last two to the front. Doing it one step at a time is k × n moves."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Rotate right by 2"
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotateRight(xs, k):",
+                  "  k = k mod len",
+                  "  reverse(xs, 0, len − 1)",
+                  "  reverse(xs, 0, k − 1)",
+                  "  reverse(xs, k, len − 1)"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Reverse everything",
+              "tag": "idea",
+              "say": [
+                "Reverse the whole list: 7 6 5 4 3 2 1. The last two are now first — but backwards."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    6,
+                    5,
+                    4,
+                    3,
+                    2,
+                    1
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotateRight(xs, k):",
+                  "  k = k mod len",
+                  "  reverse(xs, 0, len − 1)",
+                  "  reverse(xs, 0, k − 1)",
+                  "  reverse(xs, k, len − 1)"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Reverse each part back",
+              "tag": "step",
+              "say": [
+                "Reverse the first k (6 7) and the rest (1 2 3 4 5): 6 7 1 2 3 4 5. Three reversals, each O(n), no extra room."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    6,
+                    7,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {
+                    "k": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotateRight(xs, k):",
+                  "  k = k mod len",
+                  "  reverse(xs, 0, len − 1)",
+                  "  reverse(xs, 0, k − 1)",
+                  "  reverse(xs, k, len − 1)"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Rotations show up in circular buffers, string matching (a rotation is inside s + s) and in-place array tricks."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    6,
+                    7,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotateRight(xs, k):",
+                  "  k = k mod len",
+                  "  reverse(xs, 0, len − 1)",
+                  "  reverse(xs, 0, k − 1)",
+                  "  reverse(xs, k, len − 1)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "walking-a-grid",
@@ -468,7 +2012,168 @@
             "both-diagonals",
             "spiral-label-printer"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A map as rows of cells",
+              "tag": "setup",
+              "say": [
+                "A game map, a spreadsheet, an image: rows and columns of cells. Cell (r, c) is row r, column c."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "....",
+                    ".#..",
+                    "...."
+                  ],
+                  "lit": [],
+                  "kicker": "A 3 × 4 map, one wall"
+                }
+              },
+              "code": {
+                "lines": [
+                  "neighbours(r, c):",
+                  "  for dr, dc in [(1,0), (−1,0), (0,1), (0,−1)]:",
+                  "    nr, nc = r + dr, c + dc",
+                  "    if 0 ≤ nr < rows and 0 ≤ nc < cols:",
+                  "      yield (nr, nc)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "The four neighbours",
+              "tag": "idea",
+              "say": [
+                "From (1, 2) you can step up, down, left or right — four candidates."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "..x.",
+                    ".#x.",
+                    "..x."
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      2,
+                      2
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      1,
+                      3
+                    ]
+                  ],
+                  "kicker": "Up, down, left, right of (1, 2)"
+                }
+              },
+              "code": {
+                "lines": [
+                  "neighbours(r, c):",
+                  "  for dr, dc in [(1,0), (−1,0), (0,1), (0,−1)]:",
+                  "    nr, nc = r + dr, c + dc",
+                  "    if 0 ≤ nr < rows and 0 ≤ nc < cols:",
+                  "      yield (nr, nc)"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Stay on the map",
+              "tag": "catch",
+              "say": [
+                "At an edge some neighbours fall off the map; check the bounds before you look. (Here the left neighbour is a wall — the walker decides what that means.)"
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "x...",
+                    "....",
+                    "...."
+                  ],
+                  "lit": [
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ]
+                  ],
+                  "kicker": "From the corner, only two"
+                }
+              },
+              "code": {
+                "lines": [
+                  "neighbours(r, c):",
+                  "  for dr, dc in [(1,0), (−1,0), (0,1), (0,−1)]:",
+                  "    nr, nc = r + dr, c + dc",
+                  "    if 0 ≤ nr < rows and 0 ≤ nc < cols:",
+                  "      yield (nr, nc)"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Flood fills, islands, shortest paths on maps, spiral reads and image filters all start with this neighbour loop."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "....",
+                    ".#..",
+                    "...."
+                  ],
+                  "lit": [
+                    [
+                      1,
+                      2
+                    ]
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "neighbours(r, c):",
+                  "  for dr, dc in [(1,0), (−1,0), (0,1), (0,−1)]:",
+                  "    nr, nc = r + dr, c + dc",
+                  "    if 0 ≤ nr < rows and 0 ≤ nc < cols:",
+                  "      yield (nr, nc)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -488,7 +2193,155 @@
           "playground": [
             "merge-two-queues-of-orders"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A treasure hunt",
+              "tag": "setup",
+              "say": [
+                "Each clue says where the next clue is. To reach clue 4 you follow 1 → 2 → 3 → 4 — there's no jumping straight there.",
+                "A linked list is that: nodes that each hold a value and a pointer to the next."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "7",
+                    "→3",
+                    "→9",
+                    "→2"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Nodes, each pointing at the next"
+                }
+              },
+              "code": {
+                "lines": [
+                  "node = { val, next }",
+                  "walk(head):",
+                  "  n = head",
+                  "  while n: visit(n.val); n = n.next"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Walk from the head",
+              "tag": "idea",
+              "say": [
+                "Start at the first node (the head) and follow next until there isn't one. Reaching position i takes i steps: O(n)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    3,
+                    9,
+                    2
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {
+                    "n": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "node = { val, next }",
+                  "walk(head):",
+                  "  n = head",
+                  "  while n: visit(n.val); n = n.next"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Inserting is cheap",
+              "tag": "step",
+              "say": [
+                "To insert after a node you already hold, change two pointers — no shifting, O(1). That's the trade against arrays."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    3,
+                    5,
+                    9,
+                    2
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {
+                    "new": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "node = { val, next }",
+                  "walk(head):",
+                  "  n = head",
+                  "  while n: visit(n.val); n = n.next"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Queues and LRU caches (with a map), undo histories, the buckets of hash tables, and memory allocators' free lists."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    3,
+                    5,
+                    9,
+                    2
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "node = { val, next }",
+                  "walk(head):",
+                  "  n = head",
+                  "  while n: visit(n.val); n = n.next"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "reversing-a-list",
@@ -501,7 +2354,171 @@
             "play-the-chain-backwards",
             "reverse-in-batches"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Play the queue backwards",
+              "tag": "setup",
+              "say": [
+                "A music queue is a chain 1 → 2 → 3 → 4. Reverse it in place, with no second copy."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "lit": [],
+                  "pointers": {
+                    "head": 0
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "reverse(head):",
+                  "  prev, cur = null, head",
+                  "  while cur:",
+                  "    nxt = cur.next",
+                  "    cur.next = prev",
+                  "    prev, cur = cur, nxt",
+                  "  return prev"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Turn one arrow at a time",
+              "tag": "idea",
+              "say": [
+                "Hold three things: the reversed part (prev), the current node, and the next one. Point the current node back at prev, then move all three along."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {
+                    "prev": 0,
+                    "cur": 1
+                  },
+                  "kicker": "1 now points back to nothing"
+                }
+              },
+              "code": {
+                "lines": [
+                  "reverse(head):",
+                  "  prev, cur = null, head",
+                  "  while cur:",
+                  "    nxt = cur.next",
+                  "    cur.next = prev",
+                  "    prev, cur = cur, nxt",
+                  "  return prev"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Keep going",
+              "tag": "step",
+              "say": [
+                "After every node is turned, prev is the old tail — the new head: 4 → 3 → 2 → 1."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    4,
+                    3,
+                    2,
+                    1
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {
+                    "head": 0
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "reverse(head):",
+                  "  prev, cur = null, head",
+                  "  while cur:",
+                  "    nxt = cur.next",
+                  "    cur.next = prev",
+                  "    prev, cur = cur, nxt",
+                  "  return prev"
+                ],
+                "lit": [
+                  7
+                ]
+              }
+            },
+            {
+              "title": "Why it's safe",
+              "tag": "recap",
+              "say": [
+                "Invariant: everything behind prev is reversed, everything from cur on is untouched. Used in palindrome checks, k-group reversal and undo."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    4,
+                    3,
+                    2,
+                    1
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "reverse(head):",
+                  "  prev, cur = null, head",
+                  "  while cur:",
+                  "    nxt = cur.next",
+                  "    cur.next = prev",
+                  "    prev, cur = cur, nxt",
+                  "  return prev"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "merging-two-sorted-lists",
@@ -513,7 +2530,179 @@
           "playground": [
             "merge-two-queues-of-orders"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Two sorted queues",
+              "tag": "setup",
+              "say": [
+                "Two printers each keep their jobs sorted by time: 1 → 4 → 6 and 2 → 3 → 7. Join them into one sorted chain, reusing the nodes."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    4,
+                    6,
+                    "|",
+                    2,
+                    3,
+                    7
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "a: 1 4 6 · b: 2 3 7"
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(a, b):",
+                  "  tail = start = placeholder",
+                  "  while a and b:",
+                  "    if a.val ≤ b.val: tail.next = a; a = a.next",
+                  "    else: tail.next = b; b = b.next",
+                  "    tail = tail.next",
+                  "  tail.next = a or b",
+                  "  return start.next"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Take the smaller front",
+              "tag": "idea",
+              "say": [
+                "Compare the two fronts; hang the smaller one on the result and move that chain on. A placeholder head means no special case for the first node."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "1, then 2 …"
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(a, b):",
+                  "  tail = start = placeholder",
+                  "  while a and b:",
+                  "    if a.val ≤ b.val: tail.next = a; a = a.next",
+                  "    else: tail.next = b; b = b.next",
+                  "    tail = tail.next",
+                  "  tail.next = a or b",
+                  "  return start.next"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Hang the rest",
+              "tag": "step",
+              "say": [
+                "When one chain runs out, the rest of the other is already sorted — attach it in one step."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7
+                  ],
+                  "lit": [
+                    5
+                  ],
+                  "pointers": {},
+                  "kicker": "… 6, then the rest: 7"
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(a, b):",
+                  "  tail = start = placeholder",
+                  "  while a and b:",
+                  "    if a.val ≤ b.val: tail.next = a; a = a.next",
+                  "    else: tail.next = b; b = b.next",
+                  "    tail = tail.next",
+                  "  tail.next = a or b",
+                  "  return start.next"
+                ],
+                "lit": [
+                  7,
+                  8
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "The merge step of merge sort, merging sorted streams and logs, and k-way merges with a heap."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    6,
+                    7
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(a, b):",
+                  "  tail = start = placeholder",
+                  "  while a and b:",
+                  "    if a.val ≤ b.val: tail.next = a; a = a.next",
+                  "    else: tail.next = b; b = b.next",
+                  "    tail = tail.next",
+                  "  tail.next = a or b",
+                  "  return start.next"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7,
+                  8
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "fast-and-slow-pointers",
@@ -526,7 +2715,167 @@
             "remove-the-nth-from-last",
             "both-ends-playlist"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Find the middle without counting",
+              "tag": "setup",
+              "say": [
+                "A chain of unknown length. To find its middle you could count it, then walk half — two passes."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Where's the middle?"
+                }
+              },
+              "code": {
+                "lines": [
+                  "middle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next",
+                  "    fast = fast.next.next",
+                  "  return slow"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Two walkers, two speeds",
+              "tag": "idea",
+              "say": [
+                "Send two walkers from the head: slow takes one step, fast takes two."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {
+                    "slow": 0,
+                    "fast": 0
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "middle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next",
+                  "    fast = fast.next.next",
+                  "  return slow"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "When fast finishes",
+              "tag": "step",
+              "say": [
+                "When fast reaches the end, slow has gone half as far — the middle."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {
+                    "slow": 2,
+                    "fast": 4
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "middle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next",
+                  "    fast = fast.next.next",
+                  "  return slow"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "The same two speeds detect a cycle (fast laps slow), find the n-th from the end (a fixed gap), and split lists for merge sort."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {
+                    "middle": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "middle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next",
+                  "    fast = fast.next.next",
+                  "  return slow"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "finding-a-cycle",
@@ -538,7 +2887,163 @@
           "playground": [
             "the-digit-square-game"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A chain that loops",
+              "tag": "setup",
+              "say": [
+                "A bug made a list's last node point back into the middle, so walking it never ends. How do you notice with no extra memory?"
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    2,
+                    0,
+                    -4,
+                    "→2"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "−4 points back to 2"
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next; fast = fast.next.next",
+                  "    if slow is fast: return true",
+                  "  return false"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A runner and a walker",
+              "tag": "idea",
+              "say": [
+                "Send slow (1 step) and fast (2 steps). If there's no loop, fast falls off the end."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    2,
+                    0,
+                    -4
+                  ],
+                  "lit": [
+                    1,
+                    2
+                  ],
+                  "pointers": {
+                    "slow": 1,
+                    "fast": 2
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next; fast = fast.next.next",
+                  "    if slow is fast: return true",
+                  "  return false"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Inside a loop they meet",
+              "tag": "step",
+              "say": [
+                "If there is a loop, fast gains one step on slow every move, so it must land on slow — like a runner lapping a walker on a track."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    2,
+                    0,
+                    -4
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {
+                    "slow=fast": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next; fast = fast.next.next",
+                  "    if slow is fast: return true",
+                  "  return false"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Floyd's cycle detection finds loops in linked structures, repeating states (the digit-square game), and cycles in random-number generators — in O(1) memory."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    2,
+                    0,
+                    -4
+                  ],
+                  "lit": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(head):",
+                  "  slow = fast = head",
+                  "  while fast and fast.next:",
+                  "    slow = slow.next; fast = fast.next.next",
+                  "    if slow is fast: return true",
+                  "  return false"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "the-dummy-head",
@@ -551,7 +3056,159 @@
             "merge-two-queues-of-orders",
             "reverse-in-batches"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "What if the head goes?",
+              "tag": "setup",
+              "say": [
+                "Remove every 6 from 6 → 1 → 6 → 2. The first node itself must go, so the head changes — usually a special case."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    6,
+                    1,
+                    6,
+                    2
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {},
+                  "kicker": "The head is a 6"
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeAll(head, v):",
+                  "  start = node(0, next=head)",
+                  "  prev = start",
+                  "  while prev.next:",
+                  "    if prev.next.val == v: prev.next = prev.next.next",
+                  "    else: prev = prev.next",
+                  "  return start.next"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Put a placeholder in front",
+              "tag": "idea",
+              "say": [
+                "Add a placeholder node before the head. Now every real node, the first included, has a node before it."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "·",
+                    6,
+                    1,
+                    6,
+                    2
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {
+                    "start": 0
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeAll(head, v):",
+                  "  start = node(0, next=head)",
+                  "  prev = start",
+                  "  while prev.next:",
+                  "    if prev.next.val == v: prev.next = prev.next.next",
+                  "    else: prev = prev.next",
+                  "  return start.next"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "One rule for every node",
+              "tag": "step",
+              "say": [
+                "Look at prev.next: if it's a 6, skip it; otherwise step on. The first 6 is removed exactly like the second."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "·",
+                    1,
+                    2
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {
+                    "prev": 0
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeAll(head, v):",
+                  "  start = node(0, next=head)",
+                  "  prev = start",
+                  "  while prev.next:",
+                  "    if prev.next.val == v: prev.next = prev.next.next",
+                  "    else: prev = prev.next",
+                  "  return start.next"
+                ],
+                "lit": [
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "The placeholder (sentinel) head simplifies merging, removing, partitioning and k-group reversal — return start.next at the end."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "removeAll(head, v):",
+                  "  start = node(0, next=head)",
+                  "  prev = start",
+                  "  while prev.next:",
+                  "    if prev.next.val == v: prev.next = prev.next.next",
+                  "    else: prev = prev.next",
+                  "  return start.next"
+                ],
+                "lit": [
+                  7
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -572,7 +3229,136 @@
             "typed-with-backspaces",
             "the-scorekeepers-sheet"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A pile of plates",
+              "tag": "setup",
+              "say": [
+                "You put plates on top of a pile and take them off the top. The last one in is the first one out."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "A",
+                    "B",
+                    "C"
+                  ],
+                  "lit": [],
+                  "kicker": "A, B, C pushed in that order"
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x): items.append(x)",
+                  "pop(): return items.removeLast()",
+                  "peek(): return items.last()"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Push and pop at the top",
+              "tag": "idea",
+              "say": [
+                "push puts a value on top; pop takes the top one off. Both O(1)."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "A",
+                    "B",
+                    "C",
+                    "D"
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "kicker": "push D"
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x): items.append(x)",
+                  "pop(): return items.removeLast()",
+                  "peek(): return items.last()"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Undo is a pop",
+              "tag": "step",
+              "say": [
+                "An editor pushes every change; undo pops the most recent one and reverses it."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "A",
+                    "B",
+                    "C"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "kicker": "pop → D (undone)"
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x): items.append(x)",
+                  "pop(): return items.removeLast()",
+                  "peek(): return items.last()"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Undo, the browser's back button, matching brackets, evaluating expressions — and the call stack that runs every function."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "A",
+                    "B",
+                    "C"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x): items.append(x)",
+                  "pop(): return items.removeLast()",
+                  "peek(): return items.last()"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "matching-brackets",
@@ -584,7 +3370,139 @@
           "playground": [
             "brackets-that-close"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Does every bracket close?",
+              "tag": "setup",
+              "say": [
+                "'{[()]}' is fine; '([)]' isn't. A code editor checks this on every keystroke."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "{",
+                    "[",
+                    "(",
+                    ")",
+                    "]",
+                    "}"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "{[()]}"
+                }
+              },
+              "code": {
+                "lines": [
+                  "balanced(s):",
+                  "  pile = []",
+                  "  for ch in s:",
+                  "    if ch is an opener: pile.push(ch)",
+                  "    elif not pile or pile.pop() ≠ opener(ch): return false",
+                  "  return pile is empty"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Openers go on the pile",
+              "tag": "idea",
+              "say": [
+                "Push each opener. The most recent unclosed opener is on top — the only one allowed to close next."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "{",
+                    "[",
+                    "("
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "kicker": "{ [ ( pushed"
+                }
+              },
+              "code": {
+                "lines": [
+                  "balanced(s):",
+                  "  pile = []",
+                  "  for ch in s:",
+                  "    if ch is an opener: pile.push(ch)",
+                  "    elif not pile or pile.pop() ≠ opener(ch): return false",
+                  "  return pile is empty"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "A closer must match the top",
+              "tag": "step",
+              "say": [
+                "')' pops '(' — a match. ']' pops '[', '}' pops '{'. A mismatch, or a closer with an empty pile, fails at once."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "{"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "kicker": "after ) and ]"
+                }
+              },
+              "code": {
+                "lines": [
+                  "balanced(s):",
+                  "  pile = []",
+                  "  for ch in s:",
+                  "    if ch is an opener: pile.push(ch)",
+                  "    elif not pile or pile.pop() ≠ opener(ch): return false",
+                  "  return pile is empty"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Leftovers fail too",
+              "tag": "recap",
+              "say": [
+                "At the end the pile must be empty. Used by every parser, linter and JSON / XML reader."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [],
+                  "lit": [],
+                  "kicker": "empty: balanced"
+                }
+              },
+              "code": {
+                "lines": [
+                  "balanced(s):",
+                  "  pile = []",
+                  "  for ch in s:",
+                  "    if ch is an opener: pile.push(ch)",
+                  "    elif not pile or pile.pop() ≠ opener(ch): return false",
+                  "  return pile is empty"
+                ],
+                "lit": [
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "first-in-first-out",
@@ -597,7 +3515,136 @@
             "calls-in-the-last-three-seconds",
             "the-ticket-counter"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "The line at the counter",
+              "tag": "setup",
+              "say": [
+                "The first person to join the line is the first served. New arrivals join the back."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "Ann",
+                    "Bo",
+                    "Cy"
+                  ],
+                  "lit": [],
+                  "kicker": "Ann first, Cy last"
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): items.addLast(x)",
+                  "dequeue(): return items.removeFirst()",
+                  "front(): return items.first()"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "In at the back, out at the front",
+              "tag": "idea",
+              "say": [
+                "enqueue adds at the back; dequeue takes from the front. With a ring buffer or linked list both are O(1)."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "Ann",
+                    "Bo",
+                    "Cy",
+                    "Dee"
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "kicker": "Dee joins"
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): items.addLast(x)",
+                  "dequeue(): return items.removeFirst()",
+                  "front(): return items.first()"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Serve in order",
+              "tag": "step",
+              "say": [
+                "dequeue serves Ann; Bo is now at the front. Nobody jumps the line."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "Bo",
+                    "Cy",
+                    "Dee"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "kicker": "Ann served"
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): items.addLast(x)",
+                  "dequeue(): return items.removeFirst()",
+                  "front(): return items.first()"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Print and job queues, breadth-first search, message brokers, rate limiters (the last N seconds)."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "Bo",
+                    "Cy",
+                    "Dee"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): items.addLast(x)",
+                  "dequeue(): return items.removeFirst()",
+                  "front(): return items.first()"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "a-ring-buffer",
@@ -610,7 +3657,173 @@
             "the-fixed-size-sensor-buffer",
             "the-last-few-errors"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Fixed memory, endless stream",
+              "tag": "setup",
+              "say": [
+                "A sensor board has room for 5 readings. Readings keep arriving and the uploader keeps taking them — shifting everything along each time would be slow."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "",
+                    "",
+                    "",
+                    "",
+                    ""
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Five slots"
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x):",
+                  "  if count == size: return false",
+                  "  buf[(head + count) mod size] = x; count += 1",
+                  "pop():",
+                  "  if count == 0: return none",
+                  "  x = buf[head]; head = (head + 1) mod size; count −= 1",
+                  "  return x"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Write at the back, wrap around",
+              "tag": "idea",
+              "say": [
+                "Keep where the oldest reading is (head) and how many there are. The next slot is (head + count) mod size."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    8,
+                    9,
+                    "",
+                    ""
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {
+                    "head": 0
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x):",
+                  "  if count == size: return false",
+                  "  buf[(head + count) mod size] = x; count += 1",
+                  "pop():",
+                  "  if count == 0: return none",
+                  "  x = buf[head]; head = (head + 1) mod size; count −= 1",
+                  "  return x"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Read from the front",
+              "tag": "step",
+              "say": [
+                "pop takes buf[head] and moves head on. When writes reach the end they wrap to slot 0."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    10,
+                    8,
+                    9,
+                    4,
+                    5
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {
+                    "head": 1
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x):",
+                  "  if count == size: return false",
+                  "  buf[(head + count) mod size] = x; count += 1",
+                  "pop():",
+                  "  if count == 0: return none",
+                  "  x = buf[head]; head = (head + 1) mod size; count −= 1",
+                  "  return x"
+                ],
+                "lit": [
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Audio and network buffers, logs on embedded devices, lock-free queues between threads, and `tail -n`."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    10,
+                    8,
+                    9,
+                    4,
+                    5
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "push(x):",
+                  "  if count == size: return false",
+                  "  buf[(head + count) mod size] = x; count += 1",
+                  "pop():",
+                  "  if count == 0: return none",
+                  "  x = buf[head]; head = (head + 1) mod size; count −= 1",
+                  "  return x"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "a-queue-from-two-stacks",
@@ -622,7 +3835,140 @@
           "playground": [
             "the-council-vote"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Only piles available",
+              "tag": "setup",
+              "say": [
+                "You have two last-in-first-out piles and need first-in-first-out behaviour. Can piles make a line?"
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3
+                  ],
+                  "lit": [],
+                  "kicker": "inbox: 1 2 3 (3 on top)"
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): inbox.push(x)",
+                  "dequeue():",
+                  "  if outbox is empty:",
+                  "    while inbox: outbox.push(inbox.pop())",
+                  "  return outbox.pop()"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Pour one pile into the other",
+              "tag": "idea",
+              "say": [
+                "Pouring the inbox into an empty outbox reverses it: the oldest (1) ends up on top."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    3,
+                    2,
+                    1
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "kicker": "outbox: 1 on top"
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): inbox.push(x)",
+                  "dequeue():",
+                  "  if outbox is empty:",
+                  "    while inbox: outbox.push(inbox.pop())",
+                  "  return outbox.pop()"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Pop the outbox",
+              "tag": "step",
+              "say": [
+                "dequeue pops 1, then 2, then 3 — first in, first out. New arrivals wait in the inbox until the outbox is empty again."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    3,
+                    2
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "kicker": "1 dequeued"
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): inbox.push(x)",
+                  "dequeue():",
+                  "  if outbox is empty:",
+                  "    while inbox: outbox.push(inbox.pop())",
+                  "  return outbox.pop()"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Why it's fast",
+              "tag": "recap",
+              "say": [
+                "Each item is moved from inbox to outbox once, so dequeue is amortised O(1). The same trick builds queues in functional languages."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    3
+                  ],
+                  "lit": [
+                    0
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "enqueue(x): inbox.push(x)",
+                  "dequeue():",
+                  "  if outbox is empty:",
+                  "    while inbox: outbox.push(inbox.pop())",
+                  "  return outbox.pop()"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "the-monotonic-stack",
@@ -635,7 +3981,156 @@
             "days-until-warmer",
             "largest-clear-patch"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "How long until it's warmer?",
+              "tag": "setup",
+              "say": [
+                "For each day's temperature, how many days until a warmer one? Looking ahead from every day is n² checks."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    73,
+                    74,
+                    75,
+                    71,
+                    69,
+                    72,
+                    76
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Temperatures"
+                }
+              },
+              "code": {
+                "lines": [
+                  "daysUntilWarmer(t):",
+                  "  ans = [0] × len; waiting = []",
+                  "  for i, x in t:",
+                  "    while waiting and t[waiting.top] < x:",
+                  "      j = waiting.pop(); ans[j] = i − j",
+                  "    waiting.push(i)",
+                  "  return ans"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Keep the days still waiting",
+              "tag": "idea",
+              "say": [
+                "Keep a pile of days that haven't found a warmer day yet. Their temperatures fall from bottom to top."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "75",
+                    "71",
+                    "69"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "kicker": "days 2, 3, 4 waiting"
+                }
+              },
+              "code": {
+                "lines": [
+                  "daysUntilWarmer(t):",
+                  "  ans = [0] × len; waiting = []",
+                  "  for i, x in t:",
+                  "    while waiting and t[waiting.top] < x:",
+                  "      j = waiting.pop(); ans[j] = i − j",
+                  "    waiting.push(i)",
+                  "  return ans"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "A warm day answers many",
+              "tag": "step",
+              "say": [
+                "Day 5 (72) is warmer than 69 and 71: pop both and record their waits (1 and 2). 75 stays — it's warmer."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "75",
+                    "72"
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "kicker": "after day 5"
+                }
+              },
+              "code": {
+                "lines": [
+                  "daysUntilWarmer(t):",
+                  "  ans = [0] × len; waiting = []",
+                  "  for i, x in t:",
+                  "    while waiting and t[waiting.top] < x:",
+                  "      j = waiting.pop(); ans[j] = i − j",
+                  "    waiting.push(i)",
+                  "  return ans"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Next greater / smaller element, stock spans, the largest rectangle in a histogram, trapping rain water — each index pushed and popped once: O(n)."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "76"
+                  ],
+                  "lit": [
+                    0
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "daysUntilWarmer(t):",
+                  "  ans = [0] × len; waiting = []",
+                  "  for i, x in t:",
+                  "    while waiting and t[waiting.top] < x:",
+                  "      j = waiting.pop(); ans[j] = i − j",
+                  "    waiting.push(i)",
+                  "  return ans"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "next-greater-element",
@@ -648,7 +4143,156 @@
             "days-until-warmer",
             "carts-on-one-track"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "The next taller building",
+              "tag": "setup",
+              "say": [
+                "Looking right from each building on a street, which is the first one taller? −1 if none."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    1,
+                    2,
+                    4,
+                    3
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Heights"
+                }
+              },
+              "code": {
+                "lines": [
+                  "nextGreater(xs):",
+                  "  ans = [−1] × len; pile = []",
+                  "  for i in len − 1 down to 0:",
+                  "    while pile and pile.top ≤ xs[i]: pile.pop()",
+                  "    if pile: ans[i] = pile.top",
+                  "    pile.push(xs[i])",
+                  "  return ans"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Walk from the right",
+              "tag": "idea",
+              "say": [
+                "Walk from the right end, keeping a pile of candidates. Anything not taller than the current building can never be the answer for buildings further left — pop it."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "4",
+                    "3"
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "kicker": "from position 3"
+                }
+              },
+              "code": {
+                "lines": [
+                  "nextGreater(xs):",
+                  "  ans = [−1] × len; pile = []",
+                  "  for i in len − 1 down to 0:",
+                  "    while pile and pile.top ≤ xs[i]: pile.pop()",
+                  "    if pile: ans[i] = pile.top",
+                  "    pile.push(xs[i])",
+                  "  return ans"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "The top is the answer",
+              "tag": "step",
+              "say": [
+                "For the 2 at position 2, pop nothing taller-or-equal… the top is 4: its next taller. Then push 2."
+              ],
+              "scene": {
+                "primitive": "stack",
+                "state": {
+                  "items": [
+                    "4",
+                    "2"
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "kicker": "position 2 → 4"
+                }
+              },
+              "code": {
+                "lines": [
+                  "nextGreater(xs):",
+                  "  ans = [−1] × len; pile = []",
+                  "  for i in len − 1 down to 0:",
+                  "    while pile and pile.top ≤ xs[i]: pile.pop()",
+                  "    if pile: ans[i] = pile.top",
+                  "    pile.push(xs[i])",
+                  "  return ans"
+                ],
+                "lit": [
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Next-greater queries power span calculations, skyline views and pricing alerts; the same pile in the other direction gives 'previous smaller'."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    4,
+                    2,
+                    4,
+                    -1,
+                    -1
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {},
+                  "kicker": "Answers"
+                }
+              },
+              "code": {
+                "lines": [
+                  "nextGreater(xs):",
+                  "  ans = [−1] × len; pile = []",
+                  "  for i in len − 1 down to 0:",
+                  "    while pile and pile.top ≤ xs[i]: pile.pop()",
+                  "    if pile: ans[i] = pile.top",
+                  "    pile.push(xs[i])",
+                  "  return ans"
+                ],
+                "lit": [
+                  7
+                ]
+              }
+            }
+          ]
         }
       ]
     },
