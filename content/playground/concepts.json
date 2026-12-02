@@ -26,8 +26,7 @@
       "tags": [
         "concurrency"
       ],
-      "playground": false,
-      "taughtBy": "a course (the runner is single-threaded)"
+      "taughtBy": "runnable items model the coordination on an explicit scheduler (who may proceed, who waits) — real threads are a course's"
     },
     {
       "id": "topological-sort",

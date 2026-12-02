@@ -12,6 +12,7 @@ import { PROBLEMS_E } from "./problemsE.mjs";
 import { PROBLEMS_F } from "./problemsF.mjs";
 import { PROBLEMS_G } from "./problemsG.mjs";
 import { PROBLEMS_H } from "./problemsH.mjs";
+import { PROBLEMS_I } from "./problemsI.mjs";
 
 const snake = (s) => s.replace(/([A-Z])/g, "_$1").toLowerCase();
 const show = (v) => JSON.stringify(v).replace(/,/g, ", ").replace(/:/g, ": ");
@@ -43,7 +44,7 @@ function build(p, n) {
 const all = [...PROBLEMS_A, ...PROBLEMS_B].map((p, i) => build(p, i + 1));
 const v2 = PROBLEMS_C.map((p, i) => build(p, all.length + i + 1));
 // ⭐ 47s P4 · the later scenario batches, numbered on from the last (each its own problems-vN.json and review copy)
-const LATER = [[3, PROBLEMS_D, "scenario items for the twelve concepts that had none"], [4, PROBLEMS_E, "the easy rung for twenty concepts that had only medium / hard scenario items"], [5, PROBLEMS_F, "the hard and medium rungs the concepts were still missing"], [6, PROBLEMS_G, "the last missing rungs — every runnable concept at easy, medium and hard"], [7, PROBLEMS_H, "the gaps: SQL and shell written as code, the pandas set over rows, the JavaScript-language set on an explicit clock"]];
+const LATER = [[3, PROBLEMS_D, "scenario items for the twelve concepts that had none"], [4, PROBLEMS_E, "the easy rung for twenty concepts that had only medium / hard scenario items"], [5, PROBLEMS_F, "the hard and medium rungs the concepts were still missing"], [6, PROBLEMS_G, "the last missing rungs — every runnable concept at easy, medium and hard"], [7, PROBLEMS_H, "the gaps: SQL and shell written as code, the pandas set over rows, the JavaScript-language set on an explicit clock"], [8, PROBLEMS_I, "concurrency on an explicit scheduler — who may proceed, who waits"]];
 const later = [];
 for (const [v, list, about] of LATER) later.push({ v, about, items: list.map((p, i) => build(p, all.length + v2.length + later.reduce((s, b) => s + b.items.length, 0) + i + 1)) });
 const scen = [...v2, ...later.flatMap((b) => b.items)];

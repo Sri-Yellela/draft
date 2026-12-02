@@ -326,19 +326,19 @@
 | 194 | Transpose File ⓦ | M | `turn-the-table-sideways` | direct |
 | 195 | Tenth Line ⓦ | E | `lines-that-are-phone-numbers` | direct |
 
-## Concurrency — `concurrency` · 0 / 9 landed · taught by a course (the runner is single-threaded)
+## Concurrency — `concurrency` · 9 / 9 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 1114 | Print in Order ⓦ | E | — | gap |
-| 1115 | Print FooBar Alternately ⓦ | M | — | gap |
-| 1116 | Print Zero Even Odd ⓦ | M | — | gap |
-| 1117 | Building H2O ⓦ | M | — | gap |
-| 1188 | Design Bounded Blocking Queue 🔒 ⓦ | M | — | gap |
-| 1195 | Fizz Buzz Multithreaded ⓦ | M | — | gap |
-| 1226 | The Dining Philosophers ⓦ | M | — | gap |
-| 1242 | Web Crawler Multithreaded 🔒 ⓦ | M | — | gap |
-| 1279 | Traffic Light Controlled Intersection 🔒 ⓦ | E | — | gap |
+| 1114 | Print in Order ⓦ | E | `stages-in-order` | direct |
+| 1115 | Print FooBar Alternately ⓦ | M | `stages-in-order` | direct |
+| 1116 | Print Zero Even Odd ⓦ | M | `stages-in-order` | direct |
+| 1117 | Building H2O ⓦ | M | `two-and-one-make-water` | direct |
+| 1188 | Design Bounded Blocking Queue 🔒 ⓦ | M | `a-queue-that-makes-you-wait` | direct |
+| 1195 | Fizz Buzz Multithreaded ⓦ | M | `stages-in-order` | direct |
+| 1226 | The Dining Philosophers ⓦ | M | `two-and-one-make-water` | direct |
+| 1242 | Web Crawler Multithreaded 🔒 ⓦ | M | `a-queue-that-makes-you-wait` | direct |
+| 1279 | Traffic Light Controlled Intersection 🔒 ⓦ | E | `stages-in-order` | direct |
 
 ## Topological sort — `topological-sort` · 43 / 43 landed
 

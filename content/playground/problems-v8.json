@@ -1,0 +1,684 @@
+{
+  "version": 8,
+  "note": "Playground batch 8 (owner 12-01 scenario format): concurrency on an explicit scheduler — who may proceed, who waits. Every expected answer comes from a written brute-force oracle or a slow reference class (scripts/playground/problems*.mjs). Served once content/playground/approvals.json lists version 8.",
+  "problems": [
+    {
+      "id": "stages-in-order",
+      "n": 167,
+      "title": "Stages in order",
+      "alsoKnownAs": "Print in Order",
+      "leetcode": "print-in-order",
+      "difficulty": "easy",
+      "pattern": "concurrency",
+      "statement": [
+        "Build `Stages(n)`: `arrive(step)` (1 … n, each once) returns the list of stages that run right now, in order — possibly empty (this worker waits), possibly several (it unblocks waiting workers)."
+      ],
+      "examples": [
+        {
+          "input": "Stages(3) → arrive(2) → arrive(1) → arrive(3)",
+          "output": "[null, [], [1, 2], [3]]",
+          "explanation": "Stage 2 waits; stage 1 runs and releases 2; then 3 runs."
+        },
+        {
+          "input": "Stages(3) → arrive(1) → arrive(2) → arrive(3)",
+          "output": "[null, [1], [2], [3]]",
+          "explanation": "In order, each runs as it arrives."
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 10⁴"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "Stages",
+        "py": "Stages"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class Stages {\n  constructor(n) {\n  }\n  arrive(step) {}\n}\n",
+        "py": "class Stages:\n    def __init__(self, n):\n        pass\n    def arrive(self, step): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "Stages",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [
+                3
+              ],
+              [
+                2
+              ],
+              [
+                1
+              ],
+              [
+                3
+              ]
+            ],
+            "expected": [
+              null,
+              [],
+              [
+                1,
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          },
+          {
+            "ops": [
+              "Stages",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [
+                3
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ],
+            "expected": [
+              null,
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ]
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "Stages",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [
+                5
+              ],
+              [
+                5
+              ],
+              [
+                3
+              ],
+              [
+                4
+              ],
+              [
+                2
+              ],
+              [
+                1
+              ]
+            ],
+            "expected": [
+              null,
+              [],
+              [],
+              [],
+              [],
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            ]
+          },
+          {
+            "ops": [
+              "Stages",
+              "arrive"
+            ],
+            "args": [
+              [
+                1
+              ],
+              [
+                1
+              ]
+            ],
+            "expected": [
+              null,
+              [
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Keep the number of the last stage run and a 'waiting' flag per stage. An arriving stage is marked waiting; then, while the next stage is waiting, run it. That loop is exactly a chain of signals: finishing stage k signals stage k + 1."
+        ],
+        "time": "O(1) amortised per arrival",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Mark waiting, then run every ready successor",
+            "time": "O(n) total",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class Stages {\n  constructor(n) { this.done = 0; this.waiting = new Array(n + 2).fill(false); }\n  arrive(step) {\n    this.waiting[step] = true;\n    const ran = [];\n    while (this.waiting[this.done + 1]) { this.done++; this.waiting[this.done] = false; ran.push(this.done); }\n    return ran;\n  }\n}\n",
+          "py": "class Stages:\n    def __init__(self, n):\n        self.done = 0\n        self.waiting = [False] * (n + 2)\n    def arrive(self, step):\n        self.waiting[step] = True\n        ran = []\n        while self.waiting[self.done + 1]:\n            self.done += 1\n            self.waiting[self.done] = False\n            ran.append(self.done)\n        return ran\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A deployment runs `n` stages on separate workers — build, test, release … — and the workers can turn up in any order. A stage may only run after every earlier stage has run. When a stage's worker turns up too early it waits; when the stage before it finishes, it goes at once (and so may the next, if it's already waiting)."
+      ],
+      "teach": {
+        "learn": "Ordering work across threads is a chain of signals: each stage waits on the event 'the one before me is done' (a semaphore or latch per gap), and finishing a stage releases the next.",
+        "realWorld": [
+          "CI pipelines, database migrations in order, staged rollouts, and any producer → consumer hand-off between threads."
+        ],
+        "foundations": "Each stage k waits on a semaphore S_k (initially 0); stage k − 1 releases S_k when it finishes. Arrival order then cannot change the run order, only when each stage starts."
+      },
+      "concepts": [
+        "concurrency",
+        "designing-data-structures"
+      ],
+      "covers": [
+        "print-in-order",
+        "print-foobar-alternately",
+        "print-zero-even-odd",
+        "fizz-buzz-multithreaded",
+        "traffic-light-controlled-intersection"
+      ]
+    },
+    {
+      "id": "two-and-one-make-water",
+      "n": 168,
+      "title": "Two and one make water",
+      "alsoKnownAs": "Building H2O",
+      "leetcode": "building-h2o",
+      "difficulty": "medium",
+      "pattern": "concurrency",
+      "statement": [
+        "Build `Bonds()`: `arrive(atom)` (`\"H\"` or `\"O\"`) returns `\"HHO\"` if this arrival completes a molecule (the two earliest waiting H and the earliest waiting O leave), else `\"\"` (it waits)."
+      ],
+      "examples": [
+        {
+          "input": "Bonds() → arrive(\"H\") → arrive(\"O\") → arrive(\"H\")",
+          "output": "[null, \"\", \"\", \"HHO\"]",
+          "explanation": "The third atom completes the molecule."
+        },
+        {
+          "input": "Bonds() → arrive(\"O\") → arrive(\"O\") → arrive(\"O\") → arrive(\"H\") → arrive(\"H\")",
+          "output": "[null, \"\", \"\", \"\", \"\", \"HHO\"]",
+          "explanation": "Three oxygens wait for hydrogens."
+        }
+      ],
+      "constraints": [
+        "at most 3 · 10⁴ arrivals"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "Bonds",
+        "py": "Bonds"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class Bonds {\n  constructor() {\n  }\n  arrive(atom) {}\n}\n",
+        "py": "class Bonds:\n    def __init__(self):\n        pass\n    def arrive(self, atom): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "Bonds",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [],
+              [
+                "H"
+              ],
+              [
+                "O"
+              ],
+              [
+                "H"
+              ]
+            ],
+            "expected": [
+              null,
+              "",
+              "",
+              "HHO"
+            ]
+          },
+          {
+            "ops": [
+              "Bonds",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [],
+              [
+                "O"
+              ],
+              [
+                "O"
+              ],
+              [
+                "O"
+              ],
+              [
+                "H"
+              ],
+              [
+                "H"
+              ]
+            ],
+            "expected": [
+              null,
+              "",
+              "",
+              "",
+              "",
+              "HHO"
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "Bonds",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [],
+              [
+                "H"
+              ],
+              [
+                "H"
+              ],
+              [
+                "H"
+              ],
+              [
+                "H"
+              ],
+              [
+                "O"
+              ],
+              [
+                "O"
+              ]
+            ],
+            "expected": [
+              null,
+              "",
+              "",
+              "",
+              "",
+              "HHO",
+              "HHO"
+            ]
+          },
+          {
+            "ops": [
+              "Bonds",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive",
+              "arrive"
+            ],
+            "args": [
+              [],
+              [
+                "O"
+              ],
+              [
+                "H"
+              ],
+              [
+                "O"
+              ],
+              [
+                "H"
+              ],
+              [
+                "H"
+              ],
+              [
+                "H"
+              ],
+              [
+                "O"
+              ]
+            ],
+            "expected": [
+              null,
+              "",
+              "",
+              "",
+              "HHO",
+              "",
+              "HHO",
+              ""
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Count the waiting atoms of each kind (two queues, really — earliest first). After each arrival, if there are at least two H and one O, a molecule forms: take two H and one O off the fronts and report it. In a threaded version, two semaphores (H: 2 permits, O: 1) plus a barrier of 3 do the same."
+        ],
+        "time": "O(1) per arrival",
+        "space": "O(waiting atoms)",
+        "walk": [
+          {
+            "name": "Waiting counts per kind, release when 2 + 1",
+            "time": "O(1)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class Bonds {\n  constructor() { this.h = 0; this.o = 0; }\n  arrive(atom) {\n    if (atom === \"H\") this.h++; else this.o++;\n    if (this.h >= 2 && this.o >= 1) { this.h -= 2; this.o -= 1; return \"HHO\"; }\n    return \"\";\n  }\n}\n",
+          "py": "class Bonds:\n    def __init__(self):\n        self.h = self.o = 0\n    def arrive(self, atom):\n        if atom == \"H\":\n            self.h += 1\n        else:\n            self.o += 1\n        if self.h >= 2 and self.o >= 1:\n            self.h -= 2\n            self.o -= 1\n            return \"HHO\"\n        return \"\"\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A chemistry simulation runs each atom on its own thread. Hydrogen and oxygen threads arrive in any order; a water molecule forms only when two hydrogens and one oxygen are all waiting, and then exactly those three leave together. Nobody else may join a molecule that's forming."
+      ],
+      "teach": {
+        "learn": "Grouping threads into fixed-size teams uses counting: semaphores limit how many of each kind may enter, and a barrier releases a full team together.",
+        "realWorld": [
+          "Batching requests into fixed-size jobs, matchmaking (two of one role, one of another), and resource pooling in game servers."
+        ],
+        "foundations": "Invariant: at most one molecule is forming at a time and it holds exactly 2 H and 1 O; FIFO queues per kind make it starvation-free — the earliest waiting atoms always go first."
+      },
+      "concepts": [
+        "concurrency",
+        "queues-and-ring-buffers"
+      ],
+      "covers": [
+        "building-h2o",
+        "the-dining-philosophers"
+      ]
+    },
+    {
+      "id": "a-queue-that-makes-you-wait",
+      "n": 169,
+      "title": "A queue that makes you wait",
+      "alsoKnownAs": "Design Bounded Blocking Queue",
+      "leetcode": "design-bounded-blocking-queue",
+      "difficulty": "hard",
+      "pattern": "concurrency",
+      "statement": [
+        "Build `WaitingQueue(cap)`: `put(x)` returns `true` if job `x` is in the queue (or handed to a waiting consumer) by the end of the call, `false` if its producer must wait. `take()` returns the job this consumer gets during the call, or `null` if it must wait. A waiting producer's job enters as soon as there is room; a waiting consumer gets the next job that becomes available — before anyone who arrives later."
+      ],
+      "examples": [
+        {
+          "input": "WaitingQueue(1) → put(1) → put(2) → take() → take() → take()",
+          "output": "[null, true, false, 1, 2, null]",
+          "explanation": "Capacity 1: the second put waits until a take makes room."
+        },
+        {
+          "input": "WaitingQueue(2) → take() → put(7) → take() → put(8) → put(9)",
+          "output": "[null, null, true, null, true, true]",
+          "explanation": "A consumer that came first gets the next job."
+        }
+      ],
+      "constraints": [
+        "1 ≤ cap ≤ 30",
+        "at most 10⁴ calls",
+        "job values distinct"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "WaitingQueue",
+        "py": "WaitingQueue"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class WaitingQueue {\n  constructor(cap) {\n  }\n  put(x) {}\n  take() {}\n}\n",
+        "py": "class WaitingQueue:\n    def __init__(self, cap):\n        pass\n    def put(self, x): pass\n    def take(self): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "WaitingQueue",
+              "put",
+              "put",
+              "take",
+              "take",
+              "take"
+            ],
+            "args": [
+              [
+                1
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [],
+              [],
+              []
+            ],
+            "expected": [
+              null,
+              true,
+              false,
+              1,
+              2,
+              null
+            ]
+          },
+          {
+            "ops": [
+              "WaitingQueue",
+              "take",
+              "put",
+              "take",
+              "put",
+              "put"
+            ],
+            "args": [
+              [
+                2
+              ],
+              [],
+              [
+                7
+              ],
+              [],
+              [
+                8
+              ],
+              [
+                9
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              true,
+              null,
+              true,
+              true
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "WaitingQueue",
+              "put",
+              "put",
+              "put",
+              "take",
+              "take",
+              "take",
+              "take"
+            ],
+            "args": [
+              [
+                2
+              ],
+              [
+                1
+              ],
+              [
+                2
+              ],
+              [
+                3
+              ],
+              [],
+              [],
+              [],
+              []
+            ],
+            "expected": [
+              null,
+              true,
+              true,
+              false,
+              1,
+              2,
+              3,
+              null
+            ]
+          },
+          {
+            "ops": [
+              "WaitingQueue",
+              "take",
+              "take",
+              "put",
+              "put",
+              "put",
+              "take"
+            ],
+            "args": [
+              [
+                1
+              ],
+              [],
+              [],
+              [
+                5
+              ],
+              [
+                6
+              ],
+              [
+                7
+              ],
+              []
+            ],
+            "expected": [
+              null,
+              null,
+              null,
+              true,
+              true,
+              true,
+              7
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Keep three FIFO lines: the jobs in the queue, the jobs of producers who are waiting, and the consumers who are waiting (each with a ticket). After every call, settle: while a consumer waits and a job is queued, hand it to the consumer at the front; while a producer waits and there is room, move its job in. Repeat until nothing moves. In a threaded version, a lock plus two condition variables (not-full, not-empty) do exactly this."
+        ],
+        "time": "O(1) amortised per call",
+        "space": "O(cap + waiting)",
+        "walk": [
+          {
+            "name": "Three FIFO lines and a settle loop",
+            "time": "O(1) amortised",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class WaitingQueue {\n  constructor(cap) { this.cap = cap; this.items = []; this.producers = []; this.waiting = []; this.got = new Map(); this.ticket = 0; }\n  settle() {\n    for (let moved = true; moved; ) {\n      moved = false;\n      if (this.waiting.length && this.items.length) { this.got.set(this.waiting.shift(), this.items.shift()); moved = true; }\n      if (this.producers.length && this.items.length < this.cap) { this.items.push(this.producers.shift()); moved = true; }\n    }\n  }\n  put(x) { this.producers.push(x); this.settle(); return !this.producers.includes(x); }\n  take() {\n    const me = this.ticket++;                 // this consumer's place in the waiting line\n    this.waiting.push(me);\n    this.settle();\n    return this.got.has(me) ? this.got.get(me) : null;\n  }\n}\n",
+          "py": "from collections import deque\n\nclass WaitingQueue:\n    def __init__(self, cap):\n        self.cap, self.items, self.producers, self.waiting, self.got, self.ticket = cap, deque(), deque(), deque(), {}, 0\n    def _settle(self):\n        moved = True\n        while moved:\n            moved = False\n            if self.waiting and self.items:\n                self.got[self.waiting.popleft()] = self.items.popleft()\n                moved = True\n            if self.producers and len(self.items) < self.cap:\n                self.items.append(self.producers.popleft())\n                moved = True\n    def put(self, x):\n        self.producers.append(x)\n        self._settle()\n        return x not in self.producers\n    def take(self):\n        me = self.ticket\n        self.ticket += 1\n        self.waiting.append(me)\n        self._settle()\n        return self.got.get(me)\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An image pipeline has producers that put jobs on a shared queue and consumers that take them. The queue holds at most `cap` jobs: a producer that finds it full waits until there is room; a consumer that finds it empty waits until a job arrives. Waiting producers and consumers are served first come, first served."
+      ],
+      "teach": {
+        "learn": "A bounded blocking queue is the classic producer–consumer monitor: one lock, a 'not full' condition producers wait on, a 'not empty' condition consumers wait on, and FIFO wake-ups for fairness.",
+        "realWorld": [
+          "Work queues in thread pools and web servers, back-pressure in streaming systems (Kafka consumers, Go channels), and job schedulers."
+        ],
+        "foundations": "Invariant: 0 ≤ queued ≤ cap, and nobody waits when they could proceed — a consumer waits only while the queue is empty, a producer only while it's full. Each job moves at most twice, so settling is O(1) amortised."
+      },
+      "concepts": [
+        "concurrency",
+        "queues-and-ring-buffers",
+        "designing-data-structures"
+      ],
+      "covers": [
+        "design-bounded-blocking-queue",
+        "web-crawler-multithreaded"
+      ]
+    }
+  ]
+}

@@ -21,7 +21,7 @@
 |---|---|---|---|---|---|
 | `sql-and-databases` | Databases & storage | SQL and databases | #148, #149, #150, #151, #152, #153, #154, #155 | 310 / 310 | 🟢 covered |
 | `shell-scripting` | Operating systems & concurrency | Shell scripting | #156, #157, #158 | 4 / 4 | 🟡 3 items (3 scenario) |
-| `concurrency` | Operating systems & concurrency | Concurrency | — | 0 / 9 | 📘 course, not runnable |
+| `concurrency` | Operating systems & concurrency | Concurrency | #167, #168, #169 | 9 / 9 | 🟢 covered |
 | `topological-sort` | DSA | Topological sort | #39, #60, #115, #131, #143 | 43 / 43 | 🟢 covered |
 | `union-find` | DSA | Union-find | #42, #75, #132, #144 | 86 / 86 | 🟢 covered |
 | `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #44, #61, #133, #145 | 50 / 50 | 🟢 covered |
@@ -31,11 +31,11 @@
 | `tries` | DSA | Tries | #29, #67, #94, #118 | 62 / 62 | 🟢 covered |
 | `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #49, #50, #63, #117, #142 | 52 / 52 | 🟢 covered |
 | `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #7, #8, #64, #91, #104, #107, #128 | 170 / 170 | 🟢 covered |
-| `queues-and-ring-buffers` | DSA | Queues and ring buffers | #9, #10, #57, #92, #108 | 46 / 46 | 🟢 covered |
+| `queues-and-ring-buffers` | DSA | Queues and ring buffers | #9, #10, #57, #92, #108, #168, #169 | 46 / 46 | 🟢 covered |
 | `heaps-and-priority-queues` | DSA | Heaps and priority queues | #27, #28, #61, #65, #66, #93, #119, #124, #145, #166 | 144 / 144 | 🟢 covered |
 | `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #25, #26, #77, #97, #120, #139 | 52 / 52 | 🟢 covered |
 | `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #13, #14, #78, #95, #121, #146 | 58 / 58 | 🟢 covered |
-| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79, #137, #146, #164, #165 | 47 / 47 | 🟢 covered |
+| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79, #137, #146, #164, #165, #167, #169 | 47 / 47 | 🟢 covered |
 | `game-theory` | Math & probability | Game theory | #70, #106, #122 | 27 / 27 | 🟢 covered |
 | `backtracking` | DSA | Backtracking | #33, #34, #80, #118, #134, #138 | 99 / 99 | 🟢 covered |
 | `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164 | 537 / 537 | 🟢 covered |
@@ -69,9 +69,9 @@
 | Domain | Concepts | With items | Scenario items | Reference landed |
 |---|---|---|---|---|
 | Databases & storage | 1 | 1 | 8 | 310 / 310 |
-| Operating systems & concurrency | 2 | 1 | 3 | 4 / 13 |
-| DSA | 30 | 30 | 101 | 3255 / 3255 |
-| OOD / low-level design | 1 | 1 | 5 | 47 / 47 |
+| Operating systems & concurrency | 2 | 2 | 6 | 13 / 13 |
+| DSA | 30 | 30 | 103 | 3255 / 3255 |
+| OOD / low-level design | 1 | 1 | 7 | 47 / 47 |
 | Math & probability | 4 | 4 | 11 | 354 / 354 |
 | Data | 1 | 1 | 2 | 15 / 15 |
 | Language fundamentals | 1 | 1 | 6 | 65 / 65 |
@@ -97,12 +97,12 @@ Roles from content/atlas/roles.json (14) + the IC4 set. "Concepts needed" is fil
 <!-- coverage:paths -->
 | Path | Kind | Stops | Stops with an item | Items |
 |---|---|---|---|---|
-| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 129 |
-| Backend engineer (`backend`) | role | 13 | 13 | 89 |
+| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 131 |
+| Backend engineer (`backend`) | role | 13 | 13 | 92 |
 | Data engineer (`data`) | role | 10 | 10 | 72 |
 | Machine learning engineer (`ml`) | role | 10 | 10 | 76 |
-| Infrastructure / SRE (`infra`) | role | 11 | 11 | 61 |
-| Systems engineer (`systems`) | role | 10 | 10 | 53 |
+| Infrastructure / SRE (`infra`) | role | 11 | 11 | 63 |
+| Systems engineer (`systems`) | role | 10 | 10 | 56 |
 <!-- /coverage:paths -->
 
 ## 3c · The course library (content/atlas/courses + content/atlas/library-groups.json — the fan-out, P2)
@@ -129,7 +129,7 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 ## 5 · draft items (the problems we serve)
 
 <!-- coverage:items -->
-166 items in 7 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent · v7 ✅ agent); 7 v1 items superseded by their scenario rewrite (listed, not served in the list).
+169 items in 8 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent · v7 ✅ agent · v8 ✅ agent); 7 v1 items superseded by their scenario rewrite (listed, not served in the list).
 
 | # | draft id | Concepts | Diff | Primary reference | Covers | Format | Batch |
 |---|---|---|---|---|---|---|---|
@@ -299,6 +299,9 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 | 164 | `remember-the-answers` | `functions-and-closures` `dynamic-programming` `designing-data-structures` | medium | `memoize` | 21 | scenario | v7 ✅ |
 | 165 | `cache-with-an-expiry` | `functions-and-closures` `designing-data-structures` | medium | `cache-with-time-limit` | 10 | scenario | v7 ✅ |
 | 166 | `at-most-n-downloads-at-once` | `functions-and-closures` `heaps-and-priority-queues` `simulation` | medium | `promise-pool` | 7 | scenario | v7 ✅ |
+| 167 | `stages-in-order` | `concurrency` `designing-data-structures` | easy | `print-in-order` | 5 | scenario | v8 ✅ |
+| 168 | `two-and-one-make-water` | `concurrency` `queues-and-ring-buffers` | medium | `building-h2o` | 2 | scenario | v8 ✅ |
+| 169 | `a-queue-that-makes-you-wait` | `concurrency` `queues-and-ring-buffers` `designing-data-structures` | hard | `design-bounded-blocking-queue` | 2 | scenario | v8 ✅ |
 <!-- /coverage:items -->
 
 ## 6 · The full LeetCode reference set (the coverage checklist)
@@ -309,11 +312,11 @@ The LeetCode problems are the **reference list** that every concept and variant 
 | Measure | Value |
 |---|---|
 | Reference problems in the snapshot | 4128 (fetched 2026-12-01; 792 Premium; 3563 with a walkccc reference) |
-| Landed on a draft item | 4050 (98.1 %) |
-| …named directly by an item's `covers` | 392 |
-| …landed on a scenario-format item | 4001 (96.9 %) |
-| Gaps (concept has no served item) | 78 — `concurrency` 9 · `untagged` 69 |
-| By difficulty (landed / total) | easy 962 / 979 · medium 2114 / 2154 · hard 974 / 995 |
+| Landed on a draft item | 4059 (98.3 %) |
+| …named directly by an item's `covers` | 401 |
+| …landed on a scenario-format item | 4010 (97.1 %) |
+| Gaps (concept has no served item) | 69 — `untagged` 69 |
+| By difficulty (landed / total) | easy 964 / 979 · medium 2121 / 2154 · hard 974 / 995 |
 
 Every reference problem, by concept: [`docs/coverage/leetcode-reference.md`](coverage/leetcode-reference.md); the machine map: `content/playground/reference/coverage.json`.
 <!-- /coverage:reference -->
@@ -339,3 +342,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run, batch v5)** — the HARD and MEDIUM rungs, 24 scenario items: medium — stacks (carts on one track) · queues (the council vote) · sliding window (longest run after repaints) · two pointers (three that cancel out) · bits (two names, no shared letter) · number theory (prime locker codes) · math (multiply on paper) · divide and conquer (every way to bracket it) · graph structure (rooms you can always leave) · Fenwick (most recent tools first); easy — string matching (the same ring); hard — tries (words on the letter grid) · heaps (the running middle) · ordered sets (near-duplicate readings) · linked lists (reverse in batches) · game theory (take one, two or three) · search (the middle of two sorted logs) · intervals (the tightest shift) · trees (the best chain of profits) · greedy (sweets for the class) · combinatorics (line-ups with k pairs out of order) · matrices (the largest clear patch) · simulation (set the type) · arrays (the smallest free ticket number); agent-approved (130 items, every JS + Python solution passes). On a scenario item: 3,162 → 3,569 (76.6 % → 86.5 %); 🟢 22 concepts.
 - **12-02 (47s coverage run, batch v6)** — the last missing rungs, 17 scenario items: easy — where the trip ends (topological) · in the same group? (union-find) · fewest hops between stations (shortest paths + BFS) · can everyone get a shift? (matching) · the hub airport (graph structure) · how many scored lower (Fenwick / counting) · the car-park barrier (design) · times on the LED clock (backtracking) · hang a sorted list evenly (divide and conquer) · capitals done right (state machines); medium — the most water through the pipes (max flow) · repeat the pattern until it fits (KMP); hard — an unknown alphabet (topological) · islands as the tide drops (union-find) · wading across at low water (bottleneck shortest path) · a cache that keeps the favourites (LFU design) · the smallest team for the job (bitmask DP); agent-approved (147 items, every JS + Python solution passes). **🟢 all 35 runnable concepts are covered at easy + medium + hard.** On a scenario item: 3,569 → 3,607 (87.4 %). The remaining gaps are the course-taught concepts (SQL 310, concurrency 9, shell 4) and 149 untagged references.
 - **12-02 (47s coverage run, batch v7)** — the gaps, 19 scenario items. The runner has no database, shell or event loop, so each item is the idea in code: **SQL** (8 — customers who never bought · the n-th highest pay · the top earners in each team (hard) · three in a row on the log · managers with big teams · one row per email · warmer than yesterday · swap neighbouring seats), **shell** (3 — word counts · transpose · phone-number lines), **data wrangling**, the untagged pandas set (2 — clean the signup export · cities across, months down), **functions, closures and objects**, the untagged JavaScript set (6 — unpack nested boxes · the same settings file · merge two exports by id · remember the answers · a cache with an expiry · at most n downloads at once, timers and promises on an explicit clock). Tables arrive as row objects; answers are plain lists, so a correct answer never fails on key order. `concepts.json`: SQL and shell are runnable now (the syntax still taught by a course); + `data-wrangling`, `functions-and-closures` (untagged on LeetCode — landed through each item's `covers`). Agent-approved (166 items, every JS + Python solution passes). Landed 3,656 → 4,050 (98.1 %); on a scenario item 3,607 → 4,001 (96.9 %); gaps 472 → 78 (concurrency 9 — the runner is single-threaded — and 69 untagged, mostly 2025–26 problems LeetCode hasn't tagged yet).
+- **12-02 (47s coverage run, batch v8)** — concurrency on an explicit scheduler (the runner is single-threaded; each item decides who may proceed and who waits, as a lock / semaphore / condition variable would): stages in order (easy, a chain of signals) · two and one make water (medium, counting semaphores + a barrier) · a queue that makes you wait (hard, the bounded blocking queue with FIFO wake-ups, a ticket per consumer); agent-approved. `concurrency` is runnable now. Landed 4,050 → 4,059 (98.3 %); on a scenario item 4,010 (97.1 %); **the 69 gaps left are all untagged 2025–26 problems** (titles only in the snapshot — their statements aren't known here, so no honest item can be written for them yet; re-fetch the index when LeetCode tags them, and they land on their concept's items automatically).
