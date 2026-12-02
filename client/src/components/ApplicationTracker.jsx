@@ -45,7 +45,7 @@ function EarlierAttempts({ earlier }) {
   );
 }
 
-export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onClose, children, held = null, route = null }) {
+export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onClose, children, held = null, route = null, hidePanes = [] }) {
   const labels = Object.fromEntries(TRACKER_PANES);
   // ⭐ D165 (5): a held application (lib/heldApplication.js) — the sketch's eyebrow / headline / lead for its state, the steps
   // the run took, and ONE quiet line for an earlier attempt. Rows that are not an application run pass none.
@@ -55,7 +55,7 @@ export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onCl
   const panes = (
     <>
       <div className="trk-o__panes" role="group" aria-label="Show">
-        {row.panes.map(id => (
+        {row.panes.filter(id => !hidePanes.includes(id)).map(id => (
           <button key={id} type="button" className="trk-od" data-pane={id} aria-pressed={pane === id}
             onClick={() => onPane?.(pane === id ? null : id)}>{labels[id]}</button>
         ))}

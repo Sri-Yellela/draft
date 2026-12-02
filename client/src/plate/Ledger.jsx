@@ -164,25 +164,59 @@ export function LedgerWorker({ worker, open = false, onToggle = null, children }
 
 /** ⭐ owner 12-02 · one application's steps as the route (the checked ground) with a horizontal meter under it — in place of
  *  the opened row's list of steps going down. */
-export function LedgerRoute({ stops = [], kicker, height = 180 }) {
-  const done = stops.filter((s) => s.state === "done").length;
-  // ⛔ owner 12-02: the size the ledger's header drew it at (≈ 180 px tall), only its width following the row
+// ⛔ owner 12-02 (third pass: "inside the progress diagram, remove everything except for the progress bar, replace each node with a
+// symbol representing each section … retaining the score change info … and make the nodes clickable"): THE BAR ALONE — the route's
+// line, each stop a symbol (read · tailored · uploaded · filled · you · sent) in its state's colours, the ATS change under the résumé's.
+// `onStop(id)` makes a stop a button (Home: the posting → the original, the résumé → its tailored résumé, filled → its answers).
+const STOP_ICON = {
+  posting: <><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></>,
+  resume: <><path d="M6 2h9l5 5v15H6z"/><path d="M15 2v5h5M9 13h8M9 17h6"/></>,
+  attached: <path d="M12 16V4M7 9l5-5 5 5M5 20h14"/>,
+  filled: <><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></>,
+  you: <><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></>,
+  sent: <path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/>,
+};
+const STOP_NAME = { posting: "The posting", resume: "The tailored résumé", attached: "Uploaded", filled: "The filled answers", you: "Your answers", sent: "Submitted" };
+export function LedgerRoute({ stops = [], onStop = null, canOpen = () => true }) {
   const ref = useRef(null);
   const [w, setW] = useState(640);
   useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(([e]) => { const cw = e.contentRect.width; if (cw > 0) setW(Math.max(480, Math.round((cw * 220) / height))); });
+    const ro = new ResizeObserver(([e]) => { const cw = e.contentRect.width; if (cw > 0) setW(Math.max(320, Math.round(cw))); });
     ro.observe(el);
     return () => ro.disconnect();
-  }, [height]);
+  }, []);
+  const n = stops.length;
+  const X = (i) => (n > 1 ? 40 + (i * (w - 80)) / (n - 1) : w / 2);
+  const lastDone = stops.reduce((k, s, i) => (s.state === "done" && (i === 0 || stops[i - 1].state === "done") ? i : k), -1);
+  const ink = { stroke: "var(--pl-ink)" };
+  const score = (s) => (s.id === "resume" && /→/.test(s.sub) ? s.sub : "");
+  const done = stops.filter((s) => s.state === "done").length;
   return (
-    <figure className="pl-lg-rowroute" data-run-route="">
-      <div ref={ref}><RunRoute stops={stops} kicker={kicker} width={w}/></div>
-      <div className="pl-lg-meter" role="meter" aria-valuemin={0} aria-valuemax={stops.length} aria-valuenow={done} aria-label={`${done} of ${stops.length} steps done`}>
-        <span className="pl-lg-meter__bar" aria-hidden="true"><span style={{ width: `${stops.length ? (100 * done) / stops.length : 0}%` }}/></span>
-        <span className="pl-label">{done} OF {stops.length} DONE</span>
-      </div>
+    <figure className="pl-lg-rowroute" data-run-route="" ref={ref}>
+      <svg role="group" aria-label={`${done} of ${n} steps done`} viewBox={`0 0 ${w} 100`} width="100%" height="100" style={{ display: "block" }}>
+        <path d={`M40 44 L${w - 40} 44`} strokeWidth="14" strokeLinecap="round" style={ink}/>
+        <path d={`M40 44 L${w - 40} 44`} strokeWidth="8" strokeLinecap="round" style={{ stroke: "var(--pl-paper)" }}/>
+        {lastDone > 0 ? <path className="at-draw" d={`M40 44 L${X(lastDone)} 44`} strokeWidth="8" strokeLinecap="round" fill="none" style={{ stroke: "var(--pl-lit)" }}/> : null}
+        {stops.map((s, i) => {
+          const x = X(i);
+          const fill = s.state === "done" ? "var(--pl-lit)" : s.state === "now" ? "var(--pl-clay)" : s.state === "ahead" ? "var(--pl-paper)" : "var(--pl-card)";
+          const line = s.state === "done" || s.state === "now" ? "var(--pl-on-clay)" : s.state === "fail" ? "var(--pl-clay)" : "var(--pl-ink)";
+          const open = onStop && canOpen(s.id);
+          const name = `${STOP_NAME[s.id] || s.word} — ${s.sub}${s.state === "done" ? ", done" : s.state === "now" ? ", waiting for you" : s.state === "underway" ? ", underway" : s.state === "fail" ? ", failed" : ", not yet"}`;
+          return (
+            <g key={s.id} data-stop={s.id} data-stop-state={s.state} {...(open ? { role: "button", tabIndex: 0, "aria-label": `${name} — open it`, style: { cursor: "pointer" },
+              onClick: () => onStop(s.id), onKeyDown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onStop(s.id); } } } : { role: "img", "aria-label": name })}>
+              <title>{name}</title>
+              <circle cx={x} cy="44" r="19" strokeWidth="2" strokeDasharray={s.state === "ahead" ? "4 3" : undefined}
+                style={{ fill, stroke: s.state === "fail" ? "var(--pl-clay)" : "var(--pl-ink)" }}/>
+              <g transform={`translate(${x - 9} 35) scale(.75)`} fill="none" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" style={{ stroke: line }}>{STOP_ICON[s.id] || null}</g>
+              {score(s) ? <text x={x} y="86" textAnchor="middle" fontSize="11" fontWeight="700" style={{ fontFamily: "var(--pl-mono)", fill: "var(--pl-ink)" }}>{score(s)}</text> : null}
+            </g>
+          );
+        })}
+      </svg>
     </figure>
   );
 }

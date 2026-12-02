@@ -1288,10 +1288,23 @@ export function AutoApplyPanel({ user = null } = {}) {
     const ask = node?.question;
     const h = heldFor(node);
     const hq = node ? heldQuestionsFor(node) : [];
+    // ⛔ owner 12-02 (third pass): the route's stops open what they stand for — so the row's own buttons for the same things go
+    // (The posting · Résumé · Answers, Run again · Cancel this draft — the row's button in the table does those), and so does the
+    // filled-for-you card (the Filled stop opens the answers)
+    const hasRoute = h?.steps?.length > 0;
+    const postingUrl = row.applyUrl || row.hist?.applyUrl || null;
+    const paneOf = { resume: "resume", attached: "resume", filled: "answers", you: "answers", sent: "emails" };
+    const onStop = (id) => {
+      if (id === "posting") { if (postingUrl) { window.open(postingUrl, "_blank", "noopener,noreferrer"); return; } if (row.panes.includes("posting")) setPane(pane === "posting" ? null : "posting"); return; }
+      const p = paneOf[id];
+      if (p && row.panes.includes(p)) setPane(pane === p ? null : p);
+    };
+    const canOpen = (id) => (id === "posting" ? !!postingUrl || row.panes.includes("posting") : !!paneOf[id] && row.panes.includes(paneOf[id]));
+    const acts = hasRoute ? rowActions(row).filter(a => a.id !== "again" && a.id !== "cancel") : rowActions(row);
     return (
-      <RowOpen row={row} pane={pane} onPane={setPane} paneBody={paneFor(row)} actions={rowActions(row)} onClose={() => step({ type: "close" })}
-        held={h} route={h?.steps?.length ? <LedgerRoute stops={runStops(h.steps, { answers: hq.filter(x => x.kind !== "draft").length || hq.length })}
-          kicker={[companyLabel(row.company), row.title].filter(Boolean).join(" · ").toUpperCase()}/> : null}>
+      <RowOpen row={row} pane={pane} onPane={setPane} paneBody={paneFor(row)} actions={acts} onClose={() => step({ type: "close" })}
+        hidePanes={hasRoute ? ["posting", "resume", "answers"] : []}
+        held={h} route={hasRoute ? <LedgerRoute stops={runStops(h.steps, { answers: hq.filter(x => x.kind !== "draft").length || hq.length })} onStop={onStop} canOpen={canOpen}/> : null}>
         {node && (<>
             {/* D90 P3: the CHANGES, read before Approve & send — nothing to show until the résumé is written. */}
             {node.kind === "approval" && !node.ref.generationDeferred && <ChangesSummaryLine jobId={node.ref.jobId} jobLabel={companyLabel(node.ref.company)} />}
@@ -1310,7 +1323,6 @@ export function AutoApplyPanel({ user = null } = {}) {
                 busy={answersSaving} message={answersMsg}
                 onFinish={() => submitApplyAnswers(true, { jobIds: [node.jobId], questions: hq.map(x => x.question) })} />
               </div>
-              {filledFor(node)}
               </div>
             )}
             {/* U5 · a question is answered INLINE. ⛔ The user's own statement never starts filled. */}
