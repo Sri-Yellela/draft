@@ -122,12 +122,7 @@ import { useAtlasSlugs, atlasHref } from "../lib/atlasLinks.js";
 // itself the first time the row opens (once per job), the button opens it again, and "answer here instead" keeps the stepper.
 function QuestionsInAskDraft({ node, count, opened, onOpen, onHere }) {
   // keyed by the held RUN, so a Run again that comes back with questions opens its thread again
-  const k = `${node.jobId}:${node.ref?.primary?.row?.id ?? node.ref?.id ?? ""}`;
-  useEffect(() => {
-    if (opened.has(k)) return;
-    opened.add(k);
-    onOpen();
-  }, [k]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ⛔ owner 12-01: on demand only — the thread opens when the person presses the button, never by itself when the row opens
   return (
     <div className="dht-step" data-held-in-ask-draft={String(node.jobId)}>
       <p className="dht-step__meta">{count} question{count === 1 ? "" : "s"} — answered with Ask draft (the /d at the bottom-right). draft fills the form when you finish.</p>
@@ -152,11 +147,11 @@ function HeldQuestionStepper({ jobId, questions, values, setValue, remember, set
   // written in ASK DRAFT, beside this (components/AppNav.jsx AskDraftPanel) — never into this box. The box is the person's;
   // "Use as my answer" there fills it (draft:use-answer).
   const askDraft = (question) => window.dispatchEvent(new CustomEvent("draft:ask-question", { detail: { jobId, question } }));
-  useEffect(() => {
-    if (!q || q.kind !== "draft" || drafts[q.question] || jobId == null) return;
-    setDrafts(d => ({ ...d, [q.question]: { state: "asked" } }));
-    askDraft(q.question);
-  }, [q, jobId]); // eslint-disable-line react-hooks/exhaustive-deps
+  // ⛔ owner 12-01 ("ask draft opens on home to suggest answers and steps for needs you postings, and blocks content, it should be on
+  // demand"): a free-text question is NO LONGER sent to Ask draft when it comes up — the person presses "Suggest an answer" for it.
+  const suggest = (question) => { setDrafts(d => ({ ...d, [question]: { state: "asked" } })); askDraft(question); };
+  const suggestLink = (cls) => (q && q.kind === "draft" && !drafts[q.question] && !String(values[q.question] ?? "").trim()
+    ? <button type="button" className={cls} data-action="suggest-answer" onClick={() => suggest(q.question)}>Suggest an answer with Ask draft</button> : null);
   useEffect(() => {
     const onUse = (e) => {
       const d = e.detail || {};
@@ -195,6 +190,7 @@ function HeldQuestionStepper({ jobId, questions, values, setValue, remember, set
             onNext={q.kind === "yesno" ? undefined : () => { if (q.kind === "draft") setRemember(q.question, false); next(); }}
             nextLabel={i + 1 === total ? "Done" : "Next"} canNext={answered(q)}
             onBack={() => (i > 0 ? setI(n => Math.max(0, n - 1)) : onLeave?.())} aside={askDraftLink} more={seeAll}>
+            {suggestLink("pl-q-link")}
             {q.kind === "draft" && drafts[q.question]?.state === "asked" && !String(values[q.question] ?? "").trim() ? (
               <span className="pl-q-note" data-held-asked="">Ask draft is writing a suggestion (the /d at the bottom-right) — use it there, or type your own.{" "}
                 <button type="button" className="pl-q-link" data-action="open-ask-draft" onClick={() => askDraft(q.question)}>Ask again</button></span>
@@ -243,6 +239,7 @@ function HeldQuestionStepper({ jobId, questions, values, setValue, remember, set
             </select>
           ) : q.kind === "draft" ? (
             <div className="dht-step__draft" data-held-draft={drafts[q.question]?.state || "none"}>
+              {suggestLink("dh-btn dht-step__link")}
               {drafts[q.question]?.state === "asked" && !String(values[q.question] ?? "").trim() && (
                 <span className="dht-step__meta" data-held-asked="">Ask draft is writing a suggestion (the /d at the bottom-right) — use it there, or type your own.{" "}
                   <button type="button" className="dh-btn dht-step__link" data-action="open-ask-draft" onClick={() => askDraft(q.question)}>Ask again</button></span>
