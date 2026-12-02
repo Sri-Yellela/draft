@@ -1773,24 +1773,26 @@ export function AutoApplyPanel({ user = null } = {}) {
     <div className="pl-lg-top" data-home-top="">
       <div className="pl-lg-tabsbox" data-home-tabs="">
         <StatsStrip label="Show" cells={lgTabCells}/>
-        {homeTab === "apps" && listView !== "sheet" ? (
-          <div className="pl-lg-tools" data-home-tools="">
+        {/* ⛔ owner 12-02 ("keep pause visible outside the worker box"): Run and Pause always show; the search and sorts with the list */}
+        <div className="pl-lg-tools" data-home-tools="">
+          {homeTab === "apps" && listView !== "sheet" ? <>
             <MarketSearch noun="APPLICATION" placeholder="Search your applications" roles={lgFindItems} onPick={lgFindPick} text={q} onText={setQ}/>
             <select className="pl-q-select pl-lg-sort" aria-label="Sort the register" value={`${sort.key}:${sort.dir}`}
               onChange={(e) => { const [key, dir] = e.target.value.split(":"); setSort({ key, dir }); }}>
               {lgSorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
             <select className="pl-q-select pl-lg-sort" aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
               {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
+          </> : null}
             <button type="button" className="pl-btn pl-btn--primary pl-lg-run" data-run-now="" disabled={held || runNowState.busy || !runBar} onClick={runNow}
               title={held ? "Paused — resume in the apply worker to run" : "Start the next batch now — the same picks, limits and rules as a run time"}>{runNowState.busy ? "Starting…" : "Run"}</button>
-          </div>
-        ) : null}
+            {pauseBtn}
+        </div>
         {runNowState.msg ? <p className="pl-lg-runmsg" role="status" data-run-now-msg="">{runNowState.msg}</p> : null}
+        {holdLine}
       </div>
       <LedgerWorker worker={lgWorker} open={workerOpen || !!(sideJob && sideDetail)} onToggle={() => { if (sideJob) setSideJob(null); setWorkerOpen(v => !v); }}>
-        <div className="pl-lg-mode" role="group" aria-label="Auto-apply" data-ledger-auto="" data-held={held ? "true" : "false"}>{askBtn}{autoBtn}{pauseBtn}{settingsBtn}</div>
+        <div className="pl-lg-mode" role="group" aria-label="Auto-apply" data-ledger-auto="" data-held={held ? "true" : "false"}>{askBtn}{autoBtn}{settingsBtn}</div>
         {lockWhy}
-        {holdLine}
         <div className="pl-actions">{sendAllBtn}{importBtn}{exportBtn}</div>
         <div className="pl-lg-after dh-main" data-draft-split="" data-phone-view="timeline" data-detail={sideJob && sideDetail ? "true" : undefined}>{sideCol}</div>
       </LedgerWorker>
