@@ -19,6 +19,11 @@
       "by": "agent",
       "at": "2026-12-02",
       "checks": "scripts/playground/checkProblems.mjs: 20 items, every JS + Python solution passes every test; every expected answer from a written oracle; no scenario names its idea"
+    },
+    "5": {
+      "by": "agent",
+      "at": "2026-12-02",
+      "checks": "scripts/playground/checkProblems.mjs: 24 items, every JS + Python solution passes every test; every expected answer from a written oracle; no scenario names its idea"
     }
   }
 }

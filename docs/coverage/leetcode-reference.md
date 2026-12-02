@@ -340,7 +340,7 @@
 | 1242 | Web Crawler Multithreaded 🔒 ⓦ | M | — | gap |
 | 1279 | Traffic Light Controlled Intersection 🔒 ⓦ | E | — | gap |
 
-## Topological sort — `topological-sort` · 44 / 44 landed
+## Topological sort — `topological-sort` · 43 / 43 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -352,7 +352,6 @@
 | 444 | Sequence Reconstruction 🔒 ⓦ | M | `deploy-order` | concept |
 | 631 | Design Excel Sum Formula 🔒 ⓦ | H | `deploy-order` | concept |
 | 797 | All Paths From Source to Target ⓦ | M | `deploy-order` | concept |
-| 802 | Find Eventual Safe States ⓦ | M | `deploy-order` | concept |
 | 851 | Loud and Rich ⓦ | M | `deploy-order` | concept |
 | 913 | Cat and Mouse ⓦ | H | `deploy-order` | concept |
 | 997 | Find the Town Judge ⓦ | E | `the-trusted-one` | direct |
@@ -549,15 +548,16 @@
 | 2123 | Minimum Operations to Remove Adjacent Ones in Matrix 🔒 ⓦ | H | `placing-the-interns` | concept |
 | 4004 | Minimum Moves to Balance Circular Array II 🔒 | H | `placing-the-interns` | concept |
 
-## Graph structure (components, bridges, cycles) — `graph-structure` · 11 / 11 landed
+## Graph structure (components, bridges, cycles) — `graph-structure` · 12 / 12 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 332 | Reconstruct Itinerary ⓦ | H | `cables-you-cant-lose` | concept |
 | 753 | Cracking the Safe ⓦ | H | `cables-you-cant-lose` | concept |
+| 802 | Find Eventual Safe States ⓦ | M | `rooms-you-can-leave` | direct |
 | 943 | Find the Shortest Superstring ⓦ | H | `cables-you-cant-lose` | concept |
 | 980 | Unique Paths III ⓦ | H | `cables-you-cant-lose` | concept |
-| 1042 | Flower Planting With No Adjacent ⓦ | M | `cables-you-cant-lose` | concept |
+| 1042 | Flower Planting With No Adjacent ⓦ | M | `rooms-you-can-leave` | concept |
 | 1192 | Critical Connections in a Network ⓦ | H | `cables-you-cant-lose` | direct |
 | 1411 | Number of Ways to Paint N × 3 Grid ⓦ | H | `cables-you-cant-lose` | concept |
 | 1489 | Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree ⓦ | H | `cables-you-cant-lose` | direct |
@@ -565,52 +565,51 @@
 | 1931 | Painting a Grid With Three Different Colors ⓦ | H | `cables-you-cant-lose` | concept |
 | 2097 | Valid Arrangement of Pairs ⓦ | H | `cables-you-cant-lose` | concept |
 
-## Segment trees and Fenwick trees — `segment-trees-and-fenwick-trees` · 109 / 109 landed
+## Segment trees and Fenwick trees — `segment-trees-and-fenwick-trees` · 108 / 108 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 218 | The Skyline Problem ⓦ | H | `cheaper-later` | concept |
-| 235 | Lowest Common Ancestor of a Binary Search Tree ⓦ | M | `changing-range-totals` | concept |
-| 236 | Lowest Common Ancestor of a Binary Tree ⓦ | M | `changing-range-totals` | concept |
+| 235 | Lowest Common Ancestor of a Binary Search Tree ⓦ | M | `most-recent-tools-first` | concept |
+| 236 | Lowest Common Ancestor of a Binary Tree ⓦ | M | `most-recent-tools-first` | concept |
 | 307 | Range Sum Query - Mutable ⓦ | M | `changing-range-totals` | direct |
-| 308 | Range Sum Query 2D - Mutable 🔒 ⓦ | M | `changing-range-totals` | concept |
+| 308 | Range Sum Query 2D - Mutable 🔒 ⓦ | M | `most-recent-tools-first` | concept |
 | 315 | Count of Smaller Numbers After Self ⓦ | H | `cheaper-later` | direct |
-| 406 | Queue Reconstruction by Height ⓦ | M | `changing-range-totals` | concept |
-| 673 | Number of Longest Increasing Subsequence ⓦ | M | `changing-range-totals` | concept |
+| 406 | Queue Reconstruction by Height ⓦ | M | `most-recent-tools-first` | concept |
+| 673 | Number of Longest Increasing Subsequence ⓦ | M | `most-recent-tools-first` | concept |
 | 683 | K Empty Slots 🔒 ⓦ | H | `cheaper-later` | concept |
 | 699 | Falling Squares ⓦ | H | `cheaper-later` | concept |
 | 715 | Range Module ⓦ | H | `cheaper-later` | concept |
-| 729 | My Calendar I ⓦ | M | `changing-range-totals` | concept |
 | 732 | My Calendar III ⓦ | H | `cheaper-later` | concept |
 | 850 | Rectangle Area II ⓦ | H | `cheaper-later` | concept |
-| 865 | Smallest Subtree with all the Deepest Nodes ⓦ | M | `changing-range-totals` | concept |
-| 1123 | Lowest Common Ancestor of Deepest Leaves ⓦ | M | `changing-range-totals` | concept |
+| 865 | Smallest Subtree with all the Deepest Nodes ⓦ | M | `most-recent-tools-first` | concept |
+| 1123 | Lowest Common Ancestor of Deepest Leaves ⓦ | M | `most-recent-tools-first` | concept |
 | 1157 | Online Majority Element In Subarray ⓦ | H | `cheaper-later` | concept |
-| 1257 | Smallest Common Region 🔒 ⓦ | M | `changing-range-totals` | concept |
-| 1395 | Count Number of Teams ⓦ | M | `changing-range-totals` | concept |
-| 1409 | Queries on a Permutation With Key ⓦ | M | `changing-range-totals` | concept |
+| 1257 | Smallest Common Region 🔒 ⓦ | M | `most-recent-tools-first` | concept |
+| 1395 | Count Number of Teams ⓦ | M | `most-recent-tools-first` | concept |
+| 1409 | Queries on a Permutation With Key ⓦ | M | `most-recent-tools-first` | direct |
 | 1480 | Running Sum of 1d Array ⓦ | E | `running-totals` | direct |
 | 1483 | Kth Ancestor of a Tree Node ⓦ | H | `cheaper-later` | concept |
 | 1505 | Minimum Possible Integer After at Most K Adjacent Swaps On Digits ⓦ | H | `cheaper-later` | concept |
 | 1521 | Find a Value of a Mysterious Function Closest to Target ⓦ | H | `cheaper-later` | concept |
 | 1622 | Fancy Sequence ⓦ | H | `cheaper-later` | concept |
-| 1644 | Lowest Common Ancestor of a Binary Tree II 🔒 ⓦ | M | `changing-range-totals` | concept |
+| 1644 | Lowest Common Ancestor of a Binary Tree II 🔒 ⓦ | M | `most-recent-tools-first` | concept |
 | 1649 | Create Sorted Array through Instructions ⓦ | H | `cheaper-later` | direct |
-| 1650 | Lowest Common Ancestor of a Binary Tree III 🔒 ⓦ | M | `changing-range-totals` | concept |
-| 1676 | Lowest Common Ancestor of a Binary Tree IV 🔒 ⓦ | M | `changing-range-totals` | concept |
+| 1650 | Lowest Common Ancestor of a Binary Tree III 🔒 ⓦ | M | `most-recent-tools-first` | concept |
+| 1676 | Lowest Common Ancestor of a Binary Tree IV 🔒 ⓦ | M | `most-recent-tools-first` | concept |
 | 1687 | Delivering Boxes from Storage to Ports ⓦ | H | `cheaper-later` | concept |
 | 1714 | Sum Of Special Evenly-Spaced Elements In Array 🔒 ⓦ | H | `cheaper-later` | concept |
-| 1740 | Find Distance in a Binary Tree 🔒 ⓦ | M | `changing-range-totals` | concept |
-| 1756 | Design Most Recently Used Queue 🔒 ⓦ | M | `changing-range-totals` | concept |
+| 1740 | Find Distance in a Binary Tree 🔒 ⓦ | M | `most-recent-tools-first` | concept |
+| 1756 | Design Most Recently Used Queue 🔒 ⓦ | M | `most-recent-tools-first` | concept |
 | 1964 | Find the Longest Valid Obstacle Course at Each Position ⓦ | H | `cheaper-later` | concept |
-| 2031 | Count Subarrays With More Ones Than Zeros 🔒 ⓦ | M | `changing-range-totals` | concept |
-| 2080 | Range Frequency Queries ⓦ | M | `changing-range-totals` | concept |
-| 2096 | Step-By-Step Directions From a Binary Tree Node to Another ⓦ | M | `changing-range-totals` | concept |
+| 2031 | Count Subarrays With More Ones Than Zeros 🔒 ⓦ | M | `most-recent-tools-first` | concept |
+| 2080 | Range Frequency Queries ⓦ | M | `most-recent-tools-first` | concept |
+| 2096 | Step-By-Step Directions From a Binary Tree Node to Another ⓦ | M | `most-recent-tools-first` | concept |
 | 2158 | Amount of New Area Painted Each Day 🔒 ⓦ | H | `cheaper-later` | concept |
 | 2179 | Count Good Triplets in an Array ⓦ | H | `cheaper-later` | concept |
 | 2193 | Minimum Number of Moves to Make Palindrome ⓦ | H | `cheaper-later` | concept |
 | 2213 | Longest Substring of One Repeating Character ⓦ | H | `cheaper-later` | concept |
-| 2250 | Count Number of Rectangles Containing Each Point ⓦ | M | `changing-range-totals` | concept |
+| 2250 | Count Number of Rectangles Containing Each Point ⓦ | M | `most-recent-tools-first` | concept |
 | 2276 | Count Integers in Intervals ⓦ | H | `cheaper-later` | concept |
 | 2286 | Booking Concert Tickets in Groups ⓦ | H | `cheaper-later` | concept |
 | 2407 | Longest Increasing Subsequence II ⓦ | H | `cheaper-later` | concept |
@@ -621,7 +620,7 @@
 | 2569 | Handling Sum Queries After Update ⓦ | H | `cheaper-later` | concept |
 | 2659 | Make Array Empty ⓦ | H | `cheaper-later` | concept |
 | 2736 | Maximum Sum Queries ⓦ | H | `cheaper-later` | concept |
-| 2907 | Maximum Profitable Triplets With Increasing Prices I 🔒 ⓦ | M | `changing-range-totals` | concept |
+| 2907 | Maximum Profitable Triplets With Increasing Prices I 🔒 ⓦ | M | `most-recent-tools-first` | concept |
 | 2913 | Subarrays Distinct Element Sum of Squares I ⓦ | E | `running-totals` | concept |
 | 2916 | Subarrays Distinct Element Sum of Squares II ⓦ | H | `cheaper-later` | concept |
 | 2921 | Maximum Profitable Triplets With Increasing Prices II 🔒 ⓦ | H | `cheaper-later` | concept |
@@ -629,7 +628,7 @@
 | 2940 | Find Building Where Alice and Bob Can Meet ⓦ | H | `cheaper-later` | concept |
 | 3009 | Maximum Number of Intersections on the Chart 🔒 ⓦ | H | `cheaper-later` | concept |
 | 3072 | Distribute Elements Into Two Arrays II ⓦ | H | `cheaper-later` | concept |
-| 3109 | Find the Index of Permutation 🔒 ⓦ | M | `changing-range-totals` | concept |
+| 3109 | Find the Index of Permutation 🔒 ⓦ | M | `most-recent-tools-first` | concept |
 | 3117 | Minimum Sum of Values by Dividing Array ⓦ | H | `cheaper-later` | concept |
 | 3161 | Block Placement Queries ⓦ | H | `cheaper-later` | concept |
 | 3165 | Maximum Sum of Subsequence With Non-adjacent Elements ⓦ | H | `cheaper-later` | concept |
@@ -637,29 +636,29 @@
 | 3187 | Peaks in Array ⓦ | H | `cheaper-later` | concept |
 | 3209 | Number of Subarrays With AND Value of K ⓦ | H | `cheaper-later` | concept |
 | 3245 | Alternating Groups III ⓦ | H | `cheaper-later` | concept |
-| 3291 | Minimum Number of Valid Strings to Form Target I ⓦ | M | `changing-range-totals` | concept |
+| 3291 | Minimum Number of Valid Strings to Form Target I ⓦ | M | `most-recent-tools-first` | concept |
 | 3292 | Minimum Number of Valid Strings to Form Target II ⓦ | H | `cheaper-later` | concept |
-| 3380 | Maximum Area Rectangle With Point Constraints I ⓦ | M | `changing-range-totals` | concept |
+| 3380 | Maximum Area Rectangle With Point Constraints I ⓦ | M | `most-recent-tools-first` | concept |
 | 3382 | Maximum Area Rectangle With Point Constraints II ⓦ | H | `cheaper-later` | concept |
 | 3410 | Maximize Subarray Sum After Removing All Occurrences of One Element ⓦ | H | `cheaper-later` | concept |
 | 3420 | Count Non-Decreasing Subarrays After K Operations ⓦ | H | `cheaper-later` | concept |
 | 3454 | Separate Squares II ⓦ | H | `cheaper-later` | concept |
 | 3477 | Fruits Into Baskets II ⓦ | E | `running-totals` | concept |
-| 3479 | Fruits Into Baskets III ⓦ | M | `changing-range-totals` | concept |
+| 3479 | Fruits Into Baskets III ⓦ | M | `most-recent-tools-first` | concept |
 | 3480 | Maximize Subarrays After Removing One Conflicting Pair ⓦ | H | `cheaper-later` | concept |
 | 3500 | Minimum Cost to Divide Array Into Subarrays ⓦ | H | `cheaper-later` | concept |
 | 3501 | Maximize Active Section with Trade II ⓦ | H | `cheaper-later` | concept |
 | 3515 | Shortest Path in a Weighted Tree ⓦ | H | `cheaper-later` | concept |
-| 3520 | Minimum Threshold for Inversion Pairs Count 🔒 ⓦ | M | `changing-range-totals` | concept |
+| 3520 | Minimum Threshold for Inversion Pairs Count 🔒 ⓦ | M | `most-recent-tools-first` | concept |
 | 3525 | Find X Value of Array II ⓦ | H | `cheaper-later` | concept |
 | 3569 | Maximize Count of Distinct Primes After Split | H | `cheaper-later` | concept |
 | 3605 | Minimum Stability Factor of Array | H | `cheaper-later` | concept |
 | 3624 | Number of Integers With Popcount-Depth Equal to K II | H | `cheaper-later` | concept |
 | 3671 | Sum of Beautiful Subsequences | H | `cheaper-later` | concept |
 | 3691 | Maximum Total Subarray Value II | H | `cheaper-later` | concept |
-| 3719 | Longest Balanced Subarray I | M | `changing-range-totals` | concept |
+| 3719 | Longest Balanced Subarray I | M | `most-recent-tools-first` | concept |
 | 3721 | Longest Balanced Subarray II | H | `cheaper-later` | concept |
-| 3737 | Count Subarrays With Majority Element I | M | `changing-range-totals` | concept |
+| 3737 | Count Subarrays With Majority Element I | M | `most-recent-tools-first` | concept |
 | 3739 | Count Subarrays With Majority Element II | H | `cheaper-later` | concept |
 | 3762 | Minimum Operations to Equalize Subarrays | H | `cheaper-later` | concept |
 | 3768 | Minimum Inversion Count in Subarrays of Fixed Length | H | `cheaper-later` | concept |
@@ -668,82 +667,83 @@
 | 3901 | Good Subsequence Queries | H | `cheaper-later` | concept |
 | 3915 | Maximum Sum of Alternating Subsequence With Distance at Least K | H | `cheaper-later` | concept |
 | 3930 | Power Update After K-th Largest Insertion II 🔒 | H | `cheaper-later` | concept |
-| 3935 | Power Update After K-th Largest Insertion I 🔒 | M | `changing-range-totals` | concept |
+| 3935 | Power Update After K-th Largest Insertion I 🔒 | M | `most-recent-tools-first` | concept |
 | 3962 | Maximum Subarray Sum After at Most K Swaps | H | `cheaper-later` | concept |
-| 4011 | Count Subarrays With Even Odd Ratio I | M | `changing-range-totals` | concept |
+| 4011 | Count Subarrays With Even Odd Ratio I | M | `most-recent-tools-first` | concept |
 | 4013 | Count Subarrays With Even Odd Ratio II | H | `cheaper-later` | concept |
 | 4017 | Peaks in Array II | H | `cheaper-later` | concept |
 | 4033 | Valid K-Unique Subarrays I | H | `cheaper-later` | concept |
 | 4042 | Valid K-Unique Subarrays II 🔒 | H | `cheaper-later` | concept |
 | 4051 | Count Subarrays with Distant Sums | H | `cheaper-later` | concept |
 | 4055 | Count Shadow Pairs II | H | `cheaper-later` | concept |
-| 4099 | Minimum Operations to Sort With Locked Indices | M | `changing-range-totals` | concept |
+| 4099 | Minimum Operations to Sort With Locked Indices | M | `most-recent-tools-first` | concept |
 
-## Tries — `tries` · 61 / 61 landed
+## Tries — `tries` · 62 / 62 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 14 | Longest Common Prefix ⓦ | E | `shared-start` | direct |
+| 79 | Word Search ⓦ | M | `words-on-the-letter-grid` | direct |
 | 139 | Word Break ⓦ | M | `names-starting-with` | concept |
-| 140 | Word Break II ⓦ | H | `names-starting-with` | concept |
+| 140 | Word Break II ⓦ | H | `words-on-the-letter-grid` | concept |
 | 208 | Implement Trie (Prefix Tree) ⓦ | M | `names-starting-with` | direct |
 | 211 | Design Add and Search Words Data Structure ⓦ | M | `names-starting-with` | direct |
-| 212 | Word Search II ⓦ | H | `names-starting-with` | concept |
-| 336 | Palindrome Pairs ⓦ | H | `names-starting-with` | concept |
+| 212 | Word Search II ⓦ | H | `words-on-the-letter-grid` | direct |
+| 336 | Palindrome Pairs ⓦ | H | `words-on-the-letter-grid` | concept |
 | 386 | Lexicographical Numbers ⓦ | M | `names-starting-with` | concept |
 | 421 | Maximum XOR of Two Numbers in an Array ⓦ | M | `names-starting-with` | concept |
-| 425 | Word Squares 🔒 ⓦ | H | `names-starting-with` | concept |
-| 440 | K-th Smallest in Lexicographical Order ⓦ | H | `names-starting-with` | concept |
-| 472 | Concatenated Words ⓦ | H | `names-starting-with` | concept |
-| 527 | Word Abbreviation 🔒 ⓦ | H | `names-starting-with` | concept |
-| 588 | Design In-Memory File System 🔒 ⓦ | H | `names-starting-with` | concept |
+| 425 | Word Squares 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
+| 440 | K-th Smallest in Lexicographical Order ⓦ | H | `words-on-the-letter-grid` | concept |
+| 472 | Concatenated Words ⓦ | H | `words-on-the-letter-grid` | concept |
+| 527 | Word Abbreviation 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
+| 588 | Design In-Memory File System 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 616 | Add Bold Tag in String 🔒 ⓦ | M | `names-starting-with` | concept |
-| 642 | Design Search Autocomplete System 🔒 ⓦ | H | `names-starting-with` | concept |
+| 642 | Design Search Autocomplete System 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 648 | Replace Words ⓦ | M | `names-starting-with` | concept |
 | 676 | Implement Magic Dictionary ⓦ | M | `names-starting-with` | concept |
 | 677 | Map Sum Pairs ⓦ | M | `names-starting-with` | concept |
 | 720 | Longest Word in Dictionary ⓦ | M | `names-starting-with` | concept |
-| 745 | Prefix and Suffix Search ⓦ | H | `names-starting-with` | concept |
+| 745 | Prefix and Suffix Search ⓦ | H | `words-on-the-letter-grid` | concept |
 | 758 | Bold Words in String 🔒 ⓦ | M | `names-starting-with` | concept |
 | 792 | Number of Matching Subsequences ⓦ | M | `names-starting-with` | concept |
 | 820 | Short Encoding of Words ⓦ | M | `names-starting-with` | concept |
 | 1023 | Camelcase Matching ⓦ | M | `names-starting-with` | concept |
-| 1032 | Stream of Characters ⓦ | H | `names-starting-with` | concept |
+| 1032 | Stream of Characters ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1065 | Index Pairs of a String 🔒 ⓦ | E | `how-many-start-with` | concept |
 | 1166 | Design File System 🔒 ⓦ | M | `names-starting-with` | concept |
-| 1178 | Number of Valid Words for Each Puzzle ⓦ | H | `names-starting-with` | concept |
+| 1178 | Number of Valid Words for Each Puzzle ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1233 | Remove Sub-Folders from the Filesystem ⓦ | M | `names-starting-with` | concept |
 | 1268 | Search Suggestions System ⓦ | M | `names-starting-with` | direct |
-| 1316 | Distinct Echo Substrings ⓦ | H | `names-starting-with` | concept |
+| 1316 | Distinct Echo Substrings ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1698 | Number of Distinct Substrings in a String 🔒 ⓦ | M | `names-starting-with` | concept |
-| 1707 | Maximum XOR With an Element From Array ⓦ | H | `names-starting-with` | concept |
-| 1803 | Count Pairs With XOR in a Range ⓦ | H | `names-starting-with` | concept |
+| 1707 | Maximum XOR With an Element From Array ⓦ | H | `words-on-the-letter-grid` | concept |
+| 1803 | Count Pairs With XOR in a Range ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1804 | Implement Trie II (Prefix Tree) 🔒 ⓦ | M | `names-starting-with` | concept |
 | 1858 | Longest Word With All Prefixes 🔒 ⓦ | M | `names-starting-with` | concept |
-| 1938 | Maximum Genetic Difference Query ⓦ | H | `names-starting-with` | concept |
-| 1948 | Delete Duplicate Folders in System ⓦ | H | `names-starting-with` | concept |
-| 1960 | Maximum Product of the Length of Two Palindromic Substrings ⓦ | H | `names-starting-with` | concept |
+| 1938 | Maximum Genetic Difference Query ⓦ | H | `words-on-the-letter-grid` | concept |
+| 1948 | Delete Duplicate Folders in System ⓦ | H | `words-on-the-letter-grid` | concept |
+| 1960 | Maximum Product of the Length of Two Palindromic Substrings ⓦ | H | `words-on-the-letter-grid` | concept |
 | 2185 | Counting Words With a Given Prefix ⓦ | E | `how-many-start-with` | direct |
-| 2227 | Encrypt and Decrypt Strings ⓦ | H | `names-starting-with` | concept |
+| 2227 | Encrypt and Decrypt Strings ⓦ | H | `words-on-the-letter-grid` | concept |
 | 2255 | Count Prefixes of a Given String ⓦ | E | `names-starting-with` | direct |
 | 2261 | K Divisible Elements Subarrays ⓦ | M | `names-starting-with` | concept |
 | 2416 | Sum of Prefix Scores of Strings ⓦ | H | `names-starting-with` | direct |
 | 2452 | Words Within Two Edits of Dictionary ⓦ | M | `names-starting-with` | concept |
-| 2479 | Maximum XOR of Two Non-Overlapping Subtrees 🔒 ⓦ | H | `names-starting-with` | concept |
+| 2479 | Maximum XOR of Two Non-Overlapping Subtrees 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 2707 | Extra Characters in a String ⓦ | M | `names-starting-with` | concept |
 | 2932 | Maximum Strong Pair XOR I ⓦ | E | `how-many-start-with` | concept |
-| 2935 | Maximum Strong Pair XOR II ⓦ | H | `names-starting-with` | concept |
+| 2935 | Maximum Strong Pair XOR II ⓦ | H | `words-on-the-letter-grid` | concept |
 | 3042 | Count Prefix and Suffix Pairs I ⓦ | E | `how-many-start-with` | concept |
 | 3043 | Find the Length of the Longest Common Prefix ⓦ | M | `names-starting-with` | concept |
-| 3045 | Count Prefix and Suffix Pairs II ⓦ | H | `names-starting-with` | concept |
+| 3045 | Count Prefix and Suffix Pairs II ⓦ | H | `words-on-the-letter-grid` | concept |
 | 3076 | Shortest Uncommon Substring in an Array ⓦ | M | `names-starting-with` | concept |
-| 3093 | Longest Common Suffix Queries ⓦ | H | `names-starting-with` | concept |
-| 3485 | Longest Common Prefix of K Strings After Removal ⓦ | H | `names-starting-with` | concept |
+| 3093 | Longest Common Suffix Queries ⓦ | H | `words-on-the-letter-grid` | concept |
+| 3485 | Longest Common Prefix of K Strings After Removal ⓦ | H | `words-on-the-letter-grid` | concept |
 | 3491 | Phone Number Prefix 🔒 ⓦ | E | `how-many-start-with` | concept |
 | 3597 | Partition String  | M | `names-starting-with` | concept |
-| 3632 | Subarrays with XOR at Least K 🔒 | H | `names-starting-with` | concept |
+| 3632 | Subarrays with XOR at Least K 🔒 | H | `words-on-the-letter-grid` | concept |
 | 3758 | Convert Number Words to Digits 🔒 | M | `names-starting-with` | concept |
-| 3845 | Maximum Subarray XOR with Bounded Range | H | `names-starting-with` | concept |
+| 3845 | Maximum Subarray XOR with Bounded Range | H | `words-on-the-letter-grid` | concept |
 
 ## String matching and rolling hashes — `string-matching-and-rolling-hashes` · 52 / 52 landed
 
@@ -753,13 +753,13 @@
 | 28 | Find the Index of the First Occurrence in a String ⓦ | E | `first-match` | direct |
 | 187 | Repeated DNA Sequences ⓦ | M | `repeated-ten-letters` | direct |
 | 214 | Shortest Palindrome ⓦ | H | `did-you-mean` | concept |
-| 459 | Repeated Substring Pattern ⓦ | E | `first-match` | concept |
+| 459 | Repeated Substring Pattern ⓦ | E | `same-ring-different-start` | direct |
 | 535 | Encode and Decode TinyURL ⓦ | M | `repeated-ten-letters` | concept |
-| 572 | Subtree of Another Tree ⓦ | E | `first-match` | concept |
+| 572 | Subtree of Another Tree ⓦ | E | `same-ring-different-start` | concept |
 | 686 | Repeated String Match ⓦ | M | `repeated-ten-letters` | concept |
-| 706 | Design HashMap ⓦ | E | `first-match` | concept |
+| 706 | Design HashMap ⓦ | E | `same-ring-different-start` | concept |
 | 718 | Maximum Length of Repeated Subarray ⓦ | M | `repeated-ten-letters` | concept |
-| 796 | Rotate String ⓦ | E | `first-match` | concept |
+| 796 | Rotate String ⓦ | E | `same-ring-different-start` | direct |
 | 899 | Orderly Queue ⓦ | H | `did-you-mean` | concept |
 | 1044 | Longest Duplicate Substring ⓦ | H | `did-you-mean` | concept |
 | 1062 | Longest Repeating Substring 🔒 ⓦ | M | `repeated-ten-letters` | concept |
@@ -767,10 +767,10 @@
 | 1163 | Last Substring in Lexicographical Order ⓦ | H | `did-you-mean` | concept |
 | 1392 | Longest Happy Prefix ⓦ | H | `did-you-mean` | concept |
 | 1397 | Find All Good Strings ⓦ | H | `did-you-mean` | concept |
-| 1408 | String Matching in an Array ⓦ | E | `first-match` | concept |
-| 1455 | Check If a Word Occurs As a Prefix of Any Word in a Sentence ⓦ | E | `first-match` | concept |
+| 1408 | String Matching in an Array ⓦ | E | `same-ring-different-start` | concept |
+| 1455 | Check If a Word Occurs As a Prefix of Any Word in a Sentence ⓦ | E | `same-ring-different-start` | concept |
 | 1554 | Strings Differ by One Character 🔒 ⓦ | M | `repeated-ten-letters` | concept |
-| 1668 | Maximum Repeating Substring ⓦ | E | `first-match` | concept |
+| 1668 | Maximum Repeating Substring ⓦ | E | `same-ring-different-start` | concept |
 | 1764 | Form Array by Concatenating Subarrays of Another Array ⓦ | M | `repeated-ten-letters` | concept |
 | 1923 | Longest Common Subpath ⓦ | H | `did-you-mean` | concept |
 | 2156 | Find Substring With Given Hash Value ⓦ | H | `did-you-mean` | concept |
@@ -791,7 +791,7 @@
 | 3213 | Construct String with Minimum Cost ⓦ | H | `did-you-mean` | concept |
 | 3303 | Find the Occurrence of First Almost Equal Substring ⓦ | H | `did-you-mean` | concept |
 | 3327 | Check if DFS Strings Are Palindromes ⓦ | H | `did-you-mean` | concept |
-| 3407 | Substring Matching Pattern ⓦ | E | `first-match` | concept |
+| 3407 | Substring Matching Pattern ⓦ | E | `same-ring-different-start` | concept |
 | 3455 | Shortest Matching Substring ⓦ | H | `did-you-mean` | concept |
 | 3474 | Lexicographically Smallest Generated String ⓦ | H | `did-you-mean` | concept |
 | 3529 | Count Cells in Overlapping Horizontal and Vertical Substrings ⓦ | M | `repeated-ten-letters` | concept |
@@ -802,266 +802,264 @@
 | 4105 | Repeated String Match II | H | `did-you-mean` | concept |
 | 4109 | Count Valid Suffix Sorts II | H | `did-you-mean` | concept |
 
-## Stacks and monotonic stacks — `stacks-and-monotonic-stacks` · 172 / 172 landed
+## Stacks and monotonic stacks — `stacks-and-monotonic-stacks` · 170 / 170 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 20 | Valid Parentheses ⓦ | E | `balanced-brackets` | direct |
-| 22 | Generate Parentheses ⓦ | M | `warmer-days` | concept |
+| 22 | Generate Parentheses ⓦ | M | `carts-on-one-track` | concept |
 | 32 | Longest Valid Parentheses ⓦ | H | `water-on-the-roofs` | concept |
-| 71 | Simplify Path ⓦ | M | `warmer-days` | concept |
-| 85 | Maximal Rectangle ⓦ | H | `water-on-the-roofs` | concept |
+| 71 | Simplify Path ⓦ | M | `carts-on-one-track` | concept |
 | 94 | Binary Tree Inorder Traversal ⓦ | E | `typed-with-backspaces` | concept |
-| 114 | Flatten Binary Tree to Linked List ⓦ | M | `warmer-days` | concept |
+| 114 | Flatten Binary Tree to Linked List ⓦ | M | `carts-on-one-track` | concept |
 | 144 | Binary Tree Preorder Traversal ⓦ | E | `typed-with-backspaces` | concept |
 | 145 | Binary Tree Postorder Traversal ⓦ | E | `typed-with-backspaces` | concept |
-| 150 | Evaluate Reverse Polish Notation ⓦ | M | `warmer-days` | concept |
-| 155 | Min Stack ⓦ | M | `warmer-days` | concept |
+| 150 | Evaluate Reverse Polish Notation ⓦ | M | `carts-on-one-track` | concept |
+| 155 | Min Stack ⓦ | M | `carts-on-one-track` | concept |
 | 224 | Basic Calculator ⓦ | H | `water-on-the-roofs` | concept |
 | 225 | Implement Stack using Queues ⓦ | E | `typed-with-backspaces` | concept |
-| 227 | Basic Calculator II ⓦ | M | `warmer-days` | concept |
+| 227 | Basic Calculator II ⓦ | M | `carts-on-one-track` | concept |
 | 232 | Implement Queue using Stacks ⓦ | E | `typed-with-backspaces` | concept |
-| 241 | Different Ways to Add Parentheses ⓦ | M | `warmer-days` | concept |
-| 255 | Verify Preorder Sequence in Binary Search Tree 🔒 ⓦ | M | `warmer-days` | concept |
+| 255 | Verify Preorder Sequence in Binary Search Tree 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 272 | Closest Binary Search Tree Value II 🔒 ⓦ | H | `water-on-the-roofs` | concept |
-| 316 | Remove Duplicate Letters ⓦ | M | `warmer-days` | concept |
+| 316 | Remove Duplicate Letters ⓦ | M | `carts-on-one-track` | concept |
 | 321 | Create Maximum Number ⓦ | H | `water-on-the-roofs` | concept |
-| 331 | Verify Preorder Serialization of a Binary Tree ⓦ | M | `warmer-days` | concept |
-| 341 | Flatten Nested List Iterator ⓦ | M | `warmer-days` | concept |
-| 364 | Nested List Weight Sum II 🔒 ⓦ | M | `warmer-days` | concept |
-| 385 | Mini Parser ⓦ | M | `warmer-days` | concept |
-| 388 | Longest Absolute File Path ⓦ | M | `warmer-days` | concept |
-| 394 | Decode String ⓦ | M | `warmer-days` | concept |
-| 402 | Remove K Digits ⓦ | M | `warmer-days` | concept |
-| 426 | Convert Binary Search Tree to Sorted Doubly Linked List 🔒 ⓦ | M | `warmer-days` | concept |
-| 439 | Ternary Expression Parser 🔒 ⓦ | M | `warmer-days` | concept |
-| 445 | Add Two Numbers II ⓦ | M | `warmer-days` | concept |
-| 456 | 132 Pattern ⓦ | M | `warmer-days` | concept |
-| 484 | Find Permutation 🔒 ⓦ | M | `warmer-days` | concept |
+| 331 | Verify Preorder Serialization of a Binary Tree ⓦ | M | `carts-on-one-track` | concept |
+| 341 | Flatten Nested List Iterator ⓦ | M | `carts-on-one-track` | concept |
+| 364 | Nested List Weight Sum II 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 385 | Mini Parser ⓦ | M | `carts-on-one-track` | concept |
+| 388 | Longest Absolute File Path ⓦ | M | `carts-on-one-track` | concept |
+| 394 | Decode String ⓦ | M | `carts-on-one-track` | concept |
+| 402 | Remove K Digits ⓦ | M | `carts-on-one-track` | concept |
+| 426 | Convert Binary Search Tree to Sorted Doubly Linked List 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 439 | Ternary Expression Parser 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 445 | Add Two Numbers II ⓦ | M | `carts-on-one-track` | concept |
+| 456 | 132 Pattern ⓦ | M | `carts-on-one-track` | concept |
+| 484 | Find Permutation 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 488 | Zuma Game ⓦ | H | `water-on-the-roofs` | concept |
 | 496 | Next Greater Element I ⓦ | E | `typed-with-backspaces` | concept |
-| 503 | Next Greater Element II ⓦ | M | `warmer-days` | concept |
-| 536 | Construct Binary Tree from String 🔒 ⓦ | M | `warmer-days` | concept |
-| 581 | Shortest Unsorted Continuous Subarray ⓦ | M | `warmer-days` | concept |
+| 503 | Next Greater Element II ⓦ | M | `carts-on-one-track` | concept |
+| 536 | Construct Binary Tree from String 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 581 | Shortest Unsorted Continuous Subarray ⓦ | M | `carts-on-one-track` | concept |
 | 589 | N-ary Tree Preorder Traversal ⓦ | E | `typed-with-backspaces` | concept |
 | 590 | N-ary Tree Postorder Traversal ⓦ | E | `typed-with-backspaces` | concept |
 | 591 | Tag Validator ⓦ | H | `water-on-the-roofs` | concept |
-| 636 | Exclusive Time of Functions ⓦ | M | `warmer-days` | concept |
-| 654 | Maximum Binary Tree ⓦ | M | `warmer-days` | concept |
-| 678 | Valid Parenthesis String ⓦ | M | `warmer-days` | concept |
+| 636 | Exclusive Time of Functions ⓦ | M | `carts-on-one-track` | concept |
+| 654 | Maximum Binary Tree ⓦ | M | `carts-on-one-track` | concept |
+| 678 | Valid Parenthesis String ⓦ | M | `carts-on-one-track` | concept |
 | 716 | Max Stack 🔒 ⓦ | H | `water-on-the-roofs` | concept |
 | 726 | Number of Atoms ⓦ | H | `water-on-the-roofs` | concept |
-| 735 | Asteroid Collision ⓦ | M | `warmer-days` | concept |
+| 735 | Asteroid Collision ⓦ | M | `carts-on-one-track` | direct |
 | 736 | Parse Lisp Expression ⓦ | H | `water-on-the-roofs` | concept |
 | 739 | Daily Temperatures ⓦ | M | `warmer-days` | direct |
 | 768 | Max Chunks To Make Sorted II ⓦ | H | `water-on-the-roofs` | concept |
-| 769 | Max Chunks To Make Sorted ⓦ | M | `warmer-days` | concept |
+| 769 | Max Chunks To Make Sorted ⓦ | M | `carts-on-one-track` | concept |
 | 770 | Basic Calculator IV ⓦ | H | `water-on-the-roofs` | concept |
 | 772 | Basic Calculator III 🔒 ⓦ | H | `water-on-the-roofs` | concept |
 | 844 | Backspace String Compare ⓦ | E | `typed-with-backspaces` | direct |
-| 853 | Car Fleet ⓦ | M | `warmer-days` | concept |
-| 856 | Score of Parentheses ⓦ | M | `warmer-days` | concept |
-| 880 | Decoded String at Index ⓦ | M | `warmer-days` | concept |
+| 853 | Car Fleet ⓦ | M | `carts-on-one-track` | concept |
+| 856 | Score of Parentheses ⓦ | M | `carts-on-one-track` | concept |
+| 880 | Decoded String at Index ⓦ | M | `carts-on-one-track` | concept |
 | 895 | Maximum Frequency Stack ⓦ | H | `water-on-the-roofs` | concept |
 | 897 | Increasing Order Search Tree ⓦ | E | `typed-with-backspaces` | concept |
-| 901 | Online Stock Span ⓦ | M | `warmer-days` | concept |
-| 907 | Sum of Subarray Minimums ⓦ | M | `warmer-days` | concept |
-| 921 | Minimum Add to Make Parentheses Valid ⓦ | M | `warmer-days` | concept |
+| 901 | Online Stock Span ⓦ | M | `carts-on-one-track` | concept |
+| 907 | Sum of Subarray Minimums ⓦ | M | `carts-on-one-track` | concept |
+| 921 | Minimum Add to Make Parentheses Valid ⓦ | M | `carts-on-one-track` | concept |
 | 936 | Stamping The Sequence ⓦ | H | `water-on-the-roofs` | concept |
-| 946 | Validate Stack Sequences ⓦ | M | `warmer-days` | concept |
-| 962 | Maximum Width Ramp ⓦ | M | `warmer-days` | concept |
+| 946 | Validate Stack Sequences ⓦ | M | `carts-on-one-track` | concept |
+| 962 | Maximum Width Ramp ⓦ | M | `carts-on-one-track` | concept |
 | 975 | Odd Even Jump ⓦ | H | `water-on-the-roofs` | concept |
-| 1003 | Check If Word Is Valid After Substitutions ⓦ | M | `warmer-days` | concept |
-| 1006 | Clumsy Factorial ⓦ | M | `warmer-days` | concept |
-| 1008 | Construct Binary Search Tree from Preorder Traversal ⓦ | M | `warmer-days` | concept |
-| 1019 | Next Greater Node In Linked List ⓦ | M | `warmer-days` | concept |
+| 1003 | Check If Word Is Valid After Substitutions ⓦ | M | `carts-on-one-track` | concept |
+| 1006 | Clumsy Factorial ⓦ | M | `carts-on-one-track` | concept |
+| 1008 | Construct Binary Search Tree from Preorder Traversal ⓦ | M | `carts-on-one-track` | concept |
+| 1019 | Next Greater Node In Linked List ⓦ | M | `carts-on-one-track` | concept |
 | 1021 | Remove Outermost Parentheses ⓦ | E | `typed-with-backspaces` | concept |
 | 1047 | Remove All Adjacent Duplicates In String ⓦ | E | `typed-with-backspaces` | concept |
 | 1063 | Number of Valid Subarrays 🔒 ⓦ | H | `water-on-the-roofs` | concept |
-| 1081 | Smallest Subsequence of Distinct Characters ⓦ | M | `warmer-days` | concept |
-| 1087 | Brace Expansion 🔒 ⓦ | M | `warmer-days` | concept |
+| 1081 | Smallest Subsequence of Distinct Characters ⓦ | M | `carts-on-one-track` | concept |
+| 1087 | Brace Expansion 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 1096 | Brace Expansion II ⓦ | H | `water-on-the-roofs` | concept |
 | 1106 | Parsing A Boolean Expression ⓦ | H | `water-on-the-roofs` | concept |
-| 1111 | Maximum Nesting Depth of Two Valid Parentheses Strings ⓦ | M | `warmer-days` | concept |
-| 1124 | Longest Well-Performing Interval ⓦ | M | `warmer-days` | concept |
-| 1130 | Minimum Cost Tree From Leaf Values ⓦ | M | `warmer-days` | concept |
+| 1111 | Maximum Nesting Depth of Two Valid Parentheses Strings ⓦ | M | `carts-on-one-track` | concept |
+| 1124 | Longest Well-Performing Interval ⓦ | M | `carts-on-one-track` | concept |
+| 1130 | Minimum Cost Tree From Leaf Values ⓦ | M | `carts-on-one-track` | concept |
 | 1172 | Dinner Plate Stacks ⓦ | H | `water-on-the-roofs` | concept |
-| 1190 | Reverse Substrings Between Each Pair of Parentheses ⓦ | M | `warmer-days` | concept |
-| 1209 | Remove All Adjacent Duplicates in String II ⓦ | M | `warmer-days` | concept |
-| 1214 | Two Sum BSTs 🔒 ⓦ | M | `warmer-days` | concept |
-| 1249 | Minimum Remove to Make Valid Parentheses ⓦ | M | `warmer-days` | concept |
-| 1265 | Print Immutable Linked List in Reverse 🔒 ⓦ | M | `warmer-days` | concept |
-| 1381 | Design a Stack With Increment Operation ⓦ | M | `warmer-days` | concept |
-| 1441 | Build an Array With Stack Operations ⓦ | M | `warmer-days` | concept |
-| 1472 | Design Browser History ⓦ | M | `warmer-days` | concept |
+| 1190 | Reverse Substrings Between Each Pair of Parentheses ⓦ | M | `carts-on-one-track` | concept |
+| 1209 | Remove All Adjacent Duplicates in String II ⓦ | M | `carts-on-one-track` | concept |
+| 1214 | Two Sum BSTs 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 1249 | Minimum Remove to Make Valid Parentheses ⓦ | M | `carts-on-one-track` | concept |
+| 1265 | Print Immutable Linked List in Reverse 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 1381 | Design a Stack With Increment Operation ⓦ | M | `carts-on-one-track` | concept |
+| 1441 | Build an Array With Stack Operations ⓦ | M | `carts-on-one-track` | concept |
+| 1472 | Design Browser History ⓦ | M | `carts-on-one-track` | concept |
 | 1475 | Final Prices With a Special Discount in a Shop ⓦ | E | `typed-with-backspaces` | concept |
-| 1504 | Count Submatrices With All Ones ⓦ | M | `warmer-days` | concept |
+| 1504 | Count Submatrices With All Ones ⓦ | M | `carts-on-one-track` | concept |
 | 1526 | Minimum Number of Increments on Subarrays to Form a Target Array ⓦ | H | `water-on-the-roofs` | concept |
-| 1541 | Minimum Insertions to Balance a Parentheses String ⓦ | M | `warmer-days` | concept |
+| 1541 | Minimum Insertions to Balance a Parentheses String ⓦ | M | `carts-on-one-track` | concept |
 | 1544 | Make The String Great ⓦ | E | `typed-with-backspaces` | concept |
-| 1574 | Shortest Subarray to be Removed to Make Array Sorted ⓦ | M | `warmer-days` | concept |
-| 1586 | Binary Search Tree Iterator II 🔒 ⓦ | M | `warmer-days` | concept |
+| 1574 | Shortest Subarray to be Removed to Make Array Sorted ⓦ | M | `carts-on-one-track` | concept |
+| 1586 | Binary Search Tree Iterator II 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 1597 | Build Binary Expression Tree From Infix Expression 🔒 ⓦ | H | `water-on-the-roofs` | concept |
 | 1614 | Maximum Nesting Depth of the Parentheses ⓦ | E | `typed-with-backspaces` | concept |
-| 1628 | Design an Expression Tree With Evaluate Function 🔒 ⓦ | M | `warmer-days` | concept |
-| 1653 | Minimum Deletions to Make String Balanced ⓦ | M | `warmer-days` | concept |
-| 1673 | Find the Most Competitive Subsequence ⓦ | M | `warmer-days` | concept |
+| 1628 | Design an Expression Tree With Evaluate Function 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 1653 | Minimum Deletions to Make String Balanced ⓦ | M | `carts-on-one-track` | concept |
+| 1673 | Find the Most Competitive Subsequence ⓦ | M | `carts-on-one-track` | concept |
 | 1700 | Number of Students Unable to Eat Lunch ⓦ | E | `typed-with-backspaces` | concept |
-| 1717 | Maximum Score From Removing Substrings ⓦ | M | `warmer-days` | concept |
-| 1762 | Buildings With an Ocean View 🔒 ⓦ | M | `warmer-days` | concept |
+| 1717 | Maximum Score From Removing Substrings ⓦ | M | `carts-on-one-track` | concept |
+| 1762 | Buildings With an Ocean View 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 1776 | Car Fleet II ⓦ | H | `water-on-the-roofs` | concept |
 | 1793 | Maximum Score of a Good Subarray ⓦ | H | `water-on-the-roofs` | concept |
-| 1856 | Maximum Subarray Min-Product ⓦ | M | `warmer-days` | concept |
+| 1856 | Maximum Subarray Min-Product ⓦ | M | `carts-on-one-track` | concept |
 | 1896 | Minimum Cost to Change the Final Value of Expression ⓦ | H | `water-on-the-roofs` | concept |
-| 1910 | Remove All Occurrences of a Substring ⓦ | M | `warmer-days` | concept |
+| 1910 | Remove All Occurrences of a Substring ⓦ | M | `carts-on-one-track` | concept |
 | 1944 | Number of Visible People in a Queue ⓦ | H | `water-on-the-roofs` | concept |
-| 1950 | Maximum of Minimum Values in All Subarrays 🔒 ⓦ | M | `warmer-days` | concept |
-| 1963 | Minimum Number of Swaps to Make the String Balanced ⓦ | M | `warmer-days` | concept |
-| 1966 | Binary Searchable Numbers in an Unsorted Array 🔒 ⓦ | M | `warmer-days` | concept |
-| 1996 | The Number of Weak Characters in the Game ⓦ | M | `warmer-days` | concept |
+| 1950 | Maximum of Minimum Values in All Subarrays 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 1963 | Minimum Number of Swaps to Make the String Balanced ⓦ | M | `carts-on-one-track` | concept |
+| 1966 | Binary Searchable Numbers in an Unsorted Array 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 1996 | The Number of Weak Characters in the Game ⓦ | M | `carts-on-one-track` | concept |
 | 2000 | Reverse Prefix of Word ⓦ | E | `typed-with-backspaces` | concept |
 | 2019 | The Score of Students Solving Math Expression ⓦ | H | `water-on-the-roofs` | concept |
 | 2030 | Smallest K-Length Subsequence With Occurrences of a Letter ⓦ | H | `water-on-the-roofs` | concept |
-| 2104 | Sum of Subarray Ranges ⓦ | M | `warmer-days` | concept |
-| 2116 | Check if a Parentheses String Can Be Valid ⓦ | M | `warmer-days` | concept |
-| 2130 | Maximum Twin Sum of a Linked List ⓦ | M | `warmer-days` | concept |
+| 2104 | Sum of Subarray Ranges ⓦ | M | `carts-on-one-track` | concept |
+| 2116 | Check if a Parentheses String Can Be Valid ⓦ | M | `carts-on-one-track` | concept |
+| 2130 | Maximum Twin Sum of a Linked List ⓦ | M | `carts-on-one-track` | concept |
 | 2197 | Replace Non-Coprime Numbers in Array ⓦ | H | `water-on-the-roofs` | concept |
-| 2211 | Count Collisions on a Road ⓦ | M | `warmer-days` | concept |
-| 2216 | Minimum Deletions to Make Array Beautiful ⓦ | M | `warmer-days` | concept |
+| 2211 | Count Collisions on a Road ⓦ | M | `carts-on-one-track` | concept |
+| 2216 | Minimum Deletions to Make Array Beautiful ⓦ | M | `carts-on-one-track` | concept |
 | 2267 |  Check if There Is a Valid Parentheses String Path ⓦ | H | `water-on-the-roofs` | concept |
 | 2281 | Sum of Total Strength of Wizards ⓦ | H | `water-on-the-roofs` | concept |
-| 2282 | Number of People That Can Be Seen in a Grid 🔒 ⓦ | M | `warmer-days` | concept |
-| 2289 | Steps to Make Array Non-decreasing ⓦ | M | `warmer-days` | concept |
+| 2282 | Number of People That Can Be Seen in a Grid 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 2289 | Steps to Make Array Non-decreasing ⓦ | M | `carts-on-one-track` | concept |
 | 2296 | Design a Text Editor ⓦ | H | `water-on-the-roofs` | concept |
-| 2345 | Finding the Number of Visible Mountains 🔒 ⓦ | M | `warmer-days` | concept |
+| 2345 | Finding the Number of Visible Mountains 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 2355 | Maximum Number of Books You Can Take 🔒 ⓦ | H | `water-on-the-roofs` | concept |
-| 2375 | Construct Smallest Number From DI String ⓦ | M | `warmer-days` | concept |
+| 2375 | Construct Smallest Number From DI String ⓦ | M | `carts-on-one-track` | concept |
 | 2390 | Removing Stars From a String ⓦ | M | `typed-with-backspaces` | direct |
-| 2434 | Using a Robot to Print the Lexicographically Smallest String ⓦ | M | `warmer-days` | concept |
+| 2434 | Using a Robot to Print the Lexicographically Smallest String ⓦ | M | `carts-on-one-track` | concept |
 | 2454 | Next Greater Element IV ⓦ | H | `water-on-the-roofs` | concept |
-| 2487 | Remove Nodes From Linked List ⓦ | M | `warmer-days` | concept |
+| 2487 | Remove Nodes From Linked List ⓦ | M | `carts-on-one-track` | concept |
 | 2524 | Maximum Frequency Score of a Subarray 🔒 ⓦ | H | `water-on-the-roofs` | concept |
 | 2589 | Minimum Time to Complete All Tasks ⓦ | H | `water-on-the-roofs` | concept |
-| 2645 | Minimum Additions to Make Valid String ⓦ | M | `warmer-days` | concept |
+| 2645 | Minimum Additions to Make Valid String ⓦ | M | `carts-on-one-track` | concept |
 | 2696 | Minimum String Length After Removing Substrings ⓦ | E | `typed-with-backspaces` | concept |
-| 2751 | Robot Collisions ⓦ | H | `water-on-the-roofs` | concept |
-| 2764 | Is Array a Preorder of Some ‌Binary Tree 🔒 ⓦ | M | `warmer-days` | concept |
+| 2751 | Robot Collisions ⓦ | H | `carts-on-one-track` | direct |
+| 2764 | Is Array a Preorder of Some ‌Binary Tree 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 2813 | Maximum Elegance of a K-Length Subsequence ⓦ | H | `water-on-the-roofs` | concept |
-| 2816 | Double a Number Represented as a Linked List ⓦ | M | `warmer-days` | concept |
+| 2816 | Double a Number Represented as a Linked List ⓦ | M | `carts-on-one-track` | concept |
 | 2818 | Apply Operations to Maximize Score ⓦ | H | `water-on-the-roofs` | concept |
-| 2832 | Maximal Range That Each Element Is Maximum in It 🔒 ⓦ | M | `warmer-days` | concept |
-| 2863 | Maximum Length of Semi-Decreasing Subarrays 🔒 ⓦ | M | `warmer-days` | concept |
-| 2865 | Beautiful Towers I ⓦ | M | `warmer-days` | concept |
-| 2866 | Beautiful Towers II ⓦ | M | `warmer-days` | concept |
+| 2832 | Maximal Range That Each Element Is Maximum in It 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 2863 | Maximum Length of Semi-Decreasing Subarrays 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 2865 | Beautiful Towers I ⓦ | M | `carts-on-one-track` | concept |
+| 2866 | Beautiful Towers II ⓦ | M | `carts-on-one-track` | concept |
 | 2945 | Find Maximum Non-decreasing Array Length ⓦ | H | `water-on-the-roofs` | concept |
 | 3113 | Find the Number of Subarrays Where Boundary Elements Are Maximum ⓦ | H | `water-on-the-roofs` | concept |
-| 3170 | Lexicographically Minimum String After Removing Stars ⓦ | M | `warmer-days` | concept |
+| 3170 | Lexicographically Minimum String After Removing Stars ⓦ | M | `carts-on-one-track` | concept |
 | 3174 | Clear Digits ⓦ | E | `typed-with-backspaces` | concept |
-| 3205 | Maximum Array Hopping Score I 🔒 ⓦ | M | `warmer-days` | concept |
-| 3221 | Maximum Array Hopping Score II 🔒 ⓦ | M | `warmer-days` | concept |
+| 3205 | Maximum Array Hopping Score I 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 3221 | Maximum Array Hopping Score II 🔒 ⓦ | M | `carts-on-one-track` | concept |
 | 3229 | Minimum Operations to Make Array Equal to Target ⓦ | H | `water-on-the-roofs` | concept |
 | 3359 | Find Sorted Submatrices With Maximum Element at Most K 🔒 ⓦ | H | `water-on-the-roofs` | concept |
-| 3412 | Find Mirror Score of a String ⓦ | M | `warmer-days` | concept |
+| 3412 | Find Mirror Score of a String ⓦ | M | `carts-on-one-track` | concept |
 | 3430 | Maximum and Minimum Sums of at Most Size K Subarrays ⓦ | H | `water-on-the-roofs` | concept |
-| 3523 | Make Array Non-decreasing ⓦ | M | `warmer-days` | concept |
-| 3542 | Minimum Operations to Convert All Elements to Zero ⓦ | M | `warmer-days` | concept |
-| 3555 | Smallest Subarray to Sort in Every Sliding Window 🔒 ⓦ | M | `warmer-days` | concept |
-| 3561 | Resulting String After Adjacent Removals ⓦ | M | `warmer-days` | concept |
-| 3638 | Maximum Balanced Shipments | M | `warmer-days` | concept |
-| 3676 | Count Bowl Subarrays | M | `warmer-days` | concept |
-| 3703 | Remove K-Balanced Substrings | M | `warmer-days` | concept |
-| 3746 | Minimum String Length After Balanced Removals | M | `warmer-days` | concept |
+| 3523 | Make Array Non-decreasing ⓦ | M | `carts-on-one-track` | concept |
+| 3542 | Minimum Operations to Convert All Elements to Zero ⓦ | M | `carts-on-one-track` | concept |
+| 3555 | Smallest Subarray to Sort in Every Sliding Window 🔒 ⓦ | M | `carts-on-one-track` | concept |
+| 3561 | Resulting String After Adjacent Removals ⓦ | M | `carts-on-one-track` | concept |
+| 3638 | Maximum Balanced Shipments | M | `carts-on-one-track` | concept |
+| 3676 | Count Bowl Subarrays | M | `carts-on-one-track` | concept |
+| 3703 | Remove K-Balanced Substrings | M | `carts-on-one-track` | concept |
+| 3746 | Minimum String Length After Balanced Removals | M | `carts-on-one-track` | concept |
 | 3749 | Evaluate Valid Expressions 🔒 | H | `water-on-the-roofs` | concept |
 | 3816 | Lexicographically Smallest String After Deleting Duplicate Characters | H | `water-on-the-roofs` | concept |
-| 3834 | Merge Adjacent Equal Elements | M | `warmer-days` | concept |
+| 3834 | Merge Adjacent Equal Elements | M | `carts-on-one-track` | concept |
 | 3878 | Count Good Subarrays | H | `water-on-the-roofs` | concept |
-| 4045 | Count Robot Groups | M | `warmer-days` | concept |
-| 4054 | Count Shadow Pairs I | M | `warmer-days` | concept |
-| 4103 | Remove Elements by Type and Color | M | `warmer-days` | concept |
+| 4045 | Count Robot Groups | M | `carts-on-one-track` | concept |
+| 4054 | Count Shadow Pairs I | M | `carts-on-one-track` | concept |
+| 4103 | Remove Elements by Type and Color | M | `carts-on-one-track` | concept |
 
 ## Queues and ring buffers — `queues-and-ring-buffers` · 46 / 46 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 239 | Sliding Window Maximum ⓦ | H | `worst-delay-each-hour` | direct |
-| 281 | Zigzag Iterator 🔒 ⓦ | M | `ring-buffer` | concept |
+| 281 | Zigzag Iterator 🔒 ⓦ | M | `the-council-vote` | concept |
 | 346 | Moving Average from Data Stream 🔒 ⓦ | E | `calls-in-the-last-three-seconds` | concept |
-| 353 | Design Snake Game 🔒 ⓦ | M | `ring-buffer` | concept |
+| 353 | Design Snake Game 🔒 ⓦ | M | `the-council-vote` | concept |
 | 362 | Design Hit Counter 🔒 ⓦ | M | `calls-in-the-last-three-seconds` | direct |
-| 379 | Design Phone Directory 🔒 ⓦ | M | `ring-buffer` | concept |
+| 379 | Design Phone Directory 🔒 ⓦ | M | `the-council-vote` | concept |
 | 387 | First Unique Character in a String ⓦ | E | `calls-in-the-last-three-seconds` | concept |
 | 622 | Design Circular Queue ⓦ | M | `ring-buffer` | direct |
-| 641 | Design Circular Deque ⓦ | M | `ring-buffer` | concept |
-| 649 | Dota2 Senate ⓦ | M | `ring-buffer` | concept |
+| 641 | Design Circular Deque ⓦ | M | `the-council-vote` | concept |
+| 649 | Dota2 Senate ⓦ | M | `the-council-vote` | direct |
 | 862 | Shortest Subarray with Sum at Least K ⓦ | H | `worst-delay-each-hour` | direct |
-| 918 | Maximum Sum Circular Subarray ⓦ | M | `ring-buffer` | concept |
+| 918 | Maximum Sum Circular Subarray ⓦ | M | `the-council-vote` | concept |
 | 933 | Number of Recent Calls ⓦ | E | `calls-in-the-last-three-seconds` | direct |
-| 950 | Reveal Cards In Increasing Order ⓦ | M | `ring-buffer` | concept |
+| 950 | Reveal Cards In Increasing Order ⓦ | M | `the-council-vote` | concept |
 | 995 | Minimum Number of K Consecutive Bit Flips ⓦ | H | `worst-delay-each-hour` | concept |
 | 1425 | Constrained Subsequence Sum ⓦ | H | `worst-delay-each-hour` | concept |
-| 1429 | First Unique Number 🔒 ⓦ | M | `ring-buffer` | concept |
-| 1438 | Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit ⓦ | M | `ring-buffer` | concept |
+| 1429 | First Unique Number 🔒 ⓦ | M | `the-council-vote` | concept |
+| 1438 | Longest Continuous Subarray With Absolute Diff Less Than or Equal to Limit ⓦ | M | `the-council-vote` | concept |
 | 1499 | Max Value of Equation ⓦ | H | `worst-delay-each-hour` | direct |
-| 1670 | Design Front Middle Back Queue ⓦ | M | `ring-buffer` | concept |
-| 1696 | Jump Game VI ⓦ | M | `ring-buffer` | concept |
-| 1823 | Find the Winner of the Circular Game ⓦ | M | `ring-buffer` | concept |
+| 1670 | Design Front Middle Back Queue ⓦ | M | `the-council-vote` | concept |
+| 1696 | Jump Game VI ⓦ | M | `the-council-vote` | concept |
+| 1823 | Find the Winner of the Circular Game ⓦ | M | `the-council-vote` | direct |
 | 1825 | Finding MK Average ⓦ | H | `worst-delay-each-hour` | concept |
 | 2071 | Maximum Number of Tasks You Can Assign ⓦ | H | `worst-delay-each-hour` | concept |
 | 2073 | Time Needed to Buy Tickets ⓦ | E | `ticket-line` | direct |
-| 2327 | Number of People Aware of a Secret ⓦ | M | `ring-buffer` | concept |
+| 2327 | Number of People Aware of a Secret ⓦ | M | `the-council-vote` | concept |
 | 2398 | Maximum Number of Robots Within Budget ⓦ | H | `worst-delay-each-hour` | concept |
 | 2444 | Count Subarrays With Fixed Bounds ⓦ | H | `worst-delay-each-hour` | concept |
-| 2526 | Find Consecutive Integers from a Data Stream ⓦ | M | `ring-buffer` | concept |
+| 2526 | Find Consecutive Integers from a Data Stream ⓦ | M | `the-council-vote` | concept |
 | 2528 | Maximize the Minimum Powered City ⓦ | H | `worst-delay-each-hour` | concept |
 | 2534 | Time Taken to Cross the Door 🔒 ⓦ | H | `worst-delay-each-hour` | concept |
-| 2762 | Continuous Subarrays ⓦ | M | `ring-buffer` | concept |
-| 2944 | Minimum Number of Coins for Fruits ⓦ | M | `ring-buffer` | concept |
+| 2762 | Continuous Subarrays ⓦ | M | `the-council-vote` | concept |
+| 2944 | Minimum Number of Coins for Fruits ⓦ | M | `the-council-vote` | concept |
 | 2969 | Minimum Number of Coins for Fruits II 🔒 ⓦ | H | `worst-delay-each-hour` | concept |
-| 3191 | Minimum Operations to Make Binary Array Elements Equal to One I ⓦ | M | `ring-buffer` | concept |
+| 3191 | Minimum Operations to Make Binary Array Elements Equal to One I ⓦ | M | `the-council-vote` | concept |
 | 3369 | Design an Array Statistics Tracker  🔒 ⓦ | H | `worst-delay-each-hour` | concept |
-| 3508 | Implement Router ⓦ | M | `ring-buffer` | concept |
-| 3578 | Count Partitions With Max-Min Difference at Most K | M | `ring-buffer` | concept |
-| 3589 | Count Prime-Gap Balanced Subarrays | M | `ring-buffer` | concept |
+| 3508 | Implement Router ⓦ | M | `the-council-vote` | concept |
+| 3578 | Count Partitions With Max-Min Difference at Most K | M | `the-council-vote` | concept |
+| 3589 | Count Prime-Gap Balanced Subarrays | M | `the-council-vote` | concept |
 | 3826 | Minimum Partition Score | H | `worst-delay-each-hour` | concept |
-| 3829 | Design Ride Sharing System | M | `ring-buffer` | concept |
-| 3835 | Count Subarrays With Cost Less Than or Equal to K | M | `ring-buffer` | concept |
+| 3829 | Design Ride Sharing System | M | `the-council-vote` | concept |
+| 3835 | Count Subarrays With Cost Less Than or Equal to K | M | `the-council-vote` | concept |
 | 3929 | Minimum Partition Score II 🔒 | H | `worst-delay-each-hour` | concept |
 | 3948 | Lexicographically Maximum MEX Array | H | `worst-delay-each-hour` | concept |
 | 3956 | Maximum Sum of M Non-Overlapping Subarrays I | H | `worst-delay-each-hour` | concept |
 | 3957 | Maximum Sum of M Non-Overlapping Subarrays II | H | `worst-delay-each-hour` | concept |
 
-## Heaps and priority queues — `heaps-and-priority-queues` · 145 / 145 landed
+## Heaps and priority queues — `heaps-and-priority-queues` · 144 / 144 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 23 | Merge k Sorted Lists ⓦ | H | `cheapest-delivery` | concept |
+| 23 | Merge k Sorted Lists ⓦ | H | `running-middle-reading` | concept |
 | 264 | Ugly Number II ⓦ | M | `cheapest-delivery` | concept |
-| 295 | Find Median from Data Stream ⓦ | H | `cheapest-delivery` | concept |
+| 295 | Find Median from Data Stream ⓦ | H | `running-middle-reading` | direct |
 | 347 | Top K Frequent Elements ⓦ | M | `top-searches-today` | direct |
 | 355 | Design Twitter ⓦ | M | `cheapest-delivery` | concept |
-| 358 | Rearrange String k Distance Apart 🔒 ⓦ | H | `cheapest-delivery` | concept |
+| 358 | Rearrange String k Distance Apart 🔒 ⓦ | H | `running-middle-reading` | concept |
 | 373 | Find K Pairs with Smallest Sums ⓦ | M | `cheapest-delivery` | concept |
 | 378 | Kth Smallest Element in a Sorted Matrix ⓦ | M | `cheapest-delivery` | concept |
-| 407 | Trapping Rain Water II ⓦ | H | `cheapest-delivery` | concept |
-| 420 | Strong Password Checker ⓦ | H | `cheapest-delivery` | concept |
+| 407 | Trapping Rain Water II ⓦ | H | `running-middle-reading` | concept |
+| 420 | Strong Password Checker ⓦ | H | `running-middle-reading` | concept |
 | 451 | Sort Characters By Frequency ⓦ | M | `top-searches-today` | direct |
-| 480 | Sliding Window Median ⓦ | H | `cheapest-delivery` | concept |
-| 502 | IPO ⓦ | H | `cheapest-delivery` | concept |
+| 480 | Sliding Window Median ⓦ | H | `running-middle-reading` | direct |
+| 502 | IPO ⓦ | H | `running-middle-reading` | concept |
 | 506 | Relative Ranks ⓦ | E | `kth-loudest-so-far` | concept |
 | 621 | Task Scheduler ⓦ | M | `cheapest-delivery` | concept |
-| 630 | Course Schedule III ⓦ | H | `cheapest-delivery` | concept |
-| 632 | Smallest Range Covering Elements from K Lists ⓦ | H | `cheapest-delivery` | concept |
+| 630 | Course Schedule III ⓦ | H | `running-middle-reading` | concept |
+| 632 | Smallest Range Covering Elements from K Lists ⓦ | H | `running-middle-reading` | concept |
 | 658 | Find K Closest Elements ⓦ | M | `cheapest-delivery` | concept |
 | 659 | Split Array into Consecutive Subsequences ⓦ | M | `cheapest-delivery` | concept |
-| 675 | Cut Off Trees for Golf Event ⓦ | H | `cheapest-delivery` | concept |
+| 675 | Cut Off Trees for Golf Event ⓦ | H | `running-middle-reading` | concept |
 | 692 | Top K Frequent Words ⓦ | M | `top-searches-today` | direct |
 | 703 | Kth Largest Element in a Stream ⓦ | E | `kth-loudest-so-far` | direct |
-| 759 | Employee Free Time 🔒 ⓦ | H | `cheapest-delivery` | concept |
+| 759 | Employee Free Time 🔒 ⓦ | H | `running-middle-reading` | concept |
 | 767 | Reorganize String ⓦ | M | `cheapest-delivery` | concept |
 | 786 | K-th Smallest Prime Fraction ⓦ | M | `cheapest-delivery` | concept |
 | 855 | Exam Room ⓦ | M | `cheapest-delivery` | concept |
-| 857 | Minimum Cost to Hire K Workers ⓦ | H | `cheapest-delivery` | concept |
-| 871 | Minimum Number of Refueling Stops ⓦ | H | `cheapest-delivery` | concept |
+| 857 | Minimum Cost to Hire K Workers ⓦ | H | `running-middle-reading` | concept |
+| 871 | Minimum Number of Refueling Stops ⓦ | H | `running-middle-reading` | concept |
 | 912 | Sort an Array ⓦ | M | `cheapest-delivery` | concept |
 | 973 | K Closest Points to Origin ⓦ | M | `nearest-points` | direct |
 | 1046 | Last Stone Weight ⓦ | E | `smash-the-stones` | direct |
@@ -1069,25 +1067,25 @@
 | 1057 | Campus Bikes 🔒 ⓦ | M | `cheapest-delivery` | concept |
 | 1086 | High Five 🔒 ⓦ | E | `kth-loudest-so-far` | concept |
 | 1167 | Minimum Cost to Connect Sticks 🔒 ⓦ | M | `cheapest-delivery` | concept |
-| 1183 | Maximum Number of Ones 🔒 ⓦ | H | `cheapest-delivery` | concept |
-| 1199 | Minimum Time to Build Blocks 🔒 ⓦ | H | `cheapest-delivery` | concept |
-| 1263 | Minimum Moves to Move a Box to Their Target Location ⓦ | H | `cheapest-delivery` | concept |
+| 1183 | Maximum Number of Ones 🔒 ⓦ | H | `running-middle-reading` | concept |
+| 1199 | Minimum Time to Build Blocks 🔒 ⓦ | H | `running-middle-reading` | concept |
+| 1263 | Minimum Moves to Move a Box to Their Target Location ⓦ | H | `running-middle-reading` | concept |
 | 1337 | The K Weakest Rows in a Matrix ⓦ | E | `kth-loudest-so-far` | concept |
 | 1338 | Reduce Array Size to The Half ⓦ | M | `cheapest-delivery` | concept |
 | 1353 | Maximum Number of Events That Can Be Attended ⓦ | M | `cheapest-delivery` | concept |
-| 1354 | Construct Target Array With Multiple Sums ⓦ | H | `cheapest-delivery` | concept |
-| 1383 | Maximum Performance of a Team ⓦ | H | `cheapest-delivery` | concept |
-| 1388 | Pizza With 3n Slices ⓦ | H | `cheapest-delivery` | concept |
+| 1354 | Construct Target Array With Multiple Sums ⓦ | H | `running-middle-reading` | concept |
+| 1383 | Maximum Performance of a Team ⓦ | H | `running-middle-reading` | concept |
+| 1388 | Pizza With 3n Slices ⓦ | H | `running-middle-reading` | concept |
 | 1405 | Longest Happy String ⓦ | M | `cheapest-delivery` | concept |
 | 1424 | Diagonal Traverse II ⓦ | M | `cheapest-delivery` | concept |
-| 1439 | Find the Kth Smallest Sum of a Matrix With Sorted Rows ⓦ | H | `cheapest-delivery` | concept |
+| 1439 | Find the Kth Smallest Sum of a Matrix With Sorted Rows ⓦ | H | `running-middle-reading` | concept |
 | 1464 | Maximum Product of Two Elements in an Array ⓦ | E | `kth-loudest-so-far` | concept |
 | 1488 | Avoid Flood in The City ⓦ | M | `cheapest-delivery` | concept |
 | 1500 | Design a File Sharing System 🔒 ⓦ | M | `cheapest-delivery` | concept |
-| 1606 | Find Servers That Handled Most Number of Requests ⓦ | H | `cheapest-delivery` | concept |
+| 1606 | Find Servers That Handled Most Number of Requests ⓦ | H | `running-middle-reading` | concept |
 | 1642 | Furthest Building You Can Reach ⓦ | M | `cheapest-delivery` | concept |
 | 1648 | Sell Diminishing-Valued Colored Balls ⓦ | M | `cheapest-delivery` | concept |
-| 1675 | Minimize Deviation in Array ⓦ | H | `cheapest-delivery` | concept |
+| 1675 | Minimize Deviation in Array ⓦ | H | `running-middle-reading` | concept |
 | 1686 | Stone Game VI ⓦ | M | `cheapest-delivery` | concept |
 | 1705 | Maximum Number of Eaten Apples ⓦ | M | `cheapest-delivery` | concept |
 | 1738 | Find Kth Largest XOR Coordinate Value ⓦ | M | `cheapest-delivery` | concept |
@@ -1096,10 +1094,9 @@
 | 1801 | Number of Orders in the Backlog ⓦ | M | `cheapest-delivery` | concept |
 | 1834 | Single-Threaded CPU ⓦ | M | `cheapest-delivery` | concept |
 | 1845 | Seat Reservation Manager ⓦ | M | `cheapest-delivery` | concept |
-| 1851 | Minimum Interval to Include Each Query ⓦ | H | `cheapest-delivery` | concept |
 | 1878 | Get Biggest Three Rhombus Sums in a Grid ⓦ | M | `cheapest-delivery` | concept |
 | 1882 | Process Tasks Using Servers ⓦ | M | `cheapest-delivery` | concept |
-| 1912 | Design Movie Rental System ⓦ | H | `cheapest-delivery` | concept |
+| 1912 | Design Movie Rental System ⓦ | H | `running-middle-reading` | concept |
 | 1942 | The Number of the Smallest Unoccupied Chair ⓦ | M | `cheapest-delivery` | concept |
 | 1962 | Remove Stones to Minimize the Total ⓦ | M | `cheapest-delivery` | concept |
 | 1985 | Find the Kth Largest Integer in the Array ⓦ | M | `cheapest-delivery` | concept |
@@ -1107,56 +1104,56 @@
 | 2034 | Stock Price Fluctuation  ⓦ | M | `cheapest-delivery` | concept |
 | 2054 | Two Best Non-Overlapping Events ⓦ | M | `cheapest-delivery` | concept |
 | 2099 | Find Subsequence of Length K With the Largest Sum ⓦ | E | `kth-loudest-so-far` | concept |
-| 2102 | Sequentially Ordinal Rank Tracker ⓦ | H | `cheapest-delivery` | concept |
+| 2102 | Sequentially Ordinal Rank Tracker ⓦ | H | `running-middle-reading` | concept |
 | 2146 | K Highest Ranked Items Within a Price Range ⓦ | M | `cheapest-delivery` | concept |
-| 2163 | Minimum Difference in Sums After Removal of Elements ⓦ | H | `cheapest-delivery` | concept |
+| 2163 | Minimum Difference in Sums After Removal of Elements ⓦ | H | `running-middle-reading` | concept |
 | 2182 | Construct String With Repeat Limit ⓦ | M | `cheapest-delivery` | concept |
 | 2208 | Minimum Operations to Halve Array Sum ⓦ | M | `cheapest-delivery` | concept |
 | 2231 | Largest Number After Digit Swaps by Parity ⓦ | E | `kth-loudest-so-far` | concept |
 | 2233 | Maximum Product After K Increments ⓦ | M | `cheapest-delivery` | concept |
-| 2254 | Design Video Sharing Platform 🔒 ⓦ | H | `cheapest-delivery` | concept |
-| 2263 | Make Array Non-decreasing or Non-increasing 🔒 ⓦ | H | `cheapest-delivery` | concept |
+| 2254 | Design Video Sharing Platform 🔒 ⓦ | H | `running-middle-reading` | concept |
+| 2263 | Make Array Non-decreasing or Non-increasing 🔒 ⓦ | H | `running-middle-reading` | concept |
 | 2285 | Maximum Total Importance of Roads ⓦ | M | `cheapest-delivery` | concept |
 | 2333 | Minimum Sum of Squared Difference ⓦ | M | `cheapest-delivery` | concept |
 | 2335 | Minimum Amount of Time to Fill Cups ⓦ | E | `kth-loudest-so-far` | concept |
 | 2336 | Smallest Number in Infinite Set ⓦ | M | `cheapest-delivery` | concept |
 | 2342 | Max Sum of a Pair With Equal Sum of Digits ⓦ | M | `cheapest-delivery` | concept |
 | 2343 | Query Kth Smallest Trimmed Number ⓦ | M | `cheapest-delivery` | concept |
-| 2344 | Minimum Deletions to Make Array Divisible ⓦ | H | `cheapest-delivery` | concept |
+| 2344 | Minimum Deletions to Make Array Divisible ⓦ | H | `running-middle-reading` | concept |
 | 2349 | Design a Number Container System ⓦ | M | `cheapest-delivery` | concept |
 | 2353 | Design a Food Rating System ⓦ | M | `cheapest-delivery` | concept |
 | 2357 | Make Array Zero by Subtracting Equal Amounts ⓦ | E | `kth-loudest-so-far` | concept |
-| 2386 | Find the K-Sum of an Array ⓦ | H | `cheapest-delivery` | concept |
-| 2402 | Meeting Rooms III ⓦ | H | `cheapest-delivery` | concept |
+| 2386 | Find the K-Sum of an Array ⓦ | H | `running-middle-reading` | concept |
+| 2402 | Meeting Rooms III ⓦ | H | `running-middle-reading` | concept |
 | 2456 | Most Popular Video Creator ⓦ | M | `cheapest-delivery` | concept |
 | 2462 | Total Cost to Hire K Workers ⓦ | M | `cheapest-delivery` | concept |
 | 2497 | Maximum Star Sum of a Graph ⓦ | M | `cheapest-delivery` | concept |
 | 2500 | Delete Greatest Value in Each Row ⓦ | E | `kth-loudest-so-far` | concept |
 | 2512 | Reward Top K Students ⓦ | M | `cheapest-delivery` | concept |
 | 2530 | Maximal Score After Applying K Operations ⓦ | M | `cheapest-delivery` | concept |
-| 2532 | Time to Cross a Bridge ⓦ | H | `cheapest-delivery` | concept |
+| 2532 | Time to Cross a Bridge ⓦ | H | `running-middle-reading` | concept |
 | 2542 | Maximum Subsequence Score ⓦ | M | `cheapest-delivery` | concept |
-| 2551 | Put Marbles in Bags ⓦ | H | `cheapest-delivery` | concept |
+| 2551 | Put Marbles in Bags ⓦ | H | `running-middle-reading` | concept |
 | 2558 | Take Gifts From the Richest Pile ⓦ | E | `kth-loudest-so-far` | concept |
 | 2593 | Find Score of an Array After Marking All Elements ⓦ | M | `cheapest-delivery` | concept |
 | 2599 | Make the Prefix Sum Non-negative 🔒 ⓦ | M | `cheapest-delivery` | concept |
 | 2611 | Mice and Cheese ⓦ | M | `cheapest-delivery` | concept |
 | 2679 | Sum in a Matrix ⓦ | M | `cheapest-delivery` | concept |
-| 2931 | Maximum Spending After Buying Items ⓦ | H | `cheapest-delivery` | concept |
-| 2973 | Find Number of Coins to Place in Tree Nodes ⓦ | H | `cheapest-delivery` | concept |
+| 2931 | Maximum Spending After Buying Items ⓦ | H | `running-middle-reading` | concept |
+| 2973 | Find Number of Coins to Place in Tree Nodes ⓦ | H | `running-middle-reading` | concept |
 | 2974 | Minimum Number Game ⓦ | E | `kth-loudest-so-far` | concept |
-| 3013 | Divide an Array Into Subarrays With Minimum Cost II ⓦ | H | `cheapest-delivery` | concept |
-| 3049 | Earliest Second to Mark Indices II ⓦ | H | `cheapest-delivery` | concept |
+| 3013 | Divide an Array Into Subarrays With Minimum Cost II ⓦ | H | `running-middle-reading` | concept |
+| 3049 | Earliest Second to Mark Indices II ⓦ | H | `running-middle-reading` | concept |
 | 3066 | Minimum Operations to Exceed Threshold Value II ⓦ | M | `cheapest-delivery` | concept |
 | 3080 | Mark Elements on Array by Performing Queries ⓦ | M | `cheapest-delivery` | concept |
 | 3081 | Replace Question Marks in String to Minimize Its Value ⓦ | M | `cheapest-delivery` | concept |
 | 3092 | Most Frequent IDs ⓦ | M | `cheapest-delivery` | concept |
 | 3264 | Final Array State After K Multiplication Operations I ⓦ | E | `kth-loudest-so-far` | concept |
-| 3266 | Final Array State After K Multiplication Operations II ⓦ | H | `cheapest-delivery` | concept |
+| 3266 | Final Array State After K Multiplication Operations II ⓦ | H | `running-middle-reading` | concept |
 | 3275 | K-th Nearest Obstacle Queries ⓦ | M | `cheapest-delivery` | concept |
 | 3296 | Minimum Number of Seconds to Make Mountain Height Zero ⓦ | M | `cheapest-delivery` | concept |
 | 3318 | Find X-Sum of All K-Long Subarrays I ⓦ | E | `kth-loudest-so-far` | concept |
-| 3321 | Find X-Sum of All K-Long Subarrays II ⓦ | H | `cheapest-delivery` | concept |
+| 3321 | Find X-Sum of All K-Long Subarrays II ⓦ | H | `running-middle-reading` | concept |
 | 3362 | Zero Array Transformation III ⓦ | M | `cheapest-delivery` | concept |
 | 3391 | Design a 3D Binary Matrix with Efficient Layer Tracking 🔒 ⓦ | M | `cheapest-delivery` | concept |
 | 3408 | Design Task Manager ⓦ | M | `cheapest-delivery` | concept |
@@ -1164,10 +1161,10 @@
 | 3462 | Maximum Sum With at Most K Elements ⓦ | M | `cheapest-delivery` | concept |
 | 3476 | Maximize Profit from Task Assignment 🔒 ⓦ | M | `cheapest-delivery` | concept |
 | 3478 | Choose K Elements With Maximum Sum ⓦ | M | `cheapest-delivery` | concept |
-| 3505 | Minimum Operations to Make Elements Within K Subarrays Equal ⓦ | H | `cheapest-delivery` | concept |
-| 3506 | Find Time Required to Eliminate Bacterial Strains 🔒 ⓦ | H | `cheapest-delivery` | concept |
+| 3505 | Minimum Operations to Make Elements Within K Subarrays Equal ⓦ | H | `running-middle-reading` | concept |
+| 3506 | Find Time Required to Eliminate Bacterial Strains 🔒 ⓦ | H | `running-middle-reading` | concept |
 | 3507 | Minimum Pair Removal to Sort Array I ⓦ | E | `kth-loudest-so-far` | concept |
-| 3510 | Minimum Pair Removal to Sort Array II ⓦ | H | `cheapest-delivery` | concept |
+| 3510 | Minimum Pair Removal to Sort Array II ⓦ | H | `running-middle-reading` | concept |
 | 3572 | Maximize Y‑Sum by Picking a Triplet of Distinct X‑Values | M | `cheapest-delivery` | concept |
 | 3645 | Maximum Total from Optimal Activation Order | M | `cheapest-delivery` | concept |
 | 3711 | Maximum Transactions Without Negative Balance 🔒 | M | `cheapest-delivery` | concept |
@@ -1184,19 +1181,19 @@
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 95 | Unique Binary Search Trees II ⓦ | M | `kth-lowest-ticket` | concept |
 | 96 | Unique Binary Search Trees ⓦ | M | `kth-lowest-ticket` | concept |
 | 98 | Validate Binary Search Tree ⓦ | M | `is-a-search-tree` | direct |
 | 99 | Recover Binary Search Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 108 | Convert Sorted Array to Binary Search Tree ⓦ | E | `nearest-locker-number` | concept |
 | 109 | Convert Sorted List to Binary Search Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 173 | Binary Search Tree Iterator ⓦ | M | `kth-lowest-ticket` | direct |
-| 220 | Contains Duplicate III ⓦ | H | `kth-lowest-ticket` | concept |
+| 219 | Contains Duplicate II ⓦ | E | `near-duplicate-readings` | direct |
+| 220 | Contains Duplicate III ⓦ | H | `near-duplicate-readings` | direct |
 | 230 | Kth Smallest Element in a BST ⓦ | M | `kth-lowest-ticket` | direct |
 | 270 | Closest Binary Search Tree Value 🔒 ⓦ | E | `nearest-locker-number` | direct |
 | 285 | Inorder Successor in BST 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 333 | Largest BST Subtree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 363 | Max Sum of Rectangle No Larger Than K ⓦ | H | `kth-lowest-ticket` | concept |
+| 363 | Max Sum of Rectangle No Larger Than K ⓦ | H | `near-duplicate-readings` | concept |
 | 449 | Serialize and Deserialize BST ⓦ | M | `kth-lowest-ticket` | concept |
 | 450 | Delete Node in a BST ⓦ | M | `kth-lowest-ticket` | concept |
 | 497 | Random Point in Non-overlapping Rectangles ⓦ | M | `kth-lowest-ticket` | concept |
@@ -1215,27 +1212,27 @@
 | 1038 | Binary Search Tree to Greater Sum Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 1305 | All Elements in Two Binary Search Trees ⓦ | M | `kth-lowest-ticket` | concept |
 | 1348 | Tweet Counts Per Frequency ⓦ | M | `kth-lowest-ticket` | concept |
-| 1373 | Maximum Sum BST in Binary Tree ⓦ | H | `kth-lowest-ticket` | concept |
+| 1373 | Maximum Sum BST in Binary Tree ⓦ | H | `near-duplicate-readings` | concept |
 | 1382 | Balance a Binary Search Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 1418 | Display Table of Food Orders in a Restaurant ⓦ | M | `kth-lowest-ticket` | concept |
 | 1818 | Minimum Absolute Sum Difference ⓦ | M | `kth-lowest-ticket` | concept |
-| 1847 | Closest Room ⓦ | H | `kth-lowest-ticket` | concept |
+| 1847 | Closest Room ⓦ | H | `near-duplicate-readings` | concept |
 | 1902 | Depth of BST Given Insertion Order 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 1932 | Merge BSTs to Create Single BST ⓦ | H | `kth-lowest-ticket` | concept |
-| 1956 | Minimum Time For K Virus Variants to Spread 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
+| 1932 | Merge BSTs to Create Single BST ⓦ | H | `near-duplicate-readings` | concept |
+| 1956 | Minimum Time For K Virus Variants to Spread 🔒 ⓦ | H | `near-duplicate-readings` | concept |
 | 2021 | Brightest Position on Street 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 2035 | Partition Array Into Two Arrays to Minimize Sum Difference ⓦ | H | `kth-lowest-ticket` | concept |
-| 2251 | Number of Flowers in Full Bloom ⓦ | H | `kth-lowest-ticket` | concept |
+| 2035 | Partition Array Into Two Arrays to Minimize Sum Difference ⓦ | H | `near-duplicate-readings` | concept |
+| 2251 | Number of Flowers in Full Bloom ⓦ | H | `near-duplicate-readings` | concept |
 | 2363 | Merge Similar Items ⓦ | E | `nearest-locker-number` | concept |
 | 2476 | Closest Nodes Queries in a Binary Search Tree ⓦ | M | `kth-lowest-ticket` | concept |
-| 2613 | Beautiful Pairs 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
-| 2713 | Maximum Strictly Increasing Cells in a Matrix ⓦ | H | `kth-lowest-ticket` | concept |
+| 2613 | Beautiful Pairs 🔒 ⓦ | H | `near-duplicate-readings` | concept |
+| 2713 | Maximum Strictly Increasing Cells in a Matrix ⓦ | H | `near-duplicate-readings` | concept |
 | 2817 | Minimum Absolute Difference Between Elements With Constraint ⓦ | M | `kth-lowest-ticket` | concept |
 | 3073 | Maximum Increasing Triplet Value 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 3102 | Minimize Manhattan Distances ⓦ | H | `kth-lowest-ticket` | concept |
-| 3244 | Shortest Distance After Road Addition Queries II ⓦ | H | `kth-lowest-ticket` | concept |
-| 3526 | Range XOR Queries with Subarray Reversals 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
-| 3590 | Kth Smallest Path XOR Sum | H | `kth-lowest-ticket` | concept |
+| 3102 | Minimize Manhattan Distances ⓦ | H | `near-duplicate-readings` | concept |
+| 3244 | Shortest Distance After Road Addition Queries II ⓦ | H | `near-duplicate-readings` | concept |
+| 3526 | Range XOR Queries with Subarray Reversals 🔒 ⓦ | H | `near-duplicate-readings` | concept |
+| 3590 | Kth Smallest Path XOR Sum | H | `near-duplicate-readings` | concept |
 | 3672 | Sum of Weighted Modes in Subarrays 🔒 | M | `kth-lowest-ticket` | concept |
 | 3831 | Median of a Binary Search Tree Level 🔒 | M | `kth-lowest-ticket` | concept |
 
@@ -1246,13 +1243,13 @@
 | 2 | Add Two Numbers ⓦ | M | `both-ends-playlist` | concept |
 | 19 | Remove Nth Node From End of List ⓦ | M | `drop-from-the-end` | direct |
 | 21 | Merge Two Sorted Lists ⓦ | E | `merge-two-queues-of-orders` | direct |
-| 24 | Swap Nodes in Pairs ⓦ | M | `both-ends-playlist` | concept |
-| 25 | Reverse Nodes in k-Group ⓦ | H | `both-ends-playlist` | concept |
+| 24 | Swap Nodes in Pairs ⓦ | M | `reverse-in-batches` | direct |
+| 25 | Reverse Nodes in k-Group ⓦ | H | `reverse-in-batches` | direct |
 | 61 | Rotate List ⓦ | M | `both-ends-playlist` | concept |
 | 82 | Remove Duplicates from Sorted List II ⓦ | M | `both-ends-playlist` | concept |
 | 83 | Remove Duplicates from Sorted List ⓦ | E | `merge-two-queues-of-orders` | concept |
 | 86 | Partition List ⓦ | M | `both-ends-playlist` | concept |
-| 92 | Reverse Linked List II ⓦ | M | `both-ends-playlist` | concept |
+| 92 | Reverse Linked List II ⓦ | M | `reverse-in-batches` | direct |
 | 116 | Populating Next Right Pointers in Each Node ⓦ | M | `both-ends-playlist` | concept |
 | 117 | Populating Next Right Pointers in Each Node II ⓦ | M | `both-ends-playlist` | concept |
 | 138 | Copy List with Random Pointer ⓦ | M | `both-ends-playlist` | concept |
@@ -1271,9 +1268,9 @@
 | 369 | Plus One Linked List 🔒 ⓦ | M | `both-ends-playlist` | concept |
 | 382 | Linked List Random Node ⓦ | M | `both-ends-playlist` | concept |
 | 430 | Flatten a Multilevel Doubly Linked List ⓦ | M | `both-ends-playlist` | concept |
-| 432 | All O`one Data Structure ⓦ | H | `both-ends-playlist` | concept |
+| 432 | All O`one Data Structure ⓦ | H | `reverse-in-batches` | concept |
 | 457 | Circular Array Loop ⓦ | M | `both-ends-playlist` | concept |
-| 460 | LFU Cache ⓦ | H | `both-ends-playlist` | concept |
+| 460 | LFU Cache ⓦ | H | `reverse-in-batches` | concept |
 | 707 | Design Linked List ⓦ | M | `both-ends-playlist` | concept |
 | 708 | Insert into a Sorted Circular Linked List 🔒 ⓦ | M | `both-ends-playlist` | concept |
 | 725 | Split Linked List in Parts ⓦ | M | `both-ends-playlist` | concept |
@@ -1281,7 +1278,7 @@
 | 876 | Middle of the Linked List ⓦ | E | `both-ends-playlist` | direct |
 | 957 | Prison Cells After N Days ⓦ | M | `both-ends-playlist` | concept |
 | 1171 | Remove Zero Sum Consecutive Nodes from Linked List ⓦ | M | `both-ends-playlist` | concept |
-| 1206 | Design Skiplist ⓦ | H | `both-ends-playlist` | concept |
+| 1206 | Design Skiplist ⓦ | H | `reverse-in-batches` | concept |
 | 1290 | Convert Binary Number in a Linked List to Integer ⓦ | E | `merge-two-queues-of-orders` | concept |
 | 1367 | Linked List in Binary Tree ⓦ | M | `both-ends-playlist` | concept |
 | 1474 | Delete N Nodes After M Nodes of a Linked List 🔒 ⓦ | E | `merge-two-queues-of-orders` | concept |
@@ -1363,114 +1360,113 @@
 | 375 | Guess Number Higher or Lower II ⓦ | M | `last-token-wins` | concept |
 | 464 | Can I Win ⓦ | M | `last-token-wins` | direct |
 | 486 | Predict the Winner ⓦ | M | `last-token-wins` | direct |
-| 810 | Chalkboard XOR Game ⓦ | H | `last-token-wins` | concept |
-| 843 | Guess the Word ⓦ | H | `last-token-wins` | concept |
-| 877 | Stone Game ⓦ | M | `last-token-wins` | concept |
+| 810 | Chalkboard XOR Game ⓦ | H | `take-one-two-or-three` | concept |
+| 843 | Guess the Word ⓦ | H | `take-one-two-or-three` | concept |
+| 877 | Stone Game ⓦ | M | `take-one-two-or-three` | direct |
 | 1025 | Divisor Game ⓦ | E | `last-token-wins` | direct |
-| 1140 | Stone Game II ⓦ | M | `last-token-wins` | concept |
-| 1406 | Stone Game III ⓦ | H | `last-token-wins` | concept |
+| 1140 | Stone Game II ⓦ | M | `take-one-two-or-three` | direct |
+| 1406 | Stone Game III ⓦ | H | `take-one-two-or-three` | direct |
 | 1510 | Stone Game IV ⓦ | H | `last-token-wins` | direct |
 | 1561 | Maximum Number of Coins You Can Get ⓦ | M | `last-token-wins` | concept |
-| 1563 | Stone Game V ⓦ | H | `last-token-wins` | concept |
+| 1563 | Stone Game V ⓦ | H | `take-one-two-or-three` | concept |
 | 1690 | Stone Game VII ⓦ | M | `last-token-wins` | concept |
-| 1872 | Stone Game VIII ⓦ | H | `last-token-wins` | concept |
+| 1872 | Stone Game VIII ⓦ | H | `take-one-two-or-three` | concept |
 | 1908 | Game of Nim 🔒 ⓦ | M | `last-token-wins` | concept |
 | 1927 | Sum Game ⓦ | M | `last-token-wins` | concept |
-| 2005 | Subtree Removal Game with Fibonacci Tree 🔒 ⓦ | H | `last-token-wins` | concept |
+| 2005 | Subtree Removal Game with Fibonacci Tree 🔒 ⓦ | H | `take-one-two-or-three` | concept |
 | 2029 | Stone Game IX ⓦ | M | `last-token-wins` | concept |
 | 2038 | Remove Colored Pieces if Both Neighbors are the Same Color ⓦ | M | `last-token-wins` | concept |
-| 2868 | The Wording Game 🔒 ⓦ | H | `last-token-wins` | concept |
+| 2868 | The Wording Game 🔒 ⓦ | H | `take-one-two-or-three` | concept |
 | 3222 | Find the Winning Player in Coin Game ⓦ | E | `the-number-game` | concept |
 | 3227 | Vowels Game in a String ⓦ | M | `last-token-wins` | concept |
-| 3283 | Maximum Number of Moves to Kill All Pawns ⓦ | H | `last-token-wins` | concept |
+| 3283 | Maximum Number of Moves to Kill All Pawns ⓦ | H | `take-one-two-or-three` | concept |
 | 3627 | Maximum Median Sum of Subsequences of Size 3 | M | `last-token-wins` | concept |
 | 3828 | Final Element After Subarray Deletions | M | `last-token-wins` | concept |
 
-## Backtracking — `backtracking` · 101 / 101 landed
+## Backtracking — `backtracking` · 100 / 100 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 17 | Letter Combinations of a Phone Number ⓦ | M | `spend-it-exactly` | concept |
-| 37 | Sudoku Solver ⓦ | H | `spend-it-exactly` | concept |
+| 37 | Sudoku Solver ⓦ | H | `words-on-the-letter-grid` | concept |
 | 39 | Combination Sum ⓦ | M | `spend-it-exactly` | direct |
 | 40 | Combination Sum II ⓦ | M | `spend-it-exactly` | concept |
 | 46 | Permutations ⓦ | M | `spend-it-exactly` | concept |
 | 47 | Permutations II ⓦ | M | `spend-it-exactly` | concept |
-| 51 | N-Queens ⓦ | H | `spend-it-exactly` | concept |
-| 52 | N-Queens II ⓦ | H | `spend-it-exactly` | concept |
+| 51 | N-Queens ⓦ | H | `words-on-the-letter-grid` | concept |
+| 52 | N-Queens II ⓦ | H | `words-on-the-letter-grid` | concept |
 | 77 | Combinations ⓦ | M | `spend-it-exactly` | concept |
 | 78 | Subsets ⓦ | M | `every-subset` | direct |
-| 79 | Word Search ⓦ | M | `spend-it-exactly` | concept |
 | 89 | Gray Code ⓦ | M | `spend-it-exactly` | concept |
 | 90 | Subsets II ⓦ | M | `spend-it-exactly` | concept |
 | 93 | Restore IP Addresses ⓦ | M | `spend-it-exactly` | concept |
 | 113 | Path Sum II ⓦ | M | `spend-it-exactly` | concept |
-| 126 | Word Ladder II ⓦ | H | `spend-it-exactly` | concept |
+| 126 | Word Ladder II ⓦ | H | `words-on-the-letter-grid` | concept |
 | 131 | Palindrome Partitioning ⓦ | M | `spend-it-exactly` | concept |
 | 216 | Combination Sum III ⓦ | M | `spend-it-exactly` | concept |
 | 254 | Factor Combinations 🔒 ⓦ | M | `spend-it-exactly` | concept |
 | 257 | Binary Tree Paths ⓦ | E | `root-to-leaf-paths` | direct |
 | 267 | Palindrome Permutation II 🔒 ⓦ | M | `spend-it-exactly` | concept |
-| 282 | Expression Add Operators ⓦ | H | `spend-it-exactly` | concept |
+| 282 | Expression Add Operators ⓦ | H | `words-on-the-letter-grid` | concept |
 | 291 | Word Pattern II 🔒 ⓦ | M | `spend-it-exactly` | concept |
-| 301 | Remove Invalid Parentheses ⓦ | H | `spend-it-exactly` | concept |
+| 301 | Remove Invalid Parentheses ⓦ | H | `words-on-the-letter-grid` | concept |
 | 306 | Additive Number ⓦ | M | `spend-it-exactly` | concept |
 | 320 | Generalized Abbreviation 🔒 ⓦ | M | `spend-it-exactly` | concept |
 | 351 | Android Unlock Patterns 🔒 ⓦ | M | `spend-it-exactly` | concept |
 | 357 | Count Numbers with Unique Digits ⓦ | M | `spend-it-exactly` | concept |
 | 401 | Binary Watch ⓦ | E | `root-to-leaf-paths` | concept |
-| 411 | Minimum Unique Word Abbreviation 🔒 ⓦ | H | `spend-it-exactly` | concept |
-| 465 | Optimal Account Balancing 🔒 ⓦ | H | `spend-it-exactly` | concept |
+| 411 | Minimum Unique Word Abbreviation 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
+| 465 | Optimal Account Balancing 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 473 | Matchsticks to Square ⓦ | M | `spend-it-exactly` | concept |
-| 489 | Robot Room Cleaner 🔒 ⓦ | H | `spend-it-exactly` | concept |
+| 489 | Robot Room Cleaner 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 491 | Non-decreasing Subsequences ⓦ | M | `spend-it-exactly` | concept |
 | 494 | Target Sum ⓦ | M | `spend-it-exactly` | concept |
 | 526 | Beautiful Arrangement ⓦ | M | `spend-it-exactly` | concept |
 | 638 | Shopping Offers ⓦ | M | `spend-it-exactly` | concept |
-| 679 | 24 Game ⓦ | H | `spend-it-exactly` | concept |
+| 679 | 24 Game ⓦ | H | `words-on-the-letter-grid` | concept |
 | 681 | Next Closest Time 🔒 ⓦ | M | `spend-it-exactly` | concept |
-| 691 | Stickers to Spell Word ⓦ | H | `spend-it-exactly` | concept |
+| 691 | Stickers to Spell Word ⓦ | H | `words-on-the-letter-grid` | concept |
 | 698 | Partition to K Equal Sum Subsets ⓦ | M | `spend-it-exactly` | concept |
 | 756 | Pyramid Transition Matrix ⓦ | M | `spend-it-exactly` | concept |
 | 784 | Letter Case Permutation ⓦ | M | `spend-it-exactly` | concept |
-| 805 | Split Array With Same Average ⓦ | H | `spend-it-exactly` | concept |
+| 805 | Split Array With Same Average ⓦ | H | `words-on-the-letter-grid` | concept |
 | 816 | Ambiguous Coordinates ⓦ | M | `spend-it-exactly` | concept |
 | 842 | Split Array into Fibonacci Sequence ⓦ | M | `spend-it-exactly` | concept |
 | 949 | Largest Time for Given Digits ⓦ | M | `spend-it-exactly` | concept |
-| 956 | Tallest Billboard ⓦ | H | `spend-it-exactly` | concept |
+| 956 | Tallest Billboard ⓦ | H | `words-on-the-letter-grid` | concept |
 | 967 | Numbers With Same Consecutive Differences ⓦ | M | `spend-it-exactly` | concept |
 | 988 | Smallest String Starting From Leaf ⓦ | M | `spend-it-exactly` | concept |
-| 996 | Number of Squareful Arrays ⓦ | H | `spend-it-exactly` | concept |
+| 996 | Number of Squareful Arrays ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1079 | Letter Tile Possibilities ⓦ | M | `spend-it-exactly` | concept |
-| 1088 | Confusing Number II 🔒 ⓦ | H | `spend-it-exactly` | concept |
+| 1088 | Confusing Number II 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1215 | Stepping Numbers 🔒 ⓦ | M | `spend-it-exactly` | concept |
 | 1219 | Path with Maximum Gold ⓦ | M | `spend-it-exactly` | concept |
 | 1238 | Circular Permutation in Binary Representation ⓦ | M | `spend-it-exactly` | concept |
 | 1239 | Maximum Length of a Concatenated String with Unique Characters ⓦ | M | `spend-it-exactly` | concept |
-| 1240 | Tiling a Rectangle with the Fewest Squares ⓦ | H | `spend-it-exactly` | concept |
-| 1255 | Maximum Score Words Formed by Letters ⓦ | H | `spend-it-exactly` | concept |
-| 1307 | Verbal Arithmetic Puzzle ⓦ | H | `spend-it-exactly` | concept |
+| 1240 | Tiling a Rectangle with the Fewest Squares ⓦ | H | `words-on-the-letter-grid` | concept |
+| 1255 | Maximum Score Words Formed by Letters ⓦ | H | `words-on-the-letter-grid` | concept |
+| 1307 | Verbal Arithmetic Puzzle ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1415 | The k-th Lexicographical String of All Happy Strings of Length n ⓦ | M | `spend-it-exactly` | concept |
-| 1467 | Probability of a Two Boxes Having The Same Number of Distinct Balls ⓦ | H | `spend-it-exactly` | concept |
+| 1467 | Probability of a Two Boxes Having The Same Number of Distinct Balls ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1593 | Split a String Into the Max Number of Unique Substrings ⓦ | M | `spend-it-exactly` | concept |
-| 1601 | Maximum Number of Achievable Transfer Requests ⓦ | H | `spend-it-exactly` | concept |
-| 1655 | Distribute Repeating Integers ⓦ | H | `spend-it-exactly` | concept |
+| 1601 | Maximum Number of Achievable Transfer Requests ⓦ | H | `words-on-the-letter-grid` | concept |
+| 1655 | Distribute Repeating Integers ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1718 | Construct the Lexicographically Largest Valid Sequence ⓦ | M | `spend-it-exactly` | concept |
-| 1723 | Find Minimum Time to Finish All Jobs ⓦ | H | `spend-it-exactly` | concept |
-| 1755 | Closest Subsequence Sum ⓦ | H | `spend-it-exactly` | concept |
+| 1723 | Find Minimum Time to Finish All Jobs ⓦ | H | `words-on-the-letter-grid` | concept |
+| 1755 | Closest Subsequence Sum ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1774 | Closest Dessert Cost ⓦ | M | `spend-it-exactly` | concept |
-| 1799 | Maximize Score After N Operations ⓦ | H | `spend-it-exactly` | concept |
+| 1799 | Maximize Score After N Operations ⓦ | H | `words-on-the-letter-grid` | concept |
 | 1849 | Splitting a String Into Descending Consecutive Values ⓦ | M | `spend-it-exactly` | concept |
 | 1863 | Sum of All Subset XOR Totals ⓦ | E | `root-to-leaf-paths` | concept |
 | 1980 | Find Unique Binary String ⓦ | M | `spend-it-exactly` | concept |
 | 1986 | Minimum Number of Work Sessions to Finish the Tasks ⓦ | M | `spend-it-exactly` | concept |
 | 2002 | Maximum Product of the Length of Two Palindromic Subsequences ⓦ | M | `spend-it-exactly` | concept |
-| 2014 | Longest Subsequence Repeated k Times ⓦ | H | `spend-it-exactly` | concept |
+| 2014 | Longest Subsequence Repeated k Times ⓦ | H | `words-on-the-letter-grid` | concept |
 | 2044 | Count Number of Maximum Bitwise-OR Subsets ⓦ | M | `spend-it-exactly` | concept |
 | 2048 | Next Greater Numerically Balanced Number ⓦ | M | `spend-it-exactly` | concept |
-| 2056 | Number of Valid Move Combinations On Chessboard ⓦ | H | `spend-it-exactly` | concept |
-| 2065 | Maximum Path Quality of a Graph ⓦ | H | `spend-it-exactly` | concept |
-| 2151 | Maximum Good People Based on Statements ⓦ | H | `spend-it-exactly` | concept |
+| 2056 | Number of Valid Move Combinations On Chessboard ⓦ | H | `words-on-the-letter-grid` | concept |
+| 2065 | Maximum Path Quality of a Graph ⓦ | H | `words-on-the-letter-grid` | concept |
+| 2151 | Maximum Good People Based on Statements ⓦ | H | `words-on-the-letter-grid` | concept |
 | 2152 | Minimum Number of Lines to Cover Points 🔒 ⓦ | M | `spend-it-exactly` | concept |
 | 2178 | Maximum Split of Positive Even Integers ⓦ | M | `spend-it-exactly` | concept |
 | 2212 | Maximum Points in an Archery Competition ⓦ | M | `spend-it-exactly` | concept |
@@ -1484,15 +1480,15 @@
 | 2850 | Minimum Moves to Spread Stones Over Grid ⓦ | M | `spend-it-exactly` | concept |
 | 2992 | Number of Self-Divisible Permutations 🔒 ⓦ | M | `spend-it-exactly` | concept |
 | 3211 | Generate Binary Strings Without Adjacent Zeros ⓦ | M | `spend-it-exactly` | concept |
-| 3348 | Smallest Divisible Digit Product II ⓦ | H | `spend-it-exactly` | concept |
+| 3348 | Smallest Divisible Digit Product II ⓦ | H | `words-on-the-letter-grid` | concept |
 | 3376 | Minimum Time to Break Locks I ⓦ | M | `spend-it-exactly` | concept |
 | 3437 | Permutations III 🔒 ⓦ | M | `spend-it-exactly` | concept |
-| 3646 | Next Special Palindrome Number | H | `spend-it-exactly` | concept |
+| 3646 | Next Special Palindrome Number | H | `words-on-the-letter-grid` | concept |
 | 3669 | Balanced K-Factor Decomposition | M | `spend-it-exactly` | concept |
 | 3799 | Word Squares II | M | `spend-it-exactly` | concept |
 | 3955 | Valid Binary Strings With Cost Limit | M | `spend-it-exactly` | concept |
 
-## Dynamic programming — `dynamic-programming` · 544 / 544 landed
+## Dynamic programming — `dynamic-programming` · 539 / 539 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -1512,7 +1508,6 @@
 | 120 | Triangle ⓦ | M | `fewest-coins-for-change` | concept |
 | 122 | Best Time to Buy and Sell Stock II ⓦ | M | `fewest-coins-for-change` | concept |
 | 123 | Best Time to Buy and Sell Stock III ⓦ | H | `did-you-mean` | concept |
-| 124 | Binary Tree Maximum Path Sum ⓦ | H | `did-you-mean` | concept |
 | 132 | Palindrome Partitioning II ⓦ | H | `did-you-mean` | concept |
 | 152 | Maximum Product Subarray ⓦ | M | `fewest-coins-for-change` | concept |
 | 161 | One Edit Distance 🔒 ⓦ | M | `did-you-mean` | direct |
@@ -1520,7 +1515,6 @@
 | 188 | Best Time to Buy and Sell Stock IV ⓦ | H | `did-you-mean` | concept |
 | 198 | House Robber ⓦ | M | `fewest-coins-for-change` | concept |
 | 213 | House Robber II ⓦ | M | `fewest-coins-for-change` | concept |
-| 221 | Maximal Square ⓦ | M | `fewest-coins-for-change` | concept |
 | 233 | Number of Digit One ⓦ | H | `did-you-mean` | concept |
 | 250 | Count Univalue Subtrees 🔒 ⓦ | M | `fewest-coins-for-change` | concept |
 | 256 | Paint House 🔒 ⓦ | M | `fewest-coins-for-change` | concept |
@@ -1573,7 +1567,6 @@
 | 576 | Out of Boundary Paths ⓦ | M | `fewest-coins-for-change` | concept |
 | 583 | Delete Operation for Two Strings ⓦ | M | `did-you-mean` | direct |
 | 600 | Non-negative Integers without Consecutive Ones ⓦ | H | `did-you-mean` | concept |
-| 629 | K Inverse Pairs Array ⓦ | H | `did-you-mean` | concept |
 | 634 | Find the Derangement of An Array 🔒 ⓦ | M | `fewest-coins-for-change` | concept |
 | 639 | Decode Ways II ⓦ | H | `did-you-mean` | concept |
 | 646 | Maximum Length of Pair Chain ⓦ | M | `fewest-coins-for-change` | concept |
@@ -1582,7 +1575,6 @@
 | 651 | 4 Keys Keyboard 🔒 ⓦ | M | `fewest-coins-for-change` | concept |
 | 656 | Coin Path 🔒 ⓦ | H | `did-you-mean` | concept |
 | 664 | Strange Printer ⓦ | H | `did-you-mean` | concept |
-| 687 | Longest Univalue Path ⓦ | M | `fewest-coins-for-change` | concept |
 | 688 | Knight Probability in Chessboard ⓦ | M | `fewest-coins-for-change` | concept |
 | 689 | Maximum Sum of 3 Non-Overlapping Subarrays ⓦ | H | `did-you-mean` | concept |
 | 712 | Minimum ASCII Delete Sum for Two Strings ⓦ | M | `did-you-mean` | direct |
@@ -1881,7 +1873,6 @@
 | 3183 | The Number of Ways to Make the Sum 🔒 ⓦ | M | `fewest-coins-for-change` | concept |
 | 3186 | Maximum Total Damage With Spell Casting ⓦ | M | `fewest-coins-for-change` | concept |
 | 3192 | Minimum Operations to Make Binary Array Elements Equal to One II ⓦ | M | `fewest-coins-for-change` | concept |
-| 3193 | Count the Number of Inversions ⓦ | H | `did-you-mean` | concept |
 | 3196 | Maximize Total Cost of Alternating Subarrays ⓦ | M | `fewest-coins-for-change` | concept |
 | 3201 | Find the Maximum Length of Valid Subsequence I ⓦ | M | `fewest-coins-for-change` | concept |
 | 3202 | Find the Maximum Length of Valid Subsequence II ⓦ | M | `fewest-coins-for-change` | concept |
@@ -2041,7 +2032,7 @@
 | 4108 | Minimum Cost to Make Red Nodes Connected | M | `fewest-coins-for-change` | concept |
 | 4110 | Find the Maximum Length of Valid Subsequence III 🔒 | M | `fewest-coins-for-change` | concept |
 
-## Sliding window — `sliding-window` · 121 / 121 landed
+## Sliding window — `sliding-window` · 120 / 120 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -2049,123 +2040,122 @@
 | 30 | Substring with Concatenation of All Words ⓦ | H | `worst-delay-each-hour` | concept |
 | 76 | Minimum Window Substring ⓦ | H | `worst-delay-each-hour` | concept |
 | 121 | Best Time to Buy and Sell Stock ⓦ | E | `best-day-to-sell` | direct |
-| 159 | Longest Substring with At Most Two Distinct Characters 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 209 | Minimum Size Subarray Sum ⓦ | M | `longest-unique-run` | concept |
-| 219 | Contains Duplicate II ⓦ | E | `best-run-of-days` | concept |
-| 340 | Longest Substring with At Most K Distinct Characters 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 395 | Longest Substring with At Least K Repeating Characters ⓦ | M | `longest-unique-run` | concept |
-| 424 | Longest Repeating Character Replacement ⓦ | M | `longest-unique-run` | concept |
-| 438 | Find All Anagrams in a String ⓦ | M | `longest-unique-run` | concept |
-| 567 | Permutation in String ⓦ | M | `longest-unique-run` | concept |
+| 159 | Longest Substring with At Most Two Distinct Characters 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 209 | Minimum Size Subarray Sum ⓦ | M | `longest-run-after-repaints` | concept |
+| 340 | Longest Substring with At Most K Distinct Characters 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 395 | Longest Substring with At Least K Repeating Characters ⓦ | M | `longest-run-after-repaints` | concept |
+| 424 | Longest Repeating Character Replacement ⓦ | M | `longest-run-after-repaints` | direct |
+| 438 | Find All Anagrams in a String ⓦ | M | `longest-run-after-repaints` | concept |
+| 567 | Permutation in String ⓦ | M | `longest-run-after-repaints` | concept |
 | 594 | Longest Harmonious Subsequence ⓦ | E | `best-run-of-days` | concept |
 | 643 | Maximum Average Subarray I ⓦ | E | `best-run-of-days` | direct |
-| 713 | Subarray Product Less Than K ⓦ | M | `longest-unique-run` | concept |
-| 904 | Fruit Into Baskets ⓦ | M | `longest-unique-run` | concept |
-| 930 | Binary Subarrays With Sum ⓦ | M | `longest-unique-run` | concept |
+| 713 | Subarray Product Less Than K ⓦ | M | `longest-run-after-repaints` | concept |
+| 904 | Fruit Into Baskets ⓦ | M | `longest-run-after-repaints` | concept |
+| 930 | Binary Subarrays With Sum ⓦ | M | `longest-run-after-repaints` | concept |
 | 992 | Subarrays with K Different Integers ⓦ | H | `worst-delay-each-hour` | concept |
-| 1004 | Max Consecutive Ones III ⓦ | M | `longest-unique-run` | concept |
-| 1016 | Binary String With Substrings Representing 1 To N ⓦ | M | `longest-unique-run` | concept |
-| 1040 | Moving Stones Until Consecutive II ⓦ | M | `longest-unique-run` | concept |
-| 1052 | Grumpy Bookstore Owner ⓦ | M | `longest-unique-run` | concept |
-| 1100 | Find K-Length Substrings With No Repeated Characters 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 1151 | Minimum Swaps to Group All 1's Together 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 1156 | Swap For Longest Repeated Character Substring ⓦ | M | `longest-unique-run` | concept |
+| 1004 | Max Consecutive Ones III ⓦ | M | `longest-run-after-repaints` | direct |
+| 1016 | Binary String With Substrings Representing 1 To N ⓦ | M | `longest-run-after-repaints` | concept |
+| 1040 | Moving Stones Until Consecutive II ⓦ | M | `longest-run-after-repaints` | concept |
+| 1052 | Grumpy Bookstore Owner ⓦ | M | `longest-run-after-repaints` | concept |
+| 1100 | Find K-Length Substrings With No Repeated Characters 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 1151 | Minimum Swaps to Group All 1's Together 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 1156 | Swap For Longest Repeated Character Substring ⓦ | M | `longest-run-after-repaints` | concept |
 | 1176 | Diet Plan Performance 🔒 ⓦ | E | `best-run-of-days` | concept |
-| 1208 | Get Equal Substrings Within Budget ⓦ | M | `longest-unique-run` | concept |
-| 1234 | Replace the Substring for Balanced String ⓦ | M | `longest-unique-run` | concept |
-| 1248 | Count Number of Nice Subarrays ⓦ | M | `longest-unique-run` | concept |
-| 1297 | Maximum Number of Occurrences of a Substring ⓦ | M | `longest-unique-run` | concept |
-| 1343 | Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold ⓦ | M | `longest-unique-run` | concept |
-| 1358 | Number of Substrings Containing All Three Characters ⓦ | M | `longest-unique-run` | concept |
-| 1423 | Maximum Points You Can Obtain from Cards ⓦ | M | `longest-unique-run` | concept |
-| 1456 | Maximum Number of Vowels in a Substring of Given Length ⓦ | M | `longest-unique-run` | concept |
+| 1208 | Get Equal Substrings Within Budget ⓦ | M | `longest-run-after-repaints` | concept |
+| 1234 | Replace the Substring for Balanced String ⓦ | M | `longest-run-after-repaints` | concept |
+| 1248 | Count Number of Nice Subarrays ⓦ | M | `longest-run-after-repaints` | concept |
+| 1297 | Maximum Number of Occurrences of a Substring ⓦ | M | `longest-run-after-repaints` | concept |
+| 1343 | Number of Sub-arrays of Size K and Average Greater than or Equal to Threshold ⓦ | M | `longest-run-after-repaints` | concept |
+| 1358 | Number of Substrings Containing All Three Characters ⓦ | M | `longest-run-after-repaints` | concept |
+| 1423 | Maximum Points You Can Obtain from Cards ⓦ | M | `longest-run-after-repaints` | concept |
+| 1456 | Maximum Number of Vowels in a Substring of Given Length ⓦ | M | `longest-run-after-repaints` | concept |
 | 1610 | Maximum Number of Visible Points ⓦ | H | `worst-delay-each-hour` | concept |
 | 1652 | Defuse the Bomb ⓦ | E | `best-run-of-days` | direct |
-| 1658 | Minimum Operations to Reduce X to Zero ⓦ | M | `longest-unique-run` | concept |
-| 1695 | Maximum Erasure Value ⓦ | M | `longest-unique-run` | concept |
+| 1658 | Minimum Operations to Reduce X to Zero ⓦ | M | `longest-run-after-repaints` | concept |
+| 1695 | Maximum Erasure Value ⓦ | M | `longest-run-after-repaints` | concept |
 | 1703 | Minimum Adjacent Swaps for K Consecutive Ones ⓦ | H | `worst-delay-each-hour` | concept |
 | 1763 | Longest Nice Substring ⓦ | E | `best-run-of-days` | concept |
-| 1838 | Frequency of the Most Frequent Element ⓦ | M | `longest-unique-run` | concept |
-| 1839 | Longest Substring Of All Vowels in Order ⓦ | M | `longest-unique-run` | concept |
-| 1852 | Distinct Numbers in Each Subarray 🔒 ⓦ | M | `longest-unique-run` | concept |
+| 1838 | Frequency of the Most Frequent Element ⓦ | M | `longest-run-after-repaints` | concept |
+| 1839 | Longest Substring Of All Vowels in Order ⓦ | M | `longest-run-after-repaints` | concept |
+| 1852 | Distinct Numbers in Each Subarray 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
 | 1876 | Substrings of Size Three with Distinct Characters ⓦ | E | `best-run-of-days` | concept |
-| 1918 | Kth Smallest Subarray Sum 🔒 ⓦ | M | `longest-unique-run` | concept |
+| 1918 | Kth Smallest Subarray Sum 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
 | 1984 | Minimum Difference Between Highest and Lowest of K Scores ⓦ | E | `best-run-of-days` | concept |
 | 2009 | Minimum Number of Operations to Make Array Continuous ⓦ | H | `worst-delay-each-hour` | concept |
-| 2024 | Maximize the Confusion of an Exam ⓦ | M | `longest-unique-run` | concept |
-| 2067 | Number of Equal Count Substrings 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 2090 | K Radius Subarray Averages ⓦ | M | `longest-unique-run` | concept |
+| 2024 | Maximize the Confusion of an Exam ⓦ | M | `longest-run-after-repaints` | direct |
+| 2067 | Number of Equal Count Substrings 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 2090 | K Radius Subarray Averages ⓦ | M | `longest-run-after-repaints` | concept |
 | 2106 | Maximum Fruits Harvested After at Most K Steps ⓦ | H | `worst-delay-each-hour` | concept |
-| 2107 | Number of Unique Flavors After Sharing K Candies 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 2134 | Minimum Swaps to Group All 1's Together II ⓦ | M | `longest-unique-run` | concept |
-| 2260 | Minimum Consecutive Cards to Pick Up ⓦ | M | `longest-unique-run` | concept |
+| 2107 | Number of Unique Flavors After Sharing K Candies 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 2134 | Minimum Swaps to Group All 1's Together II ⓦ | M | `longest-run-after-repaints` | concept |
+| 2260 | Minimum Consecutive Cards to Pick Up ⓦ | M | `longest-run-after-repaints` | concept |
 | 2269 | Find the K-Beauty of a Number ⓦ | E | `best-run-of-days` | concept |
-| 2271 | Maximum White Tiles Covered by a Carpet ⓦ | M | `longest-unique-run` | concept |
+| 2271 | Maximum White Tiles Covered by a Carpet ⓦ | M | `longest-run-after-repaints` | concept |
 | 2302 | Count Subarrays With Score Less Than K ⓦ | H | `worst-delay-each-hour` | concept |
 | 2379 | Minimum Recolors to Get K Consecutive Black Blocks ⓦ | E | `best-run-of-days` | concept |
-| 2401 | Longest Nice Subarray ⓦ | M | `longest-unique-run` | concept |
-| 2411 | Smallest Subarrays With Maximum Bitwise OR ⓦ | M | `longest-unique-run` | concept |
-| 2461 | Maximum Sum of Distinct Subarrays With Length K ⓦ | M | `longest-unique-run` | concept |
-| 2516 | Take K of Each Character From Left and Right ⓦ | M | `longest-unique-run` | concept |
-| 2537 | Count the Number of Good Subarrays ⓦ | M | `longest-unique-run` | concept |
-| 2555 | Maximize Win From Two Segments ⓦ | M | `longest-unique-run` | concept |
-| 2653 | Sliding Subarray Beauty ⓦ | M | `longest-unique-run` | concept |
-| 2730 | Find the Longest Semi-Repetitive Substring ⓦ | M | `longest-unique-run` | concept |
-| 2743 | Count Substrings Without Repeating Character 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 2747 | Count Zero Request Servers ⓦ | M | `longest-unique-run` | concept |
+| 2401 | Longest Nice Subarray ⓦ | M | `longest-run-after-repaints` | concept |
+| 2411 | Smallest Subarrays With Maximum Bitwise OR ⓦ | M | `longest-run-after-repaints` | concept |
+| 2461 | Maximum Sum of Distinct Subarrays With Length K ⓦ | M | `longest-run-after-repaints` | concept |
+| 2516 | Take K of Each Character From Left and Right ⓦ | M | `longest-run-after-repaints` | concept |
+| 2537 | Count the Number of Good Subarrays ⓦ | M | `longest-run-after-repaints` | concept |
+| 2555 | Maximize Win From Two Segments ⓦ | M | `longest-run-after-repaints` | concept |
+| 2653 | Sliding Subarray Beauty ⓦ | M | `longest-run-after-repaints` | concept |
+| 2730 | Find the Longest Semi-Repetitive Substring ⓦ | M | `longest-run-after-repaints` | concept |
+| 2743 | Count Substrings Without Repeating Character 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 2747 | Count Zero Request Servers ⓦ | M | `longest-run-after-repaints` | concept |
 | 2760 | Longest Even Odd Subarray With Threshold ⓦ | E | `best-run-of-days` | concept |
-| 2779 | Maximum Beauty of an Array After Applying Operation ⓦ | M | `longest-unique-run` | concept |
+| 2779 | Maximum Beauty of an Array After Applying Operation ⓦ | M | `longest-run-after-repaints` | concept |
 | 2781 | Length of the Longest Valid Substring ⓦ | H | `worst-delay-each-hour` | concept |
-| 2799 | Count Complete Subarrays in an Array ⓦ | M | `longest-unique-run` | concept |
-| 2831 | Find the Longest Equal Subarray ⓦ | M | `longest-unique-run` | concept |
-| 2841 | Maximum Sum of Almost Unique Subarray ⓦ | M | `longest-unique-run` | concept |
-| 2875 | Minimum Size Subarray in Infinite Array ⓦ | M | `longest-unique-run` | concept |
-| 2904 | Shortest and Lexicographically Smallest Beautiful String ⓦ | M | `longest-unique-run` | concept |
+| 2799 | Count Complete Subarrays in an Array ⓦ | M | `longest-run-after-repaints` | concept |
+| 2831 | Find the Longest Equal Subarray ⓦ | M | `longest-run-after-repaints` | concept |
+| 2841 | Maximum Sum of Almost Unique Subarray ⓦ | M | `longest-run-after-repaints` | concept |
+| 2875 | Minimum Size Subarray in Infinite Array ⓦ | M | `longest-run-after-repaints` | concept |
+| 2904 | Shortest and Lexicographically Smallest Beautiful String ⓦ | M | `longest-run-after-repaints` | concept |
 | 2953 | Count Complete Substrings ⓦ | H | `worst-delay-each-hour` | concept |
-| 2958 | Length of Longest Subarray With at Most K Frequency ⓦ | M | `longest-unique-run` | concept |
-| 2962 | Count Subarrays Where Max Element Appears at Least K Times ⓦ | M | `longest-unique-run` | concept |
+| 2958 | Length of Longest Subarray With at Most K Frequency ⓦ | M | `longest-run-after-repaints` | concept |
+| 2962 | Count Subarrays Where Max Element Appears at Least K Times ⓦ | M | `longest-run-after-repaints` | concept |
 | 2968 | Apply Operations to Maximize Frequency Score ⓦ | H | `worst-delay-each-hour` | concept |
-| 2981 | Find Longest Special Substring That Occurs Thrice I ⓦ | M | `longest-unique-run` | concept |
-| 2982 | Find Longest Special Substring That Occurs Thrice II ⓦ | M | `longest-unique-run` | concept |
+| 2981 | Find Longest Special Substring That Occurs Thrice I ⓦ | M | `longest-run-after-repaints` | concept |
+| 2982 | Find Longest Special Substring That Occurs Thrice II ⓦ | M | `longest-run-after-repaints` | concept |
 | 3086 | Minimum Moves to Pick K Ones ⓦ | H | `worst-delay-each-hour` | concept |
 | 3090 | Maximum Length Substring With Two Occurrences ⓦ | E | `best-run-of-days` | concept |
 | 3095 | Shortest Subarray With OR at Least K I ⓦ | E | `best-run-of-days` | concept |
-| 3097 | Shortest Subarray With OR at Least K II ⓦ | M | `longest-unique-run` | concept |
+| 3097 | Shortest Subarray With OR at Least K II ⓦ | M | `longest-run-after-repaints` | concept |
 | 3134 | Find the Median of the Uniqueness Array ⓦ | H | `worst-delay-each-hour` | concept |
 | 3206 | Alternating Groups I ⓦ | E | `best-run-of-days` | concept |
-| 3208 | Alternating Groups II ⓦ | M | `longest-unique-run` | concept |
-| 3254 | Find the Power of K-Size Subarrays I ⓦ | M | `longest-unique-run` | concept |
-| 3255 | Find the Power of K-Size Subarrays II ⓦ | M | `longest-unique-run` | concept |
+| 3208 | Alternating Groups II ⓦ | M | `longest-run-after-repaints` | concept |
+| 3254 | Find the Power of K-Size Subarrays I ⓦ | M | `longest-run-after-repaints` | concept |
+| 3255 | Find the Power of K-Size Subarrays II ⓦ | M | `longest-run-after-repaints` | concept |
 | 3258 | Count Substrings That Satisfy K-Constraint I ⓦ | E | `best-run-of-days` | concept |
 | 3261 | Count Substrings That Satisfy K-Constraint II ⓦ | H | `worst-delay-each-hour` | concept |
-| 3297 | Count Substrings That Can Be Rearranged to Contain a String I ⓦ | M | `longest-unique-run` | concept |
+| 3297 | Count Substrings That Can Be Rearranged to Contain a String I ⓦ | M | `longest-run-after-repaints` | concept |
 | 3298 | Count Substrings That Can Be Rearranged to Contain a String II ⓦ | H | `worst-delay-each-hour` | concept |
-| 3305 | Count of Substrings Containing Every Vowel and K Consonants I ⓦ | M | `longest-unique-run` | concept |
-| 3306 | Count of Substrings Containing Every Vowel and K Consonants II ⓦ | M | `longest-unique-run` | concept |
-| 3323 | Minimize Connected Groups by Inserting Interval 🔒 ⓦ | M | `longest-unique-run` | concept |
-| 3325 | Count Substrings With K-Frequency Characters I ⓦ | M | `longest-unique-run` | concept |
+| 3305 | Count of Substrings Containing Every Vowel and K Consonants I ⓦ | M | `longest-run-after-repaints` | concept |
+| 3306 | Count of Substrings Containing Every Vowel and K Consonants II ⓦ | M | `longest-run-after-repaints` | concept |
+| 3323 | Minimize Connected Groups by Inserting Interval 🔒 ⓦ | M | `longest-run-after-repaints` | concept |
+| 3325 | Count Substrings With K-Frequency Characters I ⓦ | M | `longest-run-after-repaints` | concept |
 | 3329 | Count Substrings With K-Frequency Characters II 🔒 ⓦ | H | `worst-delay-each-hour` | concept |
-| 3346 | Maximum Frequency of an Element After Performing Operations I ⓦ | M | `longest-unique-run` | concept |
+| 3346 | Maximum Frequency of an Element After Performing Operations I ⓦ | M | `longest-run-after-repaints` | concept |
 | 3347 | Maximum Frequency of an Element After Performing Operations II ⓦ | H | `worst-delay-each-hour` | concept |
 | 3364 | Minimum Positive Sum Subarray  ⓦ | E | `best-run-of-days` | concept |
 | 3411 | Maximum Subarray With Equal Products ⓦ | E | `best-run-of-days` | concept |
-| 3413 | Maximum Coins From K Consecutive Bags ⓦ | M | `longest-unique-run` | concept |
-| 3439 | Reschedule Meetings for Maximum Free Time I ⓦ | M | `longest-unique-run` | concept |
+| 3413 | Maximum Coins From K Consecutive Bags ⓦ | M | `longest-run-after-repaints` | concept |
+| 3439 | Reschedule Meetings for Maximum Free Time I ⓦ | M | `longest-run-after-repaints` | concept |
 | 3445 | Maximum Difference Between Even and Odd Frequency II ⓦ | H | `worst-delay-each-hour` | concept |
-| 3634 | Minimum Removals to Balance Array | M | `longest-unique-run` | concept |
-| 3641 | Longest Semi-Repeating Subarray 🔒 | M | `longest-unique-run` | concept |
-| 3652 | Best Time to Buy and Sell Stock using Strategy | M | `longest-unique-run` | concept |
-| 3679 |  Minimum Discards to Balance Inventory | M | `longest-unique-run` | concept |
-| 3694 | Distinct Points Reachable After Substring Removal | M | `longest-unique-run` | concept |
-| 3795 | Minimum Subarray Length With Distinct Sum At Least K | M | `longest-unique-run` | concept |
-| 3851 | Maximum Requests Without Violating the Limit 🔒 | M | `longest-unique-run` | concept |
+| 3634 | Minimum Removals to Balance Array | M | `longest-run-after-repaints` | concept |
+| 3641 | Longest Semi-Repeating Subarray 🔒 | M | `longest-run-after-repaints` | concept |
+| 3652 | Best Time to Buy and Sell Stock using Strategy | M | `longest-run-after-repaints` | concept |
+| 3679 |  Minimum Discards to Balance Inventory | M | `longest-run-after-repaints` | concept |
+| 3694 | Distinct Points Reachable After Substring Removal | M | `longest-run-after-repaints` | concept |
+| 3795 | Minimum Subarray Length With Distinct Sum At Least K | M | `longest-run-after-repaints` | concept |
+| 3851 | Maximum Requests Without Violating the Limit 🔒 | M | `longest-run-after-repaints` | concept |
 | 3859 | Count Subarrays With K Distinct Integers | H | `worst-delay-each-hour` | concept |
-| 3969 | Valid Subarrays With Matching Sum Digits I | M | `longest-unique-run` | concept |
+| 3969 | Valid Subarrays With Matching Sum Digits I | M | `longest-run-after-repaints` | concept |
 | 3972 | Valid Subarrays With Matching Sum Digits II 🔒 | H | `worst-delay-each-hour` | concept |
-| 4032 | Longest Subarray With at Most K Distinct Prime Factors | M | `longest-unique-run` | concept |
+| 4032 | Longest Subarray With at Most K Distinct Prime Factors | M | `longest-run-after-repaints` | concept |
 | 4043 | Count Rotations With Exactly K Equal Adjacent Pairs | E | `best-run-of-days` | concept |
-| 4044 | Count Good Cyclic Rotations | M | `longest-unique-run` | concept |
-| 4067 | Longest Subarray With Restricted Pair Sums | M | `longest-unique-run` | concept |
+| 4044 | Count Good Cyclic Rotations | M | `longest-run-after-repaints` | concept |
+| 4067 | Longest Subarray With Restricted Pair Sums | M | `longest-run-after-repaints` | concept |
 
 ## Prefix sums — `prefix-sums` · 155 / 155 landed
 
@@ -2332,179 +2322,179 @@
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 11 | Container With Most Water ⓦ | M | `biggest-tank` | direct |
-| 15 | 3Sum ⓦ | M | `biggest-tank` | concept |
-| 16 | 3Sum Closest ⓦ | M | `biggest-tank` | concept |
-| 18 | 4Sum ⓦ | M | `biggest-tank` | concept |
+| 15 | 3Sum ⓦ | M | `three-that-cancel-out` | direct |
+| 16 | 3Sum Closest ⓦ | M | `three-that-cancel-out` | direct |
+| 18 | 4Sum ⓦ | M | `three-that-cancel-out` | direct |
 | 26 | Remove Duplicates from Sorted Array ⓦ | E | `merge-two-rosters` | concept |
 | 27 | Remove Element ⓦ | E | `merge-two-rosters` | concept |
-| 31 | Next Permutation ⓦ | M | `biggest-tank` | concept |
+| 31 | Next Permutation ⓦ | M | `three-that-cancel-out` | concept |
 | 42 | Trapping Rain Water ⓦ | H | `water-on-the-roofs` | direct |
-| 75 | Sort Colors ⓦ | M | `biggest-tank` | concept |
-| 80 | Remove Duplicates from Sorted Array II ⓦ | M | `biggest-tank` | concept |
+| 75 | Sort Colors ⓦ | M | `three-that-cancel-out` | concept |
+| 80 | Remove Duplicates from Sorted Array II ⓦ | M | `three-that-cancel-out` | concept |
 | 84 | Largest Rectangle in Histogram ⓦ | H | `water-on-the-roofs` | direct |
 | 88 | Merge Sorted Array ⓦ | E | `merge-two-rosters` | direct |
 | 125 | Valid Palindrome ⓦ | E | `reads-the-same` | direct |
-| 151 | Reverse Words in a String ⓦ | M | `biggest-tank` | concept |
-| 165 | Compare Version Numbers ⓦ | M | `biggest-tank` | concept |
-| 167 | Two Sum II - Input Array Is Sorted ⓦ | M | `biggest-tank` | concept |
-| 186 | Reverse Words in a String II 🔒 ⓦ | M | `biggest-tank` | concept |
-| 189 | Rotate Array ⓦ | M | `biggest-tank` | concept |
+| 151 | Reverse Words in a String ⓦ | M | `three-that-cancel-out` | concept |
+| 165 | Compare Version Numbers ⓦ | M | `three-that-cancel-out` | concept |
+| 167 | Two Sum II - Input Array Is Sorted ⓦ | M | `three-that-cancel-out` | direct |
+| 186 | Reverse Words in a String II 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 189 | Rotate Array ⓦ | M | `three-that-cancel-out` | concept |
 | 246 | Strobogrammatic Number 🔒 ⓦ | E | `merge-two-rosters` | concept |
-| 259 | 3Sum Smaller 🔒 ⓦ | M | `biggest-tank` | concept |
-| 277 | Find the Celebrity 🔒 ⓦ | M | `biggest-tank` | concept |
+| 259 | 3Sum Smaller 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 277 | Find the Celebrity 🔒 ⓦ | M | `three-that-cancel-out` | concept |
 | 283 | Move Zeroes ⓦ | E | `merge-two-rosters` | concept |
 | 344 | Reverse String ⓦ | E | `merge-two-rosters` | concept |
 | 345 | Reverse Vowels of a String ⓦ | E | `merge-two-rosters` | concept |
 | 349 | Intersection of Two Arrays ⓦ | E | `merge-two-rosters` | concept |
 | 350 | Intersection of Two Arrays II ⓦ | E | `merge-two-rosters` | concept |
-| 360 | Sort Transformed Array 🔒 ⓦ | M | `biggest-tank` | concept |
+| 360 | Sort Transformed Array 🔒 ⓦ | M | `three-that-cancel-out` | concept |
 | 408 | Valid Word Abbreviation 🔒 ⓦ | E | `merge-two-rosters` | concept |
-| 443 | String Compression ⓦ | M | `biggest-tank` | concept |
-| 475 | Heaters ⓦ | M | `biggest-tank` | concept |
-| 481 | Magical String ⓦ | M | `biggest-tank` | concept |
-| 522 | Longest Uncommon Subsequence II ⓦ | M | `biggest-tank` | concept |
-| 524 | Longest Word in Dictionary through Deleting ⓦ | M | `biggest-tank` | concept |
-| 532 | K-diff Pairs in an Array ⓦ | M | `biggest-tank` | concept |
+| 443 | String Compression ⓦ | M | `three-that-cancel-out` | concept |
+| 475 | Heaters ⓦ | M | `three-that-cancel-out` | concept |
+| 481 | Magical String ⓦ | M | `three-that-cancel-out` | concept |
+| 522 | Longest Uncommon Subsequence II ⓦ | M | `three-that-cancel-out` | concept |
+| 524 | Longest Word in Dictionary through Deleting ⓦ | M | `three-that-cancel-out` | concept |
+| 532 | K-diff Pairs in an Array ⓦ | M | `three-that-cancel-out` | concept |
 | 541 | Reverse String II ⓦ | E | `merge-two-rosters` | concept |
-| 556 | Next Greater Element III ⓦ | M | `biggest-tank` | concept |
+| 556 | Next Greater Element III ⓦ | M | `three-that-cancel-out` | concept |
 | 557 | Reverse Words in a String III ⓦ | E | `merge-two-rosters` | concept |
-| 611 | Valid Triangle Number ⓦ | M | `biggest-tank` | concept |
-| 633 | Sum of Square Numbers ⓦ | M | `biggest-tank` | concept |
+| 611 | Valid Triangle Number ⓦ | M | `three-that-cancel-out` | concept |
+| 633 | Sum of Square Numbers ⓦ | M | `three-that-cancel-out` | concept |
 | 680 | Valid Palindrome II ⓦ | E | `merge-two-rosters` | concept |
 | 696 | Count Binary Substrings ⓦ | E | `merge-two-rosters` | concept |
 | 719 | Find K-th Smallest Pair Distance ⓦ | H | `water-on-the-roofs` | concept |
-| 723 | Candy Crush 🔒 ⓦ | M | `biggest-tank` | concept |
-| 763 | Partition Labels ⓦ | M | `biggest-tank` | concept |
-| 777 | Swap Adjacent in LR String ⓦ | M | `biggest-tank` | concept |
-| 795 | Number of Subarrays with Bounded Maximum ⓦ | M | `biggest-tank` | concept |
-| 809 | Expressive Words ⓦ | M | `biggest-tank` | concept |
+| 723 | Candy Crush 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 763 | Partition Labels ⓦ | M | `three-that-cancel-out` | concept |
+| 777 | Swap Adjacent in LR String ⓦ | M | `three-that-cancel-out` | concept |
+| 795 | Number of Subarrays with Bounded Maximum ⓦ | M | `three-that-cancel-out` | concept |
+| 809 | Expressive Words ⓦ | M | `three-that-cancel-out` | concept |
 | 821 | Shortest Distance to a Character ⓦ | E | `merge-two-rosters` | concept |
-| 825 | Friends Of Appropriate Ages ⓦ | M | `biggest-tank` | concept |
-| 826 | Most Profit Assigning Work ⓦ | M | `biggest-tank` | concept |
+| 825 | Friends Of Appropriate Ages ⓦ | M | `three-that-cancel-out` | concept |
+| 826 | Most Profit Assigning Work ⓦ | M | `three-that-cancel-out` | concept |
 | 832 | Flipping an Image ⓦ | E | `merge-two-rosters` | concept |
-| 870 | Advantage Shuffle ⓦ | M | `biggest-tank` | concept |
-| 881 | Boats to Save People ⓦ | M | `biggest-tank` | concept |
+| 870 | Advantage Shuffle ⓦ | M | `three-that-cancel-out` | concept |
+| 881 | Boats to Save People ⓦ | M | `three-that-cancel-out` | concept |
 | 905 | Sort Array By Parity ⓦ | E | `merge-two-rosters` | concept |
 | 917 | Reverse Only Letters ⓦ | E | `merge-two-rosters` | concept |
 | 922 | Sort Array By Parity II ⓦ | E | `merge-two-rosters` | concept |
-| 923 | 3Sum With Multiplicity ⓦ | M | `biggest-tank` | concept |
+| 923 | 3Sum With Multiplicity ⓦ | M | `three-that-cancel-out` | concept |
 | 925 | Long Pressed Name ⓦ | E | `merge-two-rosters` | concept |
 | 942 | DI String Match ⓦ | E | `merge-two-rosters` | concept |
-| 948 | Bag of Tokens ⓦ | M | `biggest-tank` | concept |
-| 969 | Pancake Sorting ⓦ | M | `biggest-tank` | concept |
-| 986 | Interval List Intersections ⓦ | M | `biggest-tank` | concept |
-| 1055 | Shortest Way to Form String 🔒 ⓦ | M | `biggest-tank` | concept |
+| 948 | Bag of Tokens ⓦ | M | `three-that-cancel-out` | concept |
+| 969 | Pancake Sorting ⓦ | M | `three-that-cancel-out` | concept |
+| 986 | Interval List Intersections ⓦ | M | `three-that-cancel-out` | concept |
+| 1055 | Shortest Way to Form String 🔒 ⓦ | M | `three-that-cancel-out` | concept |
 | 1089 | Duplicate Zeros ⓦ | E | `merge-two-rosters` | concept |
 | 1099 | Two Sum Less Than K 🔒 ⓦ | E | `merge-two-rosters` | concept |
-| 1229 | Meeting Scheduler 🔒 ⓦ | M | `biggest-tank` | concept |
-| 1237 | Find Positive Integer Solution for a Given Equation ⓦ | M | `biggest-tank` | concept |
+| 1229 | Meeting Scheduler 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 1237 | Find Positive Integer Solution for a Given Equation ⓦ | M | `three-that-cancel-out` | concept |
 | 1332 | Remove Palindromic Subsequences ⓦ | E | `merge-two-rosters` | concept |
 | 1346 | Check If N and Its Double Exist ⓦ | E | `merge-two-rosters` | concept |
 | 1385 | Find the Distance Value Between Two Arrays ⓦ | E | `merge-two-rosters` | concept |
-| 1471 | The k Strongest Values in an Array ⓦ | M | `biggest-tank` | concept |
-| 1498 | Number of Subsequences That Satisfy the Given Sum Condition ⓦ | M | `biggest-tank` | concept |
-| 1577 | Number of Ways Where Square of Number Is Equal to Product of Two Numbers ⓦ | M | `biggest-tank` | concept |
-| 1616 | Split Two Strings to Make Palindrome ⓦ | M | `biggest-tank` | concept |
-| 1679 | Max Number of K-Sum Pairs ⓦ | M | `biggest-tank` | concept |
-| 1750 | Minimum Length of String After Deleting Similar Ends ⓦ | M | `biggest-tank` | concept |
-| 1754 | Largest Merge Of Two Strings ⓦ | M | `biggest-tank` | concept |
+| 1471 | The k Strongest Values in an Array ⓦ | M | `three-that-cancel-out` | concept |
+| 1498 | Number of Subsequences That Satisfy the Given Sum Condition ⓦ | M | `three-that-cancel-out` | concept |
+| 1577 | Number of Ways Where Square of Number Is Equal to Product of Two Numbers ⓦ | M | `three-that-cancel-out` | concept |
+| 1616 | Split Two Strings to Make Palindrome ⓦ | M | `three-that-cancel-out` | concept |
+| 1679 | Max Number of K-Sum Pairs ⓦ | M | `three-that-cancel-out` | concept |
+| 1750 | Minimum Length of String After Deleting Similar Ends ⓦ | M | `three-that-cancel-out` | concept |
+| 1754 | Largest Merge Of Two Strings ⓦ | M | `three-that-cancel-out` | concept |
 | 1768 | Merge Strings Alternately ⓦ | E | `merge-two-rosters` | direct |
 | 1782 | Count Pairs Of Nodes ⓦ | H | `water-on-the-roofs` | concept |
-| 1813 | Sentence Similarity III ⓦ | M | `biggest-tank` | concept |
+| 1813 | Sentence Similarity III ⓦ | M | `three-that-cancel-out` | concept |
 | 1826 | Faulty Sensor 🔒 ⓦ | E | `merge-two-rosters` | concept |
 | 1842 | Next Palindrome Using Same Digits 🔒 ⓦ | H | `water-on-the-roofs` | concept |
-| 1850 | Minimum Adjacent Swaps to Reach the Kth Smallest Number ⓦ | M | `biggest-tank` | concept |
-| 1855 | Maximum Distance Between a Pair of Values ⓦ | M | `biggest-tank` | concept |
-| 1861 | Rotating the Box ⓦ | M | `biggest-tank` | concept |
-| 1868 | Product of Two Run-Length Encoded Arrays 🔒 ⓦ | M | `biggest-tank` | concept |
-| 1877 | Minimize Maximum Pair Sum in Array ⓦ | M | `biggest-tank` | concept |
-| 1885 | Count Pairs in Two Arrays 🔒 ⓦ | M | `biggest-tank` | concept |
-| 1898 | Maximum Number of Removable Characters ⓦ | M | `biggest-tank` | concept |
+| 1850 | Minimum Adjacent Swaps to Reach the Kth Smallest Number ⓦ | M | `three-that-cancel-out` | concept |
+| 1855 | Maximum Distance Between a Pair of Values ⓦ | M | `three-that-cancel-out` | concept |
+| 1861 | Rotating the Box ⓦ | M | `three-that-cancel-out` | concept |
+| 1868 | Product of Two Run-Length Encoded Arrays 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 1877 | Minimize Maximum Pair Sum in Array ⓦ | M | `three-that-cancel-out` | concept |
+| 1885 | Count Pairs in Two Arrays 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 1898 | Maximum Number of Removable Characters ⓦ | M | `three-that-cancel-out` | concept |
 | 1961 | Check If String Is a Prefix of Array ⓦ | E | `merge-two-rosters` | concept |
-| 1989 | Maximum Number of People That Can Be Caught in Tag 🔒 ⓦ | M | `biggest-tank` | concept |
-| 2105 | Watering Plants II ⓦ | M | `biggest-tank` | concept |
+| 1989 | Maximum Number of People That Can Be Caught in Tag 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 2105 | Watering Plants II ⓦ | M | `three-that-cancel-out` | concept |
 | 2108 | Find First Palindromic String in the Array ⓦ | E | `merge-two-rosters` | concept |
-| 2109 | Adding Spaces to a String ⓦ | M | `biggest-tank` | concept |
+| 2109 | Adding Spaces to a String ⓦ | M | `three-that-cancel-out` | concept |
 | 2122 | Recover the Original Array ⓦ | H | `water-on-the-roofs` | concept |
-| 2149 | Rearrange Array Elements by Sign ⓦ | M | `biggest-tank` | concept |
-| 2161 | Partition Array According to Given Pivot ⓦ | M | `biggest-tank` | concept |
+| 2149 | Rearrange Array Elements by Sign ⓦ | M | `three-that-cancel-out` | concept |
+| 2161 | Partition Array According to Given Pivot ⓦ | M | `three-that-cancel-out` | concept |
 | 2200 | Find All K-Distant Indices in an Array ⓦ | E | `merge-two-rosters` | concept |
-| 2300 | Successful Pairs of Spells and Potions ⓦ | M | `biggest-tank` | concept |
-| 2330 | Valid Palindrome IV 🔒 ⓦ | M | `biggest-tank` | concept |
-| 2332 | The Latest Time to Catch a Bus ⓦ | M | `biggest-tank` | concept |
-| 2337 | Move Pieces to Obtain a String ⓦ | M | `biggest-tank` | concept |
+| 2300 | Successful Pairs of Spells and Potions ⓦ | M | `three-that-cancel-out` | concept |
+| 2330 | Valid Palindrome IV 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 2332 | The Latest Time to Catch a Bus ⓦ | M | `three-that-cancel-out` | concept |
+| 2337 | Move Pieces to Obtain a String ⓦ | M | `three-that-cancel-out` | concept |
 | 2367 | Number of Arithmetic Triplets ⓦ | E | `merge-two-rosters` | concept |
-| 2396 | Strictly Palindromic Number ⓦ | M | `biggest-tank` | concept |
-| 2410 | Maximum Matching of Players With Trainers ⓦ | M | `biggest-tank` | concept |
-| 2422 | Merge Operations to Turn Array Into a Palindrome 🔒 ⓦ | M | `biggest-tank` | concept |
+| 2396 | Strictly Palindromic Number ⓦ | M | `three-that-cancel-out` | concept |
+| 2410 | Maximum Matching of Players With Trainers ⓦ | M | `three-that-cancel-out` | concept |
+| 2422 | Merge Operations to Turn Array Into a Palindrome 🔒 ⓦ | M | `three-that-cancel-out` | concept |
 | 2441 | Largest Positive Integer That Exists With Its Negative ⓦ | E | `merge-two-rosters` | concept |
 | 2460 | Apply Operations to an Array ⓦ | E | `merge-two-rosters` | concept |
 | 2465 | Number of Distinct Averages ⓦ | E | `merge-two-rosters` | concept |
-| 2486 | Append Characters to String to Make Subsequence ⓦ | M | `biggest-tank` | concept |
-| 2491 | Divide Players Into Teams of Equal Skill ⓦ | M | `biggest-tank` | concept |
+| 2486 | Append Characters to String to Make Subsequence ⓦ | M | `three-that-cancel-out` | concept |
+| 2491 | Divide Players Into Teams of Equal Skill ⓦ | M | `three-that-cancel-out` | concept |
 | 2511 | Maximum Enemy Forts That Can Be Captured ⓦ | E | `merge-two-rosters` | concept |
 | 2540 | Minimum Common Value ⓦ | E | `merge-two-rosters` | concept |
 | 2562 | Find the Array Concatenation Value ⓦ | E | `merge-two-rosters` | concept |
-| 2563 | Count the Number of Fair Pairs ⓦ | M | `biggest-tank` | concept |
+| 2563 | Count the Number of Fair Pairs ⓦ | M | `three-that-cancel-out` | concept |
 | 2565 | Subsequence With the Minimum Score ⓦ | H | `water-on-the-roofs` | concept |
 | 2570 | Merge Two 2D Arrays by Summing Values ⓦ | E | `merge-two-rosters` | concept |
-| 2576 | Find the Maximum Number of Marked Indices ⓦ | M | `biggest-tank` | concept |
-| 2592 | Maximize Greatness of an Array ⓦ | M | `biggest-tank` | concept |
+| 2576 | Find the Maximum Number of Marked Indices ⓦ | M | `three-that-cancel-out` | concept |
+| 2592 | Maximize Greatness of an Array ⓦ | M | `three-that-cancel-out` | concept |
 | 2604 | Minimum Time to Eat All Grains 🔒 ⓦ | H | `water-on-the-roofs` | concept |
 | 2697 | Lexicographically Smallest Palindrome ⓦ | E | `merge-two-rosters` | concept |
 | 2824 | Count Pairs Whose Sum is Less than Target ⓦ | E | `merge-two-rosters` | concept |
-| 2825 | Make String a Subsequence Using Cyclic Increments ⓦ | M | `biggest-tank` | concept |
-| 2856 | Minimum Array Length After Pair Removals ⓦ | M | `biggest-tank` | concept |
+| 2825 | Make String a Subsequence Using Cyclic Increments ⓦ | M | `three-that-cancel-out` | concept |
+| 2856 | Minimum Array Length After Pair Removals ⓦ | M | `three-that-cancel-out` | concept |
 | 2903 | Find Indices With Index and Value Difference I ⓦ | E | `merge-two-rosters` | concept |
-| 2905 | Find Indices With Index and Value Difference II ⓦ | M | `biggest-tank` | concept |
-| 2938 | Separate Black and White Balls ⓦ | M | `biggest-tank` | concept |
+| 2905 | Find Indices With Index and Value Difference II ⓦ | M | `three-that-cancel-out` | concept |
+| 2938 | Separate Black and White Balls ⓦ | M | `three-that-cancel-out` | concept |
 | 2970 | Count the Number of Incremovable Subarrays I ⓦ | E | `merge-two-rosters` | concept |
 | 2972 | Count the Number of Incremovable Subarrays II ⓦ | H | `water-on-the-roofs` | concept |
 | 3069 | Distribute Elements Into Two Arrays I ⓦ | E | `merge-two-rosters` | concept |
-| 3132 | Find the Integer Added to Array II ⓦ | M | `biggest-tank` | concept |
+| 3132 | Find the Integer Added to Array II ⓦ | M | `three-that-cancel-out` | concept |
 | 3194 | Minimum Average of Smallest and Largest Elements ⓦ | E | `merge-two-rosters` | concept |
-| 3239 | Minimum Number of Flips to Make Binary Grid Palindromic I ⓦ | M | `biggest-tank` | concept |
-| 3240 | Minimum Number of Flips to Make Binary Grid Palindromic II ⓦ | M | `biggest-tank` | concept |
-| 3400 | Maximum Number of Matching Indices After Right Shifts 🔒 ⓦ | M | `biggest-tank` | concept |
-| 3403 | Find the Lexicographically Largest String From the Box I ⓦ | M | `biggest-tank` | concept |
+| 3239 | Minimum Number of Flips to Make Binary Grid Palindromic I ⓦ | M | `three-that-cancel-out` | concept |
+| 3240 | Minimum Number of Flips to Make Binary Grid Palindromic II ⓦ | M | `three-that-cancel-out` | concept |
+| 3400 | Maximum Number of Matching Indices After Right Shifts 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 3403 | Find the Lexicographically Largest String From the Box I ⓦ | M | `three-that-cancel-out` | concept |
 | 3406 | Find the Lexicographically Largest String From the Box II 🔒 ⓦ | H | `water-on-the-roofs` | concept |
-| 3460 | Longest Common Prefix After at Most One Removal 🔒 ⓦ | M | `biggest-tank` | concept |
-| 3584 | Maximum Product of First and Last Elements of a Subsequence | M | `biggest-tank` | concept |
+| 3460 | Longest Common Prefix After at Most One Removal 🔒 ⓦ | M | `three-that-cancel-out` | concept |
+| 3584 | Maximum Product of First and Last Elements of a Subsequence | M | `three-that-cancel-out` | concept |
 | 3633 | Earliest Finish Time for Land and Water Rides I | E | `merge-two-rosters` | concept |
-| 3635 | Earliest Finish Time for Land and Water Rides II | M | `biggest-tank` | concept |
+| 3635 | Earliest Finish Time for Land and Water Rides II | M | `three-that-cancel-out` | concept |
 | 3643 | Flip Square Submatrix Vertically | E | `merge-two-rosters` | concept |
-| 3649 | Number of Perfect Pairs | M | `biggest-tank` | concept |
+| 3649 | Number of Perfect Pairs | M | `three-that-cancel-out` | concept |
 | 3667 | Sort Array By Absolute Value 🔒 | E | `merge-two-rosters` | concept |
-| 3722 | Lexicographically Smallest String After Reverse | M | `biggest-tank` | concept |
-| 3730 | Maximum Calories Burnt from Jumps 🔒 | M | `biggest-tank` | concept |
+| 3722 | Lexicographically Smallest String After Reverse | M | `three-that-cancel-out` | concept |
+| 3730 | Maximum Calories Burnt from Jumps 🔒 | M | `three-that-cancel-out` | concept |
 | 3734 | Lexicographically Smallest Palindromic Permutation Greater Than Target | H | `water-on-the-roofs` | concept |
 | 3750 | Minimum Number of Flips to Reverse Binary String | E | `merge-two-rosters` | concept |
-| 3752 | Lexicographically Smallest Negated Permutation that Sums to Target | M | `biggest-tank` | concept |
-| 3766 | Minimum Operations to Make Binary Palindrome | M | `biggest-tank` | concept |
-| 3775 | Reverse Words With Same Vowel Count | M | `biggest-tank` | concept |
+| 3752 | Lexicographically Smallest Negated Permutation that Sums to Target | M | `three-that-cancel-out` | concept |
+| 3766 | Minimum Operations to Make Binary Palindrome | M | `three-that-cancel-out` | concept |
+| 3775 | Reverse Words With Same Vowel Count | M | `three-that-cancel-out` | concept |
 | 3794 | Reverse String Prefix | E | `merge-two-rosters` | concept |
-| 3814 | Maximum Capacity Within Budget | M | `biggest-tank` | concept |
+| 3814 | Maximum Capacity Within Budget | M | `three-that-cancel-out` | concept |
 | 3823 | Reverse Letters Then Special Characters in a String | E | `merge-two-rosters` | concept |
-| 3865 | Reverse K Subarrays 🔒 | M | `biggest-tank` | concept |
-| 3867 | Sum of GCD of Formed Pairs | M | `biggest-tank` | concept |
+| 3865 | Reverse K Subarrays 🔒 | M | `three-that-cancel-out` | concept |
+| 3867 | Sum of GCD of Formed Pairs | M | `three-that-cancel-out` | concept |
 | 3884 | First Matching Character From Both Ends | E | `merge-two-rosters` | concept |
-| 3896 | Minimum Operations to Transform Array into Alternating Prime | M | `biggest-tank` | concept |
+| 3896 | Minimum Operations to Transform Array into Alternating Prime | M | `three-that-cancel-out` | concept |
 | 3936 | Minimum Swaps to Move Zeros to End | E | `merge-two-rosters` | concept |
 | 3940 | Limit Occurrences in Sorted Array | E | `merge-two-rosters` | concept |
-| 3983 | Subsequence After One Replacement | M | `biggest-tank` | concept |
+| 3983 | Subsequence After One Replacement | M | `three-that-cancel-out` | concept |
 | 3992 | Rearrange String to Avoid Character Pair | E | `merge-two-rosters` | concept |
-| 3998 | Transform Binary String Using Subsequence Sort | M | `biggest-tank` | concept |
+| 3998 | Transform Binary String Using Subsequence Sort | M | `three-that-cancel-out` | concept |
 | 3999 | Minimum Number of String Groups Through Transformations | H | `water-on-the-roofs` | concept |
-| 4001 | Aggregate Two Time Series | M | `biggest-tank` | concept |
-| 4014 | Minimum Total Price After Applying Discounts | M | `biggest-tank` | concept |
-| 4026 | Maximum Gap Between Stations | M | `biggest-tank` | concept |
+| 4001 | Aggregate Two Time Series | M | `three-that-cancel-out` | concept |
+| 4014 | Minimum Total Price After Applying Discounts | M | `three-that-cancel-out` | concept |
+| 4026 | Maximum Gap Between Stations | M | `three-that-cancel-out` | concept |
 | 4030 | Check ASCII Palindromic | E | `merge-two-rosters` | concept |
 
-## Binary search — `binary-search` · 131 / 131 landed
+## Binary search — `binary-search` · 130 / 130 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 4 | Median of Two Sorted Arrays ⓦ | H | `settings-as-of` | concept |
+| 4 | Median of Two Sorted Arrays ⓦ | H | `middle-of-two-sorted-logs` | direct |
 | 33 | Search in Rotated Sorted Array ⓦ | M | `settings-as-of` | concept |
 | 34 | Find First and Last Position of Element in Sorted Array ⓦ | M | `settings-as-of` | concept |
 | 35 | Search Insert Position ⓦ | E | `first-broken-build` | direct |
@@ -2512,48 +2502,47 @@
 | 74 | Search a 2D Matrix ⓦ | M | `settings-as-of` | concept |
 | 81 | Search in Rotated Sorted Array II ⓦ | M | `settings-as-of` | concept |
 | 153 | Find Minimum in Rotated Sorted Array ⓦ | M | `smallest-after-a-turn` | direct |
-| 154 | Find Minimum in Rotated Sorted Array II ⓦ | H | `settings-as-of` | concept |
+| 154 | Find Minimum in Rotated Sorted Array II ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 157 | Read N Characters Given Read4 🔒 ⓦ | E | `first-broken-build` | concept |
-| 158 | Read N Characters Given read4 II - Call Multiple Times 🔒 ⓦ | H | `settings-as-of` | concept |
+| 158 | Read N Characters Given read4 II - Call Multiple Times 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 162 | Find Peak Element ⓦ | M | `settings-as-of` | concept |
 | 222 | Count Complete Tree Nodes ⓦ | M | `settings-as-of` | concept |
 | 240 | Search a 2D Matrix II ⓦ | M | `settings-as-of` | concept |
-| 268 | Missing Number ⓦ | E | `first-broken-build` | concept |
 | 275 | H-Index II ⓦ | M | `settings-as-of` | concept |
 | 278 | First Bad Version ⓦ | E | `first-broken-build` | direct |
-| 302 | Smallest Rectangle Enclosing Black Pixels 🔒 ⓦ | H | `settings-as-of` | concept |
+| 302 | Smallest Rectangle Enclosing Black Pixels 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 367 | Valid Perfect Square ⓦ | E | `first-broken-build` | concept |
 | 374 | Guess Number Higher or Lower ⓦ | E | `first-broken-build` | direct |
 | 400 | Nth Digit ⓦ | M | `settings-as-of` | concept |
 | 410 | Split Array Largest Sum ⓦ | H | `slowest-rate-that-makes-it` | direct |
 | 436 | Find Right Interval ⓦ | M | `settings-as-of` | concept |
 | 441 | Arranging Coins ⓦ | E | `first-broken-build` | concept |
-| 483 | Smallest Good Base ⓦ | H | `settings-as-of` | concept |
+| 483 | Smallest Good Base ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 540 | Single Element in a Sorted Array ⓦ | M | `settings-as-of` | concept |
-| 668 | Kth Smallest Number in Multiplication Table ⓦ | H | `settings-as-of` | concept |
+| 668 | Kth Smallest Number in Multiplication Table ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 702 | Search in a Sorted Array of Unknown Size 🔒 ⓦ | M | `settings-as-of` | concept |
 | 704 | Binary Search ⓦ | E | `find-in-sorted` | direct |
-| 710 | Random Pick with Blacklist ⓦ | H | `settings-as-of` | concept |
+| 710 | Random Pick with Blacklist ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 744 | Find Smallest Letter Greater Than Target ⓦ | E | `first-broken-build` | concept |
 | 754 | Reach a Number ⓦ | M | `settings-as-of` | concept |
-| 774 | Minimize Max Distance to Gas Station 🔒 ⓦ | H | `settings-as-of` | concept |
-| 793 | Preimage Size of Factorial Zeroes Function ⓦ | H | `settings-as-of` | concept |
+| 774 | Minimize Max Distance to Gas Station 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
+| 793 | Preimage Size of Factorial Zeroes Function ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 852 | Peak Index in a Mountain Array ⓦ | M | `settings-as-of` | concept |
 | 875 | Koko Eating Bananas ⓦ | M | `slowest-rate-that-makes-it` | direct |
-| 878 | Nth Magical Number ⓦ | H | `settings-as-of` | concept |
+| 878 | Nth Magical Number ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 888 | Fair Candy Swap ⓦ | E | `first-broken-build` | concept |
 | 1011 | Capacity To Ship Packages Within D Days ⓦ | M | `slowest-rate-that-makes-it` | direct |
 | 1060 | Missing Element in Sorted Array 🔒 ⓦ | M | `settings-as-of` | concept |
 | 1064 | Fixed Point 🔒 ⓦ | E | `first-broken-build` | concept |
-| 1095 | Find in Mountain Array ⓦ | H | `settings-as-of` | concept |
+| 1095 | Find in Mountain Array ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 1150 | Check If a Number Is Majority Element in a Sorted Array 🔒 ⓦ | E | `first-broken-build` | concept |
 | 1170 | Compare Strings by Frequency of the Smallest Character ⓦ | M | `settings-as-of` | concept |
 | 1198 | Find Smallest Common Element in All Rows 🔒 ⓦ | M | `settings-as-of` | concept |
 | 1201 | Ugly Number III ⓦ | M | `settings-as-of` | concept |
 | 1213 | Intersection of Three Sorted Arrays 🔒 ⓦ | E | `first-broken-build` | concept |
-| 1231 | Divide Chocolate 🔒 ⓦ | H | `settings-as-of` | concept |
+| 1231 | Divide Chocolate 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 1236 | Web Crawler 🔒 ⓦ | M | `settings-as-of` | concept |
-| 1274 | Number of Ships in a Rectangle 🔒 ⓦ | H | `settings-as-of` | concept |
+| 1274 | Number of Ships in a Rectangle 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 1283 | Find the Smallest Divisor Given a Threshold ⓦ | M | `settings-as-of` | concept |
 | 1300 | Sum of Mutated Array Closest to Target ⓦ | M | `settings-as-of` | concept |
 | 1351 | Count Negative Numbers in a Sorted Matrix ⓦ | E | `first-broken-build` | concept |
@@ -2566,7 +2555,7 @@
 | 1562 | Find Latest Group of Size M ⓦ | M | `settings-as-of` | concept |
 | 1608 | Special Array With X Elements Greater Than or Equal X ⓦ | E | `first-broken-build` | concept |
 | 1618 | Maximum Font to Fit a Sentence in a Screen 🔒 ⓦ | M | `settings-as-of` | concept |
-| 1739 | Building Boxes ⓦ | H | `settings-as-of` | concept |
+| 1739 | Building Boxes ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 1760 | Minimum Limit of Balls in a Bag ⓦ | M | `settings-as-of` | concept |
 | 1778 | Shortest Path in a Hidden Grid 🔒 ⓦ | M | `settings-as-of` | concept |
 | 1802 | Maximum Value at a Given Index in a Bounded Array ⓦ | M | `settings-as-of` | concept |
@@ -2574,16 +2563,16 @@
 | 1891 | Cutting Ribbons 🔒 ⓦ | M | `settings-as-of` | concept |
 | 1901 | Find a Peak Element II ⓦ | M | `settings-as-of` | concept |
 | 1954 | Minimum Garden Perimeter to Collect Enough Apples ⓦ | M | `settings-as-of` | concept |
-| 2040 | Kth Smallest Product of Two Sorted Arrays ⓦ | H | `settings-as-of` | concept |
+| 2040 | Kth Smallest Product of Two Sorted Arrays ⓦ | H | `middle-of-two-sorted-logs` | direct |
 | 2064 | Minimized Maximum of Products Distributed to Any Store ⓦ | M | `settings-as-of` | concept |
 | 2070 | Most Beautiful Item for Each Query ⓦ | M | `settings-as-of` | concept |
 | 2089 | Find Target Indices After Sorting Array ⓦ | E | `first-broken-build` | concept |
 | 2137 | Pour Water Between Buckets to Make Water Levels Equal 🔒 ⓦ | M | `settings-as-of` | concept |
-| 2141 | Maximum Running Time of N Computers ⓦ | H | `settings-as-of` | concept |
+| 2141 | Maximum Running Time of N Computers ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 2187 | Minimum Time to Complete Trips ⓦ | M | `settings-as-of` | concept |
 | 2226 | Maximum Candies Allocated to K Children ⓦ | M | `settings-as-of` | concept |
-| 2258 | Escape the Spreading Fire ⓦ | H | `settings-as-of` | concept |
-| 2354 | Number of Excellent Pairs ⓦ | H | `settings-as-of` | concept |
+| 2258 | Escape the Spreading Fire ⓦ | H | `middle-of-two-sorted-logs` | concept |
+| 2354 | Number of Excellent Pairs ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 2358 | Maximum Number of Groups Entering a Competition ⓦ | M | `settings-as-of` | concept |
 | 2387 | Median of a Row Wise Sorted Matrix 🔒 ⓦ | M | `settings-as-of` | concept |
 | 2498 | Frog Jump II ⓦ | M | `settings-as-of` | concept |
@@ -2594,30 +2583,30 @@
 | 2557 | Maximum Number of Integers to Choose From a Range II 🔒 ⓦ | M | `settings-as-of` | concept |
 | 2594 | Minimum Time to Repair Cars ⓦ | M | `settings-as-of` | concept |
 | 2601 | Prime Subtraction Operation ⓦ | M | `settings-as-of` | concept |
-| 2702 | Minimum Operations to Make Numbers Non-positive 🔒 ⓦ | H | `settings-as-of` | concept |
+| 2702 | Minimum Operations to Make Numbers Non-positive 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 2728 | Count Houses in a Circular Street 🔒 ⓦ | E | `first-broken-build` | concept |
-| 2790 | Maximum Number of Groups With Increasing Length ⓦ | H | `settings-as-of` | concept |
+| 2790 | Maximum Number of Groups With Increasing Length ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 2861 | Maximum Number of Alloys ⓦ | M | `settings-as-of` | concept |
 | 2936 | Number of Equal Numbers Blocks 🔒 ⓦ | M | `settings-as-of` | concept |
-| 2941 | Maximum GCD-Sum of a Subarray 🔒 ⓦ | H | `settings-as-of` | concept |
+| 2941 | Maximum GCD-Sum of a Subarray 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 2967 | Minimum Cost to Make Array Equalindromic ⓦ | M | `settings-as-of` | concept |
 | 3048 | Earliest Second to Mark Indices I ⓦ | M | `settings-as-of` | concept |
 | 3064 | Guess the Number Using Bitwise Questions I 🔒 ⓦ | M | `settings-as-of` | concept |
 | 3094 | Guess the Number Using Bitwise Questions II 🔒 ⓦ | M | `settings-as-of` | concept |
-| 3116 | Kth Smallest Amount With Single Denomination Combination ⓦ | H | `settings-as-of` | concept |
+| 3116 | Kth Smallest Amount With Single Denomination Combination ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 3143 | Maximum Points Inside the Square ⓦ | M | `settings-as-of` | concept |
-| 3145 | Find Products of Elements of Big Array ⓦ | H | `settings-as-of` | concept |
+| 3145 | Find Products of Elements of Big Array ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 3155 | Maximum Number of Upgradable Servers 🔒 ⓦ | M | `settings-as-of` | concept |
-| 3231 | Minimum Number of Increasing Subsequence to Be Removed 🔒 ⓦ | H | `settings-as-of` | concept |
+| 3231 | Minimum Number of Increasing Subsequence to Be Removed 🔒 ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 3281 | Maximize Score of Numbers in Ranges ⓦ | M | `settings-as-of` | concept |
 | 3344 | Maximum Sized Array 🔒 ⓦ | M | `settings-as-of` | concept |
 | 3350 | Adjacent Increasing Subarrays Detection II ⓦ | M | `settings-as-of` | concept |
-| 3357 | Minimize the Maximum Adjacent Element Difference ⓦ | H | `settings-as-of` | concept |
-| 3398 | Smallest Substring With Identical Characters I ⓦ | H | `settings-as-of` | concept |
-| 3399 | Smallest Substring With Identical Characters II ⓦ | H | `settings-as-of` | concept |
-| 3449 | Maximize the Minimum Game Score ⓦ | H | `settings-as-of` | concept |
+| 3357 | Minimize the Maximum Adjacent Element Difference ⓦ | H | `middle-of-two-sorted-logs` | concept |
+| 3398 | Smallest Substring With Identical Characters I ⓦ | H | `middle-of-two-sorted-logs` | concept |
+| 3399 | Smallest Substring With Identical Characters II ⓦ | H | `middle-of-two-sorted-logs` | concept |
+| 3449 | Maximize the Minimum Game Score ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 3453 | Separate Squares I ⓦ | M | `settings-as-of` | concept |
-| 3464 | Maximize the Distance Between Points on a Square ⓦ | H | `settings-as-of` | concept |
+| 3464 | Maximize the Distance Between Points on a Square ⓦ | H | `middle-of-two-sorted-logs` | concept |
 | 3488 | Closest Equal Element Queries ⓦ | M | `settings-as-of` | concept |
 | 3639 | Minimum Time to Activate String | M | `settings-as-of` | concept |
 | 3733 | Minimum Time to Complete All Deliveries | M | `settings-as-of` | concept |
@@ -2625,18 +2614,18 @@
 | 3807 | Minimum Cost to Repair Edges to Traverse a Graph 🔒 | M | `settings-as-of` | concept |
 | 3824 | Minimum K to Reduce Array Within Limit | M | `settings-as-of` | concept |
 | 3825 | Longest Strictly Increasing Subsequence With Non-Zero Bitwise AND | M | `settings-as-of` | concept |
-| 3911 | K-th Smallest Remaining Even Integer in Subarray Queries | H | `settings-as-of` | concept |
-| 3920 | Maximize Fixed Points After Deletions | H | `settings-as-of` | concept |
-| 3924 | Minimum Threshold Path With Limited Heavy Edges | H | `settings-as-of` | concept |
+| 3911 | K-th Smallest Remaining Even Integer in Subarray Queries | H | `middle-of-two-sorted-logs` | concept |
+| 3920 | Maximize Fixed Points After Deletions | H | `middle-of-two-sorted-logs` | concept |
+| 3924 | Minimum Threshold Path With Limited Heavy Edges | H | `middle-of-two-sorted-logs` | concept |
 | 3932 | Count K-th Roots in a Range | M | `settings-as-of` | concept |
-| 3971 | Maximum Total Value | H | `settings-as-of` | concept |
+| 3971 | Maximum Total Value | H | `middle-of-two-sorted-logs` | concept |
 | 4022 | K-th Digit in Infinite String | M | `settings-as-of` | concept |
 | 4031 | Find All Numbers Disappeared in an Array II | M | `settings-as-of` | concept |
 | 4053 | Minimum Operations to Make Every Element Palindromic | M | `settings-as-of` | concept |
 | 4056 | Number of Intersecting Interval Pairs I | E | `first-broken-build` | concept |
 | 4057 | Number of Intersecting Interval Pairs II | M | `settings-as-of` | concept |
 
-## Intervals — `intervals` · 10 / 10 landed
+## Intervals — `intervals` · 12 / 12 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -2645,13 +2634,15 @@
 | 228 | Summary Ranges ⓦ | E | `seat-ranges-on-the-ticket` | direct |
 | 252 | Meeting Rooms 🔒 ⓦ | E | `no-clashes` | direct |
 | 253 | Meeting Rooms II 🔒 ⓦ | M | `rooms-for-the-day` | direct |
-| 391 | Perfect Rectangle ⓦ | H | `rooms-for-the-day` | concept |
+| 391 | Perfect Rectangle ⓦ | H | `tightest-shift-for-each-call` | concept |
 | 452 | Minimum Number of Arrows to Burst Balloons ⓦ | M | `rooms-for-the-day` | direct |
+| 729 | My Calendar I ⓦ | M | `tightest-shift-for-each-call` | direct |
 | 731 | My Calendar II ⓦ | M | `rooms-for-the-day` | direct |
 | 1094 | Car Pooling ⓦ | M | `rooms-for-the-day` | direct |
+| 1851 | Minimum Interval to Include Each Query ⓦ | H | `tightest-shift-for-each-call` | direct |
 | 2406 | Divide Intervals Into Minimum Number of Groups ⓦ | M | `rooms-for-the-day` | direct |
 
-## Trees and tree traversal — `trees-and-tree-traversal` · 123 / 123 landed
+## Trees and tree traversal — `trees-and-tree-traversal` · 125 / 125 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -2666,6 +2657,7 @@
 | 110 | Balanced Binary Tree ⓦ | E | `mirror-the-chart` | concept |
 | 111 | Minimum Depth of Binary Tree ⓦ | E | `mirror-the-chart` | concept |
 | 112 | Path Sum ⓦ | E | `mirror-the-chart` | concept |
+| 124 | Binary Tree Maximum Path Sum ⓦ | H | `best-chain-of-profits` | direct |
 | 129 | Sum Root to Leaf Numbers ⓦ | M | `kth-lowest-ticket` | concept |
 | 156 | Binary Tree Upside Down 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 199 | Binary Tree Right Side View ⓦ | M | `kth-lowest-ticket` | concept |
@@ -2673,7 +2665,7 @@
 | 314 | Binary Tree Vertical Order Traversal 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 404 | Sum of Left Leaves ⓦ | E | `mirror-the-chart` | concept |
 | 427 | Construct Quad Tree ⓦ | M | `kth-lowest-ticket` | concept |
-| 428 | Serialize and Deserialize N-ary Tree 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
+| 428 | Serialize and Deserialize N-ary Tree 🔒 ⓦ | H | `best-chain-of-profits` | concept |
 | 429 | N-ary Tree Level Order Traversal ⓦ | M | `kth-lowest-ticket` | concept |
 | 437 | Path Sum III ⓦ | M | `kth-lowest-ticket` | concept |
 | 513 | Find Bottom Left Tree Value ⓦ | M | `kth-lowest-ticket` | concept |
@@ -2693,6 +2685,7 @@
 | 663 | Equal Tree Partition 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 666 | Path Sum IV 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 671 | Second Minimum Node In a Binary Tree ⓦ | E | `mirror-the-chart` | concept |
+| 687 | Longest Univalue Path ⓦ | M | `best-chain-of-profits` | direct |
 | 690 | Employee Importance ⓦ | M | `kth-lowest-ticket` | concept |
 | 742 | Closest Leaf in a Binary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 814 | Binary Tree Pruning ⓦ | M | `kth-lowest-ticket` | concept |
@@ -2703,12 +2696,12 @@
 | 958 | Check Completeness of a Binary Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 965 | Univalued Binary Tree ⓦ | E | `mirror-the-chart` | concept |
 | 971 | Flip Binary Tree To Match Preorder Traversal ⓦ | M | `kth-lowest-ticket` | concept |
-| 987 | Vertical Order Traversal of a Binary Tree ⓦ | H | `kth-lowest-ticket` | concept |
+| 987 | Vertical Order Traversal of a Binary Tree ⓦ | H | `best-chain-of-profits` | concept |
 | 993 | Cousins in Binary Tree ⓦ | E | `mirror-the-chart` | concept |
 | 998 | Maximum Binary Tree II ⓦ | M | `kth-lowest-ticket` | concept |
 | 1022 | Sum of Root To Leaf Binary Numbers ⓦ | E | `mirror-the-chart` | concept |
 | 1026 | Maximum Difference Between Node and Ancestor ⓦ | M | `kth-lowest-ticket` | concept |
-| 1028 | Recover a Tree From Preorder Traversal ⓦ | H | `kth-lowest-ticket` | concept |
+| 1028 | Recover a Tree From Preorder Traversal ⓦ | H | `best-chain-of-profits` | concept |
 | 1080 | Insufficient Nodes in Root to Leaf Paths ⓦ | M | `kth-lowest-ticket` | concept |
 | 1104 | Path In Zigzag Labelled Binary Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 1110 | Delete Nodes And Return Forest ⓦ | M | `kth-lowest-ticket` | concept |
@@ -2720,7 +2713,7 @@
 | 1325 | Delete Leaves With a Given Value ⓦ | M | `kth-lowest-ticket` | concept |
 | 1339 | Maximum Product of Splitted Binary Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 1376 | Time Needed to Inform All Employees ⓦ | M | `kth-lowest-ticket` | concept |
-| 1377 | Frog Position After T Seconds ⓦ | H | `kth-lowest-ticket` | concept |
+| 1377 | Frog Position After T Seconds ⓦ | H | `best-chain-of-profits` | concept |
 | 1379 | Find a Corresponding Node of a Binary Tree in a Clone of That Tree ⓦ | E | `mirror-the-chart` | concept |
 | 1430 | Check If a String Is a Valid Sequence from Root to Leaves Path in a Binary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 1448 | Count Good Nodes in Binary Tree ⓦ | M | `kth-lowest-ticket` | concept |
@@ -2729,26 +2722,26 @@
 | 1485 | Clone Binary Tree With Random Pointer 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 1490 | Clone N-ary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 1506 | Find Root of N-Ary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 1516 | Move Sub-Tree of N-Ary Tree 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
+| 1516 | Move Sub-Tree of N-Ary Tree 🔒 ⓦ | H | `best-chain-of-profits` | concept |
 | 1602 | Find Nearest Right Node in Binary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 1609 | Even Odd Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 1612 | Check If Two Expression Trees are Equivalent 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 1660 | Correct a Binary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 1666 | Change the Root of a Binary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 1719 | Number Of Ways To Reconstruct A Tree ⓦ | H | `kth-lowest-ticket` | concept |
-| 1766 | Tree of Coprimes ⓦ | H | `kth-lowest-ticket` | concept |
+| 1719 | Number Of Ways To Reconstruct A Tree ⓦ | H | `best-chain-of-profits` | concept |
+| 1766 | Tree of Coprimes ⓦ | H | `best-chain-of-profits` | concept |
 | 1973 | Count Nodes Equal to Sum of Descendants 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
 | 2196 | Create Binary Tree From Descriptions ⓦ | M | `kth-lowest-ticket` | concept |
 | 2236 | Root Equals Sum of Children ⓦ | E | `mirror-the-chart` | concept |
 | 2265 | Count Nodes Equal to Average of Subtree ⓦ | M | `kth-lowest-ticket` | concept |
-| 2277 | Closest Node to Path in Tree 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
-| 2322 | Minimum Score After Removals on a Tree ⓦ | H | `kth-lowest-ticket` | concept |
+| 2277 | Closest Node to Path in Tree 🔒 ⓦ | H | `best-chain-of-profits` | concept |
+| 2322 | Minimum Score After Removals on a Tree ⓦ | H | `best-chain-of-profits` | concept |
 | 2331 | Evaluate Boolean Binary Tree ⓦ | E | `mirror-the-chart` | concept |
 | 2385 | Amount of Time for Binary Tree to Be Infected ⓦ | M | `kth-lowest-ticket` | concept |
 | 2415 | Reverse Odd Levels of Binary Tree ⓦ | M | `kth-lowest-ticket` | concept |
-| 2440 | Create Components With Same Value ⓦ | H | `kth-lowest-ticket` | concept |
+| 2440 | Create Components With Same Value ⓦ | H | `best-chain-of-profits` | concept |
 | 2445 | Number of Nodes With Value One 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 2458 | Height of Binary Tree After Subtree Removal Queries ⓦ | H | `kth-lowest-ticket` | concept |
+| 2458 | Height of Binary Tree After Subtree Removal Queries ⓦ | H | `best-chain-of-profits` | concept |
 | 2467 | Most Profitable Path in a Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 2471 | Minimum Number of Operations to Sort a Binary Tree by Level ⓦ | M | `kth-lowest-ticket` | concept |
 | 2477 | Minimum Fuel Cost to Report to the Capital ⓦ | M | `kth-lowest-ticket` | concept |
@@ -2756,28 +2749,28 @@
 | 2641 | Cousins in Binary Tree II ⓦ | M | `kth-lowest-ticket` | concept |
 | 2689 | Extract Kth Character From The Rope Tree 🔒 ⓦ | E | `mirror-the-chart` | concept |
 | 2773 | Height of Special Binary Tree 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 2791 | Count Paths That Can Form a Palindrome in a Tree ⓦ | H | `kth-lowest-ticket` | concept |
-| 2792 | Count Nodes That Are Great Enough 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
-| 2872 | Maximum Number of K-Divisible Components ⓦ | H | `kth-lowest-ticket` | concept |
+| 2791 | Count Paths That Can Form a Palindrome in a Tree ⓦ | H | `best-chain-of-profits` | concept |
+| 2792 | Count Nodes That Are Great Enough 🔒 ⓦ | H | `best-chain-of-profits` | concept |
+| 2872 | Maximum Number of K-Divisible Components ⓦ | H | `best-chain-of-profits` | concept |
 | 3067 | Count Pairs of Connectable Servers in a Weighted Tree Network ⓦ | M | `kth-lowest-ticket` | concept |
 | 3157 | Find the Level of Tree with Minimum Sum 🔒 ⓦ | M | `kth-lowest-ticket` | concept |
-| 3203 | Find Minimum Diameter After Merging Two Trees ⓦ | H | `kth-lowest-ticket` | concept |
+| 3203 | Find Minimum Diameter After Merging Two Trees ⓦ | H | `best-chain-of-profits` | concept |
 | 3249 | Count the Number of Good Nodes ⓦ | M | `kth-lowest-ticket` | concept |
-| 3313 | Find the Last Marked Nodes in Tree 🔒 ⓦ | H | `kth-lowest-ticket` | concept |
+| 3313 | Find the Last Marked Nodes in Tree 🔒 ⓦ | H | `best-chain-of-profits` | concept |
 | 3319 | K-th Largest Perfect Subtree Size in Binary Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 3331 | Find Subtree Sizes After Changes ⓦ | M | `kth-lowest-ticket` | concept |
 | 3372 | Maximize the Number of Target Nodes After Connecting Trees I ⓦ | M | `kth-lowest-ticket` | concept |
-| 3373 | Maximize the Number of Target Nodes After Connecting Trees II ⓦ | H | `kth-lowest-ticket` | concept |
+| 3373 | Maximize the Number of Target Nodes After Connecting Trees II ⓦ | H | `best-chain-of-profits` | concept |
 | 3558 | Number of Ways to Assign Edge Weights I ⓦ | M | `kth-lowest-ticket` | concept |
-| 3715 | Sum of Perfect Square Ancestors | H | `kth-lowest-ticket` | concept |
-| 3786 | Total Sum of Interaction Cost in Tree Groups | H | `kth-lowest-ticket` | concept |
+| 3715 | Sum of Perfect Square Ancestors | H | `best-chain-of-profits` | concept |
+| 3786 | Total Sum of Interaction Cost in Tree Groups | H | `best-chain-of-profits` | concept |
 | 3787 | Find Diameter Endpoints of a Tree 🔒 | M | `kth-lowest-ticket` | concept |
 | 3820 | Pythagorean Distance Nodes in a Tree | M | `kth-lowest-ticket` | concept |
 | 3879 | Maximum Distinct Path Sum in a Binary Tree 🔒 | M | `kth-lowest-ticket` | concept |
 | 3902 | Zigzag Level Sum of Binary Tree 🔒 | M | `kth-lowest-ticket` | concept |
 | 3997 | Count Dominant Nodes in a Binary Tree | M | `kth-lowest-ticket` | concept |
 | 4015 | Weighted Sum of a Tree | M | `kth-lowest-ticket` | concept |
-| 4018 | Total Sum of Interaction Cost in Tree Groups II 🔒 | H | `kth-lowest-ticket` | concept |
+| 4018 | Total Sum of Interaction Cost in Tree Groups II 🔒 | H | `best-chain-of-profits` | concept |
 
 ## Graphs: BFS and DFS — `graphs-bfs-and-dfs` · 80 / 80 landed
 
@@ -2864,44 +2857,46 @@
 | 3898 | Find the Degree of Each Vertex | E | `fill-a-region` | concept |
 | 3905 | Multi Source Flood Fill | M | `warehouse-robot` | concept |
 
-## Divide and conquer — `divide-and-conquer` · 37 / 37 landed
+## Divide and conquer — `divide-and-conquer` · 39 / 39 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 50 | Pow(x, n) ⓦ | M | `raise-to-a-power` | direct |
 | 60 | Permutation Sequence ⓦ | H | `surprising-pairs` | concept |
+| 95 | Unique Binary Search Trees II ⓦ | M | `every-way-to-bracket` | direct |
 | 169 | Majority Element ⓦ | E | `the-majority` | direct |
 | 190 | Reverse Bits ⓦ | E | `the-majority` | concept |
 | 231 | Power of Two ⓦ | E | `the-majority` | concept |
-| 247 | Strobogrammatic Number II 🔒 ⓦ | M | `raise-to-a-power` | concept |
+| 241 | Different Ways to Add Parentheses ⓦ | M | `every-way-to-bracket` | direct |
+| 247 | Strobogrammatic Number II 🔒 ⓦ | M | `every-way-to-bracket` | concept |
 | 248 | Strobogrammatic Number III 🔒 ⓦ | H | `surprising-pairs` | concept |
 | 273 | Integer to English Words ⓦ | H | `surprising-pairs` | concept |
-| 324 | Wiggle Sort II ⓦ | M | `raise-to-a-power` | concept |
+| 324 | Wiggle Sort II ⓦ | M | `every-way-to-bracket` | concept |
 | 326 | Power of Three ⓦ | E | `the-majority` | concept |
 | 327 | Count of Range Sum ⓦ | H | `surprising-pairs` | direct |
 | 342 | Power of Four ⓦ | E | `the-majority` | concept |
-| 372 | Super Pow ⓦ | M | `raise-to-a-power` | concept |
-| 390 | Elimination Game ⓦ | M | `raise-to-a-power` | concept |
+| 372 | Super Pow ⓦ | M | `every-way-to-bracket` | concept |
+| 390 | Elimination Game ⓦ | M | `every-way-to-bracket` | concept |
 | 493 | Reverse Pairs ⓦ | H | `surprising-pairs` | direct |
-| 544 | Output Contest Matches 🔒 ⓦ | M | `raise-to-a-power` | concept |
+| 544 | Output Contest Matches 🔒 ⓦ | M | `every-way-to-bracket` | concept |
 | 761 | Special Binary String ⓦ | H | `surprising-pairs` | concept |
-| 779 | K-th Symbol in Grammar ⓦ | M | `raise-to-a-power` | concept |
-| 932 | Beautiful Array ⓦ | M | `raise-to-a-power` | concept |
+| 779 | K-th Symbol in Grammar ⓦ | M | `every-way-to-bracket` | concept |
+| 932 | Beautiful Array ⓦ | M | `every-way-to-bracket` | concept |
 | 976 | Largest Perimeter Triangle ⓦ | E | `the-majority` | concept |
 | 1122 | Relative Sort Array ⓦ | E | `the-majority` | concept |
-| 1545 | Find Kth Bit in Nth Binary String ⓦ | M | `raise-to-a-power` | concept |
+| 1545 | Find Kth Bit in Nth Binary String ⓦ | M | `every-way-to-bracket` | concept |
 | 1808 | Maximize Number of Nice Divisors ⓦ | H | `surprising-pairs` | concept |
 | 1913 | Maximum Product Difference Between Two Pairs ⓦ | E | `the-majority` | concept |
-| 1922 | Count Good Numbers ⓦ | M | `raise-to-a-power` | concept |
-| 1969 | Minimum Non-Zero Product of the Array Elements ⓦ | M | `raise-to-a-power` | concept |
+| 1922 | Count Good Numbers ⓦ | M | `every-way-to-bracket` | concept |
+| 1969 | Minimum Non-Zero Product of the Array Elements ⓦ | M | `every-way-to-bracket` | concept |
 | 2094 | Finding 3-Digit Even Numbers ⓦ | E | `the-majority` | concept |
-| 2550 | Count Collisions of Monkeys on a Polygon ⓦ | M | `raise-to-a-power` | concept |
+| 2550 | Count Collisions of Monkeys on a Polygon ⓦ | M | `every-way-to-bracket` | concept |
 | 3304 | Find the K-th Character in String Game I ⓦ | E | `the-majority` | concept |
 | 3307 | Find the K-th Character in String Game II ⓦ | H | `surprising-pairs` | concept |
 | 3483 | Unique 3-Digit Even Numbers ⓦ | E | `the-majority` | concept |
-| 3537 | Fill a Special Grid ⓦ | M | `raise-to-a-power` | concept |
-| 3565 | Sequential Grid Path Cover 🔒 | M | `raise-to-a-power` | concept |
-| 3566 | Partition Array into Two Equal Product Subsets | M | `raise-to-a-power` | concept |
+| 3537 | Fill a Special Grid ⓦ | M | `every-way-to-bracket` | concept |
+| 3565 | Sequential Grid Path Cover 🔒 | M | `every-way-to-bracket` | concept |
+| 3566 | Partition Array into Two Equal Product Subsets | M | `every-way-to-bracket` | concept |
 | 3782 | Last Remaining Integer After Alternating Deletion Operations | H | `surprising-pairs` | concept |
 | 3855 | Sum of K-Digit Numbers in a Range | H | `surprising-pairs` | concept |
 | 3943 | Number of Pairs After Increment | H | `surprising-pairs` | concept |
@@ -2912,13 +2907,13 @@
 |---|---|---|---|---|
 | 53 | Maximum Subarray ⓦ | M | `best-run-total` | direct |
 | 134 | Gas Station ⓦ | M | `where-to-start-the-loop` | direct |
-| 135 | Candy ⓦ | H | `where-to-start-the-loop` | concept |
+| 135 | Candy ⓦ | H | `sweets-for-the-class` | direct |
 | 179 | Largest Number ⓦ | M | `where-to-start-the-loop` | concept |
 | 280 | Wiggle Sort 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
-| 330 | Patching Array ⓦ | H | `where-to-start-the-loop` | concept |
+| 330 | Patching Array ⓦ | H | `sweets-for-the-class` | concept |
 | 409 | Longest Palindrome ⓦ | E | `change-at-the-stall` | concept |
 | 455 | Assign Cookies ⓦ | E | `hand-out-snacks` | direct |
-| 517 | Super Washing Machines ⓦ | H | `where-to-start-the-loop` | concept |
+| 517 | Super Washing Machines ⓦ | H | `sweets-for-the-class` | concept |
 | 555 | Split Concatenated Strings 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 561 | Array Partition ⓦ | E | `change-at-the-stall` | concept |
 | 605 | Can Place Flowers ⓦ | E | `change-at-the-stall` | concept |
@@ -2926,7 +2921,7 @@
 | 625 | Minimum Factorization 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 670 | Maximum Swap ⓦ | M | `where-to-start-the-loop` | concept |
 | 738 | Monotone Increasing Digits ⓦ | M | `where-to-start-the-loop` | concept |
-| 757 | Set Intersection Size At Least Two ⓦ | H | `where-to-start-the-loop` | concept |
+| 757 | Set Intersection Size At Least Two ⓦ | H | `sweets-for-the-class` | concept |
 | 781 | Rabbits in Forest ⓦ | M | `where-to-start-the-loop` | concept |
 | 807 | Max Increase to Keep City Skyline ⓦ | M | `where-to-start-the-loop` | concept |
 | 846 | Hand of Straights ⓦ | M | `where-to-start-the-loop` | concept |
@@ -2954,7 +2949,7 @@
 | 1296 | Divide Array in Sets of K Consecutive Numbers ⓦ | M | `where-to-start-the-loop` | concept |
 | 1323 | Maximum 69 Number ⓦ | E | `change-at-the-stall` | concept |
 | 1328 | Break a Palindrome ⓦ | M | `where-to-start-the-loop` | concept |
-| 1330 | Reverse Subarray To Maximize Array Value ⓦ | H | `where-to-start-the-loop` | concept |
+| 1330 | Reverse Subarray To Maximize Array Value ⓦ | H | `sweets-for-the-class` | concept |
 | 1386 | Cinema Seat Allocation ⓦ | M | `where-to-start-the-loop` | concept |
 | 1400 | Construct K Palindrome Strings ⓦ | M | `where-to-start-the-loop` | concept |
 | 1403 | Minimum Subsequence in Non-Increasing Order ⓦ | E | `change-at-the-stall` | concept |
@@ -2964,16 +2959,16 @@
 | 1465 | Maximum Area of a Piece of Cake After Horizontal and Vertical Cuts ⓦ | M | `where-to-start-the-loop` | concept |
 | 1481 | Least Number of Unique Integers after K Removals ⓦ | M | `where-to-start-the-loop` | concept |
 | 1509 | Minimum Difference Between Largest and Smallest Value in Three Moves ⓦ | M | `where-to-start-the-loop` | concept |
-| 1520 | Maximum Number of Non-Overlapping Substrings ⓦ | H | `where-to-start-the-loop` | concept |
+| 1520 | Maximum Number of Non-Overlapping Substrings ⓦ | H | `sweets-for-the-class` | concept |
 | 1529 | Minimum Suffix Flips ⓦ | M | `where-to-start-the-loop` | concept |
 | 1536 | Minimum Swaps to Arrange a Binary Grid ⓦ | M | `where-to-start-the-loop` | concept |
 | 1558 | Minimum Numbers of Function Calls to Make Target Array ⓦ | M | `where-to-start-the-loop` | concept |
 | 1564 | Put Boxes Into the Warehouse I 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 1580 | Put Boxes Into the Warehouse II 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
-| 1585 | Check If String Is Transformable With Substring Sort Operations ⓦ | H | `where-to-start-the-loop` | concept |
+| 1585 | Check If String Is Transformable With Substring Sort Operations ⓦ | H | `sweets-for-the-class` | concept |
 | 1647 | Minimum Deletions to Make Character Frequencies Unique ⓦ | M | `where-to-start-the-loop` | concept |
 | 1663 | Smallest String With A Given Numeric Value ⓦ | M | `where-to-start-the-loop` | concept |
-| 1665 | Minimum Initial Energy to Finish Tasks ⓦ | H | `where-to-start-the-loop` | concept |
+| 1665 | Minimum Initial Energy to Finish Tasks ⓦ | H | `sweets-for-the-class` | concept |
 | 1689 | Partitioning Into Minimum Number Of Deci-Binary Numbers ⓦ | M | `where-to-start-the-loop` | concept |
 | 1702 | Maximum Binary String After Change ⓦ | M | `where-to-start-the-loop` | concept |
 | 1708 | Largest Subarray Length K 🔒 ⓦ | E | `change-at-the-stall` | concept |
@@ -3009,7 +3004,7 @@
 | 2098 | Subsequence of Size K With the Largest Even Sum 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 2126 | Destroying Asteroids ⓦ | M | `where-to-start-the-loop` | concept |
 | 2131 | Longest Palindrome by Concatenating Two Letter Words ⓦ | M | `where-to-start-the-loop` | concept |
-| 2136 | Earliest Possible Day of Full Bloom ⓦ | H | `where-to-start-the-loop` | concept |
+| 2136 | Earliest Possible Day of Full Bloom ⓦ | H | `sweets-for-the-class` | concept |
 | 2139 | Minimum Moves to Reach Target Score ⓦ | M | `where-to-start-the-loop` | concept |
 | 2144 | Minimum Cost of Buying Candies With Discount ⓦ | E | `change-at-the-stall` | concept |
 | 2160 | Minimum Sum of Four Digit Number After Splitting Digits ⓦ | E | `change-at-the-stall` | concept |
@@ -3025,19 +3020,19 @@
 | 2294 | Partition Array Such That Maximum Difference Is K ⓦ | M | `where-to-start-the-loop` | concept |
 | 2323 | Find Minimum Time to Finish All Jobs II 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 2340 | Minimum Adjacent Swaps to Make a Valid Array 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
-| 2350 | Shortest Impossible Sequence of Rolls ⓦ | H | `where-to-start-the-loop` | concept |
-| 2366 | Minimum Replacements to Sort the Array ⓦ | H | `where-to-start-the-loop` | concept |
+| 2350 | Shortest Impossible Sequence of Rolls ⓦ | H | `sweets-for-the-class` | concept |
+| 2366 | Minimum Replacements to Sort the Array ⓦ | H | `sweets-for-the-class` | concept |
 | 2383 | Minimum Hours of Training to Win a Competition ⓦ | E | `change-at-the-stall` | concept |
 | 2384 | Largest Palindromic Number ⓦ | M | `where-to-start-the-loop` | concept |
 | 2405 | Optimal Partition of String ⓦ | M | `where-to-start-the-loop` | concept |
-| 2412 | Minimum Money Required Before Transactions ⓦ | H | `where-to-start-the-loop` | concept |
+| 2412 | Minimum Money Required Before Transactions ⓦ | H | `sweets-for-the-class` | concept |
 | 2429 | Minimize XOR ⓦ | M | `where-to-start-the-loop` | concept |
-| 2449 | Minimum Number of Operations to Make Arrays Similar ⓦ | H | `where-to-start-the-loop` | concept |
+| 2449 | Minimum Number of Operations to Make Arrays Similar ⓦ | H | `sweets-for-the-class` | concept |
 | 2457 | Minimum Addition to Make Integer Beautiful ⓦ | M | `where-to-start-the-loop` | concept |
-| 2499 | Minimum Total Cost to Make Arrays Unequal ⓦ | H | `where-to-start-the-loop` | concept |
+| 2499 | Minimum Total Cost to Make Arrays Unequal ⓦ | H | `sweets-for-the-class` | concept |
 | 2541 | Minimum Operations to Make Array Equal II ⓦ | M | `where-to-start-the-loop` | concept |
 | 2548 | Maximum Price to Fill a Bag 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
-| 2561 | Rearranging Fruits ⓦ | H | `where-to-start-the-loop` | concept |
+| 2561 | Rearranging Fruits ⓦ | H | `sweets-for-the-class` | concept |
 | 2566 | Maximum Difference by Remapping a Digit ⓦ | E | `change-at-the-stall` | concept |
 | 2567 | Minimum Score by Changing Two Elements ⓦ | M | `where-to-start-the-loop` | concept |
 | 2578 | Split With Minimum Sum ⓦ | E | `change-at-the-stall` | concept |
@@ -3046,22 +3041,22 @@
 | 2600 | K Items With the Maximum Sum ⓦ | E | `change-at-the-stall` | concept |
 | 2607 | Make K-Subarray Sums Equal ⓦ | M | `where-to-start-the-loop` | concept |
 | 2656 | Maximum Sum With Exactly K Elements  ⓦ | E | `change-at-the-stall` | concept |
-| 2663 | Lexicographically Smallest Beautiful String ⓦ | H | `where-to-start-the-loop` | concept |
+| 2663 | Lexicographically Smallest Beautiful String ⓦ | H | `sweets-for-the-class` | concept |
 | 2706 | Buy Two Chocolates ⓦ | E | `change-at-the-stall` | concept |
 | 2734 | Lexicographically Smallest String After Substring Operation ⓦ | M | `where-to-start-the-loop` | concept |
 | 2789 | Largest Element in an Array after Merge Operations ⓦ | M | `where-to-start-the-loop` | concept |
 | 2800 | Shortest String That Contains Three Strings ⓦ | M | `where-to-start-the-loop` | concept |
 | 2829 | Determine the Minimum Sum of a k-avoiding Array ⓦ | M | `where-to-start-the-loop` | concept |
 | 2834 | Find the Minimum Possible Sum of a Beautiful Array ⓦ | M | `where-to-start-the-loop` | concept |
-| 2835 | Minimum Operations to Form Subsequence With Target Sum ⓦ | H | `where-to-start-the-loop` | concept |
-| 2842 | Count K-Subsequences of a String With Maximum Beauty ⓦ | H | `where-to-start-the-loop` | concept |
+| 2835 | Minimum Operations to Form Subsequence With Target Sum ⓦ | H | `sweets-for-the-class` | concept |
+| 2842 | Count K-Subsequences of a String With Maximum Beauty ⓦ | H | `sweets-for-the-class` | concept |
 | 2844 | Minimum Operations to Make a Special Number ⓦ | M | `where-to-start-the-loop` | concept |
 | 2847 | Smallest Number With Given Digit Product 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 2864 | Maximum Odd Binary Number ⓦ | E | `change-at-the-stall` | concept |
 | 2870 | Minimum Number of Operations to Make Array Empty ⓦ | M | `where-to-start-the-loop` | concept |
 | 2871 | Split Array Into Maximum Number of Subarrays ⓦ | M | `where-to-start-the-loop` | concept |
 | 2895 | Minimum Processing Time ⓦ | M | `where-to-start-the-loop` | concept |
-| 2897 | Apply Operations on Array to Maximize Sum of Squares ⓦ | H | `where-to-start-the-loop` | concept |
+| 2897 | Apply Operations on Array to Maximize Sum of Squares ⓦ | H | `sweets-for-the-class` | concept |
 | 2910 | Minimum Number of Groups to Create a Valid Assignment ⓦ | M | `where-to-start-the-loop` | concept |
 | 2918 | Minimum Equal Sum of Two Arrays After Replacing Zeros ⓦ | M | `where-to-start-the-loop` | concept |
 | 2939 | Maximum Xor Product ⓦ | M | `where-to-start-the-loop` | concept |
@@ -3071,25 +3066,25 @@
 | 3012 | Minimize Length of Array Using Operations ⓦ | M | `where-to-start-the-loop` | concept |
 | 3014 | Minimum Number of Pushes to Type Word I ⓦ | E | `change-at-the-stall` | concept |
 | 3016 | Minimum Number of Pushes to Type Word II ⓦ | M | `where-to-start-the-loop` | concept |
-| 3022 | Minimize OR of Remaining Elements Using Operations ⓦ | H | `where-to-start-the-loop` | concept |
+| 3022 | Minimize OR of Remaining Elements Using Operations ⓦ | H | `sweets-for-the-class` | concept |
 | 3035 | Maximum Palindromes After Operations ⓦ | M | `where-to-start-the-loop` | concept |
 | 3074 | Apple Redistribution into Boxes ⓦ | E | `change-at-the-stall` | concept |
 | 3075 | Maximize Happiness of Selected Children ⓦ | M | `where-to-start-the-loop` | concept |
 | 3085 | Minimum Deletions to Make String K-Special ⓦ | M | `where-to-start-the-loop` | concept |
-| 3088 | Make String Anti-palindrome 🔒 ⓦ | H | `where-to-start-the-loop` | concept |
+| 3088 | Make String Anti-palindrome 🔒 ⓦ | H | `sweets-for-the-class` | concept |
 | 3091 | Apply Operations to Make Sum of Array Greater Than or Equal to k ⓦ | M | `where-to-start-the-loop` | concept |
 | 3106 | Lexicographically Smallest String After Operations With Constraint ⓦ | M | `where-to-start-the-loop` | concept |
 | 3107 | Minimum Operations to Make Median of Array Equal to K ⓦ | M | `where-to-start-the-loop` | concept |
 | 3111 | Minimum Rectangles to Cover Points ⓦ | M | `where-to-start-the-loop` | concept |
 | 3119 | Maximum Number of Potholes That Can Be Fixed 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 3125 | Maximum Number That Makes Result of Bitwise AND Zero 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
-| 3139 | Minimum Cost to Equalize Array ⓦ | H | `where-to-start-the-loop` | concept |
+| 3139 | Minimum Cost to Equalize Array ⓦ | H | `sweets-for-the-class` | concept |
 | 3189 | Minimum Moves to Get a Peaceful Board 🔒 ⓦ | M | `where-to-start-the-loop` | concept |
 | 3207 | Maximum Points After Enemy Battles ⓦ | M | `where-to-start-the-loop` | concept |
 | 3216 | Lexicographically Smallest String After a Swap ⓦ | E | `change-at-the-stall` | concept |
-| 3219 | Minimum Cost for Cutting Cake II ⓦ | H | `where-to-start-the-loop` | concept |
+| 3219 | Minimum Cost for Cutting Cake II ⓦ | H | `sweets-for-the-class` | concept |
 | 3228 | Maximum Number of Operations to Move Ones to the End ⓦ | M | `where-to-start-the-loop` | concept |
-| 3273 | Minimum Amount of Damage Dealt to Bob ⓦ | H | `where-to-start-the-loop` | concept |
+| 3273 | Minimum Amount of Damage Dealt to Bob ⓦ | H | `sweets-for-the-class` | concept |
 | 3282 | Reach End of Array With Max Score ⓦ | M | `where-to-start-the-loop` | concept |
 | 3301 | Maximize the Total Height of Unique Towers ⓦ | M | `where-to-start-the-loop` | concept |
 | 3326 | Minimum Division Operations to Make Array Non Decreasing ⓦ | M | `where-to-start-the-loop` | concept |
@@ -3104,10 +3099,10 @@
 | 3576 | Transform Array to All Equal Elements | M | `where-to-start-the-loop` | concept |
 | 3587 | Minimum Adjacent Swaps to Alternate Parity | M | `where-to-start-the-loop` | concept |
 | 3588 | Find Maximum Area of a Triangle | M | `where-to-start-the-loop` | concept |
-| 3630 | Partition Array for Maximum XOR and AND | H | `where-to-start-the-loop` | concept |
+| 3630 | Partition Array for Maximum XOR and AND | H | `sweets-for-the-class` | concept |
 | 3675 | Minimum Operations to Transform String | M | `where-to-start-the-loop` | concept |
 | 3680 | Generate Schedule | M | `where-to-start-the-loop` | concept |
-| 3681 | Maximum XOR of Subsequences | H | `where-to-start-the-loop` | concept |
+| 3681 | Maximum XOR of Subsequences | H | `sweets-for-the-class` | concept |
 | 3684 | Maximize Sum of At Most K Distinct Elements | E | `change-at-the-stall` | concept |
 | 3689 | Maximum Total Subarray Value I | M | `where-to-start-the-loop` | concept |
 | 3720 | Lexicographically Smallest Permutation Greater Than Target | M | `where-to-start-the-loop` | concept |
@@ -3117,17 +3112,17 @@
 | 3732 | Maximum Product of Three Elements After One Replacement | M | `where-to-start-the-loop` | concept |
 | 3745 | Maximize Expression of Three Elements | E | `change-at-the-stall` | concept |
 | 3776 | Minimum Moves to Balance Circular Array | M | `where-to-start-the-loop` | concept |
-| 3785 | Minimum Swaps to Avoid Forbidden Values | H | `where-to-start-the-loop` | concept |
+| 3785 | Minimum Swaps to Avoid Forbidden Values | H | `sweets-for-the-class` | concept |
 | 3789 | Minimum Cost to Acquire Required Items | M | `where-to-start-the-loop` | concept |
 | 3796 | Find Maximum Value in a Constrained Sequence | M | `where-to-start-the-loop` | concept |
 | 3800 | Minimum Cost to Make Two Binary Strings Equal | M | `where-to-start-the-loop` | concept |
-| 3806 | Maximum Bitwise AND After Increment Operations | H | `where-to-start-the-loop` | concept |
+| 3806 | Maximum Bitwise AND After Increment Operations | H | `sweets-for-the-class` | concept |
 | 3810 | Minimum Operations to Reach Target Array | M | `where-to-start-the-loop` | concept |
 | 3849 | Maximum Bitwise XOR After Rearrangement | M | `where-to-start-the-loop` | concept |
 | 3854 | Minimum Operations to Make Array Parity Alternating | M | `where-to-start-the-loop` | concept |
 | 3858 | Minimum Bitwise OR From Grid | M | `where-to-start-the-loop` | concept |
 | 3868 | Minimum Cost to Equalize Arrays Using Swaps | M | `where-to-start-the-loop` | concept |
-| 3897 | Maximum Value of Concatenated Binary Segments | H | `where-to-start-the-loop` | concept |
+| 3897 | Maximum Value of Concatenated Binary Segments | H | `sweets-for-the-class` | concept |
 | 3914 | Minimum Operations to Make Array Non Decreasing | M | `where-to-start-the-loop` | concept |
 | 3927 | Minimize Array Sum Using Divisible Replacements | M | `where-to-start-the-loop` | concept |
 | 3961 | Maximize Sum of Device Ratings | M | `where-to-start-the-loop` | concept |
@@ -3137,169 +3132,168 @@
 | 4000 | Largest Integer With Given Digit Sum | E | `change-at-the-stall` | concept |
 | 4025 | Minimize the Maximum Waiting Time at Synchronized Traffic Lights | M | `where-to-start-the-loop` | concept |
 | 4036 | Lexicographically Largest String After Pair Transformations | M | `where-to-start-the-loop` | concept |
-| 4059 | Lexicographically Largest Power Array | H | `where-to-start-the-loop` | concept |
+| 4059 | Lexicographically Largest Power Array | H | `sweets-for-the-class` | concept |
 | 4098 | Minimize the Maximum Value of GCD-Connected Array | M | `where-to-start-the-loop` | concept |
 
-## Bit manipulation — `bit-manipulation` · 89 / 89 landed
+## Bit manipulation — `bit-manipulation` · 88 / 88 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 29 | Divide Two Integers ⓦ | M | `the-one-not-in-three` | concept |
-| 67 | Add Binary ⓦ | E | `switches-to-flip` | concept |
+| 29 | Divide Two Integers ⓦ | M | `two-names-no-shared-letter` | concept |
 | 136 | Single Number ⓦ | E | `the-odd-one-out` | direct |
 | 137 | Single Number II ⓦ | M | `the-one-not-in-three` | direct |
 | 191 | Number of 1 Bits ⓦ | E | `switches-to-flip` | direct |
-| 201 | Bitwise AND of Numbers Range ⓦ | M | `the-one-not-in-three` | concept |
-| 260 | Single Number III ⓦ | M | `the-one-not-in-three` | concept |
+| 201 | Bitwise AND of Numbers Range ⓦ | M | `two-names-no-shared-letter` | concept |
+| 260 | Single Number III ⓦ | M | `two-names-no-shared-letter` | concept |
 | 266 | Palindrome Permutation 🔒 ⓦ | E | `switches-to-flip` | concept |
-| 318 | Maximum Product of Word Lengths ⓦ | M | `the-one-not-in-three` | concept |
-| 371 | Sum of Two Integers ⓦ | M | `the-one-not-in-three` | concept |
+| 318 | Maximum Product of Word Lengths ⓦ | M | `two-names-no-shared-letter` | direct |
+| 371 | Sum of Two Integers ⓦ | M | `two-names-no-shared-letter` | concept |
 | 389 | Find the Difference ⓦ | E | `switches-to-flip` | concept |
-| 393 | UTF-8 Validation ⓦ | M | `the-one-not-in-three` | concept |
+| 393 | UTF-8 Validation ⓦ | M | `two-names-no-shared-letter` | concept |
 | 405 | Convert a Number to Hexadecimal ⓦ | E | `switches-to-flip` | concept |
 | 461 | Hamming Distance ⓦ | E | `switches-to-flip` | direct |
 | 476 | Number Complement ⓦ | E | `switches-to-flip` | concept |
-| 477 | Total Hamming Distance ⓦ | M | `the-one-not-in-three` | concept |
+| 477 | Total Hamming Distance ⓦ | M | `two-names-no-shared-letter` | concept |
 | 645 | Set Mismatch ⓦ | E | `switches-to-flip` | concept |
 | 693 | Binary Number with Alternating Bits ⓦ | E | `switches-to-flip` | concept |
-| 751 | IP to CIDR 🔒 ⓦ | M | `the-one-not-in-three` | concept |
+| 751 | IP to CIDR 🔒 ⓦ | M | `two-names-no-shared-letter` | concept |
 | 762 | Prime Number of Set Bits in Binary Representation ⓦ | E | `switches-to-flip` | concept |
-| 782 | Transform to Chessboard ⓦ | H | `the-one-not-in-three` | concept |
+| 782 | Transform to Chessboard ⓦ | H | `two-names-no-shared-letter` | concept |
 | 868 | Binary Gap ⓦ | E | `switches-to-flip` | concept |
-| 982 | Triples with Bitwise AND Equal To Zero ⓦ | H | `the-one-not-in-three` | concept |
+| 982 | Triples with Bitwise AND Equal To Zero ⓦ | H | `two-names-no-shared-letter` | concept |
 | 1009 | Complement of Base 10 Integer ⓦ | E | `switches-to-flip` | concept |
 | 1018 | Binary Prefix Divisible By 5 ⓦ | E | `switches-to-flip` | concept |
-| 1256 | Encode Number 🔒 ⓦ | M | `the-one-not-in-three` | concept |
-| 1318 | Minimum Flips to Make a OR b Equal to c ⓦ | M | `the-one-not-in-three` | concept |
+| 1256 | Encode Number 🔒 ⓦ | M | `two-names-no-shared-letter` | concept |
+| 1318 | Minimum Flips to Make a OR b Equal to c ⓦ | M | `two-names-no-shared-letter` | concept |
 | 1342 | Number of Steps to Reduce a Number to Zero ⓦ | E | `switches-to-flip` | concept |
 | 1356 | Sort Integers by The Number of 1 Bits ⓦ | E | `switches-to-flip` | concept |
-| 1404 | Number of Steps to Reduce a Number in Binary Representation to One ⓦ | M | `the-one-not-in-three` | concept |
+| 1404 | Number of Steps to Reduce a Number in Binary Representation to One ⓦ | M | `two-names-no-shared-letter` | concept |
 | 1486 | XOR Operation in an Array ⓦ | E | `switches-to-flip` | concept |
-| 1542 | Find Longest Awesome Substring ⓦ | H | `the-one-not-in-three` | concept |
-| 1680 | Concatenation of Consecutive Binary Numbers ⓦ | M | `the-one-not-in-three` | concept |
-| 1684 | Count the Number of Consistent Strings ⓦ | E | `switches-to-flip` | concept |
+| 1542 | Find Longest Awesome Substring ⓦ | H | `two-names-no-shared-letter` | concept |
+| 1680 | Concatenation of Consecutive Binary Numbers ⓦ | M | `two-names-no-shared-letter` | concept |
+| 1684 | Count the Number of Consistent Strings ⓦ | E | `two-names-no-shared-letter` | direct |
 | 1720 | Decode XORed Array ⓦ | E | `switches-to-flip` | concept |
-| 1734 | Decode XORed Permutation ⓦ | M | `the-one-not-in-three` | concept |
-| 1835 | Find XOR Sum of All Pairs Bitwise AND ⓦ | H | `the-one-not-in-three` | concept |
+| 1734 | Decode XORed Permutation ⓦ | M | `two-names-no-shared-letter` | concept |
+| 1835 | Find XOR Sum of All Pairs Bitwise AND ⓦ | H | `two-names-no-shared-letter` | concept |
 | 2032 | Two Out of Three ⓦ | E | `switches-to-flip` | concept |
-| 2128 | Remove All Ones With Row and Column Flips 🔒 ⓦ | M | `the-one-not-in-three` | concept |
-| 2135 | Count Words Obtained After Adding a Letter ⓦ | M | `the-one-not-in-three` | concept |
+| 2128 | Remove All Ones With Row and Column Flips 🔒 ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2135 | Count Words Obtained After Adding a Letter ⓦ | M | `two-names-no-shared-letter` | concept |
 | 2206 | Divide Array Into Equal Pairs ⓦ | E | `switches-to-flip` | concept |
 | 2220 | Minimum Bit Flips to Convert Number ⓦ | E | `switches-to-flip` | direct |
-| 2275 | Largest Combination With Bitwise AND Greater Than Zero ⓦ | M | `the-one-not-in-three` | concept |
-| 2306 | Naming a Company ⓦ | H | `the-one-not-in-three` | concept |
-| 2317 | Maximum XOR After Operations  ⓦ | M | `the-one-not-in-three` | concept |
-| 2419 | Longest Subarray With Maximum Bitwise AND ⓦ | M | `the-one-not-in-three` | concept |
-| 2425 | Bitwise XOR of All Pairings ⓦ | M | `the-one-not-in-three` | concept |
-| 2433 | Find The Original Array of Prefix Xor ⓦ | M | `the-one-not-in-three` | concept |
+| 2275 | Largest Combination With Bitwise AND Greater Than Zero ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2306 | Naming a Company ⓦ | H | `two-names-no-shared-letter` | concept |
+| 2317 | Maximum XOR After Operations  ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2419 | Longest Subarray With Maximum Bitwise AND ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2425 | Bitwise XOR of All Pairings ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2433 | Find The Original Array of Prefix Xor ⓦ | M | `two-names-no-shared-letter` | concept |
 | 2506 | Count Pairs Of Similar Strings ⓦ | E | `switches-to-flip` | concept |
-| 2527 | Find Xor-Beauty of Array ⓦ | M | `the-one-not-in-three` | concept |
-| 2546 | Apply Bitwise Operations to Make Strings Equal ⓦ | M | `the-one-not-in-three` | concept |
-| 2564 | Substring XOR Queries ⓦ | M | `the-one-not-in-three` | concept |
-| 2568 | Minimum Impossible OR ⓦ | M | `the-one-not-in-three` | concept |
+| 2527 | Find Xor-Beauty of Array ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2546 | Apply Bitwise Operations to Make Strings Equal ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2564 | Substring XOR Queries ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2568 | Minimum Impossible OR ⓦ | M | `two-names-no-shared-letter` | concept |
 | 2595 | Number of Even and Odd Bits ⓦ | E | `switches-to-flip` | concept |
-| 2657 | Find the Prefix Common Array of Two Arrays ⓦ | M | `the-one-not-in-three` | concept |
-| 2683 | Neighboring Bitwise XOR ⓦ | M | `the-one-not-in-three` | concept |
-| 2732 | Find a Good Subset of the Matrix ⓦ | H | `the-one-not-in-three` | concept |
-| 2749 | Minimum Operations to Make the Integer Zero ⓦ | M | `the-one-not-in-three` | concept |
-| 2802 | Find The K-th Lucky Number 🔒 ⓦ | M | `the-one-not-in-three` | concept |
-| 2857 | Count Pairs of Points With Distance k ⓦ | M | `the-one-not-in-three` | concept |
+| 2657 | Find the Prefix Common Array of Two Arrays ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2683 | Neighboring Bitwise XOR ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2732 | Find a Good Subset of the Matrix ⓦ | H | `two-names-no-shared-letter` | concept |
+| 2749 | Minimum Operations to Make the Integer Zero ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2802 | Find The K-th Lucky Number 🔒 ⓦ | M | `two-names-no-shared-letter` | concept |
+| 2857 | Count Pairs of Points With Distance k ⓦ | M | `two-names-no-shared-letter` | concept |
 | 2859 | Sum of Values at Indices With K Set Bits ⓦ | E | `switches-to-flip` | concept |
 | 2869 | Minimum Operations to Collect Elements ⓦ | E | `switches-to-flip` | concept |
 | 2917 | Find the K-or of an Array ⓦ | E | `switches-to-flip` | concept |
 | 2980 | Check if Bitwise OR Has Trailing Zeros ⓦ | E | `switches-to-flip` | concept |
-| 2997 | Minimum Number of Operations to Make Array XOR Equal to K ⓦ | M | `the-one-not-in-three` | concept |
-| 3011 | Find if Array Can Be Sorted ⓦ | M | `the-one-not-in-three` | concept |
-| 3133 | Minimum Array End ⓦ | M | `the-one-not-in-three` | concept |
+| 2997 | Minimum Number of Operations to Make Array XOR Equal to K ⓦ | M | `two-names-no-shared-letter` | concept |
+| 3011 | Find if Array Can Be Sorted ⓦ | M | `two-names-no-shared-letter` | concept |
+| 3133 | Minimum Array End ⓦ | M | `two-names-no-shared-letter` | concept |
 | 3158 | Find the XOR of Numbers Which Appear Twice ⓦ | E | `switches-to-flip` | concept |
 | 3173 | Bitwise OR of Adjacent Elements 🔒 ⓦ | E | `switches-to-flip` | concept |
 | 3199 | Count Triplets with Even XOR Set Bits I 🔒 ⓦ | E | `switches-to-flip` | concept |
-| 3215 | Count Triplets with Even XOR Set Bits II 🔒 ⓦ | M | `the-one-not-in-three` | concept |
+| 3215 | Count Triplets with Even XOR Set Bits II 🔒 ⓦ | M | `two-names-no-shared-letter` | concept |
 | 3226 | Number of Bit Changes to Make Two Integers Equal ⓦ | E | `switches-to-flip` | concept |
-| 3309 | Maximum Possible Number by Binary Concatenation ⓦ | M | `the-one-not-in-three` | concept |
+| 3309 | Maximum Possible Number by Binary Concatenation ⓦ | M | `two-names-no-shared-letter` | concept |
 | 3314 | Construct the Minimum Bitwise Array I ⓦ | E | `switches-to-flip` | concept |
-| 3315 | Construct the Minimum Bitwise Array II ⓦ | M | `the-one-not-in-three` | concept |
+| 3315 | Construct the Minimum Bitwise Array II ⓦ | M | `two-names-no-shared-letter` | concept |
 | 3370 | Smallest Number With All Set Bits ⓦ | E | `switches-to-flip` | concept |
-| 3495 | Minimum Operations to Make Array Elements Zero ⓦ | H | `the-one-not-in-three` | concept |
-| 3513 | Number of Unique XOR Triplets I ⓦ | M | `the-one-not-in-three` | concept |
-| 3514 | Number of Unique XOR Triplets II ⓦ | M | `the-one-not-in-three` | concept |
-| 3595 | Once Twice 🔒 | M | `the-one-not-in-three` | concept |
-| 3644 | Maximum K to Sort a Permutation | M | `the-one-not-in-three` | concept |
+| 3495 | Minimum Operations to Make Array Elements Zero ⓦ | H | `two-names-no-shared-letter` | concept |
+| 3513 | Number of Unique XOR Triplets I ⓦ | M | `two-names-no-shared-letter` | concept |
+| 3514 | Number of Unique XOR Triplets II ⓦ | M | `two-names-no-shared-letter` | concept |
+| 3595 | Once Twice 🔒 | M | `two-names-no-shared-letter` | concept |
+| 3644 | Maximum K to Sort a Permutation | M | `two-names-no-shared-letter` | concept |
 | 3674 | Minimum Operations to Equalize Array | E | `switches-to-flip` | concept |
-| 3677 | Count Binary Palindromic Numbers | H | `the-one-not-in-three` | concept |
+| 3677 | Count Binary Palindromic Numbers | H | `two-names-no-shared-letter` | concept |
 | 3688 | Bitwise OR of Even Numbers in an Array | E | `switches-to-flip` | concept |
-| 3702 | Longest Subsequence With Non-Zero Bitwise XOR | M | `the-one-not-in-three` | concept |
-| 3821 | Find Nth Smallest Integer With K One Bits | H | `the-one-not-in-three` | concept |
+| 3702 | Longest Subsequence With Non-Zero Bitwise XOR | M | `two-names-no-shared-letter` | concept |
+| 3821 | Find Nth Smallest Integer With K One Bits | H | `two-names-no-shared-letter` | concept |
 | 3827 | Count Monobit Integers | E | `switches-to-flip` | concept |
 | 3950 | Exactly One Consecutive Set Bits Pair | E | `switches-to-flip` | concept |
-| 3990 | Create Grid With Exactly K Paths II 🔒 | H | `the-one-not-in-three` | concept |
+| 3990 | Create Grid With Exactly K Paths II 🔒 | H | `two-names-no-shared-letter` | concept |
 
 ## Number theory — `number-theory` · 60 / 60 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 204 | Count Primes ⓦ | M | `biggest-square-tiles` | concept |
+| 204 | Count Primes ⓦ | M | `prime-locker-codes` | direct |
 | 258 | Add Digits ⓦ | E | `biggest-square-tiles` | concept |
 | 365 | Water and Jug Problem ⓦ | M | `biggest-square-tiles` | direct |
 | 592 | Fraction Addition and Subtraction ⓦ | M | `biggest-square-tiles` | direct |
 | 780 | Reaching Points ⓦ | H | `stakes-on-one-line` | concept |
-| 858 | Mirror Reflection ⓦ | M | `biggest-square-tiles` | concept |
-| 866 | Prime Palindrome ⓦ | M | `biggest-square-tiles` | concept |
+| 858 | Mirror Reflection ⓦ | M | `prime-locker-codes` | concept |
+| 866 | Prime Palindrome ⓦ | M | `prime-locker-codes` | concept |
 | 914 | X of a Kind in a Deck of Cards ⓦ | E | `biggest-square-tiles` | direct |
 | 1071 | Greatest Common Divisor of Strings ⓦ | E | `biggest-square-tiles` | direct |
 | 1175 | Prime Arrangements ⓦ | E | `biggest-square-tiles` | concept |
 | 1250 | Check If It Is a Good Array ⓦ | H | `stakes-on-one-line` | concept |
-| 1362 | Closest Divisors ⓦ | M | `biggest-square-tiles` | concept |
-| 1390 | Four Divisors ⓦ | M | `biggest-square-tiles` | concept |
-| 1447 | Simplified Fractions ⓦ | M | `biggest-square-tiles` | concept |
-| 1492 | The kth Factor of n ⓦ | M | `biggest-square-tiles` | concept |
+| 1362 | Closest Divisors ⓦ | M | `prime-locker-codes` | concept |
+| 1390 | Four Divisors ⓦ | M | `prime-locker-codes` | direct |
+| 1447 | Simplified Fractions ⓦ | M | `prime-locker-codes` | concept |
+| 1492 | The kth Factor of n ⓦ | M | `prime-locker-codes` | concept |
 | 1819 | Number of Different Subsequences GCDs ⓦ | H | `stakes-on-one-line` | concept |
 | 1830 | Minimum Number of Operations to Make String Sorted ⓦ | H | `stakes-on-one-line` | concept |
 | 1952 | Three Divisors ⓦ | E | `biggest-square-tiles` | concept |
 | 1979 | Find Greatest Common Divisor of Array ⓦ | E | `biggest-square-tiles` | direct |
-| 2001 | Number of Pairs of Interchangeable Rectangles ⓦ | M | `biggest-square-tiles` | concept |
+| 2001 | Number of Pairs of Interchangeable Rectangles ⓦ | M | `prime-locker-codes` | concept |
 | 2117 | Abbreviating the Product of a Range ⓦ | H | `stakes-on-one-line` | concept |
 | 2183 | Count Array Pairs Divisible by K ⓦ | H | `stakes-on-one-line` | concept |
-| 2221 | Find Triangular Sum of an Array ⓦ | M | `biggest-square-tiles` | concept |
-| 2280 | Minimum Lines to Represent a Line Chart ⓦ | M | `biggest-square-tiles` | concept |
+| 2221 | Find Triangular Sum of an Array ⓦ | M | `prime-locker-codes` | concept |
+| 2280 | Minimum Lines to Represent a Line Chart ⓦ | M | `prime-locker-codes` | concept |
 | 2413 | Smallest Even Multiple ⓦ | E | `biggest-square-tiles` | concept |
 | 2427 | Number of Common Factors ⓦ | E | `biggest-square-tiles` | concept |
-| 2447 | Number of Subarrays With GCD Equal to K ⓦ | M | `biggest-square-tiles` | concept |
-| 2470 | Number of Subarrays With LCM Equal to K ⓦ | M | `biggest-square-tiles` | concept |
-| 2507 | Smallest Value After Replacing With Sum of Prime Factors ⓦ | M | `biggest-square-tiles` | concept |
+| 2447 | Number of Subarrays With GCD Equal to K ⓦ | M | `prime-locker-codes` | concept |
+| 2470 | Number of Subarrays With LCM Equal to K ⓦ | M | `prime-locker-codes` | concept |
+| 2507 | Smallest Value After Replacing With Sum of Prime Factors ⓦ | M | `prime-locker-codes` | concept |
 | 2514 | Count Anagrams ⓦ | H | `stakes-on-one-line` | concept |
-| 2521 | Distinct Prime Factors of Product of Array ⓦ | M | `biggest-square-tiles` | concept |
-| 2523 | Closest Prime Numbers in Range ⓦ | M | `biggest-square-tiles` | concept |
+| 2521 | Distinct Prime Factors of Product of Array ⓦ | M | `prime-locker-codes` | concept |
+| 2523 | Closest Prime Numbers in Range ⓦ | M | `prime-locker-codes` | direct |
 | 2543 | Check if Point Is Reachable ⓦ | H | `stakes-on-one-line` | concept |
 | 2584 | Split the Array to Make Coprime Products ⓦ | H | `stakes-on-one-line` | concept |
 | 2614 | Prime In Diagonal ⓦ | E | `biggest-square-tiles` | concept |
-| 2654 | Minimum Number of Operations to Make All Array Elements Equal to 1 ⓦ | M | `biggest-square-tiles` | concept |
+| 2654 | Minimum Number of Operations to Make All Array Elements Equal to 1 ⓦ | M | `prime-locker-codes` | concept |
 | 2748 | Number of Beautiful Pairs ⓦ | E | `biggest-square-tiles` | concept |
-| 2761 | Prime Pairs With Target Sum ⓦ | M | `biggest-square-tiles` | concept |
+| 2761 | Prime Pairs With Target Sum ⓦ | M | `prime-locker-codes` | concept |
 | 2862 | Maximum Element-Sum of a Complete Subset of Indices ⓦ | H | `stakes-on-one-line` | concept |
 | 2954 | Count the Number of Infection Sequences ⓦ | H | `stakes-on-one-line` | concept |
-| 3044 | Most Frequent Prime ⓦ | M | `biggest-square-tiles` | concept |
-| 3115 | Maximum Prime Difference ⓦ | M | `biggest-square-tiles` | concept |
-| 3233 | Find the Count of Numbers Which Are Not Special ⓦ | M | `biggest-square-tiles` | concept |
-| 3334 | Find the Maximum Factor Score of Array ⓦ | M | `biggest-square-tiles` | concept |
+| 3044 | Most Frequent Prime ⓦ | M | `prime-locker-codes` | concept |
+| 3115 | Maximum Prime Difference ⓦ | M | `prime-locker-codes` | concept |
+| 3233 | Find the Count of Numbers Which Are Not Special ⓦ | M | `prime-locker-codes` | concept |
+| 3334 | Find the Maximum Factor Score of Array ⓦ | M | `prime-locker-codes` | concept |
 | 3405 | Count the Number of Arrays with K Matching Adjacent Elements ⓦ | H | `stakes-on-one-line` | concept |
 | 3461 | Check If Digits Are Equal in String After Operations I ⓦ | E | `biggest-square-tiles` | concept |
 | 3463 | Check If Digits Are Equal in String After Operations II ⓦ | H | `stakes-on-one-line` | concept |
-| 3556 | Sum of Largest Prime Substrings ⓦ | M | `biggest-square-tiles` | concept |
+| 3556 | Sum of Largest Prime Substrings ⓦ | M | `prime-locker-codes` | concept |
 | 3574 | Maximize Subarray GCD Score | H | `stakes-on-one-line` | concept |
 | 3591 | Check if Any Element Has Prime Frequency | E | `biggest-square-tiles` | concept |
-| 3618 | Split Array by Prime Indices | M | `biggest-square-tiles` | concept |
+| 3618 | Split Array by Prime Indices | M | `prime-locker-codes` | concept |
 | 3658 | GCD of Odd and Even Sums | E | `biggest-square-tiles` | concept |
-| 3765 | Complete Prime Number | M | `biggest-square-tiles` | concept |
-| 3770 | Largest Prime from Consecutive Prime Sum | M | `biggest-square-tiles` | concept |
-| 3918 | Sum of Primes Between Number and Its Reverse | M | `biggest-square-tiles` | concept |
+| 3765 | Complete Prime Number | M | `prime-locker-codes` | concept |
+| 3770 | Largest Prime from Consecutive Prime Sum | M | `prime-locker-codes` | concept |
+| 3918 | Sum of Primes Between Number and Its Reverse | M | `prime-locker-codes` | concept |
 | 3953 | Maximum Score with Co-Prime Element | H | `stakes-on-one-line` | concept |
 | 4005 | Minimum Operations to Make Array Equal III 🔒 | H | `stakes-on-one-line` | concept |
 | 4010 | Maximize Pair Strength Using GCD | E | `biggest-square-tiles` | concept |
-| 4035 | Maximum Valid Split Positions I | M | `biggest-square-tiles` | concept |
+| 4035 | Maximum Valid Split Positions I | M | `prime-locker-codes` | concept |
 | 4037 | Maximum Valid Split Positions II | H | `stakes-on-one-line` | concept |
 
-## Combinatorics and probability — `combinatorics-and-probability` · 27 / 27 landed
+## Combinatorics and probability — `combinatorics-and-probability` · 29 / 29 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -3310,103 +3304,106 @@
 | 470 | Implement Rand10() Using Rand7() ⓦ | M | `routes-around-roadworks` | concept |
 | 478 | Generate Random Point in a Circle ⓦ | M | `routes-around-roadworks` | concept |
 | 519 | Random Flip Matrix ⓦ | M | `routes-around-roadworks` | concept |
+| 629 | K Inverse Pairs Array ⓦ | H | `line-ups-with-k-swaps-out-of-order` | direct |
 | 961 | N-Repeated Element in Size 2N Array ⓦ | E | `row-of-the-number-triangle` | concept |
 | 1015 | Smallest Integer Divisible by K ⓦ | M | `routes-around-roadworks` | concept |
 | 1093 | Statistics from a Large Sample ⓦ | M | `routes-around-roadworks` | concept |
-| 1515 | Best Position for a Service Centre ⓦ | H | `routes-around-roadworks` | concept |
+| 1515 | Best Position for a Service Centre ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
 | 2539 | Count the Number of Good Subsequences 🔒 ⓦ | M | `routes-around-roadworks` | concept |
-| 2927 | Distribute Candies Among Children III 🔒 ⓦ | H | `routes-around-roadworks` | concept |
+| 2927 | Distribute Candies Among Children III 🔒 ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
 | 2928 | Distribute Candies Among Children I ⓦ | E | `row-of-the-number-triangle` | concept |
 | 2929 | Distribute Candies Among Children II ⓦ | M | `routes-around-roadworks` | concept |
-| 2963 | Count the Number of Good Partitions ⓦ | H | `routes-around-roadworks` | concept |
+| 2963 | Count the Number of Good Partitions ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
 | 3128 | Right Triangles ⓦ | M | `routes-around-roadworks` | concept |
-| 3272 | Find the Count of Good Integers ⓦ | H | `routes-around-roadworks` | concept |
-| 3395 | Subsequences with a Unique Middle Mode I ⓦ | H | `routes-around-roadworks` | concept |
-| 3416 | Subsequences with a Unique Middle Mode II 🔒 ⓦ | H | `routes-around-roadworks` | concept |
-| 3426 | Manhattan Distances of All Arrangements of Pieces ⓦ | H | `routes-around-roadworks` | concept |
-| 3470 | Permutations IV ⓦ | H | `routes-around-roadworks` | concept |
-| 3518 | Smallest Palindromic Rearrangement II ⓦ | H | `routes-around-roadworks` | concept |
+| 3193 | Count the Number of Inversions ⓦ | H | `line-ups-with-k-swaps-out-of-order` | direct |
+| 3272 | Find the Count of Good Integers ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
+| 3395 | Subsequences with a Unique Middle Mode I ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
+| 3416 | Subsequences with a Unique Middle Mode II 🔒 ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
+| 3426 | Manhattan Distances of All Arrangements of Pieces ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
+| 3470 | Permutations IV ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
+| 3518 | Smallest Palindromic Rearrangement II ⓦ | H | `line-ups-with-k-swaps-out-of-order` | concept |
 | 3577 | Count the Number of Computer Unlocking Permutations | M | `routes-around-roadworks` | concept |
 | 3881 | Direction Assignments with Exactly K Visible People | M | `routes-around-roadworks` | concept |
 | 3988 | Create Grid With Exactly K Paths I | M | `routes-around-roadworks` | concept |
 | 4002 | Count Valid Sequences | M | `routes-around-roadworks` | concept |
 
-## Math and geometry — `math-and-geometry` · 237 / 237 landed
+## Math and geometry — `math-and-geometry` · 238 / 238 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 7 | Reverse Integer ⓦ | M | `stakes-on-one-line` | concept |
+| 7 | Reverse Integer ⓦ | M | `multiply-on-paper` | concept |
 | 9 | Palindrome Number ⓦ | E | `spreadsheet-column-number` | concept |
-| 12 | Integer to Roman ⓦ | M | `stakes-on-one-line` | concept |
+| 12 | Integer to Roman ⓦ | M | `multiply-on-paper` | concept |
 | 13 | Roman to Integer ⓦ | E | `spreadsheet-column-number` | concept |
-| 43 | Multiply Strings ⓦ | M | `stakes-on-one-line` | concept |
+| 43 | Multiply Strings ⓦ | M | `multiply-on-paper` | direct |
 | 66 | Plus One ⓦ | E | `spreadsheet-column-number` | concept |
+| 67 | Add Binary ⓦ | E | `multiply-on-paper` | direct |
 | 149 | Max Points on a Line ⓦ | H | `stakes-on-one-line` | direct |
-| 166 | Fraction to Recurring Decimal ⓦ | M | `stakes-on-one-line` | concept |
+| 166 | Fraction to Recurring Decimal ⓦ | M | `multiply-on-paper` | concept |
 | 168 | Excel Sheet Column Title ⓦ | E | `spreadsheet-column-number` | direct |
 | 171 | Excel Sheet Column Number ⓦ | E | `spreadsheet-column-number` | direct |
-| 172 | Factorial Trailing Zeroes ⓦ | M | `stakes-on-one-line` | concept |
+| 172 | Factorial Trailing Zeroes ⓦ | M | `multiply-on-paper` | concept |
 | 202 | Happy Number ⓦ | E | `happy-numbers` | direct |
-| 223 | Rectangle Area ⓦ | M | `stakes-on-one-line` | concept |
+| 223 | Rectangle Area ⓦ | M | `multiply-on-paper` | concept |
 | 263 | Ugly Number ⓦ | E | `spreadsheet-column-number` | concept |
 | 296 | Best Meeting Point 🔒 ⓦ | H | `stakes-on-one-line` | concept |
-| 311 | Sparse Matrix Multiplication 🔒 ⓦ | M | `stakes-on-one-line` | concept |
-| 319 | Bulb Switcher ⓦ | M | `stakes-on-one-line` | concept |
+| 311 | Sparse Matrix Multiplication 🔒 ⓦ | M | `multiply-on-paper` | concept |
+| 319 | Bulb Switcher ⓦ | M | `multiply-on-paper` | concept |
 | 335 | Self Crossing ⓦ | H | `stakes-on-one-line` | concept |
-| 356 | Line Reflection 🔒 ⓦ | M | `stakes-on-one-line` | concept |
+| 356 | Line Reflection 🔒 ⓦ | M | `multiply-on-paper` | concept |
 | 412 | Fizz Buzz ⓦ | E | `spreadsheet-column-number` | concept |
-| 415 | Add Strings ⓦ | E | `spreadsheet-column-number` | concept |
-| 423 | Reconstruct Original Digits from English ⓦ | M | `stakes-on-one-line` | concept |
-| 447 | Number of Boomerangs ⓦ | M | `stakes-on-one-line` | concept |
-| 453 | Minimum Moves to Equal Array Elements ⓦ | M | `stakes-on-one-line` | concept |
-| 462 | Minimum Moves to Equal Array Elements II ⓦ | M | `stakes-on-one-line` | concept |
-| 469 | Convex Polygon 🔒 ⓦ | M | `stakes-on-one-line` | concept |
+| 415 | Add Strings ⓦ | E | `multiply-on-paper` | direct |
+| 423 | Reconstruct Original Digits from English ⓦ | M | `multiply-on-paper` | concept |
+| 447 | Number of Boomerangs ⓦ | M | `multiply-on-paper` | concept |
+| 453 | Minimum Moves to Equal Array Elements ⓦ | M | `multiply-on-paper` | concept |
+| 462 | Minimum Moves to Equal Array Elements II ⓦ | M | `multiply-on-paper` | concept |
+| 469 | Convex Polygon 🔒 ⓦ | M | `multiply-on-paper` | concept |
 | 479 | Largest Palindrome Product ⓦ | H | `stakes-on-one-line` | concept |
 | 492 | Construct the Rectangle ⓦ | E | `spreadsheet-column-number` | concept |
 | 504 | Base 7 ⓦ | E | `spreadsheet-column-number` | concept |
 | 507 | Perfect Number ⓦ | E | `spreadsheet-column-number` | concept |
-| 537 | Complex Number Multiplication ⓦ | M | `stakes-on-one-line` | concept |
-| 539 | Minimum Time Difference ⓦ | M | `stakes-on-one-line` | concept |
+| 537 | Complex Number Multiplication ⓦ | M | `multiply-on-paper` | concept |
+| 539 | Minimum Time Difference ⓦ | M | `multiply-on-paper` | concept |
 | 564 | Find the Closest Palindrome ⓦ | H | `stakes-on-one-line` | concept |
-| 573 | Squirrel Simulation 🔒 ⓦ | M | `stakes-on-one-line` | concept |
+| 573 | Squirrel Simulation 🔒 ⓦ | M | `multiply-on-paper` | concept |
 | 587 | Erect the Fence ⓦ | H | `stakes-on-one-line` | concept |
-| 593 | Valid Square ⓦ | M | `stakes-on-one-line` | concept |
+| 593 | Valid Square ⓦ | M | `multiply-on-paper` | concept |
 | 598 | Range Addition II ⓦ | E | `spreadsheet-column-number` | concept |
 | 628 | Maximum Product of Three Numbers ⓦ | E | `spreadsheet-column-number` | concept |
-| 640 | Solve the Equation ⓦ | M | `stakes-on-one-line` | concept |
+| 640 | Solve the Equation ⓦ | M | `multiply-on-paper` | concept |
 | 660 | Remove 9 🔒 ⓦ | H | `stakes-on-one-line` | concept |
-| 667 | Beautiful Arrangement II ⓦ | M | `stakes-on-one-line` | concept |
+| 667 | Beautiful Arrangement II ⓦ | M | `multiply-on-paper` | concept |
 | 728 | Self Dividing Numbers ⓦ | E | `spreadsheet-column-number` | concept |
-| 775 | Global and Local Inversions ⓦ | M | `stakes-on-one-line` | concept |
-| 789 | Escape The Ghosts ⓦ | M | `stakes-on-one-line` | concept |
+| 775 | Global and Local Inversions ⓦ | M | `multiply-on-paper` | concept |
+| 789 | Escape The Ghosts ⓦ | M | `multiply-on-paper` | concept |
 | 800 | Similar RGB Color 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
 | 812 | Largest Triangle Area ⓦ | E | `spreadsheet-column-number` | concept |
 | 829 | Consecutive Numbers Sum ⓦ | H | `stakes-on-one-line` | concept |
 | 836 | Rectangle Overlap ⓦ | E | `spreadsheet-column-number` | concept |
-| 840 | Magic Squares In Grid ⓦ | M | `stakes-on-one-line` | concept |
-| 869 | Reordered Power of 2 ⓦ | M | `stakes-on-one-line` | concept |
+| 840 | Magic Squares In Grid ⓦ | M | `multiply-on-paper` | concept |
+| 869 | Reordered Power of 2 ⓦ | M | `multiply-on-paper` | concept |
 | 883 | Projection Area of 3D Shapes ⓦ | E | `spreadsheet-column-number` | concept |
 | 891 | Sum of Subsequence Widths ⓦ | H | `stakes-on-one-line` | concept |
 | 892 | Surface Area of 3D Shapes ⓦ | E | `spreadsheet-column-number` | concept |
 | 906 | Super Palindromes ⓦ | H | `stakes-on-one-line` | concept |
 | 908 | Smallest Range I ⓦ | E | `spreadsheet-column-number` | concept |
 | 927 | Three Equal Parts ⓦ | H | `stakes-on-one-line` | concept |
-| 939 | Minimum Area Rectangle ⓦ | M | `stakes-on-one-line` | concept |
-| 963 | Minimum Area Rectangle II ⓦ | M | `stakes-on-one-line` | concept |
-| 970 | Powerful Integers ⓦ | M | `stakes-on-one-line` | concept |
+| 939 | Minimum Area Rectangle ⓦ | M | `multiply-on-paper` | concept |
+| 963 | Minimum Area Rectangle II ⓦ | M | `multiply-on-paper` | concept |
+| 970 | Powerful Integers ⓦ | M | `multiply-on-paper` | concept |
 | 972 | Equal Rational Numbers ⓦ | H | `stakes-on-one-line` | concept |
 | 989 | Add to Array-Form of Integer ⓦ | E | `spreadsheet-column-number` | concept |
-| 1017 | Convert to Base -2 ⓦ | M | `stakes-on-one-line` | concept |
+| 1017 | Convert to Base -2 ⓦ | M | `multiply-on-paper` | concept |
 | 1030 | Matrix Cells in Distance Order ⓦ | E | `spreadsheet-column-number` | concept |
-| 1033 | Moving Stones Until Consecutive ⓦ | M | `stakes-on-one-line` | concept |
+| 1033 | Moving Stones Until Consecutive ⓦ | M | `multiply-on-paper` | concept |
 | 1037 | Valid Boomerang ⓦ | E | `spreadsheet-column-number` | concept |
-| 1041 | Robot Bounded In Circle ⓦ | M | `stakes-on-one-line` | concept |
+| 1041 | Robot Bounded In Circle ⓦ | M | `multiply-on-paper` | concept |
 | 1056 | Confusing Number 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
-| 1073 | Adding Two Negabinary Numbers ⓦ | M | `stakes-on-one-line` | concept |
+| 1073 | Adding Two Negabinary Numbers ⓦ | M | `multiply-on-paper` | concept |
 | 1085 | Sum of Digits in the Minimum Number 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
 | 1103 | Distribute Candies to People ⓦ | E | `spreadsheet-column-number` | concept |
 | 1118 | Number of Days in a Month 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
-| 1131 | Maximum of Absolute Value Expression ⓦ | M | `stakes-on-one-line` | concept |
+| 1131 | Maximum of Absolute Value Expression ⓦ | M | `multiply-on-paper` | concept |
 | 1134 | Armstrong Number 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
 | 1154 | Day of the Year ⓦ | E | `spreadsheet-column-number` | concept |
 | 1180 | Count Substrings with Only One Distinct Letter 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
@@ -3416,62 +3413,62 @@
 | 1252 | Cells with Odd Values in a Matrix ⓦ | E | `spreadsheet-column-number` | concept |
 | 1266 | Minimum Time Visiting All Points ⓦ | E | `spreadsheet-column-number` | concept |
 | 1271 | Hexspeak 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
-| 1276 | Number of Burgers with No Waste of Ingredients ⓦ | M | `stakes-on-one-line` | concept |
+| 1276 | Number of Burgers with No Waste of Ingredients ⓦ | M | `multiply-on-paper` | concept |
 | 1281 | Subtract the Product and Sum of Digits of an Integer ⓦ | E | `spreadsheet-column-number` | concept |
 | 1295 | Find Numbers with Even Number of Digits ⓦ | E | `spreadsheet-column-number` | concept |
 | 1304 | Find N Unique Integers Sum up to Zero ⓦ | E | `spreadsheet-column-number` | concept |
 | 1317 | Convert Integer to the Sum of Two No-Zero Integers ⓦ | E | `spreadsheet-column-number` | concept |
-| 1344 | Angle Between Hands of a Clock ⓦ | M | `stakes-on-one-line` | concept |
+| 1344 | Angle Between Hands of a Clock ⓦ | M | `multiply-on-paper` | concept |
 | 1360 | Number of Days Between Two Dates ⓦ | E | `spreadsheet-column-number` | concept |
 | 1399 | Count Largest Group ⓦ | E | `spreadsheet-column-number` | concept |
-| 1401 | Circle and Rectangle Overlapping ⓦ | M | `stakes-on-one-line` | concept |
+| 1401 | Circle and Rectangle Overlapping ⓦ | M | `multiply-on-paper` | concept |
 | 1427 | Perform String Shifts 🔒 ⓦ | E | `spreadsheet-column-number` | concept |
 | 1453 | Maximum Number of Darts Inside of a Circular Dartboard ⓦ | H | `stakes-on-one-line` | concept |
-| 1503 | Last Moment Before All Ants Fall Out of a Plank ⓦ | M | `stakes-on-one-line` | concept |
+| 1503 | Last Moment Before All Ants Fall Out of a Plank ⓦ | M | `multiply-on-paper` | concept |
 | 1512 | Number of Good Pairs ⓦ | E | `spreadsheet-column-number` | concept |
-| 1513 | Number of Substrings With Only 1s ⓦ | M | `stakes-on-one-line` | concept |
+| 1513 | Number of Substrings With Only 1s ⓦ | M | `multiply-on-paper` | concept |
 | 1518 | Water Bottles ⓦ | E | `spreadsheet-column-number` | concept |
 | 1523 | Count Odd Numbers in an Interval Range ⓦ | E | `spreadsheet-column-number` | concept |
-| 1551 | Minimum Operations to Make Array Equal ⓦ | M | `stakes-on-one-line` | concept |
-| 1573 | Number of Ways to Split a String ⓦ | M | `stakes-on-one-line` | concept |
+| 1551 | Minimum Operations to Make Array Equal ⓦ | M | `multiply-on-paper` | concept |
+| 1573 | Number of Ways to Split a String ⓦ | M | `multiply-on-paper` | concept |
 | 1688 | Count of Matches in Tournament ⓦ | E | `spreadsheet-column-number` | concept |
 | 1716 | Calculate Money in Leetcode Bank ⓦ | E | `spreadsheet-column-number` | concept |
 | 1742 | Maximum Number of Balls in a Box ⓦ | E | `spreadsheet-column-number` | concept |
-| 1759 | Count Number of Homogenous Substrings ⓦ | M | `stakes-on-one-line` | concept |
-| 1780 | Check if Number is a Sum of Powers of Three ⓦ | M | `stakes-on-one-line` | concept |
-| 1806 | Minimum Number of Operations to Reinitialize a Permutation ⓦ | M | `stakes-on-one-line` | concept |
+| 1759 | Count Number of Homogenous Substrings ⓦ | M | `multiply-on-paper` | concept |
+| 1780 | Check if Number is a Sum of Powers of Three ⓦ | M | `multiply-on-paper` | concept |
+| 1806 | Minimum Number of Operations to Reinitialize a Permutation ⓦ | M | `multiply-on-paper` | concept |
 | 1812 | Determine Color of a Chessboard Square ⓦ | E | `spreadsheet-column-number` | concept |
-| 1814 | Count Nice Pairs in an Array ⓦ | M | `stakes-on-one-line` | concept |
+| 1814 | Count Nice Pairs in an Array ⓦ | M | `multiply-on-paper` | concept |
 | 1822 | Sign of the Product of an Array ⓦ | E | `spreadsheet-column-number` | concept |
-| 1828 | Queries on Number of Points Inside a Circle ⓦ | M | `stakes-on-one-line` | concept |
+| 1828 | Queries on Number of Points Inside a Circle ⓦ | M | `multiply-on-paper` | concept |
 | 1837 | Sum of Digits in Base K ⓦ | E | `spreadsheet-column-number` | concept |
 | 1840 | Maximum Building Height ⓦ | H | `stakes-on-one-line` | concept |
-| 1860 | Incremental Memory Leak ⓦ | M | `stakes-on-one-line` | concept |
-| 1904 | The Number of Full Rounds You Have Played ⓦ | M | `stakes-on-one-line` | concept |
+| 1860 | Incremental Memory Leak ⓦ | M | `multiply-on-paper` | concept |
+| 1904 | The Number of Full Rounds You Have Played ⓦ | M | `multiply-on-paper` | concept |
 | 1924 | Erect the Fence II 🔒 ⓦ | H | `stakes-on-one-line` | concept |
 | 1925 | Count Square Sum Triples ⓦ | E | `spreadsheet-column-number` | concept |
-| 1999 | Smallest Greater Multiple Made of Two Digits 🔒 ⓦ | M | `stakes-on-one-line` | concept |
-| 2028 | Find Missing Observations ⓦ | M | `stakes-on-one-line` | concept |
-| 2033 | Minimum Operations to Make a Uni-Value Grid ⓦ | M | `stakes-on-one-line` | concept |
+| 1999 | Smallest Greater Multiple Made of Two Digits 🔒 ⓦ | M | `multiply-on-paper` | concept |
+| 2028 | Find Missing Observations ⓦ | M | `multiply-on-paper` | concept |
+| 2033 | Minimum Operations to Make a Uni-Value Grid ⓦ | M | `multiply-on-paper` | concept |
 | 2081 | Sum of k-Mirror Numbers ⓦ | H | `stakes-on-one-line` | concept |
 | 2119 | A Number After a Double Reversal ⓦ | E | `spreadsheet-column-number` | concept |
-| 2125 | Number of Laser Beams in a Bank ⓦ | M | `stakes-on-one-line` | concept |
-| 2162 | Minimum Cost to Set Cooking Time ⓦ | M | `stakes-on-one-line` | concept |
-| 2165 | Smallest Value of the Rearranged Number ⓦ | M | `stakes-on-one-line` | concept |
+| 2125 | Number of Laser Beams in a Bank ⓦ | M | `multiply-on-paper` | concept |
+| 2162 | Minimum Cost to Set Cooking Time ⓦ | M | `multiply-on-paper` | concept |
+| 2165 | Smallest Value of the Rearranged Number ⓦ | M | `multiply-on-paper` | concept |
 | 2169 | Count Operations to Obtain Zero ⓦ | E | `spreadsheet-column-number` | concept |
-| 2177 | Find Three Consecutive Integers That Sum to a Given Number ⓦ | M | `stakes-on-one-line` | concept |
+| 2177 | Find Three Consecutive Integers That Sum to a Given Number ⓦ | M | `multiply-on-paper` | concept |
 | 2180 | Count Integers With Even Digit Sum ⓦ | E | `spreadsheet-column-number` | concept |
-| 2217 | Find Palindrome With Fixed Length ⓦ | M | `stakes-on-one-line` | concept |
+| 2217 | Find Palindrome With Fixed Length ⓦ | M | `multiply-on-paper` | concept |
 | 2235 | Add Two Integers ⓦ | E | `spreadsheet-column-number` | concept |
-| 2240 | Number of Ways to Buy Pens and Pencils ⓦ | M | `stakes-on-one-line` | concept |
-| 2249 | Count Lattice Points Inside a Circle ⓦ | M | `stakes-on-one-line` | concept |
-| 2348 | Number of Zero-Filled Subarrays ⓦ | M | `stakes-on-one-line` | concept |
-| 2364 | Count Number of Bad Pairs ⓦ | M | `stakes-on-one-line` | concept |
+| 2240 | Number of Ways to Buy Pens and Pencils ⓦ | M | `multiply-on-paper` | concept |
+| 2249 | Count Lattice Points Inside a Circle ⓦ | M | `multiply-on-paper` | concept |
+| 2348 | Number of Zero-Filled Subarrays ⓦ | M | `multiply-on-paper` | concept |
+| 2364 | Count Number of Bad Pairs ⓦ | M | `multiply-on-paper` | concept |
 | 2409 | Count Days Spent Together ⓦ | E | `spreadsheet-column-number` | concept |
-| 2417 | Closest Fair Integer 🔒 ⓦ | M | `stakes-on-one-line` | concept |
-| 2442 | Count Number of Distinct Integers After Reverse Operations ⓦ | M | `stakes-on-one-line` | concept |
-| 2443 | Sum of Number and Its Reverse ⓦ | M | `stakes-on-one-line` | concept |
-| 2450 | Number of Distinct Binary Strings After Applying Operations 🔒 ⓦ | M | `stakes-on-one-line` | concept |
+| 2417 | Closest Fair Integer 🔒 ⓦ | M | `multiply-on-paper` | concept |
+| 2442 | Count Number of Distinct Integers After Reverse Operations ⓦ | M | `multiply-on-paper` | concept |
+| 2443 | Sum of Number and Its Reverse ⓦ | M | `multiply-on-paper` | concept |
+| 2450 | Number of Distinct Binary Strings After Applying Operations 🔒 ⓦ | M | `multiply-on-paper` | concept |
 | 2455 | Average Value of Even Numbers That Are Divisible by Three ⓦ | E | `spreadsheet-column-number` | concept |
 | 2469 | Convert the Temperature ⓦ | E | `spreadsheet-column-number` | concept |
 | 2481 | Minimum Cuts to Divide a Circle ⓦ | E | `spreadsheet-column-number` | concept |
@@ -3480,8 +3477,8 @@
 | 2535 | Difference Between Element Sum and Digit Sum of an Array ⓦ | E | `spreadsheet-column-number` | concept |
 | 2544 | Alternating Digit Sum ⓦ | E | `spreadsheet-column-number` | concept |
 | 2549 | Count Distinct Numbers on Board ⓦ | E | `spreadsheet-column-number` | concept |
-| 2575 | Find the Divisibility Array of a String ⓦ | M | `stakes-on-one-line` | concept |
-| 2579 | Count Total Number of Colored Cells ⓦ | M | `stakes-on-one-line` | concept |
+| 2575 | Find the Divisibility Array of a String ⓦ | M | `multiply-on-paper` | concept |
+| 2579 | Count Total Number of Colored Cells ⓦ | M | `multiply-on-paper` | concept |
 | 2582 | Pass the Pillow ⓦ | E | `spreadsheet-column-number` | concept |
 | 2647 | Color the Triangle Red 🔒 ⓦ | H | `stakes-on-one-line` | concept |
 | 2651 | Calculate Delayed Arrival Time ⓦ | E | `spreadsheet-column-number` | concept |
@@ -3491,23 +3488,23 @@
 | 2769 | Find the Maximum Achievable Number ⓦ | E | `spreadsheet-column-number` | concept |
 | 2806 | Account Balance After Rounded Purchase ⓦ | E | `spreadsheet-column-number` | concept |
 | 2843 |   Count Symmetric Integers ⓦ | E | `spreadsheet-column-number` | concept |
-| 2849 | Determine if a Cell Is Reachable at a Given Time ⓦ | M | `stakes-on-one-line` | concept |
+| 2849 | Determine if a Cell Is Reachable at a Given Time ⓦ | M | `multiply-on-paper` | concept |
 | 2894 | Divisible and Non-divisible Sums Difference ⓦ | E | `spreadsheet-column-number` | concept |
 | 2946 | Matrix Similarity After Cyclic Shifts ⓦ | E | `spreadsheet-column-number` | concept |
-| 2961 | Double Modular Exponentiation ⓦ | M | `stakes-on-one-line` | concept |
+| 2961 | Double Modular Exponentiation ⓦ | M | `multiply-on-paper` | concept |
 | 2965 | Find Missing and Repeated Values ⓦ | E | `spreadsheet-column-number` | concept |
-| 3001 | Minimum Moves to Capture The Queen ⓦ | M | `stakes-on-one-line` | concept |
-| 3021 | Alice and Bob Playing Flower Game ⓦ | M | `stakes-on-one-line` | concept |
+| 3001 | Minimum Moves to Capture The Queen ⓦ | M | `multiply-on-paper` | concept |
+| 3021 | Alice and Bob Playing Flower Game ⓦ | M | `multiply-on-paper` | concept |
 | 3024 | Type of Triangle ⓦ | E | `spreadsheet-column-number` | concept |
-| 3025 | Find the Number of Ways to Place People I ⓦ | M | `stakes-on-one-line` | concept |
+| 3025 | Find the Number of Ways to Place People I ⓦ | M | `multiply-on-paper` | concept |
 | 3027 | Find the Number of Ways to Place People II ⓦ | H | `stakes-on-one-line` | concept |
-| 3047 | Find the Largest Area of Square Inside Two Rectangles ⓦ | M | `stakes-on-one-line` | concept |
+| 3047 | Find the Largest Area of Square Inside Two Rectangles ⓦ | M | `multiply-on-paper` | concept |
 | 3079 | Find the Sum of Encrypted Integers ⓦ | E | `spreadsheet-column-number` | concept |
-| 3084 | Count Substrings Starting and Ending with Given Character ⓦ | M | `stakes-on-one-line` | concept |
+| 3084 | Count Substrings Starting and Ending with Given Character ⓦ | M | `multiply-on-paper` | concept |
 | 3099 | Harshad Number ⓦ | E | `spreadsheet-column-number` | concept |
-| 3100 | Water Bottles II ⓦ | M | `stakes-on-one-line` | concept |
-| 3101 | Count Alternating Subarrays ⓦ | M | `stakes-on-one-line` | concept |
-| 3153 | Sum of Digit Differences of All Pairs ⓦ | M | `stakes-on-one-line` | concept |
+| 3100 | Water Bottles II ⓦ | M | `multiply-on-paper` | concept |
+| 3101 | Count Alternating Subarrays ⓦ | M | `multiply-on-paper` | concept |
+| 3153 | Sum of Digit Differences of All Pairs ⓦ | M | `multiply-on-paper` | concept |
 | 3178 | Find the Child Who Has the Ball After K Seconds ⓦ | E | `spreadsheet-column-number` | concept |
 | 3190 | Find Minimum Operations to Make All Elements Divisible by Three ⓦ | E | `spreadsheet-column-number` | concept |
 | 3232 | Find if Digit Game Can Be Won ⓦ | E | `spreadsheet-column-number` | concept |
@@ -3518,10 +3515,10 @@
 | 3300 | Minimum Element After Replacement With Digit Sum ⓦ | E | `spreadsheet-column-number` | concept |
 | 3345 | Smallest Divisible Digit Product I ⓦ | E | `spreadsheet-column-number` | concept |
 | 3360 | Stone Removal Game ⓦ | E | `spreadsheet-column-number` | concept |
-| 3404 | Count Special Subsequences ⓦ | M | `stakes-on-one-line` | concept |
-| 3433 | Count Mentions Per User ⓦ | M | `stakes-on-one-line` | concept |
-| 3443 | Maximum Manhattan Distance After K Changes ⓦ | M | `stakes-on-one-line` | concept |
-| 3468 | Find the Number of Copy Arrays ⓦ | M | `stakes-on-one-line` | concept |
+| 3404 | Count Special Subsequences ⓦ | M | `multiply-on-paper` | concept |
+| 3433 | Count Mentions Per User ⓦ | M | `multiply-on-paper` | concept |
+| 3443 | Maximum Manhattan Distance After K Changes ⓦ | M | `multiply-on-paper` | concept |
+| 3468 | Find the Number of Copy Arrays ⓦ | M | `multiply-on-paper` | concept |
 | 3492 | Maximum Containers on a Ship ⓦ | E | `spreadsheet-column-number` | concept |
 | 3512 | Minimum Operations to Make Array Sum Divisible by K ⓦ | E | `spreadsheet-column-number` | concept |
 | 3516 | Find Closest Person ⓦ | E | `spreadsheet-column-number` | concept |
@@ -3529,49 +3526,49 @@
 | 3549 | Multiply Two Polynomials 🔒 ⓦ | H | `stakes-on-one-line` | concept |
 | 3550 | Smallest Index With Digit Sum Equal to Index ⓦ | E | `spreadsheet-column-number` | concept |
 | 3560 | Find Minimum Log Transportation Cost ⓦ | E | `spreadsheet-column-number` | concept |
-| 3596 | Minimum Cost Path with Alternating Directions I 🔒 | M | `stakes-on-one-line` | concept |
+| 3596 | Minimum Cost Path with Alternating Directions I 🔒 | M | `multiply-on-paper` | concept |
 | 3602 | Hexadecimal and Hexatrigesimal Conversion | E | `spreadsheet-column-number` | concept |
 | 3609 | Minimum Moves to Reach Target in Grid | H | `stakes-on-one-line` | concept |
 | 3622 | Check Divisibility by Digit Sum and Product | E | `spreadsheet-column-number` | concept |
-| 3623 | Count Number of Trapezoids I | M | `stakes-on-one-line` | concept |
+| 3623 | Count Number of Trapezoids I | M | `multiply-on-paper` | concept |
 | 3625 | Count Number of Trapezoids II | H | `stakes-on-one-line` | concept |
-| 3648 | Minimum Sensors to Cover Grid | M | `stakes-on-one-line` | concept |
+| 3648 | Minimum Sensors to Cover Grid | M | `multiply-on-paper` | concept |
 | 3663 | Find The Least Frequent Digit | E | `spreadsheet-column-number` | concept |
 | 3697 | Compute Decimal Representation | E | `spreadsheet-column-number` | concept |
 | 3726 | Remove Zeros in Decimal Representation | E | `spreadsheet-column-number` | concept |
 | 3736 | Minimum Moves to Equal Array Elements III | E | `spreadsheet-column-number` | concept |
 | 3754 | Concatenate Non-Zero Digits and Multiply by Sum I | E | `spreadsheet-column-number` | concept |
-| 3761 | Minimum Absolute Distance Between Mirror Pairs | M | `stakes-on-one-line` | concept |
+| 3761 | Minimum Absolute Distance Between Mirror Pairs | M | `multiply-on-paper` | concept |
 | 3783 | Mirror Distance of an Integer | E | `spreadsheet-column-number` | concept |
-| 3790 | Smallest All-Ones Multiple | M | `stakes-on-one-line` | concept |
-| 3792 | Sum of Increasing Product Blocks 🔒 | M | `stakes-on-one-line` | concept |
-| 3805 | Count Caesar Cipher Pairs | M | `stakes-on-one-line` | concept |
-| 3817 | Good Indices in a Digit String 🔒 | M | `stakes-on-one-line` | concept |
-| 3848 | Check Digitorial Permutation | M | `stakes-on-one-line` | concept |
+| 3790 | Smallest All-Ones Multiple | M | `multiply-on-paper` | concept |
+| 3792 | Sum of Increasing Product Blocks 🔒 | M | `multiply-on-paper` | concept |
+| 3805 | Count Caesar Cipher Pairs | M | `multiply-on-paper` | concept |
+| 3817 | Good Indices in a Digit String 🔒 | M | `multiply-on-paper` | concept |
+| 3848 | Check Digitorial Permutation | M | `multiply-on-paper` | concept |
 | 3870 | Count Commas in Range | E | `spreadsheet-column-number` | concept |
-| 3871 | Count Commas in Range II | M | `stakes-on-one-line` | concept |
-| 3874 | Valid Subarrays With Exactly One Peak 🔒 | M | `stakes-on-one-line` | concept |
+| 3871 | Count Commas in Range II | M | `multiply-on-paper` | concept |
+| 3874 | Valid Subarrays With Exactly One Peak 🔒 | M | `multiply-on-paper` | concept |
 | 3875 | Construct Uniform Parity Array I | E | `spreadsheet-column-number` | concept |
-| 3876 | Construct Uniform Parity Array II | M | `stakes-on-one-line` | concept |
+| 3876 | Construct Uniform Parity Array II | M | `multiply-on-paper` | concept |
 | 3886 | Sum of Sortable Integers | H | `stakes-on-one-line` | concept |
 | 3894 | Traffic Signal Color | E | `spreadsheet-column-number` | concept |
-| 3895 | Count Digit Appearances | M | `stakes-on-one-line` | concept |
-| 3899 | Angles of a Triangle | M | `stakes-on-one-line` | concept |
+| 3895 | Count Digit Appearances | M | `multiply-on-paper` | concept |
+| 3899 | Angles of a Triangle | M | `multiply-on-paper` | concept |
 | 3908 | Valid Digit Number | E | `spreadsheet-column-number` | concept |
 | 3945 | Digit Frequency Score | E | `spreadsheet-column-number` | concept |
-| 3958 | Minimum Cost to Split into Ones II 🔒 | M | `stakes-on-one-line` | concept |
+| 3958 | Minimum Cost to Split into Ones II 🔒 | M | `multiply-on-paper` | concept |
 | 3959 | Check Good Integer | E | `spreadsheet-column-number` | concept |
-| 3968 | Maximum Manhattan Distance After All Moves | M | `stakes-on-one-line` | concept |
+| 3968 | Maximum Manhattan Distance After All Moves | M | `multiply-on-paper` | concept |
 | 3982 | Sum of Integers with Maximum Digit Range | E | `spreadsheet-column-number` | concept |
 | 3986 | Number of Elapsed Seconds Between Two Times | E | `spreadsheet-column-number` | concept |
-| 3987 | Minimum Total Cost to Process All Elements | M | `stakes-on-one-line` | concept |
+| 3987 | Minimum Total Cost to Process All Elements | M | `multiply-on-paper` | concept |
 | 3996 | Even Number of Knight Moves | E | `spreadsheet-column-number` | concept |
-| 4021 | Minimum Operations to Make a Rotated Palindrome I | M | `stakes-on-one-line` | concept |
+| 4021 | Minimum Operations to Make a Rotated Palindrome I | M | `multiply-on-paper` | concept |
 | 4028 | Minimum Operations to Make a Rotated Palindrome II 🔒 | H | `stakes-on-one-line` | concept |
-| 4034 | Minimum Bishop Moves to Reach Target | M | `stakes-on-one-line` | concept |
-| 4039 | Sum of Decoded Numbers | M | `stakes-on-one-line` | concept |
+| 4034 | Minimum Bishop Moves to Reach Target | M | `multiply-on-paper` | concept |
+| 4039 | Sum of Decoded Numbers | M | `multiply-on-paper` | concept |
 | 4061 | Minimum Queen Moves to Reach Target | E | `spreadsheet-column-number` | concept |
-| 4062 | Transform Array Using Pair Operations | M | `stakes-on-one-line` | concept |
+| 4062 | Transform Array Using Pair Operations | M | `multiply-on-paper` | concept |
 
 ## Sorting — `sorting` · 90 / 90 landed
 
@@ -3668,7 +3665,7 @@
 | 3975 | Filter Occupied Intervals | M | `rooms-for-the-day` | concept |
 | 4101 | Find All Numbers Disappeared in an Array III 🔒 | M | `rooms-for-the-day` | concept |
 
-## Matrices and grids — `matrix-and-grids` · 54 / 54 landed
+## Matrices and grids — `matrix-and-grids` · 56 / 56 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -3677,6 +3674,8 @@
 | 54 | Spiral Matrix ⓦ | M | `spiral-label-printer` | direct |
 | 59 | Spiral Matrix II ⓦ | M | `spiral-label-printer` | direct |
 | 73 | Set Matrix Zeroes ⓦ | M | `spiral-label-printer` | direct |
+| 85 | Maximal Rectangle ⓦ | H | `largest-clear-patch` | direct |
+| 221 | Maximal Square ⓦ | M | `largest-clear-patch` | direct |
 | 289 | Game of Life ⓦ | M | `warehouse-robot` | concept |
 | 422 | Valid Word Square 🔒 ⓦ | E | `both-diagonals` | concept |
 | 498 | Diagonal Traverse ⓦ | M | `spiral-label-printer` | direct |
@@ -3723,15 +3722,15 @@
 | 3127 | Make a Square with the Same Color ⓦ | E | `both-diagonals` | concept |
 | 3142 | Check if Grid Satisfies Conditions ⓦ | E | `both-diagonals` | concept |
 | 3195 | Find the Minimum Area to Cover All Ones I ⓦ | M | `warehouse-robot` | concept |
-| 3197 | Find the Minimum Area to Cover All Ones II ⓦ | H | `warehouse-robot` | concept |
+| 3197 | Find the Minimum Area to Cover All Ones II ⓦ | H | `words-on-the-letter-grid` | concept |
 | 3417 | Zigzag Grid Traversal With Skip ⓦ | E | `both-diagonals` | concept |
 | 4052 | Cyclically Shift Rows and Columns | E | `both-diagonals` | concept |
 
-## Simulation — `simulation` · 68 / 68 landed
+## Simulation — `simulation` · 69 / 69 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 68 | Text Justification ⓦ | H | `replay-the-ledger` | concept |
+| 68 | Text Justification ⓦ | H | `set-the-type` | direct |
 | 495 | Teemo Attacking ⓦ | E | `change-at-the-stall` | concept |
 | 682 | Baseball Game ⓦ | E | `replay-the-ledger` | direct |
 | 755 | Pour Water 🔒 ⓦ | M | `replay-the-ledger` | concept |
@@ -3743,6 +3742,7 @@
 | 1535 | Find the Winner of an Array Game ⓦ | M | `replay-the-ledger` | concept |
 | 1560 | Most Visited Sector in  a Circular Track ⓦ | E | `change-at-the-stall` | concept |
 | 1583 | Count Unhappy Friends ⓦ | M | `replay-the-ledger` | concept |
+| 1592 | Rearrange Spaces Between Words ⓦ | E | `set-the-type` | direct |
 | 1598 | Crawler Log Folder ⓦ | E | `replay-the-ledger` | direct |
 | 1599 | Maximum Profit of Operating a Centennial Wheel ⓦ | M | `replay-the-ledger` | concept |
 | 1603 | Design Parking System ⓦ | E | `replay-the-ledger` | direct |
@@ -3786,7 +3786,7 @@
 | 3581 | Count Odd Letters from Number 🔒 | E | `change-at-the-stall` | concept |
 | 3582 | Generate Tag for Video Caption | E | `change-at-the-stall` | concept |
 | 3612 | Process String with Special Operations I | M | `replay-the-ledger` | concept |
-| 3614 | Process String with Special Operations II | H | `replay-the-ledger` | concept |
+| 3614 | Process String with Special Operations II | H | `set-the-type` | concept |
 | 3616 | Number of Student Replacements 🔒 | M | `replay-the-ledger` | concept |
 | 3687 | Library Late Fee Calculator 🔒 | E | `change-at-the-stall` | concept |
 | 3701 | Compute Alternating Sum | E | `change-at-the-stall` | concept |
@@ -3814,22 +3814,23 @@
 | 1 | Two Sum ⓦ | E | `pair-sum-target` | direct |
 | 6 | Zigzag Conversion ⓦ | M | `top-searches-today` | concept |
 | 38 | Count and Say ⓦ | M | `top-searches-today` | concept |
-| 41 | First Missing Positive ⓦ | H | `top-searches-today` | concept |
+| 41 | First Missing Positive ⓦ | H | `smallest-free-ticket-number` | direct |
 | 49 | Group Anagrams ⓦ | M | `group-anagrams` | direct |
 | 57 | Insert Interval ⓦ | M | `top-searches-today` | concept |
 | 58 | Length of Last Word ⓦ | E | `first-badge-seen-twice` | concept |
-| 65 | Valid Number ⓦ | H | `top-searches-today` | concept |
+| 65 | Valid Number ⓦ | H | `near-duplicate-readings` | concept |
 | 205 | Isomorphic Strings ⓦ | E | `first-badge-seen-twice` | concept |
 | 217 | Contains Duplicate ⓦ | E | `first-badge-seen-twice` | direct |
 | 243 | Shortest Word Distance 🔒 ⓦ | E | `first-badge-seen-twice` | concept |
 | 245 | Shortest Word Distance III 🔒 ⓦ | M | `top-searches-today` | concept |
 | 249 | Group Shifted Strings 🔒 ⓦ | M | `top-searches-today` | concept |
+| 268 | Missing Number ⓦ | E | `smallest-free-ticket-number` | direct |
 | 290 | Word Pattern ⓦ | E | `first-badge-seen-twice` | concept |
 | 293 | Flip Game 🔒 ⓦ | E | `first-badge-seen-twice` | concept |
 | 299 | Bulls and Cows ⓦ | M | `top-searches-today` | concept |
 | 383 | Ransom Note ⓦ | E | `first-badge-seen-twice` | concept |
 | 434 | Number of Segments in a String ⓦ | E | `first-badge-seen-twice` | concept |
-| 448 | Find All Numbers Disappeared in an Array ⓦ | E | `first-badge-seen-twice` | concept |
+| 448 | Find All Numbers Disappeared in an Array ⓦ | E | `smallest-free-ticket-number` | direct |
 | 454 | 4Sum II ⓦ | M | `top-searches-today` | concept |
 | 468 | Validate IP Address ⓦ | M | `top-searches-today` | concept |
 | 482 | License Key Formatting ⓦ | E | `first-badge-seen-twice` | concept |
@@ -3871,13 +3872,13 @@
 | 941 | Valid Mountain Array ⓦ | E | `first-badge-seen-twice` | concept |
 | 953 | Verifying an Alien Dictionary ⓦ | E | `first-badge-seen-twice` | concept |
 | 966 | Vowel Spellchecker ⓦ | M | `top-searches-today` | concept |
-| 1001 | Grid Illumination ⓦ | H | `top-searches-today` | concept |
+| 1001 | Grid Illumination ⓦ | H | `near-duplicate-readings` | concept |
 | 1002 | Find Common Characters ⓦ | E | `first-badge-seen-twice` | concept |
 | 1010 | Pairs of Songs With Total Durations Divisible by 60 ⓦ | M | `top-searches-today` | concept |
 | 1078 | Occurrences After Bigram ⓦ | E | `first-badge-seen-twice` | concept |
 | 1108 | Defanging an IP Address ⓦ | E | `first-badge-seen-twice` | concept |
 | 1119 | Remove Vowels from a String 🔒 ⓦ | E | `first-badge-seen-twice` | concept |
-| 1121 | Divide Array Into Increasing Sequences 🔒 ⓦ | H | `top-searches-today` | concept |
+| 1121 | Divide Array Into Increasing Sequences 🔒 ⓦ | H | `near-duplicate-readings` | concept |
 | 1128 | Number of Equivalent Domino Pairs ⓦ | E | `first-badge-seen-twice` | concept |
 | 1138 | Alphabet Board Path ⓦ | M | `top-searches-today` | concept |
 | 1160 | Find Words That Can Be Formed by Characters ⓦ | E | `first-badge-seen-twice` | concept |
@@ -3885,7 +3886,7 @@
 | 1184 | Distance Between Bus Stops ⓦ | E | `first-badge-seen-twice` | concept |
 | 1189 | Maximum Number of Balloons ⓦ | E | `first-badge-seen-twice` | concept |
 | 1207 | Unique Number of Occurrences ⓦ | E | `first-badge-seen-twice` | concept |
-| 1224 | Maximum Equal Frequency ⓦ | H | `top-searches-today` | concept |
+| 1224 | Maximum Equal Frequency ⓦ | H | `near-duplicate-readings` | concept |
 | 1272 | Remove Interval 🔒 ⓦ | M | `top-searches-today` | concept |
 | 1287 | Element Appearing More Than 25% In Sorted Array ⓦ | E | `first-badge-seen-twice` | concept |
 | 1291 | Sequential Digits ⓦ | M | `top-searches-today` | concept |
@@ -3919,7 +3920,6 @@
 | 1556 | Thousand Separator ⓦ | E | `first-badge-seen-twice` | concept |
 | 1566 | Detect Pattern of Length M Repeated K or More Times ⓦ | E | `first-badge-seen-twice` | concept |
 | 1576 | Replace All ?'s to Avoid Consecutive Repeating Characters ⓦ | E | `first-badge-seen-twice` | concept |
-| 1592 | Rearrange Spaces Between Words ⓦ | E | `first-badge-seen-twice` | concept |
 | 1620 | Coordinate With Maximum Network Quality ⓦ | M | `top-searches-today` | concept |
 | 1624 | Largest Substring Between Two Equal Characters ⓦ | E | `first-badge-seen-twice` | concept |
 | 1629 | Slowest Key ⓦ | E | `first-badge-seen-twice` | concept |
@@ -4009,7 +4009,7 @@
 | 2446 | Determine if Two Events Have Conflict ⓦ | E | `first-badge-seen-twice` | concept |
 | 2451 | Odd String Difference ⓦ | E | `first-badge-seen-twice` | concept |
 | 2453 | Destroy Sequential Targets ⓦ | M | `top-searches-today` | concept |
-| 2468 | Split Message Based on Limit ⓦ | H | `top-searches-today` | concept |
+| 2468 | Split Message Based on Limit ⓦ | H | `near-duplicate-readings` | concept |
 | 2490 | Circular Sentence ⓦ | E | `first-badge-seen-twice` | concept |
 | 2496 | Maximum Value of a String in an Array ⓦ | E | `first-badge-seen-twice` | concept |
 | 2515 | Shortest Distance to Target String in a Circular Array ⓦ | E | `first-badge-seen-twice` | concept |
@@ -4026,7 +4026,7 @@
 | 2716 | Minimize String Length ⓦ | E | `first-badge-seen-twice` | concept |
 | 2718 | Sum of Matrix After Queries ⓦ | M | `top-searches-today` | concept |
 | 2735 | Collecting Chocolates ⓦ | M | `top-searches-today` | concept |
-| 2763 | Sum of Imbalance Numbers of All Subarrays ⓦ | H | `top-searches-today` | concept |
+| 2763 | Sum of Imbalance Numbers of All Subarrays ⓦ | H | `near-duplicate-readings` | concept |
 | 2765 | Longest Alternating Subarray ⓦ | E | `first-badge-seen-twice` | concept |
 | 2768 | Number of Black Blocks ⓦ | M | `top-searches-today` | concept |
 | 2778 | Sum of Squares of Special Elements  ⓦ | E | `first-badge-seen-twice` | concept |
@@ -4154,12 +4154,12 @@
 | 3937 | Minimum Operations to Make Array Modulo Alternating I | M | `top-searches-today` | concept |
 | 3941 | Password Strength | M | `top-searches-today` | concept |
 | 3942 | Minimum Operations to Sort a Permutation | M | `top-searches-today` | concept |
-| 3944 | Minimum Operations to Make Array Modulo Alternating II 🔒 | H | `top-searches-today` | concept |
+| 3944 | Minimum Operations to Make Array Modulo Alternating II 🔒 | H | `near-duplicate-readings` | concept |
 | 3960 | Frequency Balance Subarray | M | `top-searches-today` | concept |
 | 3978 | Unique Middle Element | E | `first-badge-seen-twice` | concept |
 | 3979 | Maximum Valid Pair Sum | M | `top-searches-today` | concept |
 | 4006 | Count Valid Prefixes | E | `first-badge-seen-twice` | concept |
-| 4007 | Widest Possible Fence | H | `top-searches-today` | concept |
+| 4007 | Widest Possible Fence | H | `near-duplicate-readings` | concept |
 | 4019 | Merge Close Characters II 🔒 | M | `top-searches-today` | concept |
 | 4024 | Nearest Available Drone | E | `first-badge-seen-twice` | concept |
 | 4038 | Count Integers Appearing in a Single Block | E | `first-badge-seen-twice` | concept |

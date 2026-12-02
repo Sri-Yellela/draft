@@ -1,0 +1,4464 @@
+{
+  "version": 5,
+  "note": "Playground batch 5 (owner 12-01 scenario format): the hard and medium rungs the concepts were still missing. Every expected answer comes from a written brute-force oracle or a slow reference class (scripts/playground/problems*.mjs). Served once content/playground/approvals.json lists version 5.",
+  "problems": [
+    {
+      "id": "carts-on-one-track",
+      "n": 107,
+      "title": "Carts on one track",
+      "alsoKnownAs": "Asteroid Collision",
+      "leetcode": "asteroid-collision",
+      "difficulty": "medium",
+      "pattern": "stacks-and-monotonic-stacks",
+      "statement": [
+        "Write `afterBumps(carts)`: return the carts left, in track order, after every possible bump."
+      ],
+      "examples": [
+        {
+          "input": "carts = [5, 10, -5]",
+          "output": "[5, 10]",
+          "explanation": "10 and −5 bump: −5 goes. 5 and 10 move the same way."
+        },
+        {
+          "input": "carts = [8, -8]",
+          "output": "[]",
+          "explanation": "8 and −8 are the same size: both go."
+        }
+      ],
+      "constraints": [
+        "2 ≤ carts.length ≤ 10⁴",
+        "carts[i] ≠ 0"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "afterBumps",
+        "py": "after_bumps"
+      },
+      "params": [
+        "carts"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function afterBumps(carts) {\n  \n}\n",
+        "py": "def after_bumps(carts):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                5,
+                10,
+                -5
+              ]
+            ],
+            "expected": [
+              5,
+              10
+            ]
+          },
+          {
+            "args": [
+              [
+                8,
+                -8
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                10,
+                2,
+                -5
+              ]
+            ],
+            "expected": [
+              10
+            ]
+          },
+          {
+            "args": [
+              [
+                -2,
+                -1,
+                1,
+                2
+              ]
+            ],
+            "expected": [
+              -2,
+              -1,
+              1,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                -2,
+                -2,
+                -2
+              ]
+            ],
+            "expected": [
+              -2,
+              -2,
+              -2
+            ]
+          },
+          {
+            "args": [
+              [
+                -2,
+                2,
+                -1,
+                -2
+              ]
+            ],
+            "expected": [
+              -2
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                5,
+                -6,
+                2,
+                -1,
+                4
+              ]
+            ],
+            "expected": [
+              -6,
+              2,
+              4
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Replay the track** until nothing bumps: each pass finds one bump — O(n²).",
+          "**The turn.** Walk left to right, keeping the carts that have survived so far. A left-mover only meets the right-movers at the END of that line, nearest first: keep knocking the last one off while it's smaller; stop at a bigger one, at an equal one (both go), or when there is no right-mover left."
+        ],
+        "time": "O(n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Replay until stable",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "A line of survivors, bump at its end",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function afterBumps(carts) {\n  const line = [];\n  for (const c of carts) {\n    let alive = true;\n    while (alive && c < 0 && line.length && line[line.length - 1] > 0) {\n      const top = line[line.length - 1];\n      if (top < -c) line.pop();\n      else { if (top === -c) line.pop(); alive = false; }\n    }\n    if (alive) line.push(c);\n  }\n  return line;\n}\n",
+          "py": "def after_bumps(carts):\n    line = []\n    for c in carts:\n        alive = True\n        while alive and c < 0 and line and line[-1] > 0:\n            top = line[-1]\n            if top < -c:\n                line.pop()\n            else:\n                if top == -c:\n                    line.pop()\n                alive = False\n        if alive:\n            line.append(c)\n    return line\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Self-driving carts share a single warehouse track, all at the same speed. Each cart has a size; a positive size moves right, a negative size moves left. When a right-mover meets a left-mover they bump: the smaller cart is knocked off the track, and if they are the same size both are. Carts moving the same way never meet.",
+        "The safety team wants the line-up of carts still on the track once nothing more can bump."
+      ],
+      "teach": {
+        "learn": "When each new item only ever interacts with the most recent survivors, keep the survivors in a last-in, first-out line and resolve against its end.",
+        "realWorld": [
+          "Collision and matching problems in simulations, cancelling buy / sell orders, and resolving nested undo / redo."
+        ],
+        "foundations": "Every cart is added once and removed at most once, so the total work is O(n) however many bumps one cart causes."
+      },
+      "concepts": [
+        "stacks-and-monotonic-stacks",
+        "simulation"
+      ],
+      "covers": [
+        "asteroid-collision",
+        "robot-collisions"
+      ]
+    },
+    {
+      "id": "the-council-vote",
+      "n": 108,
+      "title": "The council vote",
+      "alsoKnownAs": "Dota2 Senate",
+      "leetcode": "dota2-senate",
+      "difficulty": "medium",
+      "pattern": "queues-and-ring-buffers",
+      "statement": [
+        "Write `winningParty(seats)`: `seats` is a string of `'R'` and `'D'` in speaking order. Return `\"R\"` or `\"D\"`, the party left at the end."
+      ],
+      "examples": [
+        {
+          "input": "seats = \"RD\"",
+          "output": "\"R\"",
+          "explanation": "R removes D; R is left."
+        },
+        {
+          "input": "seats = \"RDD\"",
+          "output": "\"D\"",
+          "explanation": "R removes the first D; the second D removes R."
+        }
+      ],
+      "constraints": [
+        "1 ≤ seats.length ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "winningParty",
+        "py": "winning_party"
+      },
+      "params": [
+        "seats"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function winningParty(seats) {\n  \n}\n",
+        "py": "def winning_party(seats):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "RD"
+            ],
+            "expected": "R"
+          },
+          {
+            "args": [
+              "RDD"
+            ],
+            "expected": "D"
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              "R"
+            ],
+            "expected": "R"
+          },
+          {
+            "args": [
+              "DDRRR"
+            ],
+            "expected": "D"
+          },
+          {
+            "args": [
+              "RRDDD"
+            ],
+            "expected": "R"
+          },
+          {
+            "args": [
+              "DRDRDR"
+            ],
+            "expected": "D"
+          },
+          {
+            "args": [
+              "RDRDDRDR"
+            ],
+            "expected": "R"
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Replay the rounds** seat by seat, searching round the table for the next opponent each time: O(n²).",
+          "**The turn.** Keep each party's councillors in a queue by their next turn. Compare the two fronts: the one who speaks first removes the other, then goes to the back of the line with a turn number n later (the next round)."
+        ],
+        "time": "O(n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Replay with a search each turn",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Two queues of turns",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function winningParty(seats) {\n  const n = seats.length, r = [], d = [];\n  [...seats].forEach((c, i) => (c === \"R\" ? r : d).push(i));\n  let hr = 0, hd = 0;\n  while (hr < r.length && hd < d.length) {\n    if (r[hr] < d[hd]) r.push(r[hr] + n); else d.push(d[hd] + n);\n    hr++; hd++;\n  }\n  return hr < r.length ? \"R\" : \"D\";\n}\n",
+          "py": "from collections import deque\n\ndef winning_party(seats):\n    n = len(seats)\n    r = deque(i for i, c in enumerate(seats) if c == \"R\")\n    d = deque(i for i, c in enumerate(seats) if c == \"D\")\n    while r and d:\n        a, b = r.popleft(), d.popleft()\n        if a < b:\n            r.append(a + n)\n        else:\n            d.append(b + n)\n    return \"R\" if r else \"D\"\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A council of two parties, R and D, votes in a fixed seating order, round after round. On their turn a councillor still in the chamber removes the next councillor of the other party who would speak (going round the table). Removed councillors take no more turns. The vote ends when only one party is left — it wins."
+      ],
+      "teach": {
+        "learn": "Turn order is a queue: whoever's turn comes first acts, then rejoins at the back with a later turn. Removing 'the next opponent' is always the best move — they would act before anyone else could.",
+        "realWorld": [
+          "Round-robin schedulers, token-passing protocols, and turn-based game engines."
+        ],
+        "foundations": "Each comparison removes one councillor for good, so there are at most n comparisons. The greedy choice is safe: banning a later opponent instead lets an earlier one act first, which can only hurt."
+      },
+      "concepts": [
+        "queues-and-ring-buffers",
+        "greedy-algorithms",
+        "simulation"
+      ],
+      "covers": [
+        "dota2-senate",
+        "find-the-winner-of-the-circular-game"
+      ]
+    },
+    {
+      "id": "longest-run-after-repaints",
+      "n": 109,
+      "title": "The longest run after repaints",
+      "alsoKnownAs": "Longest Repeating Character Replacement",
+      "leetcode": "longest-repeating-character-replacement",
+      "difficulty": "medium",
+      "pattern": "sliding-window",
+      "statement": [
+        "Write `longestAfterRepaints(row, k)`: `row` is upper-case letters. You may change at most `k` letters. Return the length of the longest run of one letter you can make."
+      ],
+      "examples": [
+        {
+          "input": "row = \"ABAB\", k = 2",
+          "output": "4",
+          "explanation": "Repaint both As (or both Bs): four in a row."
+        },
+        {
+          "input": "row = \"AABABBA\", k = 1",
+          "output": "4",
+          "explanation": "Repaint the B in AABA: AAAA."
+        }
+      ],
+      "constraints": [
+        "1 ≤ row.length ≤ 10⁵",
+        "0 ≤ k ≤ row.length"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "longestAfterRepaints",
+        "py": "longest_after_repaints"
+      },
+      "params": [
+        "row",
+        "k"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function longestAfterRepaints(row, k) {\n  \n}\n",
+        "py": "def longest_after_repaints(row, k):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "ABAB",
+              2
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              "AABABBA",
+              1
+            ],
+            "expected": 4
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              "A",
+              0
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              "ABCDE",
+              1
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              "AAAA",
+              0
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              "BAAAB",
+              2
+            ],
+            "expected": 5
+          },
+          {
+            "args": [
+              "ABBBCCCCAB",
+              2
+            ],
+            "expected": 6
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Every stretch, count its letters**: O(n³) or O(n²·26).",
+          "**The turn.** A stretch works when its length minus its most common letter ≤ k. Grow a stretch to the right; when it stops working, slide its left end in by one. The best length never needs to shrink, so the most-common count may stay stale without harm."
+        ],
+        "time": "O(n)",
+        "space": "O(26)",
+        "walk": [
+          {
+            "name": "Every stretch",
+            "time": "O(n²·26)",
+            "line": ""
+          },
+          {
+            "name": "Grow right, slide left when it breaks",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function longestAfterRepaints(row, k) {\n  const count = new Array(26).fill(0);\n  let left = 0, most = 0, best = 0;\n  for (let right = 0; right < row.length; right++) {\n    most = Math.max(most, ++count[row.charCodeAt(right) - 65]);\n    while (right - left + 1 - most > k) count[row.charCodeAt(left++) - 65]--;\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+          "py": "def longest_after_repaints(row, k):\n    count = [0] * 26\n    left = most = best = 0\n    for right, ch in enumerate(row):\n        count[ord(ch) - 65] += 1\n        most = max(most, count[ord(ch) - 65])\n        while right - left + 1 - most > k:\n            count[ord(row[left]) - 65] -= 1\n            left += 1\n        best = max(best, right - left + 1)\n    return best\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A row of beach huts is painted in letters for colours (A, B, C …). The council will pay to repaint at most `k` huts, and wants the longest unbroken run of huts all the same colour it can get."
+      ],
+      "teach": {
+        "learn": "A variable-size window grows while a condition holds and slides when it breaks; tracking counts inside the window makes the condition O(1) to check.",
+        "realWorld": [
+          "Longest stable period in monitoring data, tolerance-based matching, and quality runs in manufacturing lines."
+        ],
+        "foundations": "Window [l, r] is valid iff (r − l + 1) − maxCount ≤ k. Since only a longer valid window can improve the answer, a stale (too high) maxCount never accepts a window that is too long to have been valid at its best."
+      },
+      "concepts": [
+        "sliding-window",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "longest-repeating-character-replacement",
+        "max-consecutive-ones-iii",
+        "maximize-the-confusion-of-an-exam"
+      ]
+    },
+    {
+      "id": "three-that-cancel-out",
+      "n": 110,
+      "title": "Three that cancel out",
+      "alsoKnownAs": "3Sum",
+      "leetcode": "3sum",
+      "difficulty": "medium",
+      "pattern": "two-pointers",
+      "statement": [
+        "Write `threeToZero(nums)`: return every distinct triple of values from three different positions that sums to 0, each triple smallest first. The order of the triples doesn't matter."
+      ],
+      "examples": [
+        {
+          "input": "nums = [-1, 0, 1, 2, -1, -4]",
+          "output": "[[-1, 0, 1], [-1, -1, 2]]",
+          "explanation": "(−1, −1, 2) and (−1, 0, 1)."
+        },
+        {
+          "input": "nums = [0, 1, 1]",
+          "output": "[]",
+          "explanation": "Nothing cancels out."
+        }
+      ],
+      "constraints": [
+        "3 ≤ nums.length ≤ 3000",
+        "−10⁵ ≤ nums[i] ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "threeToZero",
+        "py": "three_to_zero"
+      },
+      "params": [
+        "nums"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "unordered-deep",
+      "starter": {
+        "js": "function threeToZero(nums) {\n  \n}\n",
+        "py": "def three_to_zero(nums):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                -1,
+                0,
+                1,
+                2,
+                -1,
+                -4
+              ]
+            ],
+            "expected": [
+              [
+                -1,
+                0,
+                1
+              ],
+              [
+                -1,
+                -1,
+                2
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                0,
+                1,
+                1
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                0,
+                0,
+                0
+              ]
+            ],
+            "expected": [
+              [
+                0,
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                -2,
+                0,
+                1,
+                1,
+                2
+              ]
+            ],
+            "expected": [
+              [
+                -2,
+                0,
+                2
+              ],
+              [
+                -2,
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                -2,
+                1,
+                0
+              ]
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                -4,
+                -2,
+                -2,
+                -2,
+                0,
+                1,
+                2,
+                2,
+                2,
+                3,
+                3,
+                4,
+                4,
+                6,
+                6
+              ]
+            ],
+            "expected": [
+              [
+                -4,
+                -2,
+                6
+              ],
+              [
+                -4,
+                0,
+                4
+              ],
+              [
+                -4,
+                1,
+                3
+              ],
+              [
+                -4,
+                2,
+                2
+              ],
+              [
+                -2,
+                -2,
+                4
+              ],
+              [
+                -2,
+                0,
+                2
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Every triple**: O(n³), plus a set to drop repeats.",
+          "**The turn.** Sort first. Fix the smallest value; the other two must add to its negative, and in a sorted list two fingers — one at each end of the rest — find every such pair in one pass: too small, move the left finger up; too big, move the right one down.",
+          "Skipping equal neighbours keeps each triple once."
+        ],
+        "time": "O(n²)",
+        "space": "O(1) beyond the answer",
+        "walk": [
+          {
+            "name": "Every triple",
+            "time": "O(n³)",
+            "line": ""
+          },
+          {
+            "name": "Sort, fix one, two fingers for the rest",
+            "time": "O(n²)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function threeToZero(nums) {\n  const a = [...nums].sort((x, y) => x - y), out = [];\n  for (let i = 0; i < a.length - 2; i++) {\n    if (i && a[i] === a[i - 1]) continue;\n    let l = i + 1, r = a.length - 1;\n    while (l < r) {\n      const s = a[i] + a[l] + a[r];\n      if (s < 0) l++;\n      else if (s > 0) r--;\n      else {\n        out.push([a[i], a[l], a[r]]);\n        while (l < r && a[l] === a[l + 1]) l++;\n        while (l < r && a[r] === a[r - 1]) r--;\n        l++; r--;\n      }\n    }\n  }\n  return out;\n}\n",
+          "py": "def three_to_zero(nums):\n    a, out = sorted(nums), []\n    for i in range(len(a) - 2):\n        if i and a[i] == a[i - 1]:\n            continue\n        l, r = i + 1, len(a) - 1\n        while l < r:\n            s = a[i] + a[l] + a[r]\n            if s < 0:\n                l += 1\n            elif s > 0:\n                r -= 1\n            else:\n                out.append([a[i], a[l], a[r]])\n                while l < r and a[l] == a[l + 1]:\n                    l += 1\n                while l < r and a[r] == a[r - 1]:\n                    r -= 1\n                l += 1\n                r -= 1\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A reconciliation tool looks for groups of three ledger adjustments that cancel each other out exactly — a sign they were one correction entered in pieces. It wants every distinct group of three values summing to zero, without listing the same group twice."
+      ],
+      "teach": {
+        "learn": "Sorting turns 'find a pair with this sum' into a two-finger squeeze, and skipping equal neighbours removes duplicates without a set.",
+        "realWorld": [
+          "Reconciliation and anomaly detection in finance, matching complementary orders, and k-sum style searches in recommendation constraints."
+        ],
+        "foundations": "In a sorted array, if a[l] + a[r] is too small every pair with this l and a smaller r is too small too, so l can move — each step discards a whole row or column of pairs."
+      },
+      "concepts": [
+        "two-pointers",
+        "sorting"
+      ],
+      "covers": [
+        "3sum",
+        "3sum-closest",
+        "4sum",
+        "two-sum-ii-input-array-is-sorted"
+      ]
+    },
+    {
+      "id": "two-names-no-shared-letter",
+      "n": 111,
+      "title": "Two names, no shared letter",
+      "alsoKnownAs": "Maximum Product of Word Lengths",
+      "leetcode": "maximum-product-of-word-lengths",
+      "difficulty": "medium",
+      "pattern": "bit-manipulation",
+      "statement": [
+        "Write `bestPairProduct(words)`: return the largest `len(a) × len(b)` over pairs of words with no letter in common, or 0 if there is none."
+      ],
+      "examples": [
+        {
+          "input": "words = [\"abcw\", \"baz\", \"foo\", \"bar\", \"xtfn\", \"abcdef\"]",
+          "output": "16",
+          "explanation": "\"abcw\" and \"xtfn\" share nothing: 4 × 4."
+        },
+        {
+          "input": "words = [\"a\", \"ab\", \"abc\", \"d\", \"cd\", \"bcd\", \"abcd\"]",
+          "output": "4",
+          "explanation": "\"ab\" and \"cd\": 2 × 2."
+        }
+      ],
+      "constraints": [
+        "2 ≤ words.length ≤ 1000",
+        "lower-case letters"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "bestPairProduct",
+        "py": "best_pair_product"
+      },
+      "params": [
+        "words"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function bestPairProduct(words) {\n  \n}\n",
+        "py": "def best_pair_product(words):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                "abcw",
+                "baz",
+                "foo",
+                "bar",
+                "xtfn",
+                "abcdef"
+              ]
+            ],
+            "expected": 16
+          },
+          {
+            "args": [
+              [
+                "a",
+                "ab",
+                "abc",
+                "d",
+                "cd",
+                "bcd",
+                "abcd"
+              ]
+            ],
+            "expected": 4
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                "a",
+                "aa",
+                "aaa",
+                "aaaa"
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                "ab",
+                "cd"
+              ]
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              [
+                "eae",
+                "ea",
+                "aaf",
+                "bda",
+                "fcf",
+                "dc",
+                "ac",
+                "ce",
+                "cefde",
+                "dabae"
+              ]
+            ],
+            "expected": 15
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Compare every pair letter by letter**: O(n² · L²).",
+          "**The turn.** There are only 26 letters, so a word's letter set fits in one 26-bit number. Two words share nothing exactly when their numbers ANDed are 0 — a single operation per pair."
+        ],
+        "time": "O(n² + total letters)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Every pair, letter by letter",
+            "time": "O(n² · L²)",
+            "line": ""
+          },
+          {
+            "name": "A 26-bit mask per word, AND per pair",
+            "time": "O(n²)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function bestPairProduct(words) {\n  const masks = words.map((w) => { let m = 0; for (const c of w) m |= 1 << (c.charCodeAt(0) - 97); return m; });\n  let best = 0;\n  for (let i = 0; i < words.length; i++)\n    for (let j = i + 1; j < words.length; j++)\n      if ((masks[i] & masks[j]) === 0) best = Math.max(best, words[i].length * words[j].length);\n  return best;\n}\n",
+          "py": "def best_pair_product(words):\n    masks = []\n    for w in words:\n        m = 0\n        for c in w:\n            m |= 1 << (ord(c) - 97)\n        masks.append(m)\n    best = 0\n    for i in range(len(words)):\n        for j in range(i + 1, len(words)):\n            if masks[i] & masks[j] == 0:\n                best = max(best, len(words[i]) * len(words[j]))\n    return best\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A sign-maker cuts letters from one sheet of vinyl per sign pair. Two product names can share a sheet only if they have no letter in common. The shop wants the pair of names whose lengths multiply to the most — the best use of a sheet."
+      ],
+      "teach": {
+        "learn": "A small set (26 letters, 64 flags) packs into one integer; intersection becomes a single AND, union an OR.",
+        "realWorld": [
+          "Permission and feature masks, chess engines' bitboards, Bloom filters, and fast set checks in search engines."
+        ],
+        "foundations": "Map letter c to bit (c − 'a'); set(A) ∩ set(B) = ∅ ⇔ mask(A) & mask(B) = 0. Building each mask is one pass over the word."
+      },
+      "concepts": [
+        "bit-manipulation",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "maximum-product-of-word-lengths",
+        "count-the-number-of-consistent-strings"
+      ]
+    },
+    {
+      "id": "prime-locker-codes",
+      "n": 112,
+      "title": "Prime locker codes",
+      "alsoKnownAs": "Count Primes",
+      "leetcode": "count-primes",
+      "difficulty": "medium",
+      "pattern": "number-theory",
+      "statement": [
+        "Write `primesBelow(n)`: return how many prime numbers are strictly less than `n`."
+      ],
+      "examples": [
+        {
+          "input": "n = 10",
+          "output": "4",
+          "explanation": "2, 3, 5 and 7."
+        },
+        {
+          "input": "n = 0",
+          "output": "0",
+          "explanation": "There are no primes below 2."
+        }
+      ],
+      "constraints": [
+        "0 ≤ n ≤ 5 · 10⁶"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "primesBelow",
+        "py": "primes_below"
+      },
+      "params": [
+        "n"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function primesBelow(n) {\n  \n}\n",
+        "py": "def primes_below(n):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              10
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              0
+            ],
+            "expected": 0
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              1
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              2
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              3
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              100
+            ],
+            "expected": 25
+          },
+          {
+            "args": [
+              5000
+            ],
+            "expected": 669
+          },
+          {
+            "args": [
+              7919
+            ],
+            "expected": 999
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Test every number by trial division**: O(n √n).",
+          "**The turn.** Instead of asking each number 'are you prime?', cross out the multiples of each prime: start at p², step p. Whatever survives is prime. Only primes up to √n need crossing."
+        ],
+        "time": "O(n log log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Trial division for each",
+            "time": "O(n √n)",
+            "line": ""
+          },
+          {
+            "name": "Cross out multiples",
+            "time": "O(n log log n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function primesBelow(n) {\n  if (n < 3) return 0;\n  const composite = new Uint8Array(n);\n  let count = 0;\n  for (let p = 2; p < n; p++) {\n    if (composite[p]) continue;\n    count++;\n    for (let m = p * p; m < n; m += p) composite[m] = 1;\n  }\n  return count;\n}\n",
+          "py": "def primes_below(n):\n    if n < 3:\n        return 0\n    composite = bytearray(n)\n    count = 0\n    for p in range(2, n):\n        if composite[p]:\n            continue\n        count += 1\n        for m in range(p * p, n, p):\n            composite[m] = 1\n    return count\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A locker system only issues codes that are prime numbers — they can't be split into equal smaller blocks, which the auditors like. Before a rollout it needs to know how many codes are available below a ceiling `n` — and the ceiling is in the millions."
+      ],
+      "teach": {
+        "learn": "Crossing out multiples (the sieve of Eratosthenes) answers 'which are prime?' for a whole range at once, far faster than testing each number.",
+        "realWorld": [
+          "Key generation and hashing (prime table sizes), cryptography's number theory, and factor tables for maths-heavy pipelines."
+        ],
+        "foundations": "A composite x has a prime factor ≤ √x, so it is crossed out by a prime ≤ √n; starting at p² skips multiples already crossed by smaller primes. Σ n/p over primes ≤ n is n log log n."
+      },
+      "concepts": [
+        "number-theory"
+      ],
+      "covers": [
+        "count-primes",
+        "closest-prime-numbers-in-range",
+        "four-divisors"
+      ]
+    },
+    {
+      "id": "multiply-on-paper",
+      "n": 113,
+      "title": "Multiply on paper",
+      "alsoKnownAs": "Multiply Strings",
+      "leetcode": "multiply-strings",
+      "difficulty": "medium",
+      "pattern": "math-and-geometry",
+      "statement": [
+        "Write `multiplyDigits(a, b)`: `a` and `b` are non-negative integers as digit strings (no leading zeros unless the number is 0). Return their product as a digit string — without converting the whole strings to numbers."
+      ],
+      "examples": [
+        {
+          "input": "a = \"2\", b = \"3\"",
+          "output": "\"6\"",
+          "explanation": "2 × 3 = 6."
+        },
+        {
+          "input": "a = \"123\", b = \"456\"",
+          "output": "\"56088\"",
+          "explanation": "123 × 456 = 56088."
+        }
+      ],
+      "constraints": [
+        "1 ≤ a.length, b.length ≤ 200"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "multiplyDigits",
+        "py": "multiply_digits"
+      },
+      "params": [
+        "a",
+        "b"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function multiplyDigits(a, b) {\n  \n}\n",
+        "py": "def multiply_digits(a, b):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "2",
+              "3"
+            ],
+            "expected": "6"
+          },
+          {
+            "args": [
+              "123",
+              "456"
+            ],
+            "expected": "56088"
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              "0",
+              "9999"
+            ],
+            "expected": "0"
+          },
+          {
+            "args": [
+              "999",
+              "999"
+            ],
+            "expected": "998001"
+          },
+          {
+            "args": [
+              "123456789",
+              "987654321"
+            ],
+            "expected": "121932631112635269"
+          },
+          {
+            "args": [
+              "1",
+              "1"
+            ],
+            "expected": "1"
+          },
+          {
+            "args": [
+              "9133",
+              "0"
+            ],
+            "expected": "0"
+          },
+          {
+            "args": [
+              "3141592653589793238462643383279",
+              "2718281828459045235360287471352"
+            ],
+            "expected": "8539734222673567065463550869543126215972716558040325068323208"
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Convert to numbers and multiply** — not allowed here, and overflows anyway.",
+          "**The turn.** Digit i of a times digit j of b lands in place i + j + 1 of the answer (counting from the left in an array of length m + n). Add every such product into its place, then carry from right to left."
+        ],
+        "time": "O(m · n)",
+        "space": "O(m + n)",
+        "walk": [
+          {
+            "name": "Convert whole numbers",
+            "time": "overflows",
+            "line": ""
+          },
+          {
+            "name": "Each digit pair into its place, then carry",
+            "time": "O(m · n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function multiplyDigits(a, b) {\n  const out = new Array(a.length + b.length).fill(0);\n  for (let i = a.length - 1; i >= 0; i--)\n    for (let j = b.length - 1; j >= 0; j--) {\n      const s = (a.charCodeAt(i) - 48) * (b.charCodeAt(j) - 48) + out[i + j + 1];\n      out[i + j + 1] = s % 10;\n      out[i + j] += Math.floor(s / 10);\n    }\n  const text = out.join(\"\").replace(/^0+/, \"\");\n  return text || \"0\";\n}\n",
+          "py": "def multiply_digits(a, b):\n    out = [0] * (len(a) + len(b))\n    for i in range(len(a) - 1, -1, -1):\n        for j in range(len(b) - 1, -1, -1):\n            s = (ord(a[i]) - 48) * (ord(b[j]) - 48) + out[i + j + 1]\n            out[i + j + 1] = s % 10\n            out[i + j] += s // 10\n    text = \"\".join(map(str, out)).lstrip(\"0\")\n    return text or \"0\"\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An embedded billing chip has no big-number support: its largest integer is far smaller than the invoice totals it must compute. Totals arrive as strings of digits. It must multiply two of them exactly, digit by digit, the way you would on paper."
+      ],
+      "teach": {
+        "learn": "Long multiplication is positional arithmetic: the product of digits at positions i and j contributes to position i + j, and carrying normalises each place to one digit.",
+        "realWorld": [
+          "Arbitrary-precision libraries (BigInt, Java BigInteger), financial and cryptographic arithmetic, and checksum computations on long digit strings."
+        ],
+        "foundations": "(Σ aᵢ·10ⁱ)(Σ bⱼ·10ʲ) = Σ aᵢbⱼ·10^(i+j); the result has at most m + n digits. Faster methods (Karatsuba, FFT) split the numbers recursively."
+      },
+      "concepts": [
+        "math-and-geometry",
+        "simulation"
+      ],
+      "covers": [
+        "multiply-strings",
+        "add-strings",
+        "add-binary"
+      ]
+    },
+    {
+      "id": "every-way-to-bracket",
+      "n": 114,
+      "title": "Every way to bracket it",
+      "alsoKnownAs": "Different Ways to Add Parentheses",
+      "leetcode": "different-ways-to-add-parentheses",
+      "difficulty": "medium",
+      "pattern": "divide-and-conquer",
+      "statement": [
+        "Write `allResults(expr)`: `expr` has non-negative integers and the operators `+`, `-`, `*`. Return the result of every distinct way to fully bracket it (a result appears once per bracketing). The order doesn't matter."
+      ],
+      "examples": [
+        {
+          "input": "expr = \"2-1-1\"",
+          "output": "[2, 0]",
+          "explanation": "(2−1)−1 = 0 and 2−(1−1) = 2."
+        },
+        {
+          "input": "expr = \"2*3-4*5\"",
+          "output": "[-34, -10, -14, -10, 10]",
+          "explanation": "Five bracketings of four numbers."
+        }
+      ],
+      "constraints": [
+        "1 ≤ expr.length ≤ 20"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "allResults",
+        "py": "all_results"
+      },
+      "params": [
+        "expr"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "unordered",
+      "starter": {
+        "js": "function allResults(expr) {\n  \n}\n",
+        "py": "def all_results(expr):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "2-1-1"
+            ],
+            "expected": [
+              2,
+              0
+            ]
+          },
+          {
+            "args": [
+              "2*3-4*5"
+            ],
+            "expected": [
+              -34,
+              -10,
+              -14,
+              -10,
+              10
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              "11"
+            ],
+            "expected": [
+              11
+            ]
+          },
+          {
+            "args": [
+              "1+2+3"
+            ],
+            "expected": [
+              6,
+              6
+            ]
+          },
+          {
+            "args": [
+              "3-2*4+1"
+            ],
+            "expected": [
+              -7,
+              -6,
+              5,
+              -4,
+              5
+            ]
+          },
+          {
+            "args": [
+              "10*2-3*4+5"
+            ],
+            "expected": [
+              -250,
+              -150,
+              -90,
+              -50,
+              10,
+              -7,
+              3,
+              -90,
+              153,
+              -95,
+              -35,
+              13,
+              -35,
+              73
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**The last operation** of any bracketing is one of the operators. Split there: every result of the left part combined with every result of the right part.",
+          "Each part is the same question, smaller — and the same part comes up many times, so remember its results."
+        ],
+        "time": "O(Catalan(n) · n)",
+        "space": "O(n² + results)",
+        "walk": [
+          {
+            "name": "Split at each operator, combine the halves",
+            "time": "exponential in n — the answer itself is",
+            "line": ""
+          },
+          {
+            "name": "…remembering each part's results",
+            "time": "each part solved once",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function allResults(expr) {\n  const memo = new Map();\n  const solve = (s) => {\n    if (memo.has(s)) return memo.get(s);\n    const out = [];\n    for (let i = 0; i < s.length; i++) {\n      const op = s[i];\n      if (op !== \"+\" && op !== \"-\" && op !== \"*\") continue;\n      for (const x of solve(s.slice(0, i))) for (const y of solve(s.slice(i + 1)))\n        out.push(op === \"+\" ? x + y : op === \"-\" ? x - y : x * y);\n    }\n    if (!out.length) out.push(Number(s));\n    memo.set(s, out);\n    return out;\n  };\n  return solve(expr);\n}\n",
+          "py": "def all_results(expr):\n    memo = {}\n    def solve(s):\n        if s in memo:\n            return memo[s]\n        out = []\n        for i, op in enumerate(s):\n            if op in \"+-*\":\n                for x in solve(s[:i]):\n                    for y in solve(s[i + 1:]):\n                        out.append(x + y if op == \"+\" else x - y if op == \"-\" else x * y)\n        if not out:\n            out.append(int(s))\n        memo[s] = out\n        return out\n    return solve(expr)\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A spreadsheet formula like 2*3-4*5 was typed without brackets, and the team that wrote it can't agree which order it was meant to run in. An auditor wants every result the formula could give under every way of bracketing it."
+      ],
+      "teach": {
+        "learn": "Divide and conquer by 'which step happens last': every bracketing has a unique last operator, so splitting there and combining covers each bracketing exactly once.",
+        "realWorld": [
+          "Query planners exploring join orders, expression evaluators and compilers, and enumerating structures (trees, parses) in grammar tools."
+        ],
+        "foundations": "The number of bracketings of n operands is the Catalan number C(n − 1); the split recurrence mirrors C(n) = Σ C(k)·C(n − 1 − k)."
+      },
+      "concepts": [
+        "divide-and-conquer",
+        "dynamic-programming"
+      ],
+      "covers": [
+        "different-ways-to-add-parentheses",
+        "unique-binary-search-trees-ii"
+      ]
+    },
+    {
+      "id": "rooms-you-can-leave",
+      "n": 115,
+      "title": "Rooms you can always leave",
+      "alsoKnownAs": "Find Eventual Safe States",
+      "leetcode": "find-eventual-safe-states",
+      "difficulty": "medium",
+      "pattern": "graph-structure",
+      "statement": [
+        "Write `safeRooms(doors)`: `doors[i]` lists the rooms reachable from room `i` through one door. Return the safe rooms in increasing order: those from which every walk ends at a room with no doors."
+      ],
+      "examples": [
+        {
+          "input": "doors = [[1, 2], [2, 3], [5], [0], [5], [], []]",
+          "output": "[2, 4, 5, 6]",
+          "explanation": "Rooms 0, 1 and 3 can loop forever (0 → 1 → 3 → 0); 2, 4, 5, 6 can't."
+        },
+        {
+          "input": "doors = [[1, 2, 3, 4], [1, 2], [3, 4], [0, 4], []]",
+          "output": "[4]",
+          "explanation": "Only room 4 is safe."
+        }
+      ],
+      "constraints": [
+        "1 ≤ rooms ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "safeRooms",
+        "py": "safe_rooms"
+      },
+      "params": [
+        "doors"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function safeRooms(doors) {\n  \n}\n",
+        "py": "def safe_rooms(doors):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  1,
+                  2
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  5
+                ],
+                [
+                  0
+                ],
+                [
+                  5
+                ],
+                [],
+                []
+              ]
+            ],
+            "expected": [
+              2,
+              4,
+              5,
+              6
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  1,
+                  2,
+                  3,
+                  4
+                ],
+                [
+                  1,
+                  2
+                ],
+                [
+                  3,
+                  4
+                ],
+                [
+                  0,
+                  4
+                ],
+                []
+              ]
+            ],
+            "expected": [
+              4
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                []
+              ]
+            ],
+            "expected": [
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  0
+                ]
+              ]
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                [
+                  1
+                ],
+                [
+                  2
+                ],
+                []
+              ]
+            ],
+            "expected": [
+              0,
+              1,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  1
+                ],
+                [
+                  0
+                ],
+                [
+                  3
+                ],
+                []
+              ]
+            ],
+            "expected": [
+              2,
+              3
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**From each room, explore everywhere you can reach** and check for a loop: O(n · (n + doors)).",
+          "**The turn.** One exploration with three marks per room — unvisited, on the current path, decided. Reaching a room that is on the current path means a loop: every room on that path is unsafe. A room all of whose doors lead to safe rooms is safe. Each room is decided once."
+        ],
+        "time": "O(rooms + doors)",
+        "space": "O(rooms)",
+        "walk": [
+          {
+            "name": "Explore from every room",
+            "time": "O(n · (n + e))",
+            "line": ""
+          },
+          {
+            "name": "One walk with three marks",
+            "time": "O(n + e)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function safeRooms(doors) {\n  const mark = new Array(doors.length).fill(0);   // 0 unvisited · 1 on the path · 2 safe · 3 unsafe\n  const safe = (u) => {\n    if (mark[u] === 1 || mark[u] === 3) return false;\n    if (mark[u] === 2) return true;\n    mark[u] = 1;\n    for (const v of doors[u]) if (!safe(v)) { mark[u] = 3; return false; }\n    mark[u] = 2;\n    return true;\n  };\n  const out = [];\n  for (let i = 0; i < doors.length; i++) if (safe(i)) out.push(i);\n  return out;\n}\n",
+          "py": "import sys\n\ndef safe_rooms(doors):\n    sys.setrecursionlimit(100000)\n    mark = [0] * len(doors)\n    def safe(u):\n        if mark[u] in (1, 3):\n            return False\n        if mark[u] == 2:\n            return True\n        mark[u] = 1\n        for v in doors[u]:\n            if not safe(v):\n                mark[u] = 3\n                return False\n        mark[u] = 2\n        return True\n    return [i for i in range(len(doors)) if safe(i)]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An escape-room company links its rooms with one-way doors. A room with no doors out is an exit. A room is safe if, whichever doors you take, you are bound to reach an exit — you can never be trapped walking in circles.",
+        "For the fire inspection, the company must list every safe room."
+      ],
+      "teach": {
+        "learn": "Colouring rooms white / grey / black during a depth-first walk finds loops (a door back to a grey room) and decides every room's fate in one pass.",
+        "realWorld": [
+          "Deadlock detection, dependency checkers in build systems and package managers, and finding states a state machine can get stuck in."
+        ],
+        "foundations": "A room is unsafe exactly when it can reach a cycle. In the walk, a back edge to a grey (on-path) room proves a cycle; a room finishing black has only black (safe) successors."
+      },
+      "concepts": [
+        "graph-structure",
+        "graphs-bfs-and-dfs",
+        "topological-sort"
+      ],
+      "covers": [
+        "find-eventual-safe-states",
+        "course-schedule"
+      ]
+    },
+    {
+      "id": "most-recent-tools-first",
+      "n": 116,
+      "title": "Most recent tools first",
+      "alsoKnownAs": "Queries on a Permutation With Key",
+      "leetcode": "queries-on-a-permutation-with-key",
+      "difficulty": "medium",
+      "pattern": "segment-trees-and-fenwick-trees",
+      "statement": [
+        "Write `moveToFront(uses, m)`: start with `[1, 2, …, m]`. For each value in `uses`, record its current position (0-based), then move it to the front. Return the recorded positions."
+      ],
+      "examples": [
+        {
+          "input": "uses = [3, 1, 2, 1], m = 5",
+          "output": "[2, 1, 2, 1]",
+          "explanation": "3 is at 2 → [3,1,2,4,5]; 1 is at 1 → [1,3,2,4,5]; 2 is at 2; 1 is at 1."
+        },
+        {
+          "input": "uses = [4, 1, 2, 2], m = 4",
+          "output": "[3, 1, 2, 0]",
+          "explanation": "Tool 4 is last (3), then 1 is at 1, and so on."
+        }
+      ],
+      "constraints": [
+        "1 ≤ m ≤ 10⁵",
+        "1 ≤ uses.length ≤ 10⁵",
+        "1 ≤ uses[i] ≤ m"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "moveToFront",
+        "py": "move_to_front"
+      },
+      "params": [
+        "uses",
+        "m"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function moveToFront(uses, m) {\n  \n}\n",
+        "py": "def move_to_front(uses, m):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                3,
+                1,
+                2,
+                1
+              ],
+              5
+            ],
+            "expected": [
+              2,
+              1,
+              2,
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                4,
+                1,
+                2,
+                2
+              ],
+              4
+            ],
+            "expected": [
+              3,
+              1,
+              2,
+              0
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                7,
+                5,
+                5,
+                8,
+                3
+              ],
+              8
+            ],
+            "expected": [
+              6,
+              5,
+              0,
+              7,
+              5
+            ]
+          },
+          {
+            "args": [
+              [
+                1
+              ],
+              1
+            ],
+            "expected": [
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                2,
+                2,
+                2
+              ],
+              3
+            ],
+            "expected": [
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                5,
+                4,
+                3,
+                2,
+                1,
+                5,
+                4,
+                3,
+                2,
+                1
+              ],
+              5
+            ],
+            "expected": [
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4,
+              4
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Keep the toolbar as a list** and move items: O(m) per use.",
+          "**The turn.** Give the toolbar a long row of slots: tools sit in slots n+1 … n+m, and each use moves its tool to a fresh slot at the front (n, then n−1, …). A tool's position is the number of occupied slots before it — a prefix count, kept in a binary indexed table."
+        ],
+        "time": "O((n + m) log(n + m))",
+        "space": "O(n + m)",
+        "walk": [
+          {
+            "name": "Move items in a list",
+            "time": "O(m) per use",
+            "line": ""
+          },
+          {
+            "name": "Slots + a binary indexed count",
+            "time": "O(log) per use",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function moveToFront(uses, m) {\n  const n = uses.length, size = n + m, tree = new Array(size + 1).fill(0), slot = new Array(m + 1);\n  const add = (i, d) => { for (; i <= size; i += i & -i) tree[i] += d; };\n  const upTo = (i) => { let s = 0; for (; i > 0; i -= i & -i) s += tree[i]; return s; };\n  for (let v = 1; v <= m; v++) { slot[v] = n + v; add(slot[v], 1); }\n  return uses.map((u, k) => {\n    const pos = upTo(slot[u]) - 1;\n    add(slot[u], -1);\n    slot[u] = n - k;\n    add(slot[u], 1);\n    return pos;\n  });\n}\n",
+          "py": "def move_to_front(uses, m):\n    n = len(uses)\n    size = n + m\n    tree = [0] * (size + 1)\n    def add(i, d):\n        while i <= size:\n            tree[i] += d\n            i += i & -i\n    def up_to(i):\n        s = 0\n        while i > 0:\n            s += tree[i]\n            i -= i & -i\n        return s\n    slot = [0] * (m + 1)\n    for v in range(1, m + 1):\n        slot[v] = n + v\n        add(slot[v], 1)\n    out = []\n    for k, u in enumerate(uses):\n        out.append(up_to(slot[u]) - 1)\n        add(slot[u], -1)\n        slot[u] = n - k\n        add(slot[u], 1)\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A design app's toolbar lists tools `1 … m` in order. Each time a tool is used, the app logs how far along the toolbar it was (0 = first), then moves it to the front. With hundreds of thousands of uses, shuffling the whole toolbar on every use is too slow for the analytics job that replays the log."
+      ],
+      "teach": {
+        "learn": "'Position in a changing order' is a prefix count over occupied slots; leaving room at the front lets every move-to-front become 'clear one slot, fill another'.",
+        "realWorld": [
+          "Move-to-front compression (in bzip2), recently-used menus and caches, and rank queries in live leaderboards."
+        ],
+        "foundations": "With slots indexed 1 … n + m, a tool's 0-based position is (occupied slots ≤ its slot) − 1; a Fenwick tree updates and answers that in O(log(n + m))."
+      },
+      "concepts": [
+        "segment-trees-and-fenwick-trees",
+        "simulation"
+      ],
+      "covers": [
+        "queries-on-a-permutation-with-key",
+        "count-of-smaller-numbers-after-self"
+      ]
+    },
+    {
+      "id": "same-ring-different-start",
+      "n": 117,
+      "title": "The same ring, a different start",
+      "alsoKnownAs": "Rotate String",
+      "leetcode": "rotate-string",
+      "difficulty": "easy",
+      "pattern": "string-matching-and-rolling-hashes",
+      "statement": [
+        "Write `sameRing(a, b)`: return whether `b` can be made by moving some number of letters from the front of `a` to its back."
+      ],
+      "examples": [
+        {
+          "input": "a = \"abcde\", b = \"cdeab\"",
+          "output": "true",
+          "explanation": "Move \"ab\" from the front: \"cdeab\"."
+        },
+        {
+          "input": "a = \"abcde\", b = \"abced\"",
+          "output": "false",
+          "explanation": "No rotation of \"abcde\" gives \"abced\"."
+        }
+      ],
+      "constraints": [
+        "1 ≤ a.length, b.length ≤ 100"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "sameRing",
+        "py": "same_ring"
+      },
+      "params": [
+        "a",
+        "b"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function sameRing(a, b) {\n  \n}\n",
+        "py": "def same_ring(a, b):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "abcde",
+              "cdeab"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "abcde",
+              "abced"
+            ],
+            "expected": false
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              "a",
+              "a"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "aa",
+              "a"
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              "abab",
+              "baba"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "xyz",
+              "zxy"
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              "aab",
+              "aba"
+            ],
+            "expected": true
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every rotation**: n rotations of n letters, O(n²).",
+          "**The turn.** Every rotation of `a` appears inside `a + a`. So the question is 'same length, and is `b` somewhere in `a + a`?' — one search."
+        ],
+        "time": "O(n) with a linear-time search",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Try every rotation",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Look for b inside a + a",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function sameRing(a, b) {\n  return a.length === b.length && (a + a).includes(b);\n}\n",
+          "py": "def same_ring(a, b):\n    return len(a) == len(b) and b in a + a\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A jeweller engraves letters around a ring. Read from different starting points, the same ring gives different strings. A customer's order says one string and the workshop's sheet another: is it the same ring?"
+      ],
+      "teach": {
+        "learn": "Doubling a string turns 'any rotation' into 'any window of length n' — and a substring search (KMP, Z, rolling hash) finds it in linear time.",
+        "realWorld": [
+          "Matching circular sequences: DNA plasmids, polygon outlines in geometry, cyclic schedules and ring buffers."
+        ],
+        "foundations": "a + a contains every cyclic shift of a as a length-n window starting at positions 0 … n − 1; linear-time matching avoids re-comparing characters."
+      },
+      "concepts": [
+        "string-matching-and-rolling-hashes"
+      ],
+      "covers": [
+        "rotate-string",
+        "repeated-substring-pattern"
+      ]
+    },
+    {
+      "id": "words-on-the-letter-grid",
+      "n": 118,
+      "title": "Words on the letter grid",
+      "alsoKnownAs": "Word Search II",
+      "leetcode": "word-search-ii",
+      "difficulty": "hard",
+      "pattern": "tries",
+      "statement": [
+        "Write `wordsOnGrid(grid, words)`: return every word from `words` that can be traced on `grid`. The order doesn't matter."
+      ],
+      "examples": [
+        {
+          "input": "grid = [[\"o\", \"a\", \"a\", \"n\"], [\"e\", \"t\", \"a\", \"e\"], [\"i\", \"h\", \"k\", \"r\"], [\"i\", \"f\", \"l\", \"v\"]], words = [\"oath\", \"pea\", \"eat\", \"rain\"]",
+          "output": "[\"oath\", \"eat\"]",
+          "explanation": "\"oath\" and \"eat\" trace through neighbours; \"pea\" and \"rain\" don't."
+        },
+        {
+          "input": "grid = [[\"a\", \"b\"], [\"c\", \"d\"]], words = [\"abcb\"]",
+          "output": "[]",
+          "explanation": "\"abcb\" would need the b twice."
+        }
+      ],
+      "constraints": [
+        "1 ≤ rows, cols ≤ 12",
+        "1 ≤ words.length ≤ 3 · 10⁴",
+        "1 ≤ word length ≤ 10"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "wordsOnGrid",
+        "py": "words_on_grid"
+      },
+      "params": [
+        "grid",
+        "words"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "unordered",
+      "starter": {
+        "js": "function wordsOnGrid(grid, words) {\n  \n}\n",
+        "py": "def words_on_grid(grid, words):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  "o",
+                  "a",
+                  "a",
+                  "n"
+                ],
+                [
+                  "e",
+                  "t",
+                  "a",
+                  "e"
+                ],
+                [
+                  "i",
+                  "h",
+                  "k",
+                  "r"
+                ],
+                [
+                  "i",
+                  "f",
+                  "l",
+                  "v"
+                ]
+              ],
+              [
+                "oath",
+                "pea",
+                "eat",
+                "rain"
+              ]
+            ],
+            "expected": [
+              "oath",
+              "eat"
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c",
+                  "d"
+                ]
+              ],
+              [
+                "abcb"
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  "a"
+                ]
+              ],
+              [
+                "a",
+                "b"
+              ]
+            ],
+            "expected": [
+              "a"
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c",
+                  "d"
+                ]
+              ],
+              [
+                "ab",
+                "cb",
+                "ad",
+                "bd",
+                "ac",
+                "ca",
+                "da",
+                "bc",
+                "db",
+                "adcb",
+                "dabc",
+                "abb",
+                "acb"
+              ]
+            ],
+            "expected": [
+              "ab",
+              "bd",
+              "ac",
+              "ca",
+              "db"
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  "a",
+                  "a"
+                ]
+              ],
+              [
+                "aaa",
+                "aa",
+                "a"
+              ]
+            ],
+            "expected": [
+              "aa",
+              "a"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Search the grid once per word**: thousands of full grid searches.",
+          "**The turn.** Put all the words in one tree of letters. Start a trace from every cell and walk the grid and the letter tree together: a step is allowed only if the tree has that next letter. One trace explores every word that shares its beginning; reaching a word's end records it (once)."
+        ],
+        "time": "O(cells · 4 · 3^(L−1)) at worst, far less in practice",
+        "space": "O(total letters)",
+        "walk": [
+          {
+            "name": "One grid search per word",
+            "time": "O(words · cells · 4^L)",
+            "line": ""
+          },
+          {
+            "name": "One trace per cell, guided by a letter tree",
+            "time": "shared beginnings, pruned early",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function wordsOnGrid(grid, words) {\n  const root = {};\n  for (const w of words) { let n = root; for (const ch of w) n = n[ch] ||= {}; n.$ = w; }\n  const R = grid.length, C = grid[0].length, found = [];\n  const go = (i, j, node) => {\n    const ch = grid[i][j], next = node[ch];\n    if (!next) return;\n    if (next.$) { found.push(next.$); delete next.$; }\n    grid[i][j] = \"#\";\n    for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n      const a = i + di, b = j + dj;\n      if (a >= 0 && b >= 0 && a < R && b < C && grid[a][b] !== \"#\") go(a, b, next);\n    }\n    grid[i][j] = ch;\n  };\n  for (let i = 0; i < R; i++) for (let j = 0; j < C; j++) go(i, j, root);\n  return found;\n}\n",
+          "py": "def words_on_grid(grid, words):\n    root = {}\n    for w in words:\n        n = root\n        for ch in w:\n            n = n.setdefault(ch, {})\n        n[\"$\"] = w\n    R, C, found = len(grid), len(grid[0]), []\n    def go(i, j, node):\n        ch = grid[i][j]\n        nxt = node.get(ch)\n        if not nxt:\n            return\n        if \"$\" in nxt:\n            found.append(nxt.pop(\"$\"))\n        grid[i][j] = \"#\"\n        for a, b in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):\n            if 0 <= a < R and 0 <= b < C and grid[a][b] != \"#\":\n                go(a, b, nxt)\n        grid[i][j] = ch\n    for i in range(R):\n        for j in range(C):\n            go(i, j, root)\n    return found\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A word game deals a grid of letters. A word is on the grid if you can trace it through neighbouring cells (up, down, left, right), using each cell at most once in that word. The game has a dictionary of thousands of words and must list the ones on today's grid before the round starts."
+      ],
+      "teach": {
+        "learn": "Combining a tree of letters with a grid search prunes every path that can't start any dictionary word, and lets one trace serve every word with that beginning.",
+        "realWorld": [
+          "Boggle-style games, OCR and handwriting candidates checked against a lexicon, and spell-aware search over grids of glyphs."
+        ],
+        "foundations": "The search visits a cell only while the traced string is a prefix of some word, so its cost depends on the dictionary's prefixes, not its size; removing found words shrinks the tree further."
+      },
+      "concepts": [
+        "tries",
+        "backtracking",
+        "matrix-and-grids"
+      ],
+      "covers": [
+        "word-search-ii",
+        "word-search"
+      ]
+    },
+    {
+      "id": "running-middle-reading",
+      "n": 119,
+      "title": "The running middle reading",
+      "alsoKnownAs": "Find Median from Data Stream",
+      "leetcode": "find-median-from-data-stream",
+      "difficulty": "hard",
+      "pattern": "heaps-and-priority-queues",
+      "statement": [
+        "Write `runningMedians(times)`: after each value, record the median of all values so far (the middle one, or the mean of the two middle ones). Return the recorded medians."
+      ],
+      "examples": [
+        {
+          "input": "times = [1, 2, 3]",
+          "output": "[1, 1.5, 2]",
+          "explanation": "[1] → 1, [1,2] → 1.5, [1,2,3] → 2."
+        },
+        {
+          "input": "times = [5]",
+          "output": "[5]",
+          "explanation": "One value is its own median."
+        }
+      ],
+      "constraints": [
+        "1 ≤ times.length ≤ 5 · 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "runningMedians",
+        "py": "running_medians"
+      },
+      "params": [
+        "times"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function runningMedians(times) {\n  \n}\n",
+        "py": "def running_medians(times):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ]
+            ],
+            "expected": [
+              1,
+              1.5,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                5
+              ]
+            ],
+            "expected": [
+              5
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                2,
+                2,
+                2,
+                2
+              ]
+            ],
+            "expected": [
+              2,
+              2,
+              2,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                5,
+                15,
+                1,
+                3
+              ]
+            ],
+            "expected": [
+              5,
+              10,
+              5,
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                -1,
+                -2,
+                -3,
+                -4,
+                -5
+              ]
+            ],
+            "expected": [
+              -1,
+              -1.5,
+              -2,
+              -2.5,
+              -3
+            ]
+          },
+          {
+            "args": [
+              [
+                6,
+                10,
+                2,
+                6,
+                5,
+                0,
+                6,
+                3,
+                1,
+                0,
+                0
+              ]
+            ],
+            "expected": [
+              6,
+              8,
+              6,
+              6,
+              6,
+              5.5,
+              6,
+              5.5,
+              5,
+              4,
+              3
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Sort everything after each value**: O(n log n) per value.",
+          "**The turn.** Keep the lower half and the upper half separately: the lower half with its largest on top, the upper half with its smallest on top, sizes within one. The median is on the top of one or both. Each new value goes to one side, then one value may move across to rebalance."
+        ],
+        "time": "O(log n) per value",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Sort each time",
+            "time": "O(n log n) per value",
+            "line": ""
+          },
+          {
+            "name": "Two halves, each with its edge on top",
+            "time": "O(log n) per value",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class Heap {\n  constructor(less) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(v) {\n    const a = this.a; a.push(v);\n    for (let i = a.length - 1; i > 0; ) { const p = (i - 1) >> 1; if (!this.less(a[i], a[p])) break; [a[i], a[p]] = [a[p], a[i]]; i = p; }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1; let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]]; i = m;\n      }\n    }\n    return top;\n  }\n}\nfunction runningMedians(times) {\n  const low = new Heap((a, b) => a > b), high = new Heap((a, b) => a < b), out = [];\n  for (const t of times) {\n    if (!low.size || t <= low.peek()) low.push(t); else high.push(t);\n    if (low.size > high.size + 1) high.push(low.pop());\n    else if (high.size > low.size) low.push(high.pop());\n    out.push(low.size > high.size ? low.peek() : (low.peek() + high.peek()) / 2);\n  }\n  return out;\n}\n",
+          "py": "import heapq\n\ndef running_medians(times):\n    low, high, out = [], [], []          # low holds negatives (largest on top)\n    for t in times:\n        if not low or t <= -low[0]:\n            heapq.heappush(low, -t)\n        else:\n            heapq.heappush(high, t)\n        if len(low) > len(high) + 1:\n            heapq.heappush(high, -heapq.heappop(low))\n        elif len(high) > len(low):\n            heapq.heappush(low, -heapq.heappop(high))\n        if len(low) > len(high):\n            out.append(-low[0])\n        else:\n            m = (-low[0] + high[0]) / 2\n            out.append(int(m) if m == int(m) else m)\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A delivery app shows customers the typical delivery time in their area — the middle value of all times so far, not the average, so one stuck van doesn't skew it. Times stream in all day, and the figure must update instantly after each one."
+      ],
+      "teach": {
+        "learn": "Two heaps — a max-heap for the lower half and a min-heap for the upper — keep the middle of a stream available at their tops, with O(log n) updates.",
+        "realWorld": [
+          "Live latency and price medians, percentile monitoring (p50) in observability tools, and robust statistics on sensor streams."
+        ],
+        "foundations": "Invariant: every lower value ≤ every upper value and |sizes| ≤ 1; then the median is the top of the larger side, or the mean of both tops. One insert + at most one transfer restores it."
+      },
+      "concepts": [
+        "heaps-and-priority-queues"
+      ],
+      "covers": [
+        "find-median-from-data-stream",
+        "sliding-window-median"
+      ]
+    },
+    {
+      "id": "near-duplicate-readings",
+      "n": 120,
+      "title": "Near-duplicate readings",
+      "alsoKnownAs": "Contains Duplicate III",
+      "leetcode": "contains-duplicate-iii",
+      "difficulty": "hard",
+      "pattern": "binary-search-trees-and-balanced-trees",
+      "statement": [
+        "Write `nearDuplicate(readings, gap, tolerance)`: return whether there are positions `i ≠ j` with `|i − j| ≤ gap` and `|readings[i] − readings[j]| ≤ tolerance`."
+      ],
+      "examples": [
+        {
+          "input": "readings = [1, 2, 3, 1], gap = 3, tolerance = 0",
+          "output": "true",
+          "explanation": "The two 1s are three apart with difference 0."
+        },
+        {
+          "input": "readings = [1, 5, 9, 1, 5, 9], gap = 2, tolerance = 3",
+          "output": "false",
+          "explanation": "Within two positions, no pair is within 3."
+        }
+      ],
+      "constraints": [
+        "2 ≤ readings.length ≤ 10⁵",
+        "1 ≤ gap ≤ readings.length",
+        "0 ≤ tolerance ≤ 10⁹"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "nearDuplicate",
+        "py": "near_duplicate"
+      },
+      "params": [
+        "readings",
+        "gap",
+        "tolerance"
+      ],
+      "argTypes": [
+        "json",
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function nearDuplicate(readings, gap, tolerance) {\n  \n}\n",
+        "py": "def near_duplicate(readings, gap, tolerance):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                1
+              ],
+              3,
+              0
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                1,
+                5,
+                9,
+                1,
+                5,
+                9
+              ],
+              2,
+              3
+            ],
+            "expected": false
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              1,
+              1
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                -3,
+                3
+              ],
+              2,
+              4
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              [
+                -3,
+                3
+              ],
+              2,
+              6
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                8,
+                7,
+                15,
+                1,
+                6,
+                1,
+                9,
+                15
+              ],
+              1,
+              3
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                4,
+                1,
+                -1,
+                6,
+                5
+              ],
+              3,
+              1
+            ],
+            "expected": true
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Compare every pair within the gap**: O(n · gap).",
+          "**The turn.** Keep only the last `gap` readings. Put each in a bucket of width tolerance + 1: two readings in the same bucket are close enough, and a close reading can otherwise only be in a neighbouring bucket. One bucket per reading suffices — a second would already have answered yes.",
+          "(An ordered set of the window answers 'nearest value' in O(log gap) too.)"
+        ],
+        "time": "O(n)",
+        "space": "O(gap)",
+        "walk": [
+          {
+            "name": "Every pair within the gap",
+            "time": "O(n · gap)",
+            "line": ""
+          },
+          {
+            "name": "An ordered window, nearest values",
+            "time": "O(n log gap)",
+            "line": ""
+          },
+          {
+            "name": "Buckets of width tolerance + 1",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function nearDuplicate(readings, gap, tolerance) {\n  const w = tolerance + 1, buckets = new Map();\n  for (let i = 0; i < readings.length; i++) {\n    const v = readings[i], b = Math.floor(v / w);\n    if (buckets.has(b)) return true;\n    if (buckets.has(b - 1) && v - buckets.get(b - 1) <= tolerance) return true;\n    if (buckets.has(b + 1) && buckets.get(b + 1) - v <= tolerance) return true;\n    buckets.set(b, v);\n    if (i >= gap) buckets.delete(Math.floor(readings[i - gap] / w));\n  }\n  return false;\n}\n",
+          "py": "def near_duplicate(readings, gap, tolerance):\n    w, buckets = tolerance + 1, {}\n    for i, v in enumerate(readings):\n        b = v // w\n        if b in buckets:\n            return True\n        if b - 1 in buckets and v - buckets[b - 1] <= tolerance:\n            return True\n        if b + 1 in buckets and buckets[b + 1] - v <= tolerance:\n            return True\n        buckets[b] = v\n        if i >= gap:\n            del buckets[readings[i - gap] // w]\n    return False\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A sensor network flags a possible double-report: two readings at most `gap` positions apart in the log whose values differ by at most `tolerance`. The log is long and the check must run as readings arrive, not by comparing every pair."
+      ],
+      "teach": {
+        "learn": "Bucketing by value turns 'is any value within t?' into checking three buckets; a sliding window keeps only the readings that are close enough in position.",
+        "realWorld": [
+          "Duplicate and near-duplicate detection in sensor and transaction streams, approximate nearest-neighbour hashing, and time-windowed fraud checks."
+        ],
+        "foundations": "With bucket width w = t + 1, values in one bucket differ by ≤ t, and values in non-adjacent buckets differ by > t — so only buckets b − 1, b, b + 1 can hold a match. Floor division keeps negative values in the right bucket."
+      },
+      "concepts": [
+        "binary-search-trees-and-balanced-trees",
+        "sliding-window",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "contains-duplicate-iii",
+        "contains-duplicate-ii"
+      ]
+    },
+    {
+      "id": "reverse-in-batches",
+      "n": 121,
+      "title": "Reverse in batches",
+      "alsoKnownAs": "Reverse Nodes in k-Group",
+      "leetcode": "reverse-nodes-in-k-group",
+      "difficulty": "hard",
+      "pattern": "linked-lists-and-fast-slow-pointers",
+      "statement": [
+        "Write `reverseInGroups(head, k)`: reverse each consecutive group of `k` nodes in place; leave a final group shorter than `k` as it is. Return the new first node."
+      ],
+      "examples": [
+        {
+          "input": "head = [1, 2, 3, 4, 5], k = 2",
+          "output": "[2, 1, 4, 3, 5]",
+          "explanation": "Pairs reversed; the 5 is left alone."
+        },
+        {
+          "input": "head = [1, 2, 3, 4, 5], k = 3",
+          "output": "[3, 2, 1, 4, 5]",
+          "explanation": "Three reversed; 4 and 5 are a short group."
+        }
+      ],
+      "constraints": [
+        "1 ≤ k ≤ length ≤ 5000"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "reverseInGroups",
+        "py": "reverse_in_groups"
+      },
+      "params": [
+        "head",
+        "k"
+      ],
+      "argTypes": [
+        "list",
+        "json"
+      ],
+      "returnType": "list",
+      "compare": "exact",
+      "starter": {
+        "js": "function reverseInGroups(head, k) {\n  \n}\n",
+        "py": "def reverse_in_groups(head, k):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              2
+            ],
+            "expected": [
+              2,
+              1,
+              4,
+              3,
+              5
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              3
+            ],
+            "expected": [
+              3,
+              2,
+              1,
+              4,
+              5
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                1
+              ],
+              1
+            ],
+            "expected": [
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              2
+            ],
+            "expected": [
+              2,
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ],
+              3
+            ],
+            "expected": [
+              3,
+              2,
+              1,
+              6,
+              5,
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ],
+              1
+            ],
+            "expected": [
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8
+              ],
+              4
+            ],
+            "expected": [
+              4,
+              3,
+              2,
+              1,
+              8,
+              7,
+              6,
+              5
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Copy each batch out, reverse, relink**: O(n) time but O(k) extra room.",
+          "**The turn.** Work batch by batch on the chain itself: check k nodes exist ahead; reverse just those k (the usual three-pointer reversal, stopping at the node after the batch); hook the batch's new first node to what came before, and step on to its old first node — now its last."
+        ],
+        "time": "O(n)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Copy, reverse, relink",
+            "time": "O(n) time, O(k) room",
+            "line": ""
+          },
+          {
+            "name": "Reverse each batch in place, rehook",
+            "time": "O(n) time, O(1) room",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function reverseInGroups(head, k) {\n  const start = { val: 0, next: head };\n  let before = start;\n  for (;;) {\n    let probe = before;\n    for (let i = 0; i < k; i++) { probe = probe.next; if (!probe) return start.next; }\n    const after = probe.next, first = before.next;\n    let prev = after, cur = first;\n    while (cur !== after) { const nx = cur.next; cur.next = prev; prev = cur; cur = nx; }\n    before.next = probe;\n    before = first;\n  }\n}\n",
+          "py": "def reverse_in_groups(head, k):\n    start = ListNode(0, head)\n    before = start\n    while True:\n        probe = before\n        for _ in range(k):\n            probe = probe.next\n            if not probe:\n                return start.next\n        after, first = probe.next, before.next\n        prev, cur = after, first\n        while cur is not after:\n            cur.next, prev, cur = prev, cur, cur.next\n        before.next = probe\n        before = first\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A print queue is a chain of jobs, each pointing at the next. A new printer stacks output face-up, so to come out in the right order each batch of `k` jobs must be sent reversed. A last batch with fewer than `k` jobs is sent as it is. The printer's controller has no room to copy the chain."
+      ],
+      "teach": {
+        "learn": "Reversing part of a chain in place is three pointers plus careful rehooking of the two ends; a placeholder before the head removes the special case for the first batch.",
+        "realWorld": [
+          "Network packet reordering, batch processing over linked buffers, and in-place transforms on memory-constrained devices."
+        ],
+        "foundations": "Each node is visited a constant number of times (once to check the batch, once to reverse it), so the total is O(n); the reversal keeps the invariant that everything behind prev is already reversed."
+      },
+      "concepts": [
+        "linked-lists-and-fast-slow-pointers"
+      ],
+      "covers": [
+        "reverse-nodes-in-k-group",
+        "swap-nodes-in-pairs",
+        "reverse-linked-list-ii"
+      ]
+    },
+    {
+      "id": "take-one-two-or-three",
+      "n": 122,
+      "title": "Take one, two or three",
+      "alsoKnownAs": "Stone Game III",
+      "leetcode": "stone-game-iii",
+      "difficulty": "hard",
+      "pattern": "game-theory",
+      "statement": [
+        "Write `whoWins(cards)`: return `\"first\"`, `\"second\"` or `\"tie\"` for perfect play by both."
+      ],
+      "examples": [
+        {
+          "input": "cards = [1, 2, 3, 7]",
+          "output": "\"second\"",
+          "explanation": "Whatever the first player takes, the second gets the 7: second wins."
+        },
+        {
+          "input": "cards = [1, 2, 3, -9]",
+          "output": "\"first\"",
+          "explanation": "First takes 1, 2, 3 and leaves −9 to the other."
+        }
+      ],
+      "constraints": [
+        "1 ≤ cards.length ≤ 5 · 10⁴",
+        "−1000 ≤ cards[i] ≤ 1000"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "whoWins",
+        "py": "who_wins"
+      },
+      "params": [
+        "cards"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function whoWins(cards) {\n  \n}\n",
+        "py": "def who_wins(cards):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                7
+              ]
+            ],
+            "expected": "second"
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                -9
+              ]
+            ],
+            "expected": "first"
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                6
+              ]
+            ],
+            "expected": "tie"
+          },
+          {
+            "args": [
+              [
+                -1,
+                -2,
+                -3
+              ]
+            ],
+            "expected": "tie"
+          },
+          {
+            "args": [
+              [
+                7
+              ]
+            ],
+            "expected": "first"
+          },
+          {
+            "args": [
+              [
+                -5,
+                10,
+                -1,
+                3,
+                8,
+                -2,
+                4
+              ]
+            ],
+            "expected": "second"
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                0,
+                0
+              ]
+            ],
+            "expected": "tie"
+          },
+          {
+            "args": [
+              [
+                -2,
+                5,
+                -3,
+                4,
+                1,
+                -1,
+                6,
+                -7,
+                2
+              ]
+            ],
+            "expected": "first"
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Play out every game**: three choices per turn — exponential.",
+          "**The turn.** Score each position by the lead the player to move can force: lead(i) = best over taking 1, 2 or 3 cards of (their points − lead(after)). It depends only on i, so compute it once per position, from the end of the row back."
+        ],
+        "time": "O(n)",
+        "space": "O(1) (three values) or O(n)",
+        "walk": [
+          {
+            "name": "Play out every game",
+            "time": "O(3ⁿ)",
+            "line": ""
+          },
+          {
+            "name": "The forced lead at each position, from the end",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function whoWins(cards) {\n  const n = cards.length, lead = new Array(n + 3).fill(0);\n  for (let i = n - 1; i >= 0; i--) {\n    let best = -Infinity, s = 0;\n    for (let t = 0; t < 3 && i + t < n; t++) { s += cards[i + t]; best = Math.max(best, s - lead[i + t + 1]); }\n    lead[i] = best;\n  }\n  return lead[0] > 0 ? \"first\" : lead[0] < 0 ? \"second\" : \"tie\";\n}\n",
+          "py": "def who_wins(cards):\n    n = len(cards)\n    lead = [0] * (n + 3)\n    for i in range(n - 1, -1, -1):\n        best, s = float(\"-inf\"), 0\n        for t in range(3):\n            if i + t >= n:\n                break\n            s += cards[i + t]\n            best = max(best, s - lead[i + t + 1])\n        lead[i] = best\n    return \"first\" if lead[0] > 0 else \"second\" if lead[0] < 0 else \"tie\"\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Two players face a row of cards with points on them, some negative. Taking turns, a player takes the first one, two or three cards still in the row and scores their points. When the row is empty, the higher total wins. Both play perfectly; the first player starts.",
+        "A tournament app needs to call the result before anyone plays."
+      ],
+      "teach": {
+        "learn": "In zero-sum games, score a position by 'my best lead from here': it turns two players' choices into one maximisation, solvable from the end backwards.",
+        "realWorld": [
+          "Game engines and puzzle solvers, adversarial planning, and auction / bidding strategies with alternating moves."
+        ],
+        "foundations": "Negamax: the value to the player to move is max over moves of (gain − value to the opponent afterwards). Positions are just indices, so there are n states, each with three moves."
+      },
+      "concepts": [
+        "game-theory",
+        "dynamic-programming"
+      ],
+      "covers": [
+        "stone-game-iii",
+        "stone-game",
+        "stone-game-ii",
+        "predict-the-winner"
+      ]
+    },
+    {
+      "id": "middle-of-two-sorted-logs",
+      "n": 123,
+      "title": "The middle of two sorted logs",
+      "alsoKnownAs": "Median of Two Sorted Arrays",
+      "leetcode": "median-of-two-sorted-arrays",
+      "difficulty": "hard",
+      "pattern": "binary-search",
+      "statement": [
+        "Write `medianOfTwo(a, b)`: `a` and `b` are sorted. Return the median of all their values together, in `O(log(min(m, n)))` steps."
+      ],
+      "examples": [
+        {
+          "input": "a = [1, 3], b = [2]",
+          "output": "2",
+          "explanation": "Together 1, 2, 3 — the middle is 2."
+        },
+        {
+          "input": "a = [1, 2], b = [3, 4]",
+          "output": "2.5",
+          "explanation": "Together 1, 2, 3, 4 — (2 + 3) / 2."
+        }
+      ],
+      "constraints": [
+        "0 ≤ m, n ≤ 1000",
+        "1 ≤ m + n"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "medianOfTwo",
+        "py": "median_of_two"
+      },
+      "params": [
+        "a",
+        "b"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "float",
+      "starter": {
+        "js": "function medianOfTwo(a, b) {\n  \n}\n",
+        "py": "def median_of_two(a, b):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                3
+              ],
+              [
+                2
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              [
+                3,
+                4
+              ]
+            ],
+            "expected": 2.5
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [],
+              [
+                1
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                0,
+                0
+              ],
+              [
+                0,
+                0
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                2
+              ],
+              []
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                1,
+                4,
+                9
+              ],
+              [
+                2,
+                3,
+                7,
+                8
+              ]
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              [
+                6,
+                7,
+                8,
+                9,
+                10,
+                11
+              ]
+            ],
+            "expected": 6
+          },
+          {
+            "args": [
+              [
+                -5,
+                3,
+                6,
+                12,
+                15
+              ],
+              [
+                -12,
+                -10,
+                -6,
+                -3,
+                4,
+                10
+              ]
+            ],
+            "expected": 3
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Merge and take the middle**: O(m + n).",
+          "**The turn.** The median splits all values into a left half and a right half. Choose how many of the left half come from the shorter log, i; the rest, j = half − i, come from the other. The split is right when a's left edge ≤ b's right edge and b's left edge ≤ a's right edge. Too far one way or the other tells you which way to move i — so halve the range of i."
+        ],
+        "time": "O(log min(m, n))",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Merge, take the middle",
+            "time": "O(m + n)",
+            "line": ""
+          },
+          {
+            "name": "Halve the split point in the shorter log",
+            "time": "O(log min(m, n))",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function medianOfTwo(a, b) {\n  if (a.length > b.length) [a, b] = [b, a];\n  const m = a.length, n = b.length, half = (m + n + 1) >> 1;\n  let lo = 0, hi = m;\n  while (lo <= hi) {\n    const i = (lo + hi) >> 1, j = half - i;\n    const aL = i > 0 ? a[i - 1] : -Infinity, aR = i < m ? a[i] : Infinity;\n    const bL = j > 0 ? b[j - 1] : -Infinity, bR = j < n ? b[j] : Infinity;\n    if (aL <= bR && bL <= aR) return (m + n) % 2 ? Math.max(aL, bL) : (Math.max(aL, bL) + Math.min(aR, bR)) / 2;\n    if (aL > bR) hi = i - 1; else lo = i + 1;\n  }\n  return 0;\n}\n",
+          "py": "def median_of_two(a, b):\n    if len(a) > len(b):\n        a, b = b, a\n    m, n = len(a), len(b)\n    half = (m + n + 1) // 2\n    lo, hi = 0, m\n    inf = float(\"inf\")\n    while lo <= hi:\n        i = (lo + hi) // 2\n        j = half - i\n        a_l = a[i - 1] if i > 0 else -inf\n        a_r = a[i] if i < m else inf\n        b_l = b[j - 1] if j > 0 else -inf\n        b_r = b[j] if j < n else inf\n        if a_l <= b_r and b_l <= a_r:\n            if (m + n) % 2:\n                return max(a_l, b_l)\n            return (max(a_l, b_l) + min(a_r, b_r)) / 2\n        if a_l > b_r:\n            hi = i - 1\n        else:\n            lo = i + 1\n    return 0\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Two data centres each keep their request latencies sorted. A report needs the median latency across both — the middle value of the combined set — and the logs are billions of entries long, so merging them is out. It must look at only a handful of entries."
+      ],
+      "teach": {
+        "learn": "Searching over a split point — not over values — finds order statistics of two sorted lists without merging them.",
+        "realWorld": [
+          "Distributed percentiles across shards, merging sorted indexes, and quantile queries in databases."
+        ],
+        "foundations": "A valid split has every left value ≤ every right value; for a fixed total left size, increasing i only increases a's left edge and decreases b's, so validity is monotone in i and can be found by halving."
+      },
+      "concepts": [
+        "binary-search"
+      ],
+      "covers": [
+        "median-of-two-sorted-arrays",
+        "kth-smallest-product-of-two-sorted-arrays"
+      ]
+    },
+    {
+      "id": "tightest-shift-for-each-call",
+      "n": 124,
+      "title": "The tightest shift for each call",
+      "alsoKnownAs": "Minimum Interval to Include Each Query",
+      "leetcode": "minimum-interval-to-include-each-query",
+      "difficulty": "hard",
+      "pattern": "intervals",
+      "statement": [
+        "Write `tightestShift(shifts, calls)`: for each call hour, return the length (`end − start + 1`) of the shortest shift containing it, or `−1`. Return the answers in the calls' order."
+      ],
+      "examples": [
+        {
+          "input": "shifts = [[1, 4], [2, 4], [3, 6], [4, 4]], calls = [2, 3, 4, 5]",
+          "output": "[3, 3, 1, 4]",
+          "explanation": "Hour 2 is in [1,4] and [2,4]: the shortest is 3. Hour 4 is in [4,4]: 1."
+        },
+        {
+          "input": "shifts = [[2, 3], [2, 5], [1, 8], [20, 25]], calls = [2, 19, 5, 22]",
+          "output": "[2, -1, 4, 6]",
+          "explanation": "Hour 19 is in no shift."
+        }
+      ],
+      "constraints": [
+        "1 ≤ shifts.length, calls.length ≤ 10⁵",
+        "1 ≤ start ≤ end ≤ 10⁷"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "tightestShift",
+        "py": "tightest_shift"
+      },
+      "params": [
+        "shifts",
+        "calls"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function tightestShift(shifts, calls) {\n  \n}\n",
+        "py": "def tightest_shift(shifts, calls):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  1,
+                  4
+                ],
+                [
+                  2,
+                  4
+                ],
+                [
+                  3,
+                  6
+                ],
+                [
+                  4,
+                  4
+                ]
+              ],
+              [
+                2,
+                3,
+                4,
+                5
+              ]
+            ],
+            "expected": [
+              3,
+              3,
+              1,
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  2,
+                  3
+                ],
+                [
+                  2,
+                  5
+                ],
+                [
+                  1,
+                  8
+                ],
+                [
+                  20,
+                  25
+                ]
+              ],
+              [
+                2,
+                19,
+                5,
+                22
+              ]
+            ],
+            "expected": [
+              2,
+              -1,
+              4,
+              6
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  1,
+                  1
+                ]
+              ],
+              [
+                1,
+                2
+              ]
+            ],
+            "expected": [
+              1,
+              -1
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  5,
+                  10
+                ],
+                [
+                  1,
+                  3
+                ]
+              ],
+              [
+                4,
+                3,
+                10,
+                11
+              ]
+            ],
+            "expected": [
+              -1,
+              3,
+              6,
+              -1
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  1,
+                  10
+                ],
+                [
+                  2,
+                  9
+                ],
+                [
+                  3,
+                  8
+                ],
+                [
+                  4,
+                  7
+                ]
+              ],
+              [
+                5,
+                1,
+                9,
+                10,
+                2
+              ]
+            ],
+            "expected": [
+              4,
+              10,
+              8,
+              10,
+              8
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**For each call, check every shift**: O(shifts · calls).",
+          "**The turn.** Answer the calls in increasing hour order. Sweep the shifts sorted by start: every shift that has started by hour q joins a pool keyed by length (shortest on top). Shifts that ended before q can never help later calls either — drop them from the top when you meet them. The top is the answer."
+        ],
+        "time": "O((s + c) log s)",
+        "space": "O(s + c)",
+        "walk": [
+          {
+            "name": "Every shift for every call",
+            "time": "O(s · c)",
+            "line": ""
+          },
+          {
+            "name": "Sorted calls, a pool of started shifts by length",
+            "time": "O((s + c) log s)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class Heap {\n  constructor(less) { this.a = []; this.less = less; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(v) {\n    const a = this.a; a.push(v);\n    for (let i = a.length - 1; i > 0; ) { const p = (i - 1) >> 1; if (!this.less(a[i], a[p])) break; [a[i], a[p]] = [a[p], a[i]]; i = p; }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ; ) {\n        const l = 2 * i + 1, r = l + 1; let m = i;\n        if (l < a.length && this.less(a[l], a[m])) m = l;\n        if (r < a.length && this.less(a[r], a[m])) m = r;\n        if (m === i) break;\n        [a[i], a[m]] = [a[m], a[i]]; i = m;\n      }\n    }\n    return top;\n  }\n}\nfunction tightestShift(shifts, calls) {\n  const sh = [...shifts].sort((x, y) => x[0] - y[0]);\n  const order = calls.map((q, i) => [q, i]).sort((x, y) => x[0] - y[0]);\n  const pool = new Heap((x, y) => x[0] < y[0]);          // [length, end]\n  const out = new Array(calls.length).fill(-1);\n  let k = 0;\n  for (const [q, i] of order) {\n    while (k < sh.length && sh[k][0] <= q) { pool.push([sh[k][1] - sh[k][0] + 1, sh[k][1]]); k++; }\n    while (pool.size && pool.peek()[1] < q) pool.pop();\n    if (pool.size) out[i] = pool.peek()[0];\n  }\n  return out;\n}\n",
+          "py": "import heapq\n\ndef tightest_shift(shifts, calls):\n    sh = sorted(shifts)\n    order = sorted((q, i) for i, q in enumerate(calls))\n    pool, out, k = [], [-1] * len(calls), 0\n    for q, i in order:\n        while k < len(sh) and sh[k][0] <= q:\n            heapq.heappush(pool, (sh[k][1] - sh[k][0] + 1, sh[k][1]))\n            k += 1\n        while pool and pool[0][1] < q:\n            heapq.heappop(pool)\n        if pool:\n            out[i] = pool[0][0]\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An on-call rota lists shifts as [start, end] hours (inclusive). When an incident comes in at hour `q`, the paging tool wants the on-call shift that covers `q` and is the shortest — the most focused responder. If no shift covers the hour, it says so."
+      ],
+      "teach": {
+        "learn": "Answering queries in sorted order (offline) lets one sweep add intervals as they start and lazily discard them once they end.",
+        "realWorld": [
+          "Scheduling and on-call routing, ad-slot and price-band lookups, and genome tools finding the tightest annotation around a position."
+        ],
+        "foundations": "Because calls are increasing, a shift that ends before the current call ends before every later call — so removing it lazily (only when it reaches the top) is safe, and each shift is pushed and popped once."
+      },
+      "concepts": [
+        "intervals",
+        "heaps-and-priority-queues",
+        "sorting"
+      ],
+      "covers": [
+        "minimum-interval-to-include-each-query",
+        "my-calendar-i"
+      ]
+    },
+    {
+      "id": "best-chain-of-profits",
+      "n": 125,
+      "title": "The best chain of profits",
+      "alsoKnownAs": "Binary Tree Maximum Path Sum",
+      "leetcode": "binary-tree-maximum-path-sum",
+      "difficulty": "hard",
+      "pattern": "trees-and-tree-traversal",
+      "statement": [
+        "Write `bestChain(root)`: return the largest sum of values on any path of connected nodes (at least one node; the path need not pass through the top)."
+      ],
+      "examples": [
+        {
+          "input": "root = [1, 2, 3]",
+          "output": "6",
+          "explanation": "2 + 1 + 3 = 6."
+        },
+        {
+          "input": "root = [-10, 9, 20, null, null, 15, 7]",
+          "output": "42",
+          "explanation": "15 + 20 + 7 = 42; the −10 office is left out."
+        }
+      ],
+      "constraints": [
+        "1 ≤ nodes ≤ 3 · 10⁴",
+        "−1000 ≤ value ≤ 1000"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "bestChain",
+        "py": "best_chain"
+      },
+      "params": [
+        "root"
+      ],
+      "argTypes": [
+        "tree"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function bestChain(root) {\n  \n}\n",
+        "py": "def best_chain(root):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3
+              ]
+            ],
+            "expected": 6
+          },
+          {
+            "args": [
+              [
+                -10,
+                9,
+                20,
+                null,
+                null,
+                15,
+                7
+              ]
+            ],
+            "expected": 42
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                -3
+              ]
+            ],
+            "expected": -3
+          },
+          {
+            "args": [
+              [
+                2,
+                -1
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                5,
+                4,
+                8,
+                11,
+                null,
+                13,
+                4,
+                7,
+                2,
+                null,
+                null,
+                null,
+                1
+              ]
+            ],
+            "expected": 48
+          },
+          {
+            "args": [
+              [
+                -2,
+                -1
+              ]
+            ],
+            "expected": -1
+          },
+          {
+            "args": [
+              [
+                1,
+                -2,
+                3,
+                4,
+                -5,
+                -6,
+                2
+              ]
+            ],
+            "expected": 8
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Sum every path from every office**: O(n²).",
+          "**The turn.** Every path bends at one highest office. Walk from the bottom up: each office reports the best chain going DOWN from it (its value plus the better child's report, ignoring a negative one). While at it, the best path bending here is its value plus both children's non-negative reports."
+        ],
+        "time": "O(n)",
+        "space": "O(h)",
+        "walk": [
+          {
+            "name": "Every path from every node",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Best downward chain per node, best bend on the way",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function bestChain(root) {\n  let best = -Infinity;\n  const down = (n) => {\n    if (!n) return 0;\n    const l = Math.max(0, down(n.left)), r = Math.max(0, down(n.right));\n    best = Math.max(best, n.val + l + r);\n    return n.val + Math.max(l, r);\n  };\n  down(root);\n  return best;\n}\n",
+          "py": "import sys\n\ndef best_chain(root):\n    sys.setrecursionlimit(100000)\n    best = float(\"-inf\")\n    def down(n):\n        nonlocal best\n        if not n:\n            return 0\n        l, r = max(0, down(n.left)), max(0, down(n.right))\n        best = max(best, n.val + l + r)\n        return n.val + max(l, r)\n    down(root)\n    return best\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A franchise's regional chart has each office's profit (some offices lose money) and its two branch offices beneath it. Head office wants to pick one chain of connected offices — up from one office to a shared manager office and down again, or just a part of that — with the largest total profit. It must include at least one office."
+      ],
+      "teach": {
+        "learn": "A post-order walk where each node returns one thing (the best chain down) but checks another (the best path bending at it) — and drops negative contributions — solves path problems in one pass.",
+        "realWorld": [
+          "Choosing the most profitable connected region or route, network reliability paths, and dependency chains with costs and gains."
+        ],
+        "foundations": "Each path has a unique top node; its best sum is val + max(0, down(left)) + max(0, down(right)). Clamping at 0 means a branch that only loses money is never taken."
+      },
+      "concepts": [
+        "trees-and-tree-traversal",
+        "dynamic-programming"
+      ],
+      "covers": [
+        "binary-tree-maximum-path-sum",
+        "longest-univalue-path",
+        "diameter-of-binary-tree"
+      ]
+    },
+    {
+      "id": "sweets-for-the-class",
+      "n": 126,
+      "title": "Sweets for the class",
+      "alsoKnownAs": "Candy",
+      "leetcode": "candy",
+      "difficulty": "hard",
+      "pattern": "greedy-algorithms",
+      "statement": [
+        "Write `fewestSweets(scores)`: every child gets ≥ 1; a child with a higher score than an adjacent child gets more than that child. Return the minimum total."
+      ],
+      "examples": [
+        {
+          "input": "scores = [1, 0, 2]",
+          "output": "5",
+          "explanation": "2, 1, 2 sweets: 5."
+        },
+        {
+          "input": "scores = [1, 2, 2]",
+          "output": "4",
+          "explanation": "1, 2, 1: the second 2 needs no more than the first (they tie)."
+        }
+      ],
+      "constraints": [
+        "1 ≤ scores.length ≤ 2 · 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "fewestSweets",
+        "py": "fewest_sweets"
+      },
+      "params": [
+        "scores"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function fewestSweets(scores) {\n  \n}\n",
+        "py": "def fewest_sweets(scores):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                0,
+                2
+              ]
+            ],
+            "expected": 5
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                2
+              ]
+            ],
+            "expected": 4
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                1
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                1,
+                3,
+                4,
+                5,
+                2
+              ]
+            ],
+            "expected": 11
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                87,
+                87,
+                87,
+                2,
+                1
+              ]
+            ],
+            "expected": 13
+          },
+          {
+            "args": [
+              [
+                5,
+                4,
+                3,
+                2,
+                1
+              ]
+            ],
+            "expected": 15
+          },
+          {
+            "args": [
+              [
+                1,
+                6,
+                10,
+                8,
+                7,
+                3,
+                2
+              ]
+            ],
+            "expected": 18
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Keep fixing violations** until none are left: correct, but can take O(n²).",
+          "**The turn.** The rule has a left side and a right side. Pass left to right: if a child beats the left neighbour, give one more than them. Pass right to left: if a child beats the right neighbour, make sure they have more than them (keep the larger of the two passes). Each pass satisfies its side without breaking the other."
+        ],
+        "time": "O(n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Fix violations until stable",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Left pass, right pass, take the larger",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function fewestSweets(scores) {\n  const n = scores.length, s = new Array(n).fill(1);\n  for (let i = 1; i < n; i++) if (scores[i] > scores[i - 1]) s[i] = s[i - 1] + 1;\n  for (let i = n - 2; i >= 0; i--) if (scores[i] > scores[i + 1]) s[i] = Math.max(s[i], s[i + 1] + 1);\n  return s.reduce((a, b) => a + b, 0);\n}\n",
+          "py": "def fewest_sweets(scores):\n    n = len(scores)\n    s = [1] * n\n    for i in range(1, n):\n        if scores[i] > scores[i - 1]:\n            s[i] = s[i - 1] + 1\n    for i in range(n - 2, -1, -1):\n        if scores[i] > scores[i + 1]:\n            s[i] = max(s[i], s[i + 1] + 1)\n    return sum(s)\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Children stand in a line, each with a test score. The teacher gives every child at least one sweet, and any child who scored higher than a neighbour must get more sweets than that neighbour. Sweets cost money: what's the fewest she needs?"
+      ],
+      "teach": {
+        "learn": "Splitting a two-sided constraint into two one-sided passes — and taking the maximum — gives the smallest assignment that satisfies both.",
+        "realWorld": [
+          "Fair allocation with ranking constraints, pay bands that respect seniority on both sides, and smoothing ranked scores."
+        ],
+        "foundations": "After the left pass every child satisfies 'more than a lower left neighbour' with the least possible value; raising values in the right pass never breaks that, and each value is the minimum forced by the longer increasing run on either side."
+      },
+      "concepts": [
+        "greedy-algorithms"
+      ],
+      "covers": [
+        "candy"
+      ]
+    },
+    {
+      "id": "line-ups-with-k-swaps-out-of-order",
+      "n": 127,
+      "title": "Line-ups with exactly k pairs out of order",
+      "alsoKnownAs": "K Inverse Pairs Array",
+      "leetcode": "k-inverse-pairs-array",
+      "difficulty": "hard",
+      "pattern": "combinatorics-and-probability",
+      "statement": [
+        "Write `lineUps(n, k)`: return how many orderings of `1 … n` have exactly `k` pairs `i < j` with the larger number first, modulo 10⁹ + 7."
+      ],
+      "examples": [
+        {
+          "input": "n = 3, k = 0",
+          "output": "1",
+          "explanation": "Only 1, 2, 3 itself has no pair out of order."
+        },
+        {
+          "input": "n = 3, k = 1",
+          "output": "2",
+          "explanation": "1, 3, 2 and 2, 1, 3."
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 1000",
+        "0 ≤ k ≤ 1000"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "lineUps",
+        "py": "line_ups"
+      },
+      "params": [
+        "n",
+        "k"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function lineUps(n, k) {\n  \n}\n",
+        "py": "def line_ups(n, k):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              3,
+              0
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              3,
+              1
+            ],
+            "expected": 2
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              1,
+              0
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              4,
+              2
+            ],
+            "expected": 5
+          },
+          {
+            "args": [
+              5,
+              4
+            ],
+            "expected": 20
+          },
+          {
+            "args": [
+              7,
+              10
+            ],
+            "expected": 573
+          },
+          {
+            "args": [
+              6,
+              15
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              6,
+              16
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**List every ordering**: n! of them.",
+          "**The turn.** Build orderings by inserting the largest number last. Putting n into an ordering of n − 1 at a position p from the end creates exactly p new out-of-order pairs (0 … n − 1). So ways(n, k) = ways(n − 1, k) + ways(n − 1, k − 1) + … + ways(n − 1, k − n + 1) — a window sum, kept with a running total."
+        ],
+        "time": "O(n · k)",
+        "space": "O(k)",
+        "walk": [
+          {
+            "name": "Every ordering",
+            "time": "O(n! · n²)",
+            "line": ""
+          },
+          {
+            "name": "Insert the largest last, sum a window",
+            "time": "O(n · k²)",
+            "line": ""
+          },
+          {
+            "name": "…with a running window sum",
+            "time": "O(n · k)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function lineUps(n, k) {\n  const MOD = 1000000007;\n  let prev = new Array(k + 1).fill(0);\n  prev[0] = 1;\n  for (let m = 2; m <= n; m++) {\n    const cur = new Array(k + 1).fill(0);\n    let window = 0;\n    for (let j = 0; j <= k; j++) {\n      window = (window + prev[j]) % MOD;\n      if (j - m >= 0) window = (window - prev[j - m] + MOD) % MOD;\n      cur[j] = window;\n    }\n    prev = cur;\n  }\n  return prev[k];\n}\n",
+          "py": "def line_ups(n, k):\n    MOD = 10 ** 9 + 7\n    prev = [1] + [0] * k\n    for m in range(2, n + 1):\n        cur, window = [0] * (k + 1), 0\n        for j in range(k + 1):\n            window = (window + prev[j]) % MOD\n            if j - m >= 0:\n                window = (window - prev[j - m]) % MOD\n            cur[j] = window\n        prev = cur\n    return prev[k]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A sports app shows how 'surprising' a final table is by the number of pairs of teams that finished in the wrong order compared with their seeding. For a league of `n` teams, the statistician wants to know how many possible finishing orders have exactly `k` such pairs — modulo 1,000,000,007, because the counts are enormous."
+      ],
+      "teach": {
+        "learn": "Counting by 'where does the last piece go' turns permutation counts into a recurrence; a sliding window sum makes each step O(1).",
+        "realWorld": [
+          "Statistics of rankings (Kendall's tau distributions), sorting-network analysis, and probability of ordering surprises in tournaments."
+        ],
+        "foundations": "The generating function for inversions of n items is Π_{m=1..n} (1 + x + … + x^(m−1)) — exactly the window-sum recurrence. Work modulo a prime to keep numbers bounded."
+      },
+      "concepts": [
+        "combinatorics-and-probability",
+        "dynamic-programming",
+        "prefix-sums"
+      ],
+      "covers": [
+        "k-inverse-pairs-array",
+        "count-the-number-of-inversions"
+      ]
+    },
+    {
+      "id": "largest-clear-patch",
+      "n": 128,
+      "title": "The largest clear patch",
+      "alsoKnownAs": "Maximal Rectangle",
+      "leetcode": "maximal-rectangle",
+      "difficulty": "hard",
+      "pattern": "matrix-and-grids",
+      "statement": [
+        "Write `largestPatch(grid)`: `grid` holds the characters \"0\" and \"1\". Return the area of the largest rectangle containing only \"1\"s."
+      ],
+      "examples": [
+        {
+          "input": "grid = [[\"1\", \"0\", \"1\", \"0\", \"0\"], [\"1\", \"0\", \"1\", \"1\", \"1\"], [\"1\", \"1\", \"1\", \"1\", \"1\"], [\"1\", \"0\", \"0\", \"1\", \"0\"]]",
+          "output": "6",
+          "explanation": "A 2 × 3 block of empty bays."
+        },
+        {
+          "input": "grid = [[\"0\"]]",
+          "output": "0",
+          "explanation": "One occupied bay, no empty one."
+        }
+      ],
+      "constraints": [
+        "1 ≤ rows, cols ≤ 200"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "largestPatch",
+        "py": "largest_patch"
+      },
+      "params": [
+        "grid"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function largestPatch(grid) {\n  \n}\n",
+        "py": "def largest_patch(grid):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  "1",
+                  "0",
+                  "1",
+                  "0",
+                  "0"
+                ],
+                [
+                  "1",
+                  "0",
+                  "1",
+                  "1",
+                  "1"
+                ],
+                [
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1"
+                ],
+                [
+                  "1",
+                  "0",
+                  "0",
+                  "1",
+                  "0"
+                ]
+              ]
+            ],
+            "expected": 6
+          },
+          {
+            "args": [
+              [
+                [
+                  "0"
+                ]
+              ]
+            ],
+            "expected": 0
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  "1"
+                ]
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                [
+                  "1",
+                  "1"
+                ],
+                [
+                  "1",
+                  "1"
+                ]
+              ]
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              [
+                [
+                  "0",
+                  "1"
+                ],
+                [
+                  "1",
+                  "0"
+                ]
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                [
+                  "1",
+                  "0",
+                  "1",
+                  "1",
+                  "1"
+                ],
+                [
+                  "1",
+                  "1",
+                  "1",
+                  "1",
+                  "1"
+                ],
+                [
+                  "0",
+                  "1",
+                  "1",
+                  "1",
+                  "0"
+                ]
+              ]
+            ],
+            "expected": 6
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Check every rectangle**: O(R² · C²) rectangles, each checked cell by cell.",
+          "**The turn.** Row by row, record for each column how many empty bays stand in an unbroken column ending at this row — a skyline of bars. The best rectangle with its bottom on this row is the largest rectangle under that skyline.",
+          "For the skyline, keep bars in increasing height; when a shorter bar arrives, each taller bar it pops has found its right edge, and the bar below it in the line is its left edge."
+        ],
+        "time": "O(R · C)",
+        "space": "O(C)",
+        "walk": [
+          {
+            "name": "Every rectangle",
+            "time": "O(R²·C²·area)",
+            "line": ""
+          },
+          {
+            "name": "A skyline per row, every bar's widest span",
+            "time": "O(R · C²)",
+            "line": ""
+          },
+          {
+            "name": "A skyline per row, an increasing line of bars",
+            "time": "O(R · C)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function largestPatch(grid) {\n  const C = grid[0].length, h = new Array(C + 1).fill(0);   // a 0-height bar at the end flushes the line\n  let best = 0;\n  for (const row of grid) {\n    for (let c = 0; c < C; c++) h[c] = row[c] === \"1\" ? h[c] + 1 : 0;\n    const line = [];\n    for (let c = 0; c <= C; c++) {\n      while (line.length && h[line[line.length - 1]] >= h[c]) {\n        const height = h[line.pop()];\n        const left = line.length ? line[line.length - 1] : -1;\n        best = Math.max(best, height * (c - left - 1));\n      }\n      line.push(c);\n    }\n  }\n  return best;\n}\n",
+          "py": "def largest_patch(grid):\n    C = len(grid[0])\n    h = [0] * (C + 1)\n    best = 0\n    for row in grid:\n        for c in range(C):\n            h[c] = h[c] + 1 if row[c] == \"1\" else 0\n        line = []\n        for c in range(C + 1):\n            while line and h[line[-1]] >= h[c]:\n                height = h[line.pop()]\n                left = line[-1] if line else -1\n                best = max(best, height * (c - left - 1))\n            line.append(c)\n    return best\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A drone maps a car park as a grid: \"1\" for an empty bay, \"0\" for an occupied one. An event company wants the largest rectangle of empty bays to put a marquee on."
+      ],
+      "teach": {
+        "learn": "Reduce the 2-D question to a 1-D one per row (a histogram of heights), and solve that with a line of bars kept in increasing height — each pop knows both its edges.",
+        "realWorld": [
+          "Layout and placement (the largest free area on a floor plan, a sprite sheet or a chip), image segmentation, and free-space search in storage allocation."
+        ],
+        "foundations": "In the increasing line, the bar below a popped bar is the first shorter bar to its left and the arriving bar the first shorter to its right — so its widest rectangle is height × (right − left − 1). Each bar is pushed and popped once per row."
+      },
+      "concepts": [
+        "matrix-and-grids",
+        "stacks-and-monotonic-stacks"
+      ],
+      "covers": [
+        "maximal-rectangle",
+        "largest-rectangle-in-histogram",
+        "maximal-square"
+      ]
+    },
+    {
+      "id": "set-the-type",
+      "n": 129,
+      "title": "Set the type",
+      "alsoKnownAs": "Text Justification",
+      "leetcode": "text-justification",
+      "difficulty": "hard",
+      "pattern": "simulation",
+      "statement": [
+        "Write `setType(words, width)`: return the lines as described. Every word is at most `width` long."
+      ],
+      "examples": [
+        {
+          "input": "words = [\"This\", \"is\", \"an\", \"example\", \"of\", \"text\", \"justification.\"], width = 16",
+          "output": "[\"This    is    an\", \"example  of text\", \"justification.  \"]",
+          "explanation": "Three lines of 16; the last one flush left."
+        },
+        {
+          "input": "words = [\"What\", \"must\", \"be\", \"acknowledgment\", \"shall\", \"be\"], width = 16",
+          "output": "[\"What   must   be\", \"acknowledgment  \", \"shall be        \"]",
+          "explanation": "\"shall be\" is the last line, padded on the right."
+        }
+      ],
+      "constraints": [
+        "1 ≤ words.length ≤ 300",
+        "1 ≤ word length ≤ width ≤ 100"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "setType",
+        "py": "set_type"
+      },
+      "params": [
+        "words",
+        "width"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function setType(words, width) {\n  \n}\n",
+        "py": "def set_type(words, width):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                "This",
+                "is",
+                "an",
+                "example",
+                "of",
+                "text",
+                "justification."
+              ],
+              16
+            ],
+            "expected": [
+              "This    is    an",
+              "example  of text",
+              "justification.  "
+            ]
+          },
+          {
+            "args": [
+              [
+                "What",
+                "must",
+                "be",
+                "acknowledgment",
+                "shall",
+                "be"
+              ],
+              16
+            ],
+            "expected": [
+              "What   must   be",
+              "acknowledgment  ",
+              "shall be        "
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                "Science",
+                "is",
+                "what",
+                "we",
+                "understand",
+                "well",
+                "enough",
+                "to",
+                "explain",
+                "to",
+                "a",
+                "computer.",
+                "Art",
+                "is",
+                "everything",
+                "else",
+                "we",
+                "do"
+              ],
+              20
+            ],
+            "expected": [
+              "Science  is  what we",
+              "understand      well",
+              "enough to explain to",
+              "a  computer.  Art is",
+              "everything  else  we",
+              "do                  "
+            ]
+          },
+          {
+            "args": [
+              [
+                "a"
+              ],
+              1
+            ],
+            "expected": [
+              "a"
+            ]
+          },
+          {
+            "args": [
+              [
+                "a",
+                "b",
+                "c",
+                "d",
+                "e"
+              ],
+              3
+            ],
+            "expected": [
+              "a b",
+              "c d",
+              "e  "
+            ]
+          },
+          {
+            "args": [
+              [
+                "one",
+                "two",
+                "three"
+              ],
+              13
+            ],
+            "expected": [
+              "one two three"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Two jobs: **break** the words into lines (take words while they fit with single spaces), then **set** each line.",
+          "For a full line with g gaps and s spaces to share: each gap gets ⌊s / g⌋, and the first s mod g gaps one more. The last line and one-word lines are joined with single spaces and padded right."
+        ],
+        "time": "O(total characters)",
+        "space": "O(width) per line",
+        "walk": [
+          {
+            "name": "Break greedily, then set each line",
+            "time": "O(total characters)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function setType(words, width) {\n  const out = [];\n  let i = 0;\n  while (i < words.length) {\n    let j = i, len = 0;\n    while (j < words.length && len + words[j].length + (j - i) <= width) { len += words[j].length; j++; }\n    const gaps = j - i - 1;\n    let line = \"\";\n    if (j === words.length || gaps === 0) {\n      line = words.slice(i, j).join(\" \");\n      line += \" \".repeat(width - line.length);\n    } else {\n      const spaces = width - len, each = Math.floor(spaces / gaps), extra = spaces % gaps;\n      for (let k = i; k < j; k++) {\n        line += words[k];\n        if (k < j - 1) line += \" \".repeat(each + (k - i < extra ? 1 : 0));\n      }\n    }\n    out.push(line);\n    i = j;\n  }\n  return out;\n}\n",
+          "py": "def set_type(words, width):\n    out, i = [], 0\n    while i < len(words):\n        j, length = i, 0\n        while j < len(words) and length + len(words[j]) + (j - i) <= width:\n            length += len(words[j])\n            j += 1\n        gaps = j - i - 1\n        if j == len(words) or gaps == 0:\n            line = \" \".join(words[i:j])\n            line += \" \" * (width - len(line))\n        else:\n            spaces = width - length\n            each, extra = divmod(spaces, gaps)\n            line = \"\"\n            for k in range(i, j):\n                line += words[k]\n                if k < j - 1:\n                    line += \" \" * (each + (1 if k - i < extra else 0))\n        out.append(line)\n        i = j\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A newspaper's e-ink edition sets columns `width` characters wide. Each line takes as many words as fit with single spaces; then the spaces are widened so the line reaches exactly `width`, extra spaces going to the leftmost gaps first. A line with one word, and the last line, are set flush left and padded with spaces on the right."
+      ],
+      "teach": {
+        "learn": "Simulation with exact rules: separate the decision (where lines break) from the formatting (how spaces spread), and handle the special lines explicitly.",
+        "realWorld": [
+          "Typesetting and word processors, terminal and e-ink renderers, receipt printers, and fixed-width report generators."
+        ],
+        "foundations": "Spreading s spaces over g gaps as evenly as possible, left-heavy, is ⌊s/g⌋ each plus one for the first s mod g — the same arithmetic as dealing cards. (TeX's line breaking optimises whole paragraphs instead of filling line by line.)"
+      },
+      "concepts": [
+        "simulation",
+        "state-machines-and-parsing"
+      ],
+      "covers": [
+        "text-justification",
+        "rearrange-spaces-between-words"
+      ]
+    },
+    {
+      "id": "smallest-free-ticket-number",
+      "n": 130,
+      "title": "The smallest free ticket number",
+      "alsoKnownAs": "First Missing Positive",
+      "leetcode": "first-missing-positive",
+      "difficulty": "hard",
+      "pattern": "arrays-and-hashing",
+      "statement": [
+        "Write `smallestFree(tickets)`: return the smallest positive integer not in `tickets`, in O(n) time and O(1) extra space (you may rearrange `tickets`)."
+      ],
+      "examples": [
+        {
+          "input": "tickets = [1, 2, 0]",
+          "output": "3",
+          "explanation": "1 and 2 are held; 3 is free."
+        },
+        {
+          "input": "tickets = [3, 4, -1, 1]",
+          "output": "2",
+          "explanation": "1 is held, 2 isn't."
+        }
+      ],
+      "constraints": [
+        "1 ≤ tickets.length ≤ 10⁵",
+        "−2³¹ ≤ tickets[i] ≤ 2³¹ − 1"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "smallestFree",
+        "py": "smallest_free"
+      },
+      "params": [
+        "tickets"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function smallestFree(tickets) {\n  \n}\n",
+        "py": "def smallest_free(tickets):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                0
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                3,
+                4,
+                -1,
+                1
+              ]
+            ],
+            "expected": 2
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                7,
+                8,
+                9,
+                11,
+                12
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                1
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                2,
+                1
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                1,
+                1
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                2,
+                3,
+                4,
+                5,
+                1,
+                7,
+                6,
+                9
+              ]
+            ],
+            "expected": 8
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**A set of everything**, then count up from 1: O(n) time but O(n) memory.",
+          "**The turn.** The answer is in 1 … n + 1, so the list itself can be the set: swap each value v (1 ≤ v ≤ n) into slot v − 1 until every slot holds its own number or a useless one. The first slot i that doesn't hold i + 1 gives the answer."
+        ],
+        "time": "O(n)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "A set, count up",
+            "time": "O(n) time, O(n) room",
+            "line": ""
+          },
+          {
+            "name": "Sort",
+            "time": "O(n log n)",
+            "line": ""
+          },
+          {
+            "name": "Each value into its own slot",
+            "time": "O(n) time, O(1) room",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function smallestFree(tickets) {\n  const a = tickets, n = a.length;\n  for (let i = 0; i < n; i++) {\n    while (a[i] >= 1 && a[i] <= n && a[a[i] - 1] !== a[i]) {\n      const j = a[i] - 1;\n      [a[i], a[j]] = [a[j], a[i]];\n    }\n  }\n  for (let i = 0; i < n; i++) if (a[i] !== i + 1) return i + 1;\n  return n + 1;\n}\n",
+          "py": "def smallest_free(tickets):\n    a, n = tickets, len(tickets)\n    for i in range(n):\n        while 1 <= a[i] <= n and a[a[i] - 1] != a[i]:\n            j = a[i] - 1\n            a[i], a[j] = a[j], a[i]\n    for i in range(n):\n        if a[i] != i + 1:\n            return i + 1\n    return n + 1\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A deli's ticket machine hands out numbers, and customers sometimes keep old tickets or bring their own scraps of paper. Given the numbers on every ticket in the queue (some negative, some huge, some repeated), the machine must issue the smallest positive number nobody holds — on a chip with no spare memory, in one or two passes."
+      ],
+      "teach": {
+        "learn": "When the values that matter fit the index range, the array can be its own lookup table: put each value in 'its' slot by swapping (cyclic sort).",
+        "realWorld": [
+          "Allocating the lowest free ID or port, file-descriptor allocation in operating systems, and checking sequence gaps on memory-limited devices."
+        ],
+        "foundations": "Of n numbers at most n are in 1 … n, so the smallest missing positive is ≤ n + 1. Every swap puts at least one value in its final slot, so there are at most n swaps."
+      },
+      "concepts": [
+        "arrays-and-hashing",
+        "sorting"
+      ],
+      "covers": [
+        "first-missing-positive",
+        "missing-number",
+        "find-all-numbers-disappeared-in-an-array"
+      ]
+    }
+  ]
+}
