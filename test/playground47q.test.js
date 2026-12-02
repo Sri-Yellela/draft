@@ -95,7 +95,11 @@ test("the course: 12 sections, 82 lessons (the AtlasCourse board), Hashing's fiv
 test("a course is a draft until approved; a lesson is done when its last step is walked; never gated", () => {
   _resetCourses();
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "co47q-"));
-  fs.writeFileSync(path.join(dir, `${course.id}.json`), JSON.stringify(course));
+  // ⭐ 47s coverage run (12-02): the course's outline-only lessons are being written, so the 'not ready' case is pinned on a copy
+  // with one lesson's steps emptied rather than on whichever lesson happens to be unwritten today
+  const copy = structuredClone(course);
+  copy.sections.flatMap((s) => s.lessons).find((l) => l.id === "memory-and-pointers").steps = [];
+  fs.writeFileSync(path.join(dir, `${course.id}.json`), JSON.stringify(copy));
   fs.writeFileSync(path.join(dir, "approvals.json"), JSON.stringify({ approved: {} }));
   assert.equal(visibleCourses({ dir }).length, 0);
   const e = visibleCourses({ dir, drafts: true })[0];
