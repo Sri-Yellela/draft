@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "47o (owner 11-27, docs/ATLAS_WIKI_PLAN_47o.md, approved 'go ahead with the recommendations'): the hub entries, the senses of a word with several meanings, the merges and renames that make the Atlas one entry per meaning. Imported at boot by services/atlas/atlasCurated.js, idempotent; a curator's later edit in Admin wins. Definitions are draft's own plain words (no model, D190).",
+  "about": "47o (owner 11-27, docs/ATLAS_WIKI_PLAN_47o.md, approved 'go ahead with the recommendations'): the hub entries, the senses of a word with several meanings, the merges and renames that make the Atlas one entry per meaning. Imported at boot by services/atlas/atlasCurated.js, idempotent; a curator's later edit in Admin wins. Definitions are draft's own plain words (no model, D190). · 47t (12-02): + 35 concept entries (and \"load balancing\" as an alias of the live Load balancer entry) — the Atlas courses' \"teaches\" words that had no page on production (GET /api/atlas/node/<slug>: 404), written by the agent in its own words (the importer tags curated definitions definition_by 'owner'). Left out on purpose: 15 that are also everyday English (requirements, latency, timeout, retry, rollback, scheduling, pointers, hashing, heartbeat, cohesion, replication, partitioning, raft, quorum, alerting) — a published concept is matched in posting text; their definitions wait in definitions-drafted.json batch 6 until each has a sense (cues) and a tested pass.",
   "entries": [
     {
       "name": "CPU",
@@ -47,14 +47,12 @@
       "name": "Linear algebra",
       "kind": "concept",
       "family": "ml",
-      "aliases": [],
       "definition": "The mathematics of vectors and matrices: the arithmetic behind graphics, machine learning and scientific computing."
     },
     {
       "name": "Data analysis",
       "kind": "concept",
       "family": "data",
-      "aliases": [],
       "definition": "Inspecting, cleaning and summarising data to answer a question or support a decision."
     },
     {
@@ -186,6 +184,308 @@
           "science"
         ]
       }
+    },
+    {
+      "name": "Back-pressure",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "backpressure"
+      ],
+      "definition": "A way for a busy part of a system to tell the parts feeding it to slow down, instead of taking on more work than it can finish. It keeps queues from growing without limit."
+    },
+    {
+      "name": "Cache",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "caching",
+        "caches"
+      ],
+      "definition": "A small, fast store that keeps copies of data that is read often, so later reads skip the slower original source. It trades some freshness and memory for speed."
+    },
+    {
+      "name": "Cache invalidation",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "Removing or updating a cached copy when the original data changes, so readers do not keep seeing a stale value. Choosing when to do it is a classic hard problem."
+    },
+    {
+      "name": "Canary release",
+      "kind": "concept",
+      "family": "infra",
+      "aliases": [
+        "canary deployment",
+        "canary releases"
+      ],
+      "definition": "Shipping a new version to a small share of users or servers first and watching it, before rolling it out to everyone. A bad change then hurts few people and is easy to pull back."
+    },
+    {
+      "name": "Combinatorics and probability",
+      "kind": "concept",
+      "family": "quant",
+      "aliases": [
+        "combinatorics"
+      ],
+      "definition": "Counting the ways things can be arranged or chosen, and working out how likely each outcome is. It underlies many interview problems, from counting paths to estimating odds."
+    },
+    {
+      "name": "Consistent hashing",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "A way of spreading keys across servers so that adding or removing one server moves only a small share of the keys. Caches and distributed databases use it to rebalance cheaply."
+    },
+    {
+      "name": "Cursor pagination",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "cursor-based pagination",
+        "keyset pagination"
+      ],
+      "definition": "Paging through results by remembering where the last page ended (a cursor) instead of counting rows to skip. It stays fast and stable when rows are added while someone is reading."
+    },
+    {
+      "name": "Dependency inversion",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "dependency inversion principle"
+      ],
+      "definition": "A design rule where high-level code depends on an abstraction, and the low-level details plug into it, rather than depending on those details directly. It makes parts easy to swap and test."
+    },
+    {
+      "name": "Error budget",
+      "kind": "concept",
+      "family": "infra",
+      "aliases": [
+        "error budgets"
+      ],
+      "definition": "The amount of failure a service may have in a period before it breaks its reliability target. When the budget is spent, teams slow new releases and fix reliability first."
+    },
+    {
+      "name": "Exponential backoff",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "Waiting longer after each failed attempt before trying again, often doubling the wait and adding some randomness. It stops many clients from overwhelming a service that is already struggling."
+    },
+    {
+      "name": "Factory pattern",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "factory method"
+      ],
+      "definition": "A design pattern where one place decides which kind of object to create and returns it, so the calling code does not name the concrete class. It keeps creation logic in one spot."
+    },
+    {
+      "name": "Fan-out",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "fanout"
+      ],
+      "definition": "Sending one piece of work or one message to many receivers at once, such as a post delivered to every follower's feed. Its cost grows with the number of receivers."
+    },
+    {
+      "name": "Feature flag",
+      "kind": "concept",
+      "family": "infra",
+      "aliases": [
+        "feature flags",
+        "feature toggle"
+      ],
+      "definition": "A switch in the code that turns a feature on or off without a new deploy, often for some users only. Teams use it to release gradually and to turn off a problem quickly."
+    },
+    {
+      "name": "Geohash",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "geohashing"
+      ],
+      "definition": "A short string that encodes a location by repeatedly dividing the map into smaller cells, so nearby places share a prefix. It makes searching for things close to a point fast."
+    },
+    {
+      "name": "Idempotency",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "idempotent"
+      ],
+      "definition": "The property that doing an operation twice has the same effect as doing it once. It makes retries safe, for example when a payment request is sent again after a timeout."
+    },
+    {
+      "name": "Lamport clock",
+      "kind": "concept",
+      "family": "systems",
+      "aliases": [
+        "Lamport timestamps",
+        "logical clock"
+      ],
+      "definition": "A simple counter each process keeps and passes along with its messages, so events across machines can be put in an order consistent with cause and effect. It does not measure real time."
+    },
+    {
+      "name": "Message queue",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "message queues",
+        "message broker"
+      ],
+      "definition": "A service that holds messages from senders until receivers are ready to process them. It lets the two sides work at different speeds and keeps work from being lost when one side is down."
+    },
+    {
+      "name": "Number theory",
+      "kind": "concept",
+      "family": "quant",
+      "definition": "The study of whole numbers and their properties, such as primes, divisors and remainders. In coding problems it shows up as modular arithmetic, greatest common divisors and prime sieves."
+    },
+    {
+      "name": "Object modelling",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "object modeling"
+      ],
+      "definition": "Deciding which objects a system needs, what each one knows and does, and how they relate. It is the first step of an object-oriented design interview."
+    },
+    {
+      "name": "Observer pattern",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "publish-subscribe pattern"
+      ],
+      "definition": "A design pattern where an object keeps a list of listeners and notifies them whenever its state changes. Event handlers and subscriptions are everyday examples."
+    },
+    {
+      "name": "On-call",
+      "kind": "concept",
+      "family": "infra",
+      "aliases": [
+        "on call",
+        "on-call rotation"
+      ],
+      "definition": "A rota in which an engineer is responsible for answering alerts and fixing production problems during a set period. Good on-call has clear runbooks and a limit on how often people are paged."
+    },
+    {
+      "name": "Open-closed principle",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "open/closed principle"
+      ],
+      "definition": "A design rule that code should be open to extension but closed to modification: new behaviour is added by writing new code, not by editing code that already works."
+    },
+    {
+      "name": "Postmortem",
+      "kind": "concept",
+      "family": "infra",
+      "aliases": [
+        "post-mortem",
+        "postmortems",
+        "incident review"
+      ],
+      "definition": "A written review after an incident that sets out what happened, why, and what will change so it does not happen again. A blameless postmortem focuses on causes, not on people."
+    },
+    {
+      "name": "Read replica",
+      "kind": "concept",
+      "family": "data",
+      "aliases": [
+        "read replicas"
+      ],
+      "definition": "A copy of a database that follows the main one and serves read queries, taking load off the primary. Its data can lag slightly behind the latest writes."
+    },
+    {
+      "name": "Runbook",
+      "kind": "concept",
+      "family": "infra",
+      "aliases": [
+        "runbooks"
+      ],
+      "definition": "A written, step-by-step guide for handling a known operational task or alert. It lets whoever is on call fix a common problem without having to work it out from scratch."
+    },
+    {
+      "name": "Sharding",
+      "kind": "concept",
+      "family": "data",
+      "aliases": [
+        "database sharding",
+        "shards"
+      ],
+      "definition": "Splitting a database across several machines, each holding one part of the data chosen by a shard key. It lets the database grow beyond what one server can store or serve."
+    },
+    {
+      "name": "Single-responsibility principle",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "single responsibility principle"
+      ],
+      "definition": "A design rule that a class or module should have only one reason to change, because it does one job. Code split this way is easier to test and safer to edit."
+    },
+    {
+      "name": "SLO",
+      "kind": "concept",
+      "family": "infra",
+      "aliases": [
+        "service level objective",
+        "SLOs"
+      ],
+      "definition": "A service level objective: a target for how reliable or fast a service should be, such as 99.9% of requests succeeding over a month. It sets the error budget a team can spend."
+    },
+    {
+      "name": "STAR method",
+      "kind": "concept",
+      "family": "people",
+      "definition": "A way to answer behavioural interview questions by describing the Situation, the Task, the Action you took and the Result. It keeps a story short, specific and about your own part."
+    },
+    {
+      "name": "State pattern",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "A design pattern where an object changes its behaviour when its internal state changes, by handing the work to a separate object for each state. It replaces long chains of conditionals."
+    },
+    {
+      "name": "Story bank",
+      "kind": "concept",
+      "family": "people",
+      "definition": "A short list of prepared stories from your own work, each written in the STAR shape, that can be adapted to many behavioural questions. It saves you from inventing answers in the room."
+    },
+    {
+      "name": "Strategy pattern",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "A design pattern where interchangeable algorithms are each wrapped in their own object, and the caller picks one at run time. Sorting with a chosen comparison is a common example."
+    },
+    {
+      "name": "Token bucket",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "token bucket algorithm"
+      ],
+      "definition": "A rate-limiting method where tokens are added to a bucket at a steady rate and each request spends one. It allows short bursts while holding the average rate to a set limit."
+    },
+    {
+      "name": "Transactional outbox",
+      "kind": "concept",
+      "family": "backend",
+      "aliases": [
+        "outbox pattern"
+      ],
+      "definition": "A pattern where a service writes an outgoing event into an outbox table in the same database transaction as its data change, and a separate process publishes it. The change and the event can never disagree."
+    },
+    {
+      "name": "WebSockets",
+      "kind": "concept",
+      "family": "frontend",
+      "aliases": [
+        "WebSocket"
+      ],
+      "definition": "A protocol that keeps one connection open between a browser and a server so both can send messages at any time. Chat, live dashboards and multiplayer games use it instead of repeated polling."
     }
   ],
   "senses": [
@@ -285,6 +585,12 @@
       "add": [
         "data visualization",
         "data viz"
+      ]
+    },
+    {
+      "slug": "load-balancer",
+      "add": [
+        "load balancing"
       ]
     }
   ],
