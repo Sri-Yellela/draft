@@ -41,7 +41,6 @@ import MessagesPage              from "./pages/network/MessagesPage.jsx";     //
 import PublicBoardPage           from "./pages/jobs/PublicBoardPage.jsx";    // D179 P3
 import AuditPage                 from "./pages/audit/AuditPage.jsx";         // D150 T05–T08
 import { interviewPanelFor, interviewPath } from "./pages/interview/interviewModel.js";
-import DeckView                  from "./panels/DeckView.jsx";
 import { routeCommitted, transitionTo } from "./lib/viewTransitions.js";
 import { RecruiterPanel }        from "./panels/RecruiterPanel.jsx";
 import { JobsConsole }            from "./consoles/PlanConsoles.jsx";
@@ -587,10 +586,8 @@ function MarketLane({ importButton }) {
 // ⛔ owner 12-01 (sixth pass: "the additional sort buttons, they now go under the stat card and also the deck button is not needed since
 // its on the page already"): the sentence carries no buttons; the lane (search · sort · Import a job · Starred) is MarketTools, drawn
 // under the stats card; "The deck" button is deleted (?deck=1 still scrolls to the deck).
+// ⛔ owner 12-01 (the MarketOneBand sketch, A + B: "implement the rest"): the deck is gone from the market, and ?deck=1 with it.
 function MarketSentence({ onPreview = null }) {
-  useEffect(() => {
-    try { if (new URLSearchParams(window.location.search).get("deck") === "1") requestAnimationFrame(() => document.getElementById("deck")?.scrollIntoView({ block: "start" })); } catch { /* no address */ }
-  }, []);
   return <BoardHeadlineSlot onPreview={onPreview}/>;
 }
 function MarketTools() {
@@ -614,16 +611,13 @@ function MarketSectionSlot({ index }) {
     </PlateRoot>
   );
 }
-// ⭐ 47s (owner 12-01) · THE MARKET'S SPLIT: the map (with the role-family wheel) the left half of the screen, the deck the right
-// half; on a phone (≤ 900 px) the two stack, the map first.
-function MarketSplit({ deck }) {
+// ⭐ 47s (owner 12-01) · THE MARKET'S BAND. ⛔ owner 12-01 (the MarketOneBand sketch, A + B — "remove the deck entirely"): no deck
+// beside it any more — ONE band (the sentence, the search row, the selection's stats card) on the same measure as the postings
+// under it, a thin rule between them.
+function MarketSplit() {
   return (
     <div className="pl-market-split" data-market-split="">
       <MarketHeroSlot />
-      <div className="pl-market-split__deck" id="deck" data-market-deck="">
-        <span className="pl-label">THE DECK · ONE AT A TIME · BEST FIRST</span>
-        {deck}
-      </div>
     </div>
   );
 }
@@ -868,11 +862,6 @@ function AppDashboard({ authUser, setAuthUser }) {
   // trivial scroll reset the job board (see JobsPanel's boot-effect note and PlanConsoles' memo).
 
   // ⭐ D152 (1) · HOME — the deck and the board, as elements, placed by the plate market's section (D196 P1 · D199 C1).
-  const homeDeck = (
-    <section className="home__deck" aria-label="Today's picks" data-home-deck="">
-      <DeckView canUseAPlusResume={canUseAPlusResumeHere} home/>
-    </section>
-  );
   const homeBoard = (
     <section className="home__board" aria-label="Every job" data-home-board="">
       <BoardViews onImported={() => setJobBoardRefreshKey(k => k + 1)} />
@@ -948,7 +937,7 @@ function AppDashboard({ authUser, setAuthUser }) {
             {/* ⭐ 47k · EVERY AREA SITS IN ITS OWN AreaErrorBoundary (plate/AreaErrorBoundary.jsx): a throw or a missing chunk
                 swaps only that area for the plate's drawer (Reload · Go to Home) — the dock and the area nav above stay live.
                 areaGuard's resetKey is the /app route, so moving anywhere clears a failed area. Pinned by test/areaErrorBoundary47k.test.js. */}
-            {home && <AreaErrorBoundary area="home" {...areaGuard}><PlateRoot className="pl-marketpage" data-plate-page="market"><MarketSplit deck={homeDeck}/><MarketSectionSlot index={homeBoard} /></PlateRoot></AreaErrorBoundary>}
+            {home && <AreaErrorBoundary area="home" {...areaGuard}><PlateRoot className="pl-marketpage" data-plate-page="market"><MarketSplit/><MarketSectionSlot index={homeBoard} /></PlateRoot></AreaErrorBoundary>}
             {openingRoute && <AreaErrorBoundary area="opening" {...areaGuard}><OpeningSheet jobId={decodeURIComponent(openingRoute[1])}/></AreaErrorBoundary>}
             {/* ⭐ D49 · THE BOARD'S BAR STICKS (StickyBar, above in Home's board column): sticky only works inside its
                 parent's box, so it sits in the column with the jobs, not in the header. D12's ExtensionFirstRunPrompt

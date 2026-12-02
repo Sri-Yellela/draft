@@ -161,6 +161,15 @@ export function OpeningSheetView({ data, company = null, fit = null, fitFront = 
               {coLink(o.company, "pl-op__coname")}{o.place ? <span className="pl-op__place">{o.place}</span> : null}</div>
             <h1 id="op-title" className="pl-op__title">{o.title}</h1>
             <p className="pl-op__facts" data-opening-facts="">{facts.join(" · ")}</p>
+            {/* ⛔ owner 12-01 (the MarketOneBand sketch: "use the stat box used in the previous version the one with divided sections … let the
+                stat box stay inside the full posting, remove it from the hover trigger"): THIS POSTING IN NUMBERS — pay · workstyle · posted ·
+                visa · your fit, in the plate's divided cells. The bubbles on the market stay as they are. */}
+            <div className="pl-stats pl-op__stats" role="list" aria-label="This posting in numbers" data-opening-stats="">
+              {[["PAY", o.pay || "Not posted"], ["WORKSTYLE", o.mode || "Not said"], ["POSTED", o.posted ? String(o.posted).replace(/^POSTED\s+/i, "").toLowerCase() : "Not said"],
+                ["VISA", o.sponsors ? "Sponsors" : "Not said"], ["YOUR FIT", m.score != null ? `${m.score}%` : "—", "clay"]].map(([label, value, tone]) => (
+                <span key={label} role="listitem" className="pl-stats__cell" data-tone={tone}><span className="pl-label">{label}</span><span className="pl-stats__num">{value}</span></span>
+              ))}
+            </div>
             {o.sponsors ? <H1bChip company={o.company} sponsorship={sp} open={h1bOpen} onToggle={() => setH1bOpen((v) => !v)}/> : null}
           </div>
           <div className="pl-op__match" data-opening-match="">

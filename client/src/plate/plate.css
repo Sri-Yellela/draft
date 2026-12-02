@@ -181,6 +181,11 @@
 .pl-stats { display: flex; flex-wrap: wrap; border: var(--pl-border); border-radius: var(--pl-r-small); background: var(--pl-card); overflow: hidden; align-self: flex-start; }
 .pl-stats__cell { padding: 12px 18px; display: flex; flex-direction: column; gap: 2px; }
 .pl-stats__cell + .pl-stats__cell { border-left: var(--pl-border); }
+/* ⭐ owner 12-01: the full posting's own stats box — five equal cells in a row (wrapping on a phone) */
+.pl-op__stats { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin-top: 12px; align-self: stretch; }
+.pl-op__stats .pl-stats__cell { padding: 10px 14px; min-width: 0; }
+.pl-op__stats .pl-stats__num { font-size: var(--pl-t-21); overflow-wrap: anywhere; }
+@media (max-width: 720px) { .pl-op__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .pl-op__stats .pl-stats__cell + .pl-stats__cell { border-left: 0; } .pl-op__stats .pl-stats__cell { border-top: var(--pl-border); } }
 .pl-stats__cell[data-tone="clay"] { background: var(--pl-clay-tint); color: var(--pl-clay-text); }
 .pl-stats__cell[data-tone="clay"] .pl-label { color: var(--pl-clay-text); }
 .pl-stats__num { font-family: var(--pl-serif); font-size: var(--pl-t-card); line-height: 1; }
@@ -1500,7 +1505,12 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 /* ⭐ 47s (owner 12-01: "make the map 50% of the screen and the deck 50 percent and also add a scrollable index wheel of role
    families") — THE MARKET'S SPLIT: the map (the role-family wheel beside it) the left half, the deck the right half; stacked on a
    phone. The deck's column keeps the same empty band at the top the dock floats over (the map's --pl-finder-band). */
-.pl-market-split { --pl-split-band: 0px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; padding-inline: var(--pl-gutter); }
+/* ⛔ owner 12-01 (MarketOneBand, A + B): the deck is gone — one column on the postings' own measure (.pl-finder-section's), a thin rule
+   under the band and a tight gap to the postings */
+.pl-market-split { --pl-split-band: 0px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; max-width: var(--pl-page-gz); margin: 0 auto 16px; padding: 0 24px 16px; box-sizing: border-box;
+  border-bottom: var(--pl-line-thin) solid var(--pl-rule); }
+.pl-marketpage .pl-finder-section { gap: 16px; }
+@media (max-width: 720px) { .pl-market-split { padding: 0 16px 12px; } }
 :root[data-dock-place="top"] .pl-market-split { --pl-split-band: 84px; }
 .pl-market-split__mapcol { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .pl-market-split__mapcol > .pl-finder { flex: 1 1 auto; min-width: 0; }
