@@ -264,7 +264,167 @@
             "lamport-clock"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Which write came last?",
+              "tag": "setup",
+              "say": [
+                "Two servers both update a user's address, a few milliseconds apart, each stamping its own clock. The 'later' stamp wins — but one server's clock runs 40 ms fast."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "server A 10:00:00.050",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "server B 10:00:00.020",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "db",
+                      "label": "store",
+                      "col": 2,
+                      "row": 2,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "db"
+                    ],
+                    [
+                      "b",
+                      "db"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b"
+                  ],
+                  "kicker": "Two stamps, two clocks"
+                }
+              },
+              "code": {
+                "lines": [
+                  "wall clock: can jump (NTP), drift, differ per machine",
+                  "lamport(event): t = max(t, received) + 1",
+                  "order by (t, node id) — consistent, not 'real' time"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Clocks drift and jump",
+              "tag": "idea",
+              "say": [
+                "Machine clocks drift, and time sync can move them backwards. Comparing timestamps from different machines can order events wrongly."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "A: 050",
+                    "B: 020",
+                    "real: B after A"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "The stamps disagree with reality"
+                }
+              },
+              "code": {
+                "lines": [
+                  "wall clock: can jump (NTP), drift, differ per machine",
+                  "lamport(event): t = max(t, received) + 1",
+                  "order by (t, node id) — consistent, not 'real' time"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Count events instead",
+              "tag": "step",
+              "say": [
+                "A Lamport clock is a counter: increase it on every event, and on receiving a message jump past the sender's count. Causes then always get smaller numbers than their effects."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "A: 1",
+                    "A: 2 → send",
+                    "B: max(0, 2) + 1 = 3"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "Logical time"
+                }
+              },
+              "code": {
+                "lines": [
+                  "wall clock: can jump (NTP), drift, differ per machine",
+                  "lamport(event): t = max(t, received) + 1",
+                  "order by (t, node id) — consistent, not 'real' time"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Conflict resolution in replicated databases, ordering events in logs and chat, and vector clocks in Dynamo-style stores.",
+                "Foundations: Lamport's happened-before relation — logical clocks respect causality even when wall clocks don't."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "1",
+                    "2",
+                    "3"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "wall clock: can jump (NTP), drift, differ per machine",
+                  "lamport(event): t = max(t, received) + 1",
+                  "order by (t, node id) — consistent, not 'real' time"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "detecting-failure",
@@ -274,7 +434,236 @@
             "heartbeat"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Is node 3 down, or just slow?",
+              "tag": "setup",
+              "say": [
+                "A node stops answering. It might have crashed, be paused for garbage collection, or be fine but cut off by the network. From outside these look the same."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n1",
+                      "n2"
+                    ],
+                    [
+                      "n2",
+                      "n3"
+                    ]
+                  ],
+                  "lit": [
+                    "n3"
+                  ],
+                  "kicker": "node 3 is quiet"
+                }
+              },
+              "code": {
+                "lines": [
+                  "every node: send heartbeat every 1 s",
+                  "monitor: no heartbeat for 5 s → suspect",
+                  "suspect ≠ dead: it may be slow or cut off"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Heartbeats",
+              "tag": "idea",
+              "say": [
+                "Each node sends a small 'I'm alive' message every second. Missing several in a row makes it suspect."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n1",
+                      "n2",
+                      "♥"
+                    ],
+                    [
+                      "n3",
+                      "n2",
+                      "♥"
+                    ]
+                  ],
+                  "lit": [
+                    "n2"
+                  ],
+                  "kicker": "The monitor collects heartbeats"
+                }
+              },
+              "code": {
+                "lines": [
+                  "every node: send heartbeat every 1 s",
+                  "monitor: no heartbeat for 5 s → suspect",
+                  "suspect ≠ dead: it may be slow or cut off"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "A timeout is a guess",
+              "tag": "catch",
+              "say": [
+                "Too short and a slow node is wrongly declared dead (and may come back while its work was handed to someone else); too long and recovery waits. Systems pick a timeout and plan for wrong guesses."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n1",
+                      "n2",
+                      "♥"
+                    ]
+                  ],
+                  "lit": [
+                    "n3"
+                  ],
+                  "kicker": "Suspected after 5 s"
+                }
+              },
+              "code": {
+                "lines": [
+                  "every node: send heartbeat every 1 s",
+                  "monitor: no heartbeat for 5 s → suspect",
+                  "suspect ≠ dead: it may be slow or cut off"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Cluster managers (Kubernetes liveness probes), leader election, and load balancers' health checks.",
+                "Foundations: in an asynchronous network a crashed node and a slow one can't be told apart — the FLP result — so failure detectors are always approximate."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n1",
+                      "n2"
+                    ],
+                    [
+                      "n2",
+                      "n3"
+                    ]
+                  ],
+                  "lit": [
+                    "n1",
+                    "n2"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "every node: send heartbeat every 1 s",
+                  "monitor: no heartbeat for 5 s → suspect",
+                  "suspect ≠ dead: it may be slow or cut off"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -568,7 +957,253 @@
             "raft"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Who's in charge?",
+              "tag": "setup",
+              "say": [
+                "Three database nodes must agree on the order of writes. If two of them both think they're in charge, data diverges."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n1",
+                      "n2"
+                    ],
+                    [
+                      "n2",
+                      "n3"
+                    ],
+                    [
+                      "n1",
+                      "n3"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "Three nodes, no leader yet"
+                }
+              },
+              "code": {
+                "lines": [
+                  "candidate: ask for votes for term t",
+                  "a node votes once per term",
+                  "majority of votes → leader for term t",
+                  "leader appends entries; committed once a majority has them"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Win a majority",
+              "tag": "idea",
+              "say": [
+                "A node that hears no leader becomes a candidate and asks for votes. Each node votes once per term; a majority (2 of 3) makes it leader."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n2",
+                      "n1",
+                      "vote?"
+                    ],
+                    [
+                      "n2",
+                      "n3",
+                      "vote?"
+                    ]
+                  ],
+                  "lit": [
+                    "n2",
+                    "n2>n1",
+                    "n2>n3"
+                  ],
+                  "kicker": "node 2 asks for votes"
+                }
+              },
+              "code": {
+                "lines": [
+                  "candidate: ask for votes for term t",
+                  "a node votes once per term",
+                  "majority of votes → leader for term t",
+                  "leader appends entries; committed once a majority has them"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Commit on a majority",
+              "tag": "step",
+              "say": [
+                "The leader sends each write to the others; once a majority stores it, it's committed and will survive any one node failing."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n2",
+                      "n1",
+                      "entry 7"
+                    ],
+                    [
+                      "n2",
+                      "n3",
+                      "entry 7"
+                    ]
+                  ],
+                  "lit": [
+                    "n2"
+                  ],
+                  "kicker": "Entry 7 on 2 of 3 → committed"
+                }
+              },
+              "code": {
+                "lines": [
+                  "candidate: ask for votes for term t",
+                  "a node votes once per term",
+                  "majority of votes → leader for term t",
+                  "leader appends entries; committed once a majority has them"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "etcd and Consul (Raft), ZooKeeper, CockroachDB and Spanner keep their metadata and logs consistent this way.",
+                "Foundations: any two majorities overlap in at least one node, so two leaders can't both commit in the same term."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "n1",
+                      "label": "node 1",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n2",
+                      "label": "node 2",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "n3",
+                      "label": "node 3",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "n1",
+                      "n2"
+                    ],
+                    [
+                      "n2",
+                      "n3"
+                    ],
+                    [
+                      "n1",
+                      "n3"
+                    ]
+                  ],
+                  "lit": [
+                    "n2"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "candidate: ask for votes for term t",
+                  "a node votes once per term",
+                  "majority of votes → leader for term t",
+                  "leader appends entries; committed once a majority has them"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "what-cap-says",
@@ -578,7 +1213,226 @@
             "cap-theorem"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "The network splits",
+              "tag": "setup",
+              "say": [
+                "A link between two data centres fails. Each side still has users sending requests — and neither side can see the other's writes."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "e",
+                      "label": "Europe",
+                      "col": 0,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "x",
+                      "label": "✂",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "us",
+                      "label": "US",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "e",
+                      "x"
+                    ],
+                    [
+                      "x",
+                      "us"
+                    ]
+                  ],
+                  "lit": [
+                    "x"
+                  ],
+                  "kicker": "A partition"
+                }
+              },
+              "code": {
+                "lines": [
+                  "partition: the network splits the nodes",
+                  "C: refuse requests that can't see the latest data",
+                  "A: answer anyway, possibly stale",
+                  "no partition: trade latency vs consistency (PACELC)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Choose: correct or available",
+              "tag": "idea",
+              "say": [
+                "During the split each side can refuse requests it can't serve correctly (consistency) or answer with what it has (availability). It can't do both."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "e",
+                      "label": "Europe",
+                      "col": 0,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "x",
+                      "label": "✂",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "us",
+                      "label": "US",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "e",
+                      "x"
+                    ],
+                    [
+                      "x",
+                      "us"
+                    ]
+                  ],
+                  "lit": [
+                    "e",
+                    "us"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "partition: the network splits the nodes",
+                  "C: refuse requests that can't see the latest data",
+                  "A: answer anyway, possibly stale",
+                  "no partition: trade latency vs consistency (PACELC)"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Most of the time there's no split",
+              "tag": "step",
+              "say": [
+                "Without a partition the trade is latency versus consistency: waiting for the other side makes every write slower (PACELC)."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "e",
+                      "label": "Europe",
+                      "col": 0,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "us",
+                      "label": "US",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "e",
+                      "us",
+                      "80 ms round trip"
+                    ]
+                  ],
+                  "lit": [
+                    "e>us"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "partition: the network splits the nodes",
+                  "C: refuse requests that can't see the latest data",
+                  "A: answer anyway, possibly stale",
+                  "no partition: trade latency vs consistency (PACELC)"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Bank ledgers choose consistency; shopping carts and social feeds choose availability and reconcile later. Say which per feature.",
+                "Foundations: the CAP theorem (Brewer; Gilbert and Lynch) — with partitions possible, linearizability and total availability can't coexist."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "e",
+                      "label": "Europe",
+                      "col": 0,
+                      "row": 1,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "us",
+                      "label": "US",
+                      "col": 4,
+                      "row": 1,
+                      "kind": "store"
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "e",
+                      "us"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "partition: the network splits the nodes",
+                  "C: refuse requests that can't see the latest data",
+                  "A: answer anyway, possibly stale",
+                  "no partition: trade latency vs consistency (PACELC)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -598,7 +1452,138 @@
           "playground": [
             "one-row-per-email"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "The message arrives twice",
+              "tag": "setup",
+              "say": [
+                "A queue delivers 'add £10' to the billing service, the acknowledgement is lost, and the queue delivers it again. Now the customer is charged twice."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "msg 41: +10",
+                    "msg 41: +10"
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "Delivered twice"
+                }
+              },
+              "code": {
+                "lines": [
+                  "set balance = 100        # idempotent",
+                  "add 10 to balance        # not idempotent",
+                  "apply(msg): if msg.id in done: skip; else do it, record msg.id"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Some operations don't care",
+              "tag": "idea",
+              "say": [
+                "'Set the balance to 100' gives the same result however many times it runs — it's idempotent. 'Add 10' isn't."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "set = 100",
+                    "set = 100"
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "Twice = once"
+                }
+              },
+              "code": {
+                "lines": [
+                  "set balance = 100        # idempotent",
+                  "add 10 to balance        # not idempotent",
+                  "apply(msg): if msg.id in done: skip; else do it, record msg.id"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Make the rest safe with an id",
+              "tag": "step",
+              "say": [
+                "Give each message an id and record the ids you've applied. A repeat is recognised and skipped."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "msg 41: +10 ✓",
+                    "msg 41: skip"
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "The second copy is skipped"
+                }
+              },
+              "code": {
+                "lines": [
+                  "set balance = 100        # idempotent",
+                  "add 10 to balance        # not idempotent",
+                  "apply(msg): if msg.id in done: skip; else do it, record msg.id"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Queue consumers (at-least-once delivery), payment APIs, retries anywhere — it's how 'exactly once' is built in practice.",
+                "Foundations: f is idempotent when f(f(x)) = f(x); de-duplication by id turns at-least-once delivery into effectively-once processing."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "msg 41 ✓",
+                    "msg 42 ✓"
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "set balance = 100        # idempotent",
+                  "add 10 to balance        # not idempotent",
+                  "apply(msg): if msg.id in done: skip; else do it, record msg.id"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "the-outbox",
@@ -608,7 +1593,265 @@
             "transactional-outbox"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Saved, but never announced",
+              "tag": "setup",
+              "say": [
+                "The order service saves 'paid' in its database, then crashes before publishing the 'order paid' event. Shipping never hears about it."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "order service",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "db",
+                      "label": "orders",
+                      "col": 2,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "q",
+                      "label": "event bus",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s",
+                      "db",
+                      "saved"
+                    ],
+                    [
+                      "s",
+                      "q",
+                      "crash before publish"
+                    ]
+                  ],
+                  "lit": [
+                    "s>q"
+                  ],
+                  "kicker": "Two writes, no atomicity"
+                }
+              },
+              "code": {
+                "lines": [
+                  "BEGIN",
+                  "  update order set status = 'paid'",
+                  "  insert into outbox (event 'order paid')",
+                  "COMMIT",
+                  "relay: read outbox → publish → mark sent"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Write the event in the same transaction",
+              "tag": "idea",
+              "say": [
+                "Insert the event into an outbox table in the same database transaction as the order update. Both happen, or neither does."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "order service",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "db",
+                      "label": "orders + outbox",
+                      "col": 2,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "q",
+                      "label": "event bus",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s",
+                      "db",
+                      "one transaction"
+                    ]
+                  ],
+                  "lit": [
+                    "db"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "BEGIN",
+                  "  update order set status = 'paid'",
+                  "  insert into outbox (event 'order paid')",
+                  "COMMIT",
+                  "relay: read outbox → publish → mark sent"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "A relay publishes it",
+              "tag": "step",
+              "say": [
+                "A separate relay reads unsent outbox rows, publishes them, and marks them sent. A crash just means it publishes again later — consumers de-duplicate by event id."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "order service",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "db",
+                      "label": "orders + outbox",
+                      "col": 2,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r",
+                      "label": "relay",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "q",
+                      "label": "event bus",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "r",
+                      "db",
+                      "read unsent"
+                    ],
+                    [
+                      "r",
+                      "q",
+                      "publish"
+                    ]
+                  ],
+                  "lit": [
+                    "r",
+                    "r>q"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "BEGIN",
+                  "  update order set status = 'paid'",
+                  "  insert into outbox (event 'order paid')",
+                  "COMMIT",
+                  "relay: read outbox → publish → mark sent"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Microservices that must update their database and notify others (orders, payments, inventory); change-data-capture tools implement the relay.",
+                "Foundations: atomic commit — a single database transaction replaces a distributed one, and idempotent consumers absorb the relay's at-least-once delivery."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "order service",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "db",
+                      "label": "orders + outbox",
+                      "col": 2,
+                      "row": 0,
+                      "kind": "store"
+                    },
+                    {
+                      "id": "r",
+                      "label": "relay",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "q",
+                      "label": "event bus",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s",
+                      "db"
+                    ],
+                    [
+                      "r",
+                      "db"
+                    ],
+                    [
+                      "r",
+                      "q"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "BEGIN",
+                  "  update order set status = 'paid'",
+                  "  insert into outbox (event 'order paid')",
+                  "COMMIT",
+                  "relay: read outbox → publish → mark sent"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         }
       ]
     }

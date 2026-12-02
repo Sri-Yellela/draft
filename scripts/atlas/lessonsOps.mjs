@@ -1,0 +1,40 @@
+// ⭐ 47s coverage run (12-02) · Operational excellence — the 5 lessons that were outline-only. The D204 format; each recap says
+// where it's used and names its foundations (the 12-01 format). Draft's own words — no model (D190).
+const S = (title, tag, say, scene, lines, lit) => ({ title, tag, say: [].concat(say), scene, code: { lines, lit } });
+const N = (id, label, col, row, kind) => ({ id, label, col, row, ...(kind ? { kind } : {}) });
+const g = (nodes, edges, lit = [], kicker) => ({ primitive: "graph", state: { nodes, edges, lit, ...(kicker ? { kicker } : {}) } });
+const arr = (items, lit = [], pointers = {}, kicker) => ({ primitive: "array", state: { items, lit, pointers, ...(kicker ? { kicker } : {}) } });
+const que = (items, lit = [], kicker) => ({ primitive: "queue", state: { items, lit, ...(kicker ? { kicker } : {}) } });
+
+export const LESSONS = {
+  "alerts-that-matter": (() => { const c = ["alert when users are hurt: error rate > 2 % for 5 min", "not when a cause twitches: CPU 85 %", "burn rate: errors eating the SLO budget too fast", "every page: who acts, and the runbook link"]; return [
+    S("Paged at 3 a.m. for nothing", "setup", ["The on-call phone buzzes for CPU at 85 %, a full disk on a test box, a single failed request. After a month, people start ignoring pages — including the real one."], arr(["CPU 85 %", "disk test-3", "1 error", "CPU 86 %", "OUTAGE"], [4], {}, "The real page, lost in noise"), c, [2]),
+    S("Alert on symptoms users feel", "idea", ["Page when users are hurt — error rate or latency over a threshold for a while — not on every possible cause."], arr(["error rate 0.3 %", "0.4 %", "5.1 % for 5 min"], [2], {}, "Page on the symptom"), c, [1]),
+    S("Burn rate, not single blips", "step", ["Tie alerts to the error budget: page when errors are consuming it fast enough to run out within hours; open a ticket when it's slow."], arr(["budget 100 %", "92 %", "60 % in 1 h → page"], [2], {}, "Fast burn"), c, [3, 4]),
+    S("Where it's used", "recap", ["Every SRE practice (Google's SRE book, PagerDuty policies): fewer, actionable pages with a runbook each.", "Foundations: signal-to-noise — an alert is worth sending only if it's actionable and urgent; SLO burn rates make that measurable."], arr(["actionable", "urgent", "linked runbook"], [0, 1, 2]), c, [1, 2, 3, 4]),
+  ]; })(),
+  "dashboards": (() => { const c = ["for each service: Rate, Errors, Duration (RED)", "for each resource: Utilisation, Saturation, Errors (USE)", "top row: what users feel; below: why", "percentiles (p50, p99), never just averages"]; return [
+    S("Forty charts, no answer", "setup", ["During an incident the team opens a dashboard with forty charts and can't tell whether users are affected."], arr(["cpu", "mem", "gc", "threads", "disk", "…40"], [], {}, "Everything, at once"), c, [1]),
+    S("Start with what users feel", "idea", ["Top row: request rate, error rate and latency (RED) for the user-facing service. One glance says whether there's a problem."], arr(["rate 1.2k/s", "errors 0.4 %", "p99 280 ms"], [0, 1, 2], {}, "RED"), c, [1, 3]),
+    S("Then why", "step", ["Below: each resource's utilisation, saturation and errors (USE) — the database, the queue, the cache — to find the cause."], arr(["db CPU 92 %", "queue depth 4k", "cache hit 61 %"], [0, 1], {}, "USE"), c, [2]),
+    S("Where it's used", "recap", ["Service dashboards in Grafana or Datadog, status pages, and incident war rooms. Show p99 latency, not the average, which hides the slow tail.", "Foundations: the RED and USE methods give every chart a question; percentiles describe the distribution users actually experience."], arr(["rate", "errors", "duration", "use"], [0, 1, 2, 3]), c, [1, 2, 3, 4]),
+  ]; })(),
+  "feature-flags": (() => { const c = ["if flags.enabled('new-checkout', user): newCheckout()", "else: oldCheckout()", "rollout: 1 % → 10 % → 50 % → 100 %", "kill switch: turn it off without a deploy"]; return [
+    S("Deploy isn't release", "setup", ["A new checkout is merged but risky. Shipping it to everyone at once means a bad bug hits every customer."], g([N("u", "users", 0, 1), N("f", "flag", 2, 1), N("o", "old checkout", 4, 0), N("n", "new checkout", 4, 2)], [["u", "f"], ["f", "o", "99 %"], ["f", "n", "1 %"]], ["f"]), c, [1, 2]),
+    S("A switch in the code", "idea", ["Wrap the new path in a flag checked at run time. The code is deployed but off — or on only for staff."], g([N("u", "users", 0, 1), N("f", "flag", 2, 1), N("o", "old checkout", 4, 0), N("n", "new checkout", 4, 2)], [["u", "f"], ["f", "o"], ["f", "n", "staff"]], ["f>n"]), c, [1, 2]),
+    S("Turn it up gradually", "step", ["Go 1 %, 10 %, 50 %, 100 %, watching errors at each step. If something breaks, switch it off in seconds — no deploy."], g([N("u", "users", 0, 1), N("f", "flag", 2, 1), N("o", "old checkout", 4, 0), N("n", "new checkout", 4, 2)], [["u", "f"], ["f", "o", "50 %"], ["f", "n", "50 %"]], ["n"]), c, [3, 4]),
+    S("Where it's used", "recap", ["Progressive rollouts, A/B tests, kill switches, trunk-based development (LaunchDarkly, Unleash). Delete flags once fully rolled out — old ones become hidden complexity.", "Foundations: decoupling deploy from release — a run-time switch bounds the blast radius of a change to the share of users exposed."], g([N("u", "users", 0, 1), N("f", "flag", 2, 1), N("n", "new checkout", 4, 2)], [["u", "f"], ["f", "n", "100 %"]]), c, [1, 2, 3, 4]),
+  ]; })(),
+  "on-call-that-lasts": (() => { const c = ["rotation: a week each, a secondary behind the primary", "hand-off notes: what's flaky, what changed", "after each page: fix the cause or the alert", "budget: if pages > 2 a shift, stop features, fix reliability"]; return [
+    S("The same person, every night", "setup", ["One engineer knows the system best, so they get every page. Within months they burn out — and then nobody knows the system."], que(["Ana", "Ana", "Ana", "Ana"], [0, 1, 2, 3], "Every shift"), c, [1]),
+    S("A rotation with a backup", "idea", ["Rotate weekly through the team, with a secondary behind the primary. Everyone learns the system; nobody carries it alone."], que(["Ana", "Ben", "Cy", "Dee"], [0], "This week: Ana (Ben backs up)"), c, [1, 2]),
+    S("Every page improves something", "step", ["After a page, fix the cause or fix the alert. Track pages per shift; when it's too high, reliability work beats new features."], que(["page → fix", "page → tune alert", "quiet"], [2], "Fewer pages each week"), c, [3, 4]),
+    S("Where it's used", "recap", ["Healthy on-call in SRE and platform teams: rotations, hand-offs, paid time, blameless reviews.", "Foundations: toil budgets and feedback loops — measuring pages per shift turns on-call pain into prioritised engineering work."], que(["Ana", "Ben", "Cy", "Dee"], [0, 1, 2, 3]), c, [1, 2, 3, 4]),
+  ]; })(),
+  "runbooks": (() => { const c = ["title: what the alert means", "check: dashboards and commands to confirm", "mitigate: the safe steps, in order", "escalate: who, and when"]; return [
+    S("The page says 'queue backlog high'", "setup", ["It's 2 a.m. and the on-call engineer has never touched the billing queue. What do they do first?"], arr(["?", "?", "?"], [], {}, "No guide"), c, [1]),
+    S("A runbook per alert", "idea", ["Each alert links to a page: what it means, how to confirm it, the safe steps to mitigate, and when to escalate."], arr(["means", "confirm", "mitigate", "escalate"], [0, 1], {}, "The four parts"), c, [1, 2]),
+    S("Steps you can follow half-asleep", "step", ["'Scale consumers to 10', 'pause the importer', with the exact commands. Mitigate first; find the root cause in daylight."], arr(["means", "confirm", "mitigate", "escalate"], [2, 3], {}, "Mitigate, then escalate"), c, [3, 4]),
+    S("Where it's used", "recap", ["Incident response everywhere — and the first step towards automation: a runbook you follow often should become a script.", "Foundations: checklists reduce error under stress (as in aviation and surgery); writing them down spreads knowledge beyond one person."], arr(["means", "confirm", "mitigate", "escalate"], [0, 1, 2, 3]), c, [1, 2, 3, 4]),
+  ]; })(),
+};

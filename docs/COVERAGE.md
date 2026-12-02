@@ -128,11 +128,11 @@ Generated (47s, 12-02): a role's concepts are its upskilling path's stops (conte
 <!-- coverage:courses -->
 | Course | Groups | Sections | Lessons | Walkable | Words it teaches | Approved |
 |---|---|---|---|---|---|---|
-| Behavioural interviews: your stories (`behavioural-stories`) | SDE II / IC4 — the FAAMG superset · How you work | 2 | 5 | 2 | 2 | ✅ agent |
+| Behavioural interviews: your stories (`behavioural-stories`) | SDE II / IC4 — the FAAMG superset · How you work | 2 | 5 | 5 | 2 | ✅ agent |
 | Data structures and algorithms (`data-structures-and-algorithms`) | SDE II / IC4 — the FAAMG superset · Coding interviews | 12 | 82 | 82 | 27 | ✅ agent |
-| Distributed systems, the basics (`distributed-systems-basics`) | SDE II / IC4 — the FAAMG superset · System design | 3 | 8 | 2 | 10 | ✅ agent |
-| Object-oriented and low-level design (`object-oriented-design`) | SDE II / IC4 — the FAAMG superset · Design in code | 3 | 10 | 3 | 11 | ✅ agent |
-| Operational excellence (`operational-excellence`) | SDE II / IC4 — the FAAMG superset · Running it in production | 3 | 8 | 3 | 11 | ✅ agent |
+| Distributed systems, the basics (`distributed-systems-basics`) | SDE II / IC4 — the FAAMG superset · System design | 3 | 8 | 8 | 10 | ✅ agent |
+| Object-oriented and low-level design (`object-oriented-design`) | SDE II / IC4 — the FAAMG superset · Design in code | 3 | 10 | 10 | 11 | ✅ agent |
+| Operational excellence (`operational-excellence`) | SDE II / IC4 — the FAAMG superset · Running it in production | 3 | 8 | 8 | 11 | ✅ agent |
 | System design (`system-design`) | SDE II / IC4 — the FAAMG superset · System design | 5 | 21 | 21 | 25 | ✅ agent |
 <!-- /coverage:courses -->
 
@@ -487,3 +487,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run, course lessons 3)** — Graphs (13: edges, storing, breadth-first, depth-first, islands, waves, prerequisites, cycles, union-find, Dijkstra, step limits, spanning trees, choosing the walk) and Sorting and searching (8): 21 more DSA lessons on one shared six-city map. DSA course walkable 46 → 67 of 82.
 - **12-02 (47s coverage run, course lessons 4)** — Greedy choices (3), Backtracking (4), Dynamic programming (8): the last 15. **The DSA course is fully walkable — 82 of 82 lessons** (worked tables checked: edit distance horse → ros = 3, LCS(ABCBD, BDCAB) = 3, min-path [[1,3,1],[1,5,1],[4,2,1]] = 7, coins {1, 2, 5} → 11 = 3, the 0/1 knapsack = 7).
 - **12-02 (47s coverage run, course lessons 5)** — System design's 15 outline-only lessons written (requirements first · the shape of an answer · load balancers · databases and indexes · object storage and CDNs · sharding · consistent hashing · consistency models · idempotency keys · fan-out · pagination · and the four case studies: a link shortener, a news feed, a chat service, a ride matcher), each ending on where it's used and its foundations. **System design fully walkable — 21 of 21.** `writeLessons.mjs --replace` revises a module's own lessons.
+- **12-02 (47s coverage run, course lessons 6)** — the last 21 outline-only lessons: distributed systems (clocks lie · detecting failure · leaders and consensus · what CAP says · idempotent operations · the outbox), object-oriented design (depend on the shape · open for extension · observer · state machines in objects · factories · a cache with eviction · an elevator bank), operational excellence (alerts that matter · dashboards · feature flags · on-call that lasts · runbooks), behavioural (two-minute versions · the failure story · the conflict story — synthetic examples). **All six courses are fully walkable — 134 of 134 lessons.**

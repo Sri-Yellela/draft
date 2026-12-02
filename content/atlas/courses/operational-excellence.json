@@ -225,7 +225,148 @@
             "the-last-few-errors",
             "three-in-a-row-on-the-log"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Paged at 3 a.m. for nothing",
+              "tag": "setup",
+              "say": [
+                "The on-call phone buzzes for CPU at 85 %, a full disk on a test box, a single failed request. After a month, people start ignoring pages — including the real one."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "CPU 85 %",
+                    "disk test-3",
+                    "1 error",
+                    "CPU 86 %",
+                    "OUTAGE"
+                  ],
+                  "lit": [
+                    4
+                  ],
+                  "pointers": {},
+                  "kicker": "The real page, lost in noise"
+                }
+              },
+              "code": {
+                "lines": [
+                  "alert when users are hurt: error rate > 2 % for 5 min",
+                  "not when a cause twitches: CPU 85 %",
+                  "burn rate: errors eating the SLO budget too fast",
+                  "every page: who acts, and the runbook link"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Alert on symptoms users feel",
+              "tag": "idea",
+              "say": [
+                "Page when users are hurt — error rate or latency over a threshold for a while — not on every possible cause."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "error rate 0.3 %",
+                    "0.4 %",
+                    "5.1 % for 5 min"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "Page on the symptom"
+                }
+              },
+              "code": {
+                "lines": [
+                  "alert when users are hurt: error rate > 2 % for 5 min",
+                  "not when a cause twitches: CPU 85 %",
+                  "burn rate: errors eating the SLO budget too fast",
+                  "every page: who acts, and the runbook link"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Burn rate, not single blips",
+              "tag": "step",
+              "say": [
+                "Tie alerts to the error budget: page when errors are consuming it fast enough to run out within hours; open a ticket when it's slow."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "budget 100 %",
+                    "92 %",
+                    "60 % in 1 h → page"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "Fast burn"
+                }
+              },
+              "code": {
+                "lines": [
+                  "alert when users are hurt: error rate > 2 % for 5 min",
+                  "not when a cause twitches: CPU 85 %",
+                  "burn rate: errors eating the SLO budget too fast",
+                  "every page: who acts, and the runbook link"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Every SRE practice (Google's SRE book, PagerDuty policies): fewer, actionable pages with a runbook each.",
+                "Foundations: signal-to-noise — an alert is worth sending only if it's actionable and urgent; SLO burn rates make that measurable."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "actionable",
+                    "urgent",
+                    "linked runbook"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "alert when users are hurt: error rate > 2 % for 5 min",
+                  "not when a cause twitches: CPU 85 %",
+                  "burn rate: errors eating the SLO budget too fast",
+                  "every page: who acts, and the runbook link"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "dashboards",
@@ -238,7 +379,152 @@
             "calls-in-the-last-three-seconds",
             "the-running-total"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Forty charts, no answer",
+              "tag": "setup",
+              "say": [
+                "During an incident the team opens a dashboard with forty charts and can't tell whether users are affected."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "cpu",
+                    "mem",
+                    "gc",
+                    "threads",
+                    "disk",
+                    "…40"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Everything, at once"
+                }
+              },
+              "code": {
+                "lines": [
+                  "for each service: Rate, Errors, Duration (RED)",
+                  "for each resource: Utilisation, Saturation, Errors (USE)",
+                  "top row: what users feel; below: why",
+                  "percentiles (p50, p99), never just averages"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Start with what users feel",
+              "tag": "idea",
+              "say": [
+                "Top row: request rate, error rate and latency (RED) for the user-facing service. One glance says whether there's a problem."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "rate 1.2k/s",
+                    "errors 0.4 %",
+                    "p99 280 ms"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "RED"
+                }
+              },
+              "code": {
+                "lines": [
+                  "for each service: Rate, Errors, Duration (RED)",
+                  "for each resource: Utilisation, Saturation, Errors (USE)",
+                  "top row: what users feel; below: why",
+                  "percentiles (p50, p99), never just averages"
+                ],
+                "lit": [
+                  1,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Then why",
+              "tag": "step",
+              "say": [
+                "Below: each resource's utilisation, saturation and errors (USE) — the database, the queue, the cache — to find the cause."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "db CPU 92 %",
+                    "queue depth 4k",
+                    "cache hit 61 %"
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "USE"
+                }
+              },
+              "code": {
+                "lines": [
+                  "for each service: Rate, Errors, Duration (RED)",
+                  "for each resource: Utilisation, Saturation, Errors (USE)",
+                  "top row: what users feel; below: why",
+                  "percentiles (p50, p99), never just averages"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Service dashboards in Grafana or Datadog, status pages, and incident war rooms. Show p99 latency, not the average, which hides the slow tail.",
+                "Foundations: the RED and USE methods give every chart a question; percentiles describe the distribution users actually experience."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "rate",
+                    "errors",
+                    "duration",
+                    "use"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "for each service: Rate, Errors, Duration (RED)",
+                  "for each resource: Utilisation, Saturation, Errors (USE)",
+                  "top row: what users feel; below: why",
+                  "percentiles (p50, p99), never just averages"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -472,7 +758,273 @@
             "feature-flag"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Deploy isn't release",
+              "tag": "setup",
+              "say": [
+                "A new checkout is merged but risky. Shipping it to everyone at once means a bad bug hits every customer."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "flag",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "o",
+                      "label": "old checkout",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "n",
+                      "label": "new checkout",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "o",
+                      "99 %"
+                    ],
+                    [
+                      "f",
+                      "n",
+                      "1 %"
+                    ]
+                  ],
+                  "lit": [
+                    "f"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "if flags.enabled('new-checkout', user): newCheckout()",
+                  "else: oldCheckout()",
+                  "rollout: 1 % → 10 % → 50 % → 100 %",
+                  "kill switch: turn it off without a deploy"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "A switch in the code",
+              "tag": "idea",
+              "say": [
+                "Wrap the new path in a flag checked at run time. The code is deployed but off — or on only for staff."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "flag",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "o",
+                      "label": "old checkout",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "n",
+                      "label": "new checkout",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "o"
+                    ],
+                    [
+                      "f",
+                      "n",
+                      "staff"
+                    ]
+                  ],
+                  "lit": [
+                    "f>n"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "if flags.enabled('new-checkout', user): newCheckout()",
+                  "else: oldCheckout()",
+                  "rollout: 1 % → 10 % → 50 % → 100 %",
+                  "kill switch: turn it off without a deploy"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Turn it up gradually",
+              "tag": "step",
+              "say": [
+                "Go 1 %, 10 %, 50 %, 100 %, watching errors at each step. If something breaks, switch it off in seconds — no deploy."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "flag",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "o",
+                      "label": "old checkout",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "n",
+                      "label": "new checkout",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "o",
+                      "50 %"
+                    ],
+                    [
+                      "f",
+                      "n",
+                      "50 %"
+                    ]
+                  ],
+                  "lit": [
+                    "n"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "if flags.enabled('new-checkout', user): newCheckout()",
+                  "else: oldCheckout()",
+                  "rollout: 1 % → 10 % → 50 % → 100 %",
+                  "kill switch: turn it off without a deploy"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Progressive rollouts, A/B tests, kill switches, trunk-based development (LaunchDarkly, Unleash). Delete flags once fully rolled out — old ones become hidden complexity.",
+                "Foundations: decoupling deploy from release — a run-time switch bounds the blast radius of a change to the share of users exposed."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "u",
+                      "label": "users",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "flag",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "n",
+                      "label": "new checkout",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "u",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "n",
+                      "100 %"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "if flags.enabled('new-checkout', user): newCheckout()",
+                  "else: oldCheckout()",
+                  "rollout: 1 % → 10 % → 50 % → 100 %",
+                  "kill switch: turn it off without a deploy"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -787,7 +1339,150 @@
             "on-call"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "The same person, every night",
+              "tag": "setup",
+              "say": [
+                "One engineer knows the system best, so they get every page. Within months they burn out — and then nobody knows the system."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "Ana",
+                    "Ana",
+                    "Ana",
+                    "Ana"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "kicker": "Every shift"
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotation: a week each, a secondary behind the primary",
+                  "hand-off notes: what's flaky, what changed",
+                  "after each page: fix the cause or the alert",
+                  "budget: if pages > 2 a shift, stop features, fix reliability"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A rotation with a backup",
+              "tag": "idea",
+              "say": [
+                "Rotate weekly through the team, with a secondary behind the primary. Everyone learns the system; nobody carries it alone."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "Ana",
+                    "Ben",
+                    "Cy",
+                    "Dee"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "kicker": "This week: Ana (Ben backs up)"
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotation: a week each, a secondary behind the primary",
+                  "hand-off notes: what's flaky, what changed",
+                  "after each page: fix the cause or the alert",
+                  "budget: if pages > 2 a shift, stop features, fix reliability"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Every page improves something",
+              "tag": "step",
+              "say": [
+                "After a page, fix the cause or fix the alert. Track pages per shift; when it's too high, reliability work beats new features."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "page → fix",
+                    "page → tune alert",
+                    "quiet"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "kicker": "Fewer pages each week"
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotation: a week each, a secondary behind the primary",
+                  "hand-off notes: what's flaky, what changed",
+                  "after each page: fix the cause or the alert",
+                  "budget: if pages > 2 a shift, stop features, fix reliability"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Healthy on-call in SRE and platform teams: rotations, hand-offs, paid time, blameless reviews.",
+                "Foundations: toil budgets and feedback loops — measuring pages per shift turns on-call pain into prioritised engineering work."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "Ana",
+                    "Ben",
+                    "Cy",
+                    "Dee"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "rotation: a week each, a secondary behind the primary",
+                  "hand-off notes: what's flaky, what changed",
+                  "after each page: fix the cause or the alert",
+                  "budget: if pages > 2 a shift, stop features, fix reliability"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "runbooks",
@@ -797,7 +1492,151 @@
             "runbook"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "The page says 'queue backlog high'",
+              "tag": "setup",
+              "say": [
+                "It's 2 a.m. and the on-call engineer has never touched the billing queue. What do they do first?"
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "?",
+                    "?",
+                    "?"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "No guide"
+                }
+              },
+              "code": {
+                "lines": [
+                  "title: what the alert means",
+                  "check: dashboards and commands to confirm",
+                  "mitigate: the safe steps, in order",
+                  "escalate: who, and when"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A runbook per alert",
+              "tag": "idea",
+              "say": [
+                "Each alert links to a page: what it means, how to confirm it, the safe steps to mitigate, and when to escalate."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "means",
+                    "confirm",
+                    "mitigate",
+                    "escalate"
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "The four parts"
+                }
+              },
+              "code": {
+                "lines": [
+                  "title: what the alert means",
+                  "check: dashboards and commands to confirm",
+                  "mitigate: the safe steps, in order",
+                  "escalate: who, and when"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Steps you can follow half-asleep",
+              "tag": "step",
+              "say": [
+                "'Scale consumers to 10', 'pause the importer', with the exact commands. Mitigate first; find the root cause in daylight."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "means",
+                    "confirm",
+                    "mitigate",
+                    "escalate"
+                  ],
+                  "lit": [
+                    2,
+                    3
+                  ],
+                  "pointers": {},
+                  "kicker": "Mitigate, then escalate"
+                }
+              },
+              "code": {
+                "lines": [
+                  "title: what the alert means",
+                  "check: dashboards and commands to confirm",
+                  "mitigate: the safe steps, in order",
+                  "escalate: who, and when"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Incident response everywhere — and the first step towards automation: a runbook you follow often should become a script.",
+                "Foundations: checklists reduce error under stress (as in aviation and surgery); writing them down spreads knowledge beyond one person."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "means",
+                    "confirm",
+                    "mitigate",
+                    "escalate"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "title: what the alert means",
+                  "check: dashboards and commands to confirm",
+                  "mitigate: the safe steps, in order",
+                  "escalate: who, and when"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     }

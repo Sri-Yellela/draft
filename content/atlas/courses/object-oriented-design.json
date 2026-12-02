@@ -249,7 +249,249 @@
             "dependency-inversion"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Checkout is welded to email",
+              "tag": "setup",
+              "say": [
+                "The checkout code creates an EmailSender directly. Switching to SMS, or testing checkout without sending real emails, means editing checkout."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "Checkout",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "e",
+                      "label": "EmailSender",
+                      "col": 3,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "e",
+                      "new EmailSender()"
+                    ]
+                  ],
+                  "lit": [
+                    "c>e"
+                  ],
+                  "kicker": "A hard-wired dependency"
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Notifier { send(to, text) }",
+                  "class Checkout(notifier: Notifier)",
+                  "  …notifier.send(user, 'paid')",
+                  "prod: Checkout(EmailNotifier()); tests: Checkout(FakeNotifier())"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Depend on what it can do",
+              "tag": "idea",
+              "say": [
+                "Give checkout a Notifier — anything with send(to, text). Checkout depends on the shape, not on a particular class."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "Checkout",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n",
+                      "label": "Notifier",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "e",
+                      "label": "Email",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "s",
+                      "label": "SMS",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "n"
+                    ],
+                    [
+                      "e",
+                      "n"
+                    ],
+                    [
+                      "s",
+                      "n"
+                    ]
+                  ],
+                  "lit": [
+                    "n"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Notifier { send(to, text) }",
+                  "class Checkout(notifier: Notifier)",
+                  "  …notifier.send(user, 'paid')",
+                  "prod: Checkout(EmailNotifier()); tests: Checkout(FakeNotifier())"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Pass it in",
+              "tag": "step",
+              "say": [
+                "Whoever builds checkout chooses: email in production, a fake that records messages in tests."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "Checkout",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n",
+                      "label": "Notifier",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "FakeNotifier",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "n"
+                    ],
+                    [
+                      "f",
+                      "n"
+                    ]
+                  ],
+                  "lit": [
+                    "f"
+                  ],
+                  "kicker": "In a test"
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Notifier { send(to, text) }",
+                  "class Checkout(notifier: Notifier)",
+                  "  …notifier.send(user, 'paid')",
+                  "prod: Checkout(EmailNotifier()); tests: Checkout(FakeNotifier())"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Testable services, plug-in architectures, swapping payment or storage providers — every dependency-injection framework does this.",
+                "Foundations: the dependency inversion principle — high-level code and low-level details both depend on an abstraction."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "Checkout",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "n",
+                      "label": "Notifier",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "e",
+                      "label": "Email",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "s",
+                      "label": "SMS",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "n"
+                    ],
+                    [
+                      "e",
+                      "n"
+                    ],
+                    [
+                      "s",
+                      "n"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Notifier { send(to, text) }",
+                  "class Checkout(notifier: Notifier)",
+                  "  …notifier.send(user, 'paid')",
+                  "prod: Checkout(EmailNotifier()); tests: Checkout(FakeNotifier())"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "open-for-extension",
@@ -259,7 +501,266 @@
             "open-closed-principle"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Every new discount edits one big function",
+              "tag": "setup",
+              "say": [
+                "A pricing function has an if / else for each discount type. Adding 'bulk buy' means editing — and retesting — the whole thing."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "if student",
+                    "elif bulk",
+                    "elif seasonal",
+                    "elif …"
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {},
+                  "kicker": "One function, growing"
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Discount { apply(order) }",
+                  "class Student implements Discount …",
+                  "class Bulk implements Discount …",
+                  "total = sum(d.apply(order) for d in discounts)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Add, don't edit",
+              "tag": "idea",
+              "say": [
+                "Make each discount its own class behind a Discount interface. Pricing loops over whatever discounts it's given."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "Pricing",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "Discount",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "Student",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "b",
+                      "label": "Bulk",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "d"
+                    ],
+                    [
+                      "s",
+                      "d"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "d"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Discount { apply(order) }",
+                  "class Student implements Discount …",
+                  "class Bulk implements Discount …",
+                  "total = sum(d.apply(order) for d in discounts)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "A new rule is a new class",
+              "tag": "step",
+              "say": [
+                "Seasonal discount? Write one new class. Pricing and the existing discounts don't change, so they don't need retesting."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "Pricing",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "Discount",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "Student",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "b",
+                      "label": "Bulk",
+                      "col": 4,
+                      "row": 2
+                    },
+                    {
+                      "id": "x",
+                      "label": "Seasonal",
+                      "col": 4,
+                      "row": 3
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "d"
+                    ],
+                    [
+                      "s",
+                      "d"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "x",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "x"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Discount { apply(order) }",
+                  "class Student implements Discount …",
+                  "class Bulk implements Discount …",
+                  "total = sum(d.apply(order) for d in discounts)"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Plug-in systems, payment and shipping providers, rule engines, and UI component libraries.",
+                "Foundations: the open / closed principle — open for extension, closed for modification — via polymorphism."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "Pricing",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "Discount",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "Student",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "b",
+                      "label": "Bulk",
+                      "col": 4,
+                      "row": 2
+                    },
+                    {
+                      "id": "x",
+                      "label": "Seasonal",
+                      "col": 4,
+                      "row": 3
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "d"
+                    ],
+                    [
+                      "s",
+                      "d"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "x",
+                      "d"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "interface Discount { apply(order) }",
+                  "class Student implements Discount …",
+                  "class Bulk implements Discount …",
+                  "total = sum(d.apply(order) for d in discounts)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -456,7 +957,298 @@
           "playground": [
             "wait-for-the-pause"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Stock runs low — who needs to know?",
+              "tag": "setup",
+              "say": [
+                "When a product's stock drops below 10, reordering, the dashboard and an alert all need to react. Hard-coding all three into the stock code ties them together."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "Stock",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "r",
+                      "label": "Reorder",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "d",
+                      "label": "Dashboard",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "a",
+                      "label": "Alert",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s",
+                      "r"
+                    ],
+                    [
+                      "s",
+                      "d"
+                    ],
+                    [
+                      "s",
+                      "a"
+                    ]
+                  ],
+                  "lit": [
+                    "s"
+                  ],
+                  "kicker": "Stock calls everyone"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Subject: subscribers = []",
+                  "  subscribe(fn): subscribers.add(fn)",
+                  "  emit(event): for fn in subscribers: fn(event)",
+                  "stock.subscribe(reorder); stock.subscribe(dashboard)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Let them subscribe",
+              "tag": "idea",
+              "say": [
+                "Stock keeps a list of subscribers and, on a change, calls each one. It doesn't know what they do."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "Stock",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "l",
+                      "label": "subscribers",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "r",
+                      "label": "Reorder",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "d",
+                      "label": "Dashboard",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "a",
+                      "label": "Alert",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s",
+                      "l"
+                    ],
+                    [
+                      "l",
+                      "r"
+                    ],
+                    [
+                      "l",
+                      "d"
+                    ],
+                    [
+                      "l",
+                      "a"
+                    ]
+                  ],
+                  "lit": [
+                    "l"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Subject: subscribers = []",
+                  "  subscribe(fn): subscribers.add(fn)",
+                  "  emit(event): for fn in subscribers: fn(event)",
+                  "stock.subscribe(reorder); stock.subscribe(dashboard)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Add or remove freely",
+              "tag": "step",
+              "say": [
+                "A new analytics listener subscribes without touching Stock. Remember to unsubscribe, or old listeners leak memory and keep firing."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "Stock",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "l",
+                      "label": "subscribers",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "r",
+                      "label": "Reorder",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "x",
+                      "label": "Analytics",
+                      "col": 4,
+                      "row": 3
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s",
+                      "l"
+                    ],
+                    [
+                      "l",
+                      "r"
+                    ],
+                    [
+                      "l",
+                      "x"
+                    ]
+                  ],
+                  "lit": [
+                    "x"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Subject: subscribers = []",
+                  "  subscribe(fn): subscribers.add(fn)",
+                  "  emit(event): for fn in subscribers: fn(event)",
+                  "stock.subscribe(reorder); stock.subscribe(dashboard)"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "UI events and DOM listeners, React state stores, message buses, webhooks.",
+                "Foundations: inversion of control — the subject calls back code it doesn't know about, decoupling who changes from who reacts."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "s",
+                      "label": "Stock",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "l",
+                      "label": "subscribers",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "r",
+                      "label": "Reorder",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "d",
+                      "label": "Dashboard",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "a",
+                      "label": "Alert",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "s",
+                      "l"
+                    ],
+                    [
+                      "l",
+                      "r"
+                    ],
+                    [
+                      "l",
+                      "d"
+                    ],
+                    [
+                      "l",
+                      "a"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Subject: subscribers = []",
+                  "  subscribe(fn): subscribers.add(fn)",
+                  "  emit(event): for fn in subscribers: fn(event)",
+                  "stock.subscribe(reorder); stock.subscribe(dashboard)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "state-machines-in-objects",
@@ -469,7 +1261,319 @@
             "capitals-done-right",
             "read-the-quantity-field"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Can a shipped order be cancelled?",
+              "tag": "setup",
+              "say": [
+                "An order class has flags — isPaid, isShipped, isCancelled — and bugs where an order is both shipped and cancelled."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "d",
+                      "label": "draft",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "submitted",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "p",
+                      "label": "paid",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "sh",
+                      "label": "shipped",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "cancelled",
+                      "col": 2,
+                      "row": 3
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "d",
+                      "s"
+                    ],
+                    [
+                      "s",
+                      "p"
+                    ],
+                    [
+                      "p",
+                      "sh"
+                    ],
+                    [
+                      "s",
+                      "c"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "The states"
+                }
+              },
+              "code": {
+                "lines": [
+                  "states: draft → submitted → paid → shipped (→ cancelled)",
+                  "allowed = { draft: [submit], submitted: [pay, cancel], paid: [ship] }",
+                  "do(action): if action not in allowed[state]: refuse",
+                  "  state = next(state, action)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "One state, a table of moves",
+              "tag": "idea",
+              "say": [
+                "Keep a single state and a table of which actions are allowed in each. Illegal combinations become impossible."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "d",
+                      "label": "draft",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "submitted",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "p",
+                      "label": "paid",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "sh",
+                      "label": "shipped",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "cancelled",
+                      "col": 2,
+                      "row": 3
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "d",
+                      "s"
+                    ],
+                    [
+                      "s",
+                      "p"
+                    ],
+                    [
+                      "p",
+                      "sh"
+                    ],
+                    [
+                      "s",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "s",
+                    "s>p",
+                    "s>c"
+                  ],
+                  "kicker": "From submitted: pay or cancel"
+                }
+              },
+              "code": {
+                "lines": [
+                  "states: draft → submitted → paid → shipped (→ cancelled)",
+                  "allowed = { draft: [submit], submitted: [pay, cancel], paid: [ship] }",
+                  "do(action): if action not in allowed[state]: refuse",
+                  "  state = next(state, action)"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Refuse what isn't allowed",
+              "tag": "step",
+              "say": [
+                "'cancel' on a shipped order isn't in the table — refuse it with a clear error, instead of corrupting the order."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "d",
+                      "label": "draft",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "submitted",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "p",
+                      "label": "paid",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "sh",
+                      "label": "shipped",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "cancelled",
+                      "col": 2,
+                      "row": 3
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "d",
+                      "s"
+                    ],
+                    [
+                      "s",
+                      "p"
+                    ],
+                    [
+                      "p",
+                      "sh"
+                    ],
+                    [
+                      "s",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "sh"
+                  ],
+                  "kicker": "No move from shipped to cancelled"
+                }
+              },
+              "code": {
+                "lines": [
+                  "states: draft → submitted → paid → shipped (→ cancelled)",
+                  "allowed = { draft: [submit], submitted: [pay, cancel], paid: [ship] }",
+                  "do(action): if action not in allowed[state]: refuse",
+                  "  state = next(state, action)"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Order and payment workflows, UI flows (loading / error / ready), protocol handlers, game characters.",
+                "Foundations: finite-state machines — a set of states and a transition function — make every legal path explicit and every illegal one unrepresentable."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "d",
+                      "label": "draft",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "s",
+                      "label": "submitted",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "p",
+                      "label": "paid",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "sh",
+                      "label": "shipped",
+                      "col": 4,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "cancelled",
+                      "col": 2,
+                      "row": 3
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "d",
+                      "s"
+                    ],
+                    [
+                      "s",
+                      "p"
+                    ],
+                    [
+                      "p",
+                      "sh"
+                    ],
+                    [
+                      "s",
+                      "c"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "states: draft → submitted → paid → shipped (→ cancelled)",
+                  "allowed = { draft: [submit], submitted: [pay, cancel], paid: [ship] }",
+                  "do(action): if action not in allowed[state]: refuse",
+                  "  state = next(state, action)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "factories",
@@ -479,7 +1583,235 @@
             "factory-pattern"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Construction is spread everywhere",
+              "tag": "setup",
+              "say": [
+                "Code all over the app does `new S3Storage(bucket, region, retries…)`. Moving to local disk for development means finding every one."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "new S3Storage(…)",
+                    "new S3Storage(…)",
+                    "new S3Storage(…)"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "The same construction, everywhere"
+                }
+              },
+              "code": {
+                "lines": [
+                  "createStorage(config):",
+                  "  if config.kind == 's3': return S3Storage(config.bucket)",
+                  "  if config.kind == 'disk': return DiskStorage(config.path)",
+                  "app = App(createStorage(load('config')))"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "One place that builds it",
+              "tag": "idea",
+              "say": [
+                "A factory function reads the configuration and returns the right Storage. Callers ask for 'a storage' and never name the class."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "cfg",
+                      "label": "config",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "factory",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "s3",
+                      "label": "S3Storage",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "dk",
+                      "label": "DiskStorage",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "cfg",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "s3"
+                    ],
+                    [
+                      "f",
+                      "dk"
+                    ]
+                  ],
+                  "lit": [
+                    "f"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "createStorage(config):",
+                  "  if config.kind == 's3': return S3Storage(config.bucket)",
+                  "  if config.kind == 'disk': return DiskStorage(config.path)",
+                  "app = App(createStorage(load('config')))"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Swap by configuration",
+              "tag": "step",
+              "say": [
+                "Development sets kind = disk; production kind = s3. No code changes — the decision lives in one place."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "cfg",
+                      "label": "config: disk",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "factory",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "dk",
+                      "label": "DiskStorage",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "cfg",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "dk"
+                    ]
+                  ],
+                  "lit": [
+                    "dk"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "createStorage(config):",
+                  "  if config.kind == 's3': return S3Storage(config.bucket)",
+                  "  if config.kind == 'disk': return DiskStorage(config.path)",
+                  "app = App(createStorage(load('config')))"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Database drivers, cloud SDK clients, test doubles, and plug-ins chosen at start-up.",
+                "Foundations: separating creation from use — callers depend on an interface, and one factory owns the choice of concrete class."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "cfg",
+                      "label": "config",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "f",
+                      "label": "factory",
+                      "col": 2,
+                      "row": 1
+                    },
+                    {
+                      "id": "s3",
+                      "label": "S3Storage",
+                      "col": 4,
+                      "row": 0
+                    },
+                    {
+                      "id": "dk",
+                      "label": "DiskStorage",
+                      "col": 4,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "cfg",
+                      "f"
+                    ],
+                    [
+                      "f",
+                      "s3"
+                    ],
+                    [
+                      "f",
+                      "dk"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "createStorage(config):",
+                  "  if config.kind == 's3': return S3Storage(config.bucket)",
+                  "  if config.kind == 'disk': return DiskStorage(config.path)",
+                  "app = App(createStorage(load('config')))"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -850,7 +2182,151 @@
             "the-photo-thumbnail-cache",
             "cache-that-keeps-the-favourites"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Memory for 1,000 thumbnails",
+              "tag": "setup",
+              "say": [
+                "A photo app keeps recent thumbnails in memory. When full, which one goes? The one used longest ago."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "t7",
+                    "t3",
+                    "t9",
+                    "t1"
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {},
+                  "kicker": "Most recent first"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class LRUCache(capacity):",
+                  "  map: key → node; list: most recent at the front",
+                  "  get(k): move k's node to the front; return its value",
+                  "  put(k, v): insert at the front; if over capacity: drop the back"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A map plus a recency list",
+              "tag": "idea",
+              "say": [
+                "A map finds a key's node in O(1); a doubly linked list keeps them in recency order. Using a key moves its node to the front."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "t9",
+                    "t7",
+                    "t3",
+                    "t1"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {},
+                  "kicker": "get(t9): to the front"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class LRUCache(capacity):",
+                  "  map: key → node; list: most recent at the front",
+                  "  get(k): move k's node to the front; return its value",
+                  "  put(k, v): insert at the front; if over capacity: drop the back"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Evict from the back",
+              "tag": "step",
+              "say": [
+                "put(t5) when full: add it at the front and drop the node at the back (t1) — also O(1)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "t5",
+                    "t9",
+                    "t7",
+                    "t3"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {},
+                  "kicker": "t1 evicted"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class LRUCache(capacity):",
+                  "  map: key → node; list: most recent at the front",
+                  "  get(k): move k's node to the front; return its value",
+                  "  put(k, v): insert at the front; if over capacity: drop the back"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Browser and CDN caches, database buffer pools, OS page caches, API response caches.",
+                "Foundations: two structures with complementary strengths — a hash map for lookup, a linked list for order — combine into O(1) for both operations."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "t5",
+                    "t9",
+                    "t7",
+                    "t3"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "class LRUCache(capacity):",
+                  "  map: key → node; list: most recent at the front",
+                  "  get(k): move k's node to the front; return its value",
+                  "  put(k, v): insert at the front; if over capacity: drop the back"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "an-elevator-bank",
@@ -860,7 +2336,239 @@
             "scheduling"
           ],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "Three lifts, twelve floors",
+              "tag": "setup",
+              "say": [
+                "People press up or down on any floor. Which lift should answer, and in what order should each lift visit its stops?"
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "Controller",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "e1",
+                      "label": "lift A",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e2",
+                      "label": "lift B",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "e3",
+                      "label": "lift C",
+                      "col": 3,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "e1"
+                    ],
+                    [
+                      "c",
+                      "e2"
+                    ],
+                    [
+                      "c",
+                      "e3"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "The objects"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Elevator: floor, direction, stops (sorted set)",
+                  "class Controller: elevators",
+                  "  request(floor, dir): pick the car that will pass it soonest",
+                  "  car.step(): move one floor toward its next stop; open at stops"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Each lift keeps going one way",
+              "tag": "idea",
+              "say": [
+                "A lift serves every stop in its current direction before turning round (the 'elevator algorithm'), so nobody waits forever."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    5,
+                    8,
+                    11
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "pointers": {
+                    "lift": 1
+                  },
+                  "kicker": "Going up: 5, then 8, then 11"
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Elevator: floor, direction, stops (sorted set)",
+                  "class Controller: elevators",
+                  "  request(floor, dir): pick the car that will pass it soonest",
+                  "  car.step(): move one floor toward its next stop; open at stops"
+                ],
+                "lit": [
+                  1,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Assign the call to the best lift",
+              "tag": "step",
+              "say": [
+                "A call on floor 6 going up goes to the lift that will pass floor 6 going up soonest — not just the nearest one, which may be heading away."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "Controller",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "e1",
+                      "label": "A: 3 ↑",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e2",
+                      "label": "B: 7 ↓",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "e3",
+                      "label": "C: 9 ↑",
+                      "col": 3,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "e1",
+                      "floor 6 ↑"
+                    ]
+                  ],
+                  "lit": [
+                    "e1",
+                    "c>e1"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Elevator: floor, direction, stops (sorted set)",
+                  "class Controller: elevators",
+                  "  request(floor, dir): pick the car that will pass it soonest",
+                  "  car.step(): move one floor toward its next stop; open at stops"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "A classic design exercise for clean objects (Elevator, Controller, Request) and for scheduling disk heads and delivery robots.",
+                "Foundations: the SCAN scheduling algorithm bounds every request's wait to about two sweeps; separating state (each lift) from policy (the controller) keeps the design testable."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "c",
+                      "label": "Controller",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "e1",
+                      "label": "lift A",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e2",
+                      "label": "lift B",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "e3",
+                      "label": "lift C",
+                      "col": 3,
+                      "row": 2
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "c",
+                      "e1"
+                    ],
+                    [
+                      "c",
+                      "e2"
+                    ],
+                    [
+                      "c",
+                      "e3"
+                    ]
+                  ],
+                  "lit": []
+                }
+              },
+              "code": {
+                "lines": [
+                  "class Elevator: floor, direction, stops (sorted set)",
+                  "class Controller: elevators",
+                  "  request(floor, dir): pick the car that will pass it soonest",
+                  "  car.step(): move one floor toward its next stop; open at stops"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     }

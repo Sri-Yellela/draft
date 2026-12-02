@@ -234,7 +234,159 @@
           "minutes": 6,
           "teaches": [],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "The five-minute ramble",
+              "tag": "setup",
+              "say": [
+                "'Tell me about a hard project' — and five minutes later the answer is still describing the company's org chart. The interviewer stopped listening at minute two."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "context",
+                    "context",
+                    "context",
+                    "action",
+                    "result?"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "Most of the time on the set-up"
+                }
+              },
+              "code": {
+                "lines": [
+                  "situation: 1–2 sentences",
+                  "task: your part, 1 sentence",
+                  "action: 3–4 sentences, 'I', the decisions",
+                  "result: a number, and what you learned"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Spend the time on the action",
+              "tag": "idea",
+              "say": [
+                "Give the situation and task in about 20 seconds, the actions in about a minute, the result in 20 seconds. The action is what's being assessed."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "S",
+                    "T",
+                    "A",
+                    "A",
+                    "A",
+                    "R"
+                  ],
+                  "lit": [
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {},
+                  "kicker": "Weighted to the action"
+                }
+              },
+              "code": {
+                "lines": [
+                  "situation: 1–2 sentences",
+                  "task: your part, 1 sentence",
+                  "action: 3–4 sentences, 'I', the decisions",
+                  "result: a number, and what you learned"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "End on a number",
+              "tag": "step",
+              "say": [
+                "'Checkout errors fell from 4 % to 0.5 %, and I learned to stage risky changes behind a flag.' A result and a lesson make the story land."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "S",
+                    "T",
+                    "A",
+                    "A",
+                    "A",
+                    "R"
+                  ],
+                  "lit": [
+                    5
+                  ],
+                  "pointers": {},
+                  "kicker": "Result + learning"
+                }
+              },
+              "code": {
+                "lines": [
+                  "situation: 1–2 sentences",
+                  "task: your part, 1 sentence",
+                  "action: 3–4 sentences, 'I', the decisions",
+                  "result: a number, and what you learned"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Every behavioural round, and status updates at work: say the point first, the detail on request.",
+                "Foundations: working memory is limited — a fixed shape (STAR) and a time budget keep the listener with you."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "S",
+                    "T",
+                    "A",
+                    "R"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "situation: 1–2 sentences",
+                  "task: your part, 1 sentence",
+                  "action: 3–4 sentences, 'I', the decisions",
+                  "result: a number, and what you learned"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -565,7 +717,150 @@
           "minutes": 7,
           "teaches": [],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "'Tell me about a time you failed'",
+              "tag": "setup",
+              "say": [
+                "The worst answers pick a fake failure ('I work too hard') or blame someone else. Both tell the interviewer you don't learn."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "fake",
+                    "blame",
+                    "real + learned"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "Pick a real one"
+                }
+              },
+              "code": {
+                "lines": [
+                  "what went wrong — plainly, your part in it",
+                  "what you did when you noticed",
+                  "what changed after (a process, a habit)",
+                  "evidence it worked"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Own your part",
+              "tag": "idea",
+              "say": [
+                "Example (synthetic): 'I shipped a migration without a rollback plan; it locked the orders table for 12 minutes on a Monday morning.' Say it plainly."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "what happened",
+                    "my part"
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "Plain and specific"
+                }
+              },
+              "code": {
+                "lines": [
+                  "what went wrong — plainly, your part in it",
+                  "what you did when you noticed",
+                  "what changed after (a process, a habit)",
+                  "evidence it worked"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Show the change",
+              "tag": "step",
+              "say": [
+                "'I restored service, wrote the incident review, and since then every migration ships with a tested rollback — the last 30 ran clean.' The change is the point of the story."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "what happened",
+                    "my part",
+                    "what I did",
+                    "what changed",
+                    "evidence"
+                  ],
+                  "lit": [
+                    3,
+                    4
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "what went wrong — plainly, your part in it",
+                  "what you did when you noticed",
+                  "what changed after (a process, a habit)",
+                  "evidence it worked"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Failure and 'biggest mistake' questions, leadership principles like ownership and learning, and real incident reviews.",
+                "Foundations: blameless post-mortems — focusing on systems and habits, not fault, is what turns a mistake into a lasting fix."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "owned",
+                    "fixed",
+                    "changed",
+                    "proved"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "what went wrong — plainly, your part in it",
+                  "what you did when you noticed",
+                  "what changed after (a process, a habit)",
+                  "evidence it worked"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "the-conflict-story",
@@ -573,7 +868,150 @@
           "minutes": 7,
           "teaches": [],
           "playground": [],
-          "steps": []
+          "steps": [
+            {
+              "title": "'Tell me about a disagreement'",
+              "tag": "setup",
+              "say": [
+                "The question isn't whether you were right — it's how you work with someone who sees it differently."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "me vs them",
+                    "us vs the problem"
+                  ],
+                  "lit": [
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "Frame it as a shared problem"
+                }
+              },
+              "code": {
+                "lines": [
+                  "the disagreement: about what, with whom (no villains)",
+                  "how you understood their view",
+                  "how you decided: data, a test, an escalation",
+                  "the outcome and the relationship after"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Understand their view first",
+              "tag": "idea",
+              "say": [
+                "Example (synthetic): a designer wanted a full redesign; I wanted a small fix first. I asked what they were seeing — users dropping off at one step, which I'd missed."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "their view",
+                    "my view",
+                    "the shared goal"
+                  ],
+                  "lit": [
+                    0,
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "Same goal, different routes"
+                }
+              },
+              "code": {
+                "lines": [
+                  "the disagreement: about what, with whom (no villains)",
+                  "how you understood their view",
+                  "how you decided: data, a test, an escalation",
+                  "the outcome and the relationship after"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Decide with evidence",
+              "tag": "step",
+              "say": [
+                "We agreed to test both on 10 % of traffic for two weeks; the redesign won on completion, so we shipped it — and I said so."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "their view",
+                    "my view",
+                    "test",
+                    "decision"
+                  ],
+                  "lit": [
+                    2,
+                    3
+                  ],
+                  "pointers": {},
+                  "kicker": "A test settled it"
+                }
+              },
+              "code": {
+                "lines": [
+                  "the disagreement: about what, with whom (no villains)",
+                  "how you understood their view",
+                  "how you decided: data, a test, an escalation",
+                  "the outcome and the relationship after"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Conflict and 'disagree and commit' questions, and every real cross-team decision.",
+                "Foundations: separate people from the problem and decide on criteria both accept — the core of principled negotiation."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "listen",
+                    "shared goal",
+                    "evidence",
+                    "commit"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "the disagreement: about what, with whom (no villains)",
+                  "how you understood their view",
+                  "how you decided: data, a test, an escalation",
+                  "the outcome and the relationship after"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     }
