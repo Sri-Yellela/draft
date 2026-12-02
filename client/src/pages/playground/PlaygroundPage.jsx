@@ -15,7 +15,7 @@ import { GzCard, GzSquares } from "../../plate/Gazetteer.jsx";
 import { ErrorLine, Skeleton, Drawer } from "../../plate/PlateState.jsx";
 import { api } from "../../lib/api.js";
 import { runTests } from "./runner.js";
-import { DIFFICULTY, LANGUAGES, PLAYGROUND_PATH, playgroundPath, viewOf, pathOf, pathProgress, patternName, patternHref, squaresOf, statusWords, byPattern,
+import { DIFFICULTY, LANGUAGES, PLAYGROUND_PATH, playgroundPath, viewOf, pathOf, pathProgress, patternName, patternHref, squaresOf, statusWords, byPattern, dueAgain, dueMinutesOf, todayLocal,
   progressTotals, consoleSummary, indentAt } from "./playgroundModel.js";
 import "../../plate/playgroundPlate.css";
 
@@ -71,6 +71,35 @@ function ProblemList({ problems, drafts, view }) {
     );
   }
   return <GzCard title={`${problems.length} problems`} right="Written by draft"><ul className="pg-rows">{problems.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul></GzCard>;
+}
+
+// ── ⭐ D209 (c) · DUE AGAIN (owner 12-02: spaced review kept, "as a due again list inside the Playground"): the lessons whose
+// questions come back today, most overdue first; each opens its practice. Signed out, a line says to sign in.
+function DueView() {
+  const [data, setData] = useState(null), [err, setErr] = useState(null);
+  const load = useCallback(() => {
+    setErr(null);
+    Promise.all([api(`/api/learn/checks?day=${todayLocal()}`), api("/api/learn/course/silicon-to-software")])
+      .then(([checks, course]) => setData(dueAgain(checks, course)))
+      .catch((e) => setErr(e?.status === 401 ? "Sign in to see what's due for review." : e?.message || "The review list didn't load."));
+  }, []);
+  useEffect(load, [load]);
+  if (err) return <ErrorLine text={err} onRetry={load}/>;
+  if (!data) return <Skeleton label="Loading what's due" lines={4}/>;
+  if (!data.length) return <Drawer kicker="Nothing due" title="You're up to date" text="Lessons you finished come back here when it's time to review them, so you don't forget them."/>;
+  const total = data.reduce((n, x) => n + x.due, 0);
+  return (
+    <GzCard title={`Due again · ${data.length}`} right={`${total} question${total === 1 ? "" : "s"} · about ${dueMinutesOf(total)} min`} data-playground-due="">
+      <ul className="pg-rows">
+        {data.map((x) => (
+          <li key={x.id} className="pg-row pg-row--due" data-due={x.id}>
+            <Link className="pg-row__title" to={x.href}>{x.title}</Link>
+            <span className="pg-k pg-k--tight">{x.due} due{x.region ? ` · Region ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][x.region - 1]}` : ""}</span>
+          </li>
+        ))}
+      </ul>
+    </GzCard>
+  );
 }
 
 // ── ⭐ 47s P4 · PATHS: role paths and the FAAMG superset tier (owner 12-01 — never "asked at"); a stop is an idea, its items
@@ -405,10 +434,10 @@ export default function PlaygroundPage({ problemId = null }) {
         <header className="pg-head">
           <div className="pg-head__main">
             <span className="pg-k pg-k--region">Playground · coding practice that runs in your browser</span>
-            <h1 className="pg-head__title">{view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : "Problems"}</h1>
+            <h1 className="pg-head__title">{view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : view === "due" ? "Due again" : "Problems"}</h1>
           </div>
         </header>
-        {view === "paths" ? <PathsView search={search}/> : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
+        {view === "paths" ? <PathsView search={search}/> : view === "due" ? <DueView/> : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
       </div>
     );
   }, [problemId, err, list, view, search, load]);

@@ -6,6 +6,8 @@ export const PLAYGROUND_VIEWS = Object.freeze([
   { id: "paths", label: "Paths", href: "/app/playground?view=paths" },   // ⭐ 47s P4: role paths + the FAAMG superset tier
   { id: "pattern", label: "By pattern", href: "/app/playground?view=pattern" },
   { id: "progress", label: "Your progress", href: "/app/playground?view=progress" },
+  // ⭐ D209 (c) (owner 12-02: "KEEP spaced review" — as a "due again" list inside the Playground)
+  { id: "due", label: "Due again", href: "/app/playground?view=due" },
 ]);
 export const playgroundPath = (id) => (id ? `${PLAYGROUND_PATH}/${encodeURIComponent(id)}` : PLAYGROUND_PATH);
 /** /app/playground[/<id>] → { id } (null id = the list); anything else → undefined. */
@@ -13,7 +15,21 @@ export function playgroundRouteOf(routeKey) {
   const m = /^playground(?:\/([a-z0-9][a-z0-9-]*))?$/.exec(routeKey || "");
   return m ? { id: m[1] || null } : undefined;
 }
-export const viewOf = (search) => (/[?&]view=(paths|pattern|progress)\b/.exec(search || "")?.[1] || "problems");
+export const viewOf = (search) => (/[?&]view=(paths|pattern|progress|due)\b/.exec(search || "")?.[1] || "problems");
+
+/** ⭐ D209 (c) · the person's local day (the checks are counted per local day, as the Gazetteer reads them). */
+export const todayLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+/** ⭐ D209 (c) · DUE AGAIN: the lessons whose questions are due for review (GET /api/learn/checks → pieces[id].due), most overdue
+ *  first, each named from the course and opening its practice. → [{ id, title, region, due, href }] */
+export function dueAgain(checks, course, atlasBase = "/app/atlas") {
+  const lessons = new Map();
+  for (const m of course?.modules || []) for (const l of m.lessons || []) lessons.set(l.id, { title: l.title, region: m.n });
+  return Object.entries(checks?.pieces || {}).filter(([, v]) => (v?.due || 0) > 0)
+    .map(([id, v]) => ({ id, title: lessons.get(id)?.title || id, region: lessons.get(id)?.region || null, due: v.due, href: `${atlasBase}/gazetteer/${encodeURIComponent(id)}#practice` }))
+    .sort((a, b) => b.due - a.due || a.title.localeCompare(b.title));
+}
+/** ≈ minutes a review takes (the Gazetteer's own rate: 1.5 min a question). */
+export const dueMinutesOf = (n) => Math.max(1, Math.round(n * 1.5));
 
 export const DIFFICULTY = Object.freeze({ easy: "Easy", medium: "Medium", hard: "Hard" });
 export const LANGUAGES = Object.freeze([{ id: "js", label: "JavaScript" }, { id: "py", label: "Python" }]);

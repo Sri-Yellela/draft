@@ -242,6 +242,8 @@ export function GazetteerIndexPage({ base, signedIn }) {
                 {due.length ? <div className="pl-gz-acts">
                   <GoLink className="pl-btn pl-btn--ink" href={`${entryHref(base, due[0])}#practice`} onGo={go}>Review {Math.min(4, due.length)} · about {dueMinutes(due.slice(0, 4).reduce((a, e) => a + e.due, 0))} min</GoLink>
                   {due.length > 4 ? <button type="button" className="pl-btn" onClick={() => set("show", "due")}>Show all {due.length}</button> : null}
+                  {/* ⭐ D209 (c): the review list lives in the Playground too */}
+                  <GoLink className="pl-btn" href="/app/playground?view=due" onGo={go} data-gazetteer-due-playground="">Due again in the Playground</GoLink>
                 </div> : null}
               </GzCard>
             ) : null}

@@ -140,3 +140,5 @@
   .pg-code__bar { padding-left: 0; }
   .pg-code__actions { width: 100%; }
 }
+/* ⭐ D209 (c) · a Due again row: the lesson, then its count */
+.pg-row.pg-row--due { grid-template-columns: minmax(0, 1fr) auto; }
