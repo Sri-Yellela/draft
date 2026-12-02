@@ -1,0 +1,3905 @@
+{
+  "version": 7,
+  "note": "Playground batch 7 (owner 12-01 scenario format): the gaps: SQL and shell written as code, the pandas set over rows, the JavaScript-language set on an explicit clock. Every expected answer comes from a written brute-force oracle or a slow reference class (scripts/playground/problems*.mjs). Served once content/playground/approvals.json lists version 7.",
+  "problems": [
+    {
+      "id": "customers-who-never-bought",
+      "n": 148,
+      "title": "Customers who never bought",
+      "alsoKnownAs": "Customers Who Never Order",
+      "leetcode": "customers-who-never-order",
+      "difficulty": "easy",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `neverOrdered(customers, orders)`: return the names of customers with no order, in the customers' order."
+      ],
+      "examples": [
+        {
+          "input": "customers = [{\"id\": 1, \"name\": \"Joe\"}, {\"id\": 2, \"name\": \"Henry\"}, {\"id\": 3, \"name\": \"Sam\"}, {\"id\": 4, \"name\": \"Max\"}], orders = [{\"id\": 1, \"customerId\": 3}, {\"id\": 2, \"customerId\": 1}]",
+          "output": "[\"Henry\", \"Max\"]",
+          "explanation": "Henry and Max have no orders."
+        },
+        {
+          "input": "customers = [{\"id\": 1, \"name\": \"Ann\"}], orders = [{\"id\": 9, \"customerId\": 1}]",
+          "output": "[]",
+          "explanation": "Everyone ordered."
+        }
+      ],
+      "constraints": [
+        "1 ≤ customers.length ≤ 10⁵",
+        "0 ≤ orders.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "neverOrdered",
+        "py": "never_ordered"
+      },
+      "params": [
+        "customers",
+        "orders"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function neverOrdered(customers, orders) {\n  \n}\n",
+        "py": "def never_ordered(customers, orders):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "Joe"
+                },
+                {
+                  "id": 2,
+                  "name": "Henry"
+                },
+                {
+                  "id": 3,
+                  "name": "Sam"
+                },
+                {
+                  "id": 4,
+                  "name": "Max"
+                }
+              ],
+              [
+                {
+                  "id": 1,
+                  "customerId": 3
+                },
+                {
+                  "id": 2,
+                  "customerId": 1
+                }
+              ]
+            ],
+            "expected": [
+              "Henry",
+              "Max"
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "Ann"
+                }
+              ],
+              [
+                {
+                  "id": 9,
+                  "customerId": 1
+                }
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "A"
+                },
+                {
+                  "id": 2,
+                  "name": "B"
+                }
+              ],
+              []
+            ],
+            "expected": [
+              "A",
+              "B"
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 5,
+                  "name": "Eve"
+                },
+                {
+                  "id": 6,
+                  "name": "Eve"
+                }
+              ],
+              [
+                {
+                  "id": 1,
+                  "customerId": 6
+                },
+                {
+                  "id": 2,
+                  "customerId": 6
+                }
+              ]
+            ],
+            "expected": [
+              "Eve"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**For each customer, scan every order**: O(c · o) — a nested-loop join.",
+          "**The turn.** Put the ids that have ordered into a set first (one pass over orders), then keep the customers whose id isn't in it. That's what a database does for `NOT IN` / `LEFT JOIN … WHERE order IS NULL` with a hash."
+        ],
+        "time": "O(c + o)",
+        "space": "O(o)",
+        "walk": [
+          {
+            "name": "Nested loops",
+            "time": "O(c · o)",
+            "line": ""
+          },
+          {
+            "name": "A set of buyers, then filter",
+            "time": "O(c + o)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function neverOrdered(customers, orders) {\n  const bought = new Set(orders.map((o) => o.customerId));\n  return customers.filter((c) => !bought.has(c.id)).map((c) => c.name);\n}\n",
+          "py": "def never_ordered(customers, orders):\n    bought = {o[\"customerId\"] for o in orders}\n    return [c[\"name\"] for c in customers if c[\"id\"] not in bought]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A shop exports two tables: `customers` (id, name) and `orders` (id, customerId). Marketing wants a win-back email for everyone who signed up but never placed a single order."
+      ],
+      "teach": {
+        "learn": "An anti-join — 'rows in A with no match in B' — is a set difference on the join key; SQL writes it as LEFT JOIN … IS NULL or NOT EXISTS.",
+        "realWorld": [
+          "Win-back campaigns, orphaned-record checks, finding unbilled accounts, and data-quality reports."
+        ],
+        "foundations": "Relational algebra: A ▷ B (anti-join) = A − (A ⋉ B). A hash on the key makes it linear; a database may also use a sorted merge."
+      },
+      "concepts": [
+        "sql-and-databases"
+      ],
+      "covers": [
+        "customers-who-never-order",
+        "employees-with-missing-information",
+        "find-customer-referee",
+        "big-countries",
+        "recyclable-and-low-fat-products",
+        "article-views-i",
+        "invalid-tweets",
+        "replace-employee-id-with-the-unique-identifier",
+        "product-sales-analysis-i",
+        "customer-who-visited-but-did-not-make-any-transactions"
+      ]
+    },
+    {
+      "id": "nth-highest-pay",
+      "n": 149,
+      "title": "The n-th highest pay",
+      "alsoKnownAs": "Nth Highest Salary",
+      "leetcode": "nth-highest-salary",
+      "difficulty": "medium",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `nthHighest(salaries, n)`: return the n-th largest DISTINCT value in `salaries`, or `null` if there are fewer than n distinct values."
+      ],
+      "examples": [
+        {
+          "input": "salaries = [100, 200, 300], n = 2",
+          "output": "200",
+          "explanation": "The distinct amounts are 300, 200, 100: the second is 200."
+        },
+        {
+          "input": "salaries = [100], n = 2",
+          "output": "null",
+          "explanation": "Only one distinct amount."
+        }
+      ],
+      "constraints": [
+        "0 ≤ salaries.length ≤ 10⁵",
+        "1 ≤ n"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "nthHighest",
+        "py": "nth_highest"
+      },
+      "params": [
+        "salaries",
+        "n"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function nthHighest(salaries, n) {\n  \n}\n",
+        "py": "def nth_highest(salaries, n):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                100,
+                200,
+                300
+              ],
+              2
+            ],
+            "expected": 200
+          },
+          {
+            "args": [
+              [
+                100
+              ],
+              2
+            ],
+            "expected": null
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                100,
+                100,
+                90
+              ],
+              2
+            ],
+            "expected": 90
+          },
+          {
+            "args": [
+              [],
+              1
+            ],
+            "expected": null
+          },
+          {
+            "args": [
+              [
+                5,
+                5,
+                5
+              ],
+              1
+            ],
+            "expected": 5
+          },
+          {
+            "args": [
+              [
+                7,
+                3,
+                9,
+                9,
+                1,
+                3
+              ],
+              3
+            ],
+            "expected": 3
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Remove the top amount n times**: O(n · m).",
+          "**The turn.** Take the distinct amounts, sort them high to low, read position n. In SQL that's `SELECT DISTINCT … ORDER BY … DESC LIMIT 1 OFFSET n − 1`, or `DENSE_RANK()`."
+        ],
+        "time": "O(m log m)",
+        "space": "O(m)",
+        "walk": [
+          {
+            "name": "Remove the top n times",
+            "time": "O(n · m)",
+            "line": ""
+          },
+          {
+            "name": "Distinct, sort, read position n",
+            "time": "O(m log m)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function nthHighest(salaries, n) {\n  const distinct = [...new Set(salaries)].sort((a, b) => b - a);\n  return n <= distinct.length ? distinct[n - 1] : null;\n}\n",
+          "py": "def nth_highest(salaries, n):\n    distinct = sorted(set(salaries), reverse=True)\n    return distinct[n - 1] if n <= len(distinct) else None\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A pay-equity review needs the n-th highest salary in the company — counting each different amount once, so two people on the same pay share a place. If there aren't n different amounts, the answer is 'none'."
+      ],
+      "teach": {
+        "learn": "'n-th highest, ties share a place' is a dense rank: rank the DISTINCT values. Returning 'none' (NULL) for a missing rank is part of the answer, not an error.",
+        "realWorld": [
+          "Pay and pricing reviews, leaderboards with ties, and 'top n' reports in BI tools."
+        ],
+        "foundations": "DENSE_RANK assigns consecutive ranks to distinct values (1, 2, 2, 3); RANK leaves gaps (1, 2, 2, 4); ROW_NUMBER breaks ties arbitrarily."
+      },
+      "concepts": [
+        "sql-and-databases",
+        "sorting"
+      ],
+      "covers": [
+        "nth-highest-salary",
+        "second-highest-salary",
+        "rank-scores",
+        "biggest-single-number"
+      ]
+    },
+    {
+      "id": "top-three-in-each-team",
+      "n": 150,
+      "title": "The top earners in each team",
+      "alsoKnownAs": "Department Top Three Salaries",
+      "leetcode": "department-top-three-salaries",
+      "difficulty": "hard",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `topEarners(employees, teams)`: return `[teamName, employeeName, salary]` for every employee whose salary is one of the top three distinct salaries in their team. The order doesn't matter."
+      ],
+      "examples": [
+        {
+          "input": "employees = [{\"id\": 1, \"name\": \"Joe\", \"salary\": 85000, \"teamId\": 1}, {\"id\": 2, \"name\": \"Henry\", \"salary\": 80000, \"teamId\": 2}, {\"id\": 3, \"name\": \"Sam\", \"salary\": 60000, \"teamId\": 2}, {\"id\": 4, \"name\": \"Max\", \"salary\": 90000, \"teamId\": 1}, {\"id\": 5, \"name\": \"Janet\", \"salary\": 69000, \"teamId\": 1}, {\"id\": 6, \"name\": \"Randy\", \"salary\": 85000, \"teamId\": 1}, {\"id\": 7, \"name\": \"Will\", \"salary\": 70000, \"teamId\": 1}], teams = [{\"id\": 1, \"name\": \"IT\"}, {\"id\": 2, \"name\": \"Sales\"}]",
+          "output": "[[\"IT\", \"Joe\", 85000], [\"Sales\", \"Henry\", 80000], [\"Sales\", \"Sam\", 60000], [\"IT\", \"Max\", 90000], [\"IT\", \"Randy\", 85000], [\"IT\", \"Will\", 70000]]",
+          "explanation": "IT's three distinct top salaries are 90k, 85k, 70k (Joe and Randy share 85k); Sales has only two people."
+        },
+        {
+          "input": "employees = [{\"id\": 1, \"name\": \"A\", \"salary\": 3, \"teamId\": 1}, {\"id\": 2, \"name\": \"B\", \"salary\": 3, \"teamId\": 1}, {\"id\": 3, \"name\": \"C\", \"salary\": 2, \"teamId\": 1}, {\"id\": 4, \"name\": \"D\", \"salary\": 1, \"teamId\": 1}], teams = [{\"id\": 1, \"name\": \"T\"}]",
+          "output": "[[\"T\", \"A\", 3], [\"T\", \"B\", 3], [\"T\", \"C\", 2], [\"T\", \"D\", 1]]",
+          "explanation": "One team, four people, three distinct amounts."
+        }
+      ],
+      "constraints": [
+        "0 ≤ employees.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "topEarners",
+        "py": "top_earners"
+      },
+      "params": [
+        "employees",
+        "teams"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "unordered",
+      "starter": {
+        "js": "function topEarners(employees, teams) {\n  \n}\n",
+        "py": "def top_earners(employees, teams):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "Joe",
+                  "salary": 85000,
+                  "teamId": 1
+                },
+                {
+                  "id": 2,
+                  "name": "Henry",
+                  "salary": 80000,
+                  "teamId": 2
+                },
+                {
+                  "id": 3,
+                  "name": "Sam",
+                  "salary": 60000,
+                  "teamId": 2
+                },
+                {
+                  "id": 4,
+                  "name": "Max",
+                  "salary": 90000,
+                  "teamId": 1
+                },
+                {
+                  "id": 5,
+                  "name": "Janet",
+                  "salary": 69000,
+                  "teamId": 1
+                },
+                {
+                  "id": 6,
+                  "name": "Randy",
+                  "salary": 85000,
+                  "teamId": 1
+                },
+                {
+                  "id": 7,
+                  "name": "Will",
+                  "salary": 70000,
+                  "teamId": 1
+                }
+              ],
+              [
+                {
+                  "id": 1,
+                  "name": "IT"
+                },
+                {
+                  "id": 2,
+                  "name": "Sales"
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "IT",
+                "Joe",
+                85000
+              ],
+              [
+                "Sales",
+                "Henry",
+                80000
+              ],
+              [
+                "Sales",
+                "Sam",
+                60000
+              ],
+              [
+                "IT",
+                "Max",
+                90000
+              ],
+              [
+                "IT",
+                "Randy",
+                85000
+              ],
+              [
+                "IT",
+                "Will",
+                70000
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "A",
+                  "salary": 3,
+                  "teamId": 1
+                },
+                {
+                  "id": 2,
+                  "name": "B",
+                  "salary": 3,
+                  "teamId": 1
+                },
+                {
+                  "id": 3,
+                  "name": "C",
+                  "salary": 2,
+                  "teamId": 1
+                },
+                {
+                  "id": 4,
+                  "name": "D",
+                  "salary": 1,
+                  "teamId": 1
+                }
+              ],
+              [
+                {
+                  "id": 1,
+                  "name": "T"
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "T",
+                "A",
+                3
+              ],
+              [
+                "T",
+                "B",
+                3
+              ],
+              [
+                "T",
+                "C",
+                2
+              ],
+              [
+                "T",
+                "D",
+                1
+              ]
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [],
+              [
+                {
+                  "id": 1,
+                  "name": "Empty"
+                }
+              ]
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "X",
+                  "salary": 10,
+                  "teamId": 2
+                },
+                {
+                  "id": 2,
+                  "name": "Y",
+                  "salary": 20,
+                  "teamId": 2
+                },
+                {
+                  "id": 3,
+                  "name": "Z",
+                  "salary": 5,
+                  "teamId": 2
+                },
+                {
+                  "id": 4,
+                  "name": "W",
+                  "salary": 1,
+                  "teamId": 2
+                },
+                {
+                  "id": 5,
+                  "name": "V",
+                  "salary": 7,
+                  "teamId": 3
+                }
+              ],
+              [
+                {
+                  "id": 2,
+                  "name": "Ops"
+                },
+                {
+                  "id": 3,
+                  "name": "Law"
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "Ops",
+                "X",
+                10
+              ],
+              [
+                "Ops",
+                "Y",
+                20
+              ],
+              [
+                "Ops",
+                "Z",
+                5
+              ],
+              [
+                "Law",
+                "V",
+                7
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**For each employee, count the distinct higher salaries in their team**: O(n²) — fewer than three means they're in.",
+          "**The turn.** Group employees by team once. In each group, take the distinct salaries sorted high to low and keep the first three in a set; an employee is in if their salary is in their team's set. In SQL: `DENSE_RANK() OVER (PARTITION BY team ORDER BY salary DESC) <= 3`, then join the team name."
+        ],
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Count higher salaries per person",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Group by team, top three distinct per group",
+            "time": "O(n log n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function topEarners(employees, teams) {\n  const name = new Map(teams.map((t) => [t.id, t.name])), byTeam = new Map();\n  for (const e of employees) { if (!byTeam.has(e.teamId)) byTeam.set(e.teamId, new Set()); byTeam.get(e.teamId).add(e.salary); }\n  const top = new Map([...byTeam].map(([t, s]) => [t, new Set([...s].sort((a, b) => b - a).slice(0, 3))]));\n  return employees.filter((e) => top.get(e.teamId).has(e.salary)).map((e) => [name.get(e.teamId), e.name, e.salary]);\n}\n",
+          "py": "def top_earners(employees, teams):\n    name = {t[\"id\"]: t[\"name\"] for t in teams}\n    by_team = {}\n    for e in employees:\n        by_team.setdefault(e[\"teamId\"], set()).add(e[\"salary\"])\n    top = {t: set(sorted(s, reverse=True)[:3]) for t, s in by_team.items()}\n    return [[name[e[\"teamId\"]], e[\"name\"], e[\"salary\"]] for e in employees if e[\"salary\"] in top[e[\"teamId\"]]]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "HR keeps `employees` (id, name, salary, teamId) and `teams` (id, name). For a compensation committee they want, in every team, everyone whose salary is among that team's three highest DIFFERENT salaries — so if two people tie for first, both are listed and a third distinct amount can still make the cut."
+      ],
+      "teach": {
+        "learn": "'Top k per group' is a window function: partition by the group, rank within it, filter on the rank — then join for the readable names.",
+        "realWorld": [
+          "Per-region bestsellers, per-team top performers, per-customer latest orders, and per-category top products in analytics."
+        ],
+        "foundations": "A window function computes over a partition without collapsing rows (unlike GROUP BY). With DENSE_RANK, ties share a rank, so 'rank ≤ 3' keeps everyone on the top three distinct values."
+      },
+      "concepts": [
+        "sql-and-databases",
+        "sorting",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "department-top-three-salaries",
+        "department-highest-salary",
+        "game-play-analysis-i",
+        "the-latest-login-in-2020",
+        "product-sales-analysis-iii"
+      ]
+    },
+    {
+      "id": "three-in-a-row-on-the-log",
+      "n": 151,
+      "title": "Three in a row on the log",
+      "alsoKnownAs": "Consecutive Numbers",
+      "leetcode": "consecutive-numbers",
+      "difficulty": "medium",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `stuckCodes(log)`: `log` is ordered by `id` (consecutive ids). Return each `code` that appears in at least three consecutive rows, once each, in the order they first qualify."
+      ],
+      "examples": [
+        {
+          "input": "log = [{\"id\": 1, \"code\": 1}, {\"id\": 2, \"code\": 1}, {\"id\": 3, \"code\": 1}, {\"id\": 4, \"code\": 2}, {\"id\": 5, \"code\": 1}, {\"id\": 6, \"code\": 2}, {\"id\": 7, \"code\": 2}]",
+          "output": "[1]",
+          "explanation": "1 appears in rows 1–3."
+        },
+        {
+          "input": "log = [{\"id\": 1, \"code\": 3}, {\"id\": 2, \"code\": 3}, {\"id\": 3, \"code\": 4}]",
+          "output": "[]",
+          "explanation": "No code repeats three times running."
+        }
+      ],
+      "constraints": [
+        "1 ≤ log.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "stuckCodes",
+        "py": "stuck_codes"
+      },
+      "params": [
+        "log"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function stuckCodes(log) {\n  \n}\n",
+        "py": "def stuck_codes(log):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "code": 1
+                },
+                {
+                  "id": 2,
+                  "code": 1
+                },
+                {
+                  "id": 3,
+                  "code": 1
+                },
+                {
+                  "id": 4,
+                  "code": 2
+                },
+                {
+                  "id": 5,
+                  "code": 1
+                },
+                {
+                  "id": 6,
+                  "code": 2
+                },
+                {
+                  "id": 7,
+                  "code": 2
+                }
+              ]
+            ],
+            "expected": [
+              1
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "code": 3
+                },
+                {
+                  "id": 2,
+                  "code": 3
+                },
+                {
+                  "id": 3,
+                  "code": 4
+                }
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "code": 7
+                }
+              ]
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "code": 5
+                },
+                {
+                  "id": 2,
+                  "code": 5
+                },
+                {
+                  "id": 3,
+                  "code": 5
+                },
+                {
+                  "id": 4,
+                  "code": 5
+                },
+                {
+                  "id": 5,
+                  "code": 6
+                },
+                {
+                  "id": 6,
+                  "code": 6
+                },
+                {
+                  "id": 7,
+                  "code": 6
+                },
+                {
+                  "id": 8,
+                  "code": 5
+                },
+                {
+                  "id": 9,
+                  "code": 5
+                },
+                {
+                  "id": 10,
+                  "code": 5
+                }
+              ]
+            ],
+            "expected": [
+              5,
+              6
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Compare each row with the next two**: O(n) — the SQL version joins the table to itself twice (id, id + 1, id + 2), or uses `LAG` / `LEAD`.",
+          "Or keep a running count of the current streak: reset when the code changes; when it reaches 3, record the code (once)."
+        ],
+        "time": "O(n)",
+        "space": "O(distinct codes)",
+        "walk": [
+          {
+            "name": "Self-join on id, id+1, id+2",
+            "time": "O(n) with an index",
+            "line": ""
+          },
+          {
+            "name": "A running streak count",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function stuckCodes(log) {\n  const out = [];\n  let streak = 0;\n  for (let i = 0; i < log.length; i++) {\n    streak = i && log[i].code === log[i - 1].code ? streak + 1 : 1;\n    if (streak === 3 && !out.includes(log[i].code)) out.push(log[i].code);\n  }\n  return out;\n}\n",
+          "py": "def stuck_codes(log):\n    out, streak = [], 0\n    for i, row in enumerate(log):\n        streak = streak + 1 if i and row[\"code\"] == log[i - 1][\"code\"] else 1\n        if streak == 3 and row[\"code\"] not in out:\n            out.append(row[\"code\"])\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A factory sensor writes a reading per row: `{ id, code }`, ids increasing by one. Maintenance wants every error code that appeared at least three times in a row — a stuck sensor."
+      ],
+      "teach": {
+        "learn": "Questions about neighbouring rows are window questions: LAG / LEAD (or a self-join on id ± 1) see the previous and next row in order.",
+        "realWorld": [
+          "Stuck-sensor and repeated-error alerts, streaks in games and fitness apps, and 'three failed logins in a row' security rules."
+        ],
+        "foundations": "With rows ordered by id, a run of equal codes is a maximal interval; a 'gaps and islands' trick (id − ROW_NUMBER() per code) gives each run one group key."
+      },
+      "concepts": [
+        "sql-and-databases",
+        "sliding-window"
+      ],
+      "covers": [
+        "consecutive-numbers",
+        "human-traffic-of-stadium",
+        "rising-temperature",
+        "consecutive-available-seats",
+        "find-the-start-and-end-number-of-continuous-ranges"
+      ]
+    },
+    {
+      "id": "managers-with-big-teams",
+      "n": 152,
+      "title": "Managers with big teams",
+      "alsoKnownAs": "Managers with at Least 5 Direct Reports",
+      "leetcode": "managers-with-at-least-5-direct-reports",
+      "difficulty": "medium",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `bigTeams(people, k)`: return the names of everyone with at least `k` people whose `managerId` is their `id`, in the table's order."
+      ],
+      "examples": [
+        {
+          "input": "people = [{\"id\": 101, \"name\": \"John\", \"managerId\": null}, {\"id\": 102, \"name\": \"Dan\", \"managerId\": 101}, {\"id\": 103, \"name\": \"James\", \"managerId\": 101}, {\"id\": 104, \"name\": \"Amy\", \"managerId\": 101}, {\"id\": 105, \"name\": \"Anne\", \"managerId\": 101}, {\"id\": 106, \"name\": \"Ron\", \"managerId\": 101}], k = 5",
+          "output": "[\"John\"]",
+          "explanation": "John (id 101) manages five people."
+        },
+        {
+          "input": "people = [{\"id\": 1, \"name\": \"A\", \"managerId\": null}, {\"id\": 2, \"name\": \"B\", \"managerId\": 1}, {\"id\": 3, \"name\": \"C\", \"managerId\": 2}], k = 1",
+          "output": "[\"A\", \"B\"]",
+          "explanation": "With k = 1, both managers."
+        }
+      ],
+      "constraints": [
+        "1 ≤ people.length ≤ 10⁵",
+        "1 ≤ k"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "bigTeams",
+        "py": "big_teams"
+      },
+      "params": [
+        "people",
+        "k"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function bigTeams(people, k) {\n  \n}\n",
+        "py": "def big_teams(people, k):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 101,
+                  "name": "John",
+                  "managerId": null
+                },
+                {
+                  "id": 102,
+                  "name": "Dan",
+                  "managerId": 101
+                },
+                {
+                  "id": 103,
+                  "name": "James",
+                  "managerId": 101
+                },
+                {
+                  "id": 104,
+                  "name": "Amy",
+                  "managerId": 101
+                },
+                {
+                  "id": 105,
+                  "name": "Anne",
+                  "managerId": 101
+                },
+                {
+                  "id": 106,
+                  "name": "Ron",
+                  "managerId": 101
+                }
+              ],
+              5
+            ],
+            "expected": [
+              "John"
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "A",
+                  "managerId": null
+                },
+                {
+                  "id": 2,
+                  "name": "B",
+                  "managerId": 1
+                },
+                {
+                  "id": 3,
+                  "name": "C",
+                  "managerId": 2
+                }
+              ],
+              1
+            ],
+            "expected": [
+              "A",
+              "B"
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "Solo",
+                  "managerId": null
+                }
+              ],
+              1
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "name": "A",
+                  "managerId": null
+                },
+                {
+                  "id": 2,
+                  "name": "B",
+                  "managerId": 1
+                },
+                {
+                  "id": 3,
+                  "name": "C",
+                  "managerId": 1
+                },
+                {
+                  "id": 4,
+                  "name": "D",
+                  "managerId": 9
+                }
+              ],
+              2
+            ],
+            "expected": [
+              "A"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**For each person, count the rows pointing at them**: O(n²) — a self-join.",
+          "**The turn.** One pass counting reports per managerId (GROUP BY managerId HAVING COUNT(*) ≥ k), then keep the people whose id has a big enough count."
+        ],
+        "time": "O(n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Self-join, count per person",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Group by managerId, then filter",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function bigTeams(people, k) {\n  const reports = new Map();\n  for (const p of people) if (p.managerId !== null) reports.set(p.managerId, (reports.get(p.managerId) || 0) + 1);\n  return people.filter((p) => (reports.get(p.id) || 0) >= k).map((p) => p.name);\n}\n",
+          "py": "def big_teams(people, k):\n    reports = {}\n    for p in people:\n        if p[\"managerId\"] is not None:\n            reports[p[\"managerId\"]] = reports.get(p[\"managerId\"], 0) + 1\n    return [p[\"name\"] for p in people if reports.get(p[\"id\"], 0) >= k]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An HR table lists `{ id, name, managerId }` (managerId is null for the CEO). For a span-of-control review, leadership wants every manager with at least `k` direct reports."
+      ],
+      "teach": {
+        "learn": "A self-join relates a table to itself (employee ↔ manager); GROUP BY … HAVING filters on an aggregate after grouping, where WHERE can't reach.",
+        "realWorld": [
+          "Org-chart analytics, span-of-control reviews, referral programmes (who referred the most), and graph-shaped data stored as rows."
+        ],
+        "foundations": "WHERE filters rows before grouping; HAVING filters groups after aggregation. A hash on the grouping key makes GROUP BY one pass."
+      },
+      "concepts": [
+        "sql-and-databases",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "managers-with-at-least-5-direct-reports",
+        "employees-earning-more-than-their-managers",
+        "the-number-of-employees-which-report-to-each-employee",
+        "classes-more-than-5-students",
+        "customer-placing-the-largest-number-of-orders",
+        "actors-and-directors-who-cooperated-at-least-three-times"
+      ]
+    },
+    {
+      "id": "one-row-per-email",
+      "n": 153,
+      "title": "One row per email",
+      "alsoKnownAs": "Delete Duplicate Emails",
+      "leetcode": "delete-duplicate-emails",
+      "difficulty": "easy",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `keepFirst(rows)`: return the ids that remain after keeping, for each email, only the row with the smallest id — sorted by id."
+      ],
+      "examples": [
+        {
+          "input": "rows = [{\"id\": 1, \"email\": \"john@example.com\"}, {\"id\": 2, \"email\": \"bob@example.com\"}, {\"id\": 3, \"email\": \"john@example.com\"}]",
+          "output": "[1, 2]",
+          "explanation": "john@ appears at ids 1 and 3: 3 goes."
+        },
+        {
+          "input": "rows = [{\"id\": 4, \"email\": \"a@x\"}, {\"id\": 2, \"email\": \"b@x\"}]",
+          "output": "[2, 4]",
+          "explanation": "No duplicates."
+        }
+      ],
+      "constraints": [
+        "1 ≤ rows.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "keepFirst",
+        "py": "keep_first"
+      },
+      "params": [
+        "rows"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function keepFirst(rows) {\n  \n}\n",
+        "py": "def keep_first(rows):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "email": "john@example.com"
+                },
+                {
+                  "id": 2,
+                  "email": "bob@example.com"
+                },
+                {
+                  "id": 3,
+                  "email": "john@example.com"
+                }
+              ]
+            ],
+            "expected": [
+              1,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 4,
+                  "email": "a@x"
+                },
+                {
+                  "id": 2,
+                  "email": "b@x"
+                }
+              ]
+            ],
+            "expected": [
+              2,
+              4
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                {
+                  "id": 9,
+                  "email": "z@x"
+                },
+                {
+                  "id": 3,
+                  "email": "z@x"
+                },
+                {
+                  "id": 5,
+                  "email": "z@x"
+                }
+              ]
+            ],
+            "expected": [
+              3
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "email": "a"
+                },
+                {
+                  "id": 2,
+                  "email": "b"
+                },
+                {
+                  "id": 3,
+                  "email": "a"
+                },
+                {
+                  "id": 4,
+                  "email": "b"
+                },
+                {
+                  "id": 5,
+                  "email": "c"
+                }
+              ]
+            ],
+            "expected": [
+              1,
+              2,
+              5
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**For each row, look for an earlier row with the same email** (the SQL self-join `p1.email = p2.email AND p1.id > p2.id`): O(n²).",
+          "**The turn.** One pass keeping the smallest id per email in a map; the map's values are the survivors."
+        ],
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Self-join on email",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Smallest id per email",
+            "time": "O(n) + the sort",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function keepFirst(rows) {\n  const first = new Map();\n  for (const r of rows) if (!first.has(r.email) || r.id < first.get(r.email)) first.set(r.email, r.id);\n  return [...first.values()].sort((a, b) => a - b);\n}\n",
+          "py": "def keep_first(rows):\n    first = {}\n    for r in rows:\n        if r[\"email\"] not in first or r[\"id\"] < first[r[\"email\"]]:\n            first[r[\"email\"]] = r[\"id\"]\n    return sorted(first.values())\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A newsletter table `{ id, email }` has the same address signed up several times. Before the next send, keep only the earliest signup (smallest id) for each email and delete the rest."
+      ],
+      "teach": {
+        "learn": "De-duplication keeps one representative per key — here MIN(id) per email — and deletes everything else.",
+        "realWorld": [
+          "Cleaning signup and CRM tables, idempotent imports, and 'latest record per key' snapshots in data warehouses."
+        ],
+        "foundations": "GROUP BY email with MIN(id) is the set of survivors; DELETE … WHERE id NOT IN (that set) removes the rest. A unique index then stops it happening again."
+      },
+      "concepts": [
+        "sql-and-databases",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "delete-duplicate-emails",
+        "duplicate-emails",
+        "find-users-with-valid-e-mails",
+        "fix-names-in-a-table"
+      ]
+    },
+    {
+      "id": "warmer-than-yesterday",
+      "n": 154,
+      "title": "Warmer than yesterday",
+      "alsoKnownAs": "Rising Temperature",
+      "leetcode": "rising-temperature",
+      "difficulty": "easy",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `warmerDays(rows)`: return the ids whose `temp` is higher than the row for the previous calendar day, sorted by id."
+      ],
+      "examples": [
+        {
+          "input": "rows = [{\"id\": 1, \"day\": \"2015-01-01\", \"temp\": 10}, {\"id\": 2, \"day\": \"2015-01-02\", \"temp\": 25}, {\"id\": 3, \"day\": \"2015-01-03\", \"temp\": 20}, {\"id\": 4, \"day\": \"2015-01-04\", \"temp\": 30}]",
+          "output": "[2, 4]",
+          "explanation": "Jan 2 (25 > 10) and Jan 4 (30 > 20)."
+        },
+        {
+          "input": "rows = [{\"id\": 1, \"day\": \"2026-01-01\", \"temp\": 5}, {\"id\": 2, \"day\": \"2026-01-03\", \"temp\": 9}]",
+          "output": "[]",
+          "explanation": "Jan 3 has no Jan 2 to compare with."
+        }
+      ],
+      "constraints": [
+        "1 ≤ rows.length ≤ 10⁵",
+        "days distinct"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "warmerDays",
+        "py": "warmer_days"
+      },
+      "params": [
+        "rows"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function warmerDays(rows) {\n  \n}\n",
+        "py": "def warmer_days(rows):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "day": "2015-01-01",
+                  "temp": 10
+                },
+                {
+                  "id": 2,
+                  "day": "2015-01-02",
+                  "temp": 25
+                },
+                {
+                  "id": 3,
+                  "day": "2015-01-03",
+                  "temp": 20
+                },
+                {
+                  "id": 4,
+                  "day": "2015-01-04",
+                  "temp": 30
+                }
+              ]
+            ],
+            "expected": [
+              2,
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "day": "2026-01-01",
+                  "temp": 5
+                },
+                {
+                  "id": 2,
+                  "day": "2026-01-03",
+                  "temp": 9
+                }
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                {
+                  "id": 7,
+                  "day": "2024-03-01",
+                  "temp": 3
+                },
+                {
+                  "id": 3,
+                  "day": "2024-02-29",
+                  "temp": 1
+                },
+                {
+                  "id": 5,
+                  "day": "2023-12-31",
+                  "temp": 0
+                },
+                {
+                  "id": 6,
+                  "day": "2024-01-01",
+                  "temp": -1
+                }
+              ]
+            ],
+            "expected": [
+              7
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Compare every pair of rows** for 'one day apart': O(n²) — the SQL self-join on DATEDIFF = 1.",
+          "**The turn.** Index the rows by date; for each row, compute yesterday's date and look it up directly."
+        ],
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Every pair",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Index by date, look up yesterday",
+            "time": "O(n) + the sort",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function warmerDays(rows) {\n  const day = (s) => Math.round(Date.parse(s + \"T00:00:00Z\") / 86400000);\n  const byDay = new Map(rows.map((r) => [day(r.day), r.temp]));\n  return rows.filter((r) => byDay.has(day(r.day) - 1) && r.temp > byDay.get(day(r.day) - 1)).map((r) => r.id).sort((a, b) => a - b);\n}\n",
+          "py": "from datetime import date, timedelta\n\ndef warmer_days(rows):\n    by_day = {date.fromisoformat(r[\"day\"]): r[\"temp\"] for r in rows}\n    out = []\n    for r in rows:\n        y = date.fromisoformat(r[\"day\"]) - timedelta(days=1)\n        if y in by_day and r[\"temp\"] > by_day[y]:\n            out.append(r[\"id\"])\n    return sorted(out)\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A weather table holds `{ id, day, temp }`, where `day` is an ISO date like \"2026-01-03\". Rows aren't in date order and some days are missing. The almanac wants the ids of days warmer than the calendar day right before them (a missing yesterday doesn't count)."
+      ],
+      "teach": {
+        "learn": "Dates are values with arithmetic: 'the previous day' is a computed key, not 'the previous row' — rows can be missing or out of order.",
+        "realWorld": [
+          "Day-over-day metrics, retention (did they come back the next day?), and anomaly checks in time series."
+        ],
+        "foundations": "Converting a date to a day number makes 'yesterday' = n − 1; leap days and month ends are handled by the calendar arithmetic, not by string tricks."
+      },
+      "concepts": [
+        "sql-and-databases"
+      ],
+      "covers": [
+        "rising-temperature",
+        "game-play-analysis-iv",
+        "average-time-of-process-per-machine"
+      ]
+    },
+    {
+      "id": "swap-neighbouring-seats",
+      "n": 155,
+      "title": "Swap neighbouring seats",
+      "alsoKnownAs": "Exchange Seats",
+      "leetcode": "exchange-seats",
+      "difficulty": "medium",
+      "pattern": "sql-and-databases",
+      "statement": [
+        "Write `swapSeats(seats)`: return the student names in seat order (by id) after the swap."
+      ],
+      "examples": [
+        {
+          "input": "seats = [{\"id\": 1, \"student\": \"Abbot\"}, {\"id\": 2, \"student\": \"Doris\"}, {\"id\": 3, \"student\": \"Emerson\"}, {\"id\": 4, \"student\": \"Green\"}, {\"id\": 5, \"student\": \"Jeames\"}]",
+          "output": "[\"Doris\", \"Abbot\", \"Green\", \"Emerson\", \"Jeames\"]",
+          "explanation": "Pairs swap; Jeames (seat 5) stays."
+        },
+        {
+          "input": "seats = [{\"id\": 1, \"student\": \"Solo\"}]",
+          "output": "[\"Solo\"]",
+          "explanation": "One student."
+        }
+      ],
+      "constraints": [
+        "1 ≤ seats.length ≤ 10⁵",
+        "ids are 1 … n"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "swapSeats",
+        "py": "swap_seats"
+      },
+      "params": [
+        "seats"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function swapSeats(seats) {\n  \n}\n",
+        "py": "def swap_seats(seats):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "student": "Abbot"
+                },
+                {
+                  "id": 2,
+                  "student": "Doris"
+                },
+                {
+                  "id": 3,
+                  "student": "Emerson"
+                },
+                {
+                  "id": 4,
+                  "student": "Green"
+                },
+                {
+                  "id": 5,
+                  "student": "Jeames"
+                }
+              ]
+            ],
+            "expected": [
+              "Doris",
+              "Abbot",
+              "Green",
+              "Emerson",
+              "Jeames"
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "student": "Solo"
+                }
+              ]
+            ],
+            "expected": [
+              "Solo"
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                {
+                  "id": 2,
+                  "student": "B"
+                },
+                {
+                  "id": 1,
+                  "student": "A"
+                }
+              ]
+            ],
+            "expected": [
+              "B",
+              "A"
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 3,
+                  "student": "C"
+                },
+                {
+                  "id": 1,
+                  "student": "A"
+                },
+                {
+                  "id": 4,
+                  "student": "D"
+                },
+                {
+                  "id": 2,
+                  "student": "B"
+                }
+              ]
+            ],
+            "expected": [
+              "B",
+              "A",
+              "D",
+              "C"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Compute each seat's new id instead of moving names: odd ids move to id + 1 (unless it's the last seat), even ids to id − 1. Then read the names in new-id order — in SQL a `CASE` on `id % 2`, then `ORDER BY`."
+        ],
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "A CASE on the id's parity, then order",
+            "time": "O(n log n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function swapSeats(seats) {\n  const n = seats.length;\n  const moved = seats.map((r) => [r.id % 2 ? (r.id === n ? r.id : r.id + 1) : r.id - 1, r.student]);\n  return moved.sort((a, b) => a[0] - b[0]).map((x) => x[1]);\n}\n",
+          "py": "def swap_seats(seats):\n    n = len(seats)\n    moved = [((r[\"id\"] if r[\"id\"] == n else r[\"id\"] + 1) if r[\"id\"] % 2 else r[\"id\"] - 1, r[\"student\"]) for r in seats]\n    return [name for _, name in sorted(moved)]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A seating table lists `{ id, student }` with ids 1, 2, 3 … A teacher swaps every pair of neighbours: 1 ↔ 2, 3 ↔ 4, … With an odd number of students, the last one stays put."
+      ],
+      "teach": {
+        "learn": "Rearranging rows is often re-keying them: compute the new position with arithmetic (CASE / MOD), then sort — no row-by-row moves.",
+        "realWorld": [
+          "Re-pairing schedules, swapping columns or keys in migrations, and reordering exports."
+        ],
+        "foundations": "The mapping id → new id is a bijection on 1 … n (pairs swap, a final odd seat is fixed), so sorting by new id lists every student exactly once."
+      },
+      "concepts": [
+        "sql-and-databases",
+        "simulation"
+      ],
+      "covers": [
+        "exchange-seats",
+        "swap-salary",
+        "tree-node"
+      ]
+    },
+    {
+      "id": "words-that-come-up-most",
+      "n": 156,
+      "title": "The words that come up most",
+      "alsoKnownAs": "Word Frequency",
+      "leetcode": "word-frequency",
+      "difficulty": "easy",
+      "pattern": "shell-scripting",
+      "statement": [
+        "Write `wordCounts(text)`: words are runs of non-space characters. Return `[word, count]` pairs, by count descending, then by word."
+      ],
+      "examples": [
+        {
+          "input": "text = \"the day is sunny the the\\nthe sunny is is\"",
+          "output": "[[\"the\", 4], [\"is\", 3], [\"sunny\", 2], [\"day\", 1]]",
+          "explanation": "the ×4, is ×3, sunny ×2, day ×1."
+        },
+        {
+          "input": "text = \"a  b\\n\\nb\"",
+          "output": "[[\"b\", 2], [\"a\", 1]]",
+          "explanation": "Spaces and line breaks both separate words."
+        }
+      ],
+      "constraints": [
+        "0 ≤ text.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "wordCounts",
+        "py": "word_counts"
+      },
+      "params": [
+        "text"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function wordCounts(text) {\n  \n}\n",
+        "py": "def word_counts(text):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              "the day is sunny the the\nthe sunny is is"
+            ],
+            "expected": [
+              [
+                "the",
+                4
+              ],
+              [
+                "is",
+                3
+              ],
+              [
+                "sunny",
+                2
+              ],
+              [
+                "day",
+                1
+              ]
+            ]
+          },
+          {
+            "args": [
+              "a  b\n\nb"
+            ],
+            "expected": [
+              [
+                "b",
+                2
+              ],
+              [
+                "a",
+                1
+              ]
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              ""
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              "x"
+            ],
+            "expected": [
+              [
+                "x",
+                1
+              ]
+            ]
+          },
+          {
+            "args": [
+              "b a c a b a"
+            ],
+            "expected": [
+              [
+                "a",
+                3
+              ],
+              [
+                "b",
+                2
+              ],
+              [
+                "c",
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "The pipeline's steps, in code: split on whitespace (`tr -s ' ' '\\n'`), count each word (`sort | uniq -c`), sort by count then word (`sort -rn`)."
+        ],
+        "time": "O(n + u log u)",
+        "space": "O(u)",
+        "walk": [
+          {
+            "name": "Split, count, sort",
+            "time": "O(n + u log u)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function wordCounts(text) {\n  const count = new Map();\n  for (const w of text.split(/\\s+/)) if (w) count.set(w, (count.get(w) || 0) + 1);\n  return [...count].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));\n}\n",
+          "py": "def word_counts(text):\n    count = {}\n    for w in text.split():\n        count[w] = count.get(w, 0) + 1\n    return [[w, c] for w, c in sorted(count.items(), key=lambda x: (-x[1], x[0]))]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An ops engineer would normally pipe a log through `tr | sort | uniq -c | sort -rn`. The job now runs where there is no shell. Given the text, list each word with how many times it appears, most frequent first (ties alphabetical)."
+      ],
+      "teach": {
+        "learn": "A shell pipeline is a chain of small transforms — split, count, sort; the same chain in code is a map of counts and one sort.",
+        "realWorld": [
+          "Log analysis, top error messages, keyword frequency in support tickets, and quick corpus statistics."
+        ],
+        "foundations": "Counting with a hash map is O(n); sorting the u distinct words is O(u log u). A stable multi-key sort (count desc, word asc) gives a deterministic order."
+      },
+      "concepts": [
+        "shell-scripting",
+        "arrays-and-hashing",
+        "sorting"
+      ],
+      "covers": [
+        "word-frequency"
+      ]
+    },
+    {
+      "id": "turn-the-table-sideways",
+      "n": 157,
+      "title": "Turn the table sideways",
+      "alsoKnownAs": "Transpose File",
+      "leetcode": "transpose-file",
+      "difficulty": "medium",
+      "pattern": "shell-scripting",
+      "statement": [
+        "Write `transposeLines(lines)`: return the transposed lines, fields joined by single spaces."
+      ],
+      "examples": [
+        {
+          "input": "lines = [\"name age\", \"alice 21\", \"ryan 30\"]",
+          "output": "[\"name alice ryan\", \"age 21 30\"]",
+          "explanation": "The name column becomes the first line."
+        },
+        {
+          "input": "lines = [\"a b c\"]",
+          "output": "[\"a\", \"b\", \"c\"]",
+          "explanation": "One line becomes one field per line."
+        }
+      ],
+      "constraints": [
+        "1 ≤ lines.length ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "transposeLines",
+        "py": "transpose_lines"
+      },
+      "params": [
+        "lines"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function transposeLines(lines) {\n  \n}\n",
+        "py": "def transpose_lines(lines):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                "name age",
+                "alice 21",
+                "ryan 30"
+              ]
+            ],
+            "expected": [
+              "name alice ryan",
+              "age 21 30"
+            ]
+          },
+          {
+            "args": [
+              [
+                "a b c"
+              ]
+            ],
+            "expected": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                "x",
+                "y",
+                "z"
+              ]
+            ],
+            "expected": [
+              "x y z"
+            ]
+          },
+          {
+            "args": [
+              [
+                "1 2",
+                "3 4",
+                "5 6",
+                "7 8"
+              ]
+            ],
+            "expected": [
+              "1 3 5 7",
+              "2 4 6 8"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Split each line into fields; field c of every line, in line order, makes output line c (awk keeps an array per column and prints them at END)."
+        ],
+        "time": "O(total fields)",
+        "space": "O(total fields)",
+        "walk": [
+          {
+            "name": "A list per column, joined at the end",
+            "time": "O(total fields)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function transposeLines(lines) {\n  const cols = [];\n  for (const line of lines) line.split(\" \").forEach((f, c) => (cols[c] ||= []).push(f));\n  return cols.map((c) => c.join(\" \"));\n}\n",
+          "py": "def transpose_lines(lines):\n    rows = [l.split(\" \") for l in lines]\n    return [\" \".join(col) for col in zip(*rows)]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A report tool exports a table as lines of space-separated fields, one record per line. A downstream system wants the fields as rows instead — the first line made of every record's first field, and so on. Every line has the same number of fields."
+      ],
+      "teach": {
+        "learn": "Transposing is re-indexing: cell (r, c) moves to (c, r). Streaming tools must buffer the whole input, because the first output line needs the last input line.",
+        "realWorld": [
+          "Pivoting CSV exports, reshaping sensor dumps, and converting row-oriented to column-oriented formats (Parquet, Arrow)."
+        ],
+        "foundations": "For an r × c grid the transpose is c × r with Tᵢⱼ = Aⱼᵢ; it is its own inverse."
+      },
+      "concepts": [
+        "shell-scripting",
+        "matrix-and-grids"
+      ],
+      "covers": [
+        "transpose-file"
+      ]
+    },
+    {
+      "id": "lines-that-are-phone-numbers",
+      "n": 158,
+      "title": "Lines that are phone numbers",
+      "alsoKnownAs": "Valid Phone Numbers",
+      "leetcode": "valid-phone-numbers",
+      "difficulty": "easy",
+      "pattern": "shell-scripting",
+      "statement": [
+        "Write `validPhones(lines)`: return the lines that are exactly `(xxx) xxx-xxxx` or `xxx-xxx-xxxx`, where each x is a digit."
+      ],
+      "examples": [
+        {
+          "input": "lines = [\"987-123-4567\", \"123 456 7890\", \"(123) 456-7890\"]",
+          "output": "[\"987-123-4567\", \"(123) 456-7890\"]",
+          "explanation": "The middle line has the wrong grouping."
+        },
+        {
+          "input": "lines = [\"(12) 345-6789\", \"1234567890\"]",
+          "output": "[]",
+          "explanation": "Nothing fits."
+        }
+      ],
+      "constraints": [
+        "0 ≤ lines.length ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "validPhones",
+        "py": "valid_phones"
+      },
+      "params": [
+        "lines"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function validPhones(lines) {\n  \n}\n",
+        "py": "def valid_phones(lines):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                "987-123-4567",
+                "123 456 7890",
+                "(123) 456-7890"
+              ]
+            ],
+            "expected": [
+              "987-123-4567",
+              "(123) 456-7890"
+            ]
+          },
+          {
+            "args": [
+              [
+                "(12) 345-6789",
+                "1234567890"
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                "000-000-0000",
+                "(999) 999-9999 ",
+                "(999) 999-9999",
+                "999-9999-999"
+              ]
+            ],
+            "expected": [
+              "000-000-0000",
+              "(999) 999-9999"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Each allowed shape is a tiny machine: read character by character, digit where a digit must be, the exact punctuation elsewhere, nothing extra at the end. A regular expression writes that machine in one line: `^(\\(\\d{3}\\) |\\d{3}-)\\d{3}-\\d{4}$`."
+        ],
+        "time": "O(total characters)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Match each line against the two shapes",
+            "time": "O(total characters)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function validPhones(lines) {\n  return lines.filter((l) => /^(\\(\\d{3}\\) |\\d{3}-)\\d{3}-\\d{4}$/.test(l));\n}\n",
+          "py": "import re\n\ndef valid_phones(lines):\n    pat = re.compile(r\"(\\(\\d{3}\\) |\\d{3}-)\\d{3}-\\d{4}\")\n    return [l for l in lines if pat.fullmatch(l)]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A contacts export has one phone number per line, typed by hand. The importer only accepts two shapes — `(123) 456-7890` and `123-456-7890` — and wants the lines that already fit, unchanged and in order (what `grep -E` would print)."
+      ],
+      "teach": {
+        "learn": "A regular expression is a compact description of a finite-state machine; anchoring it (^ … $) means the whole line must match, not just part of it.",
+        "realWorld": [
+          "Input validation in forms and imports, log filtering with grep, and data cleaning before loading."
+        ],
+        "foundations": "Regular languages are exactly those recognised by finite automata; ^…$ anchors stop a partial match counting as a whole-line match."
+      },
+      "concepts": [
+        "shell-scripting",
+        "state-machines-and-parsing"
+      ],
+      "covers": [
+        "valid-phone-numbers",
+        "tenth-line"
+      ]
+    },
+    {
+      "id": "clean-the-signup-export",
+      "n": 159,
+      "title": "Clean the signup export",
+      "alsoKnownAs": "the pandas basics (select, drop, fill, rename, new column)",
+      "leetcode": "drop-duplicate-rows",
+      "difficulty": "easy",
+      "pattern": "data-wrangling",
+      "statement": [
+        "Write `cleanSignups(rows)`: apply those steps in that order and return `[name, email, tickets, owed]` for each remaining row, in the original order. Missing values are `null`."
+      ],
+      "examples": [
+        {
+          "input": "rows = [{\"name\": \"Ann\", \"email\": \"a@x\", \"tickets\": 2, \"price\": 10}, {\"name\": null, \"email\": \"n@x\", \"tickets\": 1, \"price\": 10}, {\"name\": \"Bo\", \"email\": \"b@x\", \"tickets\": null, \"price\": 10}, {\"name\": \"Ann\", \"email\": \"a@x\", \"tickets\": 5, \"price\": 10}]",
+          "output": "[[\"Ann\", \"a@x\", 2, 20], [\"Bo\", \"b@x\", 0, 0]]",
+          "explanation": "The nameless row goes; Ann's second signup goes; Bo's missing tickets count as 0."
+        },
+        {
+          "input": "rows = [{\"name\": \"Cy\", \"email\": \"c@x\", \"tickets\": 1, \"price\": 25}]",
+          "output": "[[\"Cy\", \"c@x\", 1, 25]]",
+          "explanation": "Nothing to clean."
+        }
+      ],
+      "constraints": [
+        "0 ≤ rows.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "cleanSignups",
+        "py": "clean_signups"
+      },
+      "params": [
+        "rows"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function cleanSignups(rows) {\n  \n}\n",
+        "py": "def clean_signups(rows):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "name": "Ann",
+                  "email": "a@x",
+                  "tickets": 2,
+                  "price": 10
+                },
+                {
+                  "name": null,
+                  "email": "n@x",
+                  "tickets": 1,
+                  "price": 10
+                },
+                {
+                  "name": "Bo",
+                  "email": "b@x",
+                  "tickets": null,
+                  "price": 10
+                },
+                {
+                  "name": "Ann",
+                  "email": "a@x",
+                  "tickets": 5,
+                  "price": 10
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "Ann",
+                "a@x",
+                2,
+                20
+              ],
+              [
+                "Bo",
+                "b@x",
+                0,
+                0
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "name": "Cy",
+                  "email": "c@x",
+                  "tickets": 1,
+                  "price": 25
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "Cy",
+                "c@x",
+                1,
+                25
+              ]
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                {
+                  "name": null,
+                  "email": "a@x",
+                  "tickets": 3,
+                  "price": 5
+                },
+                {
+                  "name": "Late",
+                  "email": "a@x",
+                  "tickets": 4,
+                  "price": 5
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "Late",
+                "a@x",
+                4,
+                20
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Each step is one pass over the rows, the way a data frame chains them: filter (dropna on name), map (fillna on tickets), de-duplicate on a key (drop_duplicates keeping the first), derive a column. Order matters: de-duplicating before dropping nameless rows would keep a different 'first'."
+        ],
+        "time": "O(n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Filter → fill → de-duplicate → derive",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function cleanSignups(rows) {\n  const seen = new Set(), out = [];\n  for (const r of rows) {\n    if (r.name === null) continue;\n    const tickets = r.tickets === null ? 0 : r.tickets;\n    if (seen.has(r.email)) continue;\n    seen.add(r.email);\n    out.push([r.name, r.email, tickets, tickets * r.price]);\n  }\n  return out;\n}\n",
+          "py": "def clean_signups(rows):\n    seen, out = set(), []\n    for r in rows:\n        if r[\"name\"] is None:\n            continue\n        tickets = 0 if r[\"tickets\"] is None else r[\"tickets\"]\n        if r[\"email\"] in seen:\n            continue\n        seen.add(r[\"email\"])\n        out.append([r[\"name\"], r[\"email\"], tickets, tickets * r[\"price\"]])\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An events team exports signups as rows `{ name, email, tickets, price }`. Before the finance hand-off it must: drop rows with no name; treat a missing ticket count as 0; keep only the first row for each email; and add the amount owed (tickets × price)."
+      ],
+      "teach": {
+        "learn": "Data cleaning is a pipeline of row filters, column fills, key-based de-duplication and derived columns — and the order of the steps changes the result.",
+        "realWorld": [
+          "ETL jobs, finance and CRM hand-offs, and preparing training data for models."
+        ],
+        "foundations": "Each step is a pure function from table to table, so a chain is their composition; de-duplication with 'keep first' depends on row order, so it isn't commutative with filtering."
+      },
+      "concepts": [
+        "data-wrangling",
+        "arrays-and-hashing"
+      ],
+      "covers": [
+        "create-a-dataframe-from-list",
+        "get-the-size-of-a-dataframe",
+        "display-the-first-three-rows",
+        "select-data",
+        "create-a-new-column",
+        "drop-duplicate-rows",
+        "drop-missing-data",
+        "modify-columns",
+        "rename-columns",
+        "change-data-type",
+        "fill-missing-data",
+        "method-chaining"
+      ]
+    },
+    {
+      "id": "cities-across-months-down",
+      "n": 160,
+      "title": "Cities across, months down",
+      "alsoKnownAs": "Reshape Data: Pivot",
+      "leetcode": "reshape-data-pivot",
+      "difficulty": "medium",
+      "pattern": "data-wrangling",
+      "statement": [
+        "Write `pivotWide(rows)`: return a header row `[\"month\", …cities sorted]`, then one row per month (sorted) with that month's temperature for each city, or `null`."
+      ],
+      "examples": [
+        {
+          "input": "rows = [{\"city\": \"Jacksonville\", \"month\": \"January\", \"temp\": 13}, {\"city\": \"Jacksonville\", \"month\": \"February\", \"temp\": 23}, {\"city\": \"ElPaso\", \"month\": \"January\", \"temp\": 20}, {\"city\": \"ElPaso\", \"month\": \"February\", \"temp\": 6}]",
+          "output": "[[\"month\", \"ElPaso\", \"Jacksonville\"], [\"February\", 6, 23], [\"January\", 20, 13]]",
+          "explanation": "Two cities × two months."
+        },
+        {
+          "input": "rows = [{\"city\": \"Oslo\", \"month\": \"02\", \"temp\": -4}, {\"city\": \"Lima\", \"month\": \"01\", \"temp\": 24}, {\"city\": \"Oslo\", \"month\": \"01\", \"temp\": -6}]",
+          "output": "[[\"month\", \"Lima\", \"Oslo\"], [\"01\", 24, -6], [\"02\", null, -4]]",
+          "explanation": "Lima has no reading for February."
+        }
+      ],
+      "constraints": [
+        "0 ≤ rows.length ≤ 10⁵",
+        "each (city, month) at most once"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "pivotWide",
+        "py": "pivot_wide"
+      },
+      "params": [
+        "rows"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function pivotWide(rows) {\n  \n}\n",
+        "py": "def pivot_wide(rows):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "city": "Jacksonville",
+                  "month": "January",
+                  "temp": 13
+                },
+                {
+                  "city": "Jacksonville",
+                  "month": "February",
+                  "temp": 23
+                },
+                {
+                  "city": "ElPaso",
+                  "month": "January",
+                  "temp": 20
+                },
+                {
+                  "city": "ElPaso",
+                  "month": "February",
+                  "temp": 6
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "month",
+                "ElPaso",
+                "Jacksonville"
+              ],
+              [
+                "February",
+                6,
+                23
+              ],
+              [
+                "January",
+                20,
+                13
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "city": "Oslo",
+                  "month": "02",
+                  "temp": -4
+                },
+                {
+                  "city": "Lima",
+                  "month": "01",
+                  "temp": 24
+                },
+                {
+                  "city": "Oslo",
+                  "month": "01",
+                  "temp": -6
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "month",
+                "Lima",
+                "Oslo"
+              ],
+              [
+                "01",
+                24,
+                -6
+              ],
+              [
+                "02",
+                null,
+                -4
+              ]
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              []
+            ],
+            "expected": [
+              [
+                "month"
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "city": "A",
+                  "month": "m",
+                  "temp": 1
+                }
+              ]
+            ],
+            "expected": [
+              [
+                "month",
+                "A"
+              ],
+              [
+                "m",
+                1
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Look up each (month, city) cell** in the rows: O(months · cities · n).",
+          "**The turn.** One pass putting each reading into a map keyed by month then city; then emit the header and each month's row in sorted order, `null` where a cell is empty. Melting is the reverse: one output row per filled cell."
+        ],
+        "time": "O(n + months · cities)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Look up every cell",
+            "time": "O(m · c · n)",
+            "line": ""
+          },
+          {
+            "name": "A month → city → value map, then emit",
+            "time": "O(n + m · c)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function pivotWide(rows) {\n  const grid = new Map(), cities = new Set();\n  for (const r of rows) { cities.add(r.city); if (!grid.has(r.month)) grid.set(r.month, new Map()); grid.get(r.month).set(r.city, r.temp); }\n  const cs = [...cities].sort(), months = [...grid.keys()].sort();\n  return [[\"month\", ...cs], ...months.map((m) => [m, ...cs.map((c) => (grid.get(m).has(c) ? grid.get(m).get(c) : null))])];\n}\n",
+          "py": "def pivot_wide(rows):\n    grid, cities = {}, set()\n    for r in rows:\n        cities.add(r[\"city\"])\n        grid.setdefault(r[\"month\"], {})[r[\"city\"]] = r[\"temp\"]\n    cs = sorted(cities)\n    out = [[\"month\"] + cs]\n    for m in sorted(grid):\n        out.append([m] + [grid[m].get(c) for c in cs])\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A climate dataset is 'long': one row per `{ city, month, temp }`. A chart wants it 'wide': one row per month, one column per city. Cities and months are text; a missing combination should show `null`."
+      ],
+      "teach": {
+        "learn": "Pivot (long → wide) and melt (wide → long) are inverse reshapes: the same facts, keyed by (row label, column label) or by one row per fact.",
+        "realWorld": [
+          "Spreadsheet pivot tables, charting libraries' wide format, feature matrices for ML, and tidy-data pipelines."
+        ],
+        "foundations": "A long table is a sparse map (month, city) → value; the wide table is its dense matrix with null for absent keys. Melting the pivot recovers the original rows (minus the nulls)."
+      },
+      "concepts": [
+        "data-wrangling",
+        "arrays-and-hashing",
+        "sorting"
+      ],
+      "covers": [
+        "reshape-data-pivot",
+        "reshape-data-melt",
+        "reshape-data-concatenate"
+      ]
+    },
+    {
+      "id": "unpack-the-nested-boxes",
+      "n": 161,
+      "title": "Unpack the nested boxes",
+      "alsoKnownAs": "Flatten Deeply Nested Array",
+      "leetcode": "flatten-deeply-nested-array",
+      "difficulty": "medium",
+      "pattern": "functions-and-closures",
+      "statement": [
+        "Write `unpack(items, depth)`: replace each nested list with its contents, as long as it is nested at most `depth` levels inside `items`. `depth = 0` returns `items` unchanged."
+      ],
+      "examples": [
+        {
+          "input": "items = [1, [2, [3]], 4], depth = 1",
+          "output": "[1, 2, [3], 4]",
+          "explanation": "One level: [1, 2, [3]] inside opens, [3] stays."
+        },
+        {
+          "input": "items = [1, [2, [3]], 4], depth = 0",
+          "output": "[1, [2, [3]], 4]",
+          "explanation": "Depth 0 changes nothing."
+        }
+      ],
+      "constraints": [
+        "0 ≤ total values ≤ 10⁵",
+        "0 ≤ depth ≤ 1000"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "unpack",
+        "py": "unpack"
+      },
+      "params": [
+        "items",
+        "depth"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function unpack(items, depth) {\n  \n}\n",
+        "py": "def unpack(items, depth):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                [
+                  2,
+                  [
+                    3
+                  ]
+                ],
+                4
+              ],
+              1
+            ],
+            "expected": [
+              1,
+              2,
+              [
+                3
+              ],
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                [
+                  2,
+                  [
+                    3
+                  ]
+                ],
+                4
+              ],
+              0
+            ],
+            "expected": [
+              1,
+              [
+                2,
+                [
+                  3
+                ]
+              ],
+              4
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  1,
+                  [
+                    2,
+                    [
+                      3,
+                      [
+                        4
+                      ]
+                    ]
+                  ]
+                ]
+              ],
+              10
+            ],
+            "expected": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "args": [
+              [],
+              3
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                [
+                  []
+                ],
+                [
+                  [
+                    1
+                  ]
+                ],
+                2
+              ],
+              1
+            ],
+            "expected": [
+              [],
+              [
+                1
+              ],
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                0,
+                [
+                  1,
+                  2,
+                  3
+                ],
+                [
+                  4,
+                  5,
+                  6
+                ],
+                [
+                  7,
+                  [
+                    8,
+                    9,
+                    10
+                  ],
+                  [
+                    11,
+                    12
+                  ]
+                ],
+                [
+                  13,
+                  14,
+                  15
+                ]
+              ],
+              2
+            ],
+            "expected": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              14,
+              15
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Open one level at a time**, depth times: O(depth · n).",
+          "**The turn.** Walk the boxes once, carrying how deep you are: a list met at depth < `depth` is opened (walk into it one level deeper), otherwise copied as it is. Each value is touched once."
+        ],
+        "time": "O(n)",
+        "space": "O(nesting)",
+        "walk": [
+          {
+            "name": "One level per pass",
+            "time": "O(depth · n)",
+            "line": ""
+          },
+          {
+            "name": "One walk, carrying the depth",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function unpack(items, depth) {\n  const out = [];\n  const walk = (list, d) => {\n    for (const x of list) {\n      if (Array.isArray(x) && d < depth) walk(x, d + 1);\n      else out.push(x);\n    }\n  };\n  walk(items, 0);\n  return out;\n}\n",
+          "py": "def unpack(items, depth):\n    out = []\n    def walk(lst, d):\n        for x in lst:\n            if isinstance(x, list) and d < depth:\n                walk(x, d + 1)\n            else:\n                out.append(x)\n    walk(items, 0)\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A warehouse's packing data nests boxes inside boxes as lists inside lists. For a pick list the warehouse wants the contents unpacked — but only `depth` levels deep, so that pallets (deeper boxes) stay packed."
+      ],
+      "teach": {
+        "learn": "Nested lists are trees; flattening is a depth-first walk that carries a parameter (here, the remaining depth) down the call.",
+        "realWorld": [
+          "Normalising API payloads, flattening nested menus or comment threads, and unpacking configuration overlays."
+        ],
+        "foundations": "Each list element is visited exactly once, so the cost is linear in the total number of values and lists; recursion depth is bounded by the nesting."
+      },
+      "concepts": [
+        "functions-and-closures",
+        "trees-and-tree-traversal"
+      ],
+      "covers": [
+        "flatten-deeply-nested-array",
+        "nested-array-generator",
+        "chunk-array",
+        "array-prototype-last",
+        "snail-traversal"
+      ]
+    },
+    {
+      "id": "same-settings-file",
+      "n": 162,
+      "title": "The same settings file?",
+      "alsoKnownAs": "JSON Deep Equal",
+      "leetcode": "json-deep-equal",
+      "difficulty": "medium",
+      "pattern": "functions-and-closures",
+      "statement": [
+        "Write `sameSettings(a, b)`: return whether two JSON values are deeply equal — same type; objects with the same keys and deeply equal values; lists of the same length with deeply equal items in order; equal numbers, strings, booleans or both `null`."
+      ],
+      "examples": [
+        {
+          "input": "a = {\"x\": 1, \"y\": 2}, b = {\"y\": 2, \"x\": 1}",
+          "output": "true",
+          "explanation": "Key order differs; the content is the same."
+        },
+        {
+          "input": "a = [1, 2], b = [2, 1]",
+          "output": "false",
+          "explanation": "A list's order matters."
+        }
+      ],
+      "constraints": [
+        "values are valid JSON"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "sameSettings",
+        "py": "same_settings"
+      },
+      "params": [
+        "a",
+        "b"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function sameSettings(a, b) {\n  \n}\n",
+        "py": "def same_settings(a, b):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              {
+                "x": 1,
+                "y": 2
+              },
+              {
+                "y": 2,
+                "x": 1
+              }
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "expected": false
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              {
+                "a": [
+                  1,
+                  {
+                    "b": null
+                  }
+                ]
+              },
+              {
+                "a": [
+                  1,
+                  {
+                    "b": null
+                  }
+                ]
+              }
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              1,
+              "1"
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              {},
+              []
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              {
+                "a": 1
+              },
+              {
+                "a": 1,
+                "b": 2
+              }
+            ],
+            "expected": false
+          },
+          {
+            "args": [
+              null,
+              null
+            ],
+            "expected": true
+          },
+          {
+            "args": [
+              {
+                "k": [
+                  true,
+                  false
+                ]
+              },
+              {
+                "k": [
+                  true,
+                  false,
+                  false
+                ]
+              }
+            ],
+            "expected": false
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Compare structurally: first the kind of value (null, list, object, or a scalar); scalars compare directly; lists compare item by item; objects compare their key sets, then each key's values — recursively."
+        ],
+        "time": "O(size)",
+        "space": "O(depth)",
+        "walk": [
+          {
+            "name": "Compare by kind, recurse into lists and objects",
+            "time": "O(size)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function sameSettings(a, b) {\n  if (a === null || b === null || typeof a !== \"object\" || typeof b !== \"object\") return a === b;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  if (Array.isArray(a)) return a.length === b.length && a.every((x, i) => sameSettings(x, b[i]));\n  const ka = Object.keys(a), kb = Object.keys(b);\n  return ka.length === kb.length && ka.every((k) => Object.prototype.hasOwnProperty.call(b, k) && sameSettings(a[k], b[k]));\n}\n",
+          "py": "def same_settings(a, b):\n    if isinstance(a, bool) or isinstance(b, bool):\n        return type(a) is type(b) and a == b\n    if isinstance(a, list) and isinstance(b, list):\n        return len(a) == len(b) and all(same_settings(x, y) for x, y in zip(a, b))\n    if isinstance(a, dict) and isinstance(b, dict):\n        return a.keys() == b.keys() and all(same_settings(a[k], b[k]) for k in a)\n    if type(a) is not type(b) and not (isinstance(a, (int, float)) and isinstance(b, (int, float))):\n        return False\n    return a == b\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A deployment tool must decide whether two JSON settings files say the same thing. Key order doesn't matter in an object, but order does matter in a list, and `1` is not `\"1\"`."
+      ],
+      "teach": {
+        "learn": "Deep equality is a recursive walk over two trees at once, with a rule per kind of node — and the rules (objects unordered, lists ordered, no type coercion) are the specification.",
+        "realWorld": [
+          "Config drift detection, snapshot tests, change detection in UI state, and caching by value."
+        ],
+        "foundations": "Two JSON values are equal iff their canonical forms (objects with sorted keys) are equal; the recursive comparison computes that without building strings, stopping at the first difference."
+      },
+      "concepts": [
+        "functions-and-closures",
+        "trees-and-tree-traversal"
+      ],
+      "covers": [
+        "json-deep-equal",
+        "differences-between-two-objects",
+        "is-object-empty",
+        "compact-object",
+        "deep-object-filter",
+        "undefined-to-null",
+        "convert-object-to-json-string",
+        "convert-json-string-to-object",
+        "make-object-immutable",
+        "immutability-helper",
+        "deep-merge-of-two-objects"
+      ]
+    },
+    {
+      "id": "merge-two-exports-by-id",
+      "n": 163,
+      "title": "Merge two exports by id",
+      "alsoKnownAs": "Join Two Arrays by ID",
+      "leetcode": "join-two-arrays-by-id",
+      "difficulty": "medium",
+      "pattern": "functions-and-closures",
+      "statement": [
+        "Write `mergeById(a, b)`: return the merged records sorted by `id`, each as a list of `[field, value]` pairs sorted by field name (so field order never matters)."
+      ],
+      "examples": [
+        {
+          "input": "a = [{\"id\": 1, \"x\": 1, \"y\": 1}, {\"id\": 2, \"x\": 9}], b = [{\"id\": 1, \"y\": 5, \"z\": 3}, {\"id\": 3, \"x\": 0}]",
+          "output": "[[[\"id\", 1], [\"x\", 1], [\"y\", 5], [\"z\", 3]], [[\"id\", 2], [\"x\", 9]], [[\"id\", 3], [\"x\", 0]]]",
+          "explanation": "id 1 has fields from both, b's y wins."
+        },
+        {
+          "input": "a = [{\"id\": 2, \"a\": \"p\"}], b = [{\"id\": 1, \"a\": \"q\"}]",
+          "output": "[[[\"a\", \"q\"], [\"id\", 1]], [[\"a\", \"p\"], [\"id\", 2]]]",
+          "explanation": "No overlap: both kept."
+        }
+      ],
+      "constraints": [
+        "0 ≤ a.length, b.length ≤ 10⁵",
+        "ids unique within each list"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "mergeById",
+        "py": "merge_by_id"
+      },
+      "params": [
+        "a",
+        "b"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function mergeById(a, b) {\n  \n}\n",
+        "py": "def merge_by_id(a, b):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "id": 1,
+                  "x": 1,
+                  "y": 1
+                },
+                {
+                  "id": 2,
+                  "x": 9
+                }
+              ],
+              [
+                {
+                  "id": 1,
+                  "y": 5,
+                  "z": 3
+                },
+                {
+                  "id": 3,
+                  "x": 0
+                }
+              ]
+            ],
+            "expected": [
+              [
+                [
+                  "id",
+                  1
+                ],
+                [
+                  "x",
+                  1
+                ],
+                [
+                  "y",
+                  5
+                ],
+                [
+                  "z",
+                  3
+                ]
+              ],
+              [
+                [
+                  "id",
+                  2
+                ],
+                [
+                  "x",
+                  9
+                ]
+              ],
+              [
+                [
+                  "id",
+                  3
+                ],
+                [
+                  "x",
+                  0
+                ]
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 2,
+                  "a": "p"
+                }
+              ],
+              [
+                {
+                  "id": 1,
+                  "a": "q"
+                }
+              ]
+            ],
+            "expected": [
+              [
+                [
+                  "a",
+                  "q"
+                ],
+                [
+                  "id",
+                  1
+                ]
+              ],
+              [
+                [
+                  "a",
+                  "p"
+                ],
+                [
+                  "id",
+                  2
+                ]
+              ]
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [],
+              []
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 5,
+                  "n": null
+                }
+              ],
+              [
+                {
+                  "id": 5,
+                  "n": 1
+                }
+              ]
+            ],
+            "expected": [
+              [
+                [
+                  "id",
+                  5
+                ],
+                [
+                  "n",
+                  1
+                ]
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                {
+                  "id": 3,
+                  "x": 1
+                },
+                {
+                  "id": 1,
+                  "x": 2
+                }
+              ],
+              [
+                {
+                  "id": 2,
+                  "y": 3
+                },
+                {
+                  "id": 1,
+                  "y": 4
+                }
+              ]
+            ],
+            "expected": [
+              [
+                [
+                  "id",
+                  1
+                ],
+                [
+                  "x",
+                  2
+                ],
+                [
+                  "y",
+                  4
+                ]
+              ],
+              [
+                [
+                  "id",
+                  2
+                ],
+                [
+                  "y",
+                  3
+                ]
+              ],
+              [
+                [
+                  "id",
+                  3
+                ],
+                [
+                  "x",
+                  1
+                ]
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**For each id, search both lists**: O(n²).",
+          "**The turn.** Index the records by id in one map: put every record from `a`, then merge every record from `b` into the entry for its id (b's fields overwrite). Sort the ids once at the end."
+        ],
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Search both lists per id",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "One map by id, b merged over a",
+            "time": "O(n log n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function mergeById(a, b) {\n  const byId = new Map();\n  for (const r of a) byId.set(r.id, { ...r });\n  for (const r of b) byId.set(r.id, { ...(byId.get(r.id) || {}), ...r });\n  return [...byId.keys()].sort((x, y) => x - y).map((id) => {\n    const m = byId.get(id);\n    return Object.keys(m).sort().map((k) => [k, m[k]]);\n  });\n}\n",
+          "py": "def merge_by_id(a, b):\n    by_id = {}\n    for r in a:\n        by_id[r[\"id\"]] = dict(r)\n    for r in b:\n        by_id.setdefault(r[\"id\"], {}).update(r)\n    return [[[k, m[k]] for k in sorted(m)] for _, m in sorted(by_id.items())]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Two systems export customer records as `{ id, …fields }`. The merge rule: one record per id; where both systems have the id, take every field from both, and the second system wins on a field they both set. A record only one system has is kept as it is."
+      ],
+      "teach": {
+        "learn": "Joining by key is a map from key to a growing object; merge order decides who wins on conflicts. Returning sorted [field, value] pairs makes the result independent of object key order.",
+        "realWorld": [
+          "Combining CRM and billing exports, upserts into a store, merging API responses, and configuration overlays."
+        ],
+        "foundations": "A full outer join on id, with a right-biased merge on each match: m[k] = b[k] if b has k, else a[k]."
+      },
+      "concepts": [
+        "functions-and-closures",
+        "arrays-and-hashing",
+        "sorting"
+      ],
+      "covers": [
+        "join-two-arrays-by-id",
+        "group-by",
+        "sort-by",
+        "create-object-from-two-arrays",
+        "inversion-of-object",
+        "filter-elements-from-array",
+        "apply-transform-over-each-element-in-array",
+        "array-reduce-transformation",
+        "array-of-objects-to-matrix",
+        "array-wrapper",
+        "array-prototype-foreach"
+      ]
+    },
+    {
+      "id": "remember-the-answers",
+      "n": 164,
+      "title": "Remember the answers",
+      "alsoKnownAs": "Memoize",
+      "leetcode": "memoize",
+      "difficulty": "medium",
+      "pattern": "functions-and-closures",
+      "statement": [
+        "Build `Memo()`: `call(name, x)` returns the result of the named calculation on `x` — one of `square`, `double`, `inc`, `neg` — computing it only the first time that (name, x) is seen; `computed()` returns how many real computations have run."
+      ],
+      "examples": [
+        {
+          "input": "Memo() → call(\"square\", 3) → call(\"square\", 3) → computed()",
+          "output": "[null, 9, 9, 1]",
+          "explanation": "square(3) twice computes once."
+        },
+        {
+          "input": "Memo() → call(\"double\", 4) → call(\"inc\", 4) → call(\"double\", 4) → computed()",
+          "output": "[null, 8, 5, 8, 2]",
+          "explanation": "Different calculations on the same input are different entries."
+        }
+      ],
+      "constraints": [
+        "at most 10⁵ calls"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "Memo",
+        "py": "Memo"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class Memo {\n  constructor() {\n  }\n  call(name, x) {}\n  computed() {}\n}\n",
+        "py": "class Memo:\n    def __init__(self):\n        pass\n    def call(self, name, x): pass\n    def computed(self): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "Memo",
+              "call",
+              "call",
+              "computed"
+            ],
+            "args": [
+              [],
+              [
+                "square",
+                3
+              ],
+              [
+                "square",
+                3
+              ],
+              []
+            ],
+            "expected": [
+              null,
+              9,
+              9,
+              1
+            ]
+          },
+          {
+            "ops": [
+              "Memo",
+              "call",
+              "call",
+              "call",
+              "computed"
+            ],
+            "args": [
+              [],
+              [
+                "double",
+                4
+              ],
+              [
+                "inc",
+                4
+              ],
+              [
+                "double",
+                4
+              ],
+              []
+            ],
+            "expected": [
+              null,
+              8,
+              5,
+              8,
+              2
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "Memo",
+              "computed",
+              "call",
+              "call",
+              "call",
+              "call",
+              "computed"
+            ],
+            "args": [
+              [],
+              [],
+              [
+                "neg",
+                0
+              ],
+              [
+                "neg",
+                0
+              ],
+              [
+                "neg",
+                -5
+              ],
+              [
+                "square",
+                -5
+              ],
+              []
+            ],
+            "expected": [
+              null,
+              0,
+              0,
+              0,
+              5,
+              25,
+              3
+            ]
+          },
+          {
+            "ops": [
+              "Memo",
+              "call",
+              "call",
+              "call",
+              "call",
+              "call",
+              "computed"
+            ],
+            "args": [
+              [],
+              [
+                "inc",
+                1
+              ],
+              [
+                "inc",
+                2
+              ],
+              [
+                "inc",
+                1
+              ],
+              [
+                "inc",
+                2
+              ],
+              [
+                "inc",
+                3
+              ],
+              []
+            ],
+            "expected": [
+              null,
+              2,
+              3,
+              2,
+              3,
+              4,
+              3
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Keep a table from (calculation, input) to its result. A call looks the pair up first; only on a miss does it compute, store and count. (In JavaScript the same idea is a closure: a function returned with its private cache.)"
+        ],
+        "time": "O(1) per call (after the first computation)",
+        "space": "O(distinct calls)",
+        "walk": [
+          {
+            "name": "A cache keyed by (name, input)",
+            "time": "O(1) per repeat",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class Memo {\n  constructor() {\n    this.fns = { square: (x) => x * x, double: (x) => 2 * x, inc: (x) => x + 1, neg: (x) => -x };\n    this.cache = new Map();\n    this.fresh = 0;\n  }\n  call(name, x) {\n    const key = name + \":\" + x;\n    if (!this.cache.has(key)) { this.cache.set(key, this.fns[name](x)); this.fresh++; }\n    return this.cache.get(key);\n  }\n  computed() { return this.fresh; }\n}\n",
+          "py": "class Memo:\n    def __init__(self):\n        self.fns = {\"square\": lambda x: x * x, \"double\": lambda x: 2 * x, \"inc\": lambda x: x + 1, \"neg\": lambda x: -x}\n        self.cache, self.fresh = {}, 0\n    def call(self, name, x):\n        key = (name, x)\n        if key not in self.cache:\n            self.cache[key] = self.fns[name](x)\n            self.fresh += 1\n        return self.cache[key]\n    def computed(self):\n        return self.fresh\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A pricing service calls a handful of slow, pure calculations (same input, same output) thousands of times a minute. Wrap them so each distinct (calculation, input) is computed once and every repeat is answered from memory — and count the real computations so the team can see the saving."
+      ],
+      "teach": {
+        "learn": "Memoisation trades memory for time: a pure function's results are stored by their arguments, and the cache lives in a closure (or an object) that only the wrapper can see.",
+        "realWorld": [
+          "Caching API and database results, React's useMemo, compilers' and resolvers' caches, and dynamic programming top-down."
+        ],
+        "foundations": "It is only safe for pure functions (same input, same output, no side effects). The cache key must capture every argument — here the pair (name, x)."
+      },
+      "concepts": [
+        "functions-and-closures",
+        "dynamic-programming",
+        "designing-data-structures"
+      ],
+      "covers": [
+        "memoize",
+        "memoize-ii",
+        "counter",
+        "counter-ii",
+        "allow-one-function-call",
+        "create-hello-world-function",
+        "function-composition",
+        "curry",
+        "return-length-of-arguments-passed",
+        "to-be-or-not-to-be",
+        "generate-fibonacci-sequence",
+        "factorial-generator",
+        "calculator-with-method-chaining",
+        "call-function-with-custom-context",
+        "bind-function-to-context",
+        "partial-function-with-placeholders",
+        "infinite-method-object",
+        "check-if-object-instance-of-class",
+        "repeat-string",
+        "generate-circular-array-values",
+        "date-range-generator"
+      ]
+    },
+    {
+      "id": "cache-with-an-expiry",
+      "n": 165,
+      "title": "A cache with an expiry",
+      "alsoKnownAs": "Cache With Time Limit",
+      "leetcode": "cache-with-time-limit",
+      "difficulty": "medium",
+      "pattern": "functions-and-closures",
+      "statement": [
+        "Build `TtlCache()`: `set(key, value, ttl, now)` stores the value until `now + ttl` (exclusive) and returns whether an unexpired value was already there; `get(key, now)` returns the live value or `−1`; `count(now)` returns how many keys are live."
+      ],
+      "examples": [
+        {
+          "input": "TtlCache() → set(1, 42, 100, 0) → get(1, 50) → count(50) → get(1, 150)",
+          "output": "[null, false, 42, 1, -1]",
+          "explanation": "Key 1 lives from 0 until 100."
+        },
+        {
+          "input": "TtlCache() → set(1, 42, 50, 0) → set(1, 50, 100, 40) → get(1, 50) → count(120)",
+          "output": "[null, false, true, 50, 1]",
+          "explanation": "Re-setting a live key replaces it and returns true."
+        }
+      ],
+      "constraints": [
+        "at most 10⁵ calls",
+        "now never decreases"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "TtlCache",
+        "py": "TtlCache"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class TtlCache {\n  constructor() {\n  }\n  set(key, value, ttl, now) {}\n  get(key, now) {}\n  count(now) {}\n}\n",
+        "py": "class TtlCache:\n    def __init__(self):\n        pass\n    def set(self, key, value, ttl, now): pass\n    def get(self, key, now): pass\n    def count(self, now): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "TtlCache",
+              "set",
+              "get",
+              "count",
+              "get"
+            ],
+            "args": [
+              [],
+              [
+                1,
+                42,
+                100,
+                0
+              ],
+              [
+                1,
+                50
+              ],
+              [
+                50
+              ],
+              [
+                1,
+                150
+              ]
+            ],
+            "expected": [
+              null,
+              false,
+              42,
+              1,
+              -1
+            ]
+          },
+          {
+            "ops": [
+              "TtlCache",
+              "set",
+              "set",
+              "get",
+              "count"
+            ],
+            "args": [
+              [],
+              [
+                1,
+                42,
+                50,
+                0
+              ],
+              [
+                1,
+                50,
+                100,
+                40
+              ],
+              [
+                1,
+                50
+              ],
+              [
+                120
+              ]
+            ],
+            "expected": [
+              null,
+              false,
+              true,
+              50,
+              1
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "TtlCache",
+              "set",
+              "set",
+              "count",
+              "get",
+              "count"
+            ],
+            "args": [
+              [],
+              [
+                1,
+                1,
+                10,
+                0
+              ],
+              [
+                2,
+                2,
+                20,
+                0
+              ],
+              [
+                5
+              ],
+              [
+                1,
+                10
+              ],
+              [
+                15
+              ]
+            ],
+            "expected": [
+              null,
+              false,
+              false,
+              2,
+              -1,
+              1
+            ]
+          },
+          {
+            "ops": [
+              "TtlCache",
+              "set",
+              "set",
+              "get",
+              "count"
+            ],
+            "args": [
+              [],
+              [
+                7,
+                7,
+                5,
+                0
+              ],
+              [
+                7,
+                8,
+                5,
+                5
+              ],
+              [
+                7,
+                6
+              ],
+              [
+                9
+              ]
+            ],
+            "expected": [
+              null,
+              false,
+              false,
+              8,
+              1
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Store each key with its expiry time. A read compares the expiry with `now`; a write first checks whether the old entry was still alive. `count` keeps only the entries still alive (dropping the rest as it goes, so the store doesn't grow without bound)."
+        ],
+        "time": "O(1) per set / get, O(n) per count",
+        "space": "O(live keys)",
+        "walk": [
+          {
+            "name": "Expiry stored with each value",
+            "time": "O(1) set / get",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "class TtlCache {\n  constructor() { this.m = new Map(); }\n  set(key, value, ttl, now) {\n    const old = this.m.get(key), live = !!old && old.until > now;\n    this.m.set(key, { value, until: now + ttl });\n    return live;\n  }\n  get(key, now) {\n    const e = this.m.get(key);\n    return e && e.until > now ? e.value : -1;\n  }\n  count(now) {\n    for (const [k, e] of this.m) if (e.until <= now) this.m.delete(k);\n    return this.m.size;\n  }\n}\n",
+          "py": "class TtlCache:\n    def __init__(self):\n        self.m = {}\n    def set(self, key, value, ttl, now):\n        old = self.m.get(key)\n        live = old is not None and old[1] > now\n        self.m[key] = (value, now + ttl)\n        return live\n    def get(self, key, now):\n        e = self.m.get(key)\n        return e[0] if e and e[1] > now else -1\n    def count(self, now):\n        for k in [k for k, e in self.m.items() if e[1] <= now]:\n            del self.m[k]\n        return len(self.m)\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A session store keeps each session for a set lifetime. Setting a key that is still alive replaces it (and says so); a key is gone once its lifetime has passed. The service passes the current time in milliseconds on every call — no real timers."
+      ],
+      "teach": {
+        "learn": "Time is just another argument: passing `now` explicitly makes timer logic (expiry, debounce, throttle) deterministic and testable — the browser's setTimeout or a clock is plugged in later.",
+        "realWorld": [
+          "Session stores, DNS and HTTP caches (TTL), rate limiters, and feature-flag caches."
+        ],
+        "foundations": "An entry is live iff now < setAt + ttl; with a monotone clock, once dead it stays dead, so lazy deletion on read is safe. A priority queue by expiry makes count O(log n)."
+      },
+      "concepts": [
+        "functions-and-closures",
+        "designing-data-structures"
+      ],
+      "covers": [
+        "cache-with-time-limit",
+        "sleep",
+        "timeout-cancellation",
+        "interval-cancellation",
+        "custom-interval",
+        "design-cancellable-function",
+        "event-emitter",
+        "promise-time-limit",
+        "debounce",
+        "throttle"
+      ]
+    },
+    {
+      "id": "at-most-n-downloads-at-once",
+      "n": 166,
+      "title": "At most n downloads at once",
+      "alsoKnownAs": "Promise Pool",
+      "leetcode": "promise-pool",
+      "difficulty": "medium",
+      "pattern": "functions-and-closures",
+      "statement": [
+        "Write `allDoneAt(durations, n)`: start the first `n` uploads at time 0; whenever one finishes, start the next in order. Return the time the last one finishes (0 if there are none)."
+      ],
+      "examples": [
+        {
+          "input": "durations = [300, 400, 200], n = 2",
+          "output": "500",
+          "explanation": "Two slots: 300 and 400 start at 0; 200 starts at 300 and ends at 500."
+        },
+        {
+          "input": "durations = [300, 400, 200], n = 1",
+          "output": "900",
+          "explanation": "One slot runs them back to back."
+        }
+      ],
+      "constraints": [
+        "0 ≤ durations.length ≤ 10⁵",
+        "1 ≤ n ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "allDoneAt",
+        "py": "all_done_at"
+      },
+      "params": [
+        "durations",
+        "n"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function allDoneAt(durations, n) {\n  \n}\n",
+        "py": "def all_done_at(durations, n):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                300,
+                400,
+                200
+              ],
+              2
+            ],
+            "expected": 500
+          },
+          {
+            "args": [
+              [
+                300,
+                400,
+                200
+              ],
+              1
+            ],
+            "expected": 900
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [],
+              3
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                50,
+                50,
+                50,
+                50
+              ],
+              4
+            ],
+            "expected": 50
+          },
+          {
+            "args": [
+              [
+                10,
+                1,
+                1,
+                1,
+                1,
+                1
+              ],
+              2
+            ],
+            "expected": 10
+          },
+          {
+            "args": [
+              [
+                5,
+                9,
+                3,
+                8,
+                2,
+                7,
+                4
+              ],
+              3
+            ],
+            "expected": 14
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Scan every slot** for the one that frees first, for each upload: O(files · n).",
+          "**The turn.** Keep the slots' finish times in a min-heap: the next upload starts on the top slot (the earliest to free), at that slot's finish time, and its own finish time goes back in. The answer is the largest finish time."
+        ],
+        "time": "O(files · log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Scan the slots per upload",
+            "time": "O(files · n)",
+            "line": ""
+          },
+          {
+            "name": "A heap of finish times",
+            "time": "O(files · log n)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function allDoneAt(durations, n) {\n  const h = [];                                   // a min-heap of slot finish times\n  const push = (v) => { h.push(v); for (let i = h.length - 1; i > 0; ) { const p = (i - 1) >> 1; if (h[p] <= h[i]) break; [h[p], h[i]] = [h[i], h[p]]; i = p; } };\n  const pop = () => { const top = h[0], last = h.pop(); if (h.length) { h[0] = last; for (let i = 0; ; ) { const l = 2 * i + 1, r = l + 1; let m = i; if (l < h.length && h[l] < h[m]) m = l; if (r < h.length && h[r] < h[m]) m = r; if (m === i) break; [h[i], h[m]] = [h[m], h[i]]; i = m; } } return top; };\n  let last = 0;\n  for (const d of durations) {\n    const start = h.length < n ? 0 : pop();\n    push(start + d);\n    last = Math.max(last, start + d);\n  }\n  return last;\n}\n",
+          "py": "import heapq\n\ndef all_done_at(durations, n):\n    h, last = [], 0\n    for d in durations:\n        start = 0 if len(h) < n else heapq.heappop(h)\n        heapq.heappush(h, start + d)\n        last = max(last, start + d)\n    return last\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A photo app uploads a queue of files, at most `n` at a time (more would choke the phone's connection). Each file takes a known number of milliseconds. As soon as an upload finishes, the next file in the queue starts. When is the last one done?"
+      ],
+      "teach": {
+        "learn": "A concurrency limit is a scheduling question: with an explicit clock, 'start the next task when one finishes' is a min-heap of finish times — the same logic a promise pool runs on the event loop.",
+        "realWorld": [
+          "Upload and download managers, connection pools, CI job runners with n workers, and batched API calls."
+        ],
+        "foundations": "List scheduling in order on n identical machines: each task goes to the machine that frees first. The makespan is the largest finish time; a min-heap finds the free machine in O(log n)."
+      },
+      "concepts": [
+        "functions-and-closures",
+        "heaps-and-priority-queues",
+        "simulation"
+      ],
+      "covers": [
+        "promise-pool",
+        "execute-asynchronous-functions-in-parallel",
+        "add-two-promises",
+        "delay-the-resolution-of-each-promise",
+        "parallel-execution-of-promises-for-individual-results-retrieval",
+        "convert-callback-based-function-to-promise-based-function",
+        "query-batching"
+      ]
+    }
+  ]
+}

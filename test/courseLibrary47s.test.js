@@ -61,7 +61,8 @@ test("P2: the six courses are approved (by the agent, after checkCourses), so th
 test("P2: the client — the graph scene draws, the Courses page fans out by group, no hard-coded region in the kicker", () => {
   const src = fs.readFileSync("client/src/pages/atlas/AtlasCourses.jsx", "utf8");
   assert.match(src, /export function GraphScene\(/);
-  assert.match(src, /scene\?\.primitive === "graph" \? <GraphScene state=\{scene\.state\}\/>/);
+  // ⭐ 47s (ccdca413): the scenes are drawn from one table (SCENES[primitive]) — the graph scene is its `graph` entry
+  assert.match(src, /const SCENES = \{[^}]*\bgraph: GraphScene\b/);
   assert.match(src, /className="co-lib-group" data-group=\{g\.id\} data-kind=\{g\.kind\}/);
   assert.ok(!/lessons · region III, algorithms\{/.test(src), "the kicker comes from the course");
   assert.match(src, /c\.kicker \? `/);

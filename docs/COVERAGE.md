@@ -19,8 +19,8 @@
 <!-- coverage:concepts -->
 | Concept id | Domain | Name | draft items | Reference problems landed | Status |
 |---|---|---|---|---|---|
-| `sql-and-databases` | Databases & storage | SQL and databases | — | 0 / 310 | 📘 course, not runnable |
-| `shell-scripting` | Operating systems & concurrency | Shell scripting | — | 0 / 4 | 📘 course, not runnable |
+| `sql-and-databases` | Databases & storage | SQL and databases | #148, #149, #150, #151, #152, #153, #154, #155 | 310 / 310 | 🟢 covered |
+| `shell-scripting` | Operating systems & concurrency | Shell scripting | #156, #157, #158 | 4 / 4 | 🟡 3 items (3 scenario) |
 | `concurrency` | Operating systems & concurrency | Concurrency | — | 0 / 9 | 📘 course, not runnable |
 | `topological-sort` | DSA | Topological sort | #39, #60, #115, #131, #143 | 43 / 43 | 🟢 covered |
 | `union-find` | DSA | Union-find | #42, #75, #132, #144 | 86 / 86 | 🟢 covered |
@@ -32,19 +32,19 @@
 | `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #49, #50, #63, #117, #142 | 52 / 52 | 🟢 covered |
 | `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #7, #8, #64, #91, #104, #107, #128 | 170 / 170 | 🟢 covered |
 | `queues-and-ring-buffers` | DSA | Queues and ring buffers | #9, #10, #57, #92, #108 | 46 / 46 | 🟢 covered |
-| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #27, #28, #61, #65, #66, #93, #119, #124, #145 | 144 / 144 | 🟢 covered |
+| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #27, #28, #61, #65, #66, #93, #119, #124, #145, #166 | 144 / 144 | 🟢 covered |
 | `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #25, #26, #77, #97, #120, #139 | 52 / 52 | 🟢 covered |
 | `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #13, #14, #78, #95, #121, #146 | 58 / 58 | 🟢 covered |
-| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79, #137, #146 | 47 / 47 | 🟢 covered |
+| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79, #137, #146, #164, #165 | 47 / 47 | 🟢 covered |
 | `game-theory` | Math & probability | Game theory | #70, #106, #122 | 27 / 27 | 🟢 covered |
 | `backtracking` | DSA | Backtracking | #33, #34, #80, #118, #134, #138 | 99 / 99 | 🟢 covered |
-| `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147 | 537 / 537 | 🟢 covered |
-| `sliding-window` | DSA | Sliding window | #5, #6, #57, #89, #92, #109, #120 | 120 / 120 | 🟢 covered |
+| `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164 | 537 / 537 | 🟢 covered |
+| `sliding-window` | DSA | Sliding window | #5, #6, #57, #89, #92, #109, #120, #151 | 120 / 120 | 🟢 covered |
 | `prefix-sums` | DSA | Prefix sums | #11, #12, #64, #84, #90, #127, #136 | 155 / 155 | 🟢 covered |
 | `two-pointers` | DSA | Two pointers | #3, #4, #64, #88, #95, #110 | 168 / 168 | 🟢 covered |
 | `binary-search` | DSA | Binary search | #15, #16, #79, #81, #98, #123 | 130 / 130 | 🟢 covered |
 | `intervals` | DSA | Intervals | #19, #20, #65, #100, #124 | 12 / 12 | 🟢 covered |
-| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #23, #24, #77, #82, #96, #125 | 125 / 125 | 🟢 covered |
+| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #23, #24, #77, #82, #96, #125, #161, #162 | 125 / 125 | 🟢 covered |
 | `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #37, #58, #59, #73, #74, #115, #133, #141, #143 | 77 / 77 | 🟢 covered |
 | `divide-and-conquer` | DSA | Divide and conquer | #35, #36, #83, #114, #139 | 41 / 41 | 🟢 covered |
 | `greedy-algorithms` | DSA | Greedy algorithms | #47, #48, #84, #99, #108, #126 | 229 / 229 | 🟢 covered |
@@ -52,11 +52,13 @@
 | `number-theory` | Math & probability | Number theory | #68, #86, #106, #112 | 60 / 60 | 🟢 covered |
 | `combinatorics-and-probability` | Math & probability | Combinatorics and probability | #69, #105, #127 | 29 / 29 | 🟢 covered |
 | `math-and-geometry` | Math & probability | Math and geometry | #53, #86, #103, #113 | 238 / 238 | 🟢 covered |
-| `sorting` | DSA | Sorting | #17, #18, #65, #66, #83, #88, #110, #124, #130 | 88 / 88 | 🟢 covered |
-| `matrix-and-grids` | DSA | Matrices and grids | #58, #59, #69, #72, #101, #118, #128, #144, #145 | 56 / 56 | 🟢 covered |
-| `simulation` | DSA | Simulation | #71, #99, #104, #107, #108, #113, #116, #129 | 69 / 69 | 🟢 covered |
-| `state-machines-and-parsing` | DSA | State machines and parsing | #51, #52, #71, #129, #140 | 5 / 5 | 🟢 covered |
-| `arrays-and-hashing` | DSA | Arrays and hashing | #1, #2, #66, #87, #109, #111, #120, #130, #131, #146 | 356 / 356 | 🟢 covered |
+| `sorting` | DSA | Sorting | #17, #18, #65, #66, #83, #88, #110, #124, #130, #149, #150, #156, #160, #163 | 88 / 88 | 🟢 covered |
+| `matrix-and-grids` | DSA | Matrices and grids | #58, #59, #69, #72, #101, #118, #128, #144, #145, #157 | 56 / 56 | 🟢 covered |
+| `simulation` | DSA | Simulation | #71, #99, #104, #107, #108, #113, #116, #129, #155, #166 | 69 / 69 | 🟢 covered |
+| `state-machines-and-parsing` | DSA | State machines and parsing | #51, #52, #71, #129, #140, #158 | 5 / 5 | 🟢 covered |
+| `arrays-and-hashing` | DSA | Arrays and hashing | #1, #2, #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163 | 356 / 356 | 🟢 covered |
+| `data-wrangling` | Data | Data wrangling (data frames) | #159, #160 | 15 / 15 | 🟡 2 items (2 scenario) |
+| `functions-and-closures` | Language fundamentals | Functions, closures and objects | #161, #162, #163, #164, #165, #166 | 65 / 65 | 🟡 6 items (6 scenario) |
 <!-- /coverage:concepts -->
 
 **Atlas DSA course sections → concept ids** (the course's own outline; same ids, no second names): Foundations → (complexity, big-o — ⬜ no concept row yet) · Arrays and strings → `arrays-and-hashing`, `two-pointers`, `sliding-window`, `string-matching-and-rolling-hashes` · Linked lists → `linked-lists-and-fast-slow-pointers` · Stacks and queues → `stacks-and-monotonic-stacks`, `queues-and-ring-buffers` · Hashing → `arrays-and-hashing` · Trees → `trees-and-tree-traversal`, `binary-search-trees-and-balanced-trees`, `tries`, `segment-trees-and-fenwick-trees` · Heaps → `heaps-and-priority-queues` · Graphs → `graphs-bfs-and-dfs`, `topological-sort`, `union-find`, `shortest-paths-and-spanning-trees` · Sorting and searching → `sorting`, `binary-search` · Greedy choices → `greedy-algorithms`, `intervals` · Backtracking → `backtracking` · Dynamic programming → `dynamic-programming`.
@@ -66,11 +68,13 @@
 <!-- coverage:domains -->
 | Domain | Concepts | With items | Scenario items | Reference landed |
 |---|---|---|---|---|
-| Databases & storage | 1 | 0 | 0 | 0 / 310 |
-| Operating systems & concurrency | 2 | 0 | 0 | 0 / 13 |
-| DSA | 30 | 30 | 85 | 3255 / 3255 |
-| OOD / low-level design | 1 | 1 | 3 | 47 / 47 |
+| Databases & storage | 1 | 1 | 8 | 310 / 310 |
+| Operating systems & concurrency | 2 | 1 | 3 | 4 / 13 |
+| DSA | 30 | 30 | 101 | 3255 / 3255 |
+| OOD / low-level design | 1 | 1 | 5 | 47 / 47 |
 | Math & probability | 4 | 4 | 11 | 354 / 354 |
+| Data | 1 | 1 | 2 | 15 / 15 |
+| Language fundamentals | 1 | 1 | 6 | 65 / 65 |
 | System design · distributed systems · operations · behavioural | — | — | — | the course library (§3c — not LeetCode-shaped) |
 <!-- /coverage:domains -->
 
@@ -93,12 +97,12 @@ Roles from content/atlas/roles.json (14) + the IC4 set. "Concepts needed" is fil
 <!-- coverage:paths -->
 | Path | Kind | Stops | Stops with an item | Items |
 |---|---|---|---|---|
-| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 115 |
-| Backend engineer (`backend`) | role | 13 | 13 | 76 |
-| Data engineer (`data`) | role | 10 | 10 | 61 |
-| Machine learning engineer (`ml`) | role | 10 | 10 | 65 |
-| Infrastructure / SRE (`infra`) | role | 11 | 11 | 57 |
-| Systems engineer (`systems`) | role | 10 | 10 | 50 |
+| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 129 |
+| Backend engineer (`backend`) | role | 13 | 13 | 89 |
+| Data engineer (`data`) | role | 10 | 10 | 72 |
+| Machine learning engineer (`ml`) | role | 10 | 10 | 76 |
+| Infrastructure / SRE (`infra`) | role | 11 | 11 | 61 |
+| Systems engineer (`systems`) | role | 10 | 10 | 53 |
 <!-- /coverage:paths -->
 
 ## 3c · The course library (content/atlas/courses + content/atlas/library-groups.json — the fan-out, P2)
@@ -125,7 +129,7 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 ## 5 · draft items (the problems we serve)
 
 <!-- coverage:items -->
-147 items in 6 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent); 7 v1 items superseded by their scenario rewrite (listed, not served in the list).
+166 items in 7 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent · v7 ✅ agent); 7 v1 items superseded by their scenario rewrite (listed, not served in the list).
 
 | # | draft id | Concepts | Diff | Primary reference | Covers | Format | Batch |
 |---|---|---|---|---|---|---|---|
@@ -276,6 +280,25 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 | 145 | `wading-across-at-low-water` | `shortest-paths-and-spanning-trees` `heaps-and-priority-queues` `matrix-and-grids` | hard | `swim-in-rising-water` | 3 | scenario | v6 ✅ |
 | 146 | `cache-that-keeps-the-favourites` | `designing-data-structures` `arrays-and-hashing` `linked-lists-and-fast-slow-pointers` | hard | `lfu-cache` | 3 | scenario | v6 ✅ |
 | 147 | `smallest-team-for-the-job` | `bit-manipulation` `dynamic-programming` | hard | `smallest-sufficient-team` | 3 | scenario | v6 ✅ |
+| 148 | `customers-who-never-bought` | `sql-and-databases` | easy | `customers-who-never-order` | 10 | scenario | v7 ✅ |
+| 149 | `nth-highest-pay` | `sql-and-databases` `sorting` | medium | `nth-highest-salary` | 4 | scenario | v7 ✅ |
+| 150 | `top-three-in-each-team` | `sql-and-databases` `sorting` `arrays-and-hashing` | hard | `department-top-three-salaries` | 5 | scenario | v7 ✅ |
+| 151 | `three-in-a-row-on-the-log` | `sql-and-databases` `sliding-window` | medium | `consecutive-numbers` | 5 | scenario | v7 ✅ |
+| 152 | `managers-with-big-teams` | `sql-and-databases` `arrays-and-hashing` | medium | `managers-with-at-least-5-direct-reports` | 6 | scenario | v7 ✅ |
+| 153 | `one-row-per-email` | `sql-and-databases` `arrays-and-hashing` | easy | `delete-duplicate-emails` | 4 | scenario | v7 ✅ |
+| 154 | `warmer-than-yesterday` | `sql-and-databases` | easy | `rising-temperature` | 3 | scenario | v7 ✅ |
+| 155 | `swap-neighbouring-seats` | `sql-and-databases` `simulation` | medium | `exchange-seats` | 3 | scenario | v7 ✅ |
+| 156 | `words-that-come-up-most` | `shell-scripting` `arrays-and-hashing` `sorting` | easy | `word-frequency` | 1 | scenario | v7 ✅ |
+| 157 | `turn-the-table-sideways` | `shell-scripting` `matrix-and-grids` | medium | `transpose-file` | 1 | scenario | v7 ✅ |
+| 158 | `lines-that-are-phone-numbers` | `shell-scripting` `state-machines-and-parsing` | easy | `valid-phone-numbers` | 2 | scenario | v7 ✅ |
+| 159 | `clean-the-signup-export` | `data-wrangling` `arrays-and-hashing` | easy | `drop-duplicate-rows` | 12 | scenario | v7 ✅ |
+| 160 | `cities-across-months-down` | `data-wrangling` `arrays-and-hashing` `sorting` | medium | `reshape-data-pivot` | 3 | scenario | v7 ✅ |
+| 161 | `unpack-the-nested-boxes` | `functions-and-closures` `trees-and-tree-traversal` | medium | `flatten-deeply-nested-array` | 5 | scenario | v7 ✅ |
+| 162 | `same-settings-file` | `functions-and-closures` `trees-and-tree-traversal` | medium | `json-deep-equal` | 11 | scenario | v7 ✅ |
+| 163 | `merge-two-exports-by-id` | `functions-and-closures` `arrays-and-hashing` `sorting` | medium | `join-two-arrays-by-id` | 11 | scenario | v7 ✅ |
+| 164 | `remember-the-answers` | `functions-and-closures` `dynamic-programming` `designing-data-structures` | medium | `memoize` | 21 | scenario | v7 ✅ |
+| 165 | `cache-with-an-expiry` | `functions-and-closures` `designing-data-structures` | medium | `cache-with-time-limit` | 10 | scenario | v7 ✅ |
+| 166 | `at-most-n-downloads-at-once` | `functions-and-closures` `heaps-and-priority-queues` `simulation` | medium | `promise-pool` | 7 | scenario | v7 ✅ |
 <!-- /coverage:items -->
 
 ## 6 · The full LeetCode reference set (the coverage checklist)
@@ -286,11 +309,11 @@ The LeetCode problems are the **reference list** that every concept and variant 
 | Measure | Value |
 |---|---|
 | Reference problems in the snapshot | 4128 (fetched 2026-12-01; 792 Premium; 3563 with a walkccc reference) |
-| Landed on a draft item | 3656 (88.6 %) |
-| …named directly by an item's `covers` | 271 |
-| …landed on a scenario-format item | 3607 (87.4 %) |
-| Gaps (concept has no served item) | 472 — `sql-and-databases` 310 · `shell-scripting` 4 · `concurrency` 9 · `untagged` 149 |
-| By difficulty (landed / total) | easy 805 / 979 · medium 1944 / 2154 · hard 907 / 995 |
+| Landed on a draft item | 4050 (98.1 %) |
+| …named directly by an item's `covers` | 392 |
+| …landed on a scenario-format item | 4001 (96.9 %) |
+| Gaps (concept has no served item) | 78 — `concurrency` 9 · `untagged` 69 |
+| By difficulty (landed / total) | easy 962 / 979 · medium 2114 / 2154 · hard 974 / 995 |
 
 Every reference problem, by concept: [`docs/coverage/leetcode-reference.md`](coverage/leetcode-reference.md); the machine map: `content/playground/reference/coverage.json`.
 <!-- /coverage:reference -->
@@ -315,3 +338,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run, batch v4)** — the EASY rung, 20 scenario items: arrays (first badge seen twice) · two pointers (merge two rosters) · sliding window (best run of days) · prefix sums (balance point) · stacks (typed with backspaces) · queues (calls in the last three seconds) · heaps (k-th loudest so far) · tries (how many start with it) · linked lists (merge two queues of orders) · trees (mirror the chart) · ordered trees (nearest locker) · search (first broken build) · greedy (change at the stall) · intervals (seat ranges) · matrices (both diagonals) · DP (cheapest way up) · math (spreadsheet column number) · simulation (scorekeeper's sheet) · combinatorics (number triangle row) · game theory (the number game); agent-approved (106 items, every JS + Python solution passes). On a scenario item: 2,536 → 3,162 (61.4 % → 76.6 %); 🟢 covered (easy + medium + hard scenarios): dynamic programming, prefix sums, sorting.
 - **12-02 (47s coverage run, batch v5)** — the HARD and MEDIUM rungs, 24 scenario items: medium — stacks (carts on one track) · queues (the council vote) · sliding window (longest run after repaints) · two pointers (three that cancel out) · bits (two names, no shared letter) · number theory (prime locker codes) · math (multiply on paper) · divide and conquer (every way to bracket it) · graph structure (rooms you can always leave) · Fenwick (most recent tools first); easy — string matching (the same ring); hard — tries (words on the letter grid) · heaps (the running middle) · ordered sets (near-duplicate readings) · linked lists (reverse in batches) · game theory (take one, two or three) · search (the middle of two sorted logs) · intervals (the tightest shift) · trees (the best chain of profits) · greedy (sweets for the class) · combinatorics (line-ups with k pairs out of order) · matrices (the largest clear patch) · simulation (set the type) · arrays (the smallest free ticket number); agent-approved (130 items, every JS + Python solution passes). On a scenario item: 3,162 → 3,569 (76.6 % → 86.5 %); 🟢 22 concepts.
 - **12-02 (47s coverage run, batch v6)** — the last missing rungs, 17 scenario items: easy — where the trip ends (topological) · in the same group? (union-find) · fewest hops between stations (shortest paths + BFS) · can everyone get a shift? (matching) · the hub airport (graph structure) · how many scored lower (Fenwick / counting) · the car-park barrier (design) · times on the LED clock (backtracking) · hang a sorted list evenly (divide and conquer) · capitals done right (state machines); medium — the most water through the pipes (max flow) · repeat the pattern until it fits (KMP); hard — an unknown alphabet (topological) · islands as the tide drops (union-find) · wading across at low water (bottleneck shortest path) · a cache that keeps the favourites (LFU design) · the smallest team for the job (bitmask DP); agent-approved (147 items, every JS + Python solution passes). **🟢 all 35 runnable concepts are covered at easy + medium + hard.** On a scenario item: 3,569 → 3,607 (87.4 %). The remaining gaps are the course-taught concepts (SQL 310, concurrency 9, shell 4) and 149 untagged references.
+- **12-02 (47s coverage run, batch v7)** — the gaps, 19 scenario items. The runner has no database, shell or event loop, so each item is the idea in code: **SQL** (8 — customers who never bought · the n-th highest pay · the top earners in each team (hard) · three in a row on the log · managers with big teams · one row per email · warmer than yesterday · swap neighbouring seats), **shell** (3 — word counts · transpose · phone-number lines), **data wrangling**, the untagged pandas set (2 — clean the signup export · cities across, months down), **functions, closures and objects**, the untagged JavaScript set (6 — unpack nested boxes · the same settings file · merge two exports by id · remember the answers · a cache with an expiry · at most n downloads at once, timers and promises on an explicit clock). Tables arrive as row objects; answers are plain lists, so a correct answer never fails on key order. `concepts.json`: SQL and shell are runnable now (the syntax still taught by a course); + `data-wrangling`, `functions-and-closures` (untagged on LeetCode — landed through each item's `covers`). Agent-approved (166 items, every JS + Python solution passes). Landed 3,656 → 4,050 (98.1 %); on a scenario item 3,607 → 4,001 (96.9 %); gaps 472 → 78 (concurrency 9 — the runner is single-threaded — and 69 untagged, mostly 2025–26 problems LeetCode hasn't tagged yet).

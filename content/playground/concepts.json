@@ -1,43 +1,464 @@
 {
   "note": "⭐ 47s P4 — the CONCEPT REGISTRY (the dedupe key, docs/COVERAGE.md §1). One idea, one id. `tags` are the LeetCode topic tags that map a reference problem (content/playground/reference/leetcode-index.json) to this concept; a problem takes the FIRST concept in this file's order whose tags it carries (most specific first). `playground: false` = taught elsewhere (a course), not by runnable code items. Edit by hand; scripts/coverage/buildCoverage.mjs reads it.",
   "concepts": [
-    { "id": "sql-and-databases", "name": "SQL and databases", "domain": "Databases & storage", "tags": ["database"], "playground": false, "taughtBy": "a course (the runner has no database)" },
-    { "id": "shell-scripting", "name": "Shell scripting", "domain": "Operating systems & concurrency", "tags": ["shell"], "playground": false, "taughtBy": "a course (the runner has no shell)" },
-    { "id": "concurrency", "name": "Concurrency", "domain": "Operating systems & concurrency", "tags": ["concurrency"], "playground": false, "taughtBy": "a course (the runner is single-threaded)" },
-    { "id": "topological-sort", "name": "Topological sort", "domain": "DSA", "tags": ["topological-sort", "directed-acyclic-graph"] },
-    { "id": "union-find", "name": "Union-find", "domain": "DSA", "tags": ["union-find"] },
-    { "id": "shortest-paths-and-spanning-trees", "name": "Shortest paths and spanning trees", "domain": "DSA", "tags": ["shortest-path", "dijkstra", "minimum-spanning-tree", "bellman-ford-algorithm", "floyd-warshall-algorithm", "prims-algorithm", "kruskals-algorithm", "boruvkas-algorithm", "0-1-bfs", "k-shortest-path", "a-search", "heuristic-search"] },
-    { "id": "network-flow-and-matching", "name": "Network flow and matching", "domain": "DSA", "tags": ["flow-network", "maximum-flow", "minimum-cost-flow", "matching-graph", "maximum-matching", "perfect-matching", "hungarian-algorithm", "bipartite-graph", "edmonds-karp-algorithm", "dinics-algorithm", "push-relabel-algorithm", "mpm-algorithm", "successive-shortest-path-algorithm", "minimum-cut"] },
-    { "id": "graph-structure", "name": "Graph structure (components, bridges, cycles)", "domain": "DSA", "tags": ["strongly-connected-component", "tarjans-scc-algorithm", "kosarajus-algorithm", "biconnected-component", "bridge-graph", "articulation-point", "eulerian-circuit", "eulerian-path", "eulerian-graph", "semi-eulerian-graph", "hamiltonian-path", "graph-coloring", "planar-graph"] },
-    { "id": "segment-trees-and-fenwick-trees", "name": "Segment trees and Fenwick trees", "domain": "DSA", "tags": ["segment-tree", "binary-indexed-tree", "sparse-table", "range-minimum-maximum-query", "sqrt-decomposition", "li-chao-tree", "persistent-data-structure", "binary-lifting", "lowest-common-ancestor"] },
-    { "id": "tries", "name": "Tries", "domain": "DSA", "tags": ["trie", "aho-corasick-algorithm", "palindromic-tree"] },
-    { "id": "string-matching-and-rolling-hashes", "name": "String matching and rolling hashes", "domain": "DSA", "tags": ["string-matching", "rolling-hash", "hash-function", "knuth-morris-pratt-algorithm", "z-algorithm", "suffix-array", "suffix-automaton", "suffix-tree", "manacher", "boyer-moore-string-search-algorithm", "lexicographically-minimal-string-rotation", "lyndon-factorization"] },
-    { "id": "stacks-and-monotonic-stacks", "name": "Stacks and monotonic stacks", "domain": "DSA", "tags": ["monotonic-stack", "stack", "bracket-sequences", "cartesian-tree"] },
-    { "id": "queues-and-ring-buffers", "name": "Queues and ring buffers", "domain": "DSA", "tags": ["monotonic-queue", "queue"] },
-    { "id": "heaps-and-priority-queues", "name": "Heaps and priority queues", "domain": "DSA", "tags": ["heap-priority-queue"] },
-    { "id": "binary-search-trees-and-balanced-trees", "name": "Binary search trees and balanced trees", "domain": "DSA", "tags": ["binary-search-tree", "ordered-set", "treap", "splay-tree", "k-d-tree"] },
-    { "id": "linked-lists-and-fast-slow-pointers", "name": "Linked lists and fast/slow pointers", "domain": "DSA", "tags": ["linked-list", "doubly-linked-list", "floyds-cycle-finding-algorithm"] },
-    { "id": "designing-data-structures", "name": "Designing data structures", "domain": "OOD / low-level design", "tags": ["design", "data-stream", "iterator"] },
-    { "id": "game-theory", "name": "Game theory", "domain": "Math & probability", "tags": ["game-theory", "minimax-algorithm", "nim-game", "sprague-grundy-theorem", "zero-sum-game", "impartial-game"] },
-    { "id": "backtracking", "name": "Backtracking", "domain": "DSA", "tags": ["backtracking", "algorithm-x", "dancing-links", "meet-in-the-middle"] },
-    { "id": "dynamic-programming", "name": "Dynamic programming", "domain": "DSA", "tags": ["dynamic-programming", "memoization", "knapsack-problem", "0-1-knapsack", "complete-knapsack", "mixed-knapsack", "multiple-knapsack", "dp-on-trees", "longest-increasing-subsequence", "longest-common-subsequence"] },
-    { "id": "sliding-window", "name": "Sliding window", "domain": "DSA", "tags": ["sliding-window"] },
-    { "id": "prefix-sums", "name": "Prefix sums", "domain": "DSA", "tags": ["prefix-sum"] },
-    { "id": "two-pointers", "name": "Two pointers", "domain": "DSA", "tags": ["two-pointers"] },
-    { "id": "binary-search", "name": "Binary search", "domain": "DSA", "tags": ["binary-search", "ternary-search", "interactive"] },
-    { "id": "intervals", "name": "Intervals", "domain": "DSA", "tags": ["sweep-line", "line-sweep"] },
-    { "id": "trees-and-tree-traversal", "name": "Trees and tree traversal", "domain": "DSA", "tags": ["tree", "binary-tree"] },
-    { "id": "graphs-bfs-and-dfs", "name": "Graphs: BFS and DFS", "domain": "DSA", "tags": ["graph", "breadth-first-search", "depth-first-search", "bidirectional-search"] },
-    { "id": "divide-and-conquer", "name": "Divide and conquer", "domain": "DSA", "tags": ["divide-and-conquer", "merge-sort", "quickselect", "quicksort", "recursion"] },
-    { "id": "greedy-algorithms", "name": "Greedy algorithms", "domain": "DSA", "tags": ["greedy"] },
-    { "id": "bit-manipulation", "name": "Bit manipulation", "domain": "DSA", "tags": ["bit-manipulation", "bitmask"] },
-    { "id": "number-theory", "name": "Number theory", "domain": "Math & probability", "tags": ["number-theory", "greatest-common-divisor", "euclidean-algorithm", "prime-factorization", "sieve-theory", "primality-test", "prime-number-sieve", "fermats-little-theorem", "least-common-multiple", "eulers-totient-function", "eulers-theorem", "bezouts-lemma", "extended-euclidean-algorithm"] },
-    { "id": "combinatorics-and-probability", "name": "Combinatorics and probability", "domain": "Math & probability", "tags": ["combinatorics", "probability-and-statistics", "randomized", "reservoir-sampling", "rejection-sampling", "inclusion-exclusion-principle", "pigeonhole-principle"] },
-    { "id": "math-and-geometry", "name": "Math and geometry", "domain": "Math & probability", "tags": ["geometry", "polygons", "convex-hull", "triangulation", "nearest-pair-of-points", "minimum-enclosing-circle", "linear-algebra", "newtons-method", "math", "brainteaser"] },
-    { "id": "sorting", "name": "Sorting", "domain": "DSA", "tags": ["sorting", "counting-sort", "bucket-sort", "radix-sort", "bubble-sort", "tournament-sort", "timsort", "shell-sort", "sort"] },
-    { "id": "matrix-and-grids", "name": "Matrices and grids", "domain": "DSA", "tags": ["matrix"] },
-    { "id": "simulation", "name": "Simulation", "domain": "DSA", "tags": ["simulation"] },
-    { "id": "state-machines-and-parsing", "name": "State machines and parsing", "domain": "DSA", "tags": [] },
-    { "id": "arrays-and-hashing", "name": "Arrays and hashing", "domain": "DSA", "tags": ["hash-table", "counting", "enumeration", "string", "array", "brute-force-search"] }
+    {
+      "id": "sql-and-databases",
+      "name": "SQL and databases",
+      "domain": "Databases & storage",
+      "tags": [
+        "database"
+      ],
+      "taughtBy": "runnable items write each query's logic in code (join, group, window) — the runner has no database; the SQL syntax itself is taught by a course"
+    },
+    {
+      "id": "shell-scripting",
+      "name": "Shell scripting",
+      "domain": "Operating systems & concurrency",
+      "tags": [
+        "shell"
+      ],
+      "taughtBy": "runnable items write each pipeline's logic in code — the runner has no shell"
+    },
+    {
+      "id": "concurrency",
+      "name": "Concurrency",
+      "domain": "Operating systems & concurrency",
+      "tags": [
+        "concurrency"
+      ],
+      "playground": false,
+      "taughtBy": "a course (the runner is single-threaded)"
+    },
+    {
+      "id": "topological-sort",
+      "name": "Topological sort",
+      "domain": "DSA",
+      "tags": [
+        "topological-sort",
+        "directed-acyclic-graph"
+      ]
+    },
+    {
+      "id": "union-find",
+      "name": "Union-find",
+      "domain": "DSA",
+      "tags": [
+        "union-find"
+      ]
+    },
+    {
+      "id": "shortest-paths-and-spanning-trees",
+      "name": "Shortest paths and spanning trees",
+      "domain": "DSA",
+      "tags": [
+        "shortest-path",
+        "dijkstra",
+        "minimum-spanning-tree",
+        "bellman-ford-algorithm",
+        "floyd-warshall-algorithm",
+        "prims-algorithm",
+        "kruskals-algorithm",
+        "boruvkas-algorithm",
+        "0-1-bfs",
+        "k-shortest-path",
+        "a-search",
+        "heuristic-search"
+      ]
+    },
+    {
+      "id": "network-flow-and-matching",
+      "name": "Network flow and matching",
+      "domain": "DSA",
+      "tags": [
+        "flow-network",
+        "maximum-flow",
+        "minimum-cost-flow",
+        "matching-graph",
+        "maximum-matching",
+        "perfect-matching",
+        "hungarian-algorithm",
+        "bipartite-graph",
+        "edmonds-karp-algorithm",
+        "dinics-algorithm",
+        "push-relabel-algorithm",
+        "mpm-algorithm",
+        "successive-shortest-path-algorithm",
+        "minimum-cut"
+      ]
+    },
+    {
+      "id": "graph-structure",
+      "name": "Graph structure (components, bridges, cycles)",
+      "domain": "DSA",
+      "tags": [
+        "strongly-connected-component",
+        "tarjans-scc-algorithm",
+        "kosarajus-algorithm",
+        "biconnected-component",
+        "bridge-graph",
+        "articulation-point",
+        "eulerian-circuit",
+        "eulerian-path",
+        "eulerian-graph",
+        "semi-eulerian-graph",
+        "hamiltonian-path",
+        "graph-coloring",
+        "planar-graph"
+      ]
+    },
+    {
+      "id": "segment-trees-and-fenwick-trees",
+      "name": "Segment trees and Fenwick trees",
+      "domain": "DSA",
+      "tags": [
+        "segment-tree",
+        "binary-indexed-tree",
+        "sparse-table",
+        "range-minimum-maximum-query",
+        "sqrt-decomposition",
+        "li-chao-tree",
+        "persistent-data-structure",
+        "binary-lifting",
+        "lowest-common-ancestor"
+      ]
+    },
+    {
+      "id": "tries",
+      "name": "Tries",
+      "domain": "DSA",
+      "tags": [
+        "trie",
+        "aho-corasick-algorithm",
+        "palindromic-tree"
+      ]
+    },
+    {
+      "id": "string-matching-and-rolling-hashes",
+      "name": "String matching and rolling hashes",
+      "domain": "DSA",
+      "tags": [
+        "string-matching",
+        "rolling-hash",
+        "hash-function",
+        "knuth-morris-pratt-algorithm",
+        "z-algorithm",
+        "suffix-array",
+        "suffix-automaton",
+        "suffix-tree",
+        "manacher",
+        "boyer-moore-string-search-algorithm",
+        "lexicographically-minimal-string-rotation",
+        "lyndon-factorization"
+      ]
+    },
+    {
+      "id": "stacks-and-monotonic-stacks",
+      "name": "Stacks and monotonic stacks",
+      "domain": "DSA",
+      "tags": [
+        "monotonic-stack",
+        "stack",
+        "bracket-sequences",
+        "cartesian-tree"
+      ]
+    },
+    {
+      "id": "queues-and-ring-buffers",
+      "name": "Queues and ring buffers",
+      "domain": "DSA",
+      "tags": [
+        "monotonic-queue",
+        "queue"
+      ]
+    },
+    {
+      "id": "heaps-and-priority-queues",
+      "name": "Heaps and priority queues",
+      "domain": "DSA",
+      "tags": [
+        "heap-priority-queue"
+      ]
+    },
+    {
+      "id": "binary-search-trees-and-balanced-trees",
+      "name": "Binary search trees and balanced trees",
+      "domain": "DSA",
+      "tags": [
+        "binary-search-tree",
+        "ordered-set",
+        "treap",
+        "splay-tree",
+        "k-d-tree"
+      ]
+    },
+    {
+      "id": "linked-lists-and-fast-slow-pointers",
+      "name": "Linked lists and fast/slow pointers",
+      "domain": "DSA",
+      "tags": [
+        "linked-list",
+        "doubly-linked-list",
+        "floyds-cycle-finding-algorithm"
+      ]
+    },
+    {
+      "id": "designing-data-structures",
+      "name": "Designing data structures",
+      "domain": "OOD / low-level design",
+      "tags": [
+        "design",
+        "data-stream",
+        "iterator"
+      ]
+    },
+    {
+      "id": "game-theory",
+      "name": "Game theory",
+      "domain": "Math & probability",
+      "tags": [
+        "game-theory",
+        "minimax-algorithm",
+        "nim-game",
+        "sprague-grundy-theorem",
+        "zero-sum-game",
+        "impartial-game"
+      ]
+    },
+    {
+      "id": "backtracking",
+      "name": "Backtracking",
+      "domain": "DSA",
+      "tags": [
+        "backtracking",
+        "algorithm-x",
+        "dancing-links",
+        "meet-in-the-middle"
+      ]
+    },
+    {
+      "id": "dynamic-programming",
+      "name": "Dynamic programming",
+      "domain": "DSA",
+      "tags": [
+        "dynamic-programming",
+        "memoization",
+        "knapsack-problem",
+        "0-1-knapsack",
+        "complete-knapsack",
+        "mixed-knapsack",
+        "multiple-knapsack",
+        "dp-on-trees",
+        "longest-increasing-subsequence",
+        "longest-common-subsequence"
+      ]
+    },
+    {
+      "id": "sliding-window",
+      "name": "Sliding window",
+      "domain": "DSA",
+      "tags": [
+        "sliding-window"
+      ]
+    },
+    {
+      "id": "prefix-sums",
+      "name": "Prefix sums",
+      "domain": "DSA",
+      "tags": [
+        "prefix-sum"
+      ]
+    },
+    {
+      "id": "two-pointers",
+      "name": "Two pointers",
+      "domain": "DSA",
+      "tags": [
+        "two-pointers"
+      ]
+    },
+    {
+      "id": "binary-search",
+      "name": "Binary search",
+      "domain": "DSA",
+      "tags": [
+        "binary-search",
+        "ternary-search",
+        "interactive"
+      ]
+    },
+    {
+      "id": "intervals",
+      "name": "Intervals",
+      "domain": "DSA",
+      "tags": [
+        "sweep-line",
+        "line-sweep"
+      ]
+    },
+    {
+      "id": "trees-and-tree-traversal",
+      "name": "Trees and tree traversal",
+      "domain": "DSA",
+      "tags": [
+        "tree",
+        "binary-tree"
+      ]
+    },
+    {
+      "id": "graphs-bfs-and-dfs",
+      "name": "Graphs: BFS and DFS",
+      "domain": "DSA",
+      "tags": [
+        "graph",
+        "breadth-first-search",
+        "depth-first-search",
+        "bidirectional-search"
+      ]
+    },
+    {
+      "id": "divide-and-conquer",
+      "name": "Divide and conquer",
+      "domain": "DSA",
+      "tags": [
+        "divide-and-conquer",
+        "merge-sort",
+        "quickselect",
+        "quicksort",
+        "recursion"
+      ]
+    },
+    {
+      "id": "greedy-algorithms",
+      "name": "Greedy algorithms",
+      "domain": "DSA",
+      "tags": [
+        "greedy"
+      ]
+    },
+    {
+      "id": "bit-manipulation",
+      "name": "Bit manipulation",
+      "domain": "DSA",
+      "tags": [
+        "bit-manipulation",
+        "bitmask"
+      ]
+    },
+    {
+      "id": "number-theory",
+      "name": "Number theory",
+      "domain": "Math & probability",
+      "tags": [
+        "number-theory",
+        "greatest-common-divisor",
+        "euclidean-algorithm",
+        "prime-factorization",
+        "sieve-theory",
+        "primality-test",
+        "prime-number-sieve",
+        "fermats-little-theorem",
+        "least-common-multiple",
+        "eulers-totient-function",
+        "eulers-theorem",
+        "bezouts-lemma",
+        "extended-euclidean-algorithm"
+      ]
+    },
+    {
+      "id": "combinatorics-and-probability",
+      "name": "Combinatorics and probability",
+      "domain": "Math & probability",
+      "tags": [
+        "combinatorics",
+        "probability-and-statistics",
+        "randomized",
+        "reservoir-sampling",
+        "rejection-sampling",
+        "inclusion-exclusion-principle",
+        "pigeonhole-principle"
+      ]
+    },
+    {
+      "id": "math-and-geometry",
+      "name": "Math and geometry",
+      "domain": "Math & probability",
+      "tags": [
+        "geometry",
+        "polygons",
+        "convex-hull",
+        "triangulation",
+        "nearest-pair-of-points",
+        "minimum-enclosing-circle",
+        "linear-algebra",
+        "newtons-method",
+        "math",
+        "brainteaser"
+      ]
+    },
+    {
+      "id": "sorting",
+      "name": "Sorting",
+      "domain": "DSA",
+      "tags": [
+        "sorting",
+        "counting-sort",
+        "bucket-sort",
+        "radix-sort",
+        "bubble-sort",
+        "tournament-sort",
+        "timsort",
+        "shell-sort",
+        "sort"
+      ]
+    },
+    {
+      "id": "matrix-and-grids",
+      "name": "Matrices and grids",
+      "domain": "DSA",
+      "tags": [
+        "matrix"
+      ]
+    },
+    {
+      "id": "simulation",
+      "name": "Simulation",
+      "domain": "DSA",
+      "tags": [
+        "simulation"
+      ]
+    },
+    {
+      "id": "state-machines-and-parsing",
+      "name": "State machines and parsing",
+      "domain": "DSA",
+      "tags": []
+    },
+    {
+      "id": "arrays-and-hashing",
+      "name": "Arrays and hashing",
+      "domain": "DSA",
+      "tags": [
+        "hash-table",
+        "counting",
+        "enumeration",
+        "string",
+        "array",
+        "brute-force-search"
+      ]
+    },
+    {
+      "id": "data-wrangling",
+      "name": "Data wrangling (data frames)",
+      "domain": "Data",
+      "tags": [],
+      "taughtBy": "the pandas set, written over lists of rows (no tags on LeetCode — mapped by each item's covers)"
+    },
+    {
+      "id": "functions-and-closures",
+      "name": "Functions, closures and objects",
+      "domain": "Language fundamentals",
+      "tags": [],
+      "taughtBy": "the JavaScript-language set (closures, objects, timers, promises) on an explicit clock, in JavaScript or Python (no tags on LeetCode — mapped by covers)"
+    }
   ]
 }
