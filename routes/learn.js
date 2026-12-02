@@ -30,7 +30,8 @@ import { questions, recordAnswer } from "../services/learn/learnQuestions.js";
 import { loadRegistry } from "../services/atlas/sourceRegistry.js";
 import { learnChecks, pieceQuestions, answerPieceQuestion } from "../services/learn/pieceChecks.js";   // ⭐ D150 T14 (46y)
 
-export const LEARN_CACHE = "public, max-age=60";
+// ⭐ D208 L6 (47t): stale-while-revalidate — a browser shows its copy at once and refreshes it quietly (still fresh within a minute)
+export const LEARN_CACHE = "public, max-age=60, stale-while-revalidate=600";
 export const TICKS_GONE = Object.freeze({ error: "earned_not_ticked",
   message: "Progress is earned now: open an item from draft, explain a checkpoint in your own words, link what you built. Nothing is marked done by hand." });
 

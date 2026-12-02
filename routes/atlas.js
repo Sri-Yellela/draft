@@ -191,7 +191,7 @@ export function createAtlasRouter(db) {
   });
   router.get("/glossary", (_req, res) => {
     const g = liveCached(db, "glossary", () => glossaryConcepts(glossaryTerms(db), servedLearnContent(db)));
-    res.set("Cache-Control", `public, max-age=${LIVE_CACHE_MS / 1000}`);
+    res.set("Cache-Control", `public, max-age=${LIVE_CACHE_MS / 1000}, stale-while-revalidate=600`);   // ⭐ D208 L6 (47t)
     // ⭐ 47o W6: the words with several meanings — the Gazetteer lists each as one entry that opens its disambiguation page
     const words = (() => { try { return atlasTextData(db).senses.filter(x => x.senses.length >= 2).map(x => ({ word: x.word, slug: x.slug, meanings: x.senses.length })); } catch { return []; } })();
     res.json({ terms: g.terms, concepts: g.concepts, words, total: g.terms.length + g.concepts.length });

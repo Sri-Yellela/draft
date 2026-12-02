@@ -123,7 +123,7 @@ test("D118 P2 · d118ImportValidatesAndDiffs — refused against the schema with
     assert.equal(pub.json.PARTS[0].phases[0].steps[0].t, stepOf(e.content, "s1").t);
     assert.equal(pub.json.INDEX.length, 386);
     assert.equal(pub.json.ATLAS.length, 27);
-    assert.match(read("routes/learn.js"), /export const LEARN_CACHE = "public, max-age=60";/, "a browser has it within a minute (was an hour)");
+    assert.match(read("routes/learn.js"), /export const LEARN_CACHE = "public, max-age=60, stale-while-revalidate=600";/, "a browser has it within a minute (was an hour); ⛔ D208 L6 (changed on purpose): + stale-while-revalidate");
     assert.equal(db.prepare(`SELECT definition FROM atlas_nodes WHERE slug = 'zeta-concept'`).pluck().get(), "A synthetic concept added by an import.");
     assert.equal((await s.call("GET", "/api/admin/learn/content")).json.version, 1);
     // A preview made before that Apply is stale now.
