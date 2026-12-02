@@ -5,8 +5,13 @@
 // GET  /api/atlas/courses/:course/:lesson          the lesson's steps, the lessons either side, your place
 // POST /api/atlas/courses/:course/:lesson/progress { step } → { progress } (done when the last step is reached)
 import { visibleCourses, findCourse, courseOutline, courseLesson, recordStep, libraryGroups } from "../services/learn/atlasCourses.js";
+import { teachLinks } from "../services/atlas/atlasTeachLinks.js";
+import { resolveTerms } from "../services/atlas/atlasStore.js";
 
 const drafts = (req) => ({ drafts: !!req.user?.isAdmin });
+// ⭐ 47s coverage: where each "teaches" word lives in the Atlas (a pattern page, a published term, or null = no link) — the page
+// had linked <base>/gazetteer/<word>, an address that only takes a lesson id
+const linksFor = (db, words) => teachLinks(words, (ws) => resolveTerms(db, ws));
 
 export default function atlasCourseRoutes(app, db, requireAuth) {
   app.get("/api/atlas/courses", (req, res) => {
@@ -24,7 +29,8 @@ export default function atlasCourseRoutes(app, db, requireAuth) {
     try {
       const e = findCourse(req.params.course, drafts(req));
       if (!e) return res.status(404).json({ error: "no_course", message: "No such course." });
-      res.json({ course: courseOutline(db, req.user?.id ?? null, e) });
+      const course = courseOutline(db, req.user?.id ?? null, e);
+      res.json({ course, teachLinks: linksFor(db, course.sections.flatMap(sec => sec.lessons.flatMap(l => l.teaches || []))) });
     } catch { res.status(500).json({ error: "read_failed", message: "The course could not be read." }); }
   });
 
@@ -33,7 +39,7 @@ export default function atlasCourseRoutes(app, db, requireAuth) {
       const e = findCourse(req.params.course, drafts(req));
       const out = e && courseLesson(db, req.user?.id ?? null, e, req.params.lesson);
       if (!out) return res.status(404).json({ error: "no_lesson", message: "No such lesson." });
-      res.json(out);
+      res.json({ ...out, teachLinks: linksFor(db, out.lesson?.teaches || []) });
     } catch { res.status(500).json({ error: "read_failed", message: "The lesson could not be read." }); }
   });
 

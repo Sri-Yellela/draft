@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { visibleCourses } from "../learn/atlasCourses.js";
+import { atlasPatterns } from "../atlas/atlasTeachLinks.js";
 
 export const PLAYGROUND_DIR = path.resolve("content/playground");
 const FILE = /^problems-v(\d+)\.json$/;
@@ -73,12 +74,6 @@ export const draftCount = ({ dir } = {}) => playgroundBatches({ dir }).filter(b 
  * in their `playground`, then each concept's Gazetteer pattern page (the Learn document's ATLAS, matched by name). A problem
  * with neither gets the Gazetteer itself — never a dead address.
  */
-const slugOf = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-let atlasPatterns = null;
-function patternIdByConcept() {
-  if (!atlasPatterns) atlasPatterns = new Map((safe(() => JSON.parse(fs.readFileSync(path.resolve("content/learn/silicon-to-software.json"), "utf8")).ATLAS, []) || []).map(p => [slugOf(p.n), p]));
-  return atlasPatterns;
-}
 export function atlasEntriesFor(problem, { courses = visibleCourses(), base = "/app/atlas" } = {}) {
   const out = [], seen = new Set();
   const ids = new Set([problem.id, problem.supersededBy, problem.supersedes].filter(Boolean));
@@ -91,7 +86,7 @@ export function atlasEntriesFor(problem, { courses = visibleCourses(), base = "/
     }
   }
   for (const c of new Set([problem.pattern, ...(problem.concepts || [])])) {
-    const p = patternIdByConcept().get(c);
+    const p = atlasPatterns().get(c);
     if (!p) continue;
     const href = `${base}/gazetteer/pattern-${p.id}`;
     if (!seen.has(href)) { seen.add(href); out.push({ word: p.n.charAt(0).toLowerCase() + p.n.slice(1), href, line: p.line || "The idea this problem practises." }); }

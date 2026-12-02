@@ -24,6 +24,10 @@ export const coursesOf = (slug) => {
   return m ? { course: m[1] || null, lesson: m[2] || null } : null;
 };
 
+// ⭐ 47s coverage · a taught word's Atlas address, from the server's teachLinks (a pattern page or a published term) — null
+// when it has none, and the word is drawn without a link. It used to be <base>/gazetteer/<word>, which only takes a lesson id.
+export const teachHref = (base, links, t) => (links && links[t] ? `${base}/${links[t]}` : null);
+
 function useApi(path) {
   const [data, setData] = useState(null), [err, setErr] = useState(null);
   const load = useCallback(() => { setErr(null); setData(null); api(path).then(setData).catch((e) => setErr(e?.message || "This didn't load.")); }, [path]);
@@ -327,7 +331,7 @@ function RailCard({ title, tone, children }) {
 }
 
 /** The contents, stateless — CoursePage feeds it; the F5 fixture draws it with the board's data. */
-export function CourseView({ base, c, place, open, onToggle, practice = [], words = [], others = [] }) {
+export function CourseView({ base, c, place, open, onToggle, practice = [], words = [], others = [], links = null }) {
   const lessonHref = (l) => `${base}/courses/${c.id}/${l.id}`;
   const hereId = place?.l?.id;
   return (
@@ -412,7 +416,7 @@ export function CourseView({ base, c, place, open, onToggle, practice = [], word
           </RailCard>
           {words.length ? <RailCard title="Terms it teaches">
             <span className="co-rail-card__text">Each lesson links to the Gazetteer entries it covers — {words.length} in this course.</span>
-            <span className="co-onward__words">{words.slice(0, 6).map((w) => <Link key={w} className="co-onward__word" to={`${base}/gazetteer/${w}`}>{w.replace(/-/g, " ")}</Link>)}</span>
+            <span className="co-onward__words">{words.slice(0, 6).map((w) => <Link key={w} className="co-onward__word" to={teachHref(base, links, w)}>{w.replace(/-/g, " ")}</Link>)}</span>
           </RailCard> : null}
           {others.length ? <RailCard title="Other courses">
             {others.map((o) => <Link key={o.id} className="co-rail-other" to={`${base}/courses/${o.id}`}><span className="co-rail-other__title">{o.title}</span><span className="co-k">{o.sections.length} sections · {o.total} lessons{o.plates ? ` · ${o.plates}` : ""}</span></Link>)}
@@ -441,11 +445,12 @@ export function CoursePage({ base, id }) {
   const sec = place?.s || c.sections[0];
   const teaches = new Set(sec.lessons.flatMap((l) => l.teaches));
   const practice = (pg?.problems || []).filter((p) => teaches.has(p.pattern)).slice(0, 2);
-  const words = [...new Set(c.sections.flatMap((s) => s.lessons.flatMap((l) => l.teaches)))];
+  const links = data.teachLinks || null;
+  const words = [...new Set(c.sections.flatMap((s) => s.lessons.flatMap((l) => l.teaches)))].filter((w) => teachHref(base, links, w));   // ⭐ 47s: only words with an Atlas page
   const others = (all?.courses || []).filter((o) => o.id !== c.id);
   return (
     <PlateRoot className="co-page" data-plate-page="course" data-region="III">
-      <CourseView base={base} c={c} place={place} open={open} onToggle={(n) => setOpen(open === n ? 0 : n)} practice={practice} words={words} others={others}/>
+      <CourseView base={base} c={c} place={place} open={open} onToggle={(n) => setOpen(open === n ? 0 : n)} practice={practice} words={words} others={others} links={links}/>
     </PlateRoot>
   );
 }
@@ -529,7 +534,7 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
             <h1 className="co-lhead__title">{l.title}</h1>
             <div className="co-lhead__facts">
               <span className="pl-gz-plate" data-region={data.course.region === "VI" ? "III" : (data.course.region || "III")}>PL. III</span>
-              {l.teaches.length ? <span>teaches {l.teaches.map((t, k) => <span key={t}>{k ? ", " : ""}<Link className="co-dotted" to={`${base}/gazetteer/${t}`}>{t.replace(/-/g, " ")}</Link></span>)}</span> : null}
+              {l.teaches.length ? <span>teaches {l.teaches.map((t, k) => <span key={t}>{k ? ", " : ""}{teachHref(base, data.teachLinks, t) ? <Link className="co-dotted" to={teachHref(base, data.teachLinks, t)}>{t.replace(/-/g, " ")}</Link> : t.replace(/-/g, " ")}</span>)}</span> : null}
               <span className="co-sep">·</span><span>{steps.length} steps · about {l.minutes} min</span>
             </div>
           </div>
@@ -575,8 +580,8 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
             {data.practice ? <Link className="co-onward__card co-onward__card--play" to={data.practice.href}>
               <span className="co-onward__body"><span className="co-k co-k--play">Practise it in the Playground</span><span className="co-onward__title">{data.practice.title}</span><span className="co-onward__line">{data.practice.line}</span></span>
               <span aria-hidden="true" className="co-onward__go">GO →</span></Link> : null}
-            {l.teaches.length ? <div className="co-onward__card"><span className="co-k co-k--ink">Look it up in the Gazetteer</span>
-              <span className="co-onward__words">{l.teaches.map((t) => <Link key={t} className="co-onward__word" to={`${base}/gazetteer/${t}`}>{t.replace(/-/g, " ")}</Link>)}</span></div> : null}
+            {l.teaches.some((t) => teachHref(base, data.teachLinks, t)) ? <div className="co-onward__card"><span className="co-k co-k--ink">Look it up in the Gazetteer</span>
+              <span className="co-onward__words">{l.teaches.filter((t) => teachHref(base, data.teachLinks, t)).map((t) => <Link key={t} className="co-onward__word" to={teachHref(base, data.teachLinks, t)}>{t.replace(/-/g, " ")}</Link>)}</span></div> : null}
             {next ? <Link className="co-onward__card co-onward__card--next" to={lessonHref(next)}><span className="co-k co-k--lit">Next lesson</span><span className="co-onward__title">{next.title}</span>
               <span className="co-onward__line">Lesson {nth + 1} of {ofLessons.length}{next.steps ? ` · ${next.steps} steps` : ""}</span></Link> : null}
           </div>

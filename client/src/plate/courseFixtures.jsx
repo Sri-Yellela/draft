@@ -22,6 +22,8 @@ const LESSON = {
     steps: STEPS.map(([title, tag]) => ({ title, tag, say: ["…"], scene: { primitive: "slots", state: STATE }, code: { lines: CODE, lit: [4, 6] } })) },
   prev: { id: "how-a-table-finds-anything", title: "How a table finds anything", ready: true },
   next: { id: "two-sums-in-one-pass", title: "Two sums in one pass", ready: true, steps: 6 },
+  // ⭐ 47s: the server's teachLinks — every board word has a page here, so the board draws as approved
+  teachLinks: { "hash-map": "hash-map", "hash-function": "hash-function", collision: "collision" },
   practice: { href: "/app/playground/pair-sum-target", title: "Pair to target", line: "Easy · uses exactly this lookup" },
 };
 LESSON.lesson.steps[4] = { ...LESSON.lesson.steps[4],
@@ -61,7 +63,7 @@ export function CourseBoard() {
   return (
     <MemoryRouter>
       <PlateRoot className="co-page" data-region="III">
-        <CourseView base="/app/atlas" c={CONTENTS} place={PLACE} open={5} onToggle={noop} practice={PRACTICE} words={WORDS} others={OTHERS}/>
+        <CourseView base="/app/atlas" c={CONTENTS} place={PLACE} open={5} onToggle={noop} practice={PRACTICE} words={WORDS} others={OTHERS} links={Object.fromEntries(WORDS.map((w) => [w, w]))}/>
       </PlateRoot>
     </MemoryRouter>
   );
