@@ -453,7 +453,9 @@
           "teaches": [
             "observer-pattern"
           ],
-          "playground": [],
+          "playground": [
+            "wait-for-the-pause"
+          ],
           "steps": []
         },
         {
@@ -463,7 +465,10 @@
           "teaches": [
             "state-pattern"
           ],
-          "playground": [],
+          "playground": [
+            "capitals-done-right",
+            "read-the-quantity-field"
+          ],
           "steps": []
         },
         {
@@ -491,7 +496,9 @@
           "teaches": [
             "object-modelling"
           ],
-          "playground": [],
+          "playground": [
+            "car-park-barrier"
+          ],
           "steps": [
             {
               "title": "The brief",
@@ -839,7 +846,10 @@
           "teaches": [
             "lru-cache"
           ],
-          "playground": [],
+          "playground": [
+            "the-photo-thumbnail-cache",
+            "cache-that-keeps-the-favourites"
+          ],
           "steps": []
         },
         {

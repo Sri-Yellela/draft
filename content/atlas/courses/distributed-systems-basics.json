@@ -21,7 +21,9 @@
             "retry",
             "exponential-backoff"
           ],
-          "playground": [],
+          "playground": [
+            "wait-for-the-pause"
+          ],
           "steps": [
             {
               "title": "Silence",
@@ -593,7 +595,9 @@
           "teaches": [
             "idempotency"
           ],
-          "playground": [],
+          "playground": [
+            "one-row-per-email"
+          ],
           "steps": []
         },
         {

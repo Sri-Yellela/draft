@@ -458,6 +458,46 @@
       "domain": "Language fundamentals",
       "tags": [],
       "taughtBy": "the JavaScript-language set (closures, objects, timers, promises) on an explicit clock, in JavaScript or Python (no tags on LeetCode — mapped by covers)"
+    },
+    {
+      "id": "complexity-and-big-o",
+      "name": "Complexity and Big O",
+      "domain": "DSA",
+      "tags": [],
+      "playground": false,
+      "taughtBy": "the DSA course's Foundations section (data-structures-and-algorithms) — not LeetCode-shaped; its lessons link the Playground items that practise them"
+    },
+    {
+      "id": "system-design",
+      "name": "System design",
+      "domain": "System design",
+      "tags": [],
+      "playground": false,
+      "taughtBy": "the system-design course — not LeetCode-shaped; its lessons link the Playground items that practise them"
+    },
+    {
+      "id": "distributed-systems",
+      "name": "Distributed systems",
+      "domain": "System design",
+      "tags": [],
+      "playground": false,
+      "taughtBy": "the distributed-systems-basics course — not LeetCode-shaped; its lessons link the Playground items that practise them"
+    },
+    {
+      "id": "operational-excellence",
+      "name": "Operational excellence",
+      "domain": "Operations",
+      "tags": [],
+      "playground": false,
+      "taughtBy": "the operational-excellence course — not LeetCode-shaped; its lessons link the Playground items that practise them"
+    },
+    {
+      "id": "behavioural-interviews",
+      "name": "Behavioural interviews",
+      "domain": "Behavioural",
+      "tags": [],
+      "playground": false,
+      "taughtBy": "the behavioural-stories course — not LeetCode-shaped; its lessons link the Playground items that practise them"
     }
   ]
 }

@@ -10,7 +10,8 @@ import { libraryGroups, visibleCourses, courseOutline, _resetCourses } from "../
 const read = (p) => JSON.parse(fs.readFileSync(p, "utf8"));
 const NEW = ["system-design", "object-oriented-design", "distributed-systems-basics", "operational-excellence", "behavioural-stories"];
 const courses = NEW.map((id) => read(`content/atlas/courses/${id}.json`));
-const problems = new Set(["problems-v1.json", "problems-v2.json"].flatMap((f) => read(`content/playground/${f}`).problems.map((p) => p.id)));
+// ⭐ 47s coverage run (12-02): every Playground batch (lessons now link the scenario items of v3 … vN too)
+const problems = new Set(fs.readdirSync("content/playground").filter((f) => /^problems-v\d+\.json$/.test(f)).flatMap((f) => read(`content/playground/${f}`).problems.map((p) => p.id)));
 
 test("P2: five new courses, every one valid, every one with walkable lessons and its full outline listed", () => {
   for (const c of courses) {

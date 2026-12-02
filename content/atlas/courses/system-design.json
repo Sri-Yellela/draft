@@ -635,7 +635,10 @@
             "cache",
             "cache-invalidation"
           ],
-          "playground": [],
+          "playground": [
+            "the-photo-thumbnail-cache",
+            "cache-that-keeps-the-favourites"
+          ],
           "steps": [
             {
               "title": "The same question, a million times",
@@ -963,7 +966,10 @@
             "message-queue",
             "back-pressure"
           ],
-          "playground": [],
+          "playground": [
+            "a-queue-that-makes-you-wait",
+            "at-most-n-downloads-at-once"
+          ],
           "steps": [
             {
               "title": "The slow part of a click",
@@ -1277,7 +1283,10 @@
           "teaches": [
             "database-index"
           ],
-          "playground": [],
+          "playground": [
+            "find-the-booking",
+            "nearest-locker-number"
+          ],
           "steps": []
         },
         {
@@ -1889,7 +1898,9 @@
           "teaches": [
             "idempotency"
           ],
-          "playground": [],
+          "playground": [
+            "first-badge-seen-twice"
+          ],
           "steps": []
         },
         {
@@ -1927,7 +1938,9 @@
           "teaches": [
             "hashing"
           ],
-          "playground": [],
+          "playground": [
+            "spreadsheet-column-number"
+          ],
           "steps": []
         },
         {
@@ -1937,7 +1950,10 @@
           "teaches": [
             "fan-out"
           ],
-          "playground": [],
+          "playground": [
+            "merge-two-rosters",
+            "top-searches-today"
+          ],
           "steps": []
         },
         {
@@ -1957,7 +1973,10 @@
           "teaches": [
             "geohash"
           ],
-          "playground": [],
+          "playground": [
+            "the-nearest-shops",
+            "most-applicants-placed"
+          ],
           "steps": []
         }
       ]

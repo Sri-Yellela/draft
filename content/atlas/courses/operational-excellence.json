@@ -221,7 +221,10 @@
           "teaches": [
             "alerting"
           ],
-          "playground": [],
+          "playground": [
+            "the-last-few-errors",
+            "three-in-a-row-on-the-log"
+          ],
           "steps": []
         },
         {
@@ -231,7 +234,10 @@
           "teaches": [
             "observability"
           ],
-          "playground": [],
+          "playground": [
+            "calls-in-the-last-three-seconds",
+            "the-running-total"
+          ],
           "steps": []
         }
       ]

@@ -59,6 +59,11 @@
 | `arrays-and-hashing` | DSA | Arrays and hashing | #219, #232, #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163, #170, #171 | 357 / 357 | ⭐ deep |
 | `data-wrangling` | Data | Data wrangling (data frames) | #220, #238, #239, #159, #160 | 15 / 15 | ⭐ deep |
 | `functions-and-closures` | Language fundamentals | Functions, closures and objects | #221, #222, #161, #162, #163, #164, #165, #166 | 65 / 65 | ⭐ deep |
+| `complexity-and-big-o` | DSA | Complexity and Big O | — | 0 | 📘 course, not runnable |
+| `system-design` | System design | System design | — | 0 | 📘 course, not runnable |
+| `distributed-systems` | System design | Distributed systems | — | 0 | 📘 course, not runnable |
+| `operational-excellence` | Operations | Operational excellence | — | 0 | 📘 course, not runnable |
+| `behavioural-interviews` | Behavioural | Behavioural interviews | — | 0 | 📘 course, not runnable |
 <!-- /coverage:concepts -->
 
 **Atlas DSA course sections → concept ids** (the course's own outline; same ids, no second names): Foundations → (complexity, big-o — ⬜ no concept row yet) · Arrays and strings → `arrays-and-hashing`, `two-pointers`, `sliding-window`, `string-matching-and-rolling-hashes` · Linked lists → `linked-lists-and-fast-slow-pointers` · Stacks and queues → `stacks-and-monotonic-stacks`, `queues-and-ring-buffers` · Hashing → `arrays-and-hashing` · Trees → `trees-and-tree-traversal`, `binary-search-trees-and-balanced-trees`, `tries`, `segment-trees-and-fenwick-trees` · Heaps → `heaps-and-priority-queues` · Graphs → `graphs-bfs-and-dfs`, `topological-sort`, `union-find`, `shortest-paths-and-spanning-trees` · Sorting and searching → `sorting`, `binary-search` · Greedy choices → `greedy-algorithms`, `intervals` · Backtracking → `backtracking` · Dynamic programming → `dynamic-programming`.
@@ -70,11 +75,14 @@
 |---|---|---|---|---|
 | Databases & storage | 1 | 1 | 9 | 310 / 310 |
 | Operating systems & concurrency | 2 | 2 | 10 | 14 / 14 |
-| DSA | 30 | 30 | 167 | 3250 / 3250 |
+| DSA | 31 | 30 | 167 | 3250 / 3250 |
 | OOD / low-level design | 1 | 1 | 11 | 47 / 47 |
 | Math & probability | 4 | 4 | 17 | 358 / 358 |
 | Data | 1 | 1 | 5 | 15 / 15 |
 | Language fundamentals | 1 | 1 | 8 | 65 / 65 |
+| System design | 2 | 0 | 0 | 0 / 0 |
+| Operations | 1 | 0 | 0 | 0 / 0 |
+| Behavioural | 1 | 0 | 0 | 0 / 0 |
 | System design · distributed systems · operations · behavioural | — | — | — | the course library (§3c — not LeetCode-shaped) |
 <!-- /coverage:domains -->
 
@@ -175,6 +183,11 @@ Generated (47s, 12-02): a skill is a §1 concept; the served scenario items per 
 | Arrays and hashing | `arrays-and-hashing` | 6 | 8 | 5 | 16 | ⭐ deep |
 | Data wrangling (data frames) | `data-wrangling` | 2 | 2 | 1 | 5 | ⭐ deep |
 | Functions, closures and objects | `functions-and-closures` | 1 | 6 | 1 | 8 | ⭐ deep |
+| Complexity and Big O | `complexity-and-big-o` | 0 | 0 | 0 | 0 | 📘 course, not runnable |
+| System design | `system-design` | 0 | 0 | 0 | 0 | 📘 course, not runnable |
+| Distributed systems | `distributed-systems` | 0 | 0 | 0 | 0 | 📘 course, not runnable |
+| Operational excellence | `operational-excellence` | 0 | 0 | 0 | 0 | 📘 course, not runnable |
+| Behavioural interviews | `behavioural-interviews` | 0 | 0 | 0 | 0 | 📘 course, not runnable |
 <!-- /coverage:skills -->
 
 ## 5 · draft items (the problems we serve)
@@ -468,3 +481,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run)** — §3 by role and §4 by skill are generated now (buildCoverage.mjs): a role's concepts are its path's stops; a skill is a concept with its scenario items per difficulty and its combinations; ⭐ deep = covered with ≥ 5 scenario items, ≥ 2 of them combinations. The paths gained the new concepts (backend + SQL, concurrency, functions; data + SQL, data wrangling; ML + data wrangling; infra + concurrency, shell; systems + concurrency; the FAAMG tier + concurrency, SQL). Six engineering role paths, 9 non-engineering families without one (the owner's call).
 - **12-02 (47s coverage run, batch v10)** — depth, 18 scenario items: the thin concepts' missing rungs (shell hard: the busiest visitors each hour · data wrangling hard: revenue with running totals and ranks · functions easy: the raffle tally · functions hard: wait for the pause, a debounce with a maximum wait) and combinations that take covered concepts to ⭐ (separate networks · one clean tree · the cheapest trip with few changes · the most applicants placed · the fewest cables to cut · split into catalogue words · the longest repeated passage · either end of the row · piles of matches · the repeating decimal · routes through a grid city · ways to nest brackets · philosophers and forks · wait until the team is here). Agent-approved (236 items in 10 batches; every JS + Python solution passes). **⭐ deep: 38 of 40 concepts; 🟢 covered: shell, data wrangling.**
 - **12-02 (47s coverage run, batch v11)** — the last two to ⭐: the last few errors (shell, a `tail -n` ring) · months across, back to rows (melt) · stack the exports, then label them (concatenate + a left join). Agent-approved (239 items in 11 batches). **⭐ deep: all 40 concepts.** The LeetCode checklist: 4,059 / 4,128 land on a scenario item (98.3 %); the 69 left are untagged 2025–26 problems known by title only.
+- **12-02 (47s coverage run)** — the courses link the Playground: 95 lessons that had no practice item now list the scenario items that practise them (77 in the DSA course, 18 across system design, object-oriented design, distributed systems and operational excellence — each lesson's 'A problem that uses it' card), so the course library and the problems cover each other. The registry gains the course-taught concepts as 📘 rows (complexity and Big O, system design, distributed systems, operational excellence, behavioural interviews — not LeetCode-shaped).

@@ -301,7 +301,9 @@
           "teaches": [
             "pointers"
           ],
-          "playground": [],
+          "playground": [
+            "play-the-chain-backwards"
+          ],
           "steps": []
         },
         {
@@ -311,7 +313,10 @@
           "teaches": [
             "recursion"
           ],
-          "playground": [],
+          "playground": [
+            "compound-growth",
+            "balance-the-sorted-list"
+          ],
           "steps": []
         },
         {
@@ -321,7 +326,10 @@
           "teaches": [
             "bit-manipulation"
           ],
-          "playground": [],
+          "playground": [
+            "the-unpaired-sock",
+            "switches-to-flip"
+          ],
           "steps": []
         }
       ]
@@ -339,7 +347,10 @@
           "teaches": [
             "arrays-and-hashing"
           ],
-          "playground": [],
+          "playground": [
+            "first-badge-seen-twice",
+            "smallest-free-ticket-number"
+          ],
           "steps": []
         },
         {
@@ -349,7 +360,10 @@
           "teaches": [
             "arrays-and-hashing"
           ],
-          "playground": [],
+          "playground": [
+            "license-plate-mirror",
+            "same-ring-different-start"
+          ],
           "steps": []
         },
         {
@@ -359,7 +373,10 @@
           "teaches": [
             "two-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "two-walls-most-water",
+            "three-that-cancel-out"
+          ],
           "steps": []
         },
         {
@@ -369,7 +386,10 @@
           "teaches": [
             "two-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "remove-the-nth-from-last",
+            "both-ends-playlist"
+          ],
           "steps": []
         },
         {
@@ -379,7 +399,10 @@
           "teaches": [
             "sliding-window"
           ],
-          "playground": [],
+          "playground": [
+            "best-run-of-days",
+            "worst-delay-each-hour"
+          ],
           "steps": []
         },
         {
@@ -389,7 +412,10 @@
           "teaches": [
             "sliding-window"
           ],
-          "playground": [],
+          "playground": [
+            "longest-run-without-repeats",
+            "longest-run-after-repaints"
+          ],
           "steps": []
         },
         {
@@ -399,7 +425,10 @@
           "teaches": [
             "prefix-sums"
           ],
-          "playground": [],
+          "playground": [
+            "balance-point",
+            "stretches-that-hit-the-target"
+          ],
           "steps": []
         },
         {
@@ -409,7 +438,10 @@
           "teaches": [
             "two-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "smallest-free-ticket-number",
+            "square-the-readings"
+          ],
           "steps": []
         },
         {
@@ -419,7 +451,10 @@
           "teaches": [
             "math-and-geometry"
           ],
-          "playground": [],
+          "playground": [
+            "same-ring-different-start",
+            "play-the-chain-backwards"
+          ],
           "steps": []
         },
         {
@@ -429,7 +464,10 @@
           "teaches": [
             "math-and-geometry"
           ],
-          "playground": [],
+          "playground": [
+            "both-diagonals",
+            "spiral-label-printer"
+          ],
           "steps": []
         }
       ]
@@ -447,7 +485,9 @@
           "teaches": [
             "linked-lists-and-fast-slow-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "merge-two-queues-of-orders"
+          ],
           "steps": []
         },
         {
@@ -457,7 +497,10 @@
           "teaches": [
             "linked-lists-and-fast-slow-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "play-the-chain-backwards",
+            "reverse-in-batches"
+          ],
           "steps": []
         },
         {
@@ -467,7 +510,9 @@
           "teaches": [
             "linked-lists-and-fast-slow-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "merge-two-queues-of-orders"
+          ],
           "steps": []
         },
         {
@@ -477,7 +522,10 @@
           "teaches": [
             "linked-lists-and-fast-slow-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "remove-the-nth-from-last",
+            "both-ends-playlist"
+          ],
           "steps": []
         },
         {
@@ -487,7 +535,9 @@
           "teaches": [
             "linked-lists-and-fast-slow-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "the-digit-square-game"
+          ],
           "steps": []
         },
         {
@@ -497,7 +547,10 @@
           "teaches": [
             "linked-lists-and-fast-slow-pointers"
           ],
-          "playground": [],
+          "playground": [
+            "merge-two-queues-of-orders",
+            "reverse-in-batches"
+          ],
           "steps": []
         }
       ]
@@ -515,7 +568,10 @@
           "teaches": [
             "stacks-and-monotonic-stacks"
           ],
-          "playground": [],
+          "playground": [
+            "typed-with-backspaces",
+            "the-scorekeepers-sheet"
+          ],
           "steps": []
         },
         {
@@ -525,7 +581,9 @@
           "teaches": [
             "stacks-and-monotonic-stacks"
           ],
-          "playground": [],
+          "playground": [
+            "brackets-that-close"
+          ],
           "steps": []
         },
         {
@@ -535,7 +593,10 @@
           "teaches": [
             "queues-and-ring-buffers"
           ],
-          "playground": [],
+          "playground": [
+            "calls-in-the-last-three-seconds",
+            "the-ticket-counter"
+          ],
           "steps": []
         },
         {
@@ -545,7 +606,10 @@
           "teaches": [
             "queues-and-ring-buffers"
           ],
-          "playground": [],
+          "playground": [
+            "the-fixed-size-sensor-buffer",
+            "the-last-few-errors"
+          ],
           "steps": []
         },
         {
@@ -555,7 +619,9 @@
           "teaches": [
             "queues-and-ring-buffers"
           ],
-          "playground": [],
+          "playground": [
+            "the-council-vote"
+          ],
           "steps": []
         },
         {
@@ -565,7 +631,10 @@
           "teaches": [
             "stacks-and-monotonic-stacks"
           ],
-          "playground": [],
+          "playground": [
+            "days-until-warmer",
+            "largest-clear-patch"
+          ],
           "steps": []
         },
         {
@@ -575,7 +644,10 @@
           "teaches": [
             "stacks-and-monotonic-stacks"
           ],
-          "playground": [],
+          "playground": [
+            "days-until-warmer",
+            "carts-on-one-track"
+          ],
           "steps": []
         }
       ]
@@ -593,7 +665,9 @@
           "teaches": [
             "arrays-and-hashing"
           ],
-          "playground": [],
+          "playground": [
+            "the-badge-register"
+          ],
           "steps": [
             {
               "title": "A row of boxes",
@@ -768,7 +842,9 @@
           "teaches": [
             "arrays-and-hashing"
           ],
-          "playground": [],
+          "playground": [
+            "the-badge-register"
+          ],
           "steps": [
             {
               "title": "The table",
@@ -1055,7 +1131,9 @@
           "teaches": [
             "arrays-and-hashing"
           ],
-          "playground": [],
+          "playground": [
+            "two-receipts-one-refund"
+          ],
           "steps": [
             {
               "title": "The question",
@@ -1289,7 +1367,10 @@
           "teaches": [
             "arrays-and-hashing"
           ],
-          "playground": [],
+          "playground": [
+            "same-letters-same-bin",
+            "top-searches-today"
+          ],
           "steps": [
             {
               "title": "What we want",
@@ -1490,7 +1571,9 @@
           "teaches": [
             "arrays-and-hashing"
           ],
-          "playground": [],
+          "playground": [
+            "first-badge-seen-twice"
+          ],
           "steps": [
             {
               "title": "Keys with no values",
@@ -1703,7 +1786,10 @@
           "teaches": [
             "trees-and-tree-traversal"
           ],
-          "playground": [],
+          "playground": [
+            "how-deep-the-chart-goes",
+            "mirror-the-chart"
+          ],
           "steps": []
         },
         {
@@ -1713,7 +1799,10 @@
           "teaches": [
             "trees-and-tree-traversal"
           ],
-          "playground": [],
+          "playground": [
+            "every-route-down-the-chart",
+            "longest-handoff-chain"
+          ],
           "steps": []
         },
         {
@@ -1723,7 +1812,9 @@
           "teaches": [
             "trees-and-tree-traversal"
           ],
-          "playground": [],
+          "playground": [
+            "the-chart-row-by-row"
+          ],
           "steps": []
         },
         {
@@ -1733,7 +1824,9 @@
           "teaches": [
             "trees-and-tree-traversal"
           ],
-          "playground": [],
+          "playground": [
+            "how-deep-the-chart-goes"
+          ],
           "steps": []
         },
         {
@@ -1743,7 +1836,10 @@
           "teaches": [
             "binary-search-trees-and-balanced-trees"
           ],
-          "playground": [],
+          "playground": [
+            "nearest-locker-number",
+            "kth-lowest-ticket"
+          ],
           "steps": []
         },
         {
@@ -1753,7 +1849,9 @@
           "teaches": [
             "binary-search-trees-and-balanced-trees"
           ],
-          "playground": [],
+          "playground": [
+            "is-the-index-in-order"
+          ],
           "steps": []
         },
         {
@@ -1763,7 +1861,9 @@
           "teaches": [
             "binary-search-trees-and-balanced-trees"
           ],
-          "playground": [],
+          "playground": [
+            "balance-the-sorted-list"
+          ],
           "steps": []
         },
         {
@@ -1773,7 +1873,10 @@
           "teaches": [
             "tries"
           ],
-          "playground": [],
+          "playground": [
+            "how-many-start-with",
+            "names-starting-with"
+          ],
           "steps": []
         }
       ]
@@ -1791,7 +1894,9 @@
           "teaches": [
             "heaps-and-priority-queues"
           ],
-          "playground": [],
+          "playground": [
+            "the-last-block-standing"
+          ],
           "steps": []
         },
         {
@@ -1801,7 +1906,9 @@
           "teaches": [
             "heaps-and-priority-queues"
           ],
-          "playground": [],
+          "playground": [
+            "kth-loudest-so-far"
+          ],
           "steps": []
         },
         {
@@ -1811,7 +1918,9 @@
           "teaches": [
             "heaps-and-priority-queues"
           ],
-          "playground": [],
+          "playground": [
+            "kth-loudest-so-far"
+          ],
           "steps": []
         },
         {
@@ -1821,7 +1930,10 @@
           "teaches": [
             "heaps-and-priority-queues"
           ],
-          "playground": [],
+          "playground": [
+            "the-nearest-shops",
+            "top-searches-today"
+          ],
           "steps": []
         },
         {
@@ -1831,7 +1943,10 @@
           "teaches": [
             "heaps-and-priority-queues"
           ],
-          "playground": [],
+          "playground": [
+            "merge-two-rosters",
+            "rooms-for-the-day"
+          ],
           "steps": []
         },
         {
@@ -1841,7 +1956,9 @@
           "teaches": [
             "heaps-and-priority-queues"
           ],
-          "playground": [],
+          "playground": [
+            "running-middle-reading"
+          ],
           "steps": []
         }
       ]
@@ -1859,7 +1976,10 @@
           "teaches": [
             "graphs-bfs-and-dfs"
           ],
-          "playground": [],
+          "playground": [
+            "the-hub-airport",
+            "where-the-trip-ends"
+          ],
           "steps": []
         },
         {
@@ -1869,7 +1989,9 @@
           "teaches": [
             "graphs-bfs-and-dfs"
           ],
-          "playground": [],
+          "playground": [
+            "how-many-separate-networks"
+          ],
           "steps": []
         },
         {
@@ -1879,7 +2001,10 @@
           "teaches": [
             "graphs-bfs-and-dfs"
           ],
-          "playground": [],
+          "playground": [
+            "fewest-hops-between-stations",
+            "warehouse-robot"
+          ],
           "steps": []
         },
         {
@@ -1889,7 +2014,10 @@
           "teaches": [
             "graphs-bfs-and-dfs"
           ],
-          "playground": [],
+          "playground": [
+            "paint-bucket",
+            "rooms-you-can-leave"
+          ],
           "steps": []
         },
         {
@@ -1899,7 +2027,10 @@
           "teaches": [
             "graphs-bfs-and-dfs"
           ],
-          "playground": [],
+          "playground": [
+            "dry-land-after-the-flood",
+            "islands-as-the-tide-drops"
+          ],
           "steps": []
         },
         {
@@ -1909,7 +2040,10 @@
           "teaches": [
             "graphs-bfs-and-dfs"
           ],
-          "playground": [],
+          "playground": [
+            "warehouse-robot",
+            "fewest-hops-between-stations"
+          ],
           "steps": []
         },
         {
@@ -1919,7 +2053,10 @@
           "teaches": [
             "topological-sort"
           ],
-          "playground": [],
+          "playground": [
+            "deploy-order",
+            "an-unknown-alphabet"
+          ],
           "steps": []
         },
         {
@@ -1929,7 +2066,10 @@
           "teaches": [
             "topological-sort"
           ],
-          "playground": [],
+          "playground": [
+            "rooms-you-can-leave",
+            "is-it-one-clean-tree"
+          ],
           "steps": []
         },
         {
@@ -1939,7 +2079,10 @@
           "teaches": [
             "union-find"
           ],
-          "playground": [],
+          "playground": [
+            "one-customer-many-records",
+            "in-the-same-group"
+          ],
           "steps": []
         },
         {
@@ -1949,7 +2092,10 @@
           "teaches": [
             "shortest-paths-and-spanning-trees"
           ],
-          "playground": [],
+          "playground": [
+            "cheapest-delivery",
+            "wading-across-at-low-water"
+          ],
           "steps": []
         },
         {
@@ -1959,7 +2105,9 @@
           "teaches": [
             "shortest-paths-and-spanning-trees"
           ],
-          "playground": [],
+          "playground": [
+            "cheapest-trip-with-few-changes"
+          ],
           "steps": []
         },
         {
@@ -1969,7 +2117,9 @@
           "teaches": [
             "shortest-paths-and-spanning-trees"
           ],
-          "playground": [],
+          "playground": [
+            "wire-up-the-stalls"
+          ],
           "steps": []
         },
         {
@@ -1979,7 +2129,10 @@
           "teaches": [
             "graphs-bfs-and-dfs"
           ],
-          "playground": [],
+          "playground": [
+            "fewest-hops-between-stations",
+            "cheapest-delivery"
+          ],
           "steps": []
         }
       ]
@@ -1997,7 +2150,10 @@
           "teaches": [
             "sorting"
           ],
-          "playground": [],
+          "playground": [
+            "three-that-cancel-out",
+            "can-one-person-attend"
+          ],
           "steps": []
         },
         {
@@ -2008,7 +2164,10 @@
             "sorting",
             "divide-and-conquer"
           ],
-          "playground": [],
+          "playground": [
+            "surprising-pairs",
+            "merge-two-rosters"
+          ],
           "steps": []
         },
         {
@@ -2019,7 +2178,9 @@
             "sorting",
             "divide-and-conquer"
           ],
-          "playground": [],
+          "playground": [
+            "the-kth-best-score"
+          ],
           "steps": []
         },
         {
@@ -2029,7 +2190,9 @@
           "teaches": [
             "sorting"
           ],
-          "playground": [],
+          "playground": [
+            "how-many-scored-lower"
+          ],
           "steps": []
         },
         {
@@ -2039,7 +2202,10 @@
           "teaches": [
             "binary-search"
           ],
-          "playground": [],
+          "playground": [
+            "find-the-booking",
+            "first-broken-build"
+          ],
           "steps": []
         },
         {
@@ -2049,7 +2215,9 @@
           "teaches": [
             "binary-search"
           ],
-          "playground": [],
+          "playground": [
+            "the-rotated-schedule"
+          ],
           "steps": []
         },
         {
@@ -2059,7 +2227,10 @@
           "teaches": [
             "binary-search"
           ],
-          "playground": [],
+          "playground": [
+            "slowest-rate-that-makes-it",
+            "middle-of-two-sorted-logs"
+          ],
           "steps": []
         },
         {
@@ -2069,7 +2240,10 @@
           "teaches": [
             "intervals"
           ],
-          "playground": [],
+          "playground": [
+            "merge-the-busy-times",
+            "tightest-shift-for-each-call"
+          ],
           "steps": []
         }
       ]
@@ -2087,7 +2261,10 @@
           "teaches": [
             "greedy-algorithms"
           ],
-          "playground": [],
+          "playground": [
+            "snacks-for-the-kids",
+            "change-at-the-stall"
+          ],
           "steps": []
         },
         {
@@ -2097,7 +2274,9 @@
           "teaches": [
             "greedy-algorithms"
           ],
-          "playground": [],
+          "playground": [
+            "fewest-coins-for-change"
+          ],
           "steps": []
         },
         {
@@ -2107,7 +2286,10 @@
           "teaches": [
             "greedy-algorithms"
           ],
-          "playground": [],
+          "playground": [
+            "where-to-start-the-loop",
+            "sweets-for-the-class"
+          ],
           "steps": []
         }
       ]
@@ -2125,7 +2307,10 @@
           "teaches": [
             "backtracking"
           ],
-          "playground": [],
+          "playground": [
+            "spend-it-exactly",
+            "times-on-the-led-clock"
+          ],
           "steps": []
         },
         {
@@ -2135,7 +2320,9 @@
           "teaches": [
             "backtracking"
           ],
-          "playground": [],
+          "playground": [
+            "every-combination-of-toppings"
+          ],
           "steps": []
         },
         {
@@ -2145,7 +2332,9 @@
           "teaches": [
             "backtracking"
           ],
-          "playground": [],
+          "playground": [
+            "times-on-the-led-clock"
+          ],
           "steps": []
         },
         {
@@ -2155,7 +2344,9 @@
           "teaches": [
             "backtracking"
           ],
-          "playground": [],
+          "playground": [
+            "words-on-the-letter-grid"
+          ],
           "steps": []
         }
       ]
@@ -2173,7 +2364,10 @@
           "teaches": [
             "dynamic-programming"
           ],
-          "playground": [],
+          "playground": [
+            "remember-the-answers",
+            "ways-up-the-stairs"
+          ],
           "steps": []
         },
         {
@@ -2183,7 +2377,10 @@
           "teaches": [
             "dynamic-programming"
           ],
-          "playground": [],
+          "playground": [
+            "ways-up-the-stairs",
+            "cheapest-way-up"
+          ],
           "steps": []
         },
         {
@@ -2193,7 +2390,9 @@
           "teaches": [
             "dynamic-programming"
           ],
-          "playground": [],
+          "playground": [
+            "smallest-team-for-the-job"
+          ],
           "steps": []
         },
         {
@@ -2203,7 +2402,9 @@
           "teaches": [
             "dynamic-programming"
           ],
-          "playground": [],
+          "playground": [
+            "fewest-coins-for-change"
+          ],
           "steps": []
         },
         {
@@ -2223,7 +2424,9 @@
           "teaches": [
             "dynamic-programming"
           ],
-          "playground": [],
+          "playground": [
+            "did-you-mean"
+          ],
           "steps": []
         },
         {
@@ -2233,7 +2436,9 @@
           "teaches": [
             "dynamic-programming"
           ],
-          "playground": [],
+          "playground": [
+            "did-you-mean"
+          ],
           "steps": []
         },
         {
@@ -2243,7 +2448,9 @@
           "teaches": [
             "dynamic-programming"
           ],
-          "playground": [],
+          "playground": [
+            "routes-around-roadworks"
+          ],
           "steps": []
         }
       ]
