@@ -1773,11 +1773,11 @@ export function AutoApplyPanel({ user = null } = {}) {
   const [workerOpen, setWorkerOpen] = useState(false);
   const lgTabCells = [
     // ⛔ owner 12-02: the area nav's views are gone — their icons sit in their cells (needs · progress · sent · replies)
-    ...TRACKER_FILTERS.map(([id, label]) => ({ key: id, icon: { needs: "needs", progress: "progress", sent: "sent", replies: "replies" }[id], label: id === "all" ? "APPLICATIONS" : label.toUpperCase(), value: fcounts[id] ?? 0,
+    ...TRACKER_FILTERS.map(([id, label]) => ({ key: id, icon: { all: "list", needs: "needs", ready: "check", progress: "progress", sent: "sent", replies: "replies", stopped: "stopped" }[id], label: id === "all" ? "APPLICATIONS" : label.toUpperCase(), value: fcounts[id] ?? 0,
       tone: id === "needs" && fcounts.needs ? "clay" : undefined, pressed: homeTab === "apps" && filter === id,
       aria: `${fcounts[id] ?? 0} ${id === "all" ? "applications" : label.toLowerCase()} — show them`,
       onClick: () => { setHomeTab("apps"); setListView("table"); setFilter(id); }, attrs: { "data-home-tab": id } })),
-    { key: "inbox", label: inboxHead.fresh ? "INBOX · NEW" : "INBOX", value: inboxHead.fresh || inboxHead.total || 0, pressed: homeTab === "inbox",
+    { key: "inbox", icon: "messages", label: inboxHead.fresh ? "INBOX · NEW" : "INBOX", value: inboxHead.fresh || inboxHead.total || 0, pressed: homeTab === "inbox",
       aria: "Your inbox — show it", onClick: () => { setOpen(null); setListView("table"); setHomeTab("inbox"); }, attrs: { "data-home-tab": "inbox" } },
   ];
   const lgFindItems = rows.map(r => ({ id: r.key, role: [companyLabel(r.company), r.title].filter(Boolean).join(" · "), sectorName: String(tagOf(r) || ""), count: null }));

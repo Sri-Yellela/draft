@@ -42,6 +42,7 @@ export const ICON_PATHS = Object.freeze({
   bell: "M6 16v-5a6 6 0 0 1 12 0v5l1.5 2.5h-15z M10 20.5h4",
   page: "M7 3h7l4 4v14H7z M14 3v4h4 M10 12h5 M10 16h5",
   check: "M5 12.5l4.5 4.5L19 7",
+  stopped: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z M9 9h6v6H9z",   // 47s (owner 12-02): Home's Stopped cell
 });
 
 // ⭐ 47m (the 47j owner question, agent's pick — owner may reverse): THE PEEK'S NOTIFICATIONS, one line icon per type
