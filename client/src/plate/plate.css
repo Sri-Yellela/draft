@@ -1559,6 +1559,12 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-market-split__mapcol .pl-finder__rolehits { max-height: 220px; }
 
 /* ⛔ owner 12-01 (fifth pass) — THE FINDER PANEL (the map removed): the role search, the sentence right under it, the stats card beside them */
+/* ⛔ owner 12-01 ("the stat card at the top was missed during redesign and its colors do not match its concurrent theme"): the map's own
+   palette (--pl-map-*, kept fixed in every theme for the DRAWING) is re-pointed at the theme's tokens here — the map is gone, so the stats
+   card, the search and its role list follow the person's theme like the rest of the page */
+.pl-mfp { --pl-map-card: var(--pl-card); --pl-map-ink: var(--pl-ink); --pl-map-muted: var(--pl-muted); --pl-map-you: var(--pl-clay);
+  --pl-finder-sea: var(--pl-on-ink); --pl-finder-fact-rule: var(--pl-rule); --pl-finder-listing-text: var(--pl-ink);
+  --pl-finder-fact-shadow: var(--pl-s1); --pl-finder-show-shadow: none; }
 .pl-mfp { display: grid; grid-template-columns: minmax(0, 1fr) minmax(220px, 300px); gap: 20px; align-items: start; padding-top: calc(var(--pl-split-band, 0px) + 8px); }
 .pl-mfp__main { min-width: 0; display: flex; flex-direction: column; gap: 14px; }
 .pl-mfp .pl-finder__rolefind { position: relative; left: auto; top: auto; width: 100%; max-width: 420px; }
