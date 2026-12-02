@@ -8149,7 +8149,400 @@
             "the-hub-airport",
             "where-the-trip-ends"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Anything joined to anything",
+              "tag": "setup",
+              "say": [
+                "Cities and roads, people and friendships, pages and links: whenever things connect to other things in no fixed shape, it's a graph."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "Six cities, seven roads"
+                }
+              },
+              "code": {
+                "lines": [
+                  "graph = (nodes, edges)",
+                  "edge (u, v): u and v are joined",
+                  "neighbours(u): every v with an edge (u, v)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Nodes and edges",
+              "tag": "idea",
+              "say": [
+                "The things are nodes; the connections are edges. A's neighbours are the nodes it has an edge to: B and C."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c",
+                    "a>b",
+                    "a>c"
+                  ],
+                  "kicker": "A's neighbours"
+                }
+              },
+              "code": {
+                "lines": [
+                  "graph = (nodes, edges)",
+                  "edge (u, v): u and v are joined",
+                  "neighbours(u): every v with an edge (u, v)"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Directed or not, weighted or not",
+              "tag": "step",
+              "say": [
+                "A friendship goes both ways; a follow or a one-way street has a direction. An edge can also carry a weight — a distance, a price, a time."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a>c"
+                  ],
+                  "kicker": "Weights on the edges"
+                }
+              },
+              "code": {
+                "lines": [
+                  "graph = (nodes, edges)",
+                  "edge (u, v): u and v are joined",
+                  "neighbours(u): every v with an edge (u, v)"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Maps and routing, social networks, dependency trees in builds, the web, and recommendation systems are all graphs — and trees are graphs with no cycles."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "e",
+                    "f"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "graph = (nodes, edges)",
+                  "edge (u, v): u and v are joined",
+                  "neighbours(u): every v with an edge (u, v)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "storing-a-graph",
@@ -8161,7 +8554,272 @@
           "playground": [
             "how-many-separate-networks"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "How does a program hold a map?",
+              "tag": "setup",
+              "say": [
+                "To walk a graph you must ask 'who are u's neighbours?' quickly. How you store it decides how fast that is."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "The same six cities"
+                }
+              },
+              "code": {
+                "lines": [
+                  "adjacency list: nbrs[u] = [v, …]",
+                  "adjacency matrix: m[u][v] = 1 if joined",
+                  "edge list: [(u, v), …]"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A list of neighbours per node",
+              "tag": "idea",
+              "say": [
+                "The adjacency list keeps, for each node, the list of its neighbours: A → [B, C]. Memory O(V + E), and listing u's neighbours costs only their number."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "A: B C",
+                    "B: A C D",
+                    "C: A B E",
+                    "D: B F",
+                    "E: C F",
+                    "F: D E"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {},
+                  "kicker": "Adjacency lists"
+                }
+              },
+              "code": {
+                "lines": [
+                  "adjacency list: nbrs[u] = [v, …]",
+                  "adjacency matrix: m[u][v] = 1 if joined",
+                  "edge list: [(u, v), …]"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "A grid of yes / no",
+              "tag": "step",
+              "say": [
+                "The adjacency matrix answers 'are u and v joined?' in O(1), but costs V² memory — fine for small dense graphs, wasteful for big sparse ones."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "011000",
+                    "101100",
+                    "110010",
+                    "010001",
+                    "001001",
+                    "000110"
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      0,
+                      2
+                    ]
+                  ],
+                  "kicker": "Row A: joined to B and C"
+                }
+              },
+              "code": {
+                "lines": [
+                  "adjacency list: nbrs[u] = [v, …]",
+                  "adjacency matrix: m[u][v] = 1 if joined",
+                  "edge list: [(u, v), …]"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Adjacency lists for almost everything (maps, social graphs); matrices for dense problems and maths; edge lists for sorting edges (spanning trees) and storage."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a>b",
+                    "a>c"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "adjacency list: nbrs[u] = [v, …]",
+                  "adjacency matrix: m[u][v] = 1 if joined",
+                  "edge list: [(u, v), …]"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "breadth-first",
@@ -8174,7 +8832,349 @@
             "fewest-hops-between-stations",
             "warehouse-robot"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Fewest stops on the metro",
+              "tag": "setup",
+              "say": [
+                "From A, how many stops to every other station? Walk outwards in rings: first everything one stop away, then two."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a"
+                  ],
+                  "kicker": "Ring 0: A"
+                }
+              },
+              "code": {
+                "lines": [
+                  "bfs(start):",
+                  "  dist = {start: 0}; q = [start]",
+                  "  while q:",
+                  "    u = q.popFront()",
+                  "    for v in nbrs[u]:",
+                  "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Ring 1",
+              "tag": "idea",
+              "say": [
+                "A's neighbours B and C are 1 stop away. They join the back of a queue."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "b",
+                    "c",
+                    "a>b",
+                    "a>c"
+                  ],
+                  "kicker": "Ring 1: B, C"
+                }
+              },
+              "code": {
+                "lines": [
+                  "bfs(start):",
+                  "  dist = {start: 0}; q = [start]",
+                  "  while q:",
+                  "    u = q.popFront()",
+                  "    for v in nbrs[u]:",
+                  "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Ring 2",
+              "tag": "step",
+              "say": [
+                "From B and C we reach D and E — 2 stops. F is 3. Because rings are explored in order, the first time we reach a station is by the fewest stops."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "d",
+                    "e",
+                    "b>d",
+                    "c>e"
+                  ],
+                  "kicker": "Ring 2: D, E"
+                }
+              },
+              "code": {
+                "lines": [
+                  "bfs(start):",
+                  "  dist = {start: 0}; q = [start]",
+                  "  while q:",
+                  "    u = q.popFront()",
+                  "    for v in nbrs[u]:",
+                  "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"
+                ],
+                "lit": [
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Shortest paths when every step costs the same (journey planners counting stops, fewest moves in puzzles), degrees of separation, web crawlers. O(V + E)."
+              ],
+              "scene": {
+                "primitive": "queue",
+                "state": {
+                  "items": [
+                    "D",
+                    "E",
+                    "F"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "kicker": "The queue drives the rings"
+                }
+              },
+              "code": {
+                "lines": [
+                  "bfs(start):",
+                  "  dist = {start: 0}; q = [start]",
+                  "  while q:",
+                  "    u = q.popFront()",
+                  "    for v in nbrs[u]:",
+                  "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "depth-first",
@@ -8187,7 +9187,407 @@
             "paint-bucket",
             "rooms-you-can-leave"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Explore a maze",
+              "tag": "setup",
+              "say": [
+                "In a maze you follow one corridor as far as it goes, and only when you hit a dead end do you back up and try the next turning."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a"
+                  ],
+                  "kicker": "Start at A"
+                }
+              },
+              "code": {
+                "lines": [
+                  "dfs(u):",
+                  "  seen.add(u)",
+                  "  for v in nbrs[u]:",
+                  "    if v not in seen: dfs(v)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Go deep first",
+              "tag": "idea",
+              "say": [
+                "From A go to B, from B to D, from D to F, from F to E, from E to C — as deep as possible before backing up."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "d",
+                    "f",
+                    "a>b",
+                    "b>d",
+                    "d>f"
+                  ],
+                  "kicker": "A → B → D → F …"
+                }
+              },
+              "code": {
+                "lines": [
+                  "dfs(u):",
+                  "  seen.add(u)",
+                  "  for v in nbrs[u]:",
+                  "    if v not in seen: dfs(v)"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Back up when stuck",
+              "tag": "step",
+              "say": [
+                "At C every neighbour has been seen, so return to the previous node and try its other neighbours — all the way back to A. The call stack remembers the way back."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "e",
+                    "c",
+                    "e>f",
+                    "c>e"
+                  ],
+                  "kicker": "… → E → C, then back up"
+                }
+              },
+              "code": {
+                "lines": [
+                  "dfs(u):",
+                  "  seen.add(u)",
+                  "  for v in nbrs[u]:",
+                  "    if v not in seen: dfs(v)"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Finding connected regions, detecting cycles, ordering by dependencies, solving mazes and puzzles, and backtracking search. O(V + E)."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "e",
+                    "f"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "dfs(u):",
+                  "  seen.add(u)",
+                  "  for v in nbrs[u]:",
+                  "    if v not in seen: dfs(v)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "islands-in-a-grid",
@@ -8200,7 +9600,179 @@
             "dry-land-after-the-flood",
             "islands-as-the-tide-drops"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "How many islands on the map?",
+              "tag": "setup",
+              "say": [
+                "A satellite map marks land (#) and water (.). Land cells touching up, down, left or right are one island."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "##...",
+                    "##..#",
+                    "...##",
+                    "#...."
+                  ],
+                  "lit": [],
+                  "kicker": "Land and water"
+                }
+              },
+              "code": {
+                "lines": [
+                  "islands(grid):",
+                  "  count = 0",
+                  "  for each land cell not yet seen:",
+                  "    count += 1",
+                  "    flood from it, marking every connected land cell"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Flood from the first land",
+              "tag": "idea",
+              "say": [
+                "Find a land cell you haven't seen: that's a new island. Flood from it, marking all connected land."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "##...",
+                    "##..#",
+                    "...##",
+                    "#...."
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1,
+                      0
+                    ],
+                    [
+                      1,
+                      1
+                    ]
+                  ],
+                  "kicker": "Island 1"
+                }
+              },
+              "code": {
+                "lines": [
+                  "islands(grid):",
+                  "  count = 0",
+                  "  for each land cell not yet seen:",
+                  "    count += 1",
+                  "    flood from it, marking every connected land cell"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Keep scanning",
+              "tag": "step",
+              "say": [
+                "Continue the scan; skip marked cells. The next unmarked land starts island 2, then island 3."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "##...",
+                    "##..#",
+                    "...##",
+                    "#...."
+                  ],
+                  "lit": [
+                    [
+                      1,
+                      4
+                    ],
+                    [
+                      2,
+                      3
+                    ],
+                    [
+                      2,
+                      4
+                    ]
+                  ],
+                  "kicker": "Island 2"
+                }
+              },
+              "code": {
+                "lines": [
+                  "islands(grid):",
+                  "  count = 0",
+                  "  for each land cell not yet seen:",
+                  "    count += 1",
+                  "    flood from it, marking every connected land cell"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Counting regions in images and maps, finding connected territory in games, and clustering pixels. Each cell is visited once: O(rows × cols)."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "##...",
+                    "##..#",
+                    "...##",
+                    "#...."
+                  ],
+                  "lit": [
+                    [
+                      3,
+                      0
+                    ]
+                  ],
+                  "kicker": "Island 3 — three in all"
+                }
+              },
+              "code": {
+                "lines": [
+                  "islands(grid):",
+                  "  count = 0",
+                  "  for each land cell not yet seen:",
+                  "    count += 1",
+                  "    flood from it, marking every connected land cell"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "spreading-in-waves",
@@ -8213,7 +9785,172 @@
             "warehouse-robot",
             "fewest-hops-between-stations"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Rot spreads every minute",
+              "tag": "setup",
+              "say": [
+                "In a crate of fruit, each minute every rotten piece rots its fresh neighbours. How long until the whole crate has gone?"
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "R##",
+                    "##.",
+                    ".##"
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      0
+                    ]
+                  ],
+                  "kicker": "Minute 0"
+                }
+              },
+              "code": {
+                "lines": [
+                  "minutes(grid):",
+                  "  q = every rotten cell; t = 0",
+                  "  while q has fresh neighbours:",
+                  "    rot them all; t += 1",
+                  "  return t (or −1 if fresh cells remain)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Start from all sources at once",
+              "tag": "idea",
+              "say": [
+                "Put every rotten cell in the queue together — the waves spread from all of them at the same time."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "RR#",
+                    "R#.",
+                    ".##"
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      1
+                    ],
+                    [
+                      1,
+                      0
+                    ]
+                  ],
+                  "kicker": "Minute 1"
+                }
+              },
+              "code": {
+                "lines": [
+                  "minutes(grid):",
+                  "  q = every rotten cell; t = 0",
+                  "  while q has fresh neighbours:",
+                  "    rot them all; t += 1",
+                  "  return t (or −1 if fresh cells remain)"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Each wave is one minute",
+              "tag": "step",
+              "say": [
+                "Process the queue one wave at a time; the number of waves is the answer. If a fresh cell is never reached, it's −1."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "RRR",
+                    "RR.",
+                    ".##"
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      2
+                    ],
+                    [
+                      1,
+                      1
+                    ]
+                  ],
+                  "kicker": "Minute 2"
+                }
+              },
+              "code": {
+                "lines": [
+                  "minutes(grid):",
+                  "  q = every rotten cell; t = 0",
+                  "  while q has fresh neighbours:",
+                  "    rot them all; t += 1",
+                  "  return t (or −1 if fresh cells remain)"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Multi-source breadth-first search: fire and flood spread, distance to the nearest exit or hospital, signal coverage."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "RRR",
+                    "RR.",
+                    ".RR"
+                  ],
+                  "lit": [
+                    [
+                      2,
+                      1
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "kicker": "Minute 4: all gone"
+                }
+              },
+              "code": {
+                "lines": [
+                  "minutes(grid):",
+                  "  q = every rotten cell; t = 0",
+                  "  while q has fresh neighbours:",
+                  "    rot them all; t += 1",
+                  "  return t (or −1 if fresh cells remain)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "ordering-with-prerequisites",
@@ -8226,7 +9963,344 @@
             "deploy-order",
             "an-unknown-alphabet"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Which course first?",
+              "tag": "setup",
+              "say": [
+                "Some courses need others first: Algorithms needs Programming and Maths. In what order can you take them all?"
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "Programming",
+                      "col": 0,
+                      "row": 0
+                    },
+                    {
+                      "id": "m",
+                      "label": "Maths",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "Data structures",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "al",
+                      "label": "Algorithms",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "ml",
+                      "label": "ML",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "d"
+                    ],
+                    [
+                      "p",
+                      "al"
+                    ],
+                    [
+                      "m",
+                      "al"
+                    ],
+                    [
+                      "d",
+                      "ml"
+                    ],
+                    [
+                      "al",
+                      "ml"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "Arrows: 'before'"
+                }
+              },
+              "code": {
+                "lines": [
+                  "order(nodes):",
+                  "  ready = nodes with no unmet prerequisite",
+                  "  while ready:",
+                  "    take one; output it",
+                  "    for each node it unlocks: if now ready, add it",
+                  "  if some never ready: there's a cycle"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Start with what's free",
+              "tag": "idea",
+              "say": [
+                "Programming and Maths need nothing — they're ready."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "Programming",
+                      "col": 0,
+                      "row": 0
+                    },
+                    {
+                      "id": "m",
+                      "label": "Maths",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "Data structures",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "al",
+                      "label": "Algorithms",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "ml",
+                      "label": "ML",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "d"
+                    ],
+                    [
+                      "p",
+                      "al"
+                    ],
+                    [
+                      "m",
+                      "al"
+                    ],
+                    [
+                      "d",
+                      "ml"
+                    ],
+                    [
+                      "al",
+                      "ml"
+                    ]
+                  ],
+                  "lit": [
+                    "p",
+                    "m"
+                  ],
+                  "kicker": "Ready: Programming, Maths"
+                }
+              },
+              "code": {
+                "lines": [
+                  "order(nodes):",
+                  "  ready = nodes with no unmet prerequisite",
+                  "  while ready:",
+                  "    take one; output it",
+                  "    for each node it unlocks: if now ready, add it",
+                  "  if some never ready: there's a cycle"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Taking one frees others",
+              "tag": "step",
+              "say": [
+                "Take Programming: Data structures becomes ready. Take Maths: Algorithms becomes ready. ML comes last."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "Programming",
+                      "col": 0,
+                      "row": 0
+                    },
+                    {
+                      "id": "m",
+                      "label": "Maths",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "Data structures",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "al",
+                      "label": "Algorithms",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "ml",
+                      "label": "ML",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "d"
+                    ],
+                    [
+                      "p",
+                      "al"
+                    ],
+                    [
+                      "m",
+                      "al"
+                    ],
+                    [
+                      "d",
+                      "ml"
+                    ],
+                    [
+                      "al",
+                      "ml"
+                    ]
+                  ],
+                  "lit": [
+                    "d",
+                    "al",
+                    "p>d",
+                    "m>al"
+                  ],
+                  "kicker": "Now ready: Data structures, Algorithms"
+                }
+              },
+              "code": {
+                "lines": [
+                  "order(nodes):",
+                  "  ready = nodes with no unmet prerequisite",
+                  "  while ready:",
+                  "    take one; output it",
+                  "    for each node it unlocks: if now ready, add it",
+                  "  if some never ready: there's a cycle"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Build systems and package managers (install order), spreadsheet recalculation, task schedulers. If something never becomes ready, the prerequisites loop."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "p",
+                      "label": "Programming",
+                      "col": 0,
+                      "row": 0
+                    },
+                    {
+                      "id": "m",
+                      "label": "Maths",
+                      "col": 0,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "Data structures",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "al",
+                      "label": "Algorithms",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "ml",
+                      "label": "ML",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "p",
+                      "d"
+                    ],
+                    [
+                      "p",
+                      "al"
+                    ],
+                    [
+                      "m",
+                      "al"
+                    ],
+                    [
+                      "d",
+                      "ml"
+                    ],
+                    [
+                      "al",
+                      "ml"
+                    ]
+                  ],
+                  "lit": [
+                    "ml"
+                  ],
+                  "kicker": "Last: ML"
+                }
+              },
+              "code": {
+                "lines": [
+                  "order(nodes):",
+                  "  ready = nodes with no unmet prerequisite",
+                  "  while ready:",
+                  "    take one; output it",
+                  "    for each node it unlocks: if now ready, add it",
+                  "  if some never ready: there's a cycle"
+                ],
+                "lit": [
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "spotting-a-cycle",
@@ -8239,7 +10313,309 @@
             "rooms-you-can-leave",
             "is-it-one-clean-tree"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A loop in the dependencies",
+              "tag": "setup",
+              "say": [
+                "Package A needs B, B needs C, and C needs A. No install order can work — the build must spot the loop and say so."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ],
+                    [
+                      "c",
+                      "a"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "A → B → C → A"
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(u):",
+                  "  colour[u] = grey            # on the current path",
+                  "  for v in nbrs[u]:",
+                  "    if colour[v] == grey: return true",
+                  "    if colour[v] == white and hasCycle(v): return true",
+                  "  colour[u] = black; return false"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Mark the current path",
+              "tag": "idea",
+              "say": [
+                "Walk depth-first, colouring nodes grey while they're on the current path and black once finished."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ],
+                    [
+                      "c",
+                      "a"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c",
+                    "a>b",
+                    "b>c"
+                  ],
+                  "kicker": "A, B, C are grey"
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(u):",
+                  "  colour[u] = grey            # on the current path",
+                  "  for v in nbrs[u]:",
+                  "    if colour[v] == grey: return true",
+                  "    if colour[v] == white and hasCycle(v): return true",
+                  "  colour[u] = black; return false"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "An edge back to grey is a loop",
+              "tag": "step",
+              "say": [
+                "From C there's an edge back to A, which is still grey — on the path we're walking. That's the cycle."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ],
+                    [
+                      "c",
+                      "a"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "c>a"
+                  ],
+                  "kicker": "C → A closes the loop"
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(u):",
+                  "  colour[u] = grey            # on the current path",
+                  "  for v in nbrs[u]:",
+                  "    if colour[v] == grey: return true",
+                  "    if colour[v] == white and hasCycle(v): return true",
+                  "  colour[u] = black; return false"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Deadlock detection, dependency checkers, spreadsheet circular references. For undirected graphs, union-find spots the first edge inside one group."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 2,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 2,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ],
+                    [
+                      "c",
+                      "a"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "hasCycle(u):",
+                  "  colour[u] = grey            # on the current path",
+                  "  for v in nbrs[u]:",
+                  "    if colour[v] == grey: return true",
+                  "    if colour[v] == white and hasCycle(v): return true",
+                  "  colour[u] = black; return false"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "union-find",
@@ -8252,7 +10628,261 @@
             "one-customer-many-records",
             "in-the-same-group"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Who's in the same club?",
+              "tag": "setup",
+              "say": [
+                "Friendships arrive one at a time: A–B, C–D, B–C. After each, you're asked whether two people are now connected."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [],
+                  "lit": [],
+                  "kicker": "Four people, no links yet"
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(x): while rep[x] ≠ x: x = rep[x]; return x",
+                  "join(a, b): rep[find(a)] = find(b)",
+                  "same(a, b): return find(a) == find(b)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Everyone points at a representative",
+              "tag": "idea",
+              "say": [
+                "Each person points at someone in their group; following pointers reaches the group's representative. Joining two groups is one pointer change."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "b",
+                    "d"
+                  ],
+                  "kicker": "A → B, C → D"
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(x): while rep[x] ≠ x: x = rep[x]; return x",
+                  "join(a, b): rep[find(a)] = find(b)",
+                  "same(a, b): return find(a) == find(b)"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Join the groups",
+              "tag": "step",
+              "say": [
+                "B–C arrives: find(B) = B, find(C) = D; point B at D. Now A, B, C, D all reach D — one group."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "d"
+                  ],
+                  "kicker": "One representative: D"
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(x): while rep[x] ≠ x: x = rep[x]; return x",
+                  "join(a, b): rep[find(a)] = find(b)",
+                  "same(a, b): return find(a) == find(b)"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Connectivity as links arrive, de-duplicating records, Kruskal's spanning trees, image segmentation. With path shortening each operation is almost O(1)."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 1
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 3,
+                      "row": 1
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "d"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "d"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ],
+                  "kicker": "After path shortening"
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(x): while rep[x] ≠ x: x = rep[x]; return x",
+                  "join(a, b): rep[find(a)] = find(b)",
+                  "same(a, b): return find(a) == find(b)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "shortest-paths-with-weights",
@@ -8265,7 +10895,436 @@
             "cheapest-delivery",
             "wading-across-at-low-water"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "The cheapest route",
+              "tag": "setup",
+              "say": [
+                "Roads now have costs. The route with fewest roads isn't always the cheapest: A → B costs 4, but A → C → B costs 1 + 2 = 3."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a"
+                  ],
+                  "kicker": "From A"
+                }
+              },
+              "code": {
+                "lines": [
+                  "dijkstra(start):",
+                  "  dist = {start: 0}; pq = [(0, start)]",
+                  "  while pq:",
+                  "    d, u = popSmallest(pq)",
+                  "    for (v, w) in nbrs[u]:",
+                  "      if d + w < dist[v]: dist[v] = d + w; push(pq, (dist[v], v))"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Always settle the nearest",
+              "tag": "idea",
+              "say": [
+                "Keep the unsettled places in a priority queue by cost so far. The cheapest one is final — nothing later can get there cheaper (costs are never negative)."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "c",
+                    "a>c"
+                  ],
+                  "kicker": "C settled at 1"
+                }
+              },
+              "code": {
+                "lines": [
+                  "dijkstra(start):",
+                  "  dist = {start: 0}; pq = [(0, start)]",
+                  "  while pq:",
+                  "    d, u = popSmallest(pq)",
+                  "    for (v, w) in nbrs[u]:",
+                  "      if d + w < dist[v]: dist[v] = d + w; push(pq, (dist[v], v))"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Relax its roads",
+              "tag": "step",
+              "say": [
+                "From C, B can be reached for 1 + 2 = 3 (better than 4) and E for 9. Update them and continue: B at 3, D at 8, F at 10 — via E, 1 + 8 + 1 = 10, versus 8 + 3 = 11 via D."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "b",
+                    "c>b"
+                  ],
+                  "kicker": "B improved to 3"
+                }
+              },
+              "code": {
+                "lines": [
+                  "dijkstra(start):",
+                  "  dist = {start: 0}; pq = [(0, start)]",
+                  "  while pq:",
+                  "    d, u = popSmallest(pq)",
+                  "    for (v, w) in nbrs[u]:",
+                  "      if d + w < dist[v]: dist[v] = d + w; push(pq, (dist[v], v))"
+                ],
+                "lit": [
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Satnavs and journey planners, network routing (OSPF), game AI. O((V + E) log V). Negative costs need Bellman–Ford instead."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a>c",
+                    "c>e",
+                    "e>f"
+                  ],
+                  "kicker": "A → C → E → F costs 10"
+                }
+              },
+              "code": {
+                "lines": [
+                  "dijkstra(start):",
+                  "  dist = {start: 0}; pq = [(0, start)]",
+                  "  while pq:",
+                  "    d, u = popSmallest(pq)",
+                  "    for (v, w) in nbrs[u]:",
+                  "      if d + w < dist[v]: dist[v] = d + w; push(pq, (dist[v], v))"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "paths-with-a-step-limit",
@@ -8277,7 +11336,439 @@
           "playground": [
             "cheapest-trip-with-few-changes"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "At most one change",
+              "tag": "setup",
+              "say": [
+                "A traveller will change planes at most once. The cheapest route overall might have three changes — not allowed."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "f"
+                  ],
+                  "kicker": "A to F, at most 2 flights"
+                }
+              },
+              "code": {
+                "lines": [
+                  "cheapest(k):",
+                  "  price = [∞ …]; price[start] = 0",
+                  "  repeat k + 1 times:",
+                  "    next = copy(price)",
+                  "    for (u, v, w): next[v] = min(next[v], price[u] + w)",
+                  "    price = next"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Round r = at most r flights",
+              "tag": "idea",
+              "say": [
+                "Relax every flight once per round, starting each round from a copy of the previous prices. After r rounds you know the cheapest trips with at most r flights."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "b",
+                    "c",
+                    "a>b",
+                    "a>c"
+                  ],
+                  "kicker": "After round 1"
+                }
+              },
+              "code": {
+                "lines": [
+                  "cheapest(k):",
+                  "  price = [∞ …]; price[start] = 0",
+                  "  repeat k + 1 times:",
+                  "    next = copy(price)",
+                  "    for (u, v, w): next[v] = min(next[v], price[u] + w)",
+                  "    price = next"
+                ],
+                "lit": [
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Stop after k + 1 rounds",
+              "tag": "step",
+              "say": [
+                "After 2 rounds no route reaches F (it's three flights away), so the answer is 'none' — even though a 3-flight route costs 10."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "d",
+                    "e",
+                    "b>d",
+                    "c>e"
+                  ],
+                  "kicker": "After round 2: D and E only"
+                }
+              },
+              "code": {
+                "lines": [
+                  "cheapest(k):",
+                  "  price = [∞ …]; price[start] = 0",
+                  "  repeat k + 1 times:",
+                  "    next = copy(price)",
+                  "    for (u, v, w): next[v] = min(next[v], price[u] + w)",
+                  "    price = next"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Fares with a connection limit, hop-limited routing, and any shortest path with a budget on steps: O(k × E)."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "d",
+                    "e"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "cheapest(k):",
+                  "  price = [∞ …]; price[start] = 0",
+                  "  repeat k + 1 times:",
+                  "    next = copy(price)",
+                  "    for (u, v, w): next[v] = min(next[v], price[u] + w)",
+                  "    price = next"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "spanning-trees",
@@ -8289,7 +11780,428 @@
           "playground": [
             "wire-up-the-stalls"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Wire up every building",
+              "tag": "setup",
+              "say": [
+                "Lay network cable so every building is connected, directly or through others, for the least total cable. You don't need every road — just enough to connect."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "Candidate cables and their costs"
+                }
+              },
+              "code": {
+                "lines": [
+                  "kruskal(edges):",
+                  "  sort edges by cost",
+                  "  for (u, v, w) in edges:",
+                  "    if find(u) ≠ find(v): take it; join(u, v)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Cheapest first",
+              "tag": "idea",
+              "say": [
+                "Sort the cables by cost and consider them cheapest first: A–C (1), E–F (1), C–B (2) …"
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a>c",
+                    "e>f",
+                    "c>b"
+                  ],
+                  "kicker": "1, 1, 2 taken"
+                }
+              },
+              "code": {
+                "lines": [
+                  "kruskal(edges):",
+                  "  sort edges by cost",
+                  "  for (u, v, w) in edges:",
+                  "    if find(u) ≠ find(v): take it; join(u, v)"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Skip a cable that closes a loop",
+              "tag": "step",
+              "say": [
+                "A–B (4) would join two buildings already connected — skip it. Take D–F (3), then B–D (5) or C–E (8): one more joins the two groups."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a>c",
+                    "e>f",
+                    "c>b",
+                    "d>f",
+                    "b>d"
+                  ],
+                  "kicker": "Five cables connect all six"
+                }
+              },
+              "code": {
+                "lines": [
+                  "kruskal(edges):",
+                  "  sort edges by cost",
+                  "  for (u, v, w) in edges:",
+                  "    if find(u) ≠ find(v): take it; join(u, v)"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Network and power layouts, clustering (stop early to get groups), and approximating routing problems. The cheapest edge across any cut is always safe to take."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "e",
+                    "f"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "kruskal(edges):",
+                  "  sort edges by cost",
+                  "  for (u, v, w) in edges:",
+                  "    if find(u) ≠ find(v): take it; join(u, v)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "choosing-the-right-walk",
@@ -8302,7 +12214,410 @@
             "fewest-hops-between-stations",
             "cheapest-delivery"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Which tool for which question?",
+              "tag": "setup",
+              "say": [
+                "Graph questions sound alike but need different walks. Picking the right one is most of the work."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [],
+                  "kicker": "The same map, many questions"
+                }
+              },
+              "code": {
+                "lines": [
+                  "same cost per step → breadth-first",
+                  "costs, none negative → Dijkstra",
+                  "negative costs / step limit → Bellman–Ford",
+                  "connect everything cheaply → spanning tree",
+                  "just 'connected?' → union-find or any walk"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Steps or costs?",
+              "tag": "idea",
+              "say": [
+                "If every step costs the same, breadth-first gives fewest steps. With costs, Dijkstra — unless some are negative or steps are limited."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b",
+                      "4"
+                    ],
+                    [
+                      "a",
+                      "c",
+                      "1"
+                    ],
+                    [
+                      "c",
+                      "b",
+                      "2"
+                    ],
+                    [
+                      "b",
+                      "d",
+                      "5"
+                    ],
+                    [
+                      "c",
+                      "e",
+                      "8"
+                    ],
+                    [
+                      "d",
+                      "f",
+                      "3"
+                    ],
+                    [
+                      "e",
+                      "f",
+                      "1"
+                    ]
+                  ],
+                  "lit": [
+                    "a>c",
+                    "c>b"
+                  ],
+                  "kicker": "Costs change the answer"
+                }
+              },
+              "code": {
+                "lines": [
+                  "same cost per step → breadth-first",
+                  "costs, none negative → Dijkstra",
+                  "negative costs / step limit → Bellman–Ford",
+                  "connect everything cheaply → spanning tree",
+                  "just 'connected?' → union-find or any walk"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Connect, or just ask?",
+              "tag": "step",
+              "say": [
+                "To connect everything as cheaply as possible, build a spanning tree. To ask 'are these connected?' as links arrive, union-find."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "f"
+                  ],
+                  "kicker": "Connected? One walk answers"
+                }
+              },
+              "code": {
+                "lines": [
+                  "same cost per step → breadth-first",
+                  "costs, none negative → Dijkstra",
+                  "negative costs / step limit → Bellman–Ford",
+                  "connect everything cheaply → spanning tree",
+                  "just 'connected?' → union-find or any walk"
+                ],
+                "lit": [
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Interviews and real systems alike: name the question (fewest steps, cheapest, connected, order) before you pick the algorithm."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    {
+                      "id": "a",
+                      "label": "A",
+                      "col": 0,
+                      "row": 1
+                    },
+                    {
+                      "id": "b",
+                      "label": "B",
+                      "col": 1,
+                      "row": 0
+                    },
+                    {
+                      "id": "c",
+                      "label": "C",
+                      "col": 1,
+                      "row": 2
+                    },
+                    {
+                      "id": "d",
+                      "label": "D",
+                      "col": 3,
+                      "row": 0
+                    },
+                    {
+                      "id": "e",
+                      "label": "E",
+                      "col": 3,
+                      "row": 2
+                    },
+                    {
+                      "id": "f",
+                      "label": "F",
+                      "col": 4,
+                      "row": 1
+                    }
+                  ],
+                  "edges": [
+                    [
+                      "a",
+                      "b"
+                    ],
+                    [
+                      "a",
+                      "c"
+                    ],
+                    [
+                      "b",
+                      "d"
+                    ],
+                    [
+                      "c",
+                      "e"
+                    ],
+                    [
+                      "d",
+                      "f"
+                    ],
+                    [
+                      "e",
+                      "f"
+                    ],
+                    [
+                      "b",
+                      "c"
+                    ]
+                  ],
+                  "lit": [
+                    "a",
+                    "b",
+                    "c",
+                    "d",
+                    "e",
+                    "f"
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "same cost per step → breadth-first",
+                  "costs, none negative → Dijkstra",
+                  "negative costs / step limit → Bellman–Ford",
+                  "connect everything cheaply → spanning tree",
+                  "just 'connected?' → union-find or any walk"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            }
+          ]
         }
       ]
     },
@@ -8323,7 +12638,164 @@
             "three-that-cancel-out",
             "can-one-person-attend"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A messy list hides structure",
+              "tag": "setup",
+              "say": [
+                "Finding duplicates in an unsorted list means comparing everything with everything. Sort it, and duplicates sit next to each other."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    3,
+                    9,
+                    3,
+                    1,
+                    7
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Unsorted"
+                }
+              },
+              "code": {
+                "lines": [
+                  "sort(xs)                     # O(n log n), once",
+                  "duplicates: neighbours equal",
+                  "pairs to a target: two pointers",
+                  "ranges: binary search"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Neighbours tell you a lot",
+              "tag": "idea",
+              "say": [
+                "Sorted: 1 3 3 7 7 9. One pass comparing neighbours finds every duplicate."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    3,
+                    7,
+                    7,
+                    9
+                  ],
+                  "lit": [
+                    1,
+                    2,
+                    3,
+                    4
+                  ],
+                  "pointers": {},
+                  "kicker": "Repeats are adjacent"
+                }
+              },
+              "code": {
+                "lines": [
+                  "sort(xs)                     # O(n log n), once",
+                  "duplicates: neighbours equal",
+                  "pairs to a target: two pointers",
+                  "ranges: binary search"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Sorted unlocks other tools",
+              "tag": "step",
+              "say": [
+                "On sorted data, two pointers find pairs to a target, binary search finds a value in O(log n), and intervals can be swept in order."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    3,
+                    7,
+                    7,
+                    9
+                  ],
+                  "lit": [
+                    0,
+                    5
+                  ],
+                  "pointers": {
+                    "l": 0,
+                    "r": 5
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "sort(xs)                     # O(n log n), once",
+                  "duplicates: neighbours equal",
+                  "pairs to a target: two pointers",
+                  "ranges: binary search"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Databases sort to join and group, schedulers sort intervals, and 'sort first' is the first idea to try on many problems — O(n log n) buys a lot."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    3,
+                    7,
+                    7,
+                    9
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "sort(xs)                     # O(n log n), once",
+                  "duplicates: neighbours equal",
+                  "pairs to a target: two pointers",
+                  "ranges: binary search"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "merge-sort",
@@ -8337,7 +12809,164 @@
             "surprising-pairs",
             "merge-two-rosters"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Sort a big pile by splitting it",
+              "tag": "setup",
+              "say": [
+                "Two helpers sort half a pile of exam papers each, then merge their two sorted piles by always taking the lower top paper."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    38,
+                    27,
+                    43,
+                    3,
+                    9,
+                    82,
+                    10
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Unsorted"
+                }
+              },
+              "code": {
+                "lines": [
+                  "mergeSort(xs):",
+                  "  if len ≤ 1: return xs",
+                  "  left, right = halves",
+                  "  return merge(mergeSort(left), mergeSort(right))"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Split until it's trivial",
+              "tag": "idea",
+              "say": [
+                "Split in halves, and halves of halves, until each piece has one item — a one-item list is sorted."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    38,
+                    27,
+                    43,
+                    "|",
+                    3,
+                    9,
+                    82,
+                    10
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {},
+                  "kicker": "Two halves"
+                }
+              },
+              "code": {
+                "lines": [
+                  "mergeSort(xs):",
+                  "  if len ≤ 1: return xs",
+                  "  left, right = halves",
+                  "  return merge(mergeSort(left), mergeSort(right))"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Merge back up",
+              "tag": "step",
+              "say": [
+                "Merge sorted pieces pairwise: [27, 38, 43] and [3, 9, 10, 82] merge into [3, 9, 10, 27, 38, 43, 82]."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    9,
+                    10,
+                    27,
+                    38,
+                    43,
+                    82
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "mergeSort(xs):",
+                  "  if len ≤ 1: return xs",
+                  "  left, right = halves",
+                  "  return merge(mergeSort(left), mergeSort(right))"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Why it's O(n log n)",
+              "tag": "recap",
+              "say": [
+                "log n levels of splitting, and each level's merging touches every item once. Stable and predictable — used for linked lists, external sorting and counting inversions."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    9,
+                    10,
+                    27,
+                    38,
+                    43,
+                    82
+                  ],
+                  "lit": [
+                    0,
+                    6
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "mergeSort(xs):",
+                  "  if len ≤ 1: return xs",
+                  "  left, right = halves",
+                  "  return merge(mergeSort(left), mergeSort(right))"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "quick-sort",
@@ -8350,7 +12979,165 @@
           "playground": [
             "the-kth-best-score"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Pick a pivot",
+              "tag": "setup",
+              "say": [
+                "Choose one value, the pivot, and split the rest into 'smaller' and 'larger'. The pivot then sits exactly where it belongs."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    7,
+                    2,
+                    9,
+                    4,
+                    3,
+                    8,
+                    5
+                  ],
+                  "lit": [
+                    6
+                  ],
+                  "pointers": {
+                    "pivot": 6
+                  },
+                  "kicker": "Pivot 5"
+                }
+              },
+              "code": {
+                "lines": [
+                  "quickSort(xs, lo, hi):",
+                  "  if lo ≥ hi: return",
+                  "  p = partition(xs, lo, hi)      # pivot in its final place",
+                  "  quickSort(xs, lo, p − 1); quickSort(xs, p + 1, hi)"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Partition in place",
+              "tag": "idea",
+              "say": [
+                "Walk the list, swapping smaller values to the front. Then swap the pivot into the gap: [2, 4, 3, 5, 9, 8, 7]."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    4,
+                    3,
+                    5,
+                    9,
+                    8,
+                    7
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {
+                    "pivot": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "quickSort(xs, lo, hi):",
+                  "  if lo ≥ hi: return",
+                  "  p = partition(xs, lo, hi)      # pivot in its final place",
+                  "  quickSort(xs, lo, p − 1); quickSort(xs, p + 1, hi)"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Recurse on each side",
+              "tag": "step",
+              "say": [
+                "Sort the left part and the right part the same way. No merging needed — the partitions are already in order relative to each other."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    7,
+                    8,
+                    9
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    4,
+                    5,
+                    6
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "quickSort(xs, lo, hi):",
+                  "  if lo ≥ hi: return",
+                  "  p = partition(xs, lo, hi)      # pivot in its final place",
+                  "  quickSort(xs, lo, p − 1); quickSort(xs, p + 1, hi)"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Fast on average, careful with the pivot",
+              "tag": "recap",
+              "say": [
+                "O(n log n) on average, in place, very fast in practice. A bad pivot (always the smallest) makes it O(n²) — random pivots avoid that. Quickselect uses one side only to find the k-th item."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    3,
+                    4,
+                    5,
+                    7,
+                    8,
+                    9
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "quickSort(xs, lo, hi):",
+                  "  if lo ≥ hi: return",
+                  "  p = partition(xs, lo, hi)      # pivot in its final place",
+                  "  quickSort(xs, lo, p − 1); quickSort(xs, p + 1, hi)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "counting-sort",
@@ -8362,7 +13149,171 @@
           "playground": [
             "how-many-scored-lower"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Exam marks out of 10",
+              "tag": "setup",
+              "say": [
+                "Sorting 10,000 marks that are all between 0 and 10. Comparing them is overkill — there are only 11 possible values."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    3,
+                    7,
+                    3,
+                    0,
+                    10,
+                    7,
+                    7
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Marks"
+                }
+              },
+              "code": {
+                "lines": [
+                  "countingSort(xs, maxValue):",
+                  "  count = [0] × (maxValue + 1)",
+                  "  for x in xs: count[x] += 1",
+                  "  for v in 0 .. maxValue: output v, count[v] times"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Count each value",
+              "tag": "idea",
+              "say": [
+                "One pass counts how many of each mark there are."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    0,
+                    0,
+                    2,
+                    0,
+                    0,
+                    0,
+                    3,
+                    0,
+                    0,
+                    1
+                  ],
+                  "lit": [
+                    0,
+                    3,
+                    7,
+                    10
+                  ],
+                  "pointers": {},
+                  "kicker": "count[0 … 10]"
+                }
+              },
+              "code": {
+                "lines": [
+                  "countingSort(xs, maxValue):",
+                  "  count = [0] × (maxValue + 1)",
+                  "  for x in xs: count[x] += 1",
+                  "  for v in 0 .. maxValue: output v, count[v] times"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Write them out in order",
+              "tag": "step",
+              "say": [
+                "Then write each value as many times as it was counted: 0, 3, 3, 7, 7, 7, 10. No comparisons at all: O(n + range)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    0,
+                    3,
+                    3,
+                    7,
+                    7,
+                    7,
+                    10
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "countingSort(xs, maxValue):",
+                  "  count = [0] × (maxValue + 1)",
+                  "  for x in xs: count[x] += 1",
+                  "  for v in 0 .. maxValue: output v, count[v] times"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Small-range keys (ages, grades, bytes), radix sort's inner step, histograms, and 'how many are below x' counts."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    0,
+                    3,
+                    3,
+                    7,
+                    7,
+                    7,
+                    10
+                  ],
+                  "lit": [
+                    3,
+                    4,
+                    5
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "countingSort(xs, maxValue):",
+                  "  count = [0] × (maxValue + 1)",
+                  "  for x in xs: count[x] += 1",
+                  "  for v in 0 .. maxValue: output v, count[v] times"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "binary-search",
@@ -8375,7 +13326,192 @@
             "find-the-booking",
             "first-broken-build"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Guess the number",
+              "tag": "setup",
+              "say": [
+                "'I'm thinking of a number from 1 to 100' — the best first guess is 50, because whichever way the answer goes, half the numbers are ruled out."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    5,
+                    8,
+                    12,
+                    16,
+                    23,
+                    38,
+                    56,
+                    72,
+                    91
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Find 23"
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(sorted, x):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo ≤ hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if sorted[mid] == x: return mid",
+                  "    if sorted[mid] < x: lo = mid + 1 else: hi = mid − 1",
+                  "  return −1"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Look in the middle",
+              "tag": "idea",
+              "say": [
+                "The middle value is 16 < 23, so 23 can only be to the right. Half the list is gone."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    5,
+                    8,
+                    12,
+                    16,
+                    23,
+                    38,
+                    56,
+                    72,
+                    91
+                  ],
+                  "lit": [
+                    4
+                  ],
+                  "pointers": {
+                    "lo": 0,
+                    "mid": 4,
+                    "hi": 9
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(sorted, x):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo ≤ hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if sorted[mid] == x: return mid",
+                  "    if sorted[mid] < x: lo = mid + 1 else: hi = mid − 1",
+                  "  return −1"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Halve again",
+              "tag": "step",
+              "say": [
+                "In 23 … 91 the middle is 56 > 23: go left. Then 23 — found, in 3 looks instead of 6."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    5,
+                    8,
+                    12,
+                    16,
+                    23,
+                    38,
+                    56,
+                    72,
+                    91
+                  ],
+                  "lit": [
+                    5
+                  ],
+                  "pointers": {
+                    "lo": 5,
+                    "mid": 5,
+                    "hi": 6
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(sorted, x):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo ≤ hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if sorted[mid] == x: return mid",
+                  "    if sorted[mid] < x: lo = mid + 1 else: hi = mid − 1",
+                  "  return −1"
+                ],
+                "lit": [
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Every sorted look-up — dictionaries, database indexes, git bisect, finding insertion points. O(log n): a billion items in about 30 looks."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    5,
+                    8,
+                    12,
+                    16,
+                    23,
+                    38,
+                    56,
+                    72,
+                    91
+                  ],
+                  "lit": [
+                    5
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "find(sorted, x):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo ≤ hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if sorted[mid] == x: return mid",
+                  "    if sorted[mid] < x: lo = mid + 1 else: hi = mid − 1",
+                  "  return −1"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "searching-a-rotated-list",
@@ -8387,7 +13523,177 @@
           "playground": [
             "the-rotated-schedule"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "A sorted list, turned",
+              "tag": "setup",
+              "say": [
+                "A timetable sorted by time was pasted starting mid-way: 14, 18, 22, 2, 6, 10. It's still two sorted runs."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    14,
+                    18,
+                    22,
+                    2,
+                    6,
+                    10
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Rotated"
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallest(rotated):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if xs[mid] > xs[hi]: lo = mid + 1   # the drop is to the right",
+                  "    else: hi = mid",
+                  "  return xs[lo]"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Compare the middle with the end",
+              "tag": "idea",
+              "say": [
+                "If the middle is bigger than the last item, the drop (and the smallest value) is to its right."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    14,
+                    18,
+                    22,
+                    2,
+                    6,
+                    10
+                  ],
+                  "lit": [
+                    2,
+                    5
+                  ],
+                  "pointers": {
+                    "mid": 2,
+                    "hi": 5
+                  },
+                  "kicker": "22 > 10: go right"
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallest(rotated):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if xs[mid] > xs[hi]: lo = mid + 1   # the drop is to the right",
+                  "    else: hi = mid",
+                  "  return xs[lo]"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Otherwise it's here or to the left",
+              "tag": "step",
+              "say": [
+                "In 2, 6, 10 the middle (6) is smaller than the end, so the smallest is at the middle or left of it: 2."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    14,
+                    18,
+                    22,
+                    2,
+                    6,
+                    10
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {
+                    "lo": 3,
+                    "hi": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallest(rotated):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if xs[mid] > xs[hi]: lo = mid + 1   # the drop is to the right",
+                  "    else: hi = mid",
+                  "  return xs[lo]"
+                ],
+                "lit": [
+                  6,
+                  7
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Circular buffers and logs, rotated schedules, and searching a rotated array for any value — still O(log n)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    14,
+                    18,
+                    22,
+                    2,
+                    6,
+                    10
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallest(rotated):",
+                  "  lo, hi = 0, len − 1",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if xs[mid] > xs[hi]: lo = mid + 1   # the drop is to the right",
+                  "    else: hi = mid",
+                  "  return xs[lo]"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6,
+                  7
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "binary-search-on-the-answer",
@@ -8400,7 +13706,187 @@
             "slowest-rate-that-makes-it",
             "middle-of-two-sorted-logs"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Search the answers, not the data",
+              "tag": "setup",
+              "say": [
+                "What's the slowest packing rate that still gets every crate done before the truck leaves? The rates 1 … 11 aren't a list in memory — but they can still be halved."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6,
+                    7,
+                    8,
+                    9,
+                    10,
+                    11
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Candidate rates"
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallestThatWorks(lo, hi):",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if works(mid): hi = mid",
+                  "    else: lo = mid + 1",
+                  "  return lo"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Fail … fail, works … works",
+              "tag": "idea",
+              "say": [
+                "If a rate works, every faster rate works. So the candidates are a run of 'fails' then a run of 'works' — find the first 'works'."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "✗",
+                    "✗",
+                    "✗",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓"
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {},
+                  "kicker": "The boundary"
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallestThatWorks(lo, hi):",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if works(mid): hi = mid",
+                  "    else: lo = mid + 1",
+                  "  return lo"
+                ],
+                "lit": [
+                  2,
+                  3,
+                  4,
+                  5
+                ]
+              }
+            },
+            {
+              "title": "Test the middle",
+              "tag": "step",
+              "say": [
+                "Try rate 6: it works, so the answer is 6 or less. Try 3: fails, so it's 4–6. Try 5, then 4: works. About log₂(range) tests."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "✗",
+                    "✗",
+                    "✗",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓"
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {
+                    "lo": 3,
+                    "hi": 3
+                  }
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallestThatWorks(lo, hi):",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if works(mid): hi = mid",
+                  "    else: lo = mid + 1",
+                  "  return lo"
+                ],
+                "lit": [
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Capacity planning (the fewest servers, the smallest batch size), shipping within d days, splitting work evenly — whenever 'does this answer work?' is easy and monotone."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "✗",
+                    "✗",
+                    "✗",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓",
+                    "✓"
+                  ],
+                  "lit": [
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "smallestThatWorks(lo, hi):",
+                  "  while lo < hi:",
+                  "    mid = (lo + hi) // 2",
+                  "    if works(mid): hi = mid",
+                  "    else: lo = mid + 1",
+                  "  return lo"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         },
         {
           "id": "intervals-sort-then-sweep",
@@ -8413,7 +13899,158 @@
             "merge-the-busy-times",
             "tightest-shift-for-each-call"
           ],
-          "steps": []
+          "steps": [
+            {
+              "title": "Busy blocks on a calendar",
+              "tag": "setup",
+              "say": [
+                "Everyone's busy times, combined: 1–3, 8–10, 2–6, 15–18. Overlapping blocks should merge so the free time is clear."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "1–3",
+                    "8–10",
+                    "2–6",
+                    "15–18"
+                  ],
+                  "lit": [],
+                  "pointers": {},
+                  "kicker": "Unsorted blocks"
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(intervals):",
+                  "  sort by start",
+                  "  out = [first]",
+                  "  for (s, e) in the rest:",
+                  "    if s ≤ out.last.end: out.last.end = max(out.last.end, e)",
+                  "    else: out.append((s, e))"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Sort by start",
+              "tag": "idea",
+              "say": [
+                "Sorted: 1–3, 2–6, 8–10, 15–18. Now any overlap is between neighbours."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "1–3",
+                    "2–6",
+                    "8–10",
+                    "15–18"
+                  ],
+                  "lit": [
+                    0,
+                    1
+                  ],
+                  "pointers": {},
+                  "kicker": "1–3 and 2–6 overlap"
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(intervals):",
+                  "  sort by start",
+                  "  out = [first]",
+                  "  for (s, e) in the rest:",
+                  "    if s ≤ out.last.end: out.last.end = max(out.last.end, e)",
+                  "    else: out.append((s, e))"
+                ],
+                "lit": [
+                  2,
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Sweep and extend",
+              "tag": "step",
+              "say": [
+                "2–6 starts before 1–3 ends: extend it to 1–6. 8–10 starts after 6: a new block. Then 15–18."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "1–6",
+                    "8–10",
+                    "15–18"
+                  ],
+                  "lit": [
+                    0
+                  ],
+                  "pointers": {},
+                  "kicker": "Merged"
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(intervals):",
+                  "  sort by start",
+                  "  out = [first]",
+                  "  for (s, e) in the rest:",
+                  "    if s ≤ out.last.end: out.last.end = max(out.last.end, e)",
+                  "    else: out.append((s, e))"
+                ],
+                "lit": [
+                  4,
+                  5,
+                  6
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Calendars and room booking, merging genome or IP ranges, and 'how many rooms at once' (sweep the starts and ends). O(n log n)."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "1–6",
+                    "8–10",
+                    "15–18"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "merge(intervals):",
+                  "  sort by start",
+                  "  out = [first]",
+                  "  for (s, e) in the rest:",
+                  "    if s ≤ out.last.end: out.last.end = max(out.last.end, e)",
+                  "    else: out.append((s, e))"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  5,
+                  6
+                ]
+              }
+            }
+          ]
         }
       ]
     },
