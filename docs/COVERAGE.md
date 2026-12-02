@@ -23,36 +23,36 @@
 | `shell-scripting` | Operating systems & concurrency | Shell scripting | — | 0 / 4 | 📘 course, not runnable |
 | `concurrency` | Operating systems & concurrency | Concurrency | — | 0 / 9 | 📘 course, not runnable |
 | `topological-sort` | DSA | Topological sort | #39, #60 | 44 / 44 | 🟡 2 items (1 scenario) |
-| `union-find` | DSA | Union-find | #41, #42 | 88 / 88 | 🟡 2 items (v1 format) |
+| `union-find` | DSA | Union-find | #41, #42, #75 | 88 / 88 | 🟡 3 items (1 scenario) |
 | `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #44, #61 | 46 / 46 | 🟡 2 items (1 scenario) |
 | `network-flow-and-matching` | DSA | Network flow and matching | #74 | 11 / 11 | 🟡 1 item (1 scenario) |
 | `graph-structure` | DSA | Graph structure (components, bridges, cycles) | #73 | 11 / 11 | 🟡 1 item (1 scenario) |
-| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #31, #32 | 112 / 112 | 🟡 2 items (v1 format) |
+| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #31, #32, #76 | 109 / 109 | 🟡 3 items (1 scenario) |
 | `tries` | DSA | Tries | #29, #67 | 60 / 60 | 🟡 2 items (1 scenario) |
 | `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #49, #50, #63 | 53 / 53 | 🟡 3 items (1 scenario) |
-| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #7, #8, #64 | 175 / 175 | 🟡 3 items (1 scenario) |
+| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #7, #8, #64 | 172 / 172 | 🟡 3 items (1 scenario) |
 | `queues-and-ring-buffers` | DSA | Queues and ring buffers | #9, #10, #57 | 46 / 46 | 🟡 3 items (1 scenario) |
 | `heaps-and-priority-queues` | DSA | Heaps and priority queues | #27, #28, #61, #65, #66 | 145 / 145 | 🟡 5 items (3 scenario) |
-| `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #25, #26 | 53 / 53 | 🟡 2 items (v1 format) |
-| `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #13, #14 | 58 / 58 | 🟡 2 items (v1 format) |
-| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56 | 44 / 44 | 🟡 2 items (v1 format) |
+| `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #25, #26, #77 | 54 / 54 | 🟡 3 items (1 scenario) |
+| `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #13, #14, #78 | 60 / 60 | 🟡 3 items (1 scenario) |
+| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79 | 45 / 45 | 🟡 3 items (1 scenario) |
 | `game-theory` | Math & probability | Game theory | #70 | 27 / 27 | 🟡 1 item (1 scenario) |
-| `backtracking` | DSA | Backtracking | #33, #34 | 101 / 101 | 🟡 2 items (v1 format) |
-| `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70 | 548 / 548 | 🟡 5 items (4 scenario) |
+| `backtracking` | DSA | Backtracking | #33, #34, #80 | 101 / 101 | 🟡 3 items (1 scenario) |
+| `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70 | 546 / 546 | 🟡 5 items (4 scenario) |
 | `sliding-window` | DSA | Sliding window | #5, #6, #57 | 121 / 121 | 🟡 3 items (1 scenario) |
-| `prefix-sums` | DSA | Prefix sums | #11, #12, #64 | 155 / 155 | 🟡 3 items (1 scenario) |
+| `prefix-sums` | DSA | Prefix sums | #11, #12, #64, #84 | 155 / 155 | 🟡 4 items (2 scenario) |
 | `two-pointers` | DSA | Two pointers | #3, #4, #64 | 168 / 168 | 🟡 3 items (1 scenario) |
-| `binary-search` | DSA | Binary search | #15, #16 | 130 / 130 | 🟡 2 items (v1 format) |
+| `binary-search` | DSA | Binary search | #15, #16, #79, #81 | 131 / 131 | 🟡 4 items (2 scenario) |
 | `intervals` | DSA | Intervals | #19, #20, #65 | 8 / 8 | 🟡 3 items (1 scenario) |
-| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #23, #24 | 122 / 122 | 🟡 2 items (v1 format) |
+| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #23, #24, #77, #82 | 123 / 123 | 🟡 4 items (2 scenario) |
 | `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #37, #58, #59, #73, #74 | 80 / 80 | 🟡 5 items (4 scenario) |
-| `divide-and-conquer` | DSA | Divide and conquer | #35, #36 | 36 / 36 | 🟡 2 items (v1 format) |
-| `greedy-algorithms` | DSA | Greedy algorithms | #47, #48 | 229 / 229 | 🟡 2 items (v1 format) |
-| `bit-manipulation` | DSA | Bit manipulation | #21, #22 | 89 / 89 | 🟡 2 items (v1 format) |
-| `number-theory` | Math & probability | Number theory | #68 | 61 / 61 | 🟡 1 item (1 scenario) |
+| `divide-and-conquer` | DSA | Divide and conquer | #35, #36, #83 | 37 / 37 | 🟡 3 items (1 scenario) |
+| `greedy-algorithms` | DSA | Greedy algorithms | #47, #48, #84 | 229 / 229 | 🟡 3 items (1 scenario) |
+| `bit-manipulation` | DSA | Bit manipulation | #21, #22, #85 | 90 / 90 | 🟡 3 items (1 scenario) |
+| `number-theory` | Math & probability | Number theory | #68, #86 | 60 / 60 | 🟡 2 items (2 scenario) |
 | `combinatorics-and-probability` | Math & probability | Combinatorics and probability | #69 | 25 / 25 | 🟡 1 item (1 scenario) |
-| `math-and-geometry` | Math & probability | Math and geometry | #53 | 236 / 236 | 🟡 1 item (v1 format) |
-| `sorting` | DSA | Sorting | #17, #18, #65, #66 | 91 / 91 | 🟡 4 items (2 scenario) |
+| `math-and-geometry` | Math & probability | Math and geometry | #53, #86 | 237 / 237 | 🟡 2 items (1 scenario) |
+| `sorting` | DSA | Sorting | #17, #18, #65, #66, #83 | 91 / 91 | 🟡 5 items (3 scenario) |
 | `matrix-and-grids` | DSA | Matrices and grids | #58, #59, #69, #72 | 54 / 54 | 🟡 4 items (4 scenario) |
 | `simulation` | DSA | Simulation | #71 | 68 / 68 | 🟡 1 item (1 scenario) |
 | `state-machines-and-parsing` | DSA | State machines and parsing | #51, #52, #71 | 2 / 2 | 🟡 3 items (1 scenario) |
@@ -68,9 +68,9 @@
 |---|---|---|---|---|
 | Databases & storage | 1 | 0 | 0 | 0 / 310 |
 | Operating systems & concurrency | 2 | 0 | 0 | 0 / 13 |
-| DSA | 30 | 30 | 17 | 3263 / 3263 |
-| OOD / low-level design | 1 | 1 | 0 | 44 / 44 |
-| Math & probability | 4 | 4 | 3 | 349 / 349 |
+| DSA | 30 | 30 | 28 | 3262 / 3262 |
+| OOD / low-level design | 1 | 1 | 1 | 45 / 45 |
+| Math & probability | 4 | 4 | 4 | 349 / 349 |
 | System design · distributed systems · operations · behavioural | — | — | — | the course library (§3c — not LeetCode-shaped) |
 <!-- /coverage:domains -->
 
@@ -93,12 +93,12 @@ Roles from content/atlas/roles.json (14) + the IC4 set. "Concepts needed" is fil
 <!-- coverage:paths -->
 | Path | Kind | Stops | Stops with an item | Items |
 |---|---|---|---|---|
-| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 53 |
-| Backend engineer (`backend`) | role | 13 | 13 | 36 |
-| Data engineer (`data`) | role | 10 | 10 | 28 |
-| Machine learning engineer (`ml`) | role | 10 | 10 | 26 |
-| Infrastructure / SRE (`infra`) | role | 11 | 11 | 27 |
-| Systems engineer (`systems`) | role | 10 | 10 | 22 |
+| FAAMG superset (`faamg-superset`) | tier | 23 | 23 | 63 |
+| Backend engineer (`backend`) | role | 13 | 13 | 37 |
+| Data engineer (`data`) | role | 10 | 10 | 31 |
+| Machine learning engineer (`ml`) | role | 10 | 10 | 31 |
+| Infrastructure / SRE (`infra`) | role | 11 | 11 | 29 |
+| Systems engineer (`systems`) | role | 10 | 10 | 28 |
 <!-- /coverage:paths -->
 
 ## 3c · The course library (content/atlas/courses + content/atlas/library-groups.json — the fan-out, P2)
@@ -125,7 +125,7 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 ## 5 · draft items (the problems we serve)
 
 <!-- coverage:items -->
-74 items in 2 batches (v1 ✅ owner · v2 ✅ agent); 6 v1 items superseded by their scenario rewrite (listed, not served in the list).
+86 items in 3 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent); 6 v1 items superseded by their scenario rewrite (listed, not served in the list).
 
 | # | draft id | Concepts | Diff | Primary reference | Covers | Format | Batch |
 |---|---|---|---|---|---|---|---|
@@ -203,6 +203,18 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 | 72 | `spiral-label-printer` | `matrix-and-grids` | medium | `spiral-matrix` | 5 | scenario | v2 ✅ |
 | 73 | `cables-you-cant-lose` | `graph-structure` `graphs-bfs-and-dfs` | hard | `critical-connections-in-a-network` | 3 | scenario | v2 ✅ |
 | 74 | `placing-the-interns` | `network-flow-and-matching` `graphs-bfs-and-dfs` | hard | `maximum-number-of-accepted-invitations` | 4 | scenario | v2 ✅ |
+| 75 | `one-customer-many-records` | `union-find` | medium | `accounts-merge` | 4 | scenario | v3 ✅ |
+| 76 | `cheaper-later` | `segment-trees-and-fenwick-trees` | hard | `count-of-smaller-numbers-after-self` | 2 | scenario | v3 ✅ |
+| 77 | `kth-lowest-ticket` | `binary-search-trees-and-balanced-trees` `trees-and-tree-traversal` | medium | `kth-smallest-element-in-a-bst` | 2 | scenario | v3 ✅ |
+| 78 | `both-ends-playlist` | `linked-lists-and-fast-slow-pointers` | medium | `reorder-list` | 3 | scenario | v3 ✅ |
+| 79 | `settings-as-of` | `designing-data-structures` `binary-search` | medium | `time-based-key-value-store` | 2 | scenario | v3 ✅ |
+| 80 | `spend-it-exactly` | `backtracking` | medium | `combination-sum` | 1 | scenario | v3 ✅ |
+| 81 | `slowest-rate-that-makes-it` | `binary-search` | medium | `koko-eating-bananas` | 4 | scenario | v3 ✅ |
+| 82 | `longest-handoff-chain` | `trees-and-tree-traversal` | medium | `diameter-of-binary-tree` | 1 | scenario | v3 ✅ |
+| 83 | `surprising-pairs` | `divide-and-conquer` `sorting` | hard | `reverse-pairs` | 2 | scenario | v3 ✅ |
+| 84 | `where-to-start-the-loop` | `greedy-algorithms` `prefix-sums` | medium | `gas-station` | 1 | scenario | v3 ✅ |
+| 85 | `switches-to-flip` | `bit-manipulation` | easy | `minimum-bit-flips-to-convert-number` | 3 | scenario | v3 ✅ |
+| 86 | `stakes-on-one-line` | `math-and-geometry` `number-theory` | hard | `max-points-on-a-line` | 1 | scenario | v3 ✅ |
 <!-- /coverage:items -->
 
 ## 6 · The full LeetCode reference set (the coverage checklist)
@@ -214,8 +226,8 @@ The LeetCode problems are the **reference list** that every concept and variant 
 |---|---|
 | Reference problems in the snapshot | 4128 (fetched 2026-12-01; 792 Premium; 3563 with a walkccc reference) |
 | Landed on a draft item | 3656 (88.6 %) |
-| …named directly by an item's `covers` | 130 |
-| …landed on a scenario-format item | 1478 (35.8 %) |
+| …named directly by an item's `covers` | 156 |
+| …landed on a scenario-format item | 2536 (61.4 %) |
 | Gaps (concept has no served item) | 472 — `sql-and-databases` 310 · `shell-scripting` 4 · `concurrency` 9 · `untagged` 149 |
 | By difficulty (landed / total) | easy 805 / 979 · medium 1944 / 2154 · hard 907 / 995 |
 
@@ -238,3 +250,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-01** — created; seeded from problems-v1 (56 items, 28 concepts) and the DSA course outline; §6 waits for the reference snapshot (P4).
 - **12-01 (47s P2)** — the fan-out course library: five new courses (system design 21 lessons · object-oriented design 10 · distributed systems 8 · operational excellence 8 · behavioural stories 5; 16 walkable, scenario first, a recap with where it is used and its foundations), the groups (SDE II / IC4 — the FAAMG superset tier + five tracks), §3c generated; all six courses agent-approved after checkCourses.
 - **12-01 (47s P4)** — the reference snapshot stored (4,128 LeetCode problems, titles + tags only; walkccc/LeetCode marked where it has a reference solution, the owner's pointer); the registry moved to `content/playground/concepts.json` (38 concepts: +sql-and-databases, shell-scripting, concurrency (taught by a course, not runnable), network-flow-and-matching, graph-structure, game-theory, number-theory, combinatorics-and-probability, matrix-and-grids, simulation); batch v2 — the first 18 SCENARIO items (5 hard), agent-approved after checkProblems; the paths (FAAMG superset tier + 5 role paths); `scripts/coverage/buildCoverage.mjs` generates §1, §2, §3b, §5 and §6.
+- **12-02 (47s coverage run, batch v3)** — 12 scenario items, one for each concept that had none: union-find (customer records), Fenwick tree (cheaper later), search-tree order (k-th ticket), linked lists (both ends of a playlist), design (settings as of a moment), backtracking (spend a budget exactly), search on the answer (slowest packing rate), tree diameter (hand-off chain), divide and conquer (surprising pairs), greedy (delivery loop start), bits (switch flips), geometry (stakes on a line) — 3 hard, 8 medium, 1 easy; agent-approved after checkProblems (86 items, every JS + Python solution passes). Reference problems on a scenario item: 1,478 → 2,536 (35.8 % → 61.4 %); every DSA concept now has at least one scenario item.

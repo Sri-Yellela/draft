@@ -7,6 +7,7 @@ import path from "node:path";
 import { PROBLEMS_A } from "./problemsA.mjs";
 import { PROBLEMS_B } from "./problemsB.mjs";
 import { PROBLEMS_C } from "./problemsC.mjs";
+import { PROBLEMS_D } from "./problemsD.mjs";
 
 const snake = (s) => s.replace(/([A-Z])/g, "_$1").toLowerCase();
 const show = (v) => JSON.stringify(v).replace(/,/g, ", ").replace(/:/g, ": ");
@@ -37,9 +38,14 @@ function build(p, n) {
 
 const all = [...PROBLEMS_A, ...PROBLEMS_B].map((p, i) => build(p, i + 1));
 const v2 = PROBLEMS_C.map((p, i) => build(p, all.length + i + 1));
+// ⭐ 47s P4 · the later scenario batches, numbered on from the last (each its own problems-vN.json and review copy)
+const LATER = [[3, PROBLEMS_D, "scenario items for the twelve concepts that had none"]];
+const later = [];
+for (const [v, list, about] of LATER) later.push({ v, about, items: list.map((p, i) => build(p, all.length + v2.length + later.reduce((s, b) => s + b.items.length, 0) + i + 1)) });
+const scen = [...v2, ...later.flatMap((b) => b.items)];
 // ⭐ 47s P4 — the dedupe rule (docs/COVERAGE.md §7): a scenario item on the SAME primary reference supersedes the v1 statement
 // item — the list shows one; the old address still opens and its progress is kept
-for (const p of all) { const s = v2.find((q) => q.leetcode === p.leetcode); if (s) p.supersededBy = s.id; }
+for (const p of all) { const s = scen.find((q) => q.leetcode === p.leetcode); if (s) p.supersededBy = s.id; }
 const file = { version: 1, note: "The Playground's first 56 problems — two per Atlas pattern, in draft's own words. Served once content/playground/approvals.json lists version 1.", problems: all };
 const out = path.resolve("content/playground/problems-v1.json");
 fs.mkdirSync(path.dirname(out), { recursive: true });
@@ -55,6 +61,16 @@ for (const p of v2) {
 }
 fs.writeFileSync(path.resolve("docs/review/playground-v2.md"), md2.join("\n"));
 console.log(`wrote ${out2}: ${v2.length} scenario items`);
+for (const b of later) {
+  fs.writeFileSync(path.resolve(`content/playground/problems-v${b.v}.json`), JSON.stringify({ version: b.v, note: `Playground batch ${b.v} (owner 12-01 scenario format): ${b.about}. Every expected answer comes from a written brute-force oracle or a slow reference class (scripts/playground/problems*.mjs). Served once content/playground/approvals.json lists version ${b.v}.`, problems: b.items }, null, 2) + "\n");
+  const md3 = [`# Playground review — problems v${b.v} (scenario format)`, "", `> ${b.about}. Every JS and Python solution passes every test (\`node scripts/playground/checkProblems.mjs\`); approved by the agent after the checks — un-approve in content/playground/approvals.json.`, ""];
+  for (const p of b.items) {
+    md3.push(`## ${p.n}. ${p.title} — ${p.difficulty} · ${p.concepts.join(" + ")}`, "", `_Covers: ${p.covers.join(", ")}_`, "", "**Scenario.** " + p.scenario.join(" "), "", "**Task.** " + p.statement.join(" "), "");
+    md3.push(`**Learn.** ${[].concat(p.teach.learn).join(" ")}`, "", `**Used.** ${[].concat(p.teach.realWorld).join(" ")}`, "", `**Foundations.** ${[].concat(p.teach.foundations).join(" ")}`, "", `Walk: ${p.solution.walk.map(w => `${w.name} (${w.time})`).join(" → ")} · ${p.tests.visible.length + p.tests.hidden.length} tests`, "");
+  }
+  fs.writeFileSync(path.resolve(`docs/review/playground-v${b.v}.md`), md3.join("\n"));
+  console.log(`wrote problems-v${b.v}.json: ${b.items.length} scenario items`);
+}
 
 const md = ["# Playground review — problems v1", "", "> Draft content for the owner's review (cdx-03b). Nothing is served until `content/playground/approvals.json` lists version 1. Every statement is draft's own; the classic name is only for the Practice elsewhere link. Each solution passes every test in JavaScript and Python (`node scripts/playground/checkProblems.mjs`).", ""];
 for (const p of all) {

@@ -1,0 +1,2592 @@
+{
+  "version": 3,
+  "note": "Playground batch 3 (owner 12-01 scenario format): scenario items for the twelve concepts that had none. Every expected answer comes from a written brute-force oracle or a slow reference class (scripts/playground/problems*.mjs). Served once content/playground/approvals.json lists version 3.",
+  "problems": [
+    {
+      "id": "one-customer-many-records",
+      "n": 75,
+      "title": "One customer, many records",
+      "alsoKnownAs": "Accounts Merge",
+      "leetcode": "accounts-merge",
+      "difficulty": "medium",
+      "pattern": "union-find",
+      "statement": [
+        "Write `countCustomers(records)`: `records[i]` is a list of email addresses. Return how many distinct customers there are once every pair of records sharing an address is treated as the same customer (directly or through a chain)."
+      ],
+      "examples": [
+        {
+          "input": "records = [[\"a@x\", \"b@x\"], [\"c@x\"], [\"b@x\", \"d@x\"]]",
+          "output": "2",
+          "explanation": "Records 0 and 2 share b@x, so they are one customer; record 1 is another."
+        },
+        {
+          "input": "records = [[\"p@q\"]]",
+          "output": "1",
+          "explanation": "A single record is a single customer."
+        }
+      ],
+      "constraints": [
+        "1 ≤ records.length ≤ 1000",
+        "1 ≤ records[i].length ≤ 10"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "countCustomers",
+        "py": "count_customers"
+      },
+      "params": [
+        "records"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function countCustomers(records) {\n  \n}\n",
+        "py": "def count_customers(records):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  "a@x",
+                  "b@x"
+                ],
+                [
+                  "c@x"
+                ],
+                [
+                  "b@x",
+                  "d@x"
+                ]
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                [
+                  "p@q"
+                ]
+              ]
+            ],
+            "expected": 1
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  "a"
+                ],
+                [
+                  "b"
+                ],
+                [
+                  "c"
+                ]
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                [
+                  "a",
+                  "b"
+                ],
+                [
+                  "c",
+                  "d"
+                ],
+                [
+                  "b",
+                  "c"
+                ],
+                [
+                  "e"
+                ]
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                [
+                  "a"
+                ],
+                [
+                  "a"
+                ],
+                [
+                  "a"
+                ]
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                [
+                  "x",
+                  "y"
+                ],
+                [
+                  "y",
+                  "z"
+                ],
+                [
+                  "z",
+                  "x"
+                ],
+                [
+                  "w",
+                  "v"
+                ],
+                [
+                  "v"
+                ]
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                [
+                  "m",
+                  "n"
+                ],
+                [
+                  "o"
+                ],
+                [
+                  "p",
+                  "m"
+                ],
+                [
+                  "o",
+                  "q"
+                ],
+                [
+                  "r"
+                ],
+                [
+                  "q",
+                  "s",
+                  "n"
+                ]
+              ]
+            ],
+            "expected": 2
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Compare every pair of records** and walk the chains: O(n²·m²) comparisons before you even follow a chain.",
+          "**The turn.** Give each record a 'who speaks for me' pointer, starting with itself. The first time you meet an address, remember which record owns it. The next time, the two records' speakers are joined: point one at the other, and the customer count drops by one.",
+          "**Finding a speaker** follows pointers to the top, and shortens the path as it goes, so later look-ups are almost free."
+        ],
+        "time": "O(total addresses · α(n))",
+        "space": "O(n + addresses)",
+        "walk": [
+          {
+            "name": "Compare every pair, walk the chains",
+            "time": "O(n²·m²)",
+            "line": ""
+          },
+          {
+            "name": "An address → owner table, then a walk",
+            "time": "O(total addresses + edges)",
+            "line": ""
+          },
+          {
+            "name": "Joined speakers with shortening",
+            "time": "≈ O(total addresses)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: keep a pointer per record, never re-compare",
+        "code": {
+          "js": "function countCustomers(records) {\n  const speaker = records.map((_, i) => i);\n  const find = (x) => {\n    while (speaker[x] !== x) { speaker[x] = speaker[speaker[x]]; x = speaker[x]; }\n    return x;\n  };\n  const owner = new Map();\n  let groups = records.length;\n  records.forEach((emails, i) => {\n    for (const e of emails) {\n      if (!owner.has(e)) { owner.set(e, i); continue; }\n      const a = find(owner.get(e)), b = find(i);\n      if (a !== b) { speaker[a] = b; groups--; }\n    }\n  });\n  return groups;\n}\n",
+          "py": "def count_customers(records):\n    speaker = list(range(len(records)))\n    def find(x):\n        while speaker[x] != x:\n            speaker[x] = speaker[speaker[x]]\n            x = speaker[x]\n        return x\n    owner = {}\n    groups = len(records)\n    for i, emails in enumerate(records):\n        for e in emails:\n            if e not in owner:\n                owner[e] = i\n                continue\n            a, b = find(owner[e]), find(i)\n            if a != b:\n                speaker[a] = b\n                groups -= 1\n    return groups\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A shop's CRM has grown a record every time someone signed up, checked out as a guest or changed their email. Each record is a list of email addresses. Two records that share any address belong to the same person — and that chains: if record A shares an address with B, and B with C, all three are one customer.",
+        "Marketing wants to know how many real customers there are before it sends anything."
+      ],
+      "teach": {
+        "learn": "Keeping 'which group am I in' as a pointer to a representative — and joining groups by moving one pointer — answers 'are these connected?' as the connections arrive, without rebuilding anything.",
+        "realWorld": [
+          "Identity resolution in CRMs and ad platforms, de-duplicating customer and patient records, clustering photos of the same face, Kruskal's cheapest wiring, and network partition detection."
+        ],
+        "foundations": "An equivalence relation (reflexive, symmetric, transitive) splits a set into classes; the structure keeps one representative per class. With path shortening and joining the smaller under the larger, m operations cost O(m·α(n)), where α — the inverse Ackermann function — is at most 4 for any real input."
+      },
+      "concepts": [
+        "union-find"
+      ],
+      "covers": [
+        "accounts-merge",
+        "number-of-provinces",
+        "number-of-operations-to-make-network-connected",
+        "most-stones-removed-with-same-row-or-column"
+      ]
+    },
+    {
+      "id": "cheaper-later",
+      "n": 76,
+      "title": "Cheaper later",
+      "alsoKnownAs": "Count of Smaller Numbers After Self",
+      "leetcode": "count-of-smaller-numbers-after-self",
+      "difficulty": "hard",
+      "pattern": "segment-trees-and-fenwick-trees",
+      "statement": [
+        "Write `cheaperLater(prices)`: return a list where entry `i` is how many `j > i` have `prices[j] < prices[i]`."
+      ],
+      "examples": [
+        {
+          "input": "prices = [5, 2, 6, 1]",
+          "output": "[2, 1, 1, 0]",
+          "explanation": "After 5 came 2 and 1 (cheaper) and 6 (not): 2. After 2: only 1. After 6: 1. After 1: nothing."
+        },
+        {
+          "input": "prices = [-1]",
+          "output": "[0]",
+          "explanation": "One search has no later ones."
+        }
+      ],
+      "constraints": [
+        "1 ≤ prices.length ≤ 10⁵",
+        "−10⁴ ≤ prices[i] ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "cheaperLater",
+        "py": "cheaper_later"
+      },
+      "params": [
+        "prices"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function cheaperLater(prices) {\n  \n}\n",
+        "py": "def cheaper_later(prices):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                5,
+                2,
+                6,
+                1
+              ]
+            ],
+            "expected": [
+              2,
+              1,
+              1,
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                -1
+              ]
+            ],
+            "expected": [
+              0
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                -1,
+                -1
+              ]
+            ],
+            "expected": [
+              0,
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                3,
+                1,
+                2
+              ]
+            ],
+            "expected": [
+              2,
+              2,
+              0,
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            "expected": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                4,
+                3,
+                2,
+                1
+              ]
+            ],
+            "expected": [
+              3,
+              2,
+              1,
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                7,
+                1,
+                7,
+                1,
+                7
+              ]
+            ],
+            "expected": [
+              2,
+              0,
+              1,
+              0,
+              0
+            ]
+          },
+          {
+            "args": [
+              [
+                0,
+                -3,
+                5,
+                -3,
+                2,
+                9,
+                -8
+              ]
+            ],
+            "expected": [
+              3,
+              1,
+              3,
+              1,
+              1,
+              1,
+              0
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Ask every later search** for every search: O(n²).",
+          "**The turn.** Walk from the END of the day. Keep a tally of the prices already seen — they are exactly the 'later' ones. For each price, the answer is how many tallied prices are below it.",
+          "**Make the tally fast:** replace each price by its rank among the distinct prices, and keep counts in a binary indexed table where 'how many below rank r' and 'add one at rank r' each touch only log n cells."
+        ],
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Ask every later search",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Insert into a sorted list from the end",
+            "time": "O(n²) worst — inserts shift",
+            "line": ""
+          },
+          {
+            "name": "Ranks + a binary indexed tally",
+            "time": "O(n log n)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: rank the values once, then count with prefix sums that update in log n",
+        "code": {
+          "js": "function cheaperLater(prices) {\n  const sorted = [...new Set(prices)].sort((a, b) => a - b);\n  const rank = new Map(sorted.map((v, i) => [v, i + 1]));\n  const tally = new Array(sorted.length + 1).fill(0);\n  const add = (i) => { for (; i < tally.length; i += i & -i) tally[i]++; };\n  const below = (i) => { let s = 0; for (; i > 0; i -= i & -i) s += tally[i]; return s; };\n  const out = new Array(prices.length);\n  for (let i = prices.length - 1; i >= 0; i--) {\n    const r = rank.get(prices[i]);\n    out[i] = below(r - 1);\n    add(r);\n  }\n  return out;\n}\n",
+          "py": "def cheaper_later(prices):\n    ranks = {v: i + 1 for i, v in enumerate(sorted(set(prices)))}\n    tally = [0] * (len(ranks) + 1)\n    def add(i):\n        while i < len(tally):\n            tally[i] += 1\n            i += i & -i\n    def below(i):\n        s = 0\n        while i > 0:\n            s += tally[i]\n            i -= i & -i\n        return s\n    out = [0] * len(prices)\n    for i in range(len(prices) - 1, -1, -1):\n        r = ranks[prices[i]]\n        out[i] = below(r - 1)\n        add(r)\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A fare-comparison site records the price of a flight every time someone searches, all through the day. For each search it wants a regret score: how many of the searches that came after it saw a strictly cheaper price.",
+        "There are hundreds of thousands of searches a day, so asking every later search, for every search, is out."
+      ],
+      "teach": {
+        "learn": "When the question is 'how many so far are below x', a binary indexed (Fenwick) tree keeps running prefix counts that update and answer in O(log n). Turning values into ranks ('coordinate compression') lets it work on any numbers.",
+        "realWorld": [
+          "Rank and percentile tracking in live leaderboards, counting inversions to compare two rankings (Kendall tau), order-book depth in trading, and range-count queries in analytics databases."
+        ],
+        "foundations": "Index i in the table covers the range ending at i whose length is i's lowest set bit (i & −i). Any prefix splits into at most log₂ n such ranges, and any single index sits in at most log₂ n of them."
+      },
+      "concepts": [
+        "segment-trees-and-fenwick-trees"
+      ],
+      "covers": [
+        "count-of-smaller-numbers-after-self",
+        "create-sorted-array-through-instructions"
+      ]
+    },
+    {
+      "id": "kth-lowest-ticket",
+      "n": 77,
+      "title": "The k-th lowest ticket",
+      "alsoKnownAs": "Kth Smallest Element in a BST",
+      "leetcode": "kth-smallest-element-in-a-bst",
+      "difficulty": "medium",
+      "pattern": "binary-search-trees-and-balanced-trees",
+      "statement": [
+        "Write `kthLowest(root, k)`: `root` is the top of a tree where every left branch holds lower values and every right branch higher ones. Return the `k`-th lowest value (k = 1 is the lowest)."
+      ],
+      "examples": [
+        {
+          "input": "root = [3, 1, 4, null, 2], k = 1",
+          "output": "1",
+          "explanation": "The values in order are 1, 2, 3, 4 — the first is 1."
+        },
+        {
+          "input": "root = [5, 3, 6, 2, 4, null, null, 1], k = 3",
+          "output": "3",
+          "explanation": "In order: 1, 2, 3, 4, 5, 6 — the third is 3."
+        }
+      ],
+      "constraints": [
+        "1 ≤ k ≤ nodes ≤ 10⁴",
+        "values distinct"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "kthLowest",
+        "py": "kth_lowest"
+      },
+      "params": [
+        "root",
+        "k"
+      ],
+      "argTypes": [
+        "tree",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function kthLowest(root, k) {\n  \n}\n",
+        "py": "def kth_lowest(root, k):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                3,
+                1,
+                4,
+                null,
+                2
+              ],
+              1
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                5,
+                3,
+                6,
+                2,
+                4,
+                null,
+                null,
+                1
+              ],
+              3
+            ],
+            "expected": 3
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                2,
+                1,
+                3
+              ],
+              3
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                1,
+                null,
+                2,
+                null,
+                3
+              ],
+              2
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                8,
+                4,
+                12,
+                2,
+                6,
+                10,
+                14
+              ],
+              5
+            ],
+            "expected": 10
+          },
+          {
+            "args": [
+              [
+                1
+              ],
+              1
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                50,
+                30,
+                70,
+                20,
+                40,
+                60,
+                80
+              ],
+              7
+            ],
+            "expected": 80
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**List every ticket and sort**: O(n log n), and it reads the whole tree.",
+          "**The turn.** In this tree, 'left branch, then the node, then the right branch' visits the values in increasing order. So walk in that order and count; stop at the k-th.",
+          "**Without the call stack:** keep the path of nodes you went left through; pop one, count it, then go into its right branch."
+        ],
+        "time": "O(h + k)",
+        "space": "O(h)",
+        "walk": [
+          {
+            "name": "List all, sort",
+            "time": "O(n log n)",
+            "line": ""
+          },
+          {
+            "name": "Visit in order, count, stop",
+            "time": "O(h + k)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: use the order the tree already keeps, and stop early",
+        "code": {
+          "js": "function kthLowest(root, k) {\n  const path = [];\n  let node = root;\n  while (node || path.length) {\n    while (node) { path.push(node); node = node.left; }\n    node = path.pop();\n    if (--k === 0) return node.val;\n    node = node.right;\n  }\n  return -1;\n}\n",
+          "py": "def kth_lowest(root, k):\n    path, node = [], root\n    while node or path:\n        while node:\n            path.append(node)\n            node = node.left\n        node = path.pop()\n        k -= 1\n        if k == 0:\n            return node.val\n        node = node.right\n    return -1\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A raffle keeps its ticket numbers in an ordered tree: everything in a node's left branch is lower than the node, everything in its right branch is higher. The prize for third place goes to the third-lowest ticket.",
+        "The tree holds tens of thousands of tickets, and the organisers want to stop as soon as they have the answer rather than list every ticket."
+      ],
+      "teach": {
+        "learn": "An in-order walk of an ordered tree reads its values sorted — so 'the k-th smallest' needs only h + k steps, not a sort. Keeping the path yourself makes the walk pausable (an iterator).",
+        "realWorld": [
+          "Database indexes (B-trees) answering 'the 100th row by price', order statistics in schedulers, and the sorted maps behind TreeMap / std::map and their iterators."
+        ],
+        "foundations": "The ordering invariant (left < node < right) makes in-order traversal yield a sorted sequence by induction on the tree. Keeping a count of nodes in each branch would answer any k in O(h) — the order-statistic tree."
+      },
+      "concepts": [
+        "binary-search-trees-and-balanced-trees",
+        "trees-and-tree-traversal"
+      ],
+      "covers": [
+        "kth-smallest-element-in-a-bst",
+        "binary-search-tree-iterator"
+      ]
+    },
+    {
+      "id": "both-ends-playlist",
+      "n": 78,
+      "title": "Both ends of the playlist",
+      "alsoKnownAs": "Reorder List",
+      "leetcode": "reorder-list",
+      "difficulty": "medium",
+      "pattern": "linked-lists-and-fast-slow-pointers",
+      "statement": [
+        "Write `alternateEnds(head)`: given the first node of a chain `L0 → L1 → … → Ln`, relink it as `L0 → Ln → L1 → Ln−1 → L2 → …` using the same nodes, and return the first node."
+      ],
+      "examples": [
+        {
+          "input": "head = [1, 2, 3, 4]",
+          "output": "[1, 4, 2, 3]",
+          "explanation": "1, then 4 (the last), then 2, then 3."
+        },
+        {
+          "input": "head = [1, 2, 3, 4, 5]",
+          "output": "[1, 5, 2, 4, 3]",
+          "explanation": "With an odd length the middle track ends the set."
+        }
+      ],
+      "constraints": [
+        "0 ≤ length ≤ 5 · 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "alternateEnds",
+        "py": "alternate_ends"
+      },
+      "params": [
+        "head"
+      ],
+      "argTypes": [
+        "list"
+      ],
+      "returnType": "list",
+      "compare": "exact",
+      "starter": {
+        "js": "function alternateEnds(head) {\n  \n}\n",
+        "py": "def alternate_ends(head):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            "expected": [
+              1,
+              4,
+              2,
+              3
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            ],
+            "expected": [
+              1,
+              5,
+              2,
+              4,
+              3
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              []
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                7
+              ]
+            ],
+            "expected": [
+              7
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ]
+            ],
+            "expected": [
+              1,
+              2
+            ]
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6
+              ]
+            ],
+            "expected": [
+              1,
+              6,
+              2,
+              5,
+              3,
+              4
+            ]
+          },
+          {
+            "args": [
+              [
+                9,
+                8,
+                7
+              ]
+            ],
+            "expected": [
+              9,
+              7,
+              8
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Copy the chain into an array**, then relink from both ends: O(n) time but O(n) extra room — the player doesn't have it.",
+          "**The turn.** Three small moves on the chain itself: (1) find the middle with two walkers, one taking two steps for every one of the other; (2) cut there and reverse the second half; (3) weave the two halves together, one node from each.",
+          "Each move is one pass and needs only a few pointers."
+        ],
+        "time": "O(n)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Copy to an array, relink",
+            "time": "O(n) time, O(n) room",
+            "line": ""
+          },
+          {
+            "name": "Find the middle, reverse the back, weave",
+            "time": "O(n) time, O(1) room",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: three simple passes instead of one copy",
+        "code": {
+          "js": "function alternateEnds(head) {\n  if (!head || !head.next) return head;\n  let slow = head, fast = head;\n  while (fast.next && fast.next.next) { slow = slow.next; fast = fast.next.next; }\n  let back = slow.next, prev = null;\n  slow.next = null;\n  while (back) { const nx = back.next; back.next = prev; prev = back; back = nx; }\n  let a = head, b = prev;\n  while (b) { const an = a.next, bn = b.next; a.next = b; b.next = an; a = an; b = bn; }\n  return head;\n}\n",
+          "py": "def alternate_ends(head):\n    if not head or not head.next:\n        return head\n    slow = fast = head\n    while fast.next and fast.next.next:\n        slow, fast = slow.next, fast.next.next\n    back, prev = slow.next, None\n    slow.next = None\n    while back:\n        back.next, prev, back = prev, back, back.next\n    a, b = head, prev\n    while b:\n        an, bn = a.next, b.next\n        a.next, b.next = b, an\n        a, b = an, bn\n    return head\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A DJ's set is a chain of tracks, each pointing at the next. To keep the energy up she wants to alternate between the opening and the closing of the set: first track, last track, second track, second-to-last, and so on until they meet.",
+        "The set is a chain, not an array — there is no 'jump to track 37', only 'next' — and the venue's player has no room for a second copy of it."
+      ],
+      "teach": {
+        "learn": "Fast and slow walkers find the middle of a chain in one pass; reversing a chain in place needs three pointers; and a hard reshuffle often splits into those standard moves.",
+        "realWorld": [
+          "Rearranging buffers in place on memory-tight devices, interleaving playback queues, and the same middle-finding trick in merge sort on linked lists and cycle detection."
+        ],
+        "foundations": "When the fast walker (2 steps) reaches the end, the slow one (1 step) has gone half as far — the middle. Reversal is an invariant: everything behind `prev` is already reversed, everything from `cur` on is untouched."
+      },
+      "concepts": [
+        "linked-lists-and-fast-slow-pointers"
+      ],
+      "covers": [
+        "reorder-list",
+        "middle-of-the-linked-list",
+        "palindrome-linked-list"
+      ]
+    },
+    {
+      "id": "settings-as-of",
+      "n": 79,
+      "title": "Settings as of any moment",
+      "alsoKnownAs": "Time Based Key-Value Store",
+      "leetcode": "time-based-key-value-store",
+      "difficulty": "medium",
+      "pattern": "designing-data-structures",
+      "statement": [
+        "Build `TimeStore()`: `set(key, value, t)` records that `key` became `value` at time `t`; `get(key, t)` returns the value set most recently at or before `t`, or `\"\"` if there was none.",
+        "For each key, the times given to `set` strictly increase."
+      ],
+      "examples": [
+        {
+          "input": "TimeStore() → set(\"flag\", \"on\", 1) → get(\"flag\", 1) → get(\"flag\", 3) → set(\"flag\", \"off\", 4) → get(\"flag\", 4) → get(\"flag\", 5)",
+          "output": "[null, null, \"on\", \"on\", null, \"off\", \"off\"]",
+          "explanation": "At time 3 the flag still reads 'on' (set at 1); from 4 it reads 'off'."
+        },
+        {
+          "input": "TimeStore() → set(\"a\", \"x\", 10) → get(\"a\", 9) → get(\"b\", 10)",
+          "output": "[null, null, \"\", \"\"]",
+          "explanation": "Asking before the first change gives the empty string."
+        }
+      ],
+      "constraints": [
+        "1 ≤ t ≤ 10⁷",
+        "at most 2 · 10⁵ calls"
+      ],
+      "kind": "design",
+      "entry": {
+        "js": "TimeStore",
+        "py": "TimeStore"
+      },
+      "params": [],
+      "argTypes": [],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "class TimeStore {\n  constructor() {\n  }\n  set(key, value, t) {}\n  get(key, t) {}\n}\n",
+        "py": "class TimeStore:\n    def __init__(self):\n        pass\n    def set(self, key, value, t): pass\n    def get(self, key, t): pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "ops": [
+              "TimeStore",
+              "set",
+              "get",
+              "get",
+              "set",
+              "get",
+              "get"
+            ],
+            "args": [
+              [],
+              [
+                "flag",
+                "on",
+                1
+              ],
+              [
+                "flag",
+                1
+              ],
+              [
+                "flag",
+                3
+              ],
+              [
+                "flag",
+                "off",
+                4
+              ],
+              [
+                "flag",
+                4
+              ],
+              [
+                "flag",
+                5
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              "on",
+              "on",
+              null,
+              "off",
+              "off"
+            ]
+          },
+          {
+            "ops": [
+              "TimeStore",
+              "set",
+              "get",
+              "get"
+            ],
+            "args": [
+              [],
+              [
+                "a",
+                "x",
+                10
+              ],
+              [
+                "a",
+                9
+              ],
+              [
+                "b",
+                10
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              "",
+              ""
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "ops": [
+              "TimeStore",
+              "set",
+              "set",
+              "set",
+              "get",
+              "get",
+              "get",
+              "get"
+            ],
+            "args": [
+              [],
+              [
+                "k",
+                "v1",
+                5
+              ],
+              [
+                "k",
+                "v2",
+                10
+              ],
+              [
+                "k",
+                "v3",
+                20
+              ],
+              [
+                "k",
+                4
+              ],
+              [
+                "k",
+                10
+              ],
+              [
+                "k",
+                15
+              ],
+              [
+                "k",
+                99
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              null,
+              null,
+              "",
+              "v2",
+              "v2",
+              "v3"
+            ]
+          },
+          {
+            "ops": [
+              "TimeStore",
+              "set",
+              "set",
+              "get",
+              "get",
+              "set",
+              "get"
+            ],
+            "args": [
+              [],
+              [
+                "p",
+                "1",
+                2
+              ],
+              [
+                "q",
+                "2",
+                3
+              ],
+              [
+                "p",
+                3
+              ],
+              [
+                "q",
+                2
+              ],
+              [
+                "p",
+                "3",
+                7
+              ],
+              [
+                "p",
+                6
+              ]
+            ],
+            "expected": [
+              null,
+              null,
+              null,
+              "1",
+              "",
+              null,
+              "1"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Keep every change in one list** and scan it per question: O(changes) each time.",
+          "**The turn.** For one key the changes already arrive in time order. Keep each key's changes as its own list; a question is then 'the last entry whose time ≤ t' in a sorted list — halve the range until one entry is left.",
+          "set is O(1) (append); get is O(log c) for a key with c changes."
+        ],
+        "time": "set O(1) · get O(log c)",
+        "space": "O(changes)",
+        "walk": [
+          {
+            "name": "One list, scan per question",
+            "time": "O(changes) per get",
+            "line": ""
+          },
+          {
+            "name": "A list per key, halve the range",
+            "time": "O(log c) per get",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: lean on the order the writes already arrive in",
+        "code": {
+          "js": "class TimeStore {\n  constructor() { this.m = new Map(); }\n  set(key, value, t) {\n    if (!this.m.has(key)) this.m.set(key, []);\n    this.m.get(key).push([t, value]);\n  }\n  get(key, t) {\n    const a = this.m.get(key);\n    if (!a) return \"\";\n    let lo = 0, hi = a.length - 1, ans = \"\";\n    while (lo <= hi) {\n      const mid = (lo + hi) >> 1;\n      if (a[mid][0] <= t) { ans = a[mid][1]; lo = mid + 1; } else hi = mid - 1;\n    }\n    return ans;\n  }\n}\n",
+          "py": "import bisect\n\nclass TimeStore:\n    def __init__(self):\n        self.times, self.values = {}, {}\n    def set(self, key, value, t):\n        self.times.setdefault(key, []).append(t)\n        self.values.setdefault(key, []).append(value)\n    def get(self, key, t):\n        ts = self.times.get(key)\n        if not ts:\n            return \"\"\n        i = bisect.bisect_right(ts, t)\n        return self.values[key][i - 1] if i else \"\"\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A feature-flag service never forgets: every change to a flag is kept with the moment it was made. When an incident review asks 'what was `checkout_v2` set to at 14:07?', the service must answer with the value in force at that moment — the latest change at or before it.",
+        "Some flags change thousands of times a day, so reading every change on every question is too slow."
+      ],
+      "teach": {
+        "learn": "Designing the store around how it is written (appends in time order) makes reads cheap: per-key sorted lists turn 'as of time t' into a search for the last entry ≤ t.",
+        "realWorld": [
+          "Feature-flag and config history, multi-version concurrency control in databases (Postgres, Spanner read at a timestamp), event sourcing, and time-travel queries in data warehouses."
+        ],
+        "foundations": "Searching for the last element ≤ t in a sorted list keeps an invariant — everything left of lo is ≤ t, everything right of hi is > t — and halves the gap each step, so it ends in ⌈log₂(c + 1)⌉ steps."
+      },
+      "concepts": [
+        "designing-data-structures",
+        "binary-search"
+      ],
+      "covers": [
+        "time-based-key-value-store",
+        "snapshot-array"
+      ]
+    },
+    {
+      "id": "spend-it-exactly",
+      "n": 80,
+      "title": "Spend it exactly",
+      "alsoKnownAs": "Combination Sum",
+      "leetcode": "combination-sum",
+      "difficulty": "medium",
+      "pattern": "backtracking",
+      "statement": [
+        "Write `budgetCombos(amounts, budget)`: `amounts` are distinct voucher values. Return every combination (each amount may repeat) that adds up to exactly `budget`, each combination listed smallest first. The order of the combinations doesn't matter."
+      ],
+      "examples": [
+        {
+          "input": "amounts = [2, 3, 6, 7], budget = 7",
+          "output": "[[2, 2, 3], [7]]",
+          "explanation": "2 + 2 + 3 = 7 and 7 = 7."
+        },
+        {
+          "input": "amounts = [2, 3, 5], budget = 8",
+          "output": "[[2, 2, 2, 2], [2, 3, 3], [3, 5]]",
+          "explanation": "There are three ways to make 8 from 2, 3 and 5."
+        }
+      ],
+      "constraints": [
+        "1 ≤ amounts.length ≤ 30",
+        "2 ≤ amounts[i] ≤ 40, distinct",
+        "1 ≤ budget ≤ 40"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "budgetCombos",
+        "py": "budget_combos"
+      },
+      "params": [
+        "amounts",
+        "budget"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "unordered-deep",
+      "starter": {
+        "js": "function budgetCombos(amounts, budget) {\n  \n}\n",
+        "py": "def budget_combos(amounts, budget):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                2,
+                3,
+                6,
+                7
+              ],
+              7
+            ],
+            "expected": [
+              [
+                2,
+                2,
+                3
+              ],
+              [
+                7
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                2,
+                3,
+                5
+              ],
+              8
+            ],
+            "expected": [
+              [
+                2,
+                2,
+                2,
+                2
+              ],
+              [
+                2,
+                3,
+                3
+              ],
+              [
+                3,
+                5
+              ]
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                2
+              ],
+              1
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                1
+              ],
+              2
+            ],
+            "expected": [
+              [
+                1,
+                1
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                3,
+                4,
+                5
+              ],
+              12
+            ],
+            "expected": [
+              [
+                3,
+                3,
+                3,
+                3
+              ],
+              [
+                4,
+                4,
+                4
+              ],
+              [
+                3,
+                4,
+                5
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                7,
+                3,
+                2
+              ],
+              18
+            ],
+            "expected": [
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                2,
+                2,
+                3,
+                3
+              ],
+              [
+                2,
+                2,
+                2,
+                3,
+                3,
+                3,
+                3
+              ],
+              [
+                3,
+                3,
+                3,
+                3,
+                3,
+                3
+              ],
+              [
+                2,
+                2,
+                2,
+                2,
+                3,
+                7
+              ],
+              [
+                2,
+                3,
+                3,
+                3,
+                7
+              ],
+              [
+                2,
+                2,
+                7,
+                7
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                8,
+                7,
+                4,
+                3
+              ],
+              11
+            ],
+            "expected": [
+              [
+                3,
+                4,
+                4
+              ],
+              [
+                4,
+                7
+              ],
+              [
+                3,
+                8
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every multiset** of vouchers up to the budget: far too many, most of them overshoot.",
+          "**The turn.** Build a combination one voucher at a time, always taking amounts in non-decreasing order (so each combination is made once). Whenever the remaining budget drops below the next amount, stop that branch — sorted amounts mean nothing further can fit.",
+          "Choose, go deeper, then undo the choice and try the next one."
+        ],
+        "time": "O(answers · budget) roughly",
+        "space": "O(budget / min amount) for the current pick",
+        "walk": [
+          {
+            "name": "Every multiset",
+            "time": "exponential, mostly waste",
+            "line": ""
+          },
+          {
+            "name": "Choose · explore · undo, in order, with pruning",
+            "time": "proportional to the answers",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: prune a branch the moment it can't fit",
+        "code": {
+          "js": "function budgetCombos(amounts, budget) {\n  const a = [...amounts].sort((x, y) => x - y), out = [], pick = [];\n  const go = (start, left) => {\n    if (left === 0) { out.push([...pick]); return; }\n    for (let i = start; i < a.length && a[i] <= left; i++) {\n      pick.push(a[i]);\n      go(i, left - a[i]);\n      pick.pop();\n    }\n  };\n  go(0, budget);\n  return out;\n}\n",
+          "py": "def budget_combos(amounts, budget):\n    a, out, pick = sorted(amounts), [], []\n    def go(start, left):\n        if left == 0:\n            out.append(pick[:])\n            return\n        for i in range(start, len(a)):\n            if a[i] > left:\n                break\n            pick.append(a[i])\n            go(i, left - a[i])\n            pick.pop()\n    go(0, budget)\n    return out\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A company gives each team a quarterly perks budget, and the perks catalogue sells vouchers in a few fixed amounts — buy as many of each as you like. The finance team wants every way to spend the budget exactly, with nothing left over, so teams can pick one.",
+        "Two ways that use the same vouchers in a different order are the same way."
+      ],
+      "teach": {
+        "learn": "Choose, explore, un-choose: a systematic search that builds partial answers and abandons one as soon as it can't succeed. Fixing an order on the choices removes duplicate answers without a set.",
+        "realWorld": [
+          "Configuration and bundle builders (every way to meet a spec), test-case generation, puzzle and constraint solvers, and the exact-change step in payment and vending systems."
+        ],
+        "foundations": "The search space is a tree of partial picks; pruning cuts whole sub-trees. Counting the combinations (not listing them) is the unbounded-knapsack count, solvable in O(n · budget) by summing over amounts."
+      },
+      "concepts": [
+        "backtracking"
+      ],
+      "covers": [
+        "combination-sum"
+      ]
+    },
+    {
+      "id": "slowest-rate-that-makes-it",
+      "n": 81,
+      "title": "The slowest rate that makes the truck",
+      "alsoKnownAs": "Koko Eating Bananas",
+      "leetcode": "koko-eating-bananas",
+      "difficulty": "medium",
+      "pattern": "binary-search",
+      "statement": [
+        "Write `slowestRate(piles, h)`: `piles[i]` is the number of orders in crate `i`. At rate `k`, crate `i` takes `⌈piles[i] / k⌉` hours. Return the smallest whole `k` for which the total is at most `h`."
+      ],
+      "examples": [
+        {
+          "input": "piles = [3, 6, 7, 11], h = 8",
+          "output": "4",
+          "explanation": "At 4 an hour: 1 + 2 + 2 + 3 = 8 hours. At 3 it would take 10."
+        },
+        {
+          "input": "piles = [30, 11, 23, 4, 20], h = 5",
+          "output": "30",
+          "explanation": "With as many hours as crates, the rate must clear the biggest crate in one hour."
+        }
+      ],
+      "constraints": [
+        "1 ≤ piles.length ≤ h ≤ 10⁹",
+        "1 ≤ piles[i] ≤ 10⁹"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "slowestRate",
+        "py": "slowest_rate"
+      },
+      "params": [
+        "piles",
+        "h"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function slowestRate(piles, h) {\n  \n}\n",
+        "py": "def slowest_rate(piles, h):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                3,
+                6,
+                7,
+                11
+              ],
+              8
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              [
+                30,
+                11,
+                23,
+                4,
+                20
+              ],
+              5
+            ],
+            "expected": 30
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                30,
+                11,
+                23,
+                4,
+                20
+              ],
+              6
+            ],
+            "expected": 23
+          },
+          {
+            "args": [
+              [
+                1
+              ],
+              1
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                5,
+                5,
+                5
+              ],
+              15
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                9,
+                8,
+                7
+              ],
+              4
+            ],
+            "expected": 8
+          },
+          {
+            "args": [
+              [
+                312,
+                11,
+                90
+              ],
+              20
+            ],
+            "expected": 23
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every rate from 1 up** and total the hours: O(max · n).",
+          "**The turn.** If a rate works, every faster rate works too; if it fails, every slower one fails. So the rates line up as fail … fail, work … work — and you want the first 'work'. Test the middle rate, keep the half that still holds the boundary, repeat.",
+          "Each test is one O(n) pass; there are about log₂(max pile) tests."
+        ],
+        "time": "O(n log max)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Every rate from 1",
+            "time": "O(max · n)",
+            "line": ""
+          },
+          {
+            "name": "Halve the range of rates",
+            "time": "O(n log max)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: search over the answers, not over the data",
+        "code": {
+          "js": "function slowestRate(piles, h) {\n  let lo = 1, hi = Math.max(...piles);\n  while (lo < hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    let hours = 0;\n    for (const p of piles) hours += Math.ceil(p / mid);\n    if (hours <= h) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}\n",
+          "py": "def slowest_rate(piles, h):\n    lo, hi = 1, max(piles)\n    while lo < hi:\n        mid = (lo + hi) // 2\n        hours = sum((p + mid - 1) // mid for p in piles)\n        if hours <= h:\n            hi = mid\n        else:\n            lo = mid + 1\n    return lo\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A packing line has crates of orders to pack before the truck leaves in `h` hours. The packer works at a steady `k` orders an hour, and each hour works on one crate only: if a crate has fewer than `k` orders left, it's finished early and the rest of that hour is idle.",
+        "Running faster costs more in overtime and errors, so the supervisor wants the slowest steady rate that still gets every crate packed in time."
+      ],
+      "teach": {
+        "learn": "When 'does this answer work?' is easy to check and the answers are monotone (once it works, bigger always works), you can halve the range of possible answers instead of searching the data — 'binary search on the answer'.",
+        "realWorld": [
+          "Capacity planning (the smallest fleet, the fewest servers, the lowest throughput that meets a deadline), rate limiting, tuning a threshold, and git bisect finding the first bad commit."
+        ],
+        "foundations": "A monotone predicate P over an ordered range has one boundary; keeping the invariant 'P(lo − 1) is false, P(hi) is true' and halving the gap finds it in ⌈log₂(range)⌉ checks."
+      },
+      "concepts": [
+        "binary-search"
+      ],
+      "covers": [
+        "koko-eating-bananas",
+        "capacity-to-ship-packages-within-d-days",
+        "minimum-number-of-days-to-make-m-bouquets",
+        "split-array-largest-sum"
+      ]
+    },
+    {
+      "id": "longest-handoff-chain",
+      "n": 82,
+      "title": "The longest chain of hand-offs",
+      "alsoKnownAs": "Diameter of Binary Tree",
+      "leetcode": "diameter-of-binary-tree",
+      "difficulty": "medium",
+      "pattern": "trees-and-tree-traversal",
+      "statement": [
+        "Write `longestHandoff(root)`: return the largest number of lines (edges) on the path between any two people in the chart. The path need not pass through the top."
+      ],
+      "examples": [
+        {
+          "input": "root = [1, 2, 3, 4, 5]",
+          "output": "3",
+          "explanation": "4 → 2 → 1 → 3 is three hand-offs."
+        },
+        {
+          "input": "root = [1, 2]",
+          "output": "1",
+          "explanation": "Two people, one line."
+        }
+      ],
+      "constraints": [
+        "1 ≤ nodes ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "longestHandoff",
+        "py": "longest_handoff"
+      },
+      "params": [
+        "root"
+      ],
+      "argTypes": [
+        "tree"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function longestHandoff(root) {\n  \n}\n",
+        "py": "def longest_handoff(root):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ]
+            ],
+            "expected": 1
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                1
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                null,
+                3,
+                null,
+                4
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                null,
+                null,
+                4,
+                5,
+                6,
+                null,
+                null,
+                7
+              ]
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5,
+                6,
+                7,
+                8,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                9
+              ]
+            ],
+            "expected": 6
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**From every person, find the farthest person**: O(n²).",
+          "**The turn.** The longest path bends at exactly one manager: it goes down that manager's deepest left line and deepest right line. So in one walk from the bottom up, each manager reports its depth (1 + its deeper side) and, on the way, checks left depth + right depth as a candidate.",
+          "One pass, every node visited once."
+        ],
+        "time": "O(n)",
+        "space": "O(h)",
+        "walk": [
+          {
+            "name": "Farthest from everyone",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Depths from the bottom up, best bend on the way",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: each node reports one number upward and checks one candidate",
+        "code": {
+          "js": "function longestHandoff(root) {\n  let best = 0;\n  const depth = (n) => {\n    if (!n) return 0;\n    const l = depth(n.left), r = depth(n.right);\n    best = Math.max(best, l + r);\n    return 1 + Math.max(l, r);\n  };\n  depth(root);\n  return best;\n}\n",
+          "py": "def longest_handoff(root):\n    best = 0\n    def depth(n):\n        nonlocal best\n        if not n:\n            return 0\n        l, r = depth(n.left), depth(n.right)\n        best = max(best, l + r)\n        return 1 + max(l, r)\n    depth(root)\n    return best\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "In a small company's reporting chart every manager has at most two direct reports. A request that has to travel from one person to another goes up the chart to their lowest shared manager and back down, one hand-off per line.",
+        "Operations wants the worst case: the most hand-offs any request between two people could take."
+      ],
+      "teach": {
+        "learn": "A post-order walk — children first, then the node — lets each node combine its children's answers. Here each returns its depth while the real answer (the best bend) is tracked on the side.",
+        "realWorld": [
+          "Worst-case latency in hierarchical networks and org charts, the longest dependency chain in a build, and phylogenetic tree analysis (the most distant species)."
+        ],
+        "foundations": "Every path in a tree has a unique highest node; the longest path through a node is its two deepest child depths added. Taking the maximum over all nodes covers every path once."
+      },
+      "concepts": [
+        "trees-and-tree-traversal"
+      ],
+      "covers": [
+        "diameter-of-binary-tree"
+      ]
+    },
+    {
+      "id": "surprising-pairs",
+      "n": 83,
+      "title": "Surprising pairs",
+      "alsoKnownAs": "Reverse Pairs",
+      "leetcode": "reverse-pairs",
+      "difficulty": "hard",
+      "pattern": "divide-and-conquer",
+      "statement": [
+        "Write `surprisingPairs(scores)`: return how many pairs `i < j` have `scores[i] > 2 × scores[j]`."
+      ],
+      "examples": [
+        {
+          "input": "scores = [1, 3, 2, 3, 1]",
+          "output": "2",
+          "explanation": "3 > 2 × 1 (positions 1 and 4) and 3 > 2 × 1 (positions 3 and 4)."
+        },
+        {
+          "input": "scores = [2, 4, 3, 5, 1]",
+          "output": "3",
+          "explanation": "(2, 1), (4, 1) and (3, 1)."
+        }
+      ],
+      "constraints": [
+        "1 ≤ scores.length ≤ 5 · 10⁴",
+        "−2³¹ ≤ scores[i] ≤ 2³¹ − 1"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "surprisingPairs",
+        "py": "surprising_pairs"
+      },
+      "params": [
+        "scores"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function surprisingPairs(scores) {\n  \n}\n",
+        "py": "def surprising_pairs(scores):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                3,
+                2,
+                3,
+                1
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                2,
+                4,
+                3,
+                5,
+                1
+              ]
+            ],
+            "expected": 3
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                5
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                -5,
+                -5
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                10,
+                1,
+                1,
+                1
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                9,
+                4,
+                2,
+                1,
+                0,
+                -1
+              ]
+            ],
+            "expected": 13
+          },
+          {
+            "args": [
+              [
+                2147483647,
+                2147483647,
+                2147483647,
+                2147483647,
+                2147483647,
+                2147483647
+              ]
+            ],
+            "expected": 0
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Check every pair**: O(n²).",
+          "**The turn.** Split the run in half. The pairs are: inside the left half, inside the right half, and across — an earlier case on the left, a later one on the right. Count the first two by doing the same thing to each half. For the across pairs, sort each half first: then, walking the left half upward, the boundary in the right half only ever moves forward.",
+          "Merging the two sorted halves keeps the next level sorted for free."
+        ],
+        "time": "O(n log n)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Every pair",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "Split, count each half, count across while merging",
+            "time": "O(n log n)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: sort while you count, so the across-pairs are a single sweep",
+        "code": {
+          "js": "function surprisingPairs(scores) {\n  const a = [...scores];\n  const sortCount = (lo, hi) => {\n    if (hi - lo <= 1) return 0;\n    const mid = (lo + hi) >> 1;\n    let count = sortCount(lo, mid) + sortCount(mid, hi);\n    for (let i = lo, j = mid; i < mid; i++) {\n      while (j < hi && a[i] > 2 * a[j]) j++;\n      count += j - mid;\n    }\n    const merged = [];\n    let i = lo, j = mid;\n    while (i < mid || j < hi) merged.push(j >= hi || (i < mid && a[i] <= a[j]) ? a[i++] : a[j++]);\n    for (let k = 0; k < merged.length; k++) a[lo + k] = merged[k];\n    return count;\n  };\n  return sortCount(0, a.length);\n}\n",
+          "py": "def surprising_pairs(scores):\n    a = list(scores)\n    def sort_count(lo, hi):\n        if hi - lo <= 1:\n            return 0\n        mid = (lo + hi) // 2\n        count = sort_count(lo, mid) + sort_count(mid, hi)\n        j = mid\n        for i in range(lo, mid):\n            while j < hi and a[i] > 2 * a[j]:\n                j += 1\n            count += j - mid\n        a[lo:hi] = sorted(a[lo:hi])\n        return count\n    return sort_count(0, len(a))\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A quality team has a model's confidence scores for a long run of test cases, in the order they were run. They flag a pair of cases as surprising when an earlier case scored more than twice a later one — a sign the model drifted during the run.",
+        "The run has fifty thousand cases, so comparing every pair takes over a billion checks."
+      ],
+      "teach": {
+        "learn": "Divide and conquer: solve each half, then the part that spans both — and choose the work at each level (here, sorting) so the spanning part is linear. It's merge sort carrying a counter.",
+        "realWorld": [
+          "Counting inversions to compare rankings (search results, recommendation lists, Kendall tau), detecting drift in ordered logs, and external sorting of data too big for memory."
+        ],
+        "foundations": "The running time obeys T(n) = 2T(n/2) + O(n), which the master theorem solves as O(n log n). Sortedness makes the across-pair count monotone, so one sweep suffices."
+      },
+      "concepts": [
+        "divide-and-conquer",
+        "sorting"
+      ],
+      "covers": [
+        "reverse-pairs",
+        "count-of-range-sum"
+      ]
+    },
+    {
+      "id": "where-to-start-the-loop",
+      "n": 84,
+      "title": "Where to start the loop",
+      "alsoKnownAs": "Gas Station",
+      "leetcode": "gas-station",
+      "difficulty": "medium",
+      "pattern": "greedy-algorithms",
+      "statement": [
+        "Write `loopStart(fuel, cost)`: return the index of the depot to start from so the van completes the loop without the battery going below zero, or `−1` if no start works. When several starts work, return the lowest index."
+      ],
+      "examples": [
+        {
+          "input": "fuel = [1, 2, 3, 4, 5], cost = [3, 4, 5, 1, 2]",
+          "output": "3",
+          "explanation": "From depot 3: +4 −1, +5 −2, +1 −3, +2 −4, +3 −5 — never below zero."
+        },
+        {
+          "input": "fuel = [2, 3, 4], cost = [3, 4, 3]",
+          "output": "-1",
+          "explanation": "The loop needs 10 and the depots give 9: no start works."
+        }
+      ],
+      "constraints": [
+        "1 ≤ n ≤ 10⁵",
+        "0 ≤ fuel[i], cost[i] ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "loopStart",
+        "py": "loop_start"
+      },
+      "params": [
+        "fuel",
+        "cost"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function loopStart(fuel, cost) {\n  \n}\n",
+        "py": "def loop_start(fuel, cost):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                1,
+                2,
+                3,
+                4,
+                5
+              ],
+              [
+                3,
+                4,
+                5,
+                1,
+                2
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                2,
+                3,
+                4
+              ],
+              [
+                3,
+                4,
+                3
+              ]
+            ],
+            "expected": -1
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                5
+              ],
+              [
+                4
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                3,
+                1,
+                1
+              ],
+              [
+                1,
+                2,
+                2
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                4,
+                5,
+                2,
+                6,
+                5,
+                3
+              ],
+              [
+                3,
+                2,
+                7,
+                3,
+                2,
+                9
+              ]
+            ],
+            "expected": -1
+          },
+          {
+            "args": [
+              [
+                1,
+                2
+              ],
+              [
+                2,
+                1
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                2,
+                2,
+                2
+              ],
+              [
+                2,
+                2,
+                2
+              ]
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              [
+                0,
+                0,
+                7,
+                0
+              ],
+              [
+                1,
+                1,
+                1,
+                1
+              ]
+            ],
+            "expected": 2
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Try every start** and drive the loop: O(n²).",
+          "**The turn.** Drive once from depot 0. If the battery goes negative arriving after depot i, then no depot between the start and i can be the start either — each of them would arrive at i with even less. So restart the count at i + 1.",
+          "Separately, if total charge is less than total cost, nothing works; otherwise the last restart point works."
+        ],
+        "time": "O(n)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Every start, drive the loop",
+            "time": "O(n²)",
+            "line": ""
+          },
+          {
+            "name": "One drive, restart after a deficit",
+            "time": "O(n)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: one failure rules out a whole stretch of starts",
+        "code": {
+          "js": "function loopStart(fuel, cost) {\n  let total = 0, tank = 0, start = 0;\n  for (let i = 0; i < fuel.length; i++) {\n    const d = fuel[i] - cost[i];\n    total += d;\n    tank += d;\n    if (tank < 0) { start = i + 1; tank = 0; }\n  }\n  return total < 0 ? -1 : start;\n}\n",
+          "py": "def loop_start(fuel, cost):\n    total = tank = start = 0\n    for i, (f, c) in enumerate(zip(fuel, cost)):\n        total += f - c\n        tank += f - c\n        if tank < 0:\n            start, tank = i + 1, 0\n    return -1 if total < 0 else start\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "An electric delivery van runs a fixed loop of depots. At depot `i` it can charge `fuel[i]` units; driving on to the next depot uses `cost[i]`. It starts with an empty battery and must come all the way round.",
+        "Dispatch wants to know which depot to start from — or to hear plainly that no start works today."
+      ],
+      "teach": {
+        "learn": "A greedy argument earns its keep by ruling out choices in bulk: one deficit proves every start before it fails. The proof, not the code, is the hard part.",
+        "realWorld": [
+          "Route planning for EVs and delivery rounds, cash-flow scheduling (where to start a budget cycle so the balance never dips), and circular buffer start points in streaming."
+        ],
+        "foundations": "Let D(i) be the running sum of fuel − cost. Starting just after the index where D is lowest makes every partial sum non-negative — possible exactly when the total D(n) ≥ 0."
+      },
+      "concepts": [
+        "greedy-algorithms",
+        "prefix-sums"
+      ],
+      "covers": [
+        "gas-station"
+      ]
+    },
+    {
+      "id": "switches-to-flip",
+      "n": 85,
+      "title": "Switches to flip",
+      "alsoKnownAs": "Minimum Bit Flips to Convert Number",
+      "leetcode": "minimum-bit-flips-to-convert-number",
+      "difficulty": "easy",
+      "pattern": "bit-manipulation",
+      "statement": [
+        "Write `switchFlips(a, b)`: return how many binary digits differ between the non-negative integers `a` and `b`."
+      ],
+      "examples": [
+        {
+          "input": "a = 10, b = 7",
+          "output": "3",
+          "explanation": "1010 → 0111: three digits differ."
+        },
+        {
+          "input": "a = 3, b = 4",
+          "output": "3",
+          "explanation": "011 → 100: all three differ."
+        }
+      ],
+      "constraints": [
+        "0 ≤ a, b ≤ 10⁹"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "switchFlips",
+        "py": "switch_flips"
+      },
+      "params": [
+        "a",
+        "b"
+      ],
+      "argTypes": [
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function switchFlips(a, b) {\n  \n}\n",
+        "py": "def switch_flips(a, b):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              10,
+              7
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              3,
+              4
+            ],
+            "expected": 3
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              0,
+              0
+            ],
+            "expected": 0
+          },
+          {
+            "args": [
+              1,
+              0
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              1023,
+              0
+            ],
+            "expected": 10
+          },
+          {
+            "args": [
+              123456789,
+              987654321
+            ],
+            "expected": 15
+          },
+          {
+            "args": [
+              1000000000,
+              999999999
+            ],
+            "expected": 10
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Write both in binary** and compare digit by digit: fine, but it builds strings.",
+          "**The turn.** `a XOR b` has a 1 exactly where they differ — so count its 1s. `x & (x − 1)` clears the lowest 1, so the loop runs once per differing switch."
+        ],
+        "time": "O(number of 1s)",
+        "space": "O(1)",
+        "walk": [
+          {
+            "name": "Compare binary strings",
+            "time": "O(bits)",
+            "line": ""
+          },
+          {
+            "name": "XOR, then clear the lowest 1 until zero",
+            "time": "O(set bits)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: let XOR find the differences in one step",
+        "code": {
+          "js": "function switchFlips(a, b) {\n  let x = a ^ b, flips = 0;\n  while (x) { x &= x - 1; flips++; }\n  return flips;\n}\n",
+          "py": "def switch_flips(a, b):\n    x, flips = a ^ b, 0\n    while x:\n        x &= x - 1\n        flips += 1\n    return flips\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A theatre's lighting desk stores each scene as one number: switch 0 is the lowest binary digit, switch 1 the next, and so on, with 1 meaning on. Going from the current scene to the next, the operator flips only the switches that differ.",
+        "The cue sheet should say how many flips each change takes."
+      ],
+      "teach": {
+        "learn": "XOR marks where two bit patterns differ, and x & (x − 1) drops the lowest set bit — two tricks that turn bit questions into a few machine operations.",
+        "realWorld": [
+          "Hamming distance in error-correcting codes and DNA comparison, comparing perceptual image hashes, feature flags and permission masks, and population count in database bitmap indexes."
+        ],
+        "foundations": "x − 1 flips the lowest 1 of x and every 0 below it; AND with x keeps everything above, so exactly one 1 disappears. Hamming distance is a metric: d(a, c) ≤ d(a, b) + d(b, c)."
+      },
+      "concepts": [
+        "bit-manipulation"
+      ],
+      "covers": [
+        "minimum-bit-flips-to-convert-number",
+        "hamming-distance",
+        "number-of-1-bits"
+      ]
+    },
+    {
+      "id": "stakes-on-one-line",
+      "n": 86,
+      "title": "Stakes on one line",
+      "alsoKnownAs": "Max Points on a Line",
+      "leetcode": "max-points-on-a-line",
+      "difficulty": "hard",
+      "pattern": "math-and-geometry",
+      "statement": [
+        "Write `mostOnOneLine(points)`: `points[i] = [x, y]`, all different. Return the largest number of points that lie on one straight line."
+      ],
+      "examples": [
+        {
+          "input": "points = [[1, 1], [2, 2], [3, 3]]",
+          "output": "3",
+          "explanation": "All three lie on y = x."
+        },
+        {
+          "input": "points = [[1, 1], [3, 2], [5, 3], [4, 1], [2, 3], [1, 4]]",
+          "output": "4",
+          "explanation": "Four of the six lie on one line."
+        }
+      ],
+      "constraints": [
+        "1 ≤ points.length ≤ 300",
+        "−10⁴ ≤ x, y ≤ 10⁴"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "mostOnOneLine",
+        "py": "most_on_one_line"
+      },
+      "params": [
+        "points"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function mostOnOneLine(points) {\n  \n}\n",
+        "py": "def most_on_one_line(points):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  3,
+                  3
+                ]
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                [
+                  1,
+                  1
+                ],
+                [
+                  3,
+                  2
+                ],
+                [
+                  5,
+                  3
+                ],
+                [
+                  4,
+                  1
+                ],
+                [
+                  2,
+                  3
+                ],
+                [
+                  1,
+                  4
+                ]
+              ]
+            ],
+            "expected": 4
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  0,
+                  0
+                ]
+              ]
+            ],
+            "expected": 1
+          },
+          {
+            "args": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "expected": 2
+          },
+          {
+            "args": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  0,
+                  1
+                ],
+                [
+                  0,
+                  2
+                ],
+                [
+                  1,
+                  0
+                ],
+                [
+                  2,
+                  0
+                ]
+              ]
+            ],
+            "expected": 3
+          },
+          {
+            "args": [
+              [
+                [
+                  -1,
+                  -1
+                ],
+                [
+                  1,
+                  1
+                ],
+                [
+                  2,
+                  2
+                ],
+                [
+                  0,
+                  5
+                ],
+                [
+                  -3,
+                  -3
+                ]
+              ]
+            ],
+            "expected": 4
+          },
+          {
+            "args": [
+              [
+                [
+                  0,
+                  0
+                ],
+                [
+                  94911151,
+                  94911150
+                ],
+                [
+                  94911152,
+                  94911151
+                ]
+              ]
+            ],
+            "expected": 2
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "**Every pair defines a line; count the points on it**: O(n³).",
+          "**The turn.** Fix one stake. Every other stake is on a line through it, identified by its direction. Group the others by direction; the biggest group (plus the fixed stake) is the best line through it.",
+          "**Directions without rounding:** keep (dx, dy) divided by their greatest common divisor, with a fixed sign, as an exact key — floats would split one line into two."
+        ],
+        "time": "O(n² log C)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Every pair, count the rest",
+            "time": "O(n³)",
+            "line": ""
+          },
+          {
+            "name": "Fix a point, group the rest by float slope",
+            "time": "O(n²) — but wrong on near-equal slopes",
+            "line": ""
+          },
+          {
+            "name": "Fix a point, group by reduced (dx, dy)",
+            "time": "O(n² log C)",
+            "line": ""
+          }
+        ],
+        "trade": "The trade: an exact key per direction, never a float",
+        "code": {
+          "js": "function mostOnOneLine(points) {\n  const g = (a, b) => (b === 0 ? Math.abs(a) : g(b, a % b));\n  let best = Math.min(points.length, 1);\n  for (let i = 0; i < points.length; i++) {\n    const seen = new Map();\n    for (let j = i + 1; j < points.length; j++) {\n      let dx = points[j][0] - points[i][0], dy = points[j][1] - points[i][1];\n      const d = g(dx, dy);\n      dx /= d; dy /= d;\n      if (dx < 0 || (dx === 0 && dy < 0)) { dx = -dx; dy = -dy; }\n      const key = dx + \"/\" + dy;\n      const c = (seen.get(key) || 1) + 1;\n      seen.set(key, c);\n      best = Math.max(best, c);\n    }\n  }\n  return best;\n}\n",
+          "py": "from math import gcd\n\ndef most_on_one_line(points):\n    best = min(len(points), 1)\n    for i in range(len(points)):\n        seen = {}\n        for j in range(i + 1, len(points)):\n            dx, dy = points[j][0] - points[i][0], points[j][1] - points[i][1]\n            d = gcd(dx, dy)\n            dx, dy = dx // d, dy // d\n            if dx < 0 or (dx == 0 and dy < 0):\n                dx, dy = -dx, -dy\n            seen[(dx, dy)] = seen.get((dx, dy), 1) + 1\n            best = max(best, seen[(dx, dy)])\n    return best\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "A surveyor has driven stakes into a field at whole-number coordinates. A fence must run in one straight line, and every stake it passes through saves an anchor post.",
+        "She wants the largest number of stakes any single straight line passes through — and floating-point slopes have already given her two different answers for the same field."
+      ],
+      "teach": {
+        "learn": "Geometry in code is mostly about exactness: represent a direction as a reduced integer pair (or compare with cross products) and equality stops depending on rounding.",
+        "realWorld": [
+          "Line detection in computer vision (the Hough transform), GIS and survey software, collinearity checks in CAD, and robust geometric predicates in mapping and game engines."
+        ],
+        "foundations": "Two directions (dx₁, dy₁) and (dx₂, dy₂) are the same line through a point exactly when dx₁·dy₂ = dx₂·dy₁; dividing each pair by its gcd and fixing the sign makes that a unique key. Doubles carry 53 bits, so slopes of large coordinates can round to the same value."
+      },
+      "concepts": [
+        "math-and-geometry",
+        "number-theory"
+      ],
+      "covers": [
+        "max-points-on-a-line"
+      ]
+    }
+  ]
+}
