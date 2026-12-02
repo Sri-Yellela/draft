@@ -26,7 +26,8 @@ test("47s · every problem's Atlas entries resolve — a real lesson, a real pat
     }
     if (e.some(x => x.href !== "/app/atlas/gazetteer")) taught++;
   }
-  assert.ok(taught >= all.length - 2, `${all.length - taught} problems fall back to the Gazetteer index`);
+  // since divisors-and-primes (12-02) every problem has a lesson or a pattern page — none falls back to the index
+  assert.equal(taught, all.length, `${all.length - taught} problems fall back to the Gazetteer index`);
 });
 
 test("47s · a pattern problem links its Gazetteer page; a lesson that lists a problem is linked first", () => {

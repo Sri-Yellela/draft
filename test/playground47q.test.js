@@ -84,9 +84,12 @@ test("problems are drafts until the owner's approval; progress is the person's o
   assert.deepEqual(progressFor(d, 2), {});
 });
 
-test("the course: 12 sections, 82 lessons (the AtlasCourse board), Hashing's five written, every step valid", () => {
+// ⭐ 47s coverage (12-02): 82 → 83 on the owner's word — "add a math lesson so the number puzzles link somewhere": Foundations
+// gains divisors-and-primes (after bits-and-bytes); the board's other 82 lessons are unchanged
+test("the course: 12 sections, 83 lessons (the AtlasCourse board + divisors-and-primes), Hashing's five written, every step valid", () => {
   assert.deepEqual(courseProblems(course), []);
-  assert.deepEqual(course.sections.map(s => s.lessons.length), [4, 10, 6, 7, 5, 8, 6, 13, 8, 3, 4, 8]);
+  assert.deepEqual(course.sections.map(s => s.lessons.length), [5, 10, 6, 7, 5, 8, 6, 13, 8, 3, 4, 8]);
+  assert.equal(course.sections[0].lessons[4].id, "divisors-and-primes");
   const hashing = course.sections.find(s => s.id === "hashing");
   assert.ok(hashing.lessons.every(l => l.steps.length >= 4));
   assert.deepEqual(hashing.lessons[1].steps.map(s => s.title), ["The table", "Turn the key into a number", "Fold it into a slot", "Put it away", "Two keys, one slot", "Chain them", "Find it again"]);
@@ -116,7 +119,7 @@ test("a course is a draft until approved; a lesson is done when its last step is
   l = courseLesson(d, 1, e, "putting-a-key-away");
   assert.equal(l.lesson.done, true);
   const o = courseOutline(d, 1, e);
-  assert.equal(o.total, 82);
+  assert.equal(o.total, 83);
   assert.equal(o.done, 1);
   assert.equal(courseOutline(d, null, e).done, 0);   // signed out: no progress
   _resetCourses();

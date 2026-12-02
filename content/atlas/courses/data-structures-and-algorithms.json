@@ -761,6 +761,292 @@
               }
             }
           ]
+        },
+        {
+          "id": "divisors-and-primes",
+          "title": "Divisors, primes and the greatest common divisor",
+          "minutes": 8,
+          "teaches": [
+            "number-theory"
+          ],
+          "playground": [
+            "biggest-square-tiles",
+            "prime-locker-codes",
+            "the-number-game"
+          ],
+          "steps": [
+            {
+              "title": "Tiles that fit a floor",
+              "tag": "setup",
+              "say": [
+                "A 12 × 18 cm floor must be covered with identical square tiles, no cutting.",
+                "A size works only if it divides both sides exactly — 1, 2, 3 or 6 cm — and the biggest, 6, means the fewest tiles."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    5
+                  ],
+                  "pointers": {},
+                  "kicker": "Sizes that divide both 12 and 18"
+                }
+              },
+              "code": {
+                "lines": [
+                  "divides(d, n):  n mod d == 0",
+                  "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a",
+                  "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n",
+                  "primes below n: the numbers left unmarked"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Swap for the remainder",
+              "tag": "idea",
+              "say": [
+                "Anything that divides 18 and 12 also divides 18 − 12, and so the remainder 18 mod 12 = 6.",
+                "So (18, 12) becomes (12, 6), then (6, 0): the last number before 0 is the greatest common divisor."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "(18, 12)",
+                    "(12, 6)",
+                    "(6, 0)"
+                  ],
+                  "lit": [
+                    2
+                  ],
+                  "pointers": {
+                    "gcd": 2
+                  },
+                  "kicker": "Euclid: gcd = 6 in two steps"
+                }
+              },
+              "code": {
+                "lines": [
+                  "divides(d, n):  n mod d == 0",
+                  "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a",
+                  "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n",
+                  "primes below n: the numbers left unmarked"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Cross out the multiples",
+              "tag": "step",
+              "say": [
+                "The locker codes must be prime, so count the primes below 20: take 2, the first unmarked number, and cross out its multiples from 2 × 2 = 4."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    3,
+                    "×",
+                    5,
+                    "×",
+                    7,
+                    "×",
+                    9,
+                    "×",
+                    11,
+                    "×",
+                    13,
+                    "×",
+                    15,
+                    "×",
+                    17,
+                    "×",
+                    19
+                  ],
+                  "lit": [
+                    2,
+                    4,
+                    6,
+                    8,
+                    10,
+                    12,
+                    14,
+                    16
+                  ],
+                  "pointers": {
+                    "p": 0
+                  },
+                  "kicker": "After 2: the even numbers crossed"
+                }
+              },
+              "code": {
+                "lines": [
+                  "divides(d, n):  n mod d == 0",
+                  "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a",
+                  "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n",
+                  "primes below n: the numbers left unmarked"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "Stop at the square root",
+              "tag": "step",
+              "say": [
+                "Next unmarked is 3: cross out from 3 × 3 = 9, which adds 9 and 15.",
+                "The next, 5, has 5 × 5 = 25, already past 20 — every number below 20 that isn't prime has a factor of 2 or 3, so what's left is prime: 8 of them."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    2,
+                    3,
+                    "×",
+                    5,
+                    "×",
+                    7,
+                    "×",
+                    "×",
+                    "×",
+                    11,
+                    "×",
+                    13,
+                    "×",
+                    "×",
+                    "×",
+                    17,
+                    "×",
+                    19
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    3,
+                    5,
+                    9,
+                    11,
+                    15,
+                    17
+                  ],
+                  "pointers": {
+                    "p": 1
+                  },
+                  "kicker": "8 primes below 20"
+                }
+              },
+              "code": {
+                "lines": [
+                  "divides(d, n):  n mod d == 0",
+                  "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a",
+                  "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n",
+                  "primes below n: the numbers left unmarked"
+                ],
+                "lit": [
+                  3,
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Divisors decide a game",
+              "tag": "catch",
+              "say": [
+                "In the number game you subtract a divisor of n smaller than n. An odd number has only odd divisors, so from odd you always hand back even; from even, take 1 and hand back odd.",
+                "Whoever is left on 1 can't move, and 1 is odd — so the first player wins exactly when n is even."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    2,
+                    3,
+                    4,
+                    5,
+                    6
+                  ],
+                  "lit": [
+                    1,
+                    3,
+                    5
+                  ],
+                  "pointers": {},
+                  "kicker": "Lit: the first player wins"
+                }
+              },
+              "code": {
+                "lines": [
+                  "divides(d, n):  n mod d == 0",
+                  "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a",
+                  "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n",
+                  "primes below n: the numbers left unmarked"
+                ],
+                "lit": [
+                  1
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Fractions in lowest terms and aspect ratios (1920 × 1080 is 16 : 9), prime table sizes for hashing, schedule and gear alignment, and the number theory under RSA keys.",
+                "Foundations: the division algorithm a = q·b + r with 0 ≤ r < b gives gcd(a, b) = gcd(b, r), and every composite number has a prime factor no bigger than its square root."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    "divides",
+                    "gcd",
+                    "sieve",
+                    "parity"
+                  ],
+                  "lit": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "pointers": {}
+                }
+              },
+              "code": {
+                "lines": [
+                  "divides(d, n):  n mod d == 0",
+                  "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a",
+                  "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n",
+                  "primes below n: the numbers left unmarked"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
         }
       ]
     },

@@ -9,6 +9,7 @@ export const FOUNDATIONS = {
   "memory-and-pointers": "Foundations: the memory model — values live at addresses; references share one object, copies make two.",
   "recursion-one-call-at-a-time": "Foundations: mathematical induction — a base case plus a step that shrinks the problem proves (and computes) every case.",
   "bits-and-bytes": "Foundations: binary place value and Boolean algebra — AND, OR, XOR and shifts act on all bits at once.",
+  "divisors-and-primes": "Foundations: the division algorithm a = q·b + r with 0 ≤ r < b gives gcd(a, b) = gcd(b, r), and every composite number has a prime factor no bigger than its square root.",
   "an-array-in-memory": "Foundations: address arithmetic — base + i × size gives O(1) random access in contiguous memory.",
   "strings-are-arrays-of-characters": "Foundations: a string is a sequence over an alphabet; equality and order compare it position by position.",
   "two-pointers-from-both-ends": "Foundations: monotonicity on sorted data — each comparison rules out a whole row of pairs, so n steps suffice.",
