@@ -170,9 +170,12 @@
 .pl-lg-bubs { margin-top: 16px; border: var(--pl-border); border-radius: var(--pl-r-card); background: var(--pl-card); box-shadow: var(--pl-s5); overflow: hidden; }
 .pl-lg-bubs__list { padding: 16px; }
 .pl-lg-bubs__empty { padding: 16px; margin: 0; }
-.pl-lg-bub { cursor: pointer; }
+.pl-lg-bub { cursor: pointer; overflow: hidden; }
+.pl-lg-bub .pl-bub__words { overflow: hidden; }
+.pl-lg-bub .pl-bub__pay { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-lg-bub__status { max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pl-lg-bub__check { flex: 0 0 auto; }
-.pl-lg-bub__status { flex: 0 0 auto; }
+.pl-lg-bub__status { flex: 0 1 auto; min-width: 0; }
 .pl-lg-bubopen { border: var(--pl-border); border-radius: var(--pl-r-q); background: var(--pl-paper); box-shadow: var(--pl-s3); padding: 14px 16px; }
 .pl-lg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   --pl-map-card: var(--pl-card); --pl-map-ink: var(--pl-ink); --pl-map-muted: var(--pl-muted); }

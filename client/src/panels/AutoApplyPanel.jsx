@@ -1750,7 +1750,8 @@ export function AutoApplyPanel({ user = null } = {}) {
   );
   // 02 · the register: Home's tabs, filters and find over the board's register; a row opens IN PLACE (the same RowOpen)
   const lgRows = shownRows.map(r => ({ id: r.key, row: r, company: companyLabel(r.company), role: r.title, region: sectorRegion(r.title),
-    steps: squaresOf(r, r.node ? runStops(lgStepsOf(r.node)) : []), where: r.headline || r.status, status: tagOf(r),
+    steps: squaresOf(r, r.node ? runStops(lgStepsOf(r.node)) : []), // ⛔ owner 12-02: no question on the listing (a long one stretched the bubble) — a needs-you row says its status line only
+    where: r.stage === "question" || r.stage === "needs" ? r.status : (r.headline || r.status), status: tagOf(r),
     action: lgActOf(r), attrs: { "data-row": r.key } }));
   // the row's one button = the board's: its stage's cancel / stop / run-again (the same handlers the opened row shows), else View;
   // the company opens the row in place either way
