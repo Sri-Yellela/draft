@@ -88,7 +88,7 @@
 
 ## 3 · Coverage by role
 
-Generated (47s, 12-02): a role's concepts are its upskilling path's stops (content/playground/paths.json); the counts use §1's status. Roles from content/atlas/roles.json (14 families) + the SDE II / IC4 tier. The non-engineering roles have no path — the Playground is engineering practice; decide with the owner whether it serves them.
+Generated (47s, 12-02): a role's concepts are its upskilling path's stops (content/playground/paths.json); the counts use §1's status. Roles from content/atlas/roles.json (14 families) + the SDE II / IC4 tier. The non-engineering roles have no coding path — ⭐ **agent's pick 12-02 (47t, the standing order; the owner may reverse):** the Playground's problems are code, so none is invented for sales, design and the rest; their practice in the Playground is the role's 3-minute audit in **Checks** (`/app/playground?view=checks`, D209 (c)).
 
 <!-- coverage:roles -->
 | Role | Concepts needed | Covered 🟢/⭐ | Thin 🟡 | Missing ⬜ / course | Path |
@@ -99,15 +99,15 @@ Generated (47s, 12-02): a role's concepts are its upskilling path's stops (conte
 | infra | 13 | 13 | 0 | 0 | Infrastructure / SRE (`infra`) |
 | systems | 11 | 11 | 0 | 0 | Systems engineer (`systems`) |
 | data | 12 | 12 | 0 | 0 | Data engineer (`data`) |
-| sales | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| consulting | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| project_management | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| fpa | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| accounting_audit | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| people | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| design | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| marketing_brand | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
-| writing_comms | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |
+| sales | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| consulting | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| project_management | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| fpa | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| accounting_audit | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| people | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| design | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| marketing_brand | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
+| writing_comms | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |
 <!-- /coverage:roles -->
 
 ## 3b · Paths (content/playground/paths.json — role paths and the FAAMG superset tier, never "asked at")
@@ -135,6 +135,12 @@ Generated (47s, 12-02): a role's concepts are its upskilling path's stops (conte
 | Operational excellence (`operational-excellence`) | SDE II / IC4 — the FAAMG superset · Running it in production | 3 | 8 | 8 | 11 | ✅ agent |
 | System design (`system-design`) | SDE II / IC4 — the FAAMG superset · System design | 5 | 21 | 21 | 25 | ✅ agent |
 <!-- /coverage:courses -->
+
+## 3d · The courses' "teaches" words with no Atlas page (47t, 12-02)
+
+The courses (`content/atlas/courses/*.json`) teach **87** words; **24** are patterns (they link `gazetteer/pattern-<id>`). The other **63** link only when a PUBLISHED term has that slug or alias (`services/atlas/atlasTeachLinks.js`); **Measured on production 12-02 (47t, `GET /api/atlas/node/<slug>`): 12 have a page** (big-o-notation · cap-theorem · capacity-planning · cdn · database-index · eventual-consistency · incident-response · lru-cache · observability · rate-limiting · recursion · scalability), **51 do not**. ⭐ **The 51 are written** — `content/atlas/definitions-drafted.json` batch 6 (`courses_concepts`), in the agent's own words, each passing the importer's rules (`textRefusal`: 20–400 characters, ≤ 2 sentences, no link). At boot `seedDraftedDefinitions` publishes each one whose NODE exists (owner 11-10: no accept loop); ⚠ a slug with no node is skipped and offered again on a later boot — which of the 51 have a node is unknown here (the next boot's log line / Admin → Atlas → Recently published says).
+
+`alerting` · `back-pressure` · `big-o-notation` · `cache` · `cache-invalidation` · `canary-release` · `cap-theorem` · `capacity-planning` · `cdn` · `cohesion` · `combinatorics-and-probability` · `consistent-hashing` · `cursor-pagination` · `database-index` · `dependency-inversion` · `error-budget` · `eventual-consistency` · `exponential-backoff` · `factory-pattern` · `fan-out` · `feature-flag` · `geohash` · `hashing` · `heartbeat` · `idempotency` · `incident-response` · `lamport-clock` · `latency` · `load-balancing` · `lru-cache` · `message-queue` · `number-theory` · `object-modelling` · `observability` · `observer-pattern` · `on-call` · `open-closed-principle` · `partitioning` · `pointers` · `postmortem` · `quorum` · `raft` · `rate-limiting` · `read-replica` · `recursion` · `replication` · `requirements` · `retry` · `rollback` · `runbook` · `scalability` · `scheduling` · `sharding` · `single-responsibility-principle` · `slo` · `star-method` · `state-pattern` · `story-bank` · `strategy-pattern` · `timeout` · `token-bucket` · `transactional-outbox` · `websockets`
 
 ## 4 · Coverage by skill
 

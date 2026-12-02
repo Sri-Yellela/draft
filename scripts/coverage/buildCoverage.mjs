@@ -102,7 +102,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   // paths.json); a skill is a concept, with its served items per difficulty
   const roleList = fs.existsSync("content/atlas/roles.json") ? Object.keys(read("content/atlas/roles.json").roles || {}).map((id) => ({ id })) : [];   // { family id → its job titles }
   const pathFor = (rid) => paths.find(p => p.role === rid) || null, tier = paths.find(p => p.kind === "tier");
-  const roleRow = (label, p) => { if (!p) return `| ${label} | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |`; const st = p.stops.map(status); return `| ${label} | ${p.stops.length} | ${st.filter(s => /🟢|⭐/.test(s)).length} | ${st.filter(s => /🟡/.test(s)).length} | ${st.filter(s => /⬜|📘/.test(s)).length} | ${p.name} (\`${p.id}\`) |`; };
+  const roleRow = (label, p) => { if (!p) return `| ${label} | — | — | — | — | ➡ the Playground's **Checks** (the role's 3-minute audit) — no coding path (agent's pick 12-02, D209 (c)) |`; const st = p.stops.map(status); return `| ${label} | ${p.stops.length} | ${st.filter(s => /🟢|⭐/.test(s)).length} | ${st.filter(s => /🟡/.test(s)).length} | ${st.filter(s => /⬜|📘/.test(s)).length} | ${p.name} (\`${p.id}\`) |`; };
   if (md.includes("<!-- coverage:roles -->")) md = replaceBlock(md, "roles", ["| Role | Concepts needed | Covered 🟢/⭐ | Thin 🟡 | Missing ⬜ / course | Path |", "|---|---|---|---|---|---|",
     roleRow("SDE II / IC4 (the FAAMG superset tier)", tier), ...roleList.map(r => roleRow(r.label || r.name || r.id, pathFor(r.id)))].join("\n"));
   if (md.includes("<!-- coverage:skills -->")) md = replaceBlock(md, "skills", ["| Skill | Concept id | Easy | Medium | Hard | Combinations | Status |", "|---|---|---|---|---|---|---|",
