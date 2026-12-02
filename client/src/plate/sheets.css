@@ -185,6 +185,31 @@
 .pl-lg-workerbox__body .dh-main > .dht, .pl-lg-workerbox__body .dh-main > .dh-detail { display: flex; width: 100%; position: static; padding: 0; border-radius: 0; background: transparent; box-sizing: border-box; }
 .pl-lg-bub__check { flex: 0 0 auto; }
 .pl-lg-bub__status { flex: 0 1 auto; min-width: 0; }
+/* ⛔ owner 12-02 ("convert the opened application's inner buttons to the plate look too"): inside an opened bubble, Draft House's
+   buttons (.trk-btn, .dh-btn, .dh-bulk, .rm-btn, the pane switches .trk-od) wear the plate's button — card, ink border, depth
+   on hover, clay for the primary, dashed for danger; its fields and words take the plate's ink */
+.pl-lg-bubopen .trk-btn, .pl-lg-bubopen .trk-o .dh-btn, .pl-lg-bubopen .dh-btn, .pl-lg-bubopen .dh-bulk, .pl-lg-bubopen .rm-btn, .pl-lg-bubopen .trk-od {
+  all: unset; cursor: pointer; box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 40px; padding: 0 14px; border-radius: var(--pl-r-btn); border: var(--pl-border); background: var(--pl-card); color: var(--pl-ink);
+  font-family: var(--pl-sans); font-weight: 700; font-size: var(--pl-t-small); text-decoration: none; box-shadow: var(--pl-s1);
+  transition: box-shadow .15s ease, transform .15s ease; }
+.pl-lg-bubopen .trk-btn:hover:not(:disabled), .pl-lg-bubopen .dh-btn:hover:not(:disabled), .pl-lg-bubopen .dh-bulk:hover:not(:disabled),
+.pl-lg-bubopen .rm-btn:hover:not(:disabled), .pl-lg-bubopen .trk-od:hover { box-shadow: var(--pl-s3); transform: translate(-1px, -1px); }
+.pl-lg-bubopen .trk-btn:focus-visible, .pl-lg-bubopen .dh-btn:focus-visible, .pl-lg-bubopen .dh-bulk:focus-visible, .pl-lg-bubopen .rm-btn:focus-visible,
+.pl-lg-bubopen .trk-od:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-lg-bubopen .trk-btn[data-kind="primary"], .pl-lg-bubopen .dh-btn[data-kind="primary"] { background: var(--pl-clay); color: var(--pl-on-clay); font-weight: 800; box-shadow: var(--pl-s3); }
+.pl-lg-bubopen .trk-btn[data-kind="primary"]:hover:not(:disabled), .pl-lg-bubopen .dh-btn[data-kind="primary"]:hover:not(:disabled) { background: var(--pl-clay-hover); }
+.pl-lg-bubopen .trk-btn[data-kind="danger"], .pl-lg-bubopen .dh-btn[data-kind="danger"] { border: var(--pl-border-dashed); color: var(--pl-clay-text); }
+.pl-lg-bubopen .trk-od[aria-pressed="true"] { background: var(--pl-ink); color: var(--pl-on-ink); outline: 0; }
+.pl-lg-bubopen .trk-btn:disabled, .pl-lg-bubopen .dh-btn:disabled, .pl-lg-bubopen .dh-bulk:disabled, .pl-lg-bubopen .rm-btn:disabled {
+  cursor: not-allowed; border-style: dashed; color: var(--pl-muted); box-shadow: none; transform: none; opacity: 1; }
+.pl-lg-bubopen .dht-step__link { all: unset; cursor: pointer; color: var(--pl-ink); text-decoration: underline; font-size: var(--pl-t-small); font-weight: 600; }
+.pl-lg-bubopen .trk-acts, .pl-lg-bubopen .dht-acts, .pl-lg-bubopen .trk-o__panes { gap: 8px; }
+.pl-lg-bubopen .trk-o__pane, .pl-lg-bubopen .trk-o .dht-ask, .pl-lg-bubopen .dh-fold__quiet { color: var(--pl-ink-soft); }
+.pl-lg-bubopen .trk-o__pane em, .pl-lg-bubopen .trk-o__pane b { color: var(--pl-ink); }
+.pl-lg-bubopen .trk-o .dht-ask input:not([type="checkbox"]), .pl-lg-bubopen .trk-o .dht-ask textarea, .pl-lg-bubopen .trk-o .dht-ask select {
+  border: var(--pl-border); border-radius: var(--pl-r-input); background: var(--pl-card); color: var(--pl-ink); }
+@media (prefers-reduced-motion: reduce) { .pl-lg-bubopen .trk-btn, .pl-lg-bubopen .dh-btn, .pl-lg-bubopen .dh-bulk, .pl-lg-bubopen .rm-btn, .pl-lg-bubopen .trk-od { transition: none; } }
 .pl-lg-bubopen { border: var(--pl-border); border-radius: var(--pl-r-q); background: var(--pl-paper); box-shadow: var(--pl-s3); padding: 14px 16px; }
 .pl-lg-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
   --pl-map-card: var(--pl-card); --pl-map-ink: var(--pl-ink); --pl-map-muted: var(--pl-muted); }
