@@ -14,6 +14,7 @@ import { PROBLEMS_G } from "./problemsG.mjs";
 import { PROBLEMS_H } from "./problemsH.mjs";
 import { PROBLEMS_I } from "./problemsI.mjs";
 import { OVERLAYS } from "./problemsJ.mjs";
+import { PROBLEMS_K } from "./problemsK.mjs";
 
 const snake = (s) => s.replace(/([A-Z])/g, "_$1").toLowerCase();
 const show = (v) => JSON.stringify(v).replace(/,/g, ", ").replace(/:/g, ": ");
@@ -52,7 +53,7 @@ const REWRITES = OVERLAYS.map((o) => {
   if (!raw) throw new Error(`problemsJ: no v1 problem ${o.from}`);
   return { ...raw, id: o.id, title: o.title, scenario: o.scenario, teach: o.teach, covers: o.covers, concepts: o.concepts || [raw.pattern], statement: o.statement || raw.statement };
 });
-const LATER = [[3, PROBLEMS_D, "scenario items for the twelve concepts that had none"], [4, PROBLEMS_E, "the easy rung for twenty concepts that had only medium / hard scenario items"], [5, PROBLEMS_F, "the hard and medium rungs the concepts were still missing"], [6, PROBLEMS_G, "the last missing rungs — every runnable concept at easy, medium and hard"], [7, PROBLEMS_H, "the gaps: SQL and shell written as code, the pandas set over rows, the JavaScript-language set on an explicit clock"], [8, PROBLEMS_I, "concurrency on an explicit scheduler — who may proceed, who waits"], [9, REWRITES, "the scenario rewrites of the 49 v1 problems still in the statement format (their tests and solutions kept)"]];
+const LATER = [[3, PROBLEMS_D, "scenario items for the twelve concepts that had none"], [4, PROBLEMS_E, "the easy rung for twenty concepts that had only medium / hard scenario items"], [5, PROBLEMS_F, "the hard and medium rungs the concepts were still missing"], [6, PROBLEMS_G, "the last missing rungs — every runnable concept at easy, medium and hard"], [7, PROBLEMS_H, "the gaps: SQL and shell written as code, the pandas set over rows, the JavaScript-language set on an explicit clock"], [8, PROBLEMS_I, "concurrency on an explicit scheduler — who may proceed, who waits"], [9, REWRITES, "the scenario rewrites of the 49 v1 problems still in the statement format (their tests and solutions kept)"], [10, PROBLEMS_K, "depth — the thin concepts' missing rungs and combinations that take the covered concepts to deep"]];
 const later = [];
 for (const [v, list, about] of LATER) later.push({ v, about, items: list.map((p, i) => build(p, all.length + v2.length + later.reduce((s, b) => s + b.items.length, 0) + i + 1)) });
 const scen = [...v2, ...later.flatMap((b) => b.items)];

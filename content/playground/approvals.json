@@ -44,6 +44,11 @@
       "by": "agent",
       "at": "2026-12-02",
       "checks": "scripts/playground/checkProblems.mjs: 49 rewrites, every JS + Python solution (the v1 ones, unchanged) passes every test; no scenario or task names its idea"
+    },
+    "10": {
+      "by": "agent",
+      "at": "2026-12-02",
+      "checks": "scripts/playground/checkProblems.mjs: 18 items, every JS + Python solution passes every test; every expected answer from a written oracle or a slow reference class; no scenario names its idea"
     }
   }
 }

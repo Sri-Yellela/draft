@@ -317,26 +317,27 @@
 | 3601 | Find Drivers with Improved Fuel Efficiency | M | `nth-highest-pay` | concept |
 | 3611 | Find Overbooked Employees | M | `nth-highest-pay` | concept |
 
-## Shell scripting — `shell-scripting` · 4 / 4 landed
+## Shell scripting — `shell-scripting` · 5 / 5 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 192 | Word Frequency ⓦ | M | `words-that-come-up-most` | direct |
+| 192 | Word Frequency ⓦ | M | `busiest-visitors-each-hour` | direct |
 | 193 | Valid Phone Numbers ⓦ | E | `lines-that-are-phone-numbers` | direct |
 | 194 | Transpose File ⓦ | M | `turn-the-table-sideways` | direct |
 | 195 | Tenth Line ⓦ | E | `lines-that-are-phone-numbers` | direct |
+| 347 | Top K Frequent Elements ⓦ | M | `busiest-visitors-each-hour` | direct |
 
 ## Concurrency — `concurrency` · 9 / 9 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 1114 | Print in Order ⓦ | E | `stages-in-order` | direct |
+| 1114 | Print in Order ⓦ | E | `wait-until-the-team-is-here` | direct |
 | 1115 | Print FooBar Alternately ⓦ | M | `stages-in-order` | direct |
 | 1116 | Print Zero Even Odd ⓦ | M | `stages-in-order` | direct |
-| 1117 | Building H2O ⓦ | M | `two-and-one-make-water` | direct |
+| 1117 | Building H2O ⓦ | M | `wait-until-the-team-is-here` | direct |
 | 1188 | Design Bounded Blocking Queue 🔒 ⓦ | M | `a-queue-that-makes-you-wait` | direct |
 | 1195 | Fizz Buzz Multithreaded ⓦ | M | `stages-in-order` | direct |
-| 1226 | The Dining Philosophers ⓦ | M | `two-and-one-make-water` | direct |
+| 1226 | The Dining Philosophers ⓦ | M | `philosophers-and-forks` | direct |
 | 1242 | Web Crawler Multithreaded 🔒 ⓦ | M | `a-queue-that-makes-you-wait` | direct |
 | 1279 | Traffic Light Controlled Intersection 🔒 ⓦ | E | `stages-in-order` | direct |
 
@@ -388,18 +389,16 @@
 | 3620 | Network Recovery Pathways | H | `an-unknown-alphabet` | concept |
 | 3812 | Minimum Edge Toggles on a Tree | H | `an-unknown-alphabet` | concept |
 
-## Union-find — `union-find` · 85 / 85 landed
+## Union-find — `union-find` · 83 / 83 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 128 | Longest Consecutive Sequence ⓦ | M | `one-customer-many-records` | concept |
-| 261 | Graph Valid Tree 🔒 ⓦ | M | `the-extra-cable` | direct |
 | 305 | Number of Islands II 🔒 ⓦ | H | `islands-as-the-tide-drops` | direct |
-| 323 | Number of Connected Components in an Undirected Graph 🔒 ⓦ | M | `one-customer-many-records` | concept |
+| 323 | Number of Connected Components in an Undirected Graph 🔒 ⓦ | M | `how-many-separate-networks` | direct |
 | 352 | Data Stream as Disjoint Intervals ⓦ | H | `islands-as-the-tide-drops` | concept |
 | 399 | Evaluate Division ⓦ | M | `one-customer-many-records` | concept |
-| 547 | Number of Provinces ⓦ | M | `one-customer-many-records` | direct |
-| 684 | Redundant Connection ⓦ | M | `the-extra-cable` | direct |
+| 547 | Number of Provinces ⓦ | M | `how-many-separate-networks` | direct |
 | 685 | Redundant Connection II ⓦ | H | `islands-as-the-tide-drops` | concept |
 | 694 | Number of Distinct Islands 🔒 ⓦ | M | `one-customer-many-records` | concept |
 | 711 | Number of Distinct Islands II 🔒 ⓦ | H | `islands-as-the-tide-drops` | concept |
@@ -455,7 +454,7 @@
 | 2612 | Minimum Reverse Operations ⓦ | H | `islands-as-the-tide-drops` | concept |
 | 2617 | Minimum Number of Visited Cells in a Grid ⓦ | H | `islands-as-the-tide-drops` | concept |
 | 2658 | Maximum Number of Fish in a Grid ⓦ | M | `one-customer-many-records` | concept |
-| 2685 | Count the Number of Complete Components ⓦ | M | `one-customer-many-records` | concept |
+| 2685 | Count the Number of Complete Components ⓦ | M | `how-many-separate-networks` | direct |
 | 2709 | Greatest Common Divisor Traversal ⓦ | H | `islands-as-the-tide-drops` | concept |
 | 2782 | Number of Unique Categories 🔒 ⓦ | M | `one-customer-many-records` | concept |
 | 2812 | Find the Safest Path in a Grid ⓦ | M | `one-customer-many-records` | concept |
@@ -485,11 +484,11 @@
 | 433 | Minimum Genetic Mutation ⓦ | M | `fewest-hops-between-stations` | direct |
 | 499 | The Maze III 🔒 ⓦ | H | `wading-across-at-low-water` | concept |
 | 505 | The Maze II 🔒 ⓦ | M | `cheapest-delivery` | concept |
-| 743 | Network Delay Time ⓦ | M | `cheapest-delivery` | direct |
+| 743 | Network Delay Time ⓦ | M | `cheapest-trip-with-few-changes` | direct |
 | 752 | Open the Lock ⓦ | M | `fewest-hops-between-stations` | direct |
 | 773 | Sliding Puzzle ⓦ | H | `wading-across-at-low-water` | concept |
 | 778 | Swim in Rising Water ⓦ | H | `wading-across-at-low-water` | direct |
-| 787 | Cheapest Flights Within K Stops ⓦ | M | `cheapest-delivery` | direct |
+| 787 | Cheapest Flights Within K Stops ⓦ | M | `cheapest-trip-with-few-changes` | direct |
 | 818 | Race Car ⓦ | H | `wading-across-at-low-water` | concept |
 | 882 | Reachable Nodes In Subdivided Graph ⓦ | H | `wading-across-at-low-water` | concept |
 | 1102 | Path With Maximum Minimum Value 🔒 ⓦ | M | `wading-across-at-low-water` | direct |
@@ -534,17 +533,19 @@
 | 4003 | Minimum Cost Path with Alternating Directions III | H | `wading-across-at-low-water` | concept |
 | 4046 | Minimum Cost Path With At Most K Turns | H | `wading-across-at-low-water` | concept |
 
-## Network flow and matching — `network-flow-and-matching` · 11 / 11 landed
+## Network flow and matching — `network-flow-and-matching` · 13 / 13 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 1029 | Two City Scheduling ⓦ | M | `most-water-through-the-pipes` | concept |
 | 1066 | Campus Bikes II 🔒 ⓦ | M | `placing-the-interns` | direct |
-| 1349 | Maximum Students Taking Exam ⓦ | H | `placing-the-interns` | direct |
+| 1192 | Critical Connections in a Network ⓦ | H | `fewest-cables-to-cut` | direct |
+| 1349 | Maximum Students Taking Exam ⓦ | H | `most-applicants-placed` | direct |
 | 1434 | Number of Ways to Wear Different Hats to Each Other ⓦ | H | `placing-the-interns` | concept |
+| 1568 | Minimum Number of Days to Disconnect Island ⓦ | H | `fewest-cables-to-cut` | direct |
 | 1595 | Minimum Cost to Connect Two Groups of Points ⓦ | H | `placing-the-interns` | concept |
 | 1605 | Find Valid Matrix Given Row and Column Sums ⓦ | M | `most-water-through-the-pipes` | concept |
-| 1820 | Maximum Number of Accepted Invitations 🔒 ⓦ | M | `placing-the-interns` | direct |
+| 1820 | Maximum Number of Accepted Invitations 🔒 ⓦ | M | `most-applicants-placed` | direct |
 | 1879 | Minimum XOR Sum of Two Arrays ⓦ | H | `placing-the-interns` | direct |
 | 1947 | Maximum Compatibility Score Sum ⓦ | M | `most-water-through-the-pipes` | concept |
 | 2123 | Minimum Operations to Remove Adjacent Ones in Matrix 🔒 ⓦ | H | `placing-the-interns` | concept |
@@ -554,16 +555,16 @@
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
+| 261 | Graph Valid Tree 🔒 ⓦ | M | `is-it-one-clean-tree` | direct |
 | 332 | Reconstruct Itinerary ⓦ | H | `cables-you-cant-lose` | concept |
+| 684 | Redundant Connection ⓦ | M | `is-it-one-clean-tree` | direct |
 | 753 | Cracking the Safe ⓦ | H | `cables-you-cant-lose` | concept |
 | 802 | Find Eventual Safe States ⓦ | M | `rooms-you-can-leave` | direct |
 | 943 | Find the Shortest Superstring ⓦ | H | `cables-you-cant-lose` | concept |
 | 980 | Unique Paths III ⓦ | H | `cables-you-cant-lose` | concept |
 | 1042 | Flower Planting With No Adjacent ⓦ | M | `rooms-you-can-leave` | concept |
-| 1192 | Critical Connections in a Network ⓦ | H | `cables-you-cant-lose` | direct |
 | 1411 | Number of Ways to Paint N × 3 Grid ⓦ | H | `cables-you-cant-lose` | concept |
 | 1489 | Find Critical and Pseudo-Critical Edges in Minimum Spanning Tree ⓦ | H | `cables-you-cant-lose` | direct |
-| 1568 | Minimum Number of Days to Disconnect Island ⓦ | H | `cables-you-cant-lose` | direct |
 | 1791 | Find Center of Star Graph ⓦ | E | `the-hub-airport` | direct |
 | 1931 | Painting a Grid With Three Different Colors ⓦ | H | `cables-you-cant-lose` | concept |
 | 2097 | Valid Arrangement of Pairs ⓦ | H | `cables-you-cant-lose` | concept |
@@ -688,8 +689,8 @@
 |---|---|---|---|---|
 | 14 | Longest Common Prefix ⓦ | E | `how-many-start-with` | direct |
 | 79 | Word Search ⓦ | M | `words-on-the-letter-grid` | direct |
-| 139 | Word Break ⓦ | M | `names-starting-with` | concept |
-| 140 | Word Break II ⓦ | H | `words-on-the-letter-grid` | concept |
+| 139 | Word Break ⓦ | M | `split-into-catalogue-words` | direct |
+| 140 | Word Break II ⓦ | H | `split-into-catalogue-words` | direct |
 | 208 | Implement Trie (Prefix Tree) ⓦ | M | `names-starting-with` | direct |
 | 211 | Design Add and Search Words Data Structure ⓦ | M | `names-starting-with` | direct |
 | 212 | Word Search II ⓦ | H | `words-on-the-letter-grid` | direct |
@@ -698,7 +699,7 @@
 | 421 | Maximum XOR of Two Numbers in an Array ⓦ | M | `names-starting-with` | concept |
 | 425 | Word Squares 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 440 | K-th Smallest in Lexicographical Order ⓦ | H | `words-on-the-letter-grid` | concept |
-| 472 | Concatenated Words ⓦ | H | `words-on-the-letter-grid` | concept |
+| 472 | Concatenated Words ⓦ | H | `split-into-catalogue-words` | direct |
 | 527 | Word Abbreviation 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 588 | Design In-Memory File System 🔒 ⓦ | H | `words-on-the-letter-grid` | concept |
 | 616 | Add Bold Tag in String 🔒 ⓦ | M | `names-starting-with` | concept |
@@ -764,8 +765,8 @@
 | 718 | Maximum Length of Repeated Subarray ⓦ | M | `repeat-the-pattern` | concept |
 | 796 | Rotate String ⓦ | E | `same-ring-different-start` | direct |
 | 899 | Orderly Queue ⓦ | H | `did-you-mean` | concept |
-| 1044 | Longest Duplicate Substring ⓦ | H | `repeated-gene-fragments` | direct |
-| 1062 | Longest Repeating Substring 🔒 ⓦ | M | `repeat-the-pattern` | concept |
+| 1044 | Longest Duplicate Substring ⓦ | H | `longest-repeated-passage` | direct |
+| 1062 | Longest Repeating Substring 🔒 ⓦ | M | `longest-repeated-passage` | direct |
 | 1147 | Longest Chunked Palindrome Decomposition ⓦ | H | `did-you-mean` | concept |
 | 1163 | Last Substring in Lexicographical Order ⓦ | H | `did-you-mean` | concept |
 | 1392 | Longest Happy Prefix ⓦ | H | `did-you-mean` | concept |
@@ -805,12 +806,11 @@
 | 4105 | Repeated String Match II | H | `did-you-mean` | concept |
 | 4109 | Count Valid Suffix Sorts II | H | `did-you-mean` | concept |
 
-## Stacks and monotonic stacks — `stacks-and-monotonic-stacks` · 169 / 169 landed
+## Stacks and monotonic stacks — `stacks-and-monotonic-stacks` · 168 / 168 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 20 | Valid Parentheses ⓦ | E | `brackets-that-close` | direct |
-| 22 | Generate Parentheses ⓦ | M | `carts-on-one-track` | concept |
 | 32 | Longest Valid Parentheses ⓦ | H | `water-on-the-roofs` | concept |
 | 71 | Simplify Path ⓦ | M | `carts-on-one-track` | concept |
 | 94 | Binary Tree Inorder Traversal ⓦ | E | `typed-with-backspaces` | concept |
@@ -1030,14 +1030,13 @@
 | 3956 | Maximum Sum of M Non-Overlapping Subarrays I | H | `worst-delay-each-hour` | concept |
 | 3957 | Maximum Sum of M Non-Overlapping Subarrays II | H | `worst-delay-each-hour` | concept |
 
-## Heaps and priority queues — `heaps-and-priority-queues` · 144 / 144 landed
+## Heaps and priority queues — `heaps-and-priority-queues` · 143 / 143 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 23 | Merge k Sorted Lists ⓦ | H | `running-middle-reading` | concept |
 | 264 | Ugly Number II ⓦ | M | `cheapest-delivery` | concept |
 | 295 | Find Median from Data Stream ⓦ | H | `running-middle-reading` | direct |
-| 347 | Top K Frequent Elements ⓦ | M | `top-searches-today` | direct |
 | 355 | Design Twitter ⓦ | M | `cheapest-delivery` | concept |
 | 358 | Rearrange String k Distance Apart 🔒 ⓦ | H | `running-middle-reading` | concept |
 | 373 | Find K Pairs with Smallest Sums ⓦ | M | `cheapest-delivery` | concept |
@@ -1179,11 +1178,10 @@
 | 3947 | Maximum Number of Items From Sale II | M | `cheapest-delivery` | concept |
 | 4065 | Rearrange Array by Removing Distinct Values | E | `kth-loudest-so-far` | concept |
 
-## Binary search trees and balanced trees — `binary-search-trees-and-balanced-trees` · 51 / 51 landed
+## Binary search trees and balanced trees — `binary-search-trees-and-balanced-trees` · 50 / 50 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 96 | Unique Binary Search Trees ⓦ | M | `kth-lowest-ticket` | concept |
 | 98 | Validate Binary Search Tree ⓦ | M | `is-the-index-in-order` | direct |
 | 99 | Recover Binary Search Tree ⓦ | M | `kth-lowest-ticket` | concept |
 | 173 | Binary Search Tree Iterator ⓦ | M | `kth-lowest-ticket` | direct |
@@ -1353,14 +1351,14 @@
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 292 | Nim Game ⓦ | E | `last-token-wins` | direct |
+| 292 | Nim Game ⓦ | E | `piles-of-matches` | direct |
 | 294 | Flip Game II 🔒 ⓦ | M | `last-token-wins` | concept |
 | 375 | Guess Number Higher or Lower II ⓦ | M | `last-token-wins` | concept |
 | 464 | Can I Win ⓦ | M | `last-token-wins` | direct |
-| 486 | Predict the Winner ⓦ | M | `last-token-wins` | direct |
+| 486 | Predict the Winner ⓦ | M | `either-end-of-the-row` | direct |
 | 810 | Chalkboard XOR Game ⓦ | H | `take-one-two-or-three` | concept |
 | 843 | Guess the Word ⓦ | H | `take-one-two-or-three` | concept |
-| 877 | Stone Game ⓦ | M | `take-one-two-or-three` | direct |
+| 877 | Stone Game ⓦ | M | `either-end-of-the-row` | direct |
 | 1025 | Divisor Game ⓦ | E | `last-token-wins` | direct |
 | 1140 | Stone Game II ⓦ | M | `take-one-two-or-three` | direct |
 | 1406 | Stone Game III ⓦ | H | `take-one-two-or-three` | direct |
@@ -1369,7 +1367,7 @@
 | 1563 | Stone Game V ⓦ | H | `take-one-two-or-three` | concept |
 | 1690 | Stone Game VII ⓦ | M | `last-token-wins` | concept |
 | 1872 | Stone Game VIII ⓦ | H | `take-one-two-or-three` | concept |
-| 1908 | Game of Nim 🔒 ⓦ | M | `last-token-wins` | concept |
+| 1908 | Game of Nim 🔒 ⓦ | M | `piles-of-matches` | direct |
 | 1927 | Sum Game ⓦ | M | `last-token-wins` | concept |
 | 2005 | Subtree Removal Game with Fibonacci Tree 🔒 ⓦ | H | `take-one-two-or-three` | concept |
 | 2029 | Stone Game IX ⓦ | M | `last-token-wins` | concept |
@@ -1486,7 +1484,7 @@
 | 3799 | Word Squares II | M | `spend-it-exactly` | concept |
 | 3955 | Valid Binary Strings With Cost Limit | M | `spend-it-exactly` | concept |
 
-## Dynamic programming — `dynamic-programming` · 535 / 535 landed
+## Dynamic programming — `dynamic-programming` · 533 / 533 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -1494,8 +1492,6 @@
 | 44 | Wildcard Matching ⓦ | H | `did-you-mean` | concept |
 | 45 | Jump Game II ⓦ | M | `fewest-coins-for-change` | concept |
 | 55 | Jump Game ⓦ | M | `fewest-coins-for-change` | concept |
-| 62 | Unique Paths ⓦ | M | `routes-around-roadworks` | direct |
-| 63 | Unique Paths II ⓦ | M | `routes-around-roadworks` | direct |
 | 64 | Minimum Path Sum ⓦ | M | `routes-around-roadworks` | direct |
 | 70 | Climbing Stairs ⓦ | E | `cheapest-way-up` | direct |
 | 72 | Edit Distance ⓦ | M | `did-you-mean` | direct |
@@ -3231,13 +3227,15 @@
 | 3950 | Exactly One Consecutive Set Bits Pair | E | `switches-to-flip` | concept |
 | 3990 | Create Grid With Exactly K Paths II 🔒 | H | `smallest-team-for-the-job` | concept |
 
-## Number theory — `number-theory` · 60 / 60 landed
+## Number theory — `number-theory` · 62 / 62 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
+| 166 | Fraction to Recurring Decimal ⓦ | M | `the-repeating-decimal` | direct |
 | 204 | Count Primes ⓦ | M | `prime-locker-codes` | direct |
 | 258 | Add Digits ⓦ | E | `biggest-square-tiles` | concept |
 | 365 | Water and Jug Problem ⓦ | M | `biggest-square-tiles` | direct |
+| 415 | Add Strings ⓦ | E | `the-repeating-decimal` | direct |
 | 592 | Fraction Addition and Subtraction ⓦ | M | `biggest-square-tiles` | direct |
 | 780 | Reaching Points ⓦ | H | `stakes-on-one-line` | concept |
 | 858 | Mirror Reflection ⓦ | M | `prime-locker-codes` | concept |
@@ -3296,10 +3294,14 @@
 | 4035 | Maximum Valid Split Positions I | M | `prime-locker-codes` | concept |
 | 4037 | Maximum Valid Split Positions II | H | `stakes-on-one-line` | concept |
 
-## Combinatorics and probability — `combinatorics-and-probability` · 29 / 29 landed
+## Combinatorics and probability — `combinatorics-and-probability` · 33 / 33 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
+| 22 | Generate Parentheses ⓦ | M | `ways-to-nest-brackets` | direct |
+| 62 | Unique Paths ⓦ | M | `routes-through-the-grid-city` | direct |
+| 63 | Unique Paths II ⓦ | M | `routes-through-the-grid-city` | direct |
+| 96 | Unique Binary Search Trees ⓦ | M | `ways-to-nest-brackets` | direct |
 | 118 | Pascal's Triangle ⓦ | E | `row-of-the-number-triangle` | direct |
 | 119 | Pascal's Triangle II ⓦ | E | `row-of-the-number-triangle` | direct |
 | 164 | Maximum Gap ⓦ | M | `routes-around-roadworks` | concept |
@@ -3330,7 +3332,7 @@
 | 3988 | Create Grid With Exactly K Paths I | M | `routes-around-roadworks` | concept |
 | 4002 | Count Valid Sequences | M | `routes-around-roadworks` | concept |
 
-## Math and geometry — `math-and-geometry` · 238 / 238 landed
+## Math and geometry — `math-and-geometry` · 236 / 236 landed
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
@@ -3342,7 +3344,6 @@
 | 67 | Add Binary ⓦ | E | `multiply-on-paper` | direct |
 | 141 | Linked List Cycle ⓦ | E | `the-digit-square-game` | direct |
 | 149 | Max Points on a Line ⓦ | H | `stakes-on-one-line` | direct |
-| 166 | Fraction to Recurring Decimal ⓦ | M | `multiply-on-paper` | concept |
 | 168 | Excel Sheet Column Title ⓦ | E | `spreadsheet-column-number` | direct |
 | 171 | Excel Sheet Column Number ⓦ | E | `spreadsheet-column-number` | direct |
 | 172 | Factorial Trailing Zeroes ⓦ | M | `multiply-on-paper` | concept |
@@ -3355,7 +3356,6 @@
 | 335 | Self Crossing ⓦ | H | `stakes-on-one-line` | concept |
 | 356 | Line Reflection 🔒 ⓦ | M | `multiply-on-paper` | concept |
 | 412 | Fizz Buzz ⓦ | E | `spreadsheet-column-number` | concept |
-| 415 | Add Strings ⓦ | E | `multiply-on-paper` | direct |
 | 423 | Reconstruct Original Digits from English ⓦ | M | `multiply-on-paper` | concept |
 | 447 | Number of Boomerangs ⓦ | M | `multiply-on-paper` | concept |
 | 453 | Minimum Moves to Equal Array Elements ⓦ | M | `multiply-on-paper` | concept |
@@ -4182,14 +4182,14 @@
 | 2881 | Create a New Column ⓦ | E | `clean-the-signup-export` | direct |
 | 2882 | Drop Duplicate Rows ⓦ | E | `clean-the-signup-export` | direct |
 | 2883 | Drop Missing Data ⓦ | E | `clean-the-signup-export` | direct |
-| 2884 | Modify Columns ⓦ | E | `clean-the-signup-export` | direct |
+| 2884 | Modify Columns ⓦ | E | `revenue-with-running-totals` | direct |
 | 2885 | Rename Columns ⓦ | E | `clean-the-signup-export` | direct |
 | 2886 | Change Data Type ⓦ | E | `clean-the-signup-export` | direct |
 | 2887 | Fill Missing Data ⓦ | E | `clean-the-signup-export` | direct |
 | 2888 | Reshape Data: Concatenate ⓦ | E | `cities-across-months-down` | direct |
-| 2889 | Reshape Data: Pivot ⓦ | E | `cities-across-months-down` | direct |
+| 2889 | Reshape Data: Pivot ⓦ | E | `revenue-with-running-totals` | direct |
 | 2890 | Reshape Data: Melt ⓦ | E | `cities-across-months-down` | direct |
-| 2891 | Method Chaining ⓦ | E | `clean-the-signup-export` | direct |
+| 2891 | Method Chaining ⓦ | E | `revenue-with-running-totals` | direct |
 
 ## Functions, closures and objects — `functions-and-closures` · 65 / 65 landed
 
@@ -4197,14 +4197,14 @@
 |---|---|---|---|---|
 | 2618 | Check if Object Instance of Class ⓦ | M | `remember-the-answers` | direct |
 | 2619 | Array Prototype Last ⓦ | E | `unpack-the-nested-boxes` | direct |
-| 2620 | Counter ⓦ | E | `remember-the-answers` | direct |
+| 2620 | Counter ⓦ | E | `the-raffle-ticket-tally` | direct |
 | 2621 | Sleep ⓦ | E | `cache-with-an-expiry` | direct |
 | 2622 | Cache With Time Limit ⓦ | M | `cache-with-an-expiry` | direct |
 | 2623 | Memoize ⓦ | M | `remember-the-answers` | direct |
 | 2624 | Snail Traversal ⓦ | M | `unpack-the-nested-boxes` | direct |
 | 2625 | Flatten Deeply Nested Array ⓦ | M | `unpack-the-nested-boxes` | direct |
 | 2626 | Array Reduce Transformation ⓦ | E | `merge-two-exports-by-id` | direct |
-| 2627 | Debounce ⓦ | M | `cache-with-an-expiry` | direct |
+| 2627 | Debounce ⓦ | M | `wait-for-the-pause` | direct |
 | 2628 | JSON Deep Equal 🔒 ⓦ | M | `same-settings-file` | direct |
 | 2629 | Function Composition ⓦ | E | `remember-the-answers` | direct |
 | 2630 | Memoize II ⓦ | H | `remember-the-answers` | direct |
@@ -4214,15 +4214,15 @@
 | 2634 | Filter Elements from Array ⓦ | E | `merge-two-exports-by-id` | direct |
 | 2635 | Apply Transform Over Each Element in Array ⓦ | E | `merge-two-exports-by-id` | direct |
 | 2636 | Promise Pool 🔒 ⓦ | M | `at-most-n-downloads-at-once` | direct |
-| 2637 | Promise Time Limit ⓦ | M | `cache-with-an-expiry` | direct |
+| 2637 | Promise Time Limit ⓦ | M | `wait-for-the-pause` | direct |
 | 2648 | Generate Fibonacci Sequence ⓦ | E | `remember-the-answers` | direct |
 | 2649 | Nested Array Generator ⓦ | M | `unpack-the-nested-boxes` | direct |
-| 2650 | Design Cancellable Function ⓦ | H | `cache-with-an-expiry` | direct |
-| 2665 | Counter II ⓦ | E | `remember-the-answers` | direct |
+| 2650 | Design Cancellable Function ⓦ | H | `wait-for-the-pause` | direct |
+| 2665 | Counter II ⓦ | E | `the-raffle-ticket-tally` | direct |
 | 2666 | Allow One Function Call ⓦ | E | `remember-the-answers` | direct |
-| 2667 | Create Hello World Function ⓦ | E | `remember-the-answers` | direct |
+| 2667 | Create Hello World Function ⓦ | E | `the-raffle-ticket-tally` | direct |
 | 2675 | Array of Objects to Matrix 🔒 ⓦ | H | `merge-two-exports-by-id` | direct |
-| 2676 | Throttle 🔒 ⓦ | M | `cache-with-an-expiry` | direct |
+| 2676 | Throttle 🔒 ⓦ | M | `wait-for-the-pause` | direct |
 | 2677 | Chunk Array ⓦ | E | `unpack-the-nested-boxes` | direct |
 | 2690 | Infinite Method Object 🔒 ⓦ | E | `remember-the-answers` | direct |
 | 2691 | Immutability Helper 🔒 ⓦ | H | `same-settings-file` | direct |
@@ -4234,7 +4234,7 @@
 | 2703 | Return Length of Arguments Passed ⓦ | E | `remember-the-answers` | direct |
 | 2704 | To Be Or Not To Be ⓦ | E | `remember-the-answers` | direct |
 | 2705 | Compact Object ⓦ | M | `same-settings-file` | direct |
-| 2715 | Timeout Cancellation ⓦ | E | `cache-with-an-expiry` | direct |
+| 2715 | Timeout Cancellation ⓦ | E | `wait-for-the-pause` | direct |
 | 2721 | Execute Asynchronous Functions in Parallel ⓦ | M | `at-most-n-downloads-at-once` | direct |
 | 2722 | Join Two Arrays by ID ⓦ | M | `merge-two-exports-by-id` | direct |
 | 2723 | Add Two Promises ⓦ | E | `at-most-n-downloads-at-once` | direct |
