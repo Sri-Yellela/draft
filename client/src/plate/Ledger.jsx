@@ -165,6 +165,55 @@ export function LedgerWorker({ worker, open = false, onToggle = null, children }
   );
 }
 
+/** ⭐ owner 12-02 ("move the pause resume as symbols inside the run button, punch a half hole into one side of the button like a
+ *  ticket and move the run button inside the auto apply worker panel"): ONE ticket — Run (the next batch now) on the stub, a
+ *  dashed tear line, then the pause / resume symbol; a half hole punched in its left edge. Two real buttons inside one shape
+ *  (a button may not hold a button). `run` = { busy, disabled, onClick, title, line }; `hold` = { held, disabled, onClick, title }. */
+export function LedgerRunTicket({ run, hold }) {
+  const held = !!hold?.held;
+  return (
+    <div className="pl-lg-ticket" role="group" aria-label="Run the apply worker" data-run-ticket="" data-held={held ? "true" : "false"}>
+      <span className="pl-lg-ticket__hole" aria-hidden="true"/>
+      <button type="button" className="pl-lg-ticket__run" data-run-now="" disabled={run?.disabled} onClick={run?.onClick} title={run?.title}>
+        <span className="pl-lg-ticket__t">{run?.busy ? "Starting…" : "Run"}</span>
+        {run?.line ? <span className="pl-lg-ticket__l">{run.line}</span> : null}
+      </button>
+      <span className="pl-lg-ticket__tear" aria-hidden="true"/>
+      <button type="button" className="pl-lg-ticket__hold" data-stop-everything="" data-held={held ? "true" : "false"} disabled={hold?.disabled}
+        aria-label={held ? "Resume auto-apply" : "Pause auto-apply"} title={hold?.title} onClick={hold?.onClick}>
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" style={{ fill: "currentColor" }}>
+          {held ? <path d="M7 4l13 8-13 8z"/> : <path d="M6 4h4v16H6zM14 4h4v16h-4z"/>}
+        </svg>
+      </button>
+    </div>
+  );
+}
+
+/** ⭐ owner 12-02 ("shrink the sort and search with symbols"): the search as a magnifier that opens into the field (open while
+ *  it holds words); `children` is the field. */
+export function LedgerFind({ open, onToggle, children }) {
+  return (
+    <span className="pl-lg-find" data-open={open ? "true" : "false"}>
+      <button type="button" className="pl-btn pl-lg-icon" aria-label={open ? "Close the search" : "Search your applications"} title="Search" aria-expanded={open} onClick={onToggle} data-home-find="">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
+      </button>
+      {open ? children : null}
+    </span>
+  );
+}
+
+/** The sort as a symbol: the native list (keyboard and screen readers keep it) laid over a sort glyph; `options` = [[value, label]]. */
+export function LedgerSortIcon({ value, options = [], onChange, label = "Sort the register" }) {
+  const cur = options.find(([v]) => v === value)?.[1] || "";
+  return (
+    <span className="pl-btn pl-lg-icon pl-lg-sorticon" title={cur || label}>
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
+      <select className="pl-lg-sorticon__sel" aria-label={label} value={value} onChange={(e) => onChange?.(e.target.value)}>
+        {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+    </span>
+  );
+}
+
 /** ⭐ owner 12-02 · one application's steps as the route (the checked ground) with a horizontal meter under it — in place of
  *  the opened row's list of steps going down. */
 // ⛔ owner 12-02 (third pass: "inside the progress diagram, remove everything except for the progress bar, replace each node with a
@@ -314,7 +363,8 @@ export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen,
               <div key={i} style={{ display: "contents" }}>
                 <div className="pl-bubs__row">
                   {p.map((a) => (
-                    <article key={a.id} className="pl-bub pl-lg-bub" tabIndex={0} aria-expanded={openId === a.id} data-hover={openId === a.id ? "" : undefined} {...a.attrs}
+                    <article key={a.id} className="pl-bub pl-lg-bub" tabIndex={0} aria-expanded={openId === a.id} data-hover={openId === a.id ? "" : undefined}
+                      data-picked={sel.has(a.id) ? "" : undefined} {...a.attrs}
                       aria-label={`${a.company}${a.role ? `, ${a.role}` : ""} — ${a.status}`}
                       onClick={() => onRowOpen?.(a)} onKeyDown={(e) => { if ((e.key === "Enter" || e.key === " ") && e.target === e.currentTarget) { e.preventDefault(); onRowOpen?.(a); } }}>
                       <input type="checkbox" className="pl-check pl-lg-bub__check" aria-label={`Select ${a.company}`} checked={sel.has(a.id)}
@@ -326,6 +376,9 @@ export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen,
                         {a.where ? <span className="pl-bub__pay">{a.where}</span> : null}
                       </span>
                       {a.action && !a.cancel ? <span className="pl-bub__acts"><button type="button" className="pl-dbx" onClick={stop(a.action.onClick)} {...a.action.attrs}>{a.action.label}</button></span> : null}
+                      {/* ⛔ owner 12-02 ("do not show any buttons or selection box on home items until hover"): at rest the item says its
+                          stage in a plain word; hovered, focused, opened or selected, the checkbox and the buttons take its place (sheets.css) */}
+                      <span className="pl-lg-bub__rest" aria-hidden="true" data-stage-state={a.stage?.state}>{a.stage ? a.stage.label : a.status}</span>
                       {/* ⛔ owner 12-02: in place of the status word — the stage it is at (a button that opens it there), its résumé, and ✕ to cancel */}
                       <span className="pl-lg-bub__btns">
                         {a.stage ? (

@@ -507,7 +507,7 @@ export function AtlasLibraryBoard() {
                 const ns = AT_NOTES.filter((n) => n[0] === k);
                 return (
                   <NotesDrawer key={k} region={AT_R[k]} count={ns.length}>
-                    {ns.map((n, i) => <LibraryNote key={n[1]} code={`FN-${AT_R[k].roman}.${i + 1}`} title={n[1]} kicker={n[2]} pre={n[3]} hl={n[4]} post={n[5]} duration={n[6]}
+                    {ns.map((n, i) => <LibraryNote key={n[1]} region={AT_R[k]} code={`FN-${AT_R[k].roman}.${i + 1}`} title={n[1]} kicker={n[2]} pre={n[3]} hl={n[4]} post={n[5]} duration={n[6]}
                       views={`${n[7]} views`} creator={n[8]} progress={0.35} href="#note"/>)}
                   </NotesDrawer>
                 );

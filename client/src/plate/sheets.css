@@ -176,13 +176,18 @@
 .pl-lg-bub__status { max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pl-lg-bub__btns { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; }
 .pl-lg-bub__stage { gap: 6px; max-width: 14em; min-width: 0; }
-/* ⛔ owner 12-02 ("the buttons only show when hovering like draft page, only the current status shows otherwise"): as the market's
-   bubbles — the résumé and ✕ appear on hover / focus / an opened bubble (always on a touch screen); the stage button always shows */
-.pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub__btns > [data-action="cancel"] { display: none; }
-.pl-lg-bub:hover .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub:hover .pl-lg-bub__btns > [data-action="cancel"],
-.pl-lg-bub:focus-within .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub:focus-within .pl-lg-bub__btns > [data-action="cancel"],
-.pl-lg-bub[data-hover] .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub[data-hover] .pl-lg-bub__btns > [data-action="cancel"] { display: inline-flex; }
-@media (hover: none) { .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub__btns > [data-action="cancel"] { display: inline-flex; } }
+/* ⛔ owner 12-02 ("do not show any buttons or selection box on home items until hover"; before it: "the buttons only show when
+   hovering like draft page"): at rest an item is its logo, its words and its stage as a plain word; hovered, focused, opened or
+   selected, the checkbox, the stage button, the résumé and ✕ take the word's place (always on a touch screen) */
+.pl-lg-bub .pl-lg-bub__check, .pl-lg-bub .pl-lg-bub__btns, .pl-lg-bub .pl-bub__acts { display: none; }
+.pl-lg-bub:is(:hover, :focus-within, [data-hover], [data-picked]) .pl-lg-bub__check { display: inline-block; }
+.pl-lg-bub:is(:hover, :focus-within, [data-hover], [data-picked]) :is(.pl-lg-bub__btns, .pl-bub__acts) { display: inline-flex; }
+.pl-lg-bub:is(:hover, :focus-within, [data-hover], [data-picked]) .pl-lg-bub__rest { display: none; }
+.pl-lg-bub__rest { flex: 0 1 auto; min-width: 0; max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: var(--pl-t-12); font-weight: 700; color: var(--pl-ink-soft); }
+.pl-lg-bub__rest[data-stage-state="now"], .pl-lg-bub__rest[data-stage-state="fail"] { color: var(--pl-clay-text); }
+@media (hover: none) {
+  .pl-lg-bub .pl-lg-bub__check { display: inline-block; } .pl-lg-bub :is(.pl-lg-bub__btns, .pl-bub__acts) { display: inline-flex; } .pl-lg-bub .pl-lg-bub__rest { display: none; }
+}
 .pl-lg-bub__stage > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-lg-bub__stage[data-stage-state="now"] { background: var(--pl-clay); color: var(--pl-on-clay); }
 .pl-lg-bub__stage[data-stage-state="fail"] { color: var(--pl-clay-text); }
@@ -233,6 +238,33 @@
 /* ⭐ owner 12-02: a day under the pointer is highlighted (the picked one keeps its clay) */
 .pl-datepick__pop [data-rm-day]:not([data-rm-day=""]):not([data-rm-sel]):hover { background: var(--pl-paper-hover); }
 .pl-lg-icon { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+/* ⭐ owner 12-02 · the tab menu above and the utilities below in ONE width: the utilities never wrap; search / sort are symbols */
+.pl-lg-tabsbox > .pl-lg-tools { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+.pl-lg-find { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+.pl-lg-find[data-open="true"] { flex: 1 1 220px; }
+.pl-lg-find .pl-finder__rolefind { flex: 1 1 auto; min-width: 0; max-width: 360px; }
+.pl-lg-sorticon { position: relative; }
+.pl-lg-sorticon__sel { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: var(--pl-t-small); }
+.pl-lg-sorticon:focus-within { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+/* ⭐ owner 12-02 · THE RUN TICKET (in the worker's panel): Run on the stub, a dashed tear, the pause / resume symbol; a half hole
+   punched in the left edge — a card-coloured disc over the edge, only its right half drawn, so the edge reads as bitten */
+.pl-lg-ticket { position: relative; display: flex; align-items: stretch; min-height: 52px; border: var(--pl-border); border-radius: var(--pl-r-small);
+  background: var(--pl-clay); color: var(--pl-on-clay); box-shadow: var(--pl-s3); }
+.pl-lg-ticket[data-held="true"] { background: var(--pl-card); color: var(--pl-ink); }
+.pl-lg-ticket__hole { position: absolute; left: -11px; top: 50%; width: 20px; height: 20px; margin-top: -10px; box-sizing: border-box; border-radius: 50%;
+  border: var(--pl-border); background: var(--pl-card); clip-path: inset(0 0 0 50%); pointer-events: none; }
+.pl-lg-ticket__run, .pl-lg-ticket__hold { all: unset; box-sizing: border-box; cursor: pointer; display: flex; color: inherit; }
+.pl-lg-ticket__run { flex: 1 1 auto; min-width: 0; flex-direction: column; justify-content: center; gap: 2px; padding: 8px 12px 8px 22px; }
+.pl-lg-ticket__t { font-family: var(--pl-serif); font-size: var(--pl-t-at-18); line-height: 1; }
+.pl-lg-ticket__l { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); font-weight: 700; letter-spacing: .06em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-lg-ticket__tear { flex: none; width: 0; margin: 8px 0; border-left: var(--pl-line) dashed currentColor; opacity: .7; }
+.pl-lg-ticket__hold { flex: none; width: 52px; align-items: center; justify-content: center; }
+.pl-lg-ticket__run:hover:not(:disabled), .pl-lg-ticket__hold:hover:not(:disabled) { background: var(--pl-clay-hover); }
+.pl-lg-ticket[data-held="true"] .pl-lg-ticket__hold:hover:not(:disabled) { background: var(--pl-paper-hover); }
+.pl-lg-ticket__run:hover:not(:disabled) { border-radius: var(--pl-r-small) 0 0 var(--pl-r-small); }
+.pl-lg-ticket__hold:hover:not(:disabled) { border-radius: 0 var(--pl-r-small) var(--pl-r-small) 0; }
+.pl-lg-ticket__run:disabled, .pl-lg-ticket__hold:disabled { cursor: not-allowed; opacity: .55; }
+.pl-lg-ticket__run:focus-visible, .pl-lg-ticket__hold:focus-visible { outline: 2px solid var(--pl-ink); outline-offset: -4px; }
 /* ⛔ owner 12-02: in the tab cells the name sits beside its number */
 .pl-lg-tabsbox .pl-stats__act, .pl-lg-tabsbox .pl-stats__cell:not([data-act]) { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 /* the worker beside everything (sticky as the table scrolls) */

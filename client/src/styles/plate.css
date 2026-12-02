@@ -99,8 +99,6 @@
   --pl-at-start-tint: #EEF4F1; --pl-at-master-tint: #F3ECF4;   /* the field card's stage strips (Build / Deepen = IV / clay tints) */
   --pl-at-dial-off: #D6CCC4;      /* the region dial's unlit ticks */
   --pl-at-card-paper: #FFFDF8; --pl-at-card-line: #E8E1D8;     /* a catalogue card's paper and its ruled lines */
-  --pl-at-poster-k: #8F8F8F;      /* a field-note poster's kicker */
-  --pl-at-poster-grid: rgba(255, 255, 255, .06); --pl-at-poster-track: rgba(255, 255, 255, .25);
   --pl-at-tear-on: rgba(255, 255, 255, .7);                    /* the waypoint ticket's tear line, on clay */
   --pl-at-stamp-ground: rgba(255, 253, 248, .85);              /* EXPLAINED over the ruled card */
   --pl-s4-clay: 4px 4px 0 var(--pl-clay);                      /* Home's "Resume the route" */

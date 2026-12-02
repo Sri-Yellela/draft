@@ -75,7 +75,10 @@ export const PAIRS = {
     buildPrep: async (page) => { await page.evaluate(() => document.getElementById("pl-at-tab-route")?.click()); await new Promise((r) => setTimeout(r, 300)); } },
   "atlas-map-index": { source: "final", board: "Map", fixture: "AtlasMapBoard", boardSel: "main#region > div", buildSel: ".pl-at-views", pad: 8, reduced: true, subpixel: true, boardTab: "Index",
     buildPrep: async (page) => { await page.evaluate(() => document.getElementById("pl-at-tab-index")?.click()); await new Promise((r) => setTimeout(r, 300)); } },
-  "atlas-library-notes": { source: "final", board: "Library", fixture: "AtlasLibraryBoard", boardSel: "#lib", buildSel: "#lib", pad: 0, reduced: true, subpixel: true },
+  // ✅ OWNER 12-02 (47s): "the black theme was not approved, do something like the thumbnails of subject menu, computing vol 1,
+  // inline with our plate system" — the sketch's dark posters are overruled; the build's region-plate thumbnails stand (22.9 %)
+  "atlas-library-notes": { source: "final", board: "Library", fixture: "AtlasLibraryBoard", boardSel: "#lib", buildSel: "#lib", pad: 0, reduced: true, subpixel: true,
+    lookAt: { 1280: "owner-changed LOOK (12-02): the field-note thumbnails are the VOL. I menu's region plates, not the sketch's dark posters", 390: "owner-changed LOOK (12-02): the field-note thumbnails are the VOL. I menu's region plates, not the sketch's dark posters" } },
   "atlas-library-sources": { source: "final", board: "Library", fixture: "AtlasLibraryBoard", boardSel: "#lib", buildSel: "#lib", pad: 0, reduced: true, subpixel: true,
     boardPrep: async (page) => { await page.evaluate(() => [...document.querySelectorAll("aside nav button")].find((b) => b.textContent.includes("Primary sources"))?.click()); await new Promise((r) => setTimeout(r, 500)); },
     buildPrep: async (page) => { await page.evaluate(() => document.querySelector('[data-collection="sources"]')?.click()); await new Promise((r) => setTimeout(r, 300)); } },
@@ -345,8 +348,8 @@ export const PAIRS = {
   "gzi-roles": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#roles", buildSel: "section#by-role", pad: 6, reduced: true, subpixel: true },
   "gzi-stages": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#stages", buildSel: "section#by-stage", pad: 6, reduced: true, subpixel: true },
   "gzi-interview": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "section#interview", buildSel: "section#by-interview", pad: 6, reduced: true, subpixel: true },
-  // down to the lead line only: the board nests each due row's PL. link inside the row link, so the browser drops the chip and the
-  // when-line out of the row (a parse artifact of the sketch) — the build keeps each row whole
+  // down to the lead line only: the board nests each due row's PL. link inside the row link, so the browser drops the chip and the
+  // when-line out of the row (a parse artifact of the sketch) — the build keeps each row whole
   "gzi-due": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(1)", buildSel: "aside.pl-gz-rail > section:nth-of-type(1)", pad: 6, reduced: true, subpixel: true, cropTo: { 1280: 92 } },
   "gzi-doors": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(2)", buildSel: "aside.pl-gz-rail > section:nth-of-type(2)", pad: 6, reduced: true, subpixel: true },
   "gzi-routes": { source: "final", board: "GazetteerIndex", fixture: "GazetteerIndexBoard", boardSel: "aside[aria-label=\"Your way in\"] > section:nth-of-type(3)", buildSel: "aside.pl-gz-rail > section:nth-of-type(3)", pad: 6, reduced: true, subpixel: true },

@@ -287,16 +287,18 @@
 .pl-at-note, .plate a.pl-at-note { flex: none; width: 184px; display: flex; flex-direction: column; text-decoration: none; color: var(--pl-ink); background: var(--pl-card); border: var(--pl-border);
   border-radius: var(--pl-r-q); box-shadow: var(--pl-s4); overflow: hidden; transition: transform var(--pl-hover) var(--pl-ease), box-shadow var(--pl-hover); }
 .pl-at-note:hover { transform: translate(-3px, -3px) rotate(-1deg); box-shadow: var(--pl-s-hover); color: var(--pl-ink); }
-.pl-at-note__poster { position: relative; height: 236px; background-color: var(--pl-poster); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px; box-sizing: border-box;
-  background-image: linear-gradient(transparent 0 calc(100% - 1px), var(--pl-at-poster-grid) 0), linear-gradient(90deg, transparent 0 calc(100% - 1px), var(--pl-at-poster-grid) 0); background-size: 100% 24px, 24px 100%; }
-.pl-at-note__k { position: absolute; top: 12px; left: 12px; font-family: var(--pl-mono); font-size: var(--pl-t-9); font-weight: 700; letter-spacing: .14em; color: var(--pl-at-poster-k); }
-.pl-at-note__dur { position: absolute; top: 10px; right: 10px; font-family: var(--pl-mono); font-size: var(--pl-t-10); font-weight: 700; color: var(--pl-poster); background: var(--pl-poster-hi); padding: 2px 6px; border-radius: 5px; }
-.pl-at-note__text { font-size: var(--pl-t-at-18); font-weight: 800; line-height: 1.18; color: var(--pl-on-poster); letter-spacing: -0.01em; overflow-wrap: anywhere; }
-.pl-at-note__hi { background: var(--pl-poster-hi); color: var(--pl-poster); padding: 0 5px; border-radius: 4px; }
-.pl-at-note__play { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; align-items: center; gap: 8px; }
-.pl-at-note__btn { width: 30px; height: 30px; border-radius: 50%; background: var(--pl-on-poster); display: inline-flex; align-items: center; justify-content: center; }
-.pl-at-note__track { flex: 1; height: 3px; border-radius: 1px; background: var(--pl-at-poster-track); }
-.pl-at-note__track > span { display: block; height: 3px; border-radius: 1px; background: var(--pl-poster-hi); }
+/* ⭐ 47s (owner 12-02): the thumbnail is the VOL. I menu's region plate, not a dark poster — the region's tint, its emblem, ink type */
+.pl-at-note__poster { position: relative; height: 236px; background: var(--pl-region-tint); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 14px; box-sizing: border-box; }
+.pl-at-note__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 18px; }
+.pl-at-note__k { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); font-weight: 700; letter-spacing: .14em; color: color-mix(in srgb, var(--pl-region) 82%, var(--pl-ink)); }
+.pl-at-note__dur { font-family: var(--pl-mono); font-size: var(--pl-t-10); font-weight: 700; color: var(--pl-ink); background: var(--pl-card); border: var(--pl-border); padding: 1px 6px; border-radius: var(--pl-r-sq-lg); }   /* ⛔ D60: a 3 px corner, never a capsule */
+.pl-at-note__art { display: flex; justify-content: center; padding: 4px 0 2px; }
+.pl-at-note__text { font-family: var(--pl-serif); font-size: var(--pl-t-at-18); line-height: 1.15; color: var(--pl-ink); overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.pl-at-note__hi { color: color-mix(in srgb, var(--pl-region) 82%, var(--pl-ink)); }
+.pl-at-note__play { margin-top: auto; display: flex; align-items: center; gap: 8px; }
+.pl-at-note__btn { flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--pl-ink); display: inline-flex; align-items: center; justify-content: center; }
+.pl-at-note__track { flex: 1; height: 3px; border-radius: 1px; background: var(--pl-rule); }
+.pl-at-note__track > span { display: block; height: 3px; border-radius: 1px; background: var(--pl-region); }
 .pl-at-note__strip { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 12px; border-top: var(--pl-border); }
 .pl-at-note__row { display: flex; justify-content: space-between; font-family: var(--pl-mono); font-size: var(--pl-t-10); font-weight: 700; color: var(--pl-region); }
 .pl-at-note__views { color: var(--pl-muted-2); }

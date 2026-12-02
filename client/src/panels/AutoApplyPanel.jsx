@@ -60,7 +60,7 @@ import { ts } from "../themes/shapes.js";   // A116 (46g): inline sizes follow S
 // here; plate/Ledger.jsx draws. ⛔ 47j R3 (w1-retire): the classic Home (`?plate=0` — the dh-head header, the dh-auto bar,
 // the needs cards, the classic table and its filters) is DELETED with the plate switch; Home is always the ledger.
 import { useBestCard, sectorRegion } from "../plate/marketPlate.js";
-import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute, PlateDatePick, LedgerTabs, LedgerBubbles } from "../plate/Ledger.jsx";
+import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute, PlateDatePick, LedgerTabs, LedgerBubbles, LedgerRunTicket, LedgerFind, LedgerSortIcon } from "../plate/Ledger.jsx";
 import { StatsStrip } from "../plate/Plates.jsx";
 import { FactSheet } from "../plate/Cards.jsx";
 import { MarketSearch } from "../plate/MarketFinderMap.jsx";
@@ -1844,11 +1844,16 @@ export function AutoApplyPanel({ user = null } = {}) {
       <div className="pl-lg-tabsbox" data-home-tabs="">
         <LedgerTabs label="Show" cells={lgTabCells}/>
         <div className="pl-lg-tools" data-home-tools="">
+          {/* ⭐ owner 12-02 ("shrink the sort and search with symbols so that the tab menu above and the utility options below fit in
+              the same width"): search and sort are symbols (the search opens into its field), then When and the date; ⚙ last */}
           {homeTab === "apps" && listView !== "sheet" ? <>
-            <MarketSearch noun="APPLICATION" placeholder="Search your applications" roles={lgFindItems} onPick={lgFindPick} text={q} onText={setQ}/>
-            <select className="pl-q-select pl-lg-sort" aria-label="Sort the register" value={`${sort.key}:${sort.dir}`}
-              onChange={(e) => { const [key, dir] = e.target.value.split(":"); setSort({ key, dir }); }}>
-              {lgSorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            <LedgerFind open={findOpen || !!q} onToggle={() => {
+              if (findOpen || q) { setFindOpen(false); setQ(""); return; }
+              setFindOpen(true); setTimeout(() => document.querySelector("[data-home-tools] .pl-lg-find input")?.focus(), 0);
+            }}>
+              <MarketSearch noun="APPLICATION" placeholder="Search your applications" roles={lgFindItems} onPick={lgFindPick} text={q} onText={setQ}/>
+            </LedgerFind>
+            <LedgerSortIcon value={`${sort.key}:${sort.dir}`} options={lgSorts} onChange={(v) => { const [key, dir] = v.split(":"); setSort({ key, dir }); }}/>
             <select className="pl-q-select pl-lg-sort" aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
               {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
             {/* ⭐ owner 12-02: the pre-Atlas Database's calendar — pick a day; days with applications are dotted */}
@@ -1856,16 +1861,18 @@ export function AutoApplyPanel({ user = null } = {}) {
               format={(iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}/>
           </> : null}
           <span className="pl-grow"/>
-          <button type="button" className="pl-btn pl-btn--primary pl-lg-runbtn" data-run-now="" disabled={held || runNowState.busy || !runBar} onClick={runNow}
-            title={held ? "Paused — resume to run" : "Start the next batch now — the same picks, limits and rules as a run time"}>{runNowState.busy ? "Starting…" : "Run"}</button>
-          {pauseBtn}
           {settingsIcon}
         </div>
-        {runNowState.msg ? <p className="pl-lg-runmsg" role="status" data-run-now-msg="">{runNowState.msg}</p> : null}
-        {holdLine}
         {lgList}
       </div>
       <LedgerWorker worker={lgWorker}>
+        {/* ⭐ owner 12-02: Run lives in the worker's panel — one ticket, pause / resume as its symbol */}
+        <LedgerRunTicket
+          run={{ busy: runNowState.busy, disabled: held || runNowState.busy || !runBar, onClick: runNow, line: lgRunNow?.kicker || "PAUSED · RESUME TO RUN",
+            title: held ? "Paused — resume to run" : "Start the next batch now — the same picks, limits and rules as a run time" }}
+          hold={{ held, disabled: holdBusy || !runBar, onClick: () => setStopEverything?.(!held), title: `${held ? "Resume" : "Pause"} — ${STOP_DOES} ${STOP_DOES_NOT}` }}/>
+        {runNowState.msg ? <p className="pl-lg-runmsg" role="status" data-run-now-msg="">{runNowState.msg}</p> : null}
+        {holdLine}
         {ready.length ? <div className="pl-actions">{sendAllBtn}</div> : null}
         <div className="pl-lg-after dh-main" data-draft-split="" data-phone-view="timeline" data-detail={sideJob && sideDetail ? "true" : undefined}>{sideCol}</div>
       </LedgerWorker>

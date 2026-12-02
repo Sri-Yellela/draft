@@ -45,16 +45,22 @@ export function LibraryChips({ chips = [], current = "all", onChip }) {
   );
 }
 
-/** A field note: a dark poster (kicker, length, the phrase with its highlight, play + progress) over its label strip. */
-export function LibraryNote({ code, kicker, duration, pre, hl, post, progress = 0, views, title, creator, href, onOpen }) {
+/** A field note's thumbnail. ⭐ 47s (owner 12-02: "the black theme was not approved, do something like the thumbnails of
+ *  subject menu, computing vol 1, inline with our plate system"): no dark poster — the region's tinted plate with its emblem,
+ *  as the VOL. I menu draws a region (VolumesPanel), the kicker and length in mono, the lesson's phrase in ink, play + progress
+ *  in the region's colour; then the label strip. Every colour a plate token, so it follows the theme. */
+export function LibraryNote({ code, kicker, duration, pre, hl, post, progress = 0, views, title, creator, href, onOpen, region }) {
   return (
     <a className="pl-at-note" href={href} target={href && /^https?:/.test(href) ? "_blank" : undefined} rel="noopener noreferrer" onClick={() => onOpen?.()}>
       <span className="pl-at-note__poster">
-        {kicker ? <span className="pl-at-note__k">{kicker}</span> : null}
-        {duration ? <span className="pl-at-note__dur">{duration}</span> : null}
+        <span className="pl-at-note__top">
+          <span className="pl-at-note__k">{kicker || ""}</span>
+          {duration ? <span className="pl-at-note__dur">{duration}</span> : null}
+        </span>
+        {region ? <span className="pl-at-note__art" aria-hidden="true"><RegionEmblem kind={region.kind} region={region.roman} size={64}/></span> : null}
         <span className="pl-at-note__text">{pre}{hl ? <> <span className="pl-at-note__hi">{hl}</span></> : null}{post ? ` ${post}` : null}</span>
         <span className="pl-at-note__play">
-          <span className="pl-at-note__btn" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" style={{ fill: "var(--pl-poster)" }}><path d="M7 4l13 8-13 8z"/></svg></span>
+          <span className="pl-at-note__btn" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" style={{ fill: "var(--pl-card)" }}><path d="M7 4l13 8-13 8z"/></svg></span>
           <span className="pl-at-note__track" role="img" aria-label={`${Math.round(progress * 100)}% watched`}><span style={{ width: `${Math.round(progress * 100)}%` }}/></span>
         </span>
       </span>
@@ -168,7 +174,7 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
             return (
               <NotesDrawer key={r.roman} region={r} count={notes.length}>
                 {notes.map((x, i) => (
-                  <LibraryNote key={x.id} code={`${r.roman}.${i + 1}`} kicker={x.kind} pre={x.lesson.title} title={x.title} creator={x.by}
+                  <LibraryNote key={x.id} region={r} code={`${r.roman}.${i + 1}`} kicker={x.kind} pre={x.lesson.title} title={x.title} creator={x.by}
                     progress={x.opened ? 1 : 0} views={x.opened ? "Opened" : null} href={x.url} onOpen={() => onOpen?.(x)}/>
                 ))}
               </NotesDrawer>
