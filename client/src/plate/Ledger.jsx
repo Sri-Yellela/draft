@@ -4,6 +4,7 @@
 // 02 the register, 03 tickets out (D199 C1: the market's old third section lives here now).
 // Presentational only: panels/AutoApplyPanel.jsx keeps every read, state and handler (D200 Rule 1 — docs/revamp/ledger.md
 // lists where each of today's Home features lives in these pieces).
+import { useEffect, useRef, useState } from "react";
 import PlateRoot from "./PlateRoot.jsx";
 import { Kickers } from "./Marks.jsx";
 import { LegHeader, StatsStrip } from "./Plates.jsx";
@@ -37,7 +38,10 @@ export function LedgerHeader({ week, summary, cells = [], actions = null, contro
 }
 
 /** One application as a route: six stops, lit only when the worker reported them (plate/ledgerModel.js runStops). */
-export function RunRoute({ stops = [], kicker }) {
+export function RunRoute({ stops: given = [], kicker, width = 640 }) {
+  // ⭐ owner 12-02: `width` widens the drawing (same height, the stops spread across it) — the opened row's route fills its row
+  const X = (v) => (width === 640 ? v : 60 + ((v - 60) * (width - 120)) / 520);
+  const stops = given.map((s) => ({ ...s, x: X(s.x ?? 60) }));
   const motion = usePlateMotion();
   const ink = { stroke: "var(--pl-ink)" };
   const lastDone = stops.reduce((k, s, i) => (s.state === "done" && (i === 0 || stops[i - 1].state === "done") ? i : k), -1);
@@ -46,11 +50,11 @@ export function RunRoute({ stops = [], kicker }) {
   const x = (i) => stops[i]?.x ?? 60;
   const label = stops.length ? `One application as a route: ${stops.map((s) => `${s.word.toLowerCase()} — ${s.sub}${s.state === "done" ? ", done" : s.state === "now" ? ", waiting for you" : s.state === "underway" ? ", underway" : ""}`).join("; ")}` : "No application on its way yet";
   return (
-    <svg role="img" aria-label={label} viewBox="0 0 640 220" width="100%" style={{ display: "block" }}>
-      <rect width="640" height="220" style={{ fill: "var(--pl-paper-warm)" }}/>
+    <svg role="img" aria-label={label} viewBox={`0 0 ${width} 220`} width="100%" style={{ display: "block" }}>
+      <rect width={width} height="220" style={{ fill: "var(--pl-paper-warm)" }}/>
       <g strokeWidth="0.5" opacity="0.14" style={ink}>
-        {Array.from({ length: 33 }, (_, i) => <line key={`x${i}`} x1={i * 20} y1="0" x2={i * 20} y2="220"/>)}
-        {Array.from({ length: 12 }, (_, i) => <line key={`y${i}`} x1="0" y1={i * 20} x2="640" y2={i * 20}/>)}
+        {Array.from({ length: Math.ceil(width / 20) + 1 }, (_, i) => <line key={`x${i}`} x1={i * 20} y1="0" x2={i * 20} y2="220"/>)}
+        {Array.from({ length: 12 }, (_, i) => <line key={`y${i}`} x1="0" y1={i * 20} x2={width} y2={i * 20}/>)}
       </g>
       {stops.length ? <>
         {lastDone >= 0 ? <>
@@ -58,8 +62,8 @@ export function RunRoute({ stops = [], kicker }) {
           <path className="at-draw" d={`M60 120 L${x(lastDone)} 120`} strokeWidth="10" strokeLinecap="round" fill="none" style={{ stroke: "var(--pl-lit)" }}/>
         </> : null}
         {lastDone < stops.length - 1 ? <>
-          <path d={`M${x(Math.max(0, lastDone))} 120 L580 120`} strokeWidth="16" strokeLinecap="round" style={ink}/>
-          <path d={`M${x(Math.max(0, lastDone))} 120 L580 120`} strokeWidth="10" strokeLinecap="round" style={{ stroke: "var(--pl-paper)" }}/>
+          <path d={`M${x(Math.max(0, lastDone))} 120 L${width - 60} 120`} strokeWidth="16" strokeLinecap="round" style={ink}/>
+          <path d={`M${x(Math.max(0, lastDone))} 120 L${width - 60} 120`} strokeWidth="10" strokeLinecap="round" style={{ stroke: "var(--pl-paper)" }}/>
         </> : null}
         {now > firstOpen ? <path className="at-march" d={`M${x(firstOpen)} 120 L${x(now)} 120`} strokeWidth="3" strokeDasharray="7 7" fill="none" style={{ stroke: "var(--pl-clay)" }}/> : null}
         {stops.map((s) => (
@@ -87,7 +91,7 @@ export function RunRoute({ stops = [], kicker }) {
             <text x={s.x} y="178" textAnchor="middle" fontSize="12" style={{ fontFamily: "var(--pl-sans)", fill: "var(--pl-ink-soft)" }}>{s.sub}</text>
           </g>
         ))}
-      </> : <text x="320" y="124" textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="1.2" style={{ fontFamily: "var(--pl-mono)", fill: "var(--pl-muted)" }}>NOTHING ON ITS WAY YET — DRAFT ONE FROM THE MARKET</text>}
+      </> : <text x={width / 2} y="124" textAnchor="middle" fontSize="10" fontWeight="700" letterSpacing="1.2" style={{ fontFamily: "var(--pl-mono)", fill: "var(--pl-muted)" }}>NOTHING ON ITS WAY YET — DRAFT ONE FROM THE MARKET</text>}
       <text x="20" y="30" fontSize="10" fontWeight="700" letterSpacing="1.4" style={{ fontFamily: "var(--pl-mono)", fill: "var(--pl-ink)" }}>{kicker}</text>
       <text x="20" y="48" fontStyle="italic" fontSize="15" style={{ fontFamily: "var(--pl-serif)", fill: "var(--pl-muted)" }}>each stop lights only when the worker reports it done</text>
     </svg>
@@ -128,8 +132,22 @@ export function LedgerRun({ stops = [], kicker = "THE RUN", onOpen, runNow = nul
 
 /** ⭐ owner 12-02 · THE APPLY WORKER as a box beside the tabs: its state in words; pressed, it opens into the worker's controls and
  *  the auto-apply timeline (`children`). */
-export function LedgerWorker({ worker, open = false, onToggle, children }) {
+export function LedgerWorker({ worker, open = false, onToggle = null, children }) {
   const stalled = worker?.state === "stalled";
+  // ⛔ owner 12-02 ("let the apply worker be always open"): with no onToggle the box is always open — a plain head, no fold
+  if (!onToggle) {
+    return (
+      <section className="pl-lg-workerbox" aria-label="The apply worker" data-worker-box="" data-open="true"
+        role={stalled ? "alert" : undefined} {...(stalled ? { "data-runner-stalled": "" } : {})}>
+        <div className="pl-lg-workerbox__head" data-worker={worker?.state}>
+          <span className="pl-label">THE APPLY WORKER</span>
+          <span className="pl-lg-worker__st"><span aria-hidden="true" className={`pl-lg-dot${worker?.state === "running" ? " at-tick" : ""}`} data-s={worker?.state}/>{worker?.line}</span>
+          <span className="pl-lg-worker__sub">{worker?.sub}</span>
+        </div>
+        <div className="pl-lg-workerbox__body">{children}</div>
+      </section>
+    );
+  }
   return (
     <section className="pl-lg-workerbox" aria-label="The apply worker" data-worker-box="" data-open={open ? "true" : "false"}
       role={stalled ? "alert" : undefined} {...(stalled ? { "data-runner-stalled": "" } : {})}>
@@ -146,11 +164,21 @@ export function LedgerWorker({ worker, open = false, onToggle, children }) {
 
 /** ⭐ owner 12-02 · one application's steps as the route (the checked ground) with a horizontal meter under it — in place of
  *  the opened row's list of steps going down. */
-export function LedgerRoute({ stops = [], kicker }) {
+export function LedgerRoute({ stops = [], kicker, height = 180 }) {
   const done = stops.filter((s) => s.state === "done").length;
+  // ⛔ owner 12-02: the size the ledger's header drew it at (≈ 180 px tall), only its width following the row
+  const ref = useRef(null);
+  const [w, setW] = useState(640);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(([e]) => { const cw = e.contentRect.width; if (cw > 0) setW(Math.max(480, Math.round((cw * 220) / height))); });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [height]);
   return (
     <figure className="pl-lg-rowroute" data-run-route="">
-      <RunRoute stops={stops} kicker={kicker}/>
+      <div ref={ref}><RunRoute stops={stops} kicker={kicker} width={w}/></div>
       <div className="pl-lg-meter" role="meter" aria-valuemin={0} aria-valuemax={stops.length} aria-valuenow={done} aria-label={`${done} of ${stops.length} steps done`}>
         <span className="pl-lg-meter__bar" aria-hidden="true"><span style={{ width: `${stops.length ? (100 * done) / stops.length : 0}%` }}/></span>
         <span className="pl-label">{done} OF {stops.length} DONE</span>

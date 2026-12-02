@@ -79,7 +79,7 @@ const WINDOW = 60;
 // ⭐ 47h (D197 #3, Home): four optional additions, none of which changes the markup without them — `openId` + `renderOpen(row)`
 // draw the row's detail IN PLACE under it (Home's opened row, D146)
 // (the sort); `message` is a line under the bar (what a bulk action did); `a.attrs` lands on the row.
-export function Register({ rows = [], onBulk, label = "Applications", openId = null, renderOpen, message = null, onRowOpen, ...s }) {
+export function Register({ rows = [], onBulk, label = "Applications", openId = null, renderOpen, message = null, onRowOpen, tools = null, ...s }) {
   const [sel, setSel] = useState(() => new Set());
   const [top, setTop] = useState(0);
   const gate = plateState(s, { height: 360, radius: "card", label: "Loading your applications", lines: 5 });
@@ -93,10 +93,12 @@ export function Register({ rows = [], onBulk, label = "Applications", openId = n
   return (
     <div className="pl-register" role="region" aria-label={label}>
       <div className="pl-register__bar">
-        <label className="pl-register__selectall pl-label" style={{ color: "var(--pl-on-ink)" }}>
-          <input type="checkbox" className="pl-check" style={{ accentColor: "var(--pl-clay)" }} checked={all}
-            onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))}/>SELECT ALL
+        {/* ⛔ owner 12-02: the box alone (no SELECT ALL word — it says itself); `tools` = the page's own (Home: Import / Export CSV) */}
+        <label className="pl-register__selectall">
+          <input type="checkbox" className="pl-check" style={{ accentColor: "var(--pl-clay)" }} checked={all} aria-label="Select all"
+            onChange={() => setSel(all ? new Set() : new Set(rows.map((r) => r.id)))}/>
         </label>
+        {tools}
         <span className="pl-grow"/>
         <button type="button" className="pl-register__barbtn" disabled={!sel.size} onClick={() => onBulk?.("rerun", [...sel])}>Re-run selected · free</button>
         <button type="button" className="pl-register__barbtn" data-dashed="" disabled={!sel.size} onClick={() => onBulk?.("cancel", [...sel])}>Cancel selected</button>

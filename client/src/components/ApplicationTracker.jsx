@@ -68,9 +68,11 @@ export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onCl
     // window listener, and here for a key pressed inside the row).
     <div className="trk-o" data-row-detail={row.key} data-order={stepsFirst ? "held" : undefined}
       onKeyDown={(e) => { if (e.key === "Escape") onClose?.(); }}>
-      {(held ? held.eyebrow : row.eyebrow) && <p className="trk-o__eyebrow">{held ? held.eyebrow : row.eyebrow}</p>}
-      <h3 className="trk-o__headline" data-row-headline="">{held?.title || row.headline}</h3>
-      {held?.lead && <p className="trk-o__lead" data-held-lead={held.state}>{held.lead}</p>}
+      {/* ⛔ owner 12-02: on Home the route comes first, and the eyebrow / headline / lead go ("remove this fluff") */}
+      {route}
+      {!route && (held ? held.eyebrow : row.eyebrow) && <p className="trk-o__eyebrow">{held ? held.eyebrow : row.eyebrow}</p>}
+      {!route && <h3 className="trk-o__headline" data-row-headline="">{held?.title || row.headline}</h3>}
+      {!route && held?.lead && <p className="trk-o__lead" data-held-lead={held.state}>{held.lead}</p>}
       {/* ⭐ A165: the questions waiting on the person, by name — required first. */}
       {held?.questions?.length > 0 && (
         <ul className="trk-o__questions" data-held-questions="" aria-label="Waiting on you">
@@ -93,7 +95,7 @@ export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onCl
         </div>
       )}
       {/* ⛔ owner 12-02: Home draws the steps as the route with a meter (`route`) instead of this list */}
-      {route || (held?.steps?.length > 0 && (
+      {!route && (held?.steps?.length > 0 && (
         <ul className="trk-steps" data-run-steps="" aria-label="What the run did">
           {held.steps.map(st => (
             <li key={st.id} data-step={st.id} data-step-state={st.state || "todo"}>

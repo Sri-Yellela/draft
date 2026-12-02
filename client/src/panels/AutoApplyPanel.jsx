@@ -184,7 +184,7 @@ function HeldQuestionStepper({ jobId, questions, values, setValue, remember, set
               <button type="button" className="pl-btn pl-btn--secondary" data-action="review-answers" onClick={() => { setAll(true); setI(0); }}>Review</button>
             </>}/>
         ) : (
-          <QuestionTicket key={q.question} rootProps={{ "data-held-current": q.kind }} kicker={kicker || "ONLY YOU CAN ANSWER THIS"}
+          <QuestionTicket key={q.question} rootProps={{ "data-held-current": q.kind }} kicker={kicker === false ? null : (kicker || "ONLY YOU CAN ANSWER THIS")}
             n={`QUESTION ${i + 1} OF ${total}${q.required ? " · REQUIRED" : ""}`} text={q.question} progress={progress}
             kind={q.kind === "yesno" ? "yesno" : q.kind === "choice" ? "choice" : q.kind === "draft" ? "draft" : "text"}
             options={q.kind === "yesno" ? (q.options?.length ? q.options : ["Yes", "No"]) : q.options} pressed={values[q.question] ?? null}
@@ -1299,7 +1299,7 @@ export function AutoApplyPanel({ user = null } = {}) {
               <div className="pl-lg-needs pl-lg-needs--row" data-row-answers="">
               <div className="pl-lg-ask">
               <HeldQuestionStepper face="plate" jobId={node.jobId} questions={hq} values={questionDrafts || {}}
-                kicker={(STAGES[row.stage]?.eyebrow || "Only you can answer this").toUpperCase()} onLeave={() => step({ type: "close" })}
+                kicker={false} onLeave={() => step({ type: "close" })}
                 askDraftLink={<button type="button" className="pl-q-link" data-action="open-questions-thread" onClick={() => openQuestionsThread(node)}>Ask draft</button>}
                 setValue={(k, v) => setQuestionDrafts(prev => ({ ...prev, [k]: v }))}
                 remember={questionRemember || {}} setRemember={(k, v) => setQuestionRemember?.(prev => ({ ...prev, [k]: v }))}
@@ -1599,7 +1599,7 @@ export function AutoApplyPanel({ user = null } = {}) {
             <JobWorkspacePanel jobId={sideJob} embedded />
           </aside>
         ) : (
-          <DraftHouseTree view={view} open={open} onOpen={step} onBubble={(node) => openRow(node.key)} head={timelineHead}
+          <DraftHouseTree view={view.filter(v => v.run.future || (v.items || []).length > 0)} open={open} onOpen={step} onBubble={(node) => openRow(node.key)} head={timelineHead}
             renderRunBranch={renderRunBranch}
             nextLine={fullAuto ? "Next look. Good matches are sent for you." : "Next look. You'll get one email with the picks."}
             empty={!view.some(v => !v.run.future) ? <p className="dht-empty">No runs yet. Each run's picks show here as they are made.</p> : null}
@@ -1756,7 +1756,8 @@ export function AutoApplyPanel({ user = null } = {}) {
   // blocks, the identity-check banners, the register's heading and lead, the held-before-update banner, tickets out.
   const [workerOpen, setWorkerOpen] = useState(false);
   const lgTabCells = [
-    ...TRACKER_FILTERS.map(([id, label]) => ({ key: id, label: id === "all" ? "APPLICATIONS" : label.toUpperCase(), value: fcounts[id] ?? 0,
+    // ⛔ owner 12-02: the key line is gone — its symbols sit in their cells (▧ needs you · ⬚ not yet sent · □ underway · ■ done)
+    ...TRACKER_FILTERS.map(([id, label]) => ({ key: id, label: `${{ needs: "▧ ", ready: "⬚ ", progress: "□ ", sent: "■ " }[id] || ""}${id === "all" ? "APPLICATIONS" : label.toUpperCase()}`, value: fcounts[id] ?? 0,
       tone: id === "needs" && fcounts.needs ? "clay" : undefined, pressed: homeTab === "apps" && filter === id,
       aria: `${fcounts[id] ?? 0} ${id === "all" ? "applications" : label.toLowerCase()} — show them`,
       onClick: () => { setHomeTab("apps"); setListView("table"); setFilter(id); }, attrs: { "data-home-tab": id } })),
@@ -1769,11 +1770,33 @@ export function AutoApplyPanel({ user = null } = {}) {
     step({ type: "job", key });
     requestAnimationFrame(() => { try { document.querySelector(`[data-row="${CSS.escape(String(key))}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* old browser */ } });
   };
+  // ⛔ owner 12-02 (second pass): Settings as an icon; Import / Export CSV in the table's own bar; Ask me first / Apply for me
+  // only in Settings; the worker always open, beside the tabs AND the table (the table narrows to its 65 %)
+  const settingsIcon = (
+    <button type="button" className="pl-btn pl-lg-icon" data-settings-open="" aria-label="Settings" title="Settings" onClick={(e) => openSettings(null, e.currentTarget)}>
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
+    </button>
+  );
+  const regTools = (
+    <>
+      <button type="button" className="pl-register__barbtn" data-import-open="" aria-pressed={importing} onClick={() => setImporting(v => !v)}>Import CSV</button>
+      <button type="button" className="pl-register__barbtn" data-export-kind="csv" disabled={!csvRows.length} title="Download the rows shown as a CSV"
+        onClick={() => saveText(csvName(), historyToCsv(csvRows))}>Export CSV</button>
+    </>
+  );
+  const lgList = listView === "sheet" ? <div>{fullSheet}</div> : homeTab === "inbox" ? <div>{inboxEl}</div> : (
+    <div data-tracker-table="" data-ledger-register="">
+      {importing && <ImportPanel face="plate" onClose={() => setImporting(false)} onImported={() => { refreshTableRecords(); loadTableRows().then(setTableRows); }} />}
+      <Register label="Your applications" rows={lgRows} openId={open?.type === "job" ? open.key : null} renderOpen={(a) => renderRow(a.row)} message={bulkMsg || null}
+        onRowOpen={(a) => lgToggle(a.id)} tools={regTools}
+        onBulk={lgBulk} {...(rows.length ? {} : { state: "empty", emptyText: nothingYet ? "Nothing drafted yet. Draft jobs from the market." : "Nothing to show yet." })}/>
+      {rows.length > 0 && !shownRows.length ? <p className="pl-q-note">Nothing here with this filter or search.</p> : null}
+    </div>
+  );
   const lgTop = (
     <div className="pl-lg-top" data-home-top="">
       <div className="pl-lg-tabsbox" data-home-tabs="">
         <StatsStrip label="Show" cells={lgTabCells}/>
-        {/* ⛔ owner 12-02 ("keep pause visible outside the worker box"): Run and Pause always show; the search and sorts with the list */}
         <div className="pl-lg-tools" data-home-tools="">
           {homeTab === "apps" && listView !== "sheet" ? <>
             <MarketSearch noun="APPLICATION" placeholder="Search your applications" roles={lgFindItems} onPick={lgFindPick} text={q} onText={setQ}/>
@@ -1783,27 +1806,20 @@ export function AutoApplyPanel({ user = null } = {}) {
             <select className="pl-q-select pl-lg-sort" aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
               {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
           </> : null}
-            <button type="button" className="pl-btn pl-btn--primary pl-lg-run" data-run-now="" disabled={held || runNowState.busy || !runBar} onClick={runNow}
-              title={held ? "Paused — resume in the apply worker to run" : "Start the next batch now — the same picks, limits and rules as a run time"}>{runNowState.busy ? "Starting…" : "Run"}</button>
-            {pauseBtn}
+          <span className="pl-grow"/>
+          <button type="button" className="pl-btn pl-btn--primary pl-lg-runbtn" data-run-now="" disabled={held || runNowState.busy || !runBar} onClick={runNow}
+            title={held ? "Paused — resume to run" : "Start the next batch now — the same picks, limits and rules as a run time"}>{runNowState.busy ? "Starting…" : "Run"}</button>
+          {pauseBtn}
+          {settingsIcon}
         </div>
         {runNowState.msg ? <p className="pl-lg-runmsg" role="status" data-run-now-msg="">{runNowState.msg}</p> : null}
         {holdLine}
+        {lgList}
       </div>
-      <LedgerWorker worker={lgWorker} open={workerOpen || !!(sideJob && sideDetail)} onToggle={() => { if (sideJob) setSideJob(null); setWorkerOpen(v => !v); }}>
-        <div className="pl-lg-mode" role="group" aria-label="Auto-apply" data-ledger-auto="" data-held={held ? "true" : "false"}>{askBtn}{autoBtn}{settingsBtn}</div>
-        {lockWhy}
-        <div className="pl-actions">{sendAllBtn}{importBtn}{exportBtn}</div>
+      <LedgerWorker worker={lgWorker}>
+        {ready.length ? <div className="pl-actions">{sendAllBtn}</div> : null}
         <div className="pl-lg-after dh-main" data-draft-split="" data-phone-view="timeline" data-detail={sideJob && sideDetail ? "true" : undefined}>{sideCol}</div>
       </LedgerWorker>
-    </div>
-  );
-  const lgList = listView === "sheet" ? <div>{fullSheet}</div> : homeTab === "inbox" ? <div>{inboxEl}</div> : (
-    <div data-tracker-table="" data-ledger-register="">
-      <Register label="Your applications" rows={lgRows} openId={open?.type === "job" ? open.key : null} renderOpen={(a) => renderRow(a.row)} message={bulkMsg || null}
-        onRowOpen={(a) => lgToggle(a.id)}
-        onBulk={lgBulk} {...(rows.length ? {} : { state: "empty", emptyText: nothingYet ? "Nothing drafted yet. Draft jobs from the market." : "Nothing to show yet." })}/>
-      {rows.length > 0 && !shownRows.length ? <p className="pl-q-note">Nothing here with this filter or search.</p> : null}
     </div>
   );
   // the opened row's "filled for you" (the answers box's right half) — read once per opened row
@@ -1865,7 +1881,7 @@ export function AutoApplyPanel({ user = null } = {}) {
     <LedgerPage>
     <div className="dh-page">
       {/* ⭐ owner 12-02: the key line first, then the tabs + the worker, then the applications (lgTop / lgList, above) */}
-      <RegisterKey/>
+      {/* ⛔ owner 12-02: the key line is gone — its symbols are in the tab cells */}
       {lgTop}
       {/* ⭐ D148: the drawer opens with the mode (the header switch's own handlers and lock) and Pause everything now. */}
       <AutoSettingsDrawer open={settingsOpen} runBar={runBar} group={settingsGroup} listView={listView} onListView={setListView}
@@ -1880,7 +1896,6 @@ export function AutoApplyPanel({ user = null } = {}) {
             title="Download the rows shown as a CSV" onClick={() => saveText(csvName(), historyToCsv(csvRows))}>CSV — the rows shown</button>
         </div>
       )}
-      {importing && <ImportPanel face="plate" onClose={() => setImporting(false)} onImported={() => { refreshTableRecords(); loadTableRows().then(setTableRows); }} />}
 
 
 
@@ -1911,7 +1926,6 @@ export function AutoApplyPanel({ user = null } = {}) {
           phone it is also home-sketch.html's tabs — Applications · Inbox · Auto-apply timeline, ONE row (.dh-tabs hides). ── */}
 
       {/* ── ⭐ D146 → D197 #3 · THE REGISTER, AND THE AUTO-APPLY TIMELINE AFTER IT (the register's `after`). ── */}
-      {lgList}
 
       {/* ── Apply Runs Review Modal ──────────────────────────────────── */}
       {applyRunDetailOpen && (

@@ -140,7 +140,6 @@
    1280 max, with the plate's own gutter (auto side margins in a flex column would shrink them to their content) */
 .pl-ledgerpage > .dh-page { padding-left: 0; padding-right: 0; }
 /* ⭐ owner 12-02 · Home flipped: the key line on top, the tabs (65 %) beside the apply worker (35 %), the applications under them */
-.pl-ledgerpage > .dh-page > .pl-register__key { margin-top: 16px; margin-bottom: 0; }
 .pl-lg-top { display: grid; grid-template-columns: minmax(0, 65fr) minmax(0, 35fr); gap: 20px; align-items: start; margin-top: 12px; margin-bottom: 16px; }
 .pl-lg-tabsbox { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .pl-lg-tabsbox .pl-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-self: stretch; }
@@ -150,7 +149,17 @@
   --pl-map-card: var(--pl-card); --pl-map-ink: var(--pl-ink); --pl-map-muted: var(--pl-muted); }
 .pl-lg-tools .pl-finder__rolefind { position: relative; left: auto; top: auto; width: auto; flex: 1 1 240px; max-width: 420px; }
 .pl-lg-tools .pl-lg-sort { width: auto; }
-.pl-lg-run { min-height: 44px; }
+.pl-lg-runbtn { min-height: 44px; }
+.pl-lg-icon { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+/* ⛔ owner 12-02: in the tab cells the name sits beside its number */
+.pl-lg-tabsbox .pl-stats__act, .pl-lg-tabsbox .pl-stats__cell:not([data-act]) { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+/* the worker beside everything (sticky as the table scrolls) */
+.pl-lg-workerbox { position: sticky; top: 12px; max-height: calc(100vh - var(--app-chrome-height, 74px) - 24px); overflow-y: auto; }
+/* ⛔ owner 12-02: the table's bar in the theme (it was an ink band) */
+.pl-ledgerpage .pl-register__bar { background: var(--pl-paper-warm); color: var(--pl-ink); border-bottom: var(--pl-border-rule); }
+.pl-ledgerpage .pl-register__barbtn { border-color: var(--pl-ink); }
+.pl-ledgerpage .pl-register__barbtn:disabled { opacity: .55; cursor: default; }
+.pl-ledgerpage .pl-register__msg { color: var(--pl-ink); }
 .pl-lg-workerbox { min-width: 0; border: var(--pl-border); border-radius: var(--pl-r-q); background: var(--pl-card); color: var(--pl-ink); box-shadow: var(--pl-s1); }
 .pl-lg-workerbox__head { all: unset; cursor: pointer; box-sizing: border-box; width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 10px; padding: 14px 16px; }
 .pl-lg-workerbox__head > :not(.pl-lg-workerbox__chev) { grid-column: 1; }
@@ -160,7 +169,7 @@
 .pl-lg-workerbox__body { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-top: var(--pl-line-thin) solid var(--pl-rule); min-width: 0; }
 .pl-lg-workerbox__body .pl-lg-after { margin: 0; min-width: 0; }
 .pl-lg-workerbox__body .pl-lg-mode { flex-wrap: wrap; }
-.pl-lg-rowroute { margin: 12px 0; display: flex; flex-direction: column; gap: 8px; border: var(--pl-border); border-radius: var(--pl-r-small); overflow: hidden; background: var(--pl-card); }
+.pl-lg-rowroute { margin: 0 0 12px; display: flex; flex-direction: column; gap: 8px; border: var(--pl-border); border-radius: var(--pl-r-small); overflow: hidden; background: var(--pl-card); }
 .pl-lg-meter { display: flex; align-items: center; gap: 10px; padding: 0 12px 10px; }
 .pl-lg-meter__bar { flex: 1 1 auto; height: 8px; background: var(--pl-paper-warm); border: var(--pl-line-thin) solid var(--pl-rule); overflow: hidden; }
 .pl-lg-meter__bar > span { display: block; height: 100%; background: var(--pl-lit); }
