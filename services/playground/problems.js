@@ -6,6 +6,7 @@
 // ⛔ No code runs on the server: the runner is a browser worker (client/src/pages/playground/runner.js).
 import fs from "node:fs";
 import path from "node:path";
+import { visibleCourses } from "../learn/atlasCourses.js";
 
 export const PLAYGROUND_DIR = path.resolve("content/playground");
 const FILE = /^problems-v(\d+)\.json$/;
@@ -64,6 +65,39 @@ export const problemRow = (p) => ({ id: p.id, n: p.n, title: p.title, difficulty
 
 /** How many problems wait on the owner's approval (the page says so instead of showing an empty list as broken). */
 export const draftCount = ({ dir } = {}) => playgroundBatches({ dir }).filter(b => !b.approved).reduce((n, b) => n + b.problems.length, 0);
+
+/**
+ * ⭐ 47s coverage · "Learn it in the Atlas" — the places that teach a problem, as { word, href, line }. The page used to link
+ * /app/atlas/gazetteer/<concept>, an address the Gazetteer never had (its pattern pages are `pattern-<id>`), so every
+ * problem's Atlas link said "no Gazetteer entry". Now: the course lessons that list this problem (or its v1 twin / rewrite)
+ * in their `playground`, then each concept's Gazetteer pattern page (the Learn document's ATLAS, matched by name). A problem
+ * with neither gets the Gazetteer itself — never a dead address.
+ */
+const slugOf = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+let atlasPatterns = null;
+function patternIdByConcept() {
+  if (!atlasPatterns) atlasPatterns = new Map((safe(() => JSON.parse(fs.readFileSync(path.resolve("content/learn/silicon-to-software.json"), "utf8")).ATLAS, []) || []).map(p => [slugOf(p.n), p]));
+  return atlasPatterns;
+}
+export function atlasEntriesFor(problem, { courses = visibleCourses(), base = "/app/atlas" } = {}) {
+  const out = [], seen = new Set();
+  const ids = new Set([problem.id, problem.supersededBy, problem.supersedes].filter(Boolean));
+  for (const { course } of courses) {
+    for (const l of (course.sections || []).flatMap(s => s.lessons || [])) {
+      if (out.length >= 2) break;
+      if (!(l.playground || []).some(id => ids.has(id))) continue;
+      const href = `${base}/courses/${course.id}/${l.id}`;
+      if (!seen.has(href)) { seen.add(href); out.push({ word: l.title.charAt(0).toLowerCase() + l.title.slice(1), href, line: `The lesson in ${course.title} that teaches it.` }); }
+    }
+  }
+  for (const c of new Set([problem.pattern, ...(problem.concepts || [])])) {
+    const p = patternIdByConcept().get(c);
+    if (!p) continue;
+    const href = `${base}/gazetteer/pattern-${p.id}`;
+    if (!seen.has(href)) { seen.add(href); out.push({ word: p.n.charAt(0).toLowerCase() + p.n.slice(1), href, line: p.line || "The idea this problem practises." }); }
+  }
+  return out.length ? out : [{ word: "the Gazetteer", href: `${base}/gazetteer`, line: "Look the idea up in the Atlas." }];
+}
 
 /** The person's progress by problem id. */
 export function progressFor(db, userId) {

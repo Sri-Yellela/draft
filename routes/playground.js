@@ -4,7 +4,8 @@
 // POST /api/playground/problems/:id/run  { language: js|py, code, solved } → { progress }
 // GET  /api/playground/paths             ⭐ 47s P4 { paths: [{ id, kind (role | tier), name, line, stops: [{ concept, name, items }] }] }
 // No code runs here (the runner is the browser's worker); no model (D190).
-import { playgroundProblems, listedProblems, playgroundPaths, problemRow, draftCount, progressFor, recordRun } from "../services/playground/problems.js";
+import { playgroundProblems, listedProblems, playgroundPaths, problemRow, draftCount, progressFor, recordRun, atlasEntriesFor } from "../services/playground/problems.js";
+import { visibleCourses } from "../services/learn/atlasCourses.js";
 
 const isAdmin = (req) => !!req.user?.isAdmin;
 
@@ -25,7 +26,8 @@ export default function playgroundRoutes(app, db, requireAuth) {
       if (!problem) return res.status(404).json({ error: "no_problem", message: "No such problem." });
       const progress = progressFor(db, req.user?.id ?? null)[problem.id] || null;
       const prev = all.filter(p => p.n < problem.n).at(-1)?.id || null, next = all.find(p => p.n > problem.n)?.id || null;
-      res.json({ problem, of: all.length, prev, next, progress });
+      // ⭐ 47s coverage: the Atlas entries that teach it (a course lesson, the Gazetteer's pattern page) — never a dead address
+      res.json({ problem, of: all.length, prev, next, progress, entries: atlasEntriesFor(problem, { courses: visibleCourses({ drafts: isAdmin(req) }) }) });
     } catch { res.status(500).json({ error: "read_failed", message: "The problem could not be read." }); }
   });
 

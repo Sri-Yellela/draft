@@ -1962,7 +1962,11 @@
           ],
           "playground": [
             "find-the-booking",
-            "nearest-locker-number"
+            "nearest-locker-number",
+            "customers-who-never-bought",
+            "warmer-than-yesterday",
+            "swap-neighbouring-seats",
+            "stack-the-exports-then-label"
           ],
           "steps": [
             {

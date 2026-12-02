@@ -2449,7 +2449,9 @@
           ],
           "playground": [
             "both-diagonals",
-            "spiral-label-printer"
+            "spiral-label-printer",
+            "turn-the-table-sideways",
+            "months-across-to-rows"
           ],
           "steps": [
             {
@@ -8187,7 +8189,8 @@
           ],
           "playground": [
             "the-hub-airport",
-            "where-the-trip-ends"
+            "where-the-trip-ends",
+            "fewest-cables-to-cut"
           ],
           "steps": [
             {
