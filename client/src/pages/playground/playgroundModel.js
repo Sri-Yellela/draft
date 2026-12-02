@@ -8,6 +8,8 @@ export const PLAYGROUND_VIEWS = Object.freeze([
   { id: "progress", label: "Your progress", href: "/app/playground?view=progress" },
   // ⭐ D209 (c) (owner 12-02: "KEEP spaced review" — as a "due again" list inside the Playground)
   { id: "due", label: "Due again", href: "/app/playground?view=due" },
+  // ⭐ D209 (c): the 3-minute audit and Challenges + the League (behind their switches) are practice too — here, in one module
+  { id: "checks", label: "Checks", href: "/app/playground?view=checks" },
 ]);
 export const playgroundPath = (id) => (id ? `${PLAYGROUND_PATH}/${encodeURIComponent(id)}` : PLAYGROUND_PATH);
 /** /app/playground[/<id>] → { id } (null id = the list); anything else → undefined. */
@@ -15,7 +17,7 @@ export function playgroundRouteOf(routeKey) {
   const m = /^playground(?:\/([a-z0-9][a-z0-9-]*))?$/.exec(routeKey || "");
   return m ? { id: m[1] || null } : undefined;
 }
-export const viewOf = (search) => (/[?&]view=(paths|pattern|progress|due)\b/.exec(search || "")?.[1] || "problems");
+export const viewOf = (search) => (/[?&]view=(paths|pattern|progress|due|checks)\b/.exec(search || "")?.[1] || "problems");
 
 /** ⭐ D209 (c) · the person's local day (the checks are counted per local day, as the Gazetteer reads them). */
 export const todayLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

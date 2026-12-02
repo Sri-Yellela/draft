@@ -142,3 +142,5 @@
 }
 /* ⭐ D209 (c) · a Due again row: the lesson, then its count */
 .pg-row.pg-row--due { grid-template-columns: minmax(0, 1fr) auto; }
+.pg-row__btn { background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.pg-row__review { grid-column: 1 / -1; padding-top: 8px; }

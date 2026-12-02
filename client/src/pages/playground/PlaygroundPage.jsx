@@ -18,6 +18,9 @@ import { runTests } from "./runner.js";
 import { DIFFICULTY, LANGUAGES, PLAYGROUND_PATH, playgroundPath, viewOf, pathOf, pathProgress, patternName, patternHref, squaresOf, statusWords, byPattern, dueAgain, dueMinutesOf, todayLocal,
   progressTotals, consoleSummary, indentAt } from "./playgroundModel.js";
 import "../../plate/playgroundPlate.css";
+import PieceQuestions from "../atlas/PieceQuestions.jsx";
+import AuditPage from "../audit/AuditPage.jsx";   // ⭐ D209 (c): the 3-minute audit, run in the Playground's Checks
+import { ChallengesPanel } from "../atlas/CompetePanels.jsx";   // ⭐ D209 (c): Challenges (behind the Compete switch)   // ⭐ D209 (c): a due lesson's review is answered here (the Atlas's one question box)
 
 const CODE_KEY = (id, lang) => `pg:code:${id}:${lang}`;
 const readLocal = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -77,6 +80,7 @@ function ProblemList({ problems, drafts, view }) {
 // questions come back today, most overdue first; each opens its practice. Signed out, a line says to sign in.
 function DueView() {
   const [data, setData] = useState(null), [err, setErr] = useState(null);
+  const [open, setOpen] = useState(null);   // the lesson whose review is open here
   const load = useCallback(() => {
     setErr(null);
     Promise.all([api(`/api/learn/checks?day=${todayLocal()}`), api("/api/learn/course/silicon-to-software")])
@@ -93,12 +97,33 @@ function DueView() {
       <ul className="pg-rows">
         {data.map((x) => (
           <li key={x.id} className="pg-row pg-row--due" data-due={x.id}>
-            <Link className="pg-row__title" to={x.href}>{x.title}</Link>
-            <span className="pg-k pg-k--tight">{x.due} due{x.region ? ` · Region ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][x.region - 1]}` : ""}</span>
+            <button type="button" className="pg-row__title pg-row__btn" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>{x.title}</button>
+            <span className="pg-k pg-k--tight">{x.due} due{x.region ? ` · Region ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][x.region - 1]}` : ""} · <Link to={x.href}>its entry</Link></span>
+            {open === x.id ? <div className="pg-row__review" data-due-review={x.id}><PieceQuestions pieceId={x.id} signedIn/></div> : null}
           </li>
         ))}
       </ul>
     </GzCard>
+  );
+}
+
+// ── ⭐ D209 (c) · CHECKS (owner 12-02: "everything goes into playground or a single module"): the 3-minute audit, in place;
+// Challenges and the League only while their Compete switch is on (GET /api/atlas/compete), as in Atlas.
+function ChecksView() {
+  const [compete, setCompete] = useState(null);
+  useEffect(() => { let live = true; api("/api/atlas/compete").then((r) => live && setCompete(r)).catch(() => live && setCompete(null)); return () => { live = false; }; }, []);
+  return (
+    <div className="pg-groups" data-playground-checks="">
+      <GzCard title="The 3-minute audit" right="Six questions on what a role's jobs ask for" data-playground-audit="">
+        <AuditPage signedIn/>
+      </GzCard>
+      {compete?.challenges ? <GzCard title="Challenges" data-playground-challenges=""><ChallengesPanel base="/app/atlas"/></GzCard> : null}
+      {compete?.league ? (
+        <GzCard title="This week's league" data-playground-league="">
+          <p><Link to="/app/atlas/your-map#standings">See the standings →</Link></p>
+        </GzCard>
+      ) : null}
+    </div>
   );
 }
 
@@ -434,10 +459,10 @@ export default function PlaygroundPage({ problemId = null }) {
         <header className="pg-head">
           <div className="pg-head__main">
             <span className="pg-k pg-k--region">Playground · coding practice that runs in your browser</span>
-            <h1 className="pg-head__title">{view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : view === "due" ? "Due again" : "Problems"}</h1>
+            <h1 className="pg-head__title">{view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : view === "due" ? "Due again" : view === "checks" ? "Checks" : "Problems"}</h1>
           </div>
         </header>
-        {view === "paths" ? <PathsView search={search}/> : view === "due" ? <DueView/> : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
+        {view === "paths" ? <PathsView search={search}/> : view === "due" ? <DueView/> : view === "checks" ? <ChecksView/> : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
       </div>
     );
   }, [problemId, err, list, view, search, load]);

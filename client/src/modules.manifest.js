@@ -123,6 +123,9 @@ export const MODULES = Object.freeze({
     members: ["App.jsx", "pages/atlas/AtlasPage.jsx", "pages/atlas/AtlasGraph.jsx", "pages/atlas/atlasModel.js", "pages/atlas/LearnView.jsx", "pages/atlas/learnModel.js", "pages/atlas/LearnCircle.jsx", "pages/atlas/LearnWheel.jsx", "pages/atlas/learnWheel.js", "pages/atlas/LibraryPanel.jsx", "pages/atlas/PathwayArt.jsx", "pages/atlas/libraryModel.js", "pages/atlas/Logbook.jsx", "pages/atlas/yourRunModel.js", "pages/atlas/TrackBoard.jsx", "pages/atlas/trackModel.js", "pages/atlas/LibraryGuides.jsx", "pages/atlas/LessonDeck.jsx", "pages/atlas/DeckPlay.jsx", "pages/atlas/deckPlay.js",
       // ⚠ D194 P4 (47c): the feed plays a shared deck with the Library's own player — a decided reuse, so FeedDeck is a member here too.
       "pages/network/FeedDeck.jsx",
+      // ⚠ D209 (c) (47t): the Playground's Due again answers a lesson's review with Atlas's own question box (PieceQuestions) —
+      // a decided reuse (owner 12-02: "everything goes into playground or a single module"), so PlaygroundPage is a member here too.
+      "pages/playground/PlaygroundPage.jsx",
       "pages/atlas/AtlasTree.jsx", "pages/atlas/atlasTreeLayout.js", "pages/atlas/atlasTreeModel.js", "pages/atlas/YourMap.jsx",
       "pages/atlas/Navigator.jsx",
       "pages/atlas/AtlasPanels.jsx", "pages/atlas/atlasPanels.js", "pages/atlas/atlasChunks.js" /* D208 L1 (47t): the pages' lazy chunks + the bar's prefetch */,
@@ -143,7 +146,8 @@ export const MODULES = Object.freeze({
     members: ["App.jsx", "plate/fixtures.jsx", "plate/playgroundFixtures.jsx", "pages/playground/PlaygroundPage.jsx", "pages/playground/playgroundModel.js", "pages/playground/runner.js", "pages/playground/runnerWorker.js"] },
   interview: { why: "Interview (D167) — Coming up, Prepare, Practise, After; D110's prep, bank and debriefs",
     members: ["App.jsx", "pages/interview/ProvingGround.jsx" /* 47m: D197 Wave 2 #13 M5 — the Proving ground (the classic InterviewPage is deleted) */, "pages/interview/interviewModel.js"] },
-  audit: { why: "D150 T05–T08 — the 3-minute audit, /audit", css: ["pages/audit/AuditPage.css"], members: ["App.jsx", "pages/audit/AuditPage.jsx"] },
+  audit: { why: "D150 T05–T08 — the 3-minute audit, /audit", css: ["pages/audit/AuditPage.css"], members: ["App.jsx", "pages/audit/AuditPage.jsx",
+    "pages/playground/PlaygroundPage.jsx" /* D209 (c) (47t): the Playground's Checks runs the audit in place — owner 12-02, all practice in one module */] },
   publicBoard: { why: "D179 P3 — the open board, /jobs signed out (47m: in plate, the approved mock public-jobs — its look is plate.css)",
     members: ["App.jsx", "pages/jobs/PublicBoardPage.jsx"] },
   companies: { why: "D179 P4b / A157 — a page for every company, public at /<company> (its postings at /<company>/<id>) and inside the shell at /app/companies/<slug>",

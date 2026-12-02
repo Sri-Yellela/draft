@@ -178,6 +178,8 @@ export function DeckPage({ base, id }) {
             </ol>
             {answer && !answer.error && <p className="lib-check__why" role="status">{answer.correct ? "Right." : "Not quite."} {Array.isArray(answer.why) ? answer.why[answer.answer] : answer.why || ""}</p>}
             {answer?.error && <p className="atl__quiet" role="alert">{answer.error}</p>}
+            {/* ⭐ D209 (c) (47t, agent's pick): the explainer keeps its one closing question; all further practice is the Playground's */}
+            <p className="lib-check__why"><Link to="/app/playground?view=due" className="atl__link" data-deck-playground="">More practice in the Playground →</Link></p>
           </div>
         ) : <p className="atl__quiet" data-deck-check-waiting="">This deck's question is waiting for review — it appears here once it's approved.</p>)}
       </div>

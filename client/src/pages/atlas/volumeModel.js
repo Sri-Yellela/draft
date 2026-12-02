@@ -250,7 +250,7 @@ export function atlasPlaces(base, compete = null) {
   const groups = [
     { label: "You", links: [p("your-run", "Your run"), p("your-map", "Your survey")] },
     { label: "Grow", links: [{ id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer` }, { id: "routes", label: "Routes", href: `${base}/routes` }, p("library", "Library"),
-      p("the-audit", "The audit")] },   // ⛔ D209 (b): Today's question removed
+      { id: "the-audit", label: "The audit", href: "/app/playground?view=checks" }] },   // ⛔ D209 (b): Today's question removed · (c): the audit runs in the Playground
     { label: "Compete", links: [...(compete?.league ? [p("league", "League")] : []), ...(compete?.challenges ? [p("challenges", "Challenges")] : [])] },
     { label: "Explore", links: [{ id: "roles", label: "Roles in the Gazetteer", href: `${base}/gazetteer?by=role` }, p("this-weeks-market", "This week’s market"),
       { id: "az", label: "The A–Z", href: `${base}/gazetteer` },

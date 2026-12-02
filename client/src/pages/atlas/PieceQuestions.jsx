@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { api } from "../../lib/api.js";
 import { localDay, MatchAnswer, OrderAnswer } from "./BankAnswers.jsx";
 import { pieceCheckLine } from "./libraryModel.js";
+import "./LearnCircle.css";   // ⭐ D209 (c) (47t): the box's own look (lrc__box) travels with it — the Playground mounts it too
 
 export default function PieceQuestions({ pieceId, signedIn = false }) {
   const [d, setD] = useState(null);
