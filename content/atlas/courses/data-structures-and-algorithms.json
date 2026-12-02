@@ -15964,6 +15964,255 @@
           ]
         },
         {
+          "id": "counting-the-ways",
+          "title": "Counting the ways",
+          "minutes": 8,
+          "teaches": [
+            "dynamic-programming",
+            "combinatorics-and-probability"
+          ],
+          "playground": [
+            "routes-through-the-grid-city",
+            "routes-around-roadworks",
+            "row-of-the-number-triangle"
+          ],
+          "steps": [
+            {
+              "title": "How many routes?",
+              "tag": "setup",
+              "say": [
+                "A courier in a grid city only rides east or south, from the north-west corner of a 3 × 3 block map to the south-east one.",
+                "Dispatch wants the number of different routes — and listing them stops working fast: a 3 × 7 map already has 28."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "S..",
+                    "...",
+                    "..E"
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "kicker": "Corner to corner, east or south"
+                }
+              },
+              "code": {
+                "lines": [
+                  "ways(r, c) = 1 on the top row and the left column",
+                  "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)",
+                  "a closed block: ways(r, c) = 0",
+                  "no closed blocks: ways = C(moves, east moves)"
+                ],
+                "lit": []
+              }
+            },
+            {
+              "title": "Add the ways in",
+              "tag": "idea",
+              "say": [
+                "Every route into a block arrives from the north or from the west, so its count is the two counts added; the top row and the left column can only be reached one way.",
+                "Filling the map row by row ends on 6 at the far corner."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "111",
+                    "123",
+                    "136"
+                  ],
+                  "lit": [
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "kicker": "6 routes"
+                }
+              },
+              "code": {
+                "lines": [
+                  "ways(r, c) = 1 on the top row and the left column",
+                  "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)",
+                  "a closed block: ways(r, c) = 0",
+                  "no closed blocks: ways = C(moves, east moves)"
+                ],
+                "lit": [
+                  1,
+                  2
+                ]
+              }
+            },
+            {
+              "title": "A closed block counts zero",
+              "tag": "step",
+              "say": [
+                "Roadworks close the middle block: it counts 0, and the same additions leave 2 routes.",
+                "So 4 of the 6 routes went through the middle — 2 ways in times 2 ways out — a 4 in 6 chance for a route picked at random."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "111",
+                    "1#1",
+                    "112"
+                  ],
+                  "lit": [
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "kicker": "2 routes avoid the roadworks"
+                }
+              },
+              "code": {
+                "lines": [
+                  "ways(r, c) = 1 on the top row and the left column",
+                  "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)",
+                  "a closed block: ways(r, c) = 0",
+                  "no closed blocks: ways = C(moves, east moves)"
+                ],
+                "lit": [
+                  3
+                ]
+              }
+            },
+            {
+              "title": "The same table is Pascal's triangle",
+              "tag": "step",
+              "say": [
+                "Read the open table along its diagonals: 1, then 1 1, then 1 2 1 — each number the sum of the two above it, like balls falling left or right through pegs.",
+                "That is Pascal's triangle; a bigger map's next diagonal is 1 3 3 1."
+              ],
+              "scene": {
+                "primitive": "array",
+                "state": {
+                  "items": [
+                    1,
+                    3,
+                    3,
+                    1
+                  ],
+                  "lit": [
+                    1,
+                    2
+                  ],
+                  "pointers": {},
+                  "kicker": "Row 3: 3 = 1 + 2, from the row above"
+                }
+              },
+              "code": {
+                "lines": [
+                  "ways(r, c) = 1 on the top row and the left column",
+                  "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)",
+                  "a closed block: ways(r, c) = 0",
+                  "no closed blocks: ways = C(moves, east moves)"
+                ],
+                "lit": [
+                  2
+                ]
+              }
+            },
+            {
+              "title": "Or count the choices",
+              "tag": "catch",
+              "say": [
+                "Every route on the 3 × 3 map is 4 moves, 2 of them east, so the count is the ways to choose which 2: C(4, 2) = 6 — and 3 × 7 is C(8, 2) = 28.",
+                "But one closed block breaks the formula, while the table still works."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "111",
+                    "123",
+                    "136"
+                  ],
+                  "lit": [
+                    [
+                      2,
+                      2
+                    ]
+                  ],
+                  "kicker": "C(4, 2) = 6, the table's corner"
+                }
+              },
+              "code": {
+                "lines": [
+                  "ways(r, c) = 1 on the top row and the left column",
+                  "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)",
+                  "a closed block: ways(r, c) = 0",
+                  "no closed blocks: ways = C(moves, east moves)"
+                ],
+                "lit": [
+                  4
+                ]
+              }
+            },
+            {
+              "title": "Where it's used",
+              "tag": "recap",
+              "say": [
+                "Probabilities as favourable cases over all cases (cards, dice, A/B tests), sizing test-case and configuration spaces, counting paths in networks, and the binomial coefficients behind statistics.",
+                "Foundations: the addition rule — split the ways by their last move and add — and Pascal's rule C(n, k) = C(n − 1, k − 1) + C(n − 1, k)."
+              ],
+              "scene": {
+                "primitive": "grid",
+                "state": {
+                  "rows": [
+                    "111",
+                    "123",
+                    "136"
+                  ],
+                  "lit": [
+                    [
+                      0,
+                      0
+                    ],
+                    [
+                      1,
+                      1
+                    ],
+                    [
+                      2,
+                      2
+                    ]
+                  ]
+                }
+              },
+              "code": {
+                "lines": [
+                  "ways(r, c) = 1 on the top row and the left column",
+                  "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)",
+                  "a closed block: ways(r, c) = 0",
+                  "no closed blocks: ways = C(moves, east moves)"
+                ],
+                "lit": [
+                  1,
+                  2,
+                  3,
+                  4
+                ]
+              }
+            }
+          ]
+        },
+        {
           "id": "take-it-or-leave-it",
           "title": "Take it or leave it",
           "minutes": 9,

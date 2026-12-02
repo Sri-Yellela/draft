@@ -82,6 +82,7 @@ export const FOUNDATIONS = {
   "queens-that-never-meet": "Foundations: constraint propagation — marking columns and both diagonals makes each safety check O(1).",
   "remember-smaller-answers": "Foundations: overlapping sub-problems plus optimal substructure — compute each state once.",
   "climbing-one-or-two-at-a-time": "Foundations: W(n) = W(n − 1) + W(n − 2) — the Fibonacci recurrence.",
+  "counting-the-ways": "Foundations: the addition rule — split the ways by their last move and add — and Pascal's rule C(n, k) = C(n − 1, k − 1) + C(n − 1, k).",
   "take-it-or-leave-it": "Foundations: 0/1 knapsack — best(i, w) = max(best(i − 1, w), best(i − 1, w − wᵢ) + vᵢ), pseudo-polynomial O(n · W).",
   "making-change": "Foundations: unbounded knapsack — fewest(a) = 1 + min over coins c of fewest(a − c).",
   "growing-a-subsequence": "Foundations: patience sorting — the tails stay sorted, so each value is placed by binary search: O(n log n).",
