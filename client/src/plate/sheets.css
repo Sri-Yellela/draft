@@ -176,6 +176,13 @@
 .pl-lg-bub__status { max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .pl-lg-bub__btns { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; }
 .pl-lg-bub__stage { gap: 6px; max-width: 14em; min-width: 0; }
+/* ⛔ owner 12-02 ("the buttons only show when hovering like draft page, only the current status shows otherwise"): as the market's
+   bubbles — the résumé and ✕ appear on hover / focus / an opened bubble (always on a touch screen); the stage button always shows */
+.pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub__btns > [data-action="cancel"] { display: none; }
+.pl-lg-bub:hover .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub:hover .pl-lg-bub__btns > [data-action="cancel"],
+.pl-lg-bub:focus-within .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub:focus-within .pl-lg-bub__btns > [data-action="cancel"],
+.pl-lg-bub[data-hover] .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub[data-hover] .pl-lg-bub__btns > [data-action="cancel"] { display: inline-flex; }
+@media (hover: none) { .pl-lg-bub__btns > [data-bub-resume], .pl-lg-bub__btns > [data-action="cancel"] { display: inline-flex; } }
 .pl-lg-bub__stage > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pl-lg-bub__stage[data-stage-state="now"] { background: var(--pl-clay); color: var(--pl-on-clay); }
 .pl-lg-bub__stage[data-stage-state="fail"] { color: var(--pl-clay-text); }
