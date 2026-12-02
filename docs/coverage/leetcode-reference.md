@@ -322,9 +322,9 @@
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
 | 192 | Word Frequency ⓦ | M | `busiest-visitors-each-hour` | direct |
-| 193 | Valid Phone Numbers ⓦ | E | `lines-that-are-phone-numbers` | direct |
+| 193 | Valid Phone Numbers ⓦ | E | `the-last-few-errors` | direct |
 | 194 | Transpose File ⓦ | M | `turn-the-table-sideways` | direct |
-| 195 | Tenth Line ⓦ | E | `lines-that-are-phone-numbers` | direct |
+| 195 | Tenth Line ⓦ | E | `the-last-few-errors` | direct |
 | 347 | Top K Frequent Elements ⓦ | M | `busiest-visitors-each-hour` | direct |
 
 ## Concurrency — `concurrency` · 9 / 9 landed
@@ -4175,10 +4175,10 @@
 
 | # | Problem | Diff | Draft item | How |
 |---|---|---|---|---|
-| 2877 | Create a DataFrame from List ⓦ | E | `clean-the-signup-export` | direct |
+| 2877 | Create a DataFrame from List ⓦ | E | `stack-the-exports-then-label` | direct |
 | 2878 | Get the Size of a DataFrame ⓦ | E | `clean-the-signup-export` | direct |
 | 2879 | Display the First Three Rows ⓦ | E | `clean-the-signup-export` | direct |
-| 2880 | Select Data ⓦ | E | `clean-the-signup-export` | direct |
+| 2880 | Select Data ⓦ | E | `stack-the-exports-then-label` | direct |
 | 2881 | Create a New Column ⓦ | E | `clean-the-signup-export` | direct |
 | 2882 | Drop Duplicate Rows ⓦ | E | `clean-the-signup-export` | direct |
 | 2883 | Drop Missing Data ⓦ | E | `clean-the-signup-export` | direct |
@@ -4186,9 +4186,9 @@
 | 2885 | Rename Columns ⓦ | E | `clean-the-signup-export` | direct |
 | 2886 | Change Data Type ⓦ | E | `clean-the-signup-export` | direct |
 | 2887 | Fill Missing Data ⓦ | E | `clean-the-signup-export` | direct |
-| 2888 | Reshape Data: Concatenate ⓦ | E | `cities-across-months-down` | direct |
+| 2888 | Reshape Data: Concatenate ⓦ | E | `stack-the-exports-then-label` | direct |
 | 2889 | Reshape Data: Pivot ⓦ | E | `revenue-with-running-totals` | direct |
-| 2890 | Reshape Data: Melt ⓦ | E | `cities-across-months-down` | direct |
+| 2890 | Reshape Data: Melt ⓦ | E | `months-across-to-rows` | direct |
 | 2891 | Method Chaining ⓦ | E | `revenue-with-running-totals` | direct |
 
 ## Functions, closures and objects — `functions-and-closures` · 65 / 65 landed

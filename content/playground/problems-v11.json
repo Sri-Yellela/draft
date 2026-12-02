@@ -1,0 +1,578 @@
+{
+  "version": 11,
+  "note": "Playground batch 11 (owner 12-01 scenario format): the last two concepts to deep — one more shell pipeline, two more data-frame reshapes. Every expected answer comes from a written brute-force oracle or a slow reference class (scripts/playground/problems*.mjs). Served once content/playground/approvals.json lists version 11.",
+  "problems": [
+    {
+      "id": "the-last-few-errors",
+      "n": 237,
+      "title": "The last few errors",
+      "alsoKnownAs": "grep … | tail -n (and the tenth line)",
+      "leetcode": "tenth-line",
+      "difficulty": "easy",
+      "pattern": "shell-scripting",
+      "statement": [
+        "Write `lastMatching(lines, word, n)`: return the last `n` lines that contain `word`, oldest first, keeping at most `n` lines in memory as you go."
+      ],
+      "examples": [
+        {
+          "input": "lines = [\"ok\", \"ERROR a\", \"ok\", \"ERROR b\", \"ERROR c\"], word = \"ERROR\", n = 2",
+          "output": "[\"ERROR b\", \"ERROR c\"]",
+          "explanation": "Three ERROR lines; the last two are kept."
+        },
+        {
+          "input": "lines = [\"x ERROR\"], word = \"ERROR\", n = 5",
+          "output": "[\"x ERROR\"]",
+          "explanation": "Fewer matches than n: all of them."
+        }
+      ],
+      "constraints": [
+        "0 ≤ lines.length ≤ 10⁶",
+        "1 ≤ n ≤ 1000"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "lastMatching",
+        "py": "last_matching"
+      },
+      "params": [
+        "lines",
+        "word",
+        "n"
+      ],
+      "argTypes": [
+        "json",
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function lastMatching(lines, word, n) {\n  \n}\n",
+        "py": "def last_matching(lines, word, n):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                "ok",
+                "ERROR a",
+                "ok",
+                "ERROR b",
+                "ERROR c"
+              ],
+              "ERROR",
+              2
+            ],
+            "expected": [
+              "ERROR b",
+              "ERROR c"
+            ]
+          },
+          {
+            "args": [
+              [
+                "x ERROR"
+              ],
+              "ERROR",
+              5
+            ],
+            "expected": [
+              "x ERROR"
+            ]
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [],
+              "ERROR",
+              3
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                "warn",
+                "info"
+              ],
+              "ERROR",
+              1
+            ],
+            "expected": []
+          },
+          {
+            "args": [
+              [
+                "e1",
+                "e2",
+                "e3",
+                "e4",
+                "e5",
+                "e6"
+              ],
+              "e",
+              4
+            ],
+            "expected": [
+              "e3",
+              "e4",
+              "e5",
+              "e6"
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Keep a ring of the last n matches: each new match overwrites the oldest slot once the ring is full. At the end, read the ring from its oldest slot."
+        ],
+        "time": "O(total characters)",
+        "space": "O(n)",
+        "walk": [
+          {
+            "name": "Filter everything, keep the tail",
+            "time": "O(matches) memory",
+            "line": ""
+          },
+          {
+            "name": "A ring of n slots",
+            "time": "O(n) memory",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function lastMatching(lines, word, n) {\n  const ring = new Array(n);\n  let count = 0;\n  for (const l of lines) if (l.includes(word)) ring[count++ % n] = l;\n  const out = [];\n  for (let i = Math.max(0, count - n); i < count; i++) out.push(ring[i % n]);\n  return out;\n}\n",
+          "py": "def last_matching(lines, word, n):\n    ring, count = [None] * n, 0\n    for l in lines:\n        if word in l:\n            ring[count % n] = l\n            count += 1\n    return [ring[i % n] for i in range(max(0, count - n), count)]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "When a service misbehaves, the first thing anyone types is `grep ERROR app.log | tail -n 5`. The log can be gigabytes, so the tool must not keep every matching line — only the last few it has seen."
+      ],
+      "teach": {
+        "learn": "`tail -n` is a bounded queue: keep the last n items in a ring buffer, so memory stays fixed however long the input is.",
+        "realWorld": [
+          "Log tailing and incident triage, 'last n events' panels in monitoring, and bounded history in shells and editors."
+        ],
+        "foundations": "A ring of size n with a write index modulo n holds exactly the last n items; reading from (count mod n) gives them oldest first."
+      },
+      "concepts": [
+        "shell-scripting",
+        "queues-and-ring-buffers"
+      ],
+      "covers": [
+        "tenth-line",
+        "valid-phone-numbers"
+      ]
+    },
+    {
+      "id": "months-across-to-rows",
+      "n": 238,
+      "title": "Months across, back to rows",
+      "alsoKnownAs": "Reshape Data: Melt",
+      "leetcode": "reshape-data-melt",
+      "difficulty": "medium",
+      "pattern": "data-wrangling",
+      "statement": [
+        "Write `meltRows(table)`: `table[0]` is the header (the first column names the id). Return `[id, column, value]` for every non-null value, in row order then column order."
+      ],
+      "examples": [
+        {
+          "input": "table = [[\"product\", \"Q1\", \"Q2\"], [\"umbrella\", 417, null], [\"sunscreen\", 120, 300]]",
+          "output": "[[\"umbrella\", \"Q1\", 417], [\"sunscreen\", \"Q1\", 120], [\"sunscreen\", \"Q2\", 300]]",
+          "explanation": "Two products × two quarters, one blank."
+        },
+        {
+          "input": "table = [[\"id\", \"a\"]]",
+          "output": "[]",
+          "explanation": "Only the header: no rows."
+        }
+      ],
+      "constraints": [
+        "1 ≤ table.length ≤ 10⁴",
+        "1 ≤ columns ≤ 100"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "meltRows",
+        "py": "melt_rows"
+      },
+      "params": [
+        "table"
+      ],
+      "argTypes": [
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function meltRows(table) {\n  \n}\n",
+        "py": "def melt_rows(table):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                [
+                  "product",
+                  "Q1",
+                  "Q2"
+                ],
+                [
+                  "umbrella",
+                  417,
+                  null
+                ],
+                [
+                  "sunscreen",
+                  120,
+                  300
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                "umbrella",
+                "Q1",
+                417
+              ],
+              [
+                "sunscreen",
+                "Q1",
+                120
+              ],
+              [
+                "sunscreen",
+                "Q2",
+                300
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  "id",
+                  "a"
+                ]
+              ]
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                [
+                  "k",
+                  "x",
+                  "y",
+                  "z"
+                ],
+                [
+                  "r1",
+                  null,
+                  null,
+                  3
+                ],
+                [
+                  "r2",
+                  1,
+                  2,
+                  null
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                "r1",
+                "z",
+                3
+              ],
+              [
+                "r2",
+                "x",
+                1
+              ],
+              [
+                "r2",
+                "y",
+                2
+              ]
+            ]
+          },
+          {
+            "args": [
+              [
+                [
+                  "city",
+                  "Jan"
+                ],
+                [
+                  "Oslo",
+                  -6
+                ],
+                [
+                  "Lima",
+                  24
+                ]
+              ]
+            ],
+            "expected": [
+              [
+                "Oslo",
+                "Jan",
+                -6
+              ],
+              [
+                "Lima",
+                "Jan",
+                24
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Walk the grid: for every data row and every value column, a non-blank cell becomes one long row (the row's id, the column's name from the header, the value). It's the inverse of a pivot."
+        ],
+        "time": "O(rows · columns)",
+        "space": "O(filled cells)",
+        "walk": [
+          {
+            "name": "One long row per filled cell",
+            "time": "O(rows · columns)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function meltRows(table) {\n  const [head, ...rows] = table, out = [];\n  for (const row of rows) for (let c = 1; c < head.length; c++) if (row[c] !== null) out.push([row[0], head[c], row[c]]);\n  return out;\n}\n",
+          "py": "def melt_rows(table):\n    head, rows = table[0], table[1:]\n    return [[row[0], head[c], row[c]] for row in rows for c in range(1, len(head)) if row[c] is not None]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Finance sends a 'wide' spreadsheet: a header row `[\"product\", \"Q1\", \"Q2\", …]` and one row per product with a sales figure per quarter (blank where nothing sold). The database wants it 'long': one `[product, quarter, sales]` row per filled cell."
+      ],
+      "teach": {
+        "learn": "Melting (wide → long) turns column names into data: each filled cell becomes a (row id, column, value) fact — the shape most databases and plotting tools want.",
+        "realWorld": [
+          "Loading spreadsheets into databases, tidy-data pipelines, and preparing charts that facet by a column."
+        ],
+        "foundations": "A wide table is a matrix indexed by (row, column); melting lists its non-null entries as triples. Pivoting those triples recovers the matrix."
+      },
+      "concepts": [
+        "data-wrangling",
+        "matrix-and-grids"
+      ],
+      "covers": [
+        "reshape-data-melt",
+        "reshape-data-pivot"
+      ]
+    },
+    {
+      "id": "stack-the-exports-then-label",
+      "n": 239,
+      "title": "Stack the exports, then label them",
+      "alsoKnownAs": "Reshape Data: Concatenate (+ a left join)",
+      "leetcode": "reshape-data-concatenate",
+      "difficulty": "easy",
+      "pattern": "data-wrangling",
+      "statement": [
+        "Write `stackAndLabel(a, b, regions)`: `regions` is a list of `{ store, region }`. Return `[store, amount, region]` for every row of `a` followed by every row of `b`."
+      ],
+      "examples": [
+        {
+          "input": "a = [{\"store\": 1, \"amount\": 10}], b = [{\"store\": 2, \"amount\": 5}, {\"store\": 9, \"amount\": 7}], regions = [{\"store\": 1, \"region\": \"North\"}, {\"store\": 2, \"region\": \"South\"}]",
+          "output": "[[1, 10, \"North\"], [2, 5, \"South\"], [9, 7, \"unknown\"]]",
+          "explanation": "Rows from a, then b; store 9 isn't in the lookup."
+        },
+        {
+          "input": "a = [], b = [], regions = []",
+          "output": "[]",
+          "explanation": "Nothing to stack."
+        }
+      ],
+      "constraints": [
+        "0 ≤ a.length, b.length ≤ 10⁵"
+      ],
+      "kind": "function",
+      "entry": {
+        "js": "stackAndLabel",
+        "py": "stack_and_label"
+      },
+      "params": [
+        "a",
+        "b",
+        "regions"
+      ],
+      "argTypes": [
+        "json",
+        "json",
+        "json"
+      ],
+      "returnType": "json",
+      "compare": "exact",
+      "starter": {
+        "js": "function stackAndLabel(a, b, regions) {\n  \n}\n",
+        "py": "def stack_and_label(a, b, regions):\n    pass\n"
+      },
+      "tests": {
+        "visible": [
+          {
+            "args": [
+              [
+                {
+                  "store": 1,
+                  "amount": 10
+                }
+              ],
+              [
+                {
+                  "store": 2,
+                  "amount": 5
+                },
+                {
+                  "store": 9,
+                  "amount": 7
+                }
+              ],
+              [
+                {
+                  "store": 1,
+                  "region": "North"
+                },
+                {
+                  "store": 2,
+                  "region": "South"
+                }
+              ]
+            ],
+            "expected": [
+              [
+                1,
+                10,
+                "North"
+              ],
+              [
+                2,
+                5,
+                "South"
+              ],
+              [
+                9,
+                7,
+                "unknown"
+              ]
+            ]
+          },
+          {
+            "args": [
+              [],
+              [],
+              []
+            ],
+            "expected": []
+          }
+        ],
+        "hidden": [
+          {
+            "args": [
+              [
+                {
+                  "store": 3,
+                  "amount": 1
+                },
+                {
+                  "store": 3,
+                  "amount": 2
+                }
+              ],
+              [],
+              [
+                {
+                  "store": 3,
+                  "region": "East"
+                }
+              ]
+            ],
+            "expected": [
+              [
+                3,
+                1,
+                "East"
+              ],
+              [
+                3,
+                2,
+                "East"
+              ]
+            ]
+          },
+          {
+            "args": [
+              [],
+              [
+                {
+                  "store": 4,
+                  "amount": 0
+                }
+              ],
+              []
+            ],
+            "expected": [
+              [
+                4,
+                0,
+                "unknown"
+              ]
+            ]
+          }
+        ]
+      },
+      "solution": {
+        "idea": [
+          "Concatenate keeps every row of both, in order. Then a left join adds the region: build a store → region map once, and look each row up, falling back to \"unknown\"."
+        ],
+        "time": "O(rows + regions)",
+        "space": "O(regions)",
+        "walk": [
+          {
+            "name": "Stack, then look up each store",
+            "time": "O(rows + regions)",
+            "line": ""
+          }
+        ],
+        "code": {
+          "js": "function stackAndLabel(a, b, regions) {\n  const region = new Map(regions.map((r) => [r.store, r.region]));\n  return [...a, ...b].map((r) => [r.store, r.amount, region.has(r.store) ? region.get(r.store) : \"unknown\"]);\n}\n",
+          "py": "def stack_and_label(a, b, regions):\n    region = {r[\"store\"]: r[\"region\"] for r in regions}\n    return [[r[\"store\"], r[\"amount\"], region.get(r[\"store\"], \"unknown\")] for r in a + b]\n"
+        }
+      },
+      "format": "scenario",
+      "scenario": [
+        "Two regional offices each export their sales as rows `{ store, amount }`. Head office stacks the two exports into one table, then labels each row with its store's region from a lookup table — stores missing from the lookup are labelled \"unknown\"."
+      ],
+      "teach": {
+        "learn": "Concatenation stacks tables with the same columns; a left join keeps every row of the left table and fills what the right one lacks with a default.",
+        "realWorld": [
+          "Combining regional or monthly exports, enriching events with lookup tables, and building reporting tables in ETL."
+        ],
+        "foundations": "A left join of R with S on key k returns every row of R, matched to S where possible and null (here \"unknown\") where not; with a hash on S it's linear."
+      },
+      "concepts": [
+        "data-wrangling",
+        "sql-and-databases"
+      ],
+      "covers": [
+        "reshape-data-concatenate",
+        "create-a-dataframe-from-list",
+        "select-data"
+      ]
+    }
+  ]
+}
