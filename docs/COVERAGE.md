@@ -22,41 +22,41 @@
 | `sql-and-databases` | Databases & storage | SQL and databases | #148, #149, #150, #151, #152, #153, #154, #155 | 310 / 310 | 🟢 covered |
 | `shell-scripting` | Operating systems & concurrency | Shell scripting | #156, #157, #158 | 4 / 4 | 🟡 3 items (3 scenario) |
 | `concurrency` | Operating systems & concurrency | Concurrency | #167, #168, #169 | 9 / 9 | 🟢 covered |
-| `topological-sort` | DSA | Topological sort | #39, #60, #115, #131, #143 | 43 / 43 | 🟢 covered |
-| `union-find` | DSA | Union-find | #42, #75, #132, #144 | 86 / 86 | 🟢 covered |
-| `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #44, #61, #133, #145 | 50 / 50 | 🟢 covered |
+| `topological-sort` | DSA | Topological sort | #60, #115, #131, #143, #206 | 43 / 43 | 🟢 covered |
+| `union-find` | DSA | Union-find | #75, #132, #144, #207 | 85 / 85 | 🟢 covered |
+| `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #61, #133, #145, #208 | 51 / 51 | 🟢 covered |
 | `network-flow-and-matching` | DSA | Network flow and matching | #74, #134, #141 | 11 / 11 | 🟢 covered |
 | `graph-structure` | DSA | Graph structure (components, bridges, cycles) | #73, #115, #135 | 13 / 13 | 🟢 covered |
-| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #31, #32, #76, #116, #136 | 110 / 110 | 🟢 covered |
-| `tries` | DSA | Tries | #29, #67, #94, #118 | 62 / 62 | 🟢 covered |
-| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #49, #50, #63, #117, #142 | 52 / 52 | 🟢 covered |
-| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #7, #8, #64, #91, #104, #107, #128 | 170 / 170 | 🟢 covered |
-| `queues-and-ring-buffers` | DSA | Queues and ring buffers | #9, #10, #57, #92, #108, #168, #169 | 46 / 46 | 🟢 covered |
-| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #27, #28, #61, #65, #66, #93, #119, #124, #145, #166 | 144 / 144 | 🟢 covered |
-| `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #25, #26, #77, #97, #120, #139 | 52 / 52 | 🟢 covered |
-| `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #13, #14, #78, #95, #121, #146 | 58 / 58 | 🟢 covered |
-| `designing-data-structures` | OOD / low-level design | Designing data structures | #55, #56, #79, #137, #146, #164, #165, #167, #169 | 47 / 47 | 🟢 covered |
+| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #76, #116, #136, #199, #200 | 109 / 109 | 🟢 covered |
+| `tries` | DSA | Tries | #67, #94, #118, #198 | 62 / 62 | 🟢 covered |
+| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #63, #117, #142, #212, #213 | 51 / 51 | 🟢 covered |
+| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #64, #91, #104, #107, #128, #176, #177 | 169 / 169 | 🟢 covered |
+| `queues-and-ring-buffers` | DSA | Queues and ring buffers | #57, #92, #108, #168, #169, #178, #179 | 46 / 46 | 🟢 covered |
+| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #61, #65, #66, #93, #119, #124, #145, #166, #196, #197 | 144 / 144 | 🟢 covered |
+| `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #77, #97, #120, #139, #194, #195 | 51 / 51 | 🟢 covered |
+| `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #78, #95, #121, #146, #182, #183 | 57 / 57 | 🟢 covered |
+| `designing-data-structures` | OOD / low-level design | Designing data structures | #79, #137, #146, #164, #165, #167, #169, #217, #218 | 47 / 47 | 🟢 covered |
 | `game-theory` | Math & probability | Game theory | #70, #106, #122 | 27 / 27 | 🟢 covered |
-| `backtracking` | DSA | Backtracking | #33, #34, #80, #118, #134, #138 | 99 / 99 | 🟢 covered |
-| `dynamic-programming` | DSA | Dynamic programming | #45, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164 | 537 / 537 | 🟢 covered |
-| `sliding-window` | DSA | Sliding window | #5, #6, #57, #89, #92, #109, #120, #151 | 120 / 120 | 🟢 covered |
-| `prefix-sums` | DSA | Prefix sums | #11, #12, #64, #84, #90, #127, #136 | 155 / 155 | 🟢 covered |
-| `two-pointers` | DSA | Two pointers | #3, #4, #64, #88, #95, #110 | 168 / 168 | 🟢 covered |
-| `binary-search` | DSA | Binary search | #15, #16, #79, #81, #98, #123 | 130 / 130 | 🟢 covered |
-| `intervals` | DSA | Intervals | #19, #20, #65, #100, #124 | 12 / 12 | 🟢 covered |
-| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #23, #24, #77, #82, #96, #125, #161, #162 | 125 / 125 | 🟢 covered |
-| `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #37, #58, #59, #73, #74, #115, #133, #141, #143 | 77 / 77 | 🟢 covered |
-| `divide-and-conquer` | DSA | Divide and conquer | #35, #36, #83, #114, #139 | 41 / 41 | 🟢 covered |
-| `greedy-algorithms` | DSA | Greedy algorithms | #47, #48, #84, #99, #108, #126 | 229 / 229 | 🟢 covered |
-| `bit-manipulation` | DSA | Bit manipulation | #21, #22, #85, #111, #138, #147 | 91 / 91 | 🟢 covered |
+| `backtracking` | DSA | Backtracking | #80, #118, #134, #138, #201, #202 | 100 / 100 | 🟢 covered |
+| `dynamic-programming` | DSA | Dynamic programming | #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164, #209 | 535 / 535 | 🟢 covered |
+| `sliding-window` | DSA | Sliding window | #57, #89, #92, #109, #120, #151, #174, #175 | 121 / 121 | 🟢 covered |
+| `prefix-sums` | DSA | Prefix sums | #64, #84, #90, #127, #136, #180, #181 | 157 / 157 | 🟢 covered |
+| `two-pointers` | DSA | Two pointers | #64, #88, #95, #110, #172, #173 | 166 / 166 | 🟢 covered |
+| `binary-search` | DSA | Binary search | #79, #81, #98, #123, #184, #185 | 130 / 130 | 🟢 covered |
+| `intervals` | DSA | Intervals | #65, #100, #124, #188, #189 | 16 / 16 | 🟢 covered |
+| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #77, #82, #96, #125, #161, #162, #192, #193 | 124 / 124 | 🟢 covered |
+| `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #58, #59, #73, #74, #115, #133, #141, #143, #205 | 77 / 77 | 🟢 covered |
+| `divide-and-conquer` | DSA | Divide and conquer | #83, #114, #139, #203, #204 | 42 / 42 | 🟢 covered |
+| `greedy-algorithms` | DSA | Greedy algorithms | #84, #99, #108, #126, #210, #211 | 231 / 231 | 🟢 covered |
+| `bit-manipulation` | DSA | Bit manipulation | #85, #111, #138, #147, #190, #191 | 91 / 91 | 🟢 covered |
 | `number-theory` | Math & probability | Number theory | #68, #86, #106, #112 | 60 / 60 | 🟢 covered |
 | `combinatorics-and-probability` | Math & probability | Combinatorics and probability | #69, #105, #127 | 29 / 29 | 🟢 covered |
-| `math-and-geometry` | Math & probability | Math and geometry | #53, #86, #103, #113 | 238 / 238 | 🟢 covered |
-| `sorting` | DSA | Sorting | #17, #18, #65, #66, #83, #88, #110, #124, #130, #149, #150, #156, #160, #163 | 88 / 88 | 🟢 covered |
+| `math-and-geometry` | Math & probability | Math and geometry | #86, #103, #113, #216 | 238 / 238 | 🟢 covered |
+| `sorting` | DSA | Sorting | #65, #66, #83, #88, #110, #124, #130, #149, #150, #156, #160, #163, #186, #187 | 85 / 85 | 🟢 covered |
 | `matrix-and-grids` | DSA | Matrices and grids | #58, #59, #69, #72, #101, #118, #128, #144, #145, #157 | 56 / 56 | 🟢 covered |
-| `simulation` | DSA | Simulation | #71, #99, #104, #107, #108, #113, #116, #129, #155, #166 | 69 / 69 | 🟢 covered |
-| `state-machines-and-parsing` | DSA | State machines and parsing | #51, #52, #71, #129, #140, #158 | 5 / 5 | 🟢 covered |
-| `arrays-and-hashing` | DSA | Arrays and hashing | #1, #2, #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163 | 356 / 356 | 🟢 covered |
+| `simulation` | DSA | Simulation | #71, #99, #104, #107, #108, #113, #116, #129, #155, #166 | 68 / 68 | 🟢 covered |
+| `state-machines-and-parsing` | DSA | State machines and parsing | #71, #129, #140, #158, #214, #215 | 7 / 7 | 🟢 covered |
+| `arrays-and-hashing` | DSA | Arrays and hashing | #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163, #170, #171 | 357 / 357 | 🟢 covered |
 | `data-wrangling` | Data | Data wrangling (data frames) | #159, #160 | 15 / 15 | 🟡 2 items (2 scenario) |
 | `functions-and-closures` | Language fundamentals | Functions, closures and objects | #161, #162, #163, #164, #165, #166 | 65 / 65 | 🟡 6 items (6 scenario) |
 <!-- /coverage:concepts -->
@@ -70,9 +70,9 @@
 |---|---|---|---|---|
 | Databases & storage | 1 | 1 | 8 | 310 / 310 |
 | Operating systems & concurrency | 2 | 2 | 6 | 13 / 13 |
-| DSA | 30 | 30 | 103 | 3255 / 3255 |
-| OOD / low-level design | 1 | 1 | 7 | 47 / 47 |
-| Math & probability | 4 | 4 | 11 | 354 / 354 |
+| DSA | 30 | 30 | 149 | 3255 / 3255 |
+| OOD / low-level design | 1 | 1 | 9 | 47 / 47 |
+| Math & probability | 4 | 4 | 12 | 354 / 354 |
 | Data | 1 | 1 | 2 | 15 / 15 |
 | Language fundamentals | 1 | 1 | 6 | 65 / 65 |
 | System design · distributed systems · operations · behavioural | — | — | — | the course library (§3c — not LeetCode-shaped) |
@@ -129,66 +129,66 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 ## 5 · draft items (the problems we serve)
 
 <!-- coverage:items -->
-169 items in 8 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent · v7 ✅ agent · v8 ✅ agent); 7 v1 items superseded by their scenario rewrite (listed, not served in the list).
+218 items in 9 batches (v1 ✅ owner · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent · v7 ✅ agent · v8 ✅ agent · v9 ✅ agent); 56 v1 items superseded by their scenario rewrite (listed, not served in the list).
 
 | # | draft id | Concepts | Diff | Primary reference | Covers | Format | Batch |
 |---|---|---|---|---|---|---|---|
-| 1 | `pair-sum-target` | `arrays-and-hashing` | easy | `two-sum` | 1 | v1 statement | v1 ✅ |
-| 2 | `group-anagrams` | `arrays-and-hashing` | medium | `group-anagrams` | 1 | v1 statement | v1 ✅ |
-| 3 | `reads-the-same` | `two-pointers` | easy | `valid-palindrome` | 1 | v1 statement | v1 ✅ |
-| 4 | `biggest-tank` | `two-pointers` | medium | `container-with-most-water` | 1 | v1 statement | v1 ✅ |
-| 5 | `best-day-to-sell` | `sliding-window` | easy | `best-time-to-buy-and-sell-stock` | 1 | v1 statement | v1 ✅ |
-| 6 | `longest-unique-run` | `sliding-window` | medium | `longest-substring-without-repeating-characters` | 1 | v1 statement | v1 ✅ |
-| 7 | `balanced-brackets` | `stacks-and-monotonic-stacks` | easy | `valid-parentheses` | 1 | v1 statement | v1 ✅ |
-| 8 | `warmer-days` | `stacks-and-monotonic-stacks` | medium | `daily-temperatures` | 1 | v1 statement | v1 ✅ |
-| 9 | `ticket-line` | `queues-and-ring-buffers` | easy | `time-needed-to-buy-tickets` | 1 | v1 statement | v1 ✅ |
-| 10 | `ring-buffer` | `queues-and-ring-buffers` | medium | `design-circular-queue` | 1 | v1 statement | v1 ✅ |
-| 11 | `range-totals` | `prefix-sums` | easy | `range-sum-query-immutable` | 1 | v1 statement | v1 ✅ |
-| 12 | `runs-adding-to-k` | `prefix-sums` | medium | `subarray-sum-equals-k` | 1 | v1 statement | v1 ✅ |
-| 13 | `turn-a-chain-around` | `linked-lists-and-fast-slow-pointers` | easy | `reverse-linked-list` | 1 | v1 statement | v1 ✅ |
-| 14 | `drop-from-the-end` | `linked-lists-and-fast-slow-pointers` | medium | `remove-nth-node-from-end-of-list` | 1 | v1 statement | v1 ✅ |
-| 15 | `find-in-sorted` | `binary-search` | easy | `binary-search` | 1 | v1 statement | v1 ✅ |
-| 16 | `smallest-after-a-turn` | `binary-search` | medium | `find-minimum-in-rotated-sorted-array` | 1 | v1 statement | v1 ✅ |
-| 17 | `squares-in-order` | `sorting` | easy | `squares-of-a-sorted-array` | 1 | v1 statement | v1 ✅ |
-| 18 | `kth-largest` | `sorting` | medium | `kth-largest-element-in-an-array` | 1 | v1 statement | v1 ✅ |
-| 19 | `no-clashes` | `intervals` | easy | `meeting-rooms` | 1 | v1 statement | v1 ✅ |
-| 20 | `merge-overlaps` | `intervals` | medium | `merge-intervals` | 1 | v1 statement | v1 ✅ |
-| 21 | `the-odd-one-out` | `bit-manipulation` | easy | `single-number` | 1 | v1 statement | v1 ✅ |
-| 22 | `the-one-not-in-three` | `bit-manipulation` | medium | `single-number-ii` | 1 | v1 statement | v1 ✅ |
-| 23 | `how-deep` | `trees-and-tree-traversal` | easy | `maximum-depth-of-binary-tree` | 1 | v1 statement | v1 ✅ |
-| 24 | `level-by-level` | `trees-and-tree-traversal` | medium | `binary-tree-level-order-traversal` | 1 | v1 statement | v1 ✅ |
-| 25 | `bst-range-total` | `binary-search-trees-and-balanced-trees` | easy | `range-sum-of-bst` | 1 | v1 statement | v1 ✅ |
-| 26 | `is-a-search-tree` | `binary-search-trees-and-balanced-trees` | medium | `validate-binary-search-tree` | 1 | v1 statement | v1 ✅ |
-| 27 | `smash-the-stones` | `heaps-and-priority-queues` | easy | `last-stone-weight` | 1 | v1 statement | v1 ✅ |
-| 28 | `nearest-points` | `heaps-and-priority-queues` | medium | `k-closest-points-to-origin` | 1 | v1 statement | v1 ✅ |
-| 29 | `shared-start` | `tries` | easy | `longest-common-prefix` | 1 | v1 statement | v1 ✅ |
+| 1 | `pair-sum-target` → `two-receipts-one-refund` | `arrays-and-hashing` | easy | `two-sum` | 1 | v1 statement | v1 ✅ |
+| 2 | `group-anagrams` → `same-letters-same-bin` | `arrays-and-hashing` | medium | `group-anagrams` | 1 | v1 statement | v1 ✅ |
+| 3 | `reads-the-same` → `license-plate-mirror` | `two-pointers` | easy | `valid-palindrome` | 1 | v1 statement | v1 ✅ |
+| 4 | `biggest-tank` → `two-walls-most-water` | `two-pointers` | medium | `container-with-most-water` | 1 | v1 statement | v1 ✅ |
+| 5 | `best-day-to-sell` → `buy-low-sell-later` | `sliding-window` | easy | `best-time-to-buy-and-sell-stock` | 1 | v1 statement | v1 ✅ |
+| 6 | `longest-unique-run` → `longest-run-without-repeats` | `sliding-window` | medium | `longest-substring-without-repeating-characters` | 1 | v1 statement | v1 ✅ |
+| 7 | `balanced-brackets` → `brackets-that-close` | `stacks-and-monotonic-stacks` | easy | `valid-parentheses` | 1 | v1 statement | v1 ✅ |
+| 8 | `warmer-days` → `days-until-warmer` | `stacks-and-monotonic-stacks` | medium | `daily-temperatures` | 1 | v1 statement | v1 ✅ |
+| 9 | `ticket-line` → `the-ticket-counter` | `queues-and-ring-buffers` | easy | `time-needed-to-buy-tickets` | 1 | v1 statement | v1 ✅ |
+| 10 | `ring-buffer` → `the-fixed-size-sensor-buffer` | `queues-and-ring-buffers` | medium | `design-circular-queue` | 1 | v1 statement | v1 ✅ |
+| 11 | `range-totals` → `totals-between-two-dates` | `prefix-sums` | easy | `range-sum-query-immutable` | 1 | v1 statement | v1 ✅ |
+| 12 | `runs-adding-to-k` → `stretches-that-hit-the-target` | `prefix-sums` | medium | `subarray-sum-equals-k` | 1 | v1 statement | v1 ✅ |
+| 13 | `turn-a-chain-around` → `play-the-chain-backwards` | `linked-lists-and-fast-slow-pointers` | easy | `reverse-linked-list` | 1 | v1 statement | v1 ✅ |
+| 14 | `drop-from-the-end` → `remove-the-nth-from-last` | `linked-lists-and-fast-slow-pointers` | medium | `remove-nth-node-from-end-of-list` | 1 | v1 statement | v1 ✅ |
+| 15 | `find-in-sorted` → `find-the-booking` | `binary-search` | easy | `binary-search` | 1 | v1 statement | v1 ✅ |
+| 16 | `smallest-after-a-turn` → `the-rotated-schedule` | `binary-search` | medium | `find-minimum-in-rotated-sorted-array` | 1 | v1 statement | v1 ✅ |
+| 17 | `squares-in-order` → `square-the-readings` | `sorting` | easy | `squares-of-a-sorted-array` | 1 | v1 statement | v1 ✅ |
+| 18 | `kth-largest` → `the-kth-best-score` | `sorting` | medium | `kth-largest-element-in-an-array` | 1 | v1 statement | v1 ✅ |
+| 19 | `no-clashes` → `can-one-person-attend` | `intervals` | easy | `meeting-rooms` | 1 | v1 statement | v1 ✅ |
+| 20 | `merge-overlaps` → `merge-the-busy-times` | `intervals` | medium | `merge-intervals` | 1 | v1 statement | v1 ✅ |
+| 21 | `the-odd-one-out` → `the-unpaired-sock` | `bit-manipulation` | easy | `single-number` | 1 | v1 statement | v1 ✅ |
+| 22 | `the-one-not-in-three` → `the-odd-one-in-threes` | `bit-manipulation` | medium | `single-number-ii` | 1 | v1 statement | v1 ✅ |
+| 23 | `how-deep` → `how-deep-the-chart-goes` | `trees-and-tree-traversal` | easy | `maximum-depth-of-binary-tree` | 1 | v1 statement | v1 ✅ |
+| 24 | `level-by-level` → `the-chart-row-by-row` | `trees-and-tree-traversal` | medium | `binary-tree-level-order-traversal` | 1 | v1 statement | v1 ✅ |
+| 25 | `bst-range-total` → `rent-between-two-numbers` | `binary-search-trees-and-balanced-trees` | easy | `range-sum-of-bst` | 1 | v1 statement | v1 ✅ |
+| 26 | `is-a-search-tree` → `is-the-index-in-order` | `binary-search-trees-and-balanced-trees` | medium | `validate-binary-search-tree` | 1 | v1 statement | v1 ✅ |
+| 27 | `smash-the-stones` → `the-last-block-standing` | `heaps-and-priority-queues` | easy | `last-stone-weight` | 1 | v1 statement | v1 ✅ |
+| 28 | `nearest-points` → `the-nearest-shops` | `heaps-and-priority-queues` | medium | `k-closest-points-to-origin` | 1 | v1 statement | v1 ✅ |
+| 29 | `shared-start` → `the-shared-start` | `tries` | easy | `longest-common-prefix` | 1 | v1 statement | v1 ✅ |
 | 30 | `word-tree` → `names-starting-with` | `tries` | medium | `implement-trie-prefix-tree` | 1 | v1 statement | v1 ✅ |
-| 31 | `running-totals` | `segment-trees-and-fenwick-trees` | easy | `running-sum-of-1d-array` | 1 | v1 statement | v1 ✅ |
-| 32 | `changing-range-totals` | `segment-trees-and-fenwick-trees` | medium | `range-sum-query-mutable` | 1 | v1 statement | v1 ✅ |
-| 33 | `root-to-leaf-paths` | `backtracking` | easy | `binary-tree-paths` | 1 | v1 statement | v1 ✅ |
-| 34 | `every-subset` | `backtracking` | medium | `subsets` | 1 | v1 statement | v1 ✅ |
-| 35 | `the-majority` | `divide-and-conquer` | easy | `majority-element` | 1 | v1 statement | v1 ✅ |
-| 36 | `raise-to-a-power` | `divide-and-conquer` | medium | `powx-n` | 1 | v1 statement | v1 ✅ |
-| 37 | `fill-a-region` | `graphs-bfs-and-dfs` | easy | `flood-fill` | 1 | v1 statement | v1 ✅ |
+| 31 | `running-totals` → `the-running-total` | `segment-trees-and-fenwick-trees` | easy | `running-sum-of-1d-array` | 1 | v1 statement | v1 ✅ |
+| 32 | `changing-range-totals` → `totals-that-keep-changing` | `segment-trees-and-fenwick-trees` | medium | `range-sum-query-mutable` | 1 | v1 statement | v1 ✅ |
+| 33 | `root-to-leaf-paths` → `every-route-down-the-chart` | `backtracking` | easy | `binary-tree-paths` | 1 | v1 statement | v1 ✅ |
+| 34 | `every-subset` → `every-combination-of-toppings` | `backtracking` | medium | `subsets` | 1 | v1 statement | v1 ✅ |
+| 35 | `the-majority` → `the-winning-vote` | `divide-and-conquer` | easy | `majority-element` | 1 | v1 statement | v1 ✅ |
+| 36 | `raise-to-a-power` → `compound-growth` | `divide-and-conquer` | medium | `powx-n` | 1 | v1 statement | v1 ✅ |
+| 37 | `fill-a-region` → `paint-bucket` | `graphs-bfs-and-dfs` | easy | `flood-fill` | 1 | v1 statement | v1 ✅ |
 | 38 | `count-the-islands` → `dry-land-after-the-flood` | `graphs-bfs-and-dfs` | medium | `number-of-islands` | 1 | v1 statement | v1 ✅ |
-| 39 | `the-trusted-one` | `topological-sort` | easy | `find-the-town-judge` | 1 | v1 statement | v1 ✅ |
+| 39 | `the-trusted-one` → `who-everyone-trusts` | `topological-sort` | easy | `find-the-town-judge` | 1 | v1 statement | v1 ✅ |
 | 40 | `course-order` → `deploy-order` | `topological-sort` | medium | `course-schedule-ii` | 1 | v1 statement | v1 ✅ |
 | 41 | `is-there-a-path` → `in-the-same-group` | `union-find` | easy | `find-if-path-exists-in-graph` | 1 | v1 statement | v1 ✅ |
-| 42 | `the-extra-edge` | `union-find` | medium | `redundant-connection` | 1 | v1 statement | v1 ✅ |
+| 42 | `the-extra-edge` → `the-extra-cable` | `union-find` | medium | `redundant-connection` | 1 | v1 statement | v1 ✅ |
 | 43 | `signal-delay` → `cheapest-delivery` | `shortest-paths-and-spanning-trees` | medium | `network-delay-time` | 1 | v1 statement | v1 ✅ |
-| 44 | `cheapest-wiring` | `shortest-paths-and-spanning-trees` | medium | `min-cost-to-connect-all-points` | 1 | v1 statement | v1 ✅ |
-| 45 | `one-or-two-steps` | `dynamic-programming` | easy | `climbing-stairs` | 1 | v1 statement | v1 ✅ |
+| 44 | `cheapest-wiring` → `wire-up-the-stalls` | `shortest-paths-and-spanning-trees` | medium | `min-cost-to-connect-all-points` | 1 | v1 statement | v1 ✅ |
+| 45 | `one-or-two-steps` → `ways-up-the-stairs` | `dynamic-programming` | easy | `climbing-stairs` | 1 | v1 statement | v1 ✅ |
 | 46 | `make-change` → `fewest-coins-for-change` | `dynamic-programming` | medium | `coin-change` | 1 | v1 statement | v1 ✅ |
-| 47 | `hand-out-snacks` | `greedy-algorithms` | easy | `assign-cookies` | 1 | v1 statement | v1 ✅ |
-| 48 | `best-run-total` | `greedy-algorithms` | medium | `maximum-subarray` | 1 | v1 statement | v1 ✅ |
-| 49 | `first-match` | `string-matching-and-rolling-hashes` | easy | `find-the-index-of-the-first-occurrence-in-a-string` | 1 | v1 statement | v1 ✅ |
-| 50 | `repeated-ten-letters` | `string-matching-and-rolling-hashes` | medium | `repeated-dna-sequences` | 1 | v1 statement | v1 ✅ |
-| 51 | `back-where-you-started` | `state-machines-and-parsing` | easy | `robot-return-to-origin` | 1 | v1 statement | v1 ✅ |
-| 52 | `read-a-number` | `state-machines-and-parsing` | medium | `string-to-integer-atoi` | 1 | v1 statement | v1 ✅ |
-| 53 | `happy-numbers` | `math-and-geometry` | easy | `happy-number` | 1 | v1 statement | v1 ✅ |
+| 47 | `hand-out-snacks` → `snacks-for-the-kids` | `greedy-algorithms` | easy | `assign-cookies` | 1 | v1 statement | v1 ✅ |
+| 48 | `best-run-total` → `the-best-stretch-of-results` | `greedy-algorithms` | medium | `maximum-subarray` | 1 | v1 statement | v1 ✅ |
+| 49 | `first-match` → `find-the-phrase` | `string-matching-and-rolling-hashes` | easy | `find-the-index-of-the-first-occurrence-in-a-string` | 1 | v1 statement | v1 ✅ |
+| 50 | `repeated-ten-letters` → `repeated-gene-fragments` | `string-matching-and-rolling-hashes` | medium | `repeated-dna-sequences` | 1 | v1 statement | v1 ✅ |
+| 51 | `back-where-you-started` → `back-to-the-dock` | `state-machines-and-parsing` | easy | `robot-return-to-origin` | 1 | v1 statement | v1 ✅ |
+| 52 | `read-a-number` → `read-the-quantity-field` | `state-machines-and-parsing` | medium | `string-to-integer-atoi` | 1 | v1 statement | v1 ✅ |
+| 53 | `happy-numbers` → `the-digit-square-game` | `math-and-geometry` | easy | `happy-number` | 1 | v1 statement | v1 ✅ |
 | 54 | `spiral-read` → `spiral-label-printer` | `math-and-geometry` | medium | `spiral-matrix` | 1 | v1 statement | v1 ✅ |
-| 55 | `a-set-of-your-own` | `designing-data-structures` | easy | `design-hashset` | 1 | v1 statement | v1 ✅ |
-| 56 | `least-recently-used` | `designing-data-structures` | medium | `lru-cache` | 1 | v1 statement | v1 ✅ |
+| 55 | `a-set-of-your-own` → `the-badge-register` | `designing-data-structures` | easy | `design-hashset` | 1 | v1 statement | v1 ✅ |
+| 56 | `least-recently-used` → `the-photo-thumbnail-cache` | `designing-data-structures` | medium | `lru-cache` | 1 | v1 statement | v1 ✅ |
 | 57 | `worst-delay-each-hour` | `queues-and-ring-buffers` `sliding-window` | hard | `sliding-window-maximum` | 3 | scenario | v2 ✅ |
 | 58 | `warehouse-robot` | `graphs-bfs-and-dfs` `matrix-and-grids` | medium | `shortest-path-in-binary-matrix` | 5 | scenario | v2 ✅ |
 | 59 | `dry-land-after-the-flood` | `graphs-bfs-and-dfs` `matrix-and-grids` | medium | `number-of-islands` | 6 | scenario | v2 ✅ |
@@ -302,6 +302,55 @@ Skills = the Atlas patterns (§1's "Skill" column) today; résumé / posting ski
 | 167 | `stages-in-order` | `concurrency` `designing-data-structures` | easy | `print-in-order` | 5 | scenario | v8 ✅ |
 | 168 | `two-and-one-make-water` | `concurrency` `queues-and-ring-buffers` | medium | `building-h2o` | 2 | scenario | v8 ✅ |
 | 169 | `a-queue-that-makes-you-wait` | `concurrency` `queues-and-ring-buffers` `designing-data-structures` | hard | `design-bounded-blocking-queue` | 2 | scenario | v8 ✅ |
+| 170 | `two-receipts-one-refund` | `arrays-and-hashing` | easy | `two-sum` | 4 | scenario | v9 ✅ |
+| 171 | `same-letters-same-bin` | `arrays-and-hashing` | medium | `group-anagrams` | 3 | scenario | v9 ✅ |
+| 172 | `license-plate-mirror` | `two-pointers` | easy | `valid-palindrome` | 3 | scenario | v9 ✅ |
+| 173 | `two-walls-most-water` | `two-pointers` | medium | `container-with-most-water` | 2 | scenario | v9 ✅ |
+| 174 | `buy-low-sell-later` | `sliding-window` | easy | `best-time-to-buy-and-sell-stock` | 2 | scenario | v9 ✅ |
+| 175 | `longest-run-without-repeats` | `sliding-window` | medium | `longest-substring-without-repeating-characters` | 3 | scenario | v9 ✅ |
+| 176 | `brackets-that-close` | `stacks-and-monotonic-stacks` | easy | `valid-parentheses` | 3 | scenario | v9 ✅ |
+| 177 | `days-until-warmer` | `stacks-and-monotonic-stacks` | medium | `daily-temperatures` | 3 | scenario | v9 ✅ |
+| 178 | `the-ticket-counter` | `queues-and-ring-buffers` | easy | `time-needed-to-buy-tickets` | 2 | scenario | v9 ✅ |
+| 179 | `the-fixed-size-sensor-buffer` | `queues-and-ring-buffers` | medium | `design-circular-queue` | 2 | scenario | v9 ✅ |
+| 180 | `totals-between-two-dates` | `prefix-sums` | easy | `range-sum-query-immutable` | 3 | scenario | v9 ✅ |
+| 181 | `stretches-that-hit-the-target` | `prefix-sums` | medium | `subarray-sum-equals-k` | 3 | scenario | v9 ✅ |
+| 182 | `play-the-chain-backwards` | `linked-lists-and-fast-slow-pointers` | easy | `reverse-linked-list` | 3 | scenario | v9 ✅ |
+| 183 | `remove-the-nth-from-last` | `linked-lists-and-fast-slow-pointers` | medium | `remove-nth-node-from-end-of-list` | 3 | scenario | v9 ✅ |
+| 184 | `find-the-booking` | `binary-search` | easy | `binary-search` | 3 | scenario | v9 ✅ |
+| 185 | `the-rotated-schedule` | `binary-search` | medium | `find-minimum-in-rotated-sorted-array` | 3 | scenario | v9 ✅ |
+| 186 | `square-the-readings` | `sorting` | easy | `squares-of-a-sorted-array` | 2 | scenario | v9 ✅ |
+| 187 | `the-kth-best-score` | `sorting` | medium | `kth-largest-element-in-an-array` | 3 | scenario | v9 ✅ |
+| 188 | `can-one-person-attend` | `intervals` | easy | `meeting-rooms` | 3 | scenario | v9 ✅ |
+| 189 | `merge-the-busy-times` | `intervals` | medium | `merge-intervals` | 3 | scenario | v9 ✅ |
+| 190 | `the-unpaired-sock` | `bit-manipulation` | easy | `single-number` | 3 | scenario | v9 ✅ |
+| 191 | `the-odd-one-in-threes` | `bit-manipulation` | medium | `single-number-ii` | 2 | scenario | v9 ✅ |
+| 192 | `how-deep-the-chart-goes` | `trees-and-tree-traversal` | easy | `maximum-depth-of-binary-tree` | 3 | scenario | v9 ✅ |
+| 193 | `the-chart-row-by-row` | `trees-and-tree-traversal` | medium | `binary-tree-level-order-traversal` | 3 | scenario | v9 ✅ |
+| 194 | `rent-between-two-numbers` | `binary-search-trees-and-balanced-trees` | easy | `range-sum-of-bst` | 3 | scenario | v9 ✅ |
+| 195 | `is-the-index-in-order` | `binary-search-trees-and-balanced-trees` | medium | `validate-binary-search-tree` | 2 | scenario | v9 ✅ |
+| 196 | `the-last-block-standing` | `heaps-and-priority-queues` | easy | `last-stone-weight` | 2 | scenario | v9 ✅ |
+| 197 | `the-nearest-shops` | `heaps-and-priority-queues` | medium | `k-closest-points-to-origin` | 2 | scenario | v9 ✅ |
+| 198 | `the-shared-start` | `tries` | easy | `longest-common-prefix` | 2 | scenario | v9 ✅ |
+| 199 | `the-running-total` | `segment-trees-and-fenwick-trees` | easy | `running-sum-of-1d-array` | 2 | scenario | v9 ✅ |
+| 200 | `totals-that-keep-changing` | `segment-trees-and-fenwick-trees` | medium | `range-sum-query-mutable` | 2 | scenario | v9 ✅ |
+| 201 | `every-route-down-the-chart` | `backtracking` | easy | `binary-tree-paths` | 3 | scenario | v9 ✅ |
+| 202 | `every-combination-of-toppings` | `backtracking` | medium | `subsets` | 3 | scenario | v9 ✅ |
+| 203 | `the-winning-vote` | `divide-and-conquer` | easy | `majority-element` | 2 | scenario | v9 ✅ |
+| 204 | `compound-growth` | `divide-and-conquer` | medium | `powx-n` | 2 | scenario | v9 ✅ |
+| 205 | `paint-bucket` | `graphs-bfs-and-dfs` | easy | `flood-fill` | 3 | scenario | v9 ✅ |
+| 206 | `who-everyone-trusts` | `topological-sort` | easy | `find-the-town-judge` | 2 | scenario | v9 ✅ |
+| 207 | `the-extra-cable` | `union-find` | medium | `redundant-connection` | 2 | scenario | v9 ✅ |
+| 208 | `wire-up-the-stalls` | `shortest-paths-and-spanning-trees` | medium | `min-cost-to-connect-all-points` | 2 | scenario | v9 ✅ |
+| 209 | `ways-up-the-stairs` | `dynamic-programming` | easy | `climbing-stairs` | 3 | scenario | v9 ✅ |
+| 210 | `snacks-for-the-kids` | `greedy-algorithms` | easy | `assign-cookies` | 2 | scenario | v9 ✅ |
+| 211 | `the-best-stretch-of-results` | `greedy-algorithms` | medium | `maximum-subarray` | 3 | scenario | v9 ✅ |
+| 212 | `find-the-phrase` | `string-matching-and-rolling-hashes` | easy | `find-the-index-of-the-first-occurrence-in-a-string` | 2 | scenario | v9 ✅ |
+| 213 | `repeated-gene-fragments` | `string-matching-and-rolling-hashes` | medium | `repeated-dna-sequences` | 2 | scenario | v9 ✅ |
+| 214 | `back-to-the-dock` | `state-machines-and-parsing` | easy | `robot-return-to-origin` | 2 | scenario | v9 ✅ |
+| 215 | `read-the-quantity-field` | `state-machines-and-parsing` | medium | `string-to-integer-atoi` | 2 | scenario | v9 ✅ |
+| 216 | `the-digit-square-game` | `math-and-geometry` | easy | `happy-number` | 2 | scenario | v9 ✅ |
+| 217 | `the-badge-register` | `designing-data-structures` | easy | `design-hashset` | 2 | scenario | v9 ✅ |
+| 218 | `the-photo-thumbnail-cache` | `designing-data-structures` | medium | `lru-cache` | 2 | scenario | v9 ✅ |
 <!-- /coverage:items -->
 
 ## 6 · The full LeetCode reference set (the coverage checklist)
@@ -313,8 +362,8 @@ The LeetCode problems are the **reference list** that every concept and variant 
 |---|---|
 | Reference problems in the snapshot | 4128 (fetched 2026-12-01; 792 Premium; 3563 with a walkccc reference) |
 | Landed on a draft item | 4059 (98.3 %) |
-| …named directly by an item's `covers` | 401 |
-| …landed on a scenario-format item | 4010 (97.1 %) |
+| …named directly by an item's `covers` | 454 |
+| …landed on a scenario-format item | 4059 (98.3 %) |
 | Gaps (concept has no served item) | 69 — `untagged` 69 |
 | By difficulty (landed / total) | easy 964 / 979 · medium 2121 / 2154 · hard 974 / 995 |
 
@@ -343,3 +392,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run, batch v6)** — the last missing rungs, 17 scenario items: easy — where the trip ends (topological) · in the same group? (union-find) · fewest hops between stations (shortest paths + BFS) · can everyone get a shift? (matching) · the hub airport (graph structure) · how many scored lower (Fenwick / counting) · the car-park barrier (design) · times on the LED clock (backtracking) · hang a sorted list evenly (divide and conquer) · capitals done right (state machines); medium — the most water through the pipes (max flow) · repeat the pattern until it fits (KMP); hard — an unknown alphabet (topological) · islands as the tide drops (union-find) · wading across at low water (bottleneck shortest path) · a cache that keeps the favourites (LFU design) · the smallest team for the job (bitmask DP); agent-approved (147 items, every JS + Python solution passes). **🟢 all 35 runnable concepts are covered at easy + medium + hard.** On a scenario item: 3,569 → 3,607 (87.4 %). The remaining gaps are the course-taught concepts (SQL 310, concurrency 9, shell 4) and 149 untagged references.
 - **12-02 (47s coverage run, batch v7)** — the gaps, 19 scenario items. The runner has no database, shell or event loop, so each item is the idea in code: **SQL** (8 — customers who never bought · the n-th highest pay · the top earners in each team (hard) · three in a row on the log · managers with big teams · one row per email · warmer than yesterday · swap neighbouring seats), **shell** (3 — word counts · transpose · phone-number lines), **data wrangling**, the untagged pandas set (2 — clean the signup export · cities across, months down), **functions, closures and objects**, the untagged JavaScript set (6 — unpack nested boxes · the same settings file · merge two exports by id · remember the answers · a cache with an expiry · at most n downloads at once, timers and promises on an explicit clock). Tables arrive as row objects; answers are plain lists, so a correct answer never fails on key order. `concepts.json`: SQL and shell are runnable now (the syntax still taught by a course); + `data-wrangling`, `functions-and-closures` (untagged on LeetCode — landed through each item's `covers`). Agent-approved (166 items, every JS + Python solution passes). Landed 3,656 → 4,050 (98.1 %); on a scenario item 3,607 → 4,001 (96.9 %); gaps 472 → 78 (concurrency 9 — the runner is single-threaded — and 69 untagged, mostly 2025–26 problems LeetCode hasn't tagged yet).
 - **12-02 (47s coverage run, batch v8)** — concurrency on an explicit scheduler (the runner is single-threaded; each item decides who may proceed and who waits, as a lock / semaphore / condition variable would): stages in order (easy, a chain of signals) · two and one make water (medium, counting semaphores + a barrier) · a queue that makes you wait (hard, the bounded blocking queue with FIFO wake-ups, a ticket per consumer); agent-approved. `concurrency` is runnable now. Landed 4,050 → 4,059 (98.3 %); on a scenario item 4,010 (97.1 %); **the 69 gaps left are all untagged 2025–26 problems** (titles only in the snapshot — their statements aren't known here, so no honest item can be written for them yet; re-fetch the index when LeetCode tags them, and they land on their concept's items automatically).
+- **12-02 (47s coverage run, batch v9)** — the scenario REWRITES of the 49 v1 problems still in the 47q statement format (overlays in `scripts/playground/problemsJ.mjs`: each keeps its v1 function, tests and solutions and adds a scenario that never names the idea, what it teaches, where it's used, its foundations and its covered references; the two v1 tasks that named the idea were reworded). Each supersedes its v1 twin (all 56 v1 items now superseded; their addresses still open). Agent-approved (218 items in 9 batches; every JS + Python solution passes). **Every one of the 4,059 landed references now lands on a scenario-format item** (4,059 / 4,128 = 98.3 %; direct `covers` 454).

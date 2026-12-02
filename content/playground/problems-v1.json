@@ -172,7 +172,8 @@
       ],
       "covers": [
         "two-sum"
-      ]
+      ],
+      "supersededBy": "two-receipts-one-refund"
     },
     {
       "id": "group-anagrams",
@@ -347,7 +348,8 @@
       ],
       "covers": [
         "group-anagrams"
-      ]
+      ],
+      "supersededBy": "same-letters-same-bin"
     },
     {
       "id": "reads-the-same",
@@ -465,7 +467,8 @@
       ],
       "covers": [
         "valid-palindrome"
-      ]
+      ],
+      "supersededBy": "license-plate-mirror"
     },
     {
       "id": "biggest-tank",
@@ -621,7 +624,8 @@
       ],
       "covers": [
         "container-with-most-water"
-      ]
+      ],
+      "supersededBy": "two-walls-most-water"
     },
     {
       "id": "best-day-to-sell",
@@ -765,7 +769,8 @@
       ],
       "covers": [
         "best-time-to-buy-and-sell-stock"
-      ]
+      ],
+      "supersededBy": "buy-low-sell-later"
     },
     {
       "id": "longest-unique-run",
@@ -888,7 +893,8 @@
       ],
       "covers": [
         "longest-substring-without-repeating-characters"
-      ]
+      ],
+      "supersededBy": "longest-run-without-repeats"
     },
     {
       "id": "balanced-brackets",
@@ -1012,7 +1018,8 @@
       ],
       "covers": [
         "valid-parentheses"
-      ]
+      ],
+      "supersededBy": "brackets-that-close"
     },
     {
       "id": "warmer-days",
@@ -1178,7 +1185,8 @@
       ],
       "covers": [
         "daily-temperatures"
-      ]
+      ],
+      "supersededBy": "days-until-warmer"
     },
     {
       "id": "ticket-line",
@@ -1317,7 +1325,8 @@
       ],
       "covers": [
         "time-needed-to-buy-tickets"
-      ]
+      ],
+      "supersededBy": "the-ticket-counter"
     },
     {
       "id": "ring-buffer",
@@ -1540,7 +1549,8 @@
       ],
       "covers": [
         "design-circular-queue"
-      ]
+      ],
+      "supersededBy": "the-fixed-size-sensor-buffer"
     },
     {
       "id": "range-totals",
@@ -1739,7 +1749,8 @@
       ],
       "covers": [
         "range-sum-query-immutable"
-      ]
+      ],
+      "supersededBy": "totals-between-two-dates"
     },
     {
       "id": "runs-adding-to-k",
@@ -1892,7 +1903,8 @@
       ],
       "covers": [
         "subarray-sum-equals-k"
-      ]
+      ],
+      "supersededBy": "stretches-that-hit-the-target"
     },
     {
       "id": "turn-a-chain-around",
@@ -2032,7 +2044,8 @@
       ],
       "covers": [
         "reverse-linked-list"
-      ]
+      ],
+      "supersededBy": "play-the-chain-backwards"
     },
     {
       "id": "drop-from-the-end",
@@ -2180,7 +2193,8 @@
       ],
       "covers": [
         "remove-nth-node-from-end-of-list"
-      ]
+      ],
+      "supersededBy": "remove-the-nth-from-last"
     },
     {
       "id": "find-in-sorted",
@@ -2336,7 +2350,8 @@
       ],
       "covers": [
         "binary-search"
-      ]
+      ],
+      "supersededBy": "find-the-booking"
     },
     {
       "id": "smallest-after-a-turn",
@@ -2483,7 +2498,8 @@
       ],
       "covers": [
         "find-minimum-in-rotated-sorted-array"
-      ]
+      ],
+      "supersededBy": "the-rotated-schedule"
     },
     {
       "id": "squares-in-order",
@@ -2636,7 +2652,8 @@
       ],
       "covers": [
         "squares-of-a-sorted-array"
-      ]
+      ],
+      "supersededBy": "square-the-readings"
     },
     {
       "id": "kth-largest",
@@ -2793,7 +2810,8 @@
       ],
       "covers": [
         "kth-largest-element-in-an-array"
-      ]
+      ],
+      "supersededBy": "the-kth-best-score"
     },
     {
       "id": "no-clashes",
@@ -2959,7 +2977,8 @@
       ],
       "covers": [
         "meeting-rooms"
-      ]
+      ],
+      "supersededBy": "can-one-person-attend"
     },
     {
       "id": "merge-overlaps",
@@ -3163,7 +3182,8 @@
       ],
       "covers": [
         "merge-intervals"
-      ]
+      ],
+      "supersededBy": "merge-the-busy-times"
     },
     {
       "id": "the-odd-one-out",
@@ -3293,7 +3313,8 @@
       ],
       "covers": [
         "single-number"
-      ]
+      ],
+      "supersededBy": "the-unpaired-sock"
     },
     {
       "id": "the-one-not-in-three",
@@ -3429,7 +3450,8 @@
       ],
       "covers": [
         "single-number-ii"
-      ]
+      ],
+      "supersededBy": "the-odd-one-in-threes"
     },
     {
       "id": "how-deep",
@@ -3561,7 +3583,8 @@
       ],
       "covers": [
         "maximum-depth-of-binary-tree"
-      ]
+      ],
+      "supersededBy": "how-deep-the-chart-goes"
     },
     {
       "id": "level-by-level",
@@ -3732,7 +3755,8 @@
       ],
       "covers": [
         "binary-tree-level-order-traversal"
-      ]
+      ],
+      "supersededBy": "the-chart-row-by-row"
     },
     {
       "id": "bst-range-total",
@@ -3891,7 +3915,8 @@
       ],
       "covers": [
         "range-sum-of-bst"
-      ]
+      ],
+      "supersededBy": "rent-between-two-numbers"
     },
     {
       "id": "is-a-search-tree",
@@ -4044,7 +4069,8 @@
       ],
       "covers": [
         "validate-binary-search-tree"
-      ]
+      ],
+      "supersededBy": "is-the-index-in-order"
     },
     {
       "id": "smash-the-stones",
@@ -4176,7 +4202,8 @@
       ],
       "covers": [
         "last-stone-weight"
-      ]
+      ],
+      "supersededBy": "the-last-block-standing"
     },
     {
       "id": "nearest-points",
@@ -4392,7 +4419,8 @@
       ],
       "covers": [
         "k-closest-points-to-origin"
-      ]
+      ],
+      "supersededBy": "the-nearest-shops"
     },
     {
       "id": "shared-start",
@@ -4519,7 +4547,8 @@
       ],
       "covers": [
         "longest-common-prefix"
-      ]
+      ],
+      "supersededBy": "the-shared-start"
     },
     {
       "id": "word-tree",
@@ -4843,7 +4872,8 @@
       ],
       "covers": [
         "running-sum-of-1d-array"
-      ]
+      ],
+      "supersededBy": "the-running-total"
     },
     {
       "id": "changing-range-totals",
@@ -5043,7 +5073,8 @@
       ],
       "covers": [
         "range-sum-query-mutable"
-      ]
+      ],
+      "supersededBy": "totals-that-keep-changing"
     },
     {
       "id": "root-to-leaf-paths",
@@ -5177,7 +5208,8 @@
       ],
       "covers": [
         "binary-tree-paths"
-      ]
+      ],
+      "supersededBy": "every-route-down-the-chart"
     },
     {
       "id": "every-subset",
@@ -5330,7 +5362,8 @@
       ],
       "covers": [
         "subsets"
-      ]
+      ],
+      "supersededBy": "every-combination-of-toppings"
     },
     {
       "id": "the-majority",
@@ -5463,7 +5496,8 @@
       ],
       "covers": [
         "majority-element"
-      ]
+      ],
+      "supersededBy": "the-winning-vote"
     },
     {
       "id": "raise-to-a-power",
@@ -5588,7 +5622,8 @@
       ],
       "covers": [
         "powx-n"
-      ]
+      ],
+      "supersededBy": "compound-growth"
     },
     {
       "id": "fill-a-region",
@@ -5781,7 +5816,8 @@
       ],
       "covers": [
         "flood-fill"
-      ]
+      ],
+      "supersededBy": "paint-bucket"
     },
     {
       "id": "count-the-islands",
@@ -6102,7 +6138,8 @@
       ],
       "covers": [
         "find-the-town-judge"
-      ]
+      ],
+      "supersededBy": "who-everyone-trusts"
     },
     {
       "id": "course-order",
@@ -6625,7 +6662,8 @@
       ],
       "covers": [
         "redundant-connection"
-      ]
+      ],
+      "supersededBy": "the-extra-cable"
     },
     {
       "id": "signal-delay",
@@ -6982,7 +7020,8 @@
       ],
       "covers": [
         "min-cost-to-connect-all-points"
-      ]
+      ],
+      "supersededBy": "wire-up-the-stalls"
     },
     {
       "id": "one-or-two-steps",
@@ -7093,7 +7132,8 @@
       ],
       "covers": [
         "climbing-stairs"
-      ]
+      ],
+      "supersededBy": "ways-up-the-stairs"
     },
     {
       "id": "make-change",
@@ -7392,7 +7432,8 @@
       ],
       "covers": [
         "assign-cookies"
-      ]
+      ],
+      "supersededBy": "snacks-for-the-kids"
     },
     {
       "id": "best-run-total",
@@ -7532,7 +7573,8 @@
       ],
       "covers": [
         "maximum-subarray"
-      ]
+      ],
+      "supersededBy": "the-best-stretch-of-results"
     },
     {
       "id": "first-match",
@@ -7649,7 +7691,8 @@
       ],
       "covers": [
         "find-the-index-of-the-first-occurrence-in-a-string"
-      ]
+      ],
+      "supersededBy": "find-the-phrase"
     },
     {
       "id": "repeated-ten-letters",
@@ -7763,7 +7806,8 @@
       ],
       "covers": [
         "repeated-dna-sequences"
-      ]
+      ],
+      "supersededBy": "repeated-gene-fragments"
     },
     {
       "id": "back-where-you-started",
@@ -7868,7 +7912,8 @@
       ],
       "covers": [
         "robot-return-to-origin"
-      ]
+      ],
+      "supersededBy": "back-to-the-dock"
     },
     {
       "id": "read-a-number",
@@ -7992,7 +8037,8 @@
       ],
       "covers": [
         "string-to-integer-atoi"
-      ]
+      ],
+      "supersededBy": "read-the-quantity-field"
     },
     {
       "id": "happy-numbers",
@@ -8108,7 +8154,8 @@
       ],
       "covers": [
         "happy-number"
-      ]
+      ],
+      "supersededBy": "the-digit-square-game"
     },
     {
       "id": "spiral-read",
@@ -8507,7 +8554,8 @@
       ],
       "covers": [
         "design-hashset"
-      ]
+      ],
+      "supersededBy": "the-badge-register"
     },
     {
       "id": "least-recently-used",
@@ -8744,7 +8792,8 @@
       ],
       "covers": [
         "lru-cache"
-      ]
+      ],
+      "supersededBy": "the-photo-thumbnail-cache"
     }
   ]
 }
