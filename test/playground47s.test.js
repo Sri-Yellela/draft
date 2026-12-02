@@ -40,7 +40,9 @@ test("P4: the giveaway guard catches a scenario that names its idea", () => {
 test("P4: the dedupe rule — a scenario rewrite supersedes its v1 twin in the list; the twin still opens", () => {
   const twins = v1.filter(p => p.supersededBy);
   assert.ok(twins.length >= 6);
-  for (const p of twins) assert.ok(v2.some(q => q.id === p.supersededBy && q.leetcode === p.leetcode), p.id);
+  // ⭐ 47s coverage run (12-02): the rule spans every scenario batch (v2 … vN), not v2 alone
+  const scen = fs.readdirSync("content/playground").filter(f => /^problems-v\d+\.json$/.test(f) && f !== "problems-v1.json").flatMap(f => read(`content/playground/${f}`).problems);
+  for (const p of twins) assert.ok(scen.some(q => q.id === p.supersededBy && q.leetcode === p.leetcode), p.id);
   _resetPlayground();
   const listed = listedProblems(), served = playgroundProblems();
   assert.equal(listed.length, served.length - twins.length);
