@@ -481,7 +481,8 @@ function RoleSearch({ roles, onPick, current = null }) {
  *  SEARCH. What you type IS the postings' word search (the board's localSearch — title, company, description; live, as the lane's search
  *  was), and the roles it matches drop down under it: pick one (a click, or ↓ / ↑ then Enter) and the role is set and the word cleared
  *  (each hand-off replaces the last). Esc clears the words, then leaves; Clear empties it. With no words it shows the role in force. */
-export function MarketSearch({ roles = [], onPick, current = null, text = "", onText }) {
+// ⛔ owner 12-02: Home's applications search is this same search (noun "APPLICATION", its own placeholder; a row without a count shows none)
+export function MarketSearch({ roles = [], onPick, current = null, text = "", onText, noun = "ROLE", placeholder = null }) {
   const [open, setOpen] = useState(false);
   const [at, setAt] = useState(-1);   // -1: no role row chosen — Enter keeps the words as the search
   const q = text || "";
@@ -492,8 +493,8 @@ export function MarketSearch({ roles = [], onPick, current = null, text = "", on
   return (
     <div className="pl-finder__rolefind pl-msearch" role="search" data-finder-role-search="" data-market-search="">
       <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24"><path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></svg>
-      <input type="search" value={q} placeholder={current ? `${current} — search the postings or find a role` : "Search the postings or find a role"}
-        aria-label={current ? `Search the postings or find a role — the role now ${current}` : "Search the postings or find a role"} data-role-current={current || undefined}
+      <input type="search" value={q} placeholder={placeholder || (current ? `${current} — search the postings or find a role` : "Search the postings or find a role")}
+        aria-label={placeholder || (current ? `Search the postings or find a role — the role now ${current}` : "Search the postings or find a role")} data-role-current={current || undefined}
         aria-expanded={open && hits.length > 0} aria-controls="pl-finder-rolehits"
         onChange={(e) => { onText?.(e.target.value); setOpen(true); setAt(-1); }} onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 150)}
         onKeyDown={(e) => {
@@ -503,10 +504,10 @@ export function MarketSearch({ roles = [], onPick, current = null, text = "", on
           else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); if (q) onText?.(""); else e.currentTarget.blur(); setOpen(false); setAt(-1); }
         }}/>
       {q ? <button type="button" className="pl-msearch__clear" aria-label="Clear the search" onMouseDown={(e) => e.preventDefault()} onClick={() => { onText?.(""); setAt(-1); }}>Clear</button> : null}
-      {open && hits.length ? <ul id="pl-finder-rolehits" className="pl-finder__rolehits" role="listbox" aria-label="Roles that match">
+      {open && hits.length ? <ul id="pl-finder-rolehits" className="pl-finder__rolehits" role="listbox" aria-label={noun === "ROLE" ? "Roles that match" : "Matches"}>
         {hits.map((r, i) => <li key={r.id} role="option" aria-selected={i === at}>
           <button type="button" tabIndex={-1} onMouseDown={(e) => e.preventDefault()} onClick={() => pick(r)}>
-            <span>{r.role}<small>{r.sectorName} · ROLE</small></span><span>{fmt.format(r.count)}</span></button></li>)}
+            <span>{r.role}<small>{r.sectorName} · {noun}</small></span><span>{Number.isFinite(r.count) ? fmt.format(r.count) : ""}</span></button></li>)}
       </ul> : null}
     </div>
   );

@@ -126,6 +126,39 @@ export function LedgerRun({ stops = [], kicker = "THE RUN", onOpen, runNow = nul
   );
 }
 
+/** ⭐ owner 12-02 · THE APPLY WORKER as a box beside the tabs: its state in words; pressed, it opens into the worker's controls and
+ *  the auto-apply timeline (`children`). */
+export function LedgerWorker({ worker, open = false, onToggle, children }) {
+  const stalled = worker?.state === "stalled";
+  return (
+    <section className="pl-lg-workerbox" aria-label="The apply worker" data-worker-box="" data-open={open ? "true" : "false"}
+      role={stalled ? "alert" : undefined} {...(stalled ? { "data-runner-stalled": "" } : {})}>
+      <button type="button" className="pl-lg-workerbox__head" aria-expanded={open} onClick={onToggle} data-worker={worker?.state}>
+        <span className="pl-label">THE APPLY WORKER</span>
+        <span className="pl-lg-workerbox__chev" aria-hidden="true">{open ? "▴" : "▾"}</span>
+        <span className="pl-lg-worker__st"><span aria-hidden="true" className={`pl-lg-dot${worker?.state === "running" ? " at-tick" : ""}`} data-s={worker?.state}/>{worker?.line}</span>
+        <span className="pl-lg-worker__sub">{open ? worker?.sub : "Open it for the controls and the timeline."}</span>
+      </button>
+      {open ? <div className="pl-lg-workerbox__body">{children}</div> : null}
+    </section>
+  );
+}
+
+/** ⭐ owner 12-02 · one application's steps as the route (the checked ground) with a horizontal meter under it — in place of
+ *  the opened row's list of steps going down. */
+export function LedgerRoute({ stops = [], kicker }) {
+  const done = stops.filter((s) => s.state === "done").length;
+  return (
+    <figure className="pl-lg-rowroute" data-run-route="">
+      <RunRoute stops={stops} kicker={kicker}/>
+      <div className="pl-lg-meter" role="meter" aria-valuemin={0} aria-valuemax={stops.length} aria-valuenow={done} aria-label={`${done} of ${stops.length} steps done`}>
+        <span className="pl-lg-meter__bar" aria-hidden="true"><span style={{ width: `${stops.length ? (100 * done) / stops.length : 0}%` }}/></span>
+        <span className="pl-label">{done} OF {stops.length} DONE</span>
+      </div>
+    </figure>
+  );
+}
+
 /** 01 · Needs you: the question (the stepper, one at a time) beside what was filled for you. */
 export function LedgerNeeds({ meta, title, lead, ask, filled = null }) {
   return (

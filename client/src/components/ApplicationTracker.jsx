@@ -45,7 +45,7 @@ function EarlierAttempts({ earlier }) {
   );
 }
 
-export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onClose, children, held = null }) {
+export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onClose, children, held = null, route = null }) {
   const labels = Object.fromEntries(TRACKER_PANES);
   // ⭐ D165 (5): a held application (lib/heldApplication.js) — the sketch's eyebrow / headline / lead for its state, the steps
   // the run took, and ONE quiet line for an earlier attempt. Rows that are not an application run pass none.
@@ -92,7 +92,8 @@ export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onCl
           ))}
         </div>
       )}
-      {held?.steps?.length > 0 && (
+      {/* ⛔ owner 12-02: Home draws the steps as the route with a meter (`route`) instead of this list */}
+      {route || (held?.steps?.length > 0 && (
         <ul className="trk-steps" data-run-steps="" aria-label="What the run did">
           {held.steps.map(st => (
             <li key={st.id} data-step={st.id} data-step-state={st.state || "todo"}>
@@ -100,7 +101,7 @@ export function RowOpen({ row, pane = null, onPane, paneBody, actions = [], onCl
             </li>
           ))}
         </ul>
-      )}
+      ))}
       {stepsFirst && panes}
       {held?.earlier && <EarlierAttempts earlier={held.earlier} />}
     </div>

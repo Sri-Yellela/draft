@@ -60,9 +60,12 @@ import { ts } from "../themes/shapes.js";   // A116 (46g): inline sizes follow S
 // here; plate/Ledger.jsx draws. ⛔ 47j R3 (w1-retire): the classic Home (`?plate=0` — the dh-head header, the dh-auto bar,
 // the needs cards, the classic table and its filters) is DELETED with the plate switch; Home is always the ledger.
 import { useBestCard, sectorRegion } from "../plate/marketPlate.js";
-import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets } from "../plate/Ledger.jsx";
+import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute } from "../plate/Ledger.jsx";
+import { StatsStrip } from "../plate/Plates.jsx";
+import { FactSheet } from "../plate/Cards.jsx";
+import { MarketSearch } from "../plate/MarketFinderMap.jsx";
 import { QuestionTicket } from "../plate/Tickets.jsx";
-import { Register } from "../plate/Lists.jsx";
+import { Register, RegisterKey } from "../plate/Lists.jsx";
 import { FilterChips } from "../plate/Marks.jsx";
 import { ledgerFront, runStops, squaresOf, tagOf, actOf, countCells, isoWeekOf, ledgerTickets } from "../plate/ledgerModel.js";
 import { trackerCounts, TRACKER_FILTERS, STAGES } from "../lib/trackerRows.js";
@@ -1279,24 +1282,32 @@ export function AutoApplyPanel({ user = null } = {}) {
   const renderRow = (row) => {
     const node = row.node;
     const ask = node?.question;
+    const h = heldFor(node);
+    const hq = node ? heldQuestionsFor(node) : [];
     return (
       <RowOpen row={row} pane={pane} onPane={setPane} paneBody={paneFor(row)} actions={rowActions(row)} onClose={() => step({ type: "close" })}
-        held={heldFor(node)}>
+        held={h} route={h?.steps?.length ? <LedgerRoute stops={runStops(h.steps, { answers: hq.filter(x => x.kind !== "draft").length || hq.length })}
+          kicker={[companyLabel(row.company), row.title].filter(Boolean).join(" · ").toUpperCase()}/> : null}>
         {node && (<>
             {/* D90 P3: the CHANGES, read before Approve & send — nothing to show until the résumé is written. */}
             {node.kind === "approval" && !node.ref.generationDeferred && <ChangesSummaryLine jobId={node.ref.jobId} jobLabel={companyLabel(node.ref.company)} />}
             {/* ⭐ A181 (3b): the held questions ONE AT A TIME, typed (the old single inline box remains for a row whose
                 questions were not named). ⛔ The user's own statement never starts filled. */}
-            {heldQuestionsFor(node).length > 0 && !answerHere[node.jobId] && (
-              <QuestionsInAskDraft node={node} count={heldQuestionsFor(node).length} opened={threadOpened.current}
-                onOpen={() => openQuestionsThread(node)} onHere={() => setAnswerHere(m => ({ ...m, [node.jobId]: true }))} />
-            )}
-            {heldQuestionsFor(node).length > 0 && answerHere[node.jobId] && (
-              <HeldQuestionStepper jobId={node.jobId} questions={heldQuestionsFor(node)} values={questionDrafts || {}}
+            {/* ⛔ owner 12-02 ("the answers box at the top should replace the design inside each applications answer now button"): the
+                row's questions in the ledger's answers box — the plate stepper beside what was filled for you; Ask draft on demand */}
+            {hq.length > 0 && (
+              <div className="pl-lg-needs pl-lg-needs--row" data-row-answers="">
+              <div className="pl-lg-ask">
+              <HeldQuestionStepper face="plate" jobId={node.jobId} questions={hq} values={questionDrafts || {}}
+                kicker={(STAGES[row.stage]?.eyebrow || "Only you can answer this").toUpperCase()} onLeave={() => step({ type: "close" })}
+                askDraftLink={<button type="button" className="pl-q-link" data-action="open-questions-thread" onClick={() => openQuestionsThread(node)}>Ask draft</button>}
                 setValue={(k, v) => setQuestionDrafts(prev => ({ ...prev, [k]: v }))}
                 remember={questionRemember || {}} setRemember={(k, v) => setQuestionRemember?.(prev => ({ ...prev, [k]: v }))}
                 busy={answersSaving} message={answersMsg}
-                onFinish={() => submitApplyAnswers(true, { jobIds: [node.jobId], questions: heldQuestionsFor(node).map(x => x.question) })} />
+                onFinish={() => submitApplyAnswers(true, { jobIds: [node.jobId], questions: hq.map(x => x.question) })} />
+              </div>
+              {filledFor(node)}
+              </div>
             )}
             {/* U5 · a question is answered INLINE. ⛔ The user's own statement never starts filled. */}
             {ask && heldQuestionsFor(node).length === 0 && (
@@ -1739,6 +1750,76 @@ export function AutoApplyPanel({ user = null } = {}) {
   };
   const lgSorts = [["status:asc", "Sort · status"], ["when:desc", "Sort · newest"], ["when:asc", "Sort · oldest"], ["position:asc", "Sort · company"], ["resume:desc", "Sort · résumé"], ["answers:desc", "Sort · answers"]];
   const lgHeldAll = heldRerunnableFrom(nodes);
+  // ⭐ owner 12-02 · HOME, FLIPPED: the key line on top; the tabs (the stat box — each cell a tab) with the search and Run (65 %)
+  // beside the apply worker (35 %, folds open into its controls and the timeline); the applications under them. Gone: the page's
+  // heading and header, the Needs-you section (its answers box now opens inside each row), the live-check stream and its solve
+  // blocks, the identity-check banners, the register's heading and lead, the held-before-update banner, tickets out.
+  const [workerOpen, setWorkerOpen] = useState(false);
+  const lgTabCells = [
+    ...TRACKER_FILTERS.map(([id, label]) => ({ key: id, label: id === "all" ? "APPLICATIONS" : label.toUpperCase(), value: fcounts[id] ?? 0,
+      tone: id === "needs" && fcounts.needs ? "clay" : undefined, pressed: homeTab === "apps" && filter === id,
+      aria: `${fcounts[id] ?? 0} ${id === "all" ? "applications" : label.toLowerCase()} — show them`,
+      onClick: () => { setHomeTab("apps"); setListView("table"); setFilter(id); }, attrs: { "data-home-tab": id } })),
+    { key: "inbox", label: inboxHead.fresh ? "INBOX · NEW" : "INBOX", value: inboxHead.fresh || inboxHead.total || 0, pressed: homeTab === "inbox",
+      aria: "Your inbox — show it", onClick: () => { setOpen(null); setListView("table"); setHomeTab("inbox"); }, attrs: { "data-home-tab": "inbox" } },
+  ];
+  const lgFindItems = rows.map(r => ({ id: r.key, role: [companyLabel(r.company), r.title].filter(Boolean).join(" · "), sectorName: String(tagOf(r) || ""), count: null }));
+  const lgFindPick = (key) => {
+    setHomeTab("apps"); setListView("table"); setFilter("all"); setPeriod("any");
+    step({ type: "job", key });
+    requestAnimationFrame(() => { try { document.querySelector(`[data-row="${CSS.escape(String(key))}"]`)?.scrollIntoView({ block: "center", behavior: "smooth" }); } catch { /* old browser */ } });
+  };
+  const lgTop = (
+    <div className="pl-lg-top" data-home-top="">
+      <div className="pl-lg-tabsbox" data-home-tabs="">
+        <StatsStrip label="Show" cells={lgTabCells}/>
+        {homeTab === "apps" && listView !== "sheet" ? (
+          <div className="pl-lg-tools" data-home-tools="">
+            <MarketSearch noun="APPLICATION" placeholder="Search your applications" roles={lgFindItems} onPick={lgFindPick} text={q} onText={setQ}/>
+            <select className="pl-q-select pl-lg-sort" aria-label="Sort the register" value={`${sort.key}:${sort.dir}`}
+              onChange={(e) => { const [key, dir] = e.target.value.split(":"); setSort({ key, dir }); }}>
+              {lgSorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+            <select className="pl-q-select pl-lg-sort" aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
+              {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
+            <button type="button" className="pl-btn pl-btn--primary pl-lg-run" data-run-now="" disabled={held || runNowState.busy || !runBar} onClick={runNow}
+              title={held ? "Paused — resume in the apply worker to run" : "Start the next batch now — the same picks, limits and rules as a run time"}>{runNowState.busy ? "Starting…" : "Run"}</button>
+          </div>
+        ) : null}
+        {runNowState.msg ? <p className="pl-lg-runmsg" role="status" data-run-now-msg="">{runNowState.msg}</p> : null}
+      </div>
+      <LedgerWorker worker={lgWorker} open={workerOpen || !!(sideJob && sideDetail)} onToggle={() => { if (sideJob) setSideJob(null); setWorkerOpen(v => !v); }}>
+        <div className="pl-lg-mode" role="group" aria-label="Auto-apply" data-ledger-auto="" data-held={held ? "true" : "false"}>{askBtn}{autoBtn}{pauseBtn}{settingsBtn}</div>
+        {lockWhy}
+        {holdLine}
+        <div className="pl-actions">{sendAllBtn}{importBtn}{exportBtn}</div>
+        <div className="pl-lg-after dh-main" data-draft-split="" data-phone-view="timeline" data-detail={sideJob && sideDetail ? "true" : undefined}>{sideCol}</div>
+      </LedgerWorker>
+    </div>
+  );
+  const lgList = listView === "sheet" ? <div>{fullSheet}</div> : homeTab === "inbox" ? <div>{inboxEl}</div> : (
+    <div data-tracker-table="" data-ledger-register="">
+      <Register label="Your applications" rows={lgRows} openId={open?.type === "job" ? open.key : null} renderOpen={(a) => renderRow(a.row)} message={bulkMsg || null}
+        onRowOpen={(a) => lgToggle(a.id)}
+        onBulk={lgBulk} {...(rows.length ? {} : { state: "empty", emptyText: nothingYet ? "Nothing drafted yet. Draft jobs from the market." : "Nothing to show yet." })}/>
+      {rows.length > 0 && !shownRows.length ? <p className="pl-q-note">Nothing here with this filter or search.</p> : null}
+    </div>
+  );
+  // the opened row's "filled for you" (the answers box's right half) — read once per opened row
+  const openNode = open?.type === "job" ? rows.find(r => r.key === open.key)?.node || null : null;
+  useEffect(() => {
+    const id = openNode && heldQuestionsFor(openNode).length ? runJobOf(openNode) : null;
+    if (id != null) answersCache.current.open(id, () => rerender(n => n + 1));
+  }, [openNode?.key]); // eslint-disable-line react-hooks/exhaustive-deps
+  function filledFor(node) {
+    const a = answersCache.current?.get(runJobOf(node));
+    const fr = a?.state === "ready" ? answerRows(a.data.answers, a.data.openQuestions) : null;
+    if (fr && !fr.some(x => x.value != null)) return null;
+    const props = { kicker: fr ? `FILLED FOR YOU · ${fr.filter(x => x.value != null).length} OF ${fr.length}` : "FILLED FOR YOU", label: "What draft filled for you",
+      foot: "From your résumé and profile. Nothing here is guessed.",
+      ...(fr ? { rows: fr.filter(x => x.value != null).slice(0, 6).map(x => ({ label: x.label, value: x.value })) }
+        : a?.state === "error" ? { state: "error", errorText: a.error } : { state: "loading" }) };
+    return <div className="pl-lg-filled"><FactSheet {...props}/></div>;
+  }
   const lgRegister = (
     <LedgerRegister count={rows.length} lead="Each line says what really happened. Re-running a draft is free; cancelling one gives the day’s credit back."
       banner={applySlots?.heldBeforeUpdate > 0 && lgHeldAll.length > 0 && !bannerGone ? (
@@ -1781,8 +1862,9 @@ export function AutoApplyPanel({ user = null } = {}) {
   return (
     <LedgerPage>
     <div className="dh-page">
-      {/* ⭐ D146 → D197 #3 · THE HEADER — the ledger's: the line, the counts, Import, Export, Send all ready, the mode, the run */}
-      {lgHeader}
+      {/* ⭐ owner 12-02: the key line first, then the tabs + the worker, then the applications (lgTop / lgList, above) */}
+      <RegisterKey/>
+      {lgTop}
       {/* ⭐ D148: the drawer opens with the mode (the header switch's own handlers and lock) and Pause everything now. */}
       <AutoSettingsDrawer open={settingsOpen} runBar={runBar} group={settingsGroup} listView={listView} onListView={setListView}
         mode={{ fullAuto, selectable: mode.selectable, reason: mode.reason }} onAsk={runBar ? chooseAsk : null}
@@ -1799,8 +1881,6 @@ export function AutoApplyPanel({ user = null } = {}) {
       {importing && <ImportPanel face="plate" onClose={() => setImporting(false)} onImported={() => { refreshTableRecords(); loadTableRows().then(setTableRows); }} />}
 
 
-      {/* ⭐ D197 #3 · 01 Needs you — the front application's questions one at a time (else what waits on you / is ready) */}
-      {lgNeeds}
 
       {/* What it said BEFORE a run still matters: autofill unavailable is stated here. */}
       {applyReadiness && !applyReadiness.available && (
@@ -1816,7 +1896,6 @@ export function AutoApplyPanel({ user = null } = {}) {
         <span className="dh-note">Showing the {applyHandoffPackets.length} most recent of <strong>{applyGateTotal ?? "many"}</strong> queued handoffs. Clear some of these to see the rest.</span>
       )}
       {/* The handoff happens in ANOTHER TAB, so the panel says what to expect there. */}
-      <LiveCheck />{/* ⭐ A186-CAPTCHA (1): a run waiting on a visible check — solve it here, live */}
       {handoffMsg && (
         <div className="dh-handoff" data-kind={handoffMsg.kind}>
           <span>{handoffMsg.text}</span>
@@ -1825,23 +1904,12 @@ export function AutoApplyPanel({ user = null } = {}) {
       )}
 
       {/* ── ⭐ D146 · a broken connection is one banner line with its fix (it was the side column's first block). ── */}
-      {brokenConnections.map(c => (
-        <div key={c.key} className="dh-banner" data-connection-banner={c.key} data-connection={c.key} role="status">
-          <b>{c.title}</b>{c.sub && <span>{c.sub}</span>}
-          <button type="button" className="dh-btn" onClick={() => fixConnection(c)}>{c.fixLabel || "Fix it"}</button>
-        </div>
-      ))}
 
       {/* ── ⭐ D146 · phones: a switch, Applications · Auto-apply timeline (layout 3). Hidden from 900 px (CSS). ⭐ 46y: on a
           phone it is also home-sketch.html's tabs — Applications · Inbox · Auto-apply timeline, ONE row (.dh-tabs hides). ── */}
-      <div className="dh-mode dh-switch" role="group" aria-label="Show" data-phone-switch="">
-        <button type="button" className="dh-mode__seg" data-phone-view="table" aria-pressed={phoneView === "table" && homeTab === "apps"} onClick={() => { setPhoneView("table"); setHomeTab("apps"); }}>Applications</button>
-        <button type="button" className="dh-mode__seg" data-phone-view="inbox" aria-pressed={phoneView === "table" && homeTab === "inbox"} onClick={() => { setOpen(null); setPhoneView("table"); setHomeTab("inbox"); }}>Inbox</button>
-        <button type="button" className="dh-mode__seg" data-phone-view="timeline" aria-pressed={phoneView === "timeline"} onClick={() => setPhoneView("timeline")}>Auto-apply timeline</button>
-      </div>
 
       {/* ── ⭐ D146 → D197 #3 · THE REGISTER, AND THE AUTO-APPLY TIMELINE AFTER IT (the register's `after`). ── */}
-      {lgRegister}
+      {lgList}
 
       {/* ── Apply Runs Review Modal ──────────────────────────────────── */}
       {applyRunDetailOpen && (
@@ -2412,7 +2480,6 @@ export function AutoApplyPanel({ user = null } = {}) {
         </div>
       )}
 
-      <LedgerTicketsSlot rows={rows} counts={lgCounts} front={lgFront}/>
     </div>
     </LedgerPage>
   );
