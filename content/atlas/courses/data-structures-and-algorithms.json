@@ -413,7 +413,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Linked lists, trees and graphs are nodes holding pointers to nodes; passing big data by pointer avoids copying it; garbage collectors follow pointers to find what's still in use."
+                "Linked lists, trees and graphs are nodes holding pointers to nodes; passing big data by pointer avoids copying it; garbage collectors follow pointers to find what's still in use.",
+                "Foundations: the memory model — values live at addresses; references share one object, copies make two."
               ],
               "scene": {
                 "primitive": "array",
@@ -558,7 +559,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Trees, divide-and-conquer sorts, parsing and backtracking are naturally recursive. Every recursion needs a base case and a step that gets smaller — or it never ends (stack overflow)."
+                "Trees, divide-and-conquer sorts, parsing and backtracking are naturally recursive. Every recursion needs a base case and a step that gets smaller — or it never ends (stack overflow).",
+                "Foundations: mathematical induction — a base case plus a step that shrinks the problem proves (and computes) every case."
               ],
               "scene": {
                 "primitive": "stack",
@@ -720,7 +722,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Permission flags, compact sets (26 letters in one int), hashing, graphics and network masks. x & (x − 1) drops the lowest 1 — counting set bits in a few steps."
+                "Permission flags, compact sets (26 letters in one int), hashing, graphics and network masks. x & (x − 1) drops the lowest 1 — counting set bits in a few steps.",
+                "Foundations: binary place value and Boolean algebra — AND, OR, XOR and shifts act on all bits at once."
               ],
               "scene": {
                 "primitive": "array",
@@ -897,7 +900,8 @@
               "tag": "recap",
               "say": [
                 "Arrays are the default list in every language, the buffer behind strings and images, and the base of hash tables and heaps.",
-                "Their speed comes from being contiguous: the CPU reads neighbours in one go (cache lines)."
+                "Their speed comes from being contiguous: the CPU reads neighbours in one go (cache lines).",
+                "Foundations: address arithmetic — base + i × size gives O(1) random access in contiguous memory."
               ],
               "scene": {
                 "primitive": "array",
@@ -1111,7 +1115,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Validation, search, parsing and every text feature start here: a string is an array of characters with a few rules of its own (encoding, immutability)."
+                "Validation, search, parsing and every text feature start here: a string is an array of characters with a few rules of its own (encoding, immutability).",
+                "Foundations: a string is a sequence over an alphabet; equality and order compare it position by position."
               ],
               "scene": {
                 "primitive": "array",
@@ -1292,11 +1297,12 @@
               }
             },
             {
-              "title": "Why it's safe",
+              "title": "Where it's used — why it's safe",
               "tag": "recap",
               "say": [
                 "Each move throws away a whole row of pairs that can't work, so the fingers meet in at most n steps: O(n) after sorting.",
-                "Used for pair sums, 3-sum, container problems and merging."
+                "Used for pair sums, 3-sum, container problems and merging.",
+                "Foundations: monotonicity on sorted data — each comparison rules out a whole row of pairs, so n steps suffice."
               ],
               "scene": {
                 "primitive": "array",
@@ -1482,11 +1488,12 @@
               }
             },
             {
-              "title": "The front is the answer",
+              "title": "Where it's used — the front is the answer",
               "tag": "recap",
               "say": [
                 "At the end the first `write` slots hold each id once: 1, 2, 3, 4. One pass, no extra room.",
-                "The same fast / slow pattern finds the middle of a list and detects cycles."
+                "The same fast / slow pattern finds the middle of a list and detects cycles.",
+                "Foundations: a loop invariant — everything before the writer is the answer so far — makes the in-place pass correct."
               ],
               "scene": {
                 "primitive": "array",
@@ -1668,7 +1675,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Rolling totals, moving averages, rate limits over the last k requests: a fixed window costs O(n) for the whole list."
+                "Rolling totals, moving averages, rate limits over the last k requests: a fixed window costs O(n) for the whole list.",
+                "Foundations: incremental computation — sum(i+1 … i+k) = sum(i … i+k−1) + x[i+k] − x[i]."
               ],
               "scene": {
                 "primitive": "array",
@@ -1861,7 +1869,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Grow-and-shrink windows answer 'the longest / shortest stretch that satisfies a rule' in one pass: unique sessions, quality runs, minimum covering windows."
+                "Grow-and-shrink windows answer 'the longest / shortest stretch that satisfies a rule' in one pass: unique sessions, quality runs, minimum covering windows.",
+                "Foundations: amortised analysis — each index enters and leaves the window once, so the whole pass is O(n)."
               ],
               "scene": {
                 "primitive": "array",
@@ -2036,7 +2045,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Range queries in analytics, counting runs that hit a target, 2-D image integral tables — and the idea a Fenwick tree keeps fast when values change."
+                "Range queries in analytics, counting runs that hit a target, 2-D image integral tables — and the idea a Fenwick tree keeps fast when values change.",
+                "Foundations: P[j] − P[i] = sum(i … j − 1) — differences of partial sums, the discrete integral."
               ],
               "scene": {
                 "primitive": "array",
@@ -2205,7 +2215,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "In-place partitioning is the heart of quicksort, of removing items from arrays, and of memory-tight code on devices."
+                "In-place partitioning is the heart of quicksort, of removing items from arrays, and of memory-tight code on devices.",
+                "Foundations: partitioning with an invariant (keepers before the write index) — the core step of quicksort."
               ],
               "scene": {
                 "primitive": "array",
@@ -2383,7 +2394,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Rotations show up in circular buffers, string matching (a rotation is inside s + s) and in-place array tricks."
+                "Rotations show up in circular buffers, string matching (a rotation is inside s + s) and in-place array tricks.",
+                "Foundations: reversal is its own inverse, and (AᴿBᴿ)ᴿ = BA — three reversals rotate in place."
               ],
               "scene": {
                 "primitive": "array",
@@ -2565,7 +2577,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Flood fills, islands, shortest paths on maps, spiral reads and image filters all start with this neighbour loop."
+                "Flood fills, islands, shortest paths on maps, spiral reads and image filters all start with this neighbour loop.",
+                "Foundations: a grid is a graph whose nodes are cells and whose edges join 4-neighbours."
               ],
               "scene": {
                 "primitive": "grid",
@@ -2731,7 +2744,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Queues and LRU caches (with a map), undo histories, the buckets of hash tables, and memory allocators' free lists."
+                "Queues and LRU caches (with a map), undo histories, the buckets of hash tables, and memory allocators' free lists.",
+                "Foundations: a recursive type — a list is empty, or a value followed by a list."
               ],
               "scene": {
                 "primitive": "array",
@@ -2901,10 +2915,11 @@
               }
             },
             {
-              "title": "Why it's safe",
+              "title": "Where it's used — why it's safe",
               "tag": "recap",
               "say": [
-                "Invariant: everything behind prev is reversed, everything from cur on is untouched. Used in palindrome checks, k-group reversal and undo."
+                "Invariant: everything behind prev is reversed, everything from cur on is untouched. Used in palindrome checks, k-group reversal and undo.",
+                "Foundations: the invariant 'behind prev is reversed, from cur on is untouched' holds at every step."
               ],
               "scene": {
                 "primitive": "array",
@@ -3082,7 +3097,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "The merge step of merge sort, merging sorted streams and logs, and k-way merges with a heap."
+                "The merge step of merge sort, merging sorted streams and logs, and k-way merges with a heap.",
+                "Foundations: taking the smaller front each time keeps the output sorted by induction; each node is taken once."
               ],
               "scene": {
                 "primitive": "array",
@@ -3263,7 +3279,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "The same two speeds detect a cycle (fast laps slow), find the n-th from the end (a fixed gap), and split lists for merge sort."
+                "The same two speeds detect a cycle (fast laps slow), find the n-th from the end (a fixed gap), and split lists for merge sort.",
+                "Foundations: relative speed — when the 2-step walker has gone 2k, the 1-step walker has gone k: the middle."
               ],
               "scene": {
                 "primitive": "array",
@@ -3432,7 +3449,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Floyd's cycle detection finds loops in linked structures, repeating states (the digit-square game), and cycles in random-number generators — in O(1) memory."
+                "Floyd's cycle detection finds loops in linked structures, repeating states (the digit-square game), and cycles in random-number generators — in O(1) memory.",
+                "Foundations: Floyd's theorem — inside a cycle the gap shrinks by one each move, so the walkers must meet."
               ],
               "scene": {
                 "primitive": "array",
@@ -3604,7 +3622,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "The placeholder (sentinel) head simplifies merging, removing, partitioning and k-group reversal — return start.next at the end."
+                "The placeholder (sentinel) head simplifies merging, removing, partitioning and k-group reversal — return start.next at the end.",
+                "Foundations: a sentinel node removes the special case of the empty prefix, so one rule covers every node."
               ],
               "scene": {
                 "primitive": "array",
@@ -3755,7 +3774,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Undo, the browser's back button, matching brackets, evaluating expressions — and the call stack that runs every function."
+                "Undo, the browser's back button, matching brackets, evaluating expressions — and the call stack that runs every function.",
+                "Foundations: the stack abstract data type — push and pop at one end, both O(1)."
               ],
               "scene": {
                 "primitive": "stack",
@@ -3902,10 +3922,11 @@
               }
             },
             {
-              "title": "Leftovers fail too",
+              "title": "Where it's used — leftovers fail too",
               "tag": "recap",
               "say": [
-                "At the end the pile must be empty. Used by every parser, linter and JSON / XML reader."
+                "At the end the pile must be empty. Used by every parser, linter and JSON / XML reader.",
+                "Foundations: well-nested brackets form a context-free (Dyck) language, recognised by one stack."
               ],
               "scene": {
                 "primitive": "stack",
@@ -4041,7 +4062,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Print and job queues, breadth-first search, message brokers, rate limiters (the last N seconds)."
+                "Print and job queues, breadth-first search, message brokers, rate limiters (the last N seconds).",
+                "Foundations: the queue abstract data type — order of arrival is order of service."
               ],
               "scene": {
                 "primitive": "queue",
@@ -4207,7 +4229,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Audio and network buffers, logs on embedded devices, lock-free queues between threads, and `tail -n`."
+                "Audio and network buffers, logs on embedded devices, lock-free queues between threads, and `tail -n`.",
+                "Foundations: modular arithmetic — indexes advance as (i + 1) mod size, so a fixed array holds an endless stream."
               ],
               "scene": {
                 "primitive": "array",
@@ -4362,10 +4385,11 @@
               }
             },
             {
-              "title": "Why it's fast",
+              "title": "Where it's used — why it's fast",
               "tag": "recap",
               "say": [
-                "Each item is moved from inbox to outbox once, so dequeue is amortised O(1). The same trick builds queues in functional languages."
+                "Each item is moved from inbox to outbox once, so dequeue is amortised O(1). The same trick builds queues in functional languages.",
+                "Foundations: two reversals restore the order, and each item is moved once — amortised O(1) per operation."
               ],
               "scene": {
                 "primitive": "stack",
@@ -4523,7 +4547,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Next greater / smaller element, stock spans, the largest rectangle in a histogram, trapping rain water — each index pushed and popped once: O(n)."
+                "Next greater / smaller element, stock spans, the largest rectangle in a histogram, trapping rain water — each index pushed and popped once: O(n).",
+                "Foundations: the waiting days keep falling temperatures, and each index is pushed and popped once — O(n)."
               ],
               "scene": {
                 "primitive": "stack",
@@ -4681,7 +4706,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Next-greater queries power span calculations, skyline views and pricing alerts; the same pile in the other direction gives 'previous smaller'."
+                "Next-greater queries power span calculations, skyline views and pricing alerts; the same pile in the other direction gives 'previous smaller'.",
+                "Foundations: anything shorter than the current item can never be the answer further left — so it can be discarded."
               ],
               "scene": {
                 "primitive": "array",
@@ -5972,7 +5998,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "File systems, the DOM, org charts, parse trees, decision trees and database indexes are all trees."
+                "File systems, the DOM, org charts, parse trees, decision trees and database indexes are all trees.",
+                "Foundations: a tree is connected and acyclic: n nodes, n − 1 edges, one path between any two."
               ],
               "scene": {
                 "primitive": "tree",
@@ -6129,7 +6156,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Serialising trees, computing sizes and depths, evaluating expressions (postorder), and every recursive tree algorithm."
+                "Serialising trees, computing sizes and depths, evaluating expressions (postorder), and every recursive tree algorithm.",
+                "Foundations: structural recursion — visiting a node and recursing on its subtrees reaches every node once."
               ],
               "scene": {
                 "primitive": "tree",
@@ -6293,7 +6321,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Breadth-first order finds the shallowest node first: right-side views, minimum depth, nearest matches, broadcast in hops."
+                "Breadth-first order finds the shallowest node first: right-side views, minimum depth, nearest matches, broadcast in hops.",
+                "Foundations: breadth-first order visits every node at depth d before any at depth d + 1."
               ],
               "scene": {
                 "primitive": "tree",
@@ -6457,7 +6486,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Checking balance, sizing layouts, recursion limits — and the pattern 'answer for each child, combine' behind diameter, path sums and more."
+                "Checking balance, sizing layouts, recursion limits — and the pattern 'answer for each child, combine' behind diameter, path sums and more.",
+                "Foundations: height(n) = 1 + max(height(children)), defined by structural induction."
               ],
               "scene": {
                 "primitive": "tree",
@@ -6626,7 +6656,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Sorted maps and sets (TreeMap, std::map), database indexes (B-trees), and range queries — an in-order walk reads it sorted."
+                "Sorted maps and sets (TreeMap, std::map), database indexes (B-trees), and range queries — an in-order walk reads it sorted.",
+                "Foundations: the ordering invariant left < node < right makes search O(height)."
               ],
               "scene": {
                 "primitive": "tree",
@@ -6793,7 +6824,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Integrity checks after a crash, validating imported indexes, and fuzz tests — an in-order walk being strictly increasing is the same test."
+                "Integrity checks after a crash, validating imported indexes, and fuzz tests — an in-order walk being strictly increasing is the same test.",
+                "Foundations: the invariant is global — every ancestor sets a bound — so the check carries an interval down."
               ],
               "scene": {
                 "primitive": "tree",
@@ -6961,7 +6993,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Language libraries' sorted maps (red-black trees), database B-trees (balanced by splitting pages), and bulk-loading an index from sorted data."
+                "Language libraries' sorted maps (red-black trees), database B-trees (balanced by splitting pages), and bulk-loading an index from sorted data.",
+                "Foundations: a balanced tree has height O(log n); rotations restore balance in O(1) per fix."
               ],
               "scene": {
                 "primitive": "tree",
@@ -7138,7 +7171,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Autocomplete, spell checkers, IP routing (longest prefix), and word games on a letter grid."
+                "Autocomplete, spell checkers, IP routing (longest prefix), and word games on a letter grid.",
+                "Foundations: shared prefixes share paths, so a look-up costs the key's length, not the number of keys."
               ],
               "scene": {
                 "primitive": "tree",
@@ -7307,7 +7341,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Priority queues in schedulers and emergency triage, Dijkstra's shortest paths, top-k lists and merging sorted streams."
+                "Priority queues in schedulers and emergency triage, Dijkstra's shortest paths, top-k lists and merging sorted streams.",
+                "Foundations: the heap property (each parent ≤ its children) puts the minimum at the root."
               ],
               "scene": {
                 "primitive": "heap",
@@ -7460,10 +7495,11 @@
               }
             },
             {
-              "title": "Why it's fast",
+              "title": "Where it's used — why it's fast",
               "tag": "recap",
               "say": [
-                "Both operations walk one root-to-leaf path: O(log n). n pushes and pops cost O(n log n) — the idea behind heapsort."
+                "Both operations walk one root-to-leaf path: O(log n). n pushes and pops cost O(n log n) — the idea behind heapsort.",
+                "Foundations: sift up and sift down walk one root-to-leaf path — O(log n), the height of a complete tree."
               ],
               "scene": {
                 "primitive": "heap",
@@ -7624,7 +7660,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Every standard priority queue (Python's heapq, Java's PriorityQueue) is an array like this: compact, cache-friendly, no pointers."
+                "Every standard priority queue (Python's heapq, Java's PriorityQueue) is an array like this: compact, cache-friendly, no pointers.",
+                "Foundations: a complete binary tree in level order — children of i at 2i + 1 and 2i + 2."
               ],
               "scene": {
                 "primitive": "array",
@@ -7786,7 +7823,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Leaderboards, trending topics, nearest neighbours, and percentile alarms: O(n log k) instead of O(n log n), with only k in memory."
+                "Leaderboards, trending topics, nearest neighbours, and percentile alarms: O(n log k) instead of O(n log n), with only k in memory.",
+                "Foundations: a size-k min-heap processes n items in O(n log k) and holds only k."
               ],
               "scene": {
                 "primitive": "heap",
@@ -7935,7 +7973,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "External sorting of huge files, merging search-index postings, combining time-series from many sensors: O(N log k)."
+                "External sorting of huge files, merging search-index postings, combining time-series from many sensors: O(N log k).",
+                "Foundations: a heap of the k fronts always holds the next smallest — O(N log k) for N items."
               ],
               "scene": {
                 "primitive": "array",
@@ -8092,7 +8131,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Live p50 latency, median prices, robust sensor statistics — each update O(log n)."
+                "Live p50 latency, median prices, robust sensor statistics — each update O(log n).",
+                "Foundations: two heaps with every lower ≤ every upper and sizes within one keep the median at the tops."
               ],
               "scene": {
                 "primitive": "array",
@@ -8446,7 +8486,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Maps and routing, social networks, dependency trees in builds, the web, and recommendation systems are all graphs — and trees are graphs with no cycles."
+                "Maps and routing, social networks, dependency trees in builds, the web, and recommendation systems are all graphs — and trees are graphs with no cycles.",
+                "Foundations: a graph G = (V, E); trees, lists and grids are special cases."
               ],
               "scene": {
                 "primitive": "graph",
@@ -8727,7 +8768,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Adjacency lists for almost everything (maps, social graphs); matrices for dense problems and maths; edge lists for sorting edges (spanning trees) and storage."
+                "Adjacency lists for almost everything (maps, social graphs); matrices for dense problems and maths; edge lists for sorting edges (spanning trees) and storage.",
+                "Foundations: adjacency lists use O(V + E) space, matrices O(V²) — choose by density."
               ],
               "scene": {
                 "primitive": "graph",
@@ -9139,7 +9181,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Shortest paths when every step costs the same (journey planners counting stops, fewest moves in puzzles), degrees of separation, web crawlers. O(V + E)."
+                "Shortest paths when every step costs the same (journey planners counting stops, fewest moves in puzzles), degrees of separation, web crawlers. O(V + E).",
+                "Foundations: with unit edge costs, distances grow by one per ring, so the first visit is the shortest."
               ],
               "scene": {
                 "primitive": "queue",
@@ -9489,7 +9532,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Finding connected regions, detecting cycles, ordering by dependencies, solving mazes and puzzles, and backtracking search. O(V + E)."
+                "Finding connected regions, detecting cycles, ordering by dependencies, solving mazes and puzzles, and backtracking search. O(V + E).",
+                "Foundations: depth-first search classifies edges (tree, back, forward, cross) — the basis of cycle and order algorithms."
               ],
               "scene": {
                 "primitive": "graph",
@@ -9735,7 +9779,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Counting regions in images and maps, finding connected territory in games, and clustering pixels. Each cell is visited once: O(rows × cols)."
+                "Counting regions in images and maps, finding connected territory in games, and clustering pixels. Each cell is visited once: O(rows × cols).",
+                "Foundations: connected components — each search marks one maximal connected set."
               ],
               "scene": {
                 "primitive": "grid",
@@ -9910,7 +9955,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Multi-source breadth-first search: fire and flood spread, distance to the nearest exit or hospital, signal coverage."
+                "Multi-source breadth-first search: fire and flood spread, distance to the nearest exit or hospital, signal coverage.",
+                "Foundations: multi-source BFS equals BFS from a virtual node joined to every source."
               ],
               "scene": {
                 "primitive": "grid",
@@ -10221,7 +10267,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Build systems and package managers (install order), spreadsheet recalculation, task schedulers. If something never becomes ready, the prerequisites loop."
+                "Build systems and package managers (install order), spreadsheet recalculation, task schedulers. If something never becomes ready, the prerequisites loop.",
+                "Foundations: a topological order exists exactly when the graph is a DAG (Kahn's algorithm)."
               ],
               "scene": {
                 "primitive": "graph",
@@ -10540,7 +10587,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Deadlock detection, dependency checkers, spreadsheet circular references. For undirected graphs, union-find spots the first edge inside one group."
+                "Deadlock detection, dependency checkers, spreadsheet circular references. For undirected graphs, union-find spots the first edge inside one group.",
+                "Foundations: a directed graph has a cycle iff a depth-first search finds a back edge (to a grey node)."
               ],
               "scene": {
                 "primitive": "graph",
@@ -10815,7 +10863,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Connectivity as links arrive, de-duplicating records, Kruskal's spanning trees, image segmentation. With path shortening each operation is almost O(1)."
+                "Connectivity as links arrive, de-duplicating records, Kruskal's spanning trees, image segmentation. With path shortening each operation is almost O(1).",
+                "Foundations: disjoint sets with path shortening and union by rank cost O(α(n)) per operation."
               ],
               "scene": {
                 "primitive": "graph",
@@ -11217,7 +11266,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Satnavs and journey planners, network routing (OSPF), game AI. O((V + E) log V). Negative costs need Bellman–Ford instead."
+                "Satnavs and journey planners, network routing (OSPF), game AI. O((V + E) log V). Negative costs need Bellman–Ford instead.",
+                "Foundations: with non-negative weights, the closest unsettled node's distance is final (Dijkstra's greedy step)."
               ],
               "scene": {
                 "primitive": "graph",
@@ -11663,7 +11713,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Fares with a connection limit, hop-limited routing, and any shortest path with a budget on steps: O(k × E)."
+                "Fares with a connection limit, hop-limited routing, and any shortest path with a budget on steps: O(k × E).",
+                "Foundations: Bellman–Ford — after r rounds of relaxation, distances are optimal over paths of ≤ r edges."
               ],
               "scene": {
                 "primitive": "graph",
@@ -12096,7 +12147,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Network and power layouts, clustering (stop early to get groups), and approximating routing problems. The cheapest edge across any cut is always safe to take."
+                "Network and power layouts, clustering (stop early to get groups), and approximating routing problems. The cheapest edge across any cut is always safe to take.",
+                "Foundations: the cut property — the cheapest edge crossing any cut belongs to some minimum spanning tree."
               ],
               "scene": {
                 "primitive": "graph",
@@ -12517,7 +12569,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Interviews and real systems alike: name the question (fewest steps, cheapest, connected, order) before you pick the algorithm."
+                "Interviews and real systems alike: name the question (fewest steps, cheapest, connected, order) before you pick the algorithm.",
+                "Foundations: matching the cost model (unit, non-negative, negative, connectivity) to the algorithm that is correct for it."
               ],
               "scene": {
                 "primitive": "graph",
@@ -12756,7 +12809,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Databases sort to join and group, schedulers sort intervals, and 'sort first' is the first idea to try on many problems — O(n log n) buys a lot."
+                "Databases sort to join and group, schedulers sort intervals, and 'sort first' is the first idea to try on many problems — O(n log n) buys a lot.",
+                "Foundations: comparison sorting takes Ω(n log n), and a sorted order makes neighbours, ranges and pairs cheap."
               ],
               "scene": {
                 "primitive": "array",
@@ -12927,10 +12981,11 @@
               }
             },
             {
-              "title": "Why it's O(n log n)",
+              "title": "Where it's used — why it's O(n log n)",
               "tag": "recap",
               "say": [
-                "log n levels of splitting, and each level's merging touches every item once. Stable and predictable — used for linked lists, external sorting and counting inversions."
+                "log n levels of splitting, and each level's merging touches every item once. Stable and predictable — used for linked lists, external sorting and counting inversions.",
+                "Foundations: T(n) = 2T(n/2) + O(n) = O(n log n) by the master theorem."
               ],
               "scene": {
                 "primitive": "array",
@@ -13099,10 +13154,11 @@
               }
             },
             {
-              "title": "Fast on average, careful with the pivot",
+              "title": "Where it's used — fast on average, careful with the pivot",
               "tag": "recap",
               "say": [
-                "O(n log n) on average, in place, very fast in practice. A bad pivot (always the smallest) makes it O(n²) — random pivots avoid that. Quickselect uses one side only to find the k-th item."
+                "O(n log n) on average, in place, very fast in practice. A bad pivot (always the smallest) makes it O(n²) — random pivots avoid that. Quickselect uses one side only to find the k-th item.",
+                "Foundations: random pivots give expected O(n log n); partitioning puts the pivot in its final place."
               ],
               "scene": {
                 "primitive": "array",
@@ -13276,7 +13332,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Small-range keys (ages, grades, bytes), radix sort's inner step, histograms, and 'how many are below x' counts."
+                "Small-range keys (ages, grades, bytes), radix sort's inner step, histograms, and 'how many are below x' counts.",
+                "Foundations: with keys in a small range, counting beats the comparison bound — O(n + range)."
               ],
               "scene": {
                 "primitive": "array",
@@ -13467,7 +13524,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Every sorted look-up — dictionaries, database indexes, git bisect, finding insertion points. O(log n): a billion items in about 30 looks."
+                "Every sorted look-up — dictionaries, database indexes, git bisect, finding insertion points. O(log n): a billion items in about 30 looks.",
+                "Foundations: halving a sorted range needs ⌈log₂(n + 1)⌉ comparisons, keeping the invariant that the target lies in [lo, hi]."
               ],
               "scene": {
                 "primitive": "array",
@@ -13653,7 +13711,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Circular buffers and logs, rotated schedules, and searching a rotated array for any value — still O(log n)."
+                "Circular buffers and logs, rotated schedules, and searching a rotated array for any value — still O(log n).",
+                "Foundations: one half of a rotated sorted list is always sorted, which tells you which half to keep."
               ],
               "scene": {
                 "primitive": "array",
@@ -13843,7 +13902,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Capacity planning (the fewest servers, the smallest batch size), shipping within d days, splitting work evenly — whenever 'does this answer work?' is easy and monotone."
+                "Capacity planning (the fewest servers, the smallest batch size), shipping within d days, splitting work evenly — whenever 'does this answer work?' is easy and monotone.",
+                "Foundations: a monotone predicate over an ordered range has one boundary — found by halving."
               ],
               "scene": {
                 "primitive": "array",
@@ -14013,7 +14073,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Calendars and room booking, merging genome or IP ranges, and 'how many rooms at once' (sweep the starts and ends). O(n log n)."
+                "Calendars and room booking, merging genome or IP ranges, and 'how many rooms at once' (sweep the starts and ends). O(n log n).",
+                "Foundations: after sorting by start, overlapping intervals are consecutive, so one sweep merges them."
               ],
               "scene": {
                 "primitive": "array",
@@ -14187,10 +14248,11 @@
               }
             },
             {
-              "title": "Why greedy works here",
+              "title": "Where it's used — why greedy works here",
               "tag": "recap",
               "say": [
-                "Swapping any chosen meeting for the earliest-ending one never makes things worse (an exchange argument). Greedy choices power scheduling, change-making with sensible coins, and Huffman codes."
+                "Swapping any chosen meeting for the earliest-ending one never makes things worse (an exchange argument). Greedy choices power scheduling, change-making with sensible coins, and Huffman codes.",
+                "Foundations: the exchange argument — swapping any optimal choice for the greedy one never makes it worse."
               ],
               "scene": {
                 "primitive": "array",
@@ -14341,10 +14403,11 @@
               }
             },
             {
-              "title": "Prove it or don't use it",
+              "title": "Where it's used — prove it or don't use it",
               "tag": "recap",
               "say": [
-                "Greedy is right only when you can show each choice is never worse than the alternative. When you can't, consider every option once — dynamic programming."
+                "Greedy is right only when you can show each choice is never worse than the alternative. When you can't, consider every option once — dynamic programming.",
+                "Foundations: greedy is optimal only with the greedy-choice property; otherwise optimal substructure calls for DP."
               ],
               "scene": {
                 "primitive": "array",
@@ -14512,7 +14575,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "One greedy pass, O(n): reachability on a line, the fewest jumps (count when you pass the current reach), and refuelling on a loop."
+                "One greedy pass, O(n): reachability on a line, the fewest jumps (count when you pass the current reach), and refuelling on a loop.",
+                "Foundations: the farthest reachable index is monotone, so one pass decides reachability."
               ],
               "scene": {
                 "primitive": "array",
@@ -14689,7 +14753,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Puzzles (sudoku, n-queens), generating configurations, constraint solvers, and search with pruning: cut a branch as soon as it can't succeed."
+                "Puzzles (sudoku, n-queens), generating configurations, constraint solvers, and search with pruning: cut a branch as soon as it can't succeed.",
+                "Foundations: the search is a depth-first walk of a state-space tree; pruning cuts whole subtrees."
               ],
               "scene": {
                 "primitive": "tree",
@@ -14859,7 +14924,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Generating test cases and feature combinations, brute-force search spaces, and bitmask DP (each subset is a number from 0 to 2ⁿ − 1)."
+                "Generating test cases and feature combinations, brute-force search spaces, and bitmask DP (each subset is a number from 0 to 2ⁿ − 1).",
+                "Foundations: n binary choices give 2ⁿ subsets — the same as the bitmasks 0 … 2ⁿ − 1."
               ],
               "scene": {
                 "primitive": "array",
@@ -15022,7 +15088,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Scheduling by brute force, anagram and password search, and the travelling-salesman baseline — n! grows fast, so prune or switch to DP."
+                "Scheduling by brute force, anagram and password search, and the travelling-salesman baseline — n! grows fast, so prune or switch to DP.",
+                "Foundations: n choices, then n − 1, then … give n! permutations."
               ],
               "scene": {
                 "primitive": "array",
@@ -15202,7 +15269,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Constraint satisfaction: timetables, sudoku, register allocation. Marking used columns and diagonals makes each check O(1); pruning dead branches keeps it fast."
+                "Constraint satisfaction: timetables, sudoku, register allocation. Marking used columns and diagonals makes each check O(1); pruning dead branches keeps it fast.",
+                "Foundations: constraint propagation — marking columns and both diagonals makes each safety check O(1)."
               ],
               "scene": {
                 "primitive": "grid",
@@ -15394,7 +15462,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Dynamic programming = overlapping sub-problems + reuse. Caching results (memoisation) is the same idea in every API and web cache."
+                "Dynamic programming = overlapping sub-problems + reuse. Caching results (memoisation) is the same idea in every API and web cache.",
+                "Foundations: overlapping sub-problems plus optimal substructure — compute each state once."
               ],
               "scene": {
                 "primitive": "array",
@@ -15563,7 +15632,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Counting paths, tilings and sequences; the same 'look at the last move' step builds most DP recurrences."
+                "Counting paths, tilings and sequences; the same 'look at the last move' step builds most DP recurrences.",
+                "Foundations: W(n) = W(n − 1) + W(n − 2) — the Fibonacci recurrence."
               ],
               "scene": {
                 "primitive": "array",
@@ -15727,7 +15797,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Budget allocation, cargo loading, picking features under a size limit — the 0/1 knapsack, O(items × capacity)."
+                "Budget allocation, cargo loading, picking features under a size limit — the 0/1 knapsack, O(items × capacity).",
+                "Foundations: 0/1 knapsack — best(i, w) = max(best(i − 1, w), best(i − 1, w − wᵢ) + vᵢ), pseudo-polynomial O(n · W)."
               ],
               "scene": {
                 "primitive": "array",
@@ -15907,7 +15978,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Change-making with any coin set (greedy fails on some), counting ways to pay, and the unbounded knapsack. O(amount × coins)."
+                "Change-making with any coin set (greedy fails on some), counting ways to pay, and the unbounded knapsack. O(amount × coins).",
+                "Foundations: unbounded knapsack — fewest(a) = 1 + min over coins c of fewest(a − c)."
               ],
               "scene": {
                 "primitive": "array",
@@ -16080,7 +16152,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Longest increasing subsequence underlies patience sorting, diff tools, scheduling stacked boxes or envelopes. O(n log n)."
+                "Longest increasing subsequence underlies patience sorting, diff tools, scheduling stacked boxes or envelopes. O(n log n).",
+                "Foundations: patience sorting — the tails stay sorted, so each value is placed by binary search: O(n log n)."
               ],
               "scene": {
                 "primitive": "array",
@@ -16246,7 +16319,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "diff and git merge, DNA alignment, plagiarism checks, spell suggestions. O(m × n) cells, each O(1)."
+                "diff and git merge, DNA alignment, plagiarism checks, spell suggestions. O(m × n) cells, each O(1).",
+                "Foundations: the LCS recurrence over prefix pairs — match extends the diagonal, otherwise take the better skip."
               ],
               "scene": {
                 "primitive": "grid",
@@ -16425,7 +16499,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Spell checking and search suggestions, DNA comparison, fuzzy matching of names and addresses. O(m × n)."
+                "Spell checking and search suggestions, DNA comparison, fuzzy matching of names and addresses. O(m × n).",
+                "Foundations: Levenshtein distance — the cheapest of delete, insert and replace for every pair of prefixes."
               ],
               "scene": {
                 "primitive": "grid",
@@ -16629,7 +16704,8 @@
               "title": "Where it's used",
               "tag": "recap",
               "say": [
-                "Showing the actual edits in a diff, the actual coins in change, the actual path on a map: keep the table (or the choices) and walk it backwards."
+                "Showing the actual edits in a diff, the actual coins in change, the actual path on a map: keep the table (or the choices) and walk it backwards.",
+                "Foundations: every optimal value records which choice produced it, so the choices can be read back from the end."
               ],
               "scene": {
                 "primitive": "grid",
