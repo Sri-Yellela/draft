@@ -174,6 +174,15 @@
 .pl-lg-bub .pl-bub__words { overflow: hidden; }
 .pl-lg-bub .pl-bub__pay { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pl-lg-bub__status { max-width: 40%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pl-lg-bub__btns { flex: 0 1 auto; min-width: 0; display: inline-flex; align-items: center; gap: 6px; }
+.pl-lg-bub__stage { gap: 6px; max-width: 14em; min-width: 0; }
+.pl-lg-bub__stage > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-lg-bub__stage[data-stage-state="now"] { background: var(--pl-clay); color: var(--pl-on-clay); }
+.pl-lg-bub__stage[data-stage-state="fail"] { color: var(--pl-clay-text); }
+/* ⛔ owner 12-02 ("apply worker tab is pushing content to left margin"): the timeline fills the worker box — the old split grid
+   (1fr + a 320 px column) and the timeline's own card are undone inside it */
+.pl-lg-workerbox__body .dh-main { display: block; }
+.pl-lg-workerbox__body .dh-main > .dht, .pl-lg-workerbox__body .dh-main > .dh-detail { display: flex; width: 100%; position: static; padding: 0; border-radius: 0; background: transparent; box-sizing: border-box; }
 .pl-lg-bub__check { flex: 0 0 auto; }
 .pl-lg-bub__status { flex: 0 1 auto; min-width: 0; }
 .pl-lg-bubopen { border: var(--pl-border); border-radius: var(--pl-r-q); background: var(--pl-paper); box-shadow: var(--pl-s3); padding: 14px 16px; }

@@ -325,8 +325,27 @@ export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen,
                         <span className="pl-bub__co">{a.company}</span>
                         {a.where ? <span className="pl-bub__pay">{a.where}</span> : null}
                       </span>
-                      {a.action ? <span className="pl-bub__acts"><button type="button" className="pl-dbx" onClick={stop(a.action.onClick)} {...a.action.attrs}>{a.action.label}</button></span> : null}
-                      <span className="pl-lg-bub__status"><StatusTag>{a.status}</StatusTag></span>
+                      {a.action && !a.cancel ? <span className="pl-bub__acts"><button type="button" className="pl-dbx" onClick={stop(a.action.onClick)} {...a.action.attrs}>{a.action.label}</button></span> : null}
+                      {/* ⛔ owner 12-02: in place of the status word — the stage it is at (a button that opens it there), its résumé, and ✕ to cancel */}
+                      <span className="pl-lg-bub__btns">
+                        {a.stage ? (
+                          <button type="button" className="pl-dbx pl-lg-bub__stage" data-stage={a.stage.id} data-stage-state={a.stage.state} title={a.stage.title}
+                            aria-label={`${a.stage.label} — ${a.company}: open it`} onClick={stop(a.stage.onClick)}>
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{STOP_ICON[a.stage.id] || null}</svg>
+                            <span>{a.stage.label}</span>
+                          </button>
+                        ) : <span className="pl-lg-bub__status"><StatusTag>{a.status}</StatusTag></span>}
+                        {a.resume ? (
+                          <button type="button" className="pl-dbx pl-dbx--sq" data-bub-resume="" title="The résumé for it" aria-label={`The résumé for ${a.company}`} onClick={stop(a.resume)}>
+                            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{STOP_ICON.resume}</svg>
+                          </button>
+                        ) : null}
+                        {a.cancel ? (
+                          <button type="button" className="pl-dbx pl-dbx--sq" data-action="cancel" title="Cancel this draft" aria-label={`Cancel ${a.company}`} onClick={stop(a.cancel)}>
+                            <span aria-hidden="true">✕</span>
+                          </button>
+                        ) : null}
+                      </span>
                     </article>
                   ))}
                 </div>

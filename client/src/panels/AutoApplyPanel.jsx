@@ -709,6 +709,7 @@ export function AutoApplyPanel({ user = null } = {}) {
   const [sort, setSort] = useState(DEFAULT_SORT);
   const [open, setOpen] = useState(null);
   const [pane, setPane] = useState(null);
+  const pendingPane = useRef(null);   // ⛔ owner 12-02: a bubble's Résumé button opens the row on that pane (set once the row opens)
   const [phoneView, setPhoneView] = useState("table");
   // ⭐ 46y · home-sketch.html: Home's two parts — Applications · Inbox ("4 new": messages newer than the newest one this
   // browser has shown; a per-viewer convenience, so localStorage, guarded).
@@ -810,7 +811,7 @@ export function AutoApplyPanel({ user = null } = {}) {
     });
   };
   // A pane belongs to the row it was opened in: opening another row starts with none shown.
-  useEffect(() => { setPane(null); }, [open?.key]);
+  useEffect(() => { setPane(pendingPane.current); pendingPane.current = null; }, [open?.key]);
   // ⛔ An own statement (an attestation, an eligibility answer) is never sent from a value the system seeded.
   useEffect(() => {
     const ask = open?.type === "job" ? nodes.find(n => n.key === open.key)?.question : null;
@@ -1750,12 +1751,34 @@ export function AutoApplyPanel({ user = null } = {}) {
   );
   // 02 · the register: Home's tabs, filters and find over the board's register; a row opens IN PLACE (the same RowOpen)
   const lgRows = shownRows.map(r => ({ id: r.key, row: r, company: companyLabel(r.company), role: r.title, region: sectorRegion(r.title),
-    steps: squaresOf(r, r.node ? runStops(lgStepsOf(r.node)) : []), // ⛔ owner 12-02: no question on the listing (a long one stretched the bubble) — a needs-you row says its status line only
-    where: r.stage === "question" || r.stage === "needs" ? r.status : (r.headline || r.status), status: tagOf(r),
+    steps: squaresOf(r, r.node ? runStops(lgStepsOf(r.node)) : []),
+    where: r.headline || r.status, status: tagOf(r), ...lgBubbleButtons(r),
     action: lgActOf(r), attrs: { "data-row": r.key } }));
   // the row's one button = the board's: its stage's cancel / stop / run-again (the same handlers the opened row shows), else View;
   // the company opens the row in place either way
   const lgToggle = (key) => step(open?.type === "job" && open.key === key ? { type: "close" } : { type: "job", key });
+  // ⛔ owner 12-02 ("instead of needs you, use the button where the application currently is in progress alongside the resume button and
+  // a X as a cancel"): a bubble's three buttons — its current stage (opens the row; at You / Filled with questions, the answers box),
+  // its résumé (opens the row on the Résumé pane), ✕ (the row's cancel / stop, when it has one)
+  // (function declarations: lgRows, above, calls them while it is built)
+  function lgOpenAt(r, paneId = null) {
+    if (open?.type === "job" && open.key === r.key) { if (paneId) setPane(paneId); return; }
+    pendingPane.current = paneId; step({ type: "job", key: r.key });
+  }
+  function lgBubbleButtons(r) {
+    const STAGE_WORDS = { posting: "Reading the posting", resume: "Tailoring", attached: "Uploading", filled: "Filling the form", you: "Your turn", sent: "Submitted" };
+    const stops = r.node ? runStops(lgStepsOf(r.node)) : [];
+    const cur = stops.find(s => s.state === "now" || s.state === "underway" || s.state === "fail") || [...stops].reverse().find(s => s.state === "done") || null;
+    const qs = r.node ? heldQuestionsFor(r.node) : [];
+    const acts = rowActions(r);
+    const cancel = acts.find(x => x.id === "cancel" || x.id === "stop" || x.id === "remove");
+    return {
+      stage: cur ? { id: cur.id, state: cur.state, label: cur.state === "fail" ? `${STAGE_WORDS[cur.id]} · stopped` : STAGE_WORDS[cur.id] || cur.word, title: cur.sub,
+        onClick: () => { if ((cur.id === "you" || cur.id === "filled") && qs.length) setRowAsk(r.key); lgOpenAt(r); } } : null,
+      resume: r.panes?.includes("resume") ? () => lgOpenAt(r, "resume") : null,
+      cancel: cancel && typeof cancel.onClick === "function" ? cancel.onClick : null,
+    };
+  }
   function lgActOf(r) {
     const acts = rowActions(r);
     const a = acts.find(x => x.id === "cancel" || x.id === "stop" || x.id === "remove") || acts.find(x => x.id === "again");
