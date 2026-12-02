@@ -13,7 +13,7 @@ import fs from "node:fs";
 import { head, foot, mono, MONO, SERIF } from "./common.mjs";
 import { areaPage } from "./common2.mjs";
 const OUT = process.argv[2];
-const H = 2500;
+const H = 1900;
 const CLAY = "#C2593A", LIT = "#3E6B5A", INK = "#1B1B1B", MUTED = "#55504C", PAPER = "#F4EFE9";
 
 const word = (t) => `<span style="color: #1F3A63; text-decoration: underline; text-decoration-style: dashed; text-decoration-thickness: 2px; text-underline-offset: 6px; cursor: pointer">${t}</span>`;
@@ -73,15 +73,43 @@ const A = measure(`<section aria-label="Find — A" style="display: grid; grid-t
 <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 18px">${sentence(true)}${tools}</div>${statCard}</section>
 ${rule("16 PX — THE SAME GAP AS BETWEEN TWO POSTING ROWS")}
 <section aria-label="The postings — A" style="display: flex; flex-direction: column; gap: 16px">${rows(bubbleA)}${pager}</section>`);
-const B = measure(`<section aria-label="Find — B" style="display: flex; flex-direction: column; gap: 16px">${sentence(false)}${tools}${strip}</section>
-${rule("16 PX")}
-<section aria-label="The postings — B" style="display: flex; flex-direction: column; gap: 16px">${rows(bubbleB)}${pager}</section>`);
+void strip; void bubbleB;   // B's pieces, kept for the record of the first pass
+// ── ⭐ A + B (owner 12-01, on the first pass: "use both a and b and use the stat box used in the previous version the one with divided
+// sections, under each posting, since the stat card at the top and the stats on the postings have different functions but these are
+// to be integrated into the current postings such that the stats box also appears in the bottom like the draft button does"):
+// the stats card stays at the top (the SELECTION's numbers); each posting keeps today's bubble and, like its Save · Draft, reveals
+// at its foot the divided stats box (the previous version's cells, one row) — the POSTING's own numbers. At rest: the bubble alone;
+// hovered / focused / touched: the box and the buttons appear, the bubble widens in its row.
+const boxCell = (k, v, tone = INK, first = false) => `<span style="display: flex; flex-direction: column; gap: 2px; padding: 8px 12px; ${first ? "" : "border-left: 1.5px solid " + INK + ";"}"><span style="${MONO}; font-size: 8.5px; font-weight: 700; letter-spacing: .08em; color: ${MUTED}">${k}</span><span style="${SERIF}; font-size: 22px; line-height: 1; color: ${tone}">${v}</span></span>`;
+const dbx = (t, primary = false) => `<button type="button" class="mf-dbx${primary ? " mf-dbx--p" : ""}">${t}</button>`;
+const bubbleC = ([l, g, t, co, pay, ws, posted, visa, m], open) => `<article class="mf-post${open ? " is-open" : ""}" tabindex="0" style="min-width: 0; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; padding: 0 18px; border-radius: 22px">
+<div style="display: flex; align-items: center; gap: 14px; min-height: 92px">${logo(l, g)}
+<span style="flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px"><span style="font-weight: 800; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">${t}</span><span style="font-size: 13.5px; color: ${MUTED}">${co}</span><span style="font-size: 13.5px">${pay} · ${ws}</span></span>${match(m)}</div>
+<div class="mf-more" style="flex-direction: column; gap: 10px; padding-bottom: 16px">
+<div aria-label="This posting in numbers" style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1.5px solid ${INK}; border-radius: 12px; background: #FFFFFF; overflow: hidden">${boxCell("PAY", pay.replace(/–.*$/, "+"), INK, true)}${boxCell("WORKSTYLE", ws)}${boxCell("POSTED", posted + " ago")}${boxCell("VISA", visa ? "Sponsors" : "Not said", visa ? LIT : MUTED)}${boxCell("YOUR FIT", m + "%", CLAY)}</div>
+<div style="display: flex; justify-content: flex-end; gap: 8px">${dbx("Save")}${dbx("Draft this job", true)}</div></div></article>`;
+const css = `<style>
+.mf-post { background: #FBF8F4; border: 1px solid #E6DED8; transition: flex-grow .25s ease, background .2s ease, box-shadow .2s ease; flex: 1 1 0; }
+.mf-post .mf-more { display: none; }
+.mf-post:hover, .mf-post:focus-within, .mf-post:focus, .mf-post.is-open { flex-grow: 1.55; background: #FFFFFF; border-color: ${INK}; box-shadow: 0 10px 24px rgba(27,27,27,.10); outline: none; }
+.mf-post:hover .mf-more, .mf-post:focus-within .mf-more, .mf-post:focus .mf-more, .mf-post.is-open .mf-more { display: flex; }
+.mf-row:hover .mf-post.is-open:not(:hover) { flex-grow: 1; background: #FBF8F4; border-color: #E6DED8; box-shadow: none; }
+.mf-row:hover .mf-post.is-open:not(:hover) .mf-more { display: none; }
+.mf-dbx { all: unset; cursor: pointer; box-sizing: border-box; min-height: 38px; padding: 0 13px; display: inline-flex; align-items: center; border-radius: 11px; border: 1.5px solid ${INK}; background: #FFFFFF; color: ${INK}; font: 800 13.5px "Inter Tight", sans-serif; box-shadow: 3px 3px 0 ${INK}; }
+.mf-dbx--p { background: ${CLAY}; color: #FFFFFF; }
+</style>`;
+const rowsC = [0, 2, 4].map((r) => `<div class="mf-row" style="display: flex; gap: 16px; align-items: flex-start">${bubbleC(JOBS[r], r === 0)}${bubbleC(JOBS[r + 1], false)}</div>`).join("");
+const AB = measure(`<section aria-label="Find" style="display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px; align-items: stretch">
+<div style="display: flex; flex-direction: column; justify-content: space-between; gap: 18px">${sentence(true)}${tools}</div>${statCard}</section>
+${rule("16 PX — THE SAME GAP AS BETWEEN TWO POSTING ROWS")}
+<section aria-label="The postings" style="display: flex; flex-direction: column; gap: 16px">${rowsC}
+<p style="margin: 0; font-size: 12.5px; color: ${MUTED}">At rest a posting is today’s bubble. Hover, focus or touch it: it widens in its row and, with Save · Draft this job, its stats box appears at its foot — this posting’s numbers, in the divided cells of the earlier stats box. The card at the top keeps the selection’s numbers.</p>
+${pager}</section>`);
 
-const body = `${label("47S · THE MARKET, ONE BAND · TWO WAYS · EXAMPLE DATA", "No map and no deck. Every section shares the page’s one measure (the same left and right edge) and the postings start 16 px under the finder. The role word is drawn with its wheel open: a click opens it, scrolling moves it, a click or leaving the box picks.")}
-${label("A · ONE FINDER BAND", "The sentence and its row (one search · sort · Import a job · Starred) on the left; the stats card on the right, the band’s height. The postings as today.")}
-${A}
-${label("B · THE STATS ON THE CARDS", "No separate card: the selection’s numbers are a strip under the sentence, and each posting carries its own field-card line — pay · workstyle · posted · visa — as the field card reads on the opening sheet.")}
-${B}
+const body = `${css}${label("47S · THE MARKET, ONE BAND · A + B · EXAMPLE DATA", "No map and no deck. Every section shares the page’s one measure and the postings start 16 px under the finder. The role word is drawn with its wheel open (a click opens it; scrolling moves it; a click or leaving the box picks).")}
+${label("THE TOP · THE SELECTION’S NUMBERS (A)", "The sentence and its row (one search · sort · Import a job · Starred) on the left; the stats card on the right, the band’s height — it follows the filters and the wheel.")}
+${label("THE POSTINGS · EACH POSTING’S NUMBERS (B, IN THE DIVIDED BOX)", "The first posting is drawn open; hover any other to open it.")}
+${AB}
 <div style="height: 64px"></div>`;
 let page = areaPage({ dockCurrent: "", label: "The market", views: [["The market", "MarketOneBand.dc.html"]], current: 0, search: "" });
 page = page.replace(/<label style="display: inline-flex; align-items: center; gap: 8px; height: 44px;[\s\S]*?<\/label>/, "");   // the page's one search is in the finder
