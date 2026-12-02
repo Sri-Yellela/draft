@@ -20,7 +20,8 @@ import { DIFFICULTY, LANGUAGES, PLAYGROUND_PATH, playgroundPath, viewOf, pathOf,
 import "../../plate/playgroundPlate.css";
 import PieceQuestions from "../atlas/PieceQuestions.jsx";
 import AuditPage from "../audit/AuditPage.jsx";   // ⭐ D209 (c): the 3-minute audit, run in the Playground's Checks
-import { ChallengesPanel } from "../atlas/CompetePanels.jsx";   // ⭐ D209 (c): Challenges (behind the Compete switch)   // ⭐ D209 (c): a due lesson's review is answered here (the Atlas's one question box)
+import { ChallengesPanel } from "../atlas/CompetePanels.jsx";
+import Logbook from "../atlas/Logbook.jsx";   // ⭐ owner 12-02: practice progress (the Logbook) moved here from Atlas's Your map   // ⭐ D209 (c): Challenges (behind the Compete switch)   // ⭐ D209 (c): a due lesson's review is answered here (the Atlas's one question box)
 
 const CODE_KEY = (id, lang) => `pg:code:${id}:${lang}`;
 const readLocal = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
@@ -107,6 +108,14 @@ function DueView() {
   );
 }
 
+// ── ⭐ owner 12-02 · YOUR PROGRESS carries the Logbook (your run, the waypoints, the standings with Compete's switch) — practice
+// progress is the Playground's, not Atlas's.
+function ProgressLogbook() {
+  const [compete, setCompete] = useState(null);
+  useEffect(() => { let live = true; api("/api/atlas/compete").then((r) => live && setCompete(r)).catch(() => {}); return () => { live = false; }; }, []);
+  return <div className="pg-logbook" data-playground-logbook=""><Logbook base="/app/atlas" signedIn compete={compete}/></div>;
+}
+
 // ── ⭐ D209 (c) · CHECKS (owner 12-02: "everything goes into playground or a single module"): the 3-minute audit, in place;
 // Challenges and the League only while their Compete switch is on (GET /api/atlas/compete), as in Atlas.
 function ChecksView() {
@@ -120,7 +129,7 @@ function ChecksView() {
       {compete?.challenges ? <GzCard title="Challenges" data-playground-challenges=""><ChallengesPanel base="/app/atlas"/></GzCard> : null}
       {compete?.league ? (
         <GzCard title="This week's league" data-playground-league="">
-          <p><Link to="/app/atlas/your-map#standings">See the standings →</Link></p>
+          <p><Link to="/app/playground?view=progress#standings">See the standings →</Link></p>
         </GzCard>
       ) : null}
     </div>
@@ -462,7 +471,8 @@ export default function PlaygroundPage({ problemId = null }) {
             <h1 className="pg-head__title">{view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : view === "due" ? "Due again" : view === "checks" ? "Checks" : "Problems"}</h1>
           </div>
         </header>
-        {view === "paths" ? <PathsView search={search}/> : view === "due" ? <DueView/> : view === "checks" ? <ChecksView/> : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
+        {view === "paths" ? <PathsView search={search}/> : view === "due" ? <DueView/> : view === "checks" ? <ChecksView/> : view === "progress" ? <><ProblemList problems={list.problems} drafts={list.drafts} view={view}/><ProgressLogbook/></>
+          : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
       </div>
     );
   }, [problemId, err, list, view, search, load]);

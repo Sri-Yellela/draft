@@ -19,46 +19,46 @@
 <!-- coverage:concepts -->
 | Concept id | Domain | Name | draft items | Reference problems landed | Status |
 |---|---|---|---|---|---|
-| `sql-and-databases` | Databases & storage | SQL and databases | #239, #148, #149, #150, #151, #152, #153, #154, #155 | 310 / 310 | ⭐ deep |
+| `sql-and-databases` | Databases & storage | SQL and databases | #239, #148, #149, #150, #151, #152, #153, #154, #155 | 323 / 323 | ⭐ deep |
 | `shell-scripting` | Operating systems & concurrency | Shell scripting | #219, #237, #156, #157, #158 | 5 / 5 | ⭐ deep |
 | `concurrency` | Operating systems & concurrency | Concurrency | #235, #236, #167, #168, #169 | 9 / 9 | ⭐ deep |
 | `topological-sort` | DSA | Topological sort | #60, #115, #131, #143, #206 | 43 / 43 | ⭐ deep |
 | `union-find` | DSA | Union-find | #223, #224, #75, #132, #144, #207 | 83 / 83 | ⭐ deep |
-| `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #225, #61, #133, #145, #208 | 51 / 51 | ⭐ deep |
+| `shortest-paths-and-spanning-trees` | DSA | Shortest paths and spanning trees | #225, #61, #133, #145, #208 | 53 / 53 | ⭐ deep |
 | `network-flow-and-matching` | DSA | Network flow and matching | #226, #227, #74, #134, #141 | 13 / 13 | ⭐ deep |
 | `graph-structure` | DSA | Graph structure (components, bridges, cycles) | #223, #224, #227, #73, #115, #135 | 13 / 13 | ⭐ deep |
-| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #76, #116, #136, #199, #200 | 109 / 109 | ⭐ deep |
-| `tries` | DSA | Tries | #228, #67, #94, #118, #198 | 62 / 62 | ⭐ deep |
-| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #229, #63, #117, #142, #212, #213 | 51 / 51 | ⭐ deep |
-| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #64, #91, #104, #107, #128, #176, #177 | 168 / 168 | ⭐ deep |
+| `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #76, #116, #136, #199, #200 | 112 / 112 | ⭐ deep |
+| `tries` | DSA | Tries | #228, #67, #94, #118, #198 | 63 / 63 | ⭐ deep |
+| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #229, #63, #117, #142, #212, #213 | 52 / 52 | ⭐ deep |
+| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #64, #91, #104, #107, #128, #176, #177 | 169 / 169 | ⭐ deep |
 | `queues-and-ring-buffers` | DSA | Queues and ring buffers | #236, #237, #57, #92, #108, #168, #169, #178, #179 | 46 / 46 | ⭐ deep |
-| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #61, #65, #66, #93, #119, #124, #145, #166, #196, #197 | 143 / 143 | ⭐ deep |
+| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #61, #65, #66, #93, #119, #124, #145, #166, #196, #197 | 145 / 145 | ⭐ deep |
 | `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #77, #97, #120, #139, #194, #195 | 50 / 50 | ⭐ deep |
 | `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #78, #95, #121, #146, #182, #183 | 57 / 57 | ⭐ deep |
-| `designing-data-structures` | OOD / low-level design | Designing data structures | #221, #235, #79, #137, #146, #164, #165, #167, #169, #217, #218 | 47 / 47 | ⭐ deep |
-| `game-theory` | Math & probability | Game theory | #230, #231, #70, #106, #122 | 27 / 27 | ⭐ deep |
+| `designing-data-structures` | OOD / low-level design | Designing data structures | #221, #235, #79, #137, #146, #164, #165, #167, #169, #217, #218 | 48 / 48 | ⭐ deep |
+| `game-theory` | Math & probability | Game theory | #230, #231, #70, #106, #122 | 28 / 28 | ⭐ deep |
 | `backtracking` | DSA | Backtracking | #80, #118, #134, #138, #201, #202 | 100 / 100 | ⭐ deep |
-| `dynamic-programming` | DSA | Dynamic programming | #225, #228, #230, #233, #234, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164, #209 | 533 / 533 | ⭐ deep |
-| `sliding-window` | DSA | Sliding window | #57, #89, #92, #109, #120, #151, #174, #175 | 121 / 121 | ⭐ deep |
-| `prefix-sums` | DSA | Prefix sums | #220, #64, #84, #90, #127, #136, #180, #181 | 157 / 157 | ⭐ deep |
-| `two-pointers` | DSA | Two pointers | #64, #88, #95, #110, #172, #173 | 166 / 166 | ⭐ deep |
-| `binary-search` | DSA | Binary search | #229, #79, #81, #98, #123, #184, #185 | 130 / 130 | ⭐ deep |
-| `intervals` | DSA | Intervals | #65, #100, #124, #188, #189 | 16 / 16 | ⭐ deep |
-| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #77, #82, #96, #125, #161, #162, #192, #193 | 124 / 124 | ⭐ deep |
+| `dynamic-programming` | DSA | Dynamic programming | #225, #228, #230, #233, #234, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164, #209 | 546 / 546 | ⭐ deep |
+| `sliding-window` | DSA | Sliding window | #57, #89, #92, #109, #120, #151, #174, #175 | 124 / 124 | ⭐ deep |
+| `prefix-sums` | DSA | Prefix sums | #220, #64, #84, #90, #127, #136, #180, #181 | 160 / 160 | ⭐ deep |
+| `two-pointers` | DSA | Two pointers | #64, #88, #95, #110, #172, #173 | 167 / 167 | ⭐ deep |
+| `binary-search` | DSA | Binary search | #229, #79, #81, #98, #123, #184, #185 | 131 / 131 | ⭐ deep |
+| `intervals` | DSA | Intervals | #65, #100, #124, #188, #189 | 18 / 18 | ⭐ deep |
+| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #77, #82, #96, #125, #161, #162, #192, #193 | 125 / 125 | ⭐ deep |
 | `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #226, #58, #59, #73, #74, #115, #133, #141, #143, #205 | 77 / 77 | ⭐ deep |
 | `divide-and-conquer` | DSA | Divide and conquer | #83, #114, #139, #203, #204 | 42 / 42 | ⭐ deep |
-| `greedy-algorithms` | DSA | Greedy algorithms | #84, #99, #108, #126, #210, #211 | 231 / 231 | ⭐ deep |
-| `bit-manipulation` | DSA | Bit manipulation | #231, #85, #111, #138, #147, #190, #191 | 91 / 91 | ⭐ deep |
-| `number-theory` | Math & probability | Number theory | #232, #68, #86, #106, #112 | 62 / 62 | ⭐ deep |
+| `greedy-algorithms` | DSA | Greedy algorithms | #84, #99, #108, #126, #210, #211 | 237 / 237 | ⭐ deep |
+| `bit-manipulation` | DSA | Bit manipulation | #231, #85, #111, #138, #147, #190, #191 | 92 / 92 | ⭐ deep |
+| `number-theory` | Math & probability | Number theory | #232, #68, #86, #106, #112 | 63 / 63 | ⭐ deep |
 | `combinatorics-and-probability` | Math & probability | Combinatorics and probability | #233, #234, #69, #105, #127 | 33 / 33 | ⭐ deep |
-| `math-and-geometry` | Math & probability | Math and geometry | #232, #86, #103, #113, #216 | 236 / 236 | ⭐ deep |
+| `math-and-geometry` | Math & probability | Math and geometry | #232, #86, #103, #113, #216 | 238 / 238 | ⭐ deep |
 | `sorting` | DSA | Sorting | #219, #220, #65, #66, #83, #88, #110, #124, #130, #149, #150, #156, #160, #163, #186, #187 | 85 / 85 | ⭐ deep |
-| `matrix-and-grids` | DSA | Matrices and grids | #238, #58, #59, #69, #72, #101, #118, #128, #144, #145, #157 | 56 / 56 | ⭐ deep |
+| `matrix-and-grids` | DSA | Matrices and grids | #238, #58, #59, #69, #72, #101, #118, #128, #144, #145, #157 | 59 / 59 | ⭐ deep |
 | `simulation` | DSA | Simulation | #222, #71, #99, #104, #107, #108, #113, #116, #129, #155, #166 | 68 / 68 | ⭐ deep |
 | `state-machines-and-parsing` | DSA | State machines and parsing | #71, #129, #140, #158, #214, #215 | 7 / 7 | ⭐ deep |
-| `arrays-and-hashing` | DSA | Arrays and hashing | #219, #232, #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163, #170, #171 | 357 / 357 | ⭐ deep |
+| `arrays-and-hashing` | DSA | Arrays and hashing | #219, #232, #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163, #170, #171 | 362 / 362 | ⭐ deep |
 | `data-wrangling` | Data | Data wrangling (data frames) | #220, #238, #239, #159, #160 | 15 / 15 | ⭐ deep |
-| `functions-and-closures` | Language fundamentals | Functions, closures and objects | #221, #222, #161, #162, #163, #164, #165, #166 | 65 / 65 | ⭐ deep |
+| `functions-and-closures` | Language fundamentals | Functions, closures and objects | #221, #222, #161, #162, #163, #164, #165, #166 | 67 / 67 | ⭐ deep |
 | `complexity-and-big-o` | DSA | Complexity and Big O | — | 0 | 📘 course, not runnable |
 | `system-design` | System design | System design | — | 0 | 📘 course, not runnable |
 | `distributed-systems` | System design | Distributed systems | — | 0 | 📘 course, not runnable |
@@ -73,13 +73,13 @@
 <!-- coverage:domains -->
 | Domain | Concepts | With items | Scenario items | Reference landed |
 |---|---|---|---|---|
-| Databases & storage | 1 | 1 | 9 | 310 / 310 |
+| Databases & storage | 1 | 1 | 9 | 323 / 323 |
 | Operating systems & concurrency | 2 | 2 | 10 | 14 / 14 |
-| DSA | 31 | 30 | 167 | 3250 / 3250 |
-| OOD / low-level design | 1 | 1 | 11 | 47 / 47 |
-| Math & probability | 4 | 4 | 17 | 358 / 358 |
+| DSA | 31 | 30 | 167 | 3299 / 3299 |
+| OOD / low-level design | 1 | 1 | 11 | 48 / 48 |
+| Math & probability | 4 | 4 | 17 | 362 / 362 |
 | Data | 1 | 1 | 5 | 15 / 15 |
-| Language fundamentals | 1 | 1 | 8 | 65 / 65 |
+| Language fundamentals | 1 | 1 | 8 | 67 / 67 |
 | System design | 2 | 0 | 0 | 0 / 0 |
 | Operations | 1 | 0 | 0 | 0 / 0 |
 | Behavioural | 1 | 0 | 0 | 0 / 0 |
@@ -452,11 +452,11 @@ The LeetCode problems are the **reference list** that every concept and variant 
 | Measure | Value |
 |---|---|
 | Reference problems in the snapshot | 4128 (fetched 2026-12-01; 792 Premium; 3563 with a walkccc reference) |
-| Landed on a draft item | 4059 (98.3 %) |
+| Landed on a draft item | 4128 (100 %) |
 | …named directly by an item's `covers` | 464 |
-| …landed on a scenario-format item | 4059 (98.3 %) |
-| Gaps (concept has no served item) | 69 — `untagged` 69 |
-| By difficulty (landed / total) | easy 964 / 979 · medium 2121 / 2154 · hard 974 / 995 |
+| …landed on a scenario-format item | 4128 (100 %) |
+| Gaps (concept has no served item) | 0 —  |
+| By difficulty (landed / total) | easy 979 / 979 · medium 2154 / 2154 · hard 995 / 995 |
 
 Every reference problem, by concept: [`docs/coverage/leetcode-reference.md`](coverage/leetcode-reference.md); the machine map: `content/playground/reference/coverage.json`.
 <!-- /coverage:reference -->
@@ -497,3 +497,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run)** — the DSA course's 76 newly written lessons brought to the 12-01 ending (scripts/atlas/dsaFoundations.mjs, idempotent): each recap is titled 'where it's used' and names its conceptual foundations (induction, amortisation, the cut property, the master theorem, Levenshtein …). The six lessons on the owner-approved AtlasLesson board (Big O, Hashing's five) are left exactly as approved.
 - **12-02 (47s coverage)** — the Playground's "Learn it in the Atlas" links resolve (every problem had linked `/app/atlas/gazetteer/<concept>`, an address the Gazetteer never had): the course lessons that list a problem, then its concepts' pattern pages. A new DSA Foundations lesson, **Divisors, primes and the greatest common divisor** (after bits and bytes — square tiles → gcd by Euclid, locker codes → the sieve below 20, the number game → an odd number has only odd divisors), so the number puzzles link a lesson. **All 239 problems link a lesson or a pattern page; the DSA course is 83 lessons, the library 135, all walkable.**
 - **12-02 (47s coverage)** — a course's "teaches …" words link real Atlas pages (a pattern page or a published term; a word with neither is drawn unlinked — they had linked `gazetteer/<word>`, which only takes a lesson id). A new DSA lesson, **Counting the ways** (Dynamic programming, after climbing — the one concept with Playground items and no lesson, combinatorics): routes on a grid add the ways in (3 × 3 → 6), a closed block counts zero (→ 2, so 4 of 6 pass the middle), the table's diagonals are Pascal's triangle, and C(4, 2) = 6 counts it directly — until a block closes. **Every concept with Playground items now has a lesson; the DSA course is 84 lessons, the library 136.**
+- **12-02 (47t)** — **the 69 untagged references are tagged by us** (owner: *"leet code need not tag them, we can do it based off what the problems pertain to"*): `content/playground/reference/our-tags.json` — 69 entries read from each problem's title and kind (13 SQL → `database`, 2 JavaScript → `functions-and-closures` by name, the rest by their algorithm: DP, sliding window, segment / Fenwick trees, sweep line, number theory, game theory, design, simulation …); `buildCoverage.mjs` uses an entry only while LeetCode's own list is empty. **Gaps 69 → 0: all 4,128 reference problems land on a scenario item.**

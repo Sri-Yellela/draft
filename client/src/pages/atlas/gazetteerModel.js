@@ -17,7 +17,8 @@ import { lessonState } from "./libraryModel.js";
 import { REGION_META, STAGES, placeChecks } from "./volumeModel.js";
 
 export const SHOW = Object.freeze([
-  { id: "all", label: "All" }, { id: "due", label: "Due" }, { id: "lit", label: "Done" }, { id: "started", label: "Started" }, { id: "notyet", label: "Not yet" },
+  // ⛔ owner 12-02: no "Due" filter — review is the Playground's Due again
+  { id: "all", label: "All" }, { id: "lit", label: "Done" }, { id: "started", label: "Started" }, { id: "notyet", label: "Not yet" },
 ]);
 export const BROWSE = Object.freeze([
   { id: "az", label: "A–Z" }, { id: "region", label: "Region" }, { id: "role", label: "Role" }, { id: "stage", label: "Stage" }, { id: "interview", label: "Interview" },

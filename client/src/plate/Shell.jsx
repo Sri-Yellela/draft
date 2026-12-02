@@ -40,7 +40,8 @@ function DockBadge({ n, label }) {
 function DockIcon({ item, size }) {
   if (item.img) return <img className="pl-avatar pl-avatar--img" src={item.img} alt=""/>;
   if (item.initials) return <span className="pl-avatar" aria-hidden="true">{item.initials}</span>;
-  if (item.mark) return <span className="pl-dock__mark" aria-hidden="true"><span className="pl-logo__slash">/</span>d</span>;
+  // ⭐ owner 12-02: "when its on the top or bottom let it read draft not just the short logo" — the bottom bar's mark is /draft
+  if (item.mark) return <span className="pl-dock__mark" aria-hidden="true"><span className="pl-logo__slash">/</span>draft</span>;
   return <Icon name={item.icon} size={size}/>;
 }
 

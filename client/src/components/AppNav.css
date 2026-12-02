@@ -73,6 +73,11 @@ button.appnav-item { border: 0; background: transparent; font-family: inherit; }
 .appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__sep { width: 1px; height: 30px; margin: 0 4px; flex: 0 0 auto; }
 .appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__item { flex: 0 0 auto; min-width: 64px; min-height: 50px; padding: 6px 8px; width: auto; }
 :root[data-dock-place="top"] [data-app-shell] { padding-top: 84px; }
+/* ⭐ owner 12-02 ("when its on the top or bottom let it read draft not just the short logo"): the top dock shows the whole
+   /draft wordmark in the /d tile's place (the opened side dock's D205 (5) treatment) */
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__logo .pl-logo { display: none; }
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__word { display: block; }
+.appnav-plate > nav[data-nav-dock][data-place="top"] .pl-dock__word .pl-wordmark { font-size: 26px; }
 /* ⛔ owner 11-30: on the market the dock floats over the map — the map's own empty top band (plate.css --pl-finder-band) keeps it clear */
 :root[data-dock-place="top"] [data-app-shell]:has([data-plate-page="market"]) { padding-top: 0; }
 
@@ -119,6 +124,10 @@ button.appnav-item { border: 0; background: transparent; font-family: inherit; }
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 250; /* Z.NAV */
 }
 :root[data-dock-place="side"] [data-app-shell] { padding-left: 78px; }
+/* ⭐ owner 12-02 ("the dock position on the left its leaving a leather bg behind it, blend everything everywhere"): a plate page's
+   shell takes the page's own ground (the plate's --pl-paper is var(--c-canvas) in the app's themes), so the dock's gutter — left,
+   right or the top band — is the page, not the leather substrate showing through. Classic glass pages keep the leather. */
+[data-app-shell]:has(.plate) { background: var(--c-canvas); }
 :root[data-dock-place="side"][data-dock-side="right"] [data-app-shell] { padding-left: 0; padding-right: 78px; }
 :root[data-dock-place="phone"] [data-app-shell] { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 /* the area nav across the top of the content column (App mounts ShellAreaNav first in the shell) */

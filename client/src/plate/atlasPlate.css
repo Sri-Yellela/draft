@@ -114,13 +114,18 @@
 .pl-at-vols__rname { font-size: var(--pl-t-small); font-weight: 700; line-height: 1.2; }
 .pl-at-vols__lit { font-size: var(--pl-t-12); color: var(--pl-muted-2); }
 /* ⭐ D209 · the bar's other panels (BarPanel) and the Library's menu of collections with its panel beside it (LibraryMenu) */
-.pl-at-vols__vol[data-quiet], .plate a.pl-at-vols__vol[data-quiet] { background: transparent; border: var(--pl-line) solid var(--pl-muted-2); }
-.pl-at-vols__vol[data-quiet]:hover { border-color: var(--pl-on-ink); }
+/* ⭐ owner 12-02: in the bar's panels nothing is lit by default — the hovered / focused card, row or menu item takes the clay */
+.pl-at-vols--bar .pl-at-vols__vol, .plate .pl-at-vols--bar a.pl-at-vols__vol { background: transparent; border: var(--pl-line) solid var(--pl-muted-2); }
+.pl-at-vols--bar a.pl-at-vols__vol:hover, .pl-at-vols--bar a.pl-at-vols__vol:focus-visible { background: var(--pl-clay); border-color: var(--pl-clay); }
+.pl-at-vols--bar a.pl-at-vols__row:hover, .pl-at-vols--bar a.pl-at-vols__row:focus-visible { background: var(--pl-clay); color: var(--pl-on-clay); }
+.pl-at-vols--bar a.pl-at-vols__row:hover .pl-at-vols__pl, .pl-at-vols--bar a.pl-at-vols__row:hover .pl-at-vols__lit,
+.pl-at-vols--bar a.pl-at-vols__row:focus-visible .pl-at-vols__pl, .pl-at-vols--bar a.pl-at-vols__row:focus-visible .pl-at-vols__lit { color: var(--pl-on-clay); }
 .pl-menu:has(> .pl-at-libmenu) { padding: 0; border: 0; background: transparent; box-shadow: none; width: min(1132px, calc(100vw - 150px)); }
 .pl-at-libmenu { display: flex; align-items: flex-start; gap: 10px; }
 .pl-at-libmenu__list { flex: 0 0 220px; display: flex; flex-direction: column; gap: 2px; padding: 8px; background: var(--pl-card); border: var(--pl-border); border-radius: var(--pl-r-plate); box-shadow: var(--pl-s8); }
 .pl-at-libmenu__item, .plate a.pl-at-libmenu__item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; border-radius: var(--pl-r-small); color: var(--pl-ink); text-decoration: none; font-size: var(--pl-t-small); font-weight: 600; }
-.pl-at-libmenu__item[aria-current] { background: var(--pl-paper-hover); }
+.pl-at-libmenu__item[aria-current], .pl-at-libmenu__item:hover, .pl-at-libmenu__item:focus-visible { background: var(--pl-clay); color: var(--pl-on-clay); }
+.pl-at-libmenu__item[aria-current] .pl-at-libmenu__count, .pl-at-libmenu__item:hover .pl-at-libmenu__count { color: var(--pl-on-clay); }
 .pl-at-libmenu__count { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); color: var(--pl-muted-2); }
 .pl-at-libmenu > .pl-at-vols { flex: 1 1 auto; min-width: 0; }
 
@@ -361,3 +366,8 @@
 a.pl-at-subject:hover { box-shadow: var(--pl-s4); }
 .pl-at-subject__name { font-family: var(--pl-serif); font-size: var(--pl-t-card); line-height: 1.05; }
 .pl-at-subject .pl-at-src__call { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); font-weight: 700; }
+/* ⭐ owner 12-02 · a course's thumbnail on its catalogue card (the Books grid): a 16:10 board framed like a book cover */
+.pl-at-cthumb { display: block; aspect-ratio: 16 / 10; border: var(--pl-border); border-radius: var(--pl-r-small); box-shadow: var(--pl-s4); overflow: hidden; background: var(--pl-paper-warm); }
+.pl-at-cthumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pl-at-cthumb__plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; padding: 12px; text-align: center; }
+.pl-at-cthumb__plate b { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); letter-spacing: .08em; color: var(--pl-region); }

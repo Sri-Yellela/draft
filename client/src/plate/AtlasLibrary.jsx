@@ -207,12 +207,29 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
 }
 
 // ⭐ D209 (owner 12-02) · THE COURSES COLLECTION: Atlas's own courses (opened in place) and the outside courses the lessons link
-// to (opened on their own site, never hosted), grouped by provider · domain · level · format. Each outside course names the
-// lesson it serves.
+// to (opened on their own site, never hosted), grouped by provider · domain · level · format. ⭐ owner 12-02 ("use the proper grid
+// like structured setup with proper thumbnails and indexing for the courses too, refer to how the books section is done"): each
+// course is a catalogue card in the Books grid — its call number, provider · format, a framed thumbnail (the stored picture, or
+// the region's emblem set on its plate with the provider's name), the serif title, level, why it matters and its region.
+export function CourseThumb({ src, title, provider, region }) {
+  return (
+    <span className="pl-at-cthumb" data-thumb={src ? "picture" : "plate"} data-region={region?.roman}>
+      {src ? <img src={src} alt={`${title}`} loading="lazy" decoding="async"/>
+        : <span className="pl-at-cthumb__plate" aria-hidden="true">
+            {region ? <RegionEmblem kind={region.kind} region={region.roman} size={56}/> : null}
+            <b>{provider}</b>
+          </span>}
+    </span>
+  );
+}
+
+/** A course's call number: its region's numeral, its place in the group, the provider's first three letters (the Books rule). */
+export const courseCall = (c, i) => `${c.domain?.roman || "—"}.${i + 1} ${String(c.provider || "").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase()}`;
+
 export function CoursesShelf({ groupings = [], by = "provider", onBy, groups = [], onOpen, onGo }) {
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   return (
-    <div className="pl-at-lview at-in" data-courses-shelf={by}>
+    <div className="pl-at-lview pl-at-lview--cards at-in" data-courses-shelf={by}>
       <CollectionHead kicker="Library" title="Courses" aside={<span className="pl-at-lhead__note">Atlas’s own courses open here. Outside courses open on their own site.</span>}/>
       <div className="pl-at-lchips" role="group" aria-label="Group the courses">
         {groupings.map((g) => (
@@ -222,17 +239,28 @@ export function CoursesShelf({ groupings = [], by = "provider", onBy, groups = [
       {!total ? <EmptyDrawer title="Courses" text="No courses yet."/> : groups.map((g) => (
         <section key={g.id} className="pl-at-cgroup" data-course-group={g.id} aria-label={g.title}>
           <h2 className="pl-at-cgroup__title">{g.title}<span className="pl-at-lchip__count">{g.items.length}</span></h2>
-          <ul className="pl-at-cgroup__rows">
-            {g.items.map((c) => (
-              <li key={c.id} className="pl-at-crow" data-course-own={c.own ? "" : undefined} data-region={c.domain?.roman}>
-                {c.own
-                  ? <a className="pl-at-crow__title" href={c.href} onClick={(e) => { if (onGo && plain(e)) { e.preventDefault(); onGo(c.href); } }}>{c.title}</a>
-                  : <a className="pl-at-crow__title" href={c.href} target="_blank" rel="noopener noreferrer" onClick={() => onOpen?.(c)}>{c.title}</a>}
-                <span className="pl-at-crow__meta">{[c.provider, c.domain ? `Region ${c.domain.roman}` : null, c.level, c.format, c.own && c.lessons ? `${c.lessons} lessons` : null].filter(Boolean).join(" · ")}</span>
-                {c.line ? <span className="pl-at-crow__line">{c.own ? c.line : `For the lesson: ${c.lesson?.title || c.line}`}</span> : null}
-              </li>
-            ))}
-          </ul>
+          <div className="pl-at-srcs">
+            {g.items.map((c, i) => {
+              const own = (e) => { if (onGo && plain(e)) { e.preventDefault(); onGo(c.href); } };
+              return (
+                <div key={c.id} className="pl-at-src pl-at-src--course" data-course-own={c.own ? "" : undefined} data-region={c.domain?.roman}>
+                  <span aria-hidden="true" className="pl-at-src__hole"/>
+                  <CourseThumb src={c.thumb} title={c.title} provider={c.provider} region={c.domain}/>
+                  <span className="pl-at-src__top"><span className="pl-at-src__call">{courseCall(c, i)}</span><span className="pl-at-src__venue">{c.provider} · {c.format}</span></span>
+                  {c.own
+                    ? <a className="pl-at-src__title" href={c.href} onClick={own}>{c.title}</a>
+                    : <a className="pl-at-src__title" href={c.href} target="_blank" rel="noopener noreferrer" onClick={() => onOpen?.(c)}>{c.title}</a>}
+                  <span className="pl-at-src__authors">{[c.level, c.own && c.lessons ? `${c.lessons} lessons` : null].filter(Boolean).join(" · ")}</span>
+                  {c.line ? <span className="pl-at-src__why">{c.own ? c.line : `For the lesson: ${c.lesson?.title || c.line}`}</span> : null}
+                  <span className="pl-at-src__foot">
+                    <span className="pl-at-src__region">{c.domain ? `Region ${c.domain.roman} · ${c.domain.name}` : "Atlas"}</span>
+                    {c.own ? <a className="pl-at-src__btn" href={c.href} onClick={own}>Open the course</a>
+                      : <a className="pl-at-src__btn" href={c.href} target="_blank" rel="noopener noreferrer" onClick={() => onOpen?.(c)}>Open on its site ↗</a>}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
         </section>
       ))}
     </div>

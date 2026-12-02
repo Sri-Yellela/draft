@@ -201,7 +201,7 @@ export default function Logbook({ base = "/app/atlas", signedIn = false, compete
             {!run.streak ? <p className="pl-muted pl-lb__meta">Do one thing today to start a streak.</p> : null}
             {(run.pod || run.live) ? (
               <p className="pl-body" data-run-social="">
-                {run.pod ? <Link to={`${base}/your-map#standings`} data-run-pod={run.pod.place}>{run.pod.line}</Link> : null}
+                {run.pod ? <Link to="/app/playground?view=progress#standings" data-run-pod={run.pod.place}>{run.pod.line}</Link> : null}
                 {run.pod && run.live ? " · " : null}
                 {run.live ? <span className="pl-muted" data-run-live={run.live.n}>{run.live.line}</span> : null}
               </p>

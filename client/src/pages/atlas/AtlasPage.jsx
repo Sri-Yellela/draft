@@ -43,7 +43,7 @@ const pick = (load, name, i = null) => lazy(() => load().then((m) => ({ default:
 const GazetteerIndexPage = pick(loadGazetteer, "GazetteerIndexPage"), GazetteerEntryPage = pick(loadGazetteer, "GazetteerEntryPage");
 const RoutesPage = pick(loadGazetteer, "RoutesPage"), RoutePage = pick(loadGazetteer, "RoutePage");
 const CoursesPage = pick(loadCourses, "CoursesPage"), CoursePage = pick(loadCourses, "CoursePage"), LessonPage = pick(loadCourses, "LessonPage");
-const SkillMap = pick(loadYourMap, "default", 0), StackOnTheBoard = pick(loadYourMap, "StackOnTheBoard", 1), Logbook = pick(loadYourMap, "default", 1);
+const SkillMap = pick(loadYourMap, "default", 0), StackOnTheBoard = pick(loadYourMap, "StackOnTheBoard", 1);
 const TrackBoard = pick(loadYourMap, "default", 2);
 /** The paper skeleton a page shows while its chunk loads: hatched blocks at the page's size, so nothing shifts as it arrives. */
 const PageSkeleton = ({ label = "Loading the page", height = 520 }) => <div className="atl-plate" data-atlas-skeleton=""><Skeleton label={label} height={height} radius="plate" lines={4}/></div>;
@@ -184,7 +184,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
           <PlateRoot region="IV" className="pl-yourmap" data-your-map-parts="">
             {signedIn ? <StackOnTheBoard /> : null}
             {/* ⛔ D209 (b) (owner 12-02: "remove all prove it and today's questions"): no Today card */}
-            <Logbook base={base} signedIn={signedIn} compete={compete} />
+            {/* ⛔ owner 12-02 (practice is not a part of Atlas): the Logbook is in the Playground's Your progress */}
           </PlateRoot>
         </div>
         </Suspense>
@@ -192,9 +192,9 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
       {panel === "the-audit" && <AuditPanel base={base} />}
       {panel === "this-weeks-market" && <AtlasMarketPanel base={base} />}
       {familyKey && <FamilyMap base={base} familyKey={familyKey} />}
-      {panel === "your-run" && <Navigate replace to={`${base}/your-map#logbook`} />}
+      {panel === "your-run" && <Navigate replace to="/app/playground?view=progress#logbook" />}
       {/* ⭐ A154 / D172 (4): Compete — drawn only with its switch on; off, the address says so (the server 404s too). */}
-      {panel === "league" && (compete?.league ? <Navigate replace to={`${base}/your-map#standings`} /> : <p className="atl__quiet" role="status" data-compete-off="league">{compete ? "This isn't available yet." : signedIn ? "Opening…" : "Sign in to see this week's league."}</p>)}
+      {panel === "league" && (compete?.league ? <Navigate replace to="/app/playground?view=progress#standings" /> : <p className="atl__quiet" role="status" data-compete-off="league">{compete ? "This isn't available yet." : signedIn ? "Opening…" : "Sign in to see this week's league."}</p>)}
       {panel === "challenges" && (compete?.challenges ? <ChallengesPanel base={base} /> : <p className="atl__quiet" role="status" data-compete-off="challenges">{compete ? "This isn't available yet." : signedIn ? "Opening…" : "Sign in to see the challenges."}</p>)}
       {barCode && <SharedBar base={base} code={barCode} />}
       {/* ⭐ D172 (2b): /atlas/library/<id> is a guide (a level) or a deck — its page stays (a deck = an entry's Watch it). */}

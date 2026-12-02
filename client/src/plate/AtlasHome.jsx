@@ -182,11 +182,13 @@ export function VolumesPanel({ regions = [], volume = { tag: "VOL. I", name: "Co
 export function BarPanel({ kicker, cards = [], rows = [], onGo, ...attrs }) {
   const click = (href) => (e) => { if (!onGo || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo(href); };
   return (
-    <div className="pl-at-vols" {...attrs}>
-      <div className="pl-at-vols__col">
+    // ⭐ owner 12-02: "use the orange accent bg for the active hovering indication instead" — no card is lit by default
+    // (pl-at-vols--bar); the hovered / focused card or row takes the clay. With no cards, the rows are the panel.
+    <div className="pl-at-vols pl-at-vols--bar" {...attrs}>
+      {cards.length ? <div className="pl-at-vols__col">
         <span className="pl-at-vols__k">{kicker}</span>
         {cards.map((c) => (c.href ? (
-          <a key={c.name} className="pl-at-vols__vol" data-quiet={c.current ? undefined : ""} aria-current={c.current ? "true" : undefined} href={c.href} onClick={click(c.href)}>
+          <a key={c.name} className="pl-at-vols__vol" aria-current={c.current ? "true" : undefined} href={c.href} onClick={click(c.href)}>
             <span className="pl-at-vols__tag">{c.tag}</span><span className="pl-at-vols__name">{c.name}</span><span className="pl-at-vols__line">{c.line}</span>
           </a>
         ) : (
@@ -194,7 +196,7 @@ export function BarPanel({ kicker, cards = [], rows = [], onGo, ...attrs }) {
             <span className="pl-at-vols__tag">{c.tag}</span><span className="pl-at-vols__name">{c.name}</span><span className="pl-at-vols__line">{c.line}</span>
           </span>
         )))}
-      </div>
+      </div> : null}
       <div className="pl-at-vols__grid">
         {rows.map((r) => (
           <a key={r.key || r.href} className="pl-at-vols__row" href={r.href} onClick={click(r.href)} data-region={r.region}>

@@ -139,13 +139,13 @@ export function libraryMenuSections({ base, vol = null, items = [], atlasCourses
     if (c.id === "courses") {
       return { id: c.id, label: c.label, href, count: String(count("courses") + atlasCourses.length || "") || null, panel: { kicker: "Courses", "data-bar-panel": "courses",
         cards: COURSE_GROUPINGS.map((g, i) => ({ tag: g.label.toUpperCase(), name: g.label.replace(/^By /, ""), line: ["Atlas, Harvard, MIT …", "The region it teaches", "Start · Build · Deepen", "Interactive or video"][i],
-          href: libHref(base, "courses", `&by=${g.id}`), current: i === 0 })),
+          href: libHref(base, "courses", `&by=${g.id}`) })),
         rows: atlasCourses.slice(0, 8).map((k) => { const r = regions.find((x) => x.roman === k.region) || regions[2] || { roman: "III", kind: "tree" };
           return { key: k.id, kind: r.kind, region: r.roman, label: "Atlas course", name: k.title, line: `${k.total} lessons${k.done ? ` · ${k.done} done` : ""}`, href: `${base}/courses/${k.id}` }; }) } };
     }
     if (c.id === "subjects") {
       return { id: c.id, label: c.label, href, count: "1", panel: { kicker: "Subjects", "data-bar-panel": "subjects",
-        cards: [{ tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, line: vol ? `${VOLUME.title} · ${regions.length} regions · ${vol.lessons} lessons` : VOLUME.title, href: base, current: true },
+        cards: [{ tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, line: vol ? `${VOLUME.title} · ${regions.length} regions · ${vol.lessons} lessons` : VOLUME.title, href: base },
           { tag: "VOL. II", name: "In preparation", line: "Added here when it’s ready" }],
         rows: regions.map((r) => regionRow(r, gzRegionHref(base, r.roman), `${r.lit} of ${r.total} done`)) } };
     }
@@ -153,7 +153,9 @@ export function libraryMenuSections({ base, vol = null, items = [], atlasCourses
     const n = count(c.id);
     const held = regions.filter((r) => items.some((x) => x.collection === c.id && x.region?.roman === r.roman));
     return { id: c.id, label: c.label, href, count: n ? String(n) : null, panel: n ? { kicker: c.label, "data-bar-panel": c.id,
-      cards: [{ tag: "LIBRARY", name: c.label, line: `${n} in every region`, href, current: true }],
+      // ⛔ owner 12-02: "library > courses > and then courses again … the second redundant one can be removed and the sub items
+      // brought forward" — no card repeating the collection's name; its regions are the panel
+      cards: [],
       rows: held.map((r) => regionRow(r, libHref(base, c.id, `&r=${r.roman}`), `${items.filter((x) => x.collection === c.id && x.region?.roman === r.roman).length} here`)) } : null };
   });
 }
@@ -162,7 +164,7 @@ export function libraryMenuSections({ base, vol = null, items = [], atlasCourses
 export function gazetteerPanel({ base, vol = null }) {
   const regions = vol?.regions || [];
   return { kicker: "Gazetteer", "data-bar-panel": "gazetteer",
-    cards: [{ tag: "SEARCH", name: "Look anything up", line: "Every term, A–Z", href: `${base}/gazetteer`, current: true },
+    cards: [{ tag: "SEARCH", name: "Look anything up", line: "Every term, A–Z", href: `${base}/gazetteer` },
       { tag: "BY REGION", name: "By region", line: "The eight regions’ entries", href: `${base}/gazetteer?by=region` },
       { tag: "BY ROLE", name: "By role", line: "What each role’s jobs ask for", href: `${base}/gazetteer?by=role` }],
     rows: regions.map((r) => regionRow(r, gzRegionHref(base, r.roman), r.blurb || `${r.total} lessons`)) };
@@ -171,7 +173,7 @@ export function gazetteerPanel({ base, vol = null }) {
 export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete = null } = {}) {
   const navigate = useNavigate();
   const location = useLocation();
-  const v = useVolume(signedIn, { run: true });
+  const v = useVolume(signedIn);   // ⛔ owner 12-02: no run read — the bar's progress chip is gone
   const go = routerGo(navigate);
   const slug = decodeURIComponent(location.pathname.slice(base.length).replace(/^\/+|\/+$/g, ""));
   const vol = v.course ? volumeOf(v.course, v.marks) : null;
@@ -203,11 +205,10 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
     : "gazetteer";   // a term's entry, /atlas/<slug>, is the Gazetteer's
   const inViews = new Set(["your-map", "library", "gazetteer"]);
   const more = [...folded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
-  const week = runWeek(v.run);
+  // ⛔ owner 12-02: "remove the progress indicator on the top right, it doesnt have any purpose, now that practise is not a part of
+  // atlas" — no streak chip; practice progress (the Logbook) lives in the Playground's Your progress.
   return {
-    area: "Atlas", views, current, more, placeholder: "Look up a term…", pill: null,
-    chip: week ? { kind: "run", days: week, href: panelHref(base, "your-run"), onGo: go,
-      label: `Your streak: practised ${week.filter((d) => d === "lit").length} of 7 days this week` } : null,
+    area: "Atlas", views, current, more, placeholder: "Look up a term…", pill: null, chip: null,
     onGo: (id, href) => go(href),
   };
 }
@@ -299,7 +300,7 @@ export function AtlasLibraryPage({ base, signedIn }) {
           lessonHref={(x) => learnStepHref(base, x.lesson.id)} onLesson={(x) => go(learnStepHref(base, x.lesson.id))}
           glossaryHref={panelHref(base, "glossary")} onGlossary={() => go(panelHref(base, "glossary"))}
           shelfHref={`${base}/library/shelf`} onShelf={() => go(`${base}/library/shelf`)} onGo={go}
-          courses={cat === "courses" ? { groupings: COURSE_GROUPINGS, by, onBy: setBy, groups: groupCourses(shelf, by) } : null}
+          courses={cat === "courses" ? { groupings: COURSE_GROUPINGS, by, onBy: setBy, groups: groupCourses(shelf.map((c) => ({ ...c, thumb: c.own ? "" : thumbs[c.href]?.src || "" })), by) } : null}
           subjects={cat === "subjects" ? { volume: { tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, href: base, line: vol ? `${VOLUME.title} · ${vol.regions.length} regions · ${vol.lessons} lessons` : VOLUME.title },
             regions: (vol?.regions || []).map((r) => ({ ...r, href: gzRegionHref(base, r.roman), line: `${r.lit} of ${r.total} done · its entries in the Gazetteer` })) } : null}/>
       </div>

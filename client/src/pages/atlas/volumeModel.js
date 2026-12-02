@@ -248,7 +248,7 @@ export function atlasPlaces(base, compete = null) {
   // skills, the Glossary and How it works live now; Routes is where the courses, guides and pathways live (their old addresses
   // forward there — AtlasPage). Every other place keeps its own address.
   const groups = [
-    { label: "You", links: [p("your-run", "Your run"), p("your-map", "Your survey")] },
+    { label: "You", links: [{ id: "your-run", label: "Your run", href: "/app/playground?view=progress" }, p("your-map", "Your survey")] },   // ⛔ owner 12-02: Your run (the Logbook) is the Playground's
     { label: "Grow", links: [{ id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer` }, { id: "routes", label: "Routes", href: `${base}/routes` }, p("library", "Library"),
       { id: "the-audit", label: "The audit", href: "/app/playground?view=checks" }] },   // ⛔ D209 (b): Today's question removed · (c): the audit runs in the Playground
     { label: "Compete", links: [...(compete?.league ? [p("league", "League")] : []), ...(compete?.challenges ? [p("challenges", "Challenges")] : [])] },

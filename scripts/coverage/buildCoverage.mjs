@@ -16,7 +16,10 @@ import { pathToFileURL } from "node:url";
 const DIFF = { E: "easy", M: "medium", H: "hard" }, RANK = { easy: 0, medium: 1, hard: 2 };
 
 /** Pure: the map. `index` = the stored reference file, `concepts` = the registry list, `items` = every served item. */
-export function coverageMap({ index, concepts, items }) {
+// ⭐ 47t (owner 12-02: "leet code need not tag them, we can do it based off what the problems pertain to"): `ours` = our own tags
+// (content/playground/reference/our-tags.json) for a problem LeetCode has not tagged — used only while its own list is empty;
+// an entry may name a concept directly (one with no tags, like functions-and-closures).
+export function coverageMap({ index, concepts, items, ours = {} }) {
   const col = Object.fromEntries(index.columns.map((c, i) => [c, i]));
   const byTag = new Map();
   concepts.forEach((c, order) => c.tags.forEach(t => { if (!byTag.has(t)) byTag.set(t, order); }));
@@ -24,16 +27,19 @@ export function coverageMap({ index, concepts, items }) {
   for (const it of items) for (const slug of it.covers || []) if (!coverer.has(slug)) coverer.set(slug, it);
   const inConcept = (cid) => items.filter(it => (it.concepts || [it.pattern]).includes(cid));
   const rows = index.rows.map(r => {
-    const slug = r[col.slug], difficulty = DIFF[r[col.difficulty]] || "medium", tags = r[col.tags];
+    const slug = r[col.slug], difficulty = DIFF[r[col.difficulty]] || "medium";
+    const own = (r[col.tags] || []).length ? null : ours[slug] || null;
+    const tags = own?.tags || r[col.tags] || [];
     const direct = coverer.get(slug);
     let concept = direct ? (direct.concepts || [direct.pattern])[0] : null;
+    if (!concept && own?.concept && concepts.some(c => c.id === own.concept)) concept = own.concept;
     if (!concept) { let best = Infinity; for (const t of tags) if (byTag.has(t) && byTag.get(t) < best) best = byTag.get(t); concept = best === Infinity ? "untagged" : concepts[best].id; }
     let item = direct || null;
     if (!item) {
       const pool = inConcept(concept);
       item = pool.sort((a, b) => Math.abs(RANK[a.difficulty] - RANK[difficulty]) - Math.abs(RANK[b.difficulty] - RANK[difficulty]) || (b.format === "scenario") - (a.format === "scenario") || a.n - b.n)[0] || null;
     }
-    return { id: r[col.id], slug, title: r[col.title], difficulty, paid: !!r[col.paidOnly], tags, walkccc: !!r[col.walkccc], concept, item: item?.id || null, how: direct ? "direct" : item ? "concept" : "gap", scenario: item?.format === "scenario" };
+    return { id: r[col.id], slug, title: r[col.title], difficulty, paid: !!r[col.paidOnly], tags, ourTags: !!own, walkccc: !!r[col.walkccc], concept, item: item?.id || null, how: direct ? "direct" : item ? "concept" : "gap", scenario: item?.format === "scenario" };
   });
   return rows;
 }
@@ -56,7 +62,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const every = batches.flatMap(b => b.problems.map(p => ({ ...p, batch: b.v, approved: !!approved[b.v] })));
   const items = every.filter(p => !p.supersededBy);
   const { paths } = read("content/playground/paths.json");
-  const rows = coverageMap({ index, concepts, items });
+  const ours = fs.existsSync("content/playground/reference/our-tags.json") ? read("content/playground/reference/our-tags.json").tags || {} : {};
+  const rows = coverageMap({ index, concepts, items, ours });
   const name = Object.fromEntries(concepts.map(c => [c.id, c]));
   const byConcept = tally(rows, r => r.concept), byDiff = tally(rows, r => r.difficulty);
   const covered = rows.filter(r => r.item).length, direct = rows.filter(r => r.how === "direct").length, scen = rows.filter(r => r.scenario).length;

@@ -234,19 +234,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
             </GzCard>
           </div>
           <IndexRail>
-            {signedIn ? (
-              <GzCard title={`Due for review · ${due.length}`} tone="clay" data-gazetteer-due="">
-                <p className="pl-gz-rail__lead">Entries you finished a while ago come back so you don’t forget them.</p>
-                {due.length ? due.slice(0, 4).map((e) => <DueRow key={e.key} word={e.name} href={`${entryHref(base, e)}#practice`} onGo={go} region={e.region} stage={STAGES[e.stage]?.label || "—"} when={`${e.due} due`}/>)
-                  : <p className="pl-gz-empty">Nothing is due today.</p>}
-                {due.length ? <div className="pl-gz-acts">
-                  <GoLink className="pl-btn pl-btn--ink" href={`${entryHref(base, due[0])}#practice`} onGo={go}>Review {Math.min(4, due.length)} · about {dueMinutes(due.slice(0, 4).reduce((a, e) => a + e.due, 0))} min</GoLink>
-                  {due.length > 4 ? <button type="button" className="pl-btn" onClick={() => set("show", "due")}>Show all {due.length}</button> : null}
-                  {/* ⭐ D209 (c): the review list lives in the Playground too */}
-                  <GoLink className="pl-btn" href="/app/playground?view=due" onGo={go} data-gazetteer-due-playground="">Due again in the Playground</GoLink>
-                </div> : null}
-              </GzCard>
-            ) : null}
+            {/* ⛔ owner 12-02 (practice is not a part of Atlas): no Due-for-review rail — it is the Playground's Due again */}
             <GzCard title="Where to start">
               <div className="pl-gz-doors">
                 {firstMissing ? <Door kicker="A skill jobs ask for" text={`${firstMissing.name}: not on your résumé yet`} href={entryHref(base, firstMissing)} onGo={go} tone="market"/> : null}
@@ -283,70 +271,6 @@ function metaLine(e, routes) {
 
 // ══ AN ENTRY ═══════════════════════════════════════════════════════════════════════════════════════════════════════
 /** The entry's practice: the piece's bank questions on the one scale; Try it opens one in place, judged on the server. */
-function EntryPractice({ pieceId, signedIn, deckCheck, deckId, asked }) {
-  const [d, setD] = useState(null);
-  const [cur, setCur] = useState(null);
-  const [r, setR] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState("");
-  const day = localDay();
-  useEffect(() => {
-    let live = true;
-    setD(null); setCur(null); setR(null);
-    if (!pieceId) { setD({ questions: [] }); return undefined; }
-    api(`/api/learn/piece/${encodeURIComponent(pieceId)}/questions?day=${day}`).then((x) => live && setD(x)).catch(() => live && setD({ questions: [] }));
-    return () => { live = false; };
-  }, [pieceId, day, signedIn]);
-  const qs = d?.questions || [];
-  const rungs = practiceLadder(qs).map((rung) => {
-    const q = rung.questions[0];
-    const right = q && d?.state && !(d.state.due || []).includes(q.id) && d.state.checked;
-    return { ...rung, text: q?.stem || null, lit: !!right, asked: rung.id === "master" && asked ? asked : null,
-      empty: rung.id === "start" && deckCheck ? "The explainer’s last slide asks one — Watch it." : undefined,
-      action: q ? (signedIn ? <button type="button" className="pl-btn pl-gz-try" data-again={(d?.state?.due || []).includes(q.id) ? "" : undefined} onClick={() => { setCur(q.id); setR(null); setErr(""); }} data-gazetteer-try={q.id}>{(d?.state?.due || []).includes(q.id) ? "Again" : "Try it"}</button>
-        : <span className="pl-gz-k pl-gz-k--muted">Sign in to answer</span>) : null };
-  });
-  const q = qs.find((x) => x.id === cur) || null;
-  const answer = async (chosen, response = null) => {
-    if (busy || r || !q) return;
-    setBusy(true); setErr("");
-    try {
-      const out = await api(`/api/learn/piece/${encodeURIComponent(pieceId)}/answer`, { method: "POST", body: JSON.stringify(response ? { questionId: q.id, response, day } : { questionId: q.id, chosen, day }) });
-      setR(out.result); setD((x) => ({ ...x, state: out.state, next: out.next }));
-    } catch (e) { setErr(e.message || "That answer didn’t save."); } finally { setBusy(false); }
-  };
-  const due = d?.state?.due?.length || 0;
-  return (
-    <div id="practice">
-      <PracticeLadder rungs={rungs} right={qs.length ? `${qs.length} question${qs.length === 1 ? "" : "s"}${due ? ` · ${due} due` : ""}` : "None written yet"}>
-        {!qs.length ? <p className="pl-gz-foot">No approved question is filed against this entry yet{deckId ? "; its explainer ends in one" : ""}.</p> : null}
-        {q ? (
-          <div className="pl-gz-q" data-learn-question={q.id} aria-live="polite">
-            <p className="pl-gz-q__stem">{q.stem}</p>
-            {q.type === "match" ? <MatchAnswer key={q.id} q={q} r={r} busy={busy} onAnswer={(resp) => answer(null, resp)}/> : null}
-            {q.type === "order" ? <OrderAnswer key={q.id} q={q} r={r} busy={busy} onAnswer={(resp) => answer(null, resp)}/> : null}
-            {Array.isArray(q.choices) ? (
-              <div className="pl-gz-q__choices" role="group" aria-label="Choices">
-                {q.choices.map((c, i) => <button key={i} type="button" className="pl-gz-q__choice" disabled={!!r || busy} onClick={() => answer(i)}
-                  data-state={r ? (i === r.correctIndex ? "right" : i === r.chosen ? "wrong" : undefined) : undefined}>{c}</button>)}
-              </div>
-            ) : null}
-            {r ? (
-              <div data-learn-why="">
-                {Array.isArray(q.choices)
-                  ? <><p className="pl-gz-q__why"><b>{r.correct ? "Right." : "Not quite."}</b> {r.why?.chosen}</p>{!r.correct && r.why?.right ? <p className="pl-gz-q__why"><b>The stronger move:</b> {r.why.rightChoice} — {r.why.right}</p> : null}</>
-                  : <p className="pl-gz-q__why"><b>{r.correct ? "Right." : `${(r.parts || []).filter(Boolean).length} of ${(r.parts || []).length} in place.`}</b>{typeof r.why === "string" ? ` ${r.why}` : ""}</p>}
-                {!r.correct ? <p className="pl-gz-foot">It comes back for review tomorrow (1 → 3 → 7 → 21 days).</p> : null}
-                <div className="pl-gz-acts"><button type="button" className="pl-btn" onClick={() => { setCur(d?.next && d.next !== q.id ? d.next : null); setR(null); }} data-learn-next="">{d?.next && d.next !== q.id ? "Next question" : "Done"}</button></div>
-              </div>
-            ) : null}
-            {err ? <p className="pl-gz-foot" role="alert">{err}</p> : null}
-          </div>
-        ) : null}
-      </PracticeLadder>
-    </div>
-  );
-}
 
 /** The earned record and its three writes (the circle's useEarned, here for an entry). */
 function useEarnedWrites(signedIn, patch) {
@@ -520,7 +444,7 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
                 </WhyItWorks>
               </div>
             </div>
-            <EntryPractice pieceId={lesson?.id || null} signedIn={signedIn} deckId={deck?.id} deckCheck={!!deck} asked={qText}/>
+            {/* ⛔ owner 12-02 (practice is not a part of Atlas): no practice ladder — the head's "Practise this in the Playground" */}
             <Compass word={name} up={compass.up} down={compass.down} side={compass.side} roles={compass.roles} link={linkLink}/>
             <ReadMore items={resources.slice(0, 8)} onOpen={(x) => x.id && !String(x.id).startsWith("http") && writes.onOpen(x)}/>
             <EntryRoutes routes={through.map((t) => ({ id: t.route.id, name: t.route.name, at: t.at, of: t.of, href: routeHref(base, t.route.id), current: t.route.id === drawnR?.id }))} onGo={go} drawn={drawn}
@@ -679,7 +603,7 @@ export function RoutePage({ base, signedIn, id, compete = null }) {
     return [head, <StopRow key={s.key + i} n={i + 1} word={s.name} href={href || undefined} onGo={go} region={s.region} regionHref={regionHref(base, s)} stage={stageWord(s)} stageId={s.stage != null ? STAGES[s.stage].id : null}
       squares={s.squares || 0} state={s.mapState} meta={s.planned ? (s.drafted ? "Drafted" : "Planned") : s.kind === "deck" ? "Explainer" : null} open={open} tail={tail}/>];
   });
-  const stamp = <RouteStamp done={!!p.total && p.lit === p.total} total={p.total} logbook={<GoLink href={`${base}/your-map#logbook`} onGo={go}>Logbook</GoLink>}/>;
+  const stamp = <RouteStamp done={!!p.total && p.lit === p.total} total={p.total} logbook={<GoLink href="/app/playground?view=progress#logbook" onGo={go}>Logbook</GoLink>}/>;
   return (
     <PlateRoot region={romans[0] || "III"} className="pl-at-page" data-route-page={route.id} data-course-page={route.kind === "course" || route.kind === "patterns" ? route.id : undefined}>
       <div className="pl-gz-page">
