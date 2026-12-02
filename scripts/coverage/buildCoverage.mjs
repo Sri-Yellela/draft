@@ -82,7 +82,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
   const mdRaw = fs.readFileSync("docs/COVERAGE.md", "utf8"), mdCrlf = mdRaw.includes("\r\n");
   let md = mdRaw.split("\r\n").join("\n");
   const itemsOf = (cid) => items.filter(p => (p.concepts || [p.pattern]).includes(cid));
-  const status = (cid) => { const its = itemsOf(cid), sc = its.filter(p => p.format === "scenario"), d = new Set(sc.map(p => p.difficulty)); if (name[cid]?.playground === false) return "📘 course, not runnable"; if (!its.length) return "⬜ none"; if (sc.length >= 3 && d.size === 3) return "🟢 covered"; return `🟡 ${its.length} item${its.length === 1 ? "" : "s"}${sc.length ? ` (${sc.length} scenario)` : " (v1 format)"}`; };
+  // ⭐ 47s coverage run (12-02): ⭐ deep = covered AND ≥ 5 scenario items, ≥ 2 of them combinations (the item teaches another concept too)
+  const status = (cid) => { const its = itemsOf(cid), sc = its.filter(p => p.format === "scenario"), d = new Set(sc.map(p => p.difficulty)); if (name[cid]?.playground === false) return "📘 course, not runnable"; if (!its.length) return "⬜ none"; if (sc.length >= 3 && d.size === 3) return sc.length >= 5 && sc.filter(p => (p.concepts || []).length > 1).length >= 2 ? "⭐ deep" : "🟢 covered"; return `🟡 ${its.length} item${its.length === 1 ? "" : "s"}${sc.length ? ` (${sc.length} scenario)` : " (v1 format)"}`; };
   md = replaceBlock(md, "concepts", ["| Concept id | Domain | Name | draft items | Reference problems landed | Status |", "|---|---|---|---|---|---|",
     ...concepts.map(c => `| \`${c.id}\` | ${c.domain} | ${c.name} | ${itemsOf(c.id).map(p => `#${p.n}`).join(", ") || "—"} | ${byConcept[c.id] ? `${byConcept[c.id].covered} / ${byConcept[c.id].total}` : "0"} | ${status(c.id)} |`)].join("\n"));
   const domains = [...new Set(concepts.map(c => c.domain))];
@@ -97,6 +98,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] || "").href) {
     ...courses.map(c => { const ls = c.sections.flatMap(s => s.lessons); return `| ${c.title} (\`${c.id}\`) | ${lib.filter(g => g.courses.includes(c.id)).map(g => g.title).join(" · ") || "—"} | ${c.sections.length} | ${ls.length} | ${ls.filter(l => l.steps.length).length} | ${new Set(ls.flatMap(l => l.teaches)).size} | ${capp[c.id] ? `✅ ${capp[c.id].by}` : "draft"} |`; })].join("\n"));
   md = replaceBlock(md, "paths", ["| Path | Kind | Stops | Stops with an item | Items |", "|---|---|---|---|---|",
     ...paths.map(p => { const st = p.stops.map(itemsOf); return `| ${p.name} (\`${p.id}\`) | ${p.kind} | ${p.stops.length} | ${st.filter(x => x.length).length} | ${new Set(st.flat().map(x => x.id)).size} |`; })].join("\n"));
+  // ⭐ 47s coverage run (12-02) · §3 by role and §4 by skill, generated: a role's concepts are its path's stops (content/playground/
+  // paths.json); a skill is a concept, with its served items per difficulty
+  const roleList = fs.existsSync("content/atlas/roles.json") ? Object.keys(read("content/atlas/roles.json").roles || {}).map((id) => ({ id })) : [];   // { family id → its job titles }
+  const pathFor = (rid) => paths.find(p => p.role === rid) || null, tier = paths.find(p => p.kind === "tier");
+  const roleRow = (label, p) => { if (!p) return `| ${label} | — | — | — | — | ⬜ no path (decide with the owner whether the Playground serves it) |`; const st = p.stops.map(status); return `| ${label} | ${p.stops.length} | ${st.filter(s => /🟢|⭐/.test(s)).length} | ${st.filter(s => /🟡/.test(s)).length} | ${st.filter(s => /⬜|📘/.test(s)).length} | ${p.name} (\`${p.id}\`) |`; };
+  if (md.includes("<!-- coverage:roles -->")) md = replaceBlock(md, "roles", ["| Role | Concepts needed | Covered 🟢/⭐ | Thin 🟡 | Missing ⬜ / course | Path |", "|---|---|---|---|---|---|",
+    roleRow("SDE II / IC4 (the FAAMG superset tier)", tier), ...roleList.map(r => roleRow(r.label || r.name || r.id, pathFor(r.id)))].join("\n"));
+  if (md.includes("<!-- coverage:skills -->")) md = replaceBlock(md, "skills", ["| Skill | Concept id | Easy | Medium | Hard | Combinations | Status |", "|---|---|---|---|---|---|---|",
+    ...concepts.map(c => { const sc = itemsOf(c.id).filter(p => p.format === "scenario"), n = (d) => sc.filter(p => p.difficulty === d).length; return `| ${c.name} | \`${c.id}\` | ${n("easy")} | ${n("medium")} | ${n("hard")} | ${sc.filter(p => (p.concepts || []).length > 1).length} | ${status(c.id)} |`; })].join("\n"));
   md = replaceBlock(md, "items", [`${every.length} items in ${batches.length} batches (${batches.map(b => `v${b.v} ${approved[b.v] ? `✅ ${approved[b.v].by}` : "draft"}`).join(" · ")}); ${every.filter(p => p.supersededBy).length} v1 items superseded by their scenario rewrite (listed, not served in the list).`, "",
     "| # | draft id | Concepts | Diff | Primary reference | Covers | Format | Batch |", "|---|---|---|---|---|---|---|---|",
     ...every.map(p => `| ${p.n} | \`${p.id}\`${p.supersededBy ? ` → \`${p.supersededBy}\`` : ""} | ${(p.concepts || [p.pattern]).map(c => `\`${c}\``).join(" ")} | ${p.difficulty} | \`${p.leetcode}\` | ${(p.covers || []).length} | ${p.format === "scenario" ? "scenario" : "v1 statement"} | v${p.batch} ${p.approved ? "✅" : "draft"} |`)].join("\n"));
