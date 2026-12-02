@@ -129,7 +129,7 @@ Generated (47s, 12-02): a role's concepts are its upskilling path's stops (conte
 | Course | Groups | Sections | Lessons | Walkable | Words it teaches | Approved |
 |---|---|---|---|---|---|---|
 | Behavioural interviews: your stories (`behavioural-stories`) | SDE II / IC4 — the FAAMG superset · How you work | 2 | 5 | 2 | 2 | ✅ agent |
-| Data structures and algorithms (`data-structures-and-algorithms`) | SDE II / IC4 — the FAAMG superset · Coding interviews | 12 | 82 | 67 | 27 | ✅ agent |
+| Data structures and algorithms (`data-structures-and-algorithms`) | SDE II / IC4 — the FAAMG superset · Coding interviews | 12 | 82 | 82 | 27 | ✅ agent |
 | Distributed systems, the basics (`distributed-systems-basics`) | SDE II / IC4 — the FAAMG superset · System design | 3 | 8 | 2 | 10 | ✅ agent |
 | Object-oriented and low-level design (`object-oriented-design`) | SDE II / IC4 — the FAAMG superset · Design in code | 3 | 10 | 3 | 11 | ✅ agent |
 | Operational excellence (`operational-excellence`) | SDE II / IC4 — the FAAMG superset · Running it in production | 3 | 8 | 3 | 11 | ✅ agent |
@@ -485,3 +485,4 @@ Check before adding any item or concept: (1) the concept id exists? use it. (2) 
 - **12-02 (47s coverage run, course lessons 1)** — the DSA course's outline-only lessons start getting written (scripts/atlas/lessonsDsa1.mjs → scripts/atlas/writeLessons.mjs, which fills only empty lessons): all of Arrays and strings, Linked lists, and Stacks and queues — 23 lessons, 4–5 steps each, one scene that changes one thing per step, the pseudocode lit per step, ending on where it's used. DSA course walkable 6 → 29 of 82.
 - **12-02 (47s coverage run, course lessons 2)** — Foundations (memory and pointers · recursion · bits and bytes), Trees (8) and Heaps (6): 17 more DSA lessons (tree / heap scenes in the player's level-order layout). DSA course walkable 29 → 46 of 82.
 - **12-02 (47s coverage run, course lessons 3)** — Graphs (13: edges, storing, breadth-first, depth-first, islands, waves, prerequisites, cycles, union-find, Dijkstra, step limits, spanning trees, choosing the walk) and Sorting and searching (8): 21 more DSA lessons on one shared six-city map. DSA course walkable 46 → 67 of 82.
+- **12-02 (47s coverage run, course lessons 4)** — Greedy choices (3), Backtracking (4), Dynamic programming (8): the last 15. **The DSA course is fully walkable — 82 of 82 lessons** (worked tables checked: edit distance horse → ros = 3, LCS(ABCBD, BDCAB) = 3, min-path [[1,3,1],[1,5,1],[4,2,1]] = 7, coins {1, 2, 5} → 11 = 3, the 0/1 knapsack = 7).
