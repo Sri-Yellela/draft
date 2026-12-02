@@ -13,6 +13,7 @@ import { RegisterKey } from "./Lists.jsx";
 import { FactSheet } from "./Cards.jsx";
 import { NoData } from "./PlateState.jsx";
 import { usePlateMotion } from "./motion.js";
+import { DateCalendar } from "../components/ui/DateCalendar.jsx";
 import "./sheets.css";
 
 /** The page's root (paper, the plate tokens) — Home's own blocks that stay in the app's look sit inside it unchanged. */
@@ -218,6 +219,37 @@ export function LedgerRoute({ stops = [], onStop = null, canOpen = () => true })
         })}
       </svg>
     </figure>
+  );
+}
+
+// ⭐ owner 12-02 ("restyle the calendar to match the plate theme"): the Database's calendar (DateCalendar, the same widget) drawn
+// INSIDE the plate — a pl-btn that opens a plate card under it (the plate's tokens, so every theme) — not in the body-level portal,
+// where the plate's colours don't reach. Outside press / Esc closes it.
+const PLATE_CAL = { border: "var(--pl-rule)", text: "var(--pl-ink)", textMuted: "var(--pl-muted)", accent: "var(--pl-clay)", accentText: "var(--pl-clay-text)", onAccent: "var(--pl-on-clay)" };
+export function PlateDatePick({ value = "", onChange, markers, label = "Pick a date", format = (iso) => iso }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const down = (e) => { if (!ref.current?.contains(e.target)) setOpen(false); };
+    const key = (e) => { if (e.key === "Escape") setOpen(false); };
+    document.addEventListener("mousedown", down);
+    document.addEventListener("keydown", key);
+    return () => { document.removeEventListener("mousedown", down); document.removeEventListener("keydown", key); };
+  }, [open]);
+  return (
+    <div className="pl-datepick" ref={ref} data-date-pick="">
+      <button type="button" className="pl-btn pl-datepick__btn" aria-expanded={open} aria-haspopup="dialog" data-on={value ? "true" : "false"} onClick={() => setOpen((o) => !o)}>
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        {value ? format(value) : label}
+      </button>
+      {value ? <button type="button" className="pl-datepick__clear" aria-label="Clear the date" onClick={() => onChange?.("")}>✕</button> : null}
+      {open ? (
+        <div className="pl-datepick__pop" role="dialog" aria-label="Pick a date">
+          <DateCalendar theme={PLATE_CAL} value={value || ""} markers={markers} onChange={(iso) => onChange?.(iso)} onClose={() => setOpen(false)}/>
+        </div>
+      ) : null}
+    </div>
   );
 }
 

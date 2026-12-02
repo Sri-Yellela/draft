@@ -150,6 +150,14 @@
 .pl-lg-tools .pl-finder__rolefind { position: relative; left: auto; top: auto; width: auto; flex: 1 1 240px; max-width: 420px; }
 .pl-lg-tools .pl-lg-sort { width: auto; }
 .pl-lg-runbtn { min-height: 44px; }
+.pl-datepick { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+.pl-datepick__btn { gap: 8px; }
+.pl-datepick__btn[data-on="true"] { background: var(--pl-clay-tint); color: var(--pl-clay-text); }
+.pl-datepick__clear { all: unset; cursor: pointer; padding: 0 6px; min-height: 32px; display: inline-flex; align-items: center; color: var(--pl-muted); font-weight: 700; }
+.pl-datepick__clear:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.pl-datepick__pop { position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; background: var(--pl-card); color: var(--pl-ink); border: var(--pl-border); border-radius: var(--pl-r-q); box-shadow: var(--pl-s1); font-family: var(--pl-sans); }
+.pl-datepick__pop .dbx-depth { box-shadow: none; border-radius: var(--pl-r-small); }
+.pl-datepick__pop [data-rm-day]:not([data-rm-day=""]):hover { background: var(--pl-paper-hover); }
 .pl-lg-icon { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 /* ⛔ owner 12-02: in the tab cells the name sits beside its number */
 .pl-lg-tabsbox .pl-stats__act, .pl-lg-tabsbox .pl-stats__cell:not([data-act]) { flex-direction: row; align-items: baseline; gap: 8px; flex-wrap: wrap; }

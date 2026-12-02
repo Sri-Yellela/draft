@@ -20,7 +20,7 @@ import { REJECTION_REASONS, REJECTION_NOTE_MAX, RESPONSE_OUTCOME, RESPONSE_LABEL
 import { C } from "../styles/colorTokens.js";
 import { markStyle } from "../styles/mark.js";
 // U6 · the tree's search is the shared one (PanelControls), never redrawn.
-import { PanelSearch, DateFilterButton } from "../components/ui/PanelControls.jsx";
+import { PanelSearch } from "../components/ui/PanelControls.jsx";
 import WaitingLine from "../components/WaitingLine.jsx";
 import AutoSettingsDrawer from "../components/AutoSettingsDrawer.jsx";
 import DraftHouseTree, { Branch, RunCard } from "../components/DraftHouseTree.jsx";
@@ -60,7 +60,7 @@ import { ts } from "../themes/shapes.js";   // A116 (46g): inline sizes follow S
 // here; plate/Ledger.jsx draws. ⛔ 47j R3 (w1-retire): the classic Home (`?plate=0` — the dh-head header, the dh-auto bar,
 // the needs cards, the classic table and its filters) is DELETED with the plate switch; Home is always the ledger.
 import { useBestCard, sectorRegion } from "../plate/marketPlate.js";
-import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute } from "../plate/Ledger.jsx";
+import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute, PlateDatePick } from "../plate/Ledger.jsx";
 import { StatsStrip } from "../plate/Plates.jsx";
 import { FactSheet } from "../plate/Cards.jsx";
 import { MarketSearch } from "../plate/MarketFinderMap.jsx";
@@ -1823,8 +1823,8 @@ export function AutoApplyPanel({ user = null } = {}) {
             <select className="pl-q-select pl-lg-sort" aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
               {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
             {/* ⭐ owner 12-02: the pre-Atlas Database's calendar — pick a day; days with applications are dotted */}
-            <DateFilterButton theme={theme} value={onDate} markers={dateMarkers} onChange={setOnDate} onClear={() => setOnDate("")}
-              format={(iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} portalKey="home-date" label="Pick a date"/>
+            <PlateDatePick value={onDate} markers={dateMarkers} onChange={setOnDate}
+              format={(iso) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}/>
           </> : null}
           <span className="pl-grow"/>
           <button type="button" className="pl-btn pl-btn--primary pl-lg-runbtn" data-run-now="" disabled={held || runNowState.busy || !runBar} onClick={runNow}
