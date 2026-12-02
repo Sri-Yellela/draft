@@ -56,20 +56,22 @@ test("⛔ AUTO is locked unless the server answers locked:false — nothing else
 // D100 (owner 10-30) changed this on purpose: FULL AUTO is the user's to choose, so the segment has a handler — but
 // ONLY while the server says selectable; locked, the handler is not attached at all.
 test("⛔ Apply for me (FULL AUTO) has a handler only when selectable, is disabled while locked, and SAYS why in text", () => {
-  const auto = panel.slice(at(panel, 'data-mode="auto"'), at(panel, "</button>", at(panel, 'data-mode="auto"')));
-  assert.match(auto, /onClick=\{mode\.selectable \? \(\) => !fullAuto && setApplyMode\?\.\("auto"\) : undefined\}/);
-  assert.match(auto, /disabled=\{!mode\.selectable \|\| holdBusy\}/);
+  // ⛔ 47s (owner 12-02, changed on purpose): Home has no header row — the mode left to Settings, Settings an icon, Pause / Resume the Run ticket's symbol
+  const auto = drawer.slice(at(drawer, 'data-mode="auto"'), at(drawer, "</button>", at(drawer, 'data-mode="auto"')));
+  assert.match(auto, /disabled=\{modeBusy \|\| !mode\.selectable \|\| !onAuto\} onClick=\{mode\.selectable \? \(\) => \{ if \(!mode\.fullAuto\) onAuto\?\.\(\); \} : undefined\}/);
+  assert.match(panel, /onAuto=\{mode\.selectable \? \(\) => setApplyMode\?\.\("auto"\) : null\}/, "no handler while locked");
   assert.match(panel, /const mode = autoToggle\(runBar\);/);
   // The reason is a visible paragraph, not a tooltip a phone cannot show.
   // 47i (D197 #3): Home's controls are built once for both faces, so the class is the face's (classic dh-head__why, the
   // ledger's pl-lg-why) — still a visible paragraph with the reason in its words
   // ⛔ 47j w1-retire (changed on purpose): R3 — one face left, the ledger's (pl-lg-why)
-  assert.match(panel, /<p className="pl-lg-why" id="dh-auto-why" data-auto-locked-reason="">Apply for me is locked: \{mode\.reason\}<\/p>/);
+  assert.match(auto, /\{mode\.selectable \? "good matches are sent on their own" : `locked: \$\{mode\.reason\}`\}/);   // 47s: said in Settings
   // Nothing in the client writes a lock state of its own (an object literal, not prose about one).
   for (const src of [panel, ctx]) assert.doesNotMatch(src, /locked:\s*false\s*[,}]/);
   // The pressed segment is the SERVER's mode.
   assert.match(panel, /const fullAuto = runBar\?\.mode\?\.current === "auto";/);
-  assert.match(panel, /data-mode="ask" aria-pressed=\{!fullAuto\}/);
+  assert.match(panel, /mode=\{\{ fullAuto, selectable: mode\.selectable, reason: mode\.reason \}\}/);
+  assert.match(drawer, /data-mode="ask" aria-pressed=\{!mode\.fullAuto\}/);
   // The mode reaches the SERVER; the header shows its answer.
   const setMode = ctx.slice(at(ctx, "const setApplyMode = useCallback"), at(ctx, "}, []);", at(ctx, "const setApplyMode")));
   assert.match(setMode, /api\("\/api\/apply\/mode", \{ method: "POST", body: JSON\.stringify\(\{ mode \}\) \}\)/);
@@ -79,7 +81,7 @@ test("⛔ Apply for me (FULL AUTO) has a handler only when selectable, is disabl
 // D102 P4: ⚙ Auto settings opens the drawer; its terms switch is off unless the user turns it on.
 test("⚙ Auto settings: the drawer reads and writes the server's settings, terms opt-in included", () => {
   assert.match(panel, /<AutoSettingsDrawer open=\{settingsOpen\}/);
-  assert.match(panel, /data-settings-open="" onClick=\{\(e\) => openSettings\(null, e\.currentTarget\)\}/);
+  assert.match(panel, /data-settings-open="" aria-label="Settings" title="Settings" onClick=\{\(e\) => openSettings\(null, e\.currentTarget\)\}/);   // 47s: Settings is an icon
   assert.match(drawer, /api\("\/api\/apply\/auto-settings"\)/);
   // A105 finding 8: every change saves (debounced) — no Save / Cancel; a refused value puts the last saved back.
   assert.match(drawer, /api\("\/api\/apply\/auto-settings", \{ method: "PUT", body: JSON\.stringify\(\{ settings: next \}\) \}\)/);
@@ -127,8 +129,9 @@ test("Pause (= Stop everything) posts the hold to the server — it stops nothin
   const stop = ctx.slice(at(ctx, "const setStopEverything = useCallback"), at(ctx, "}, [loadApplyRuns]);", at(ctx, "const setStopEverything")));
   assert.match(stop, /api\("\/api\/apply\/hold", \{ method: "POST", body: JSON\.stringify\(\{ held: !!held \}\) \}\)/);
   assert.match(stop, /setRunBar\(r\)/, "the bar shows the SERVER's answer, not an optimistic guess");
-  assert.match(panel, /onClick=\{\(\) => setStopEverything\?\.\(!held\)\}/);
-  assert.match(panel, /\{held \? "Resume" : "Pause"\}/);
+  // ⛔ 47s (owner 12-02, changed on purpose): Home has no header row — the mode left to Settings, Settings an icon, Pause / Resume the Run ticket's symbol
+  assert.match(panel, /onClick: \(\) => setStopEverything\?\.\(!held\)/);
+  assert.match(read("client/src/plate/Ledger.jsx"), /aria-label=\{held \? "Resume auto-apply" : "Pause auto-apply"\}/);
   assert.match(panel, /const held = !!runBar\?\.hold\?\.held;/);
   assert.match(panel, /"Paused\. Nothing new is picked or sent until you resume\."/);
 });
@@ -142,7 +145,7 @@ test("the bar says plainly what Stop does and does NOT do — sent applications 
   assert.deepEqual(STOP_ITEMS.map(i => i.ok), [true, true, true, false]);
   assert.match(STOP_ITEMS.map(i => i.text).join(" "), /has not started.*starts nothing further.*being filled finishes — stop it under Running.*Recall applications already sent/);
   // Said on the button (its title) and, in text a phone can read, in Settings.
-  assert.match(panel, /title=\{\x60\$\{STOP_DOES\} \$\{STOP_DOES_NOT\}\x60\}/);
+  assert.match(panel, /title: \x60\$\{held \? "Resume" : "Pause"\} — \$\{STOP_DOES\} \$\{STOP_DOES_NOT\}\x60/);   // 47s: the Run ticket's symbol
   // D148 (11-03): in the Pausing fold, beside "Pause everything now" — a paragraph now.
   // ⭐ A232 R6 (46y, owner 11-19 "all four approved"): the Stop checklist line is asserted below in d148PauseNowExplains, inside the "pausing" fold (stricter)
   // And the copy matches what the server does: the hold is checked before a run, and between jobs.
@@ -220,9 +223,10 @@ test("PanelControls is reused, not forked — and the Database panel keeps all t
     assert.match(dbPanel, new RegExp(`<${name}`), `the Database panel lost ${name}`);
   }
   assert.match(dbPanel, /import \{ PanelSubTabs, PanelSearch, DateFilterButton \} from "\.\.\/components\/ui\/PanelControls\.jsx";/);
-  assert.match(panel, /import \{ PanelSearch \} from "\.\.\/components\/ui\/PanelControls\.jsx";/);
-  // ⛔ 47j w1-retire (changed on purpose): R3 — the ledger's Find draws it (TrackerFilters' search= slot was the classic table's)
-  assert.match(panel, /<PanelSearch theme=\{theme\} value=\{q\} onChange=\{setQ\}/, "the tree's search is the shared one");
+  // ⛔ 47s (owner 12-02, changed on purpose: "shrink the sort and search with symbols"): Home's search is the plate's shared
+  // MarketSearch behind a magnifier
+  assert.match(panel, /import \{ MarketSearch \} from "\.\.\/plate\/MarketFinderMap\.jsx";/);
+  assert.match(panel, /<MarketSearch noun="APPLICATION" placeholder="Search your applications" roles=\{lgFindItems\} onPick=\{lgFindPick\} text=\{q\} onText=\{setQ\}\/>/, "the search is the shared one");
   for (const src of [panel, tree]) {
     assert.doesNotMatch(src, /function (PanelSubTabs|PanelSearch|DateFilterButton)\b/, "a control was forked");
   }

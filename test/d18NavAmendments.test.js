@@ -79,7 +79,8 @@ test("D18: no display string still sends the user to 'the Draft tab'", () => {
   // D149 (11-03) changed this on purpose: the sketch's h1 at 44 px on the deck's page-title type (DH_TITLE).
   // ⛔ 47j w1-retire (changed on purpose): R3 — the classic "Home" h1 is deleted; the page is the ledger (its header, plate/Ledger.jsx), and
   // the dock still names the place Home
-  assert.match(read("client/src/panels/AutoApplyPanel.jsx"), /<LedgerHeader week=/);
+  // ⛔ 47s (owner 12-02, changed on purpose): Home has no header row — the mode left to Settings, Settings an icon, Pause / Resume the Run ticket's symbol
+  assert.match(read("client/src/panels/AutoApplyPanel.jsx"), /<LedgerPage>\s*<div className="dh-page">/);
   assert.match(read("client/src/components/AppNav.jsx"), /"auto-apply" : "Home"/);
 });
 

@@ -69,5 +69,8 @@ test("a165Wiring: the runs feed and the pending feed carry the reason + question
   // lists them all in its header; the tracker still renders a list for any surface that passes one.
   const panel = read("client/src/panels/AutoApplyPanel.jsx");
   assert.match(panel, /earlier: earlierAttempts\(attemptsOf\(node\)\), questions: \[\] \};/);
-  assert.match(panel, /<HeldQuestionStepper jobId=\{node\.jobId\} questions=\{heldQuestionsFor\(node\)\}/);
+  // ⛔ 47s (owner 12-02, changed on purpose: "the answers box at the top should replace the design inside each applications
+  // answer now button"): the opened row's stepper is the plate's, fed the row's held questions (hq)
+  assert.match(panel, /const hq = node \? heldQuestionsFor\(node\) : \[\];/);
+  assert.match(panel, /<HeldQuestionStepper face="plate" jobId=\{node\.jobId\} questions=\{hq\}/);
 });

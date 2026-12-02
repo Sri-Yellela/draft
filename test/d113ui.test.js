@@ -389,9 +389,12 @@ test("d113uiNarrow — below 900 px: one column and a switch (D146 layout 3), br
   // DOM order is table then timeline. ⭐ 47h (D197 #3, changed on purpose): the timeline (or the opened application's page)
   // is ONE element, `sideCol`, placed after the table here and under the register on the ledger.
   // ⛔ 47j w1-retire (changed on purpose): R3 — Home is always the ledger: the register, then `sideCol` in its `after`
-  const mainJsx = panel.slice(at(panel, "const lgRegister = ("));
-  assert.ok(at(mainJsx, '<Register label="Your applications"') < at(mainJsx, "{sideCol}"));
-  assert.ok(at(panel, "const sideCol = (") < at(panel, "<DraftHouseTree view={view}", at(panel, "const sideCol = (")));
+  // ⛔ 47s (owner 12-02, changed on purpose: "the apply worker always open and beside the tabs and the table"): Home's top is the
+  // applications column, then the apply worker's box, which holds `sideCol` (the timeline, or the opened application's page)
+  const mainJsx = panel.slice(at(panel, "const lgTop = ("));
+  assert.ok(at(mainJsx, "{lgList}") < at(mainJsx, "<LedgerWorker worker={lgWorker}>"));
+  assert.ok(at(mainJsx, "<LedgerWorker worker={lgWorker}>") < at(mainJsx, "{sideCol}"));
+  assert.ok(at(panel, "const sideCol = (") < at(panel, "<DraftHouseTree view={view.filter(", at(panel, "const sideCol = (")));
 });
 
 // ── the adapter: D113's routes in ONE place, degrading when they are not there ─────────────────
@@ -934,16 +937,14 @@ test("d146OnePanelOneNavEntry — one Dock / Menu entry, Draft House · your app
 });
 
 test("d146ImportExportKept — every Table import and export works from the header (Excel, CSV out, CSV in)", () => {
-  const head = panel.slice(at(panel, "THE HEADER — the ledger's"), at(panel, "a broken connection is one banner line"));
-  // ⭐ 47h (D197 #3, changed on purpose): Import / Export are built ONCE (importBtn · exportBtn) and the header places them;
-  // the ledger's header places the same two
-  // ⛔ 47j w1-retire (changed on purpose): R3 — only the ledger's header is left; it places them in its actions row
-  assert.match(panel.slice(at(panel, "const lgHeader = ("), at(panel, "// 01 · Needs you")), /\{importBtn\}\{exportBtn\}\{sendAllBtn\}/);
-  assert.match(panel, /const importBtn = <button[^>]*data-import-open=""[^>]*onClick=\{\(\) => setImporting\(v => !v\)\}>Import</);
-  assert.match(panel, /const exportBtn = <button[^\n]*data-export-open=""[^\n]{0,120}onClick=\{\(\) => setExporting\(v => !v\)\}>Export</);
+  // ⛔ 47s (owner 12-02, changed on purpose: "Import / Export CSV in the table's bar", "Export Excel back in the table's bar"):
+  // Import CSV · Export CSV · Export Excel are the applications bar's tools (regTools); the import panel opens over the list
+  const head = panel.slice(at(panel, "const regTools = ("), at(panel, "const lgTop = ("));
+  assert.match(head, /data-import-open="" aria-pressed=\{importing\} onClick=\{\(\) => setImporting\(v => !v\)\}>Import CSV</);
+  assert.match(panel, /onRowOpen=\{\(a\) => lgToggle\(a\.id\)\} tools=\{regTools\}/);
   // ⛔ 47j w1-retire (changed on purpose): R3 — the panel's controls wear the plate's buttons on the ledger (face="plate")
   assert.match(head, /\{importing && <ImportPanel face="plate" onClose=\{\(\) => setImporting\(false\)\} onImported=/);
-  assert.match(head, /data-export-kind="excel" onClick=\{exportExcel\}/);
+  assert.match(head, /data-export-kind="excel" title="Download every application as an Excel workbook" onClick=\{exportExcel\}/);
   assert.match(head, /data-export-kind="csv"[\s\S]{0,200}onClick=\{\(\) => saveText\(csvName\(\), historyToCsv\(csvRows\)\)\}/);
   assert.match(panel, /const exportExcel = async \(\) => \{ try \{ await downloadExcel\(user\?\.username\); \}/);
   // ONE implementation of each: the header and the full sheet call the same.
@@ -1094,30 +1095,28 @@ test("d146TimelineBesideDesktop — the table, and the timeline card beside it a
   // ⭐ A232 R6 (46y, owner 11-19 "all four approved"): the 300 px grid is asserted in d113uiNarrow above ("wide: the timeline is 300 px")
   // 47h (changed on purpose): the timeline is the one `sideCol` element (its DraftHouseTree is asserted in d113uiNarrow)
   // ⛔ 47j w1-retire (changed on purpose): R3 — the ledger's register, then the timeline in its `after`
-  const mainJsx = panel.slice(at(panel, "const lgRegister = ("));
-  assert.ok(at(mainJsx, '<Register label="Your applications"') < at(mainJsx, "{sideCol}"), "the register, then the timeline");
-  // D149 (11-03) changed this on purpose: the sketch's head is two lines — "Auto-apply", then the mode and run times.
-  assert.match(panel, />Auto-apply<\/h3>/);
-  // 45n D182 (bb297b05): the mode words left this line (the header's mode switch shows them); the run times stay,
-  // as their own sentence (pins moved on purpose).
-  assert.match(panel, /\{runsWord && <p className="dht-head__sub">\{runsWord\}<\/p>\}/);
-  assert.match(panel, /`Runs at \$\{runTimes\.length > 1 \?/);
+  // ⛔ 47s (owner 12-02, changed on purpose): the applications, then the apply worker's box (the Run ticket, then the timeline);
+  // "remove all of this from the apply worker just the run button is good" — the timeline's "Auto-apply · Runs at …" head is gone
+  const mainJsx = panel.slice(at(panel, "const lgTop = ("));
+  assert.ok(at(mainJsx, "{lgList}") < at(mainJsx, "{sideCol}"), "the applications, then the timeline");
+  assert.ok(at(mainJsx, "<LedgerRunTicket") < at(mainJsx, "{sideCol}"), "Run first in the worker's box");
+  assert.doesNotMatch(panel, />Auto-apply<\/h3>|runsWord/);
   assert.match(tree, /data-timeline=""/);
   // ... and "why these" only when the run looked at something (the sketch's empty run: "0 looked at · 0 picked").
   assert.match(tree, /\{run\.seen\} looked at · \{run\.picked\} picked\s*\{\(run\.seen > 0 \|\| run\.picked > 0 \|\| runOpen\) && /);
   assert.match(tree, /"why these"/);
 });
 
-test("d146TimelineSwitchPhone — on a phone, a switch: Applications · Auto-apply timeline", () => {
-  const sw = panel.slice(at(panel, 'data-phone-switch=""'), at(panel, 'data-phone-switch=""') + 1000);   // 46y: three buttons
-  // ⭐ 46y (changed on purpose, home-sketch.html): the phone's switch also carries the Inbox, so Applications sets the tab too.
-  assert.match(sw, /data-phone-view="table"[^>]*onClick=\{\(\) => \{ setPhoneView\("table"\); setHomeTab\("apps"\); \}\}>Applications</);
-  assert.match(sw, /data-phone-view="timeline"[^>]*onClick=\{\(\) => setPhoneView\("timeline"\)\}>Auto-apply timeline</);
-  assert.match(panel, /<div className="pl-lg-after dh-main" data-draft-split="" data-phone-view=\{phoneView\}/);   // 47j w1-retire (on purpose): the ledger's
-  const narrow = dhCss.slice(at(dhCss, "@media (max-width: 899px) {"));
-  assert.match(narrow, /\.dh-switch \{ display: inline-flex;/);
-  // ⭐ A232 R6 (46y, owner 11-19 "all four approved"): the phone view's display: none line is asserted in d113uiNarrow above, inside the 899px block only (stricter)
-  assert.match(dhCss, /\.dh-switch \{ display: none; \}/, "no switch on a computer");
+// ⛔ 47s (owner 12-02, changed on purpose: "let the apply worker be always open" beside the tabs and the table): no phone
+// switch — Home's top is ONE column on a phone (the applications, then the worker's box with its timeline), the Inbox is a tab
+test("d146TimelineSwitchPhone → 47s — on a phone, one column: the applications, then the apply worker with its timeline; the Inbox a tab", () => {
+  const sheets = fs.readFileSync("client/src/plate/sheets.css", "utf8");
+  const phone = sheets.slice(at(sheets, "@media (max-width: 900px) {"));
+  assert.match(phone, /\.pl-lg-top \{ grid-template-columns: minmax\(0, 1fr\); \}/);
+  assert.match(panel, /<div className="pl-lg-after dh-main" data-draft-split="" data-phone-view="timeline"/, "the worker's box always shows the timeline");
+  assert.match(panel, /key: "inbox", icon: "messages"/);
+  assert.match(panel, /onClick: \(\) => \{ setOpen\(null\); setListView\("table"\); setHomeTab\("inbox"\); \}/);
+  assert.doesNotMatch(panel, /data-phone-switch=""/);
 });
 
 test("d146PulseOnlyLiveStages — needs you, ready and working pulse; sent, replied and stopped are still", async () => {
@@ -1168,7 +1167,7 @@ test("d146NothingDropped — every capability in the row's map survives, where t
   // Spreadsheet / By company / Board / Funnel → Export and a View option in Settings.
   check("Spreadsheet, By company, Board, Funnel → Settings → View → the full sheet",
     /<Fold id="view"/.test(drawer) && /The full sheet/.test(drawer) && /onListView=\{setListView\}/.test(panel)
-    && /listView === "sheet" \? \(/.test(panel) && /\["applications","Spreadsheet"\]/.test(dbPanel)
+    && /listView === "sheet" \? <div>\{fullSheet\}<\/div>/.test(panel) && /\["applications","Spreadsheet"\]/.test(dbPanel)
     && /\["list", "List"\], \["company", "By company"\], \["board", "Board"\], \["funnel", "Funnel"\]/.test(history));
   // Resumes → each row's Résumé pane (+ Profile).
   check("Resumes → the Résumé pane + Profile", /navigate\("\/app\/profile"\)/.test(panel) && /\{id === "resume" && profileLink\}/.test(panel) && /\["resumes","Resumes"\]/.test(dbPanel));
@@ -1188,7 +1187,7 @@ test("d146NothingDropped — every capability in the row's map survives, where t
   check("Inbox → the Emails pane", byJob(rows, "j-sent").panes.includes("emails") && /data-open-inbox="" onClick=\{\(\) => \{ setOpen\(null\); setHomeTab\("inbox"\); \}\}/.test(panel) && /\["inbox","Inbox"\]/.test(dbPanel));
   // The date range / search → a search field and the period in the filter row.
   // ⛔ 47j w1-retire (changed on purpose): R3 — the ledger's Find opens the search and the period (TrackerFilters was the classic table's)
-  check("search + period in the filter row", TRACKER_PERIODS.length === 4 && /<PanelSearch theme=\{theme\} value=\{q\} onChange=\{setQ\}/.test(panel)
+  check("search + period in the filter row", TRACKER_PERIODS.length === 4 && /<MarketSearch noun="APPLICATION" placeholder="Search your applications" roles=\{lgFindItems\} onPick=\{lgFindPick\} text=\{q\} onText=\{setQ\}\/>/.test(panel)
     && /aria-label="When" value=\{period\} onChange=\{\(e\) => setPeriod\(e\.target\.value\)\}/.test(panel)
     && trackerView(rows, { periodDays: 7, now: NOW }).every(r => r.at >= NOW - 7 * 86400000)
     && trackerView(rows, { q: "saltmarsh", now: NOW }).length === 1);
@@ -1201,7 +1200,9 @@ test("d146NothingDropped — every capability in the row's map survives, where t
   check("… and a banner for a broken connection", /data-connection-banner=\{c\.key\}/.test(panel) && /onClick=\{\(\) => fixConnection\(c\)\}/.test(panel));
   check("… Review all, the line and Tidy up stay (under the timeline)", /\{reviewAppsCount > 0 && timelineExtra\.review\}/.test(panel)
     && /\{timelineExtra\.running\}/.test(panel) && /\{timelineExtra\.tidy\}/.test(panel) && /onClick=\{\(\) => confirmOlder\(30\)\}/.test(panel));
-  check("Pause / Resume stays (the timeline's head)", /data-stop-everything=""/.test(panel.slice(at(panel, "const timelineHead = ("))));
+  // ⛔ 47s (owner 12-02, changed on purpose): Pause / Resume is the Run ticket's symbol, in the apply worker's box
+  check("Pause / Resume stays (the Run ticket in the worker's box)", /onClick: \(\) => setStopEverything\?\.\(!held\)/.test(panel.slice(at(panel, "<LedgerRunTicket")))
+    && /data-stop-everything="" data-held=\{held \? "true" : "false"\}/.test(fs.readFileSync("client/src/plate/Ledger.jsx", "utf8")));
   // The Settings drawer → Settings.
   check("Settings drawer → Settings", count(panel, "<AutoSettingsDrawer ") === 1 && /data-settings-open=""/.test(panel));
   // The deep review (Review all's modal) and the application's own page stay.

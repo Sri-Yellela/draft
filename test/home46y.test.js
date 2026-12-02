@@ -48,16 +48,15 @@ test("home46y · Home draws the bar, the cards and the two parts (AutoApplyPanel
   // worker card's state line, section 01, the register's Applications · Inbox chips.
   for (const gone of ['<header className="dh-head"', 'data-home-auto=""', 'data-home-needs=""', 'data-home-tab="', '"Auto-apply is running"'])
     assert.ok(!panel.includes(gone), `the classic ${gone} is deleted`);
-  const head = panel.slice(at(panel, "const lgHeader = ("), at(panel, "// 01 · Needs you"));
-  assert.match(head, /<LedgerHeader week=\{isoWeekOf\(new Date\(now\)\)\} summary=\{summary\}/, "the line under the title");
-  assert.match(head, /<div className="pl-lg-mode" role="group" aria-label="Auto-apply" data-ledger-auto="" data-held=\{held \? "true" : "false"\}>\{askBtn\}\{autoBtn\}\{pauseBtn\}\{settingsBtn\}<\/div>/,
-    "the mode, Pause and Settings, built once and placed once");
-  assert.match(panel, /\{ state: "running", line: `Running\$\{autoLine\}`/, "the run's state line (the worker card)");
-  assert.match(panel, /<FilterChips label="Show" chips=\{\[\{ id: "apps", label: "Applications"/, "Applications · Inbox");
-  for (const [name, hook] of [["askBtn", 'data-mode="ask"'], ["autoBtn", 'data-mode="auto"'], ["pauseBtn", 'data-stop-everything=""'], ["settingsBtn", 'data-settings-open=""']])
-    assert.match(panel, new RegExp(`const ${name} = [\\s\\S]{0,40}<button[^>]*${hook.replace(/"/g, '"')}`), `${name} is the one ${hook}`);
-  assert.equal(panel.split('data-stop-everything=""').length - 1, 1, "ONE Pause (A93): it moved, it was not copied");
+  // ⛔ 47s (owner 12-02, changed on purpose): no header row — "Ask me first / Apply for me left to Settings, Settings an icon";
+  // Pause / Resume the Run ticket's symbol in the apply worker's box ("move the pause resume as symbols inside the run button")
+  assert.match(panel, /\{ state: "running", line: `Running\$\{autoLine\}`/, "the run's state line (the worker card, said when stuck)");
+  assert.match(panel, /<AutoSettingsDrawer [^\n]*\n\s*mode=\{\{ fullAuto, selectable: mode\.selectable, reason: mode\.reason \}\} onAsk=\{runBar \? chooseAsk : null\}/, "the mode lives in Settings");
+  assert.match(panel, /const settingsIcon = \(\s*<button type="button" className="pl-btn pl-lg-icon" data-settings-open=""/);
   assert.equal(panel.split('data-settings-open=""').length - 1, 1, "ONE Settings");
+  assert.ok(!panel.includes('data-stop-everything=""'), "Pause is drawn once, by the Run ticket (plate/Ledger.jsx)");
+  assert.equal(fs.readFileSync("client/src/plate/Ledger.jsx", "utf8").split('data-stop-everything=""').length - 1, 1, "ONE Pause (A93)");
+  assert.match(panel, /key: "inbox", icon: "messages"/, "Applications · Inbox are the tabs");
   assert.match(panel, /<ApplicationInbox theme=\{theme\} onSeen=\{inboxSeen\} \/>/, "the Inbox is Home's second part — the one ApplicationInbox");
   assert.doesNotMatch(panel, /<TrackerCounts/, "the counts row is gone (the filters carry the counts)");
   const css = fs.readFileSync("client/src/components/DraftHouse.css", "utf8");

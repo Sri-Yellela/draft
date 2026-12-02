@@ -56,8 +56,11 @@ test("a166Wiring: the endpoint, the timeline's words + Run now, the résumé bat
   const server = read("server.js");
   assert.match(server, /app\.post\("\/api\/apply\/run-now", requireAuth, async \(req, res\) => \{\n\s+try \{\n\s+const r = await runAutoNow\(db, req\.user\.id, \{ fetchBoard: autoFetchBoard, startAutoRun: applyLine\.startAutoRun,/);
   const panel = read("client/src/panels/AutoApplyPanel.jsx");
-  assert.match(panel, /A Draft you press runs right away — these are when draft picks new jobs for you\./);
-  assert.match(panel, /data-run-now=""/);
+  // ⛔ 47s (owner 12-02, changed on purpose: "remove all of this from the apply worker just the run button is good" — the
+  // timeline's "Auto-apply · Runs at 9 AM · A Draft you press runs right away …" head went with it): Run now is the worker
+  // box's Run ticket
+  assert.match(panel, /<LedgerRunTicket\s+run=\{\{ busy: runNowState\.busy, disabled: held \|\| runNowState\.busy \|\| !runBar, onClick: runNow,/);
+  assert.match(read("client/src/plate/Ledger.jsx"), /className="pl-lg-ticket__run" data-run-now=""/);
   assert.match(panel, /api\("\/api\/apply\/run-now", \{ method: "POST" \}\)/);
   const route = read("routes/apply.js");
   const prep = route.indexOf("const prep = await prepareRunResumes(run, jobs);");

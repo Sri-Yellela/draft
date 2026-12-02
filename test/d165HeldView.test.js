@@ -43,10 +43,12 @@ test("d165HeldOpensInPlace: every step the run took, each done / now / fail / wa
 test("d165HeldOpensInPlace: the tracker's opened row draws it in place — no modal, nothing blurred (source pin)", () => {
   const tracker = read("client/src/components/ApplicationTracker.jsx");
   const panel = read("client/src/panels/AutoApplyPanel.jsx");
-  assert.match(tracker, /export function RowOpen\(\{ row, pane = null, onPane, paneBody, actions = \[\], onClose, children, held = null \}\)/);
+  // ⛔ 47s (owner 12-02, changed on purpose): the opened row also takes the route drawing and the panes its stops replace
+  assert.match(tracker, /export function RowOpen\(\{ row, pane = null, onPane, paneBody, actions = \[\], onClose, children, held = null, route = null, hidePanes = \[\] \}\)/);
   assert.match(tracker, /\{held\?\.title \|\| row\.headline\}/);
   assert.match(tracker, /data-run-steps=""/);
-  assert.match(panel, /held=\{heldFor\(node\)\}>/);
+  assert.match(panel, /held=\{h\} route=\{hasRoute \? <LedgerRoute /);   // 47s: h = heldFor(node)
+  assert.match(panel, /const h = heldFor\(node\);/);
   const css = read("client/src/components/ApplicationTracker.css");
   assert.doesNotMatch(css.slice(at(css, ".trk-steps {"), at(css, ".trk-earlier__d")), /backdrop-filter|blur\(|position:\s*fixed/);
 });

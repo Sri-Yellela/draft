@@ -67,11 +67,12 @@ const css = () => strip(read("client/src/plate/plate.css"));
 test("D199 C1 · d199TwoSections — the hero and ONE section (bearing → controls → openings → pager); Tickets out left the market", async () => {
   const a = app();
   // ⛔ 47s (changed on purpose, owner 12-01): the map and the deck share the screen (MarketSplit — the map half holds the hero), then the section
-  assert.ok(a.includes('<PlateRoot className="pl-marketpage" data-plate-page="market"><MarketSplit deck={homeDeck}/><MarketSectionSlot index={homeBoard} /></PlateRoot>'));
+  // ⛔ 47s (owner 12-01, changed on purpose — the MarketOneBand sketch: "remove the deck entirely"): the band, then the postings
+  assert.ok(a.includes('<PlateRoot className="pl-marketpage" data-plate-page="market"><MarketSplit/><MarketSectionSlot index={homeBoard} /></PlateRoot>'));
   const sec = a.slice(at(a, "function MarketSectionSlot("), at(a, "function MarketPagerSlot("));
   // ⛔ 47q-MARKET (changed on purpose, owner 11-29 — the MarketFinder board): the one section is the sentence (with the deck
   // button) → the postings → the pager; the deck opens as a sheet on demand; no leg header, no Deck · Terrain · Index tabs
-  for (const [x, y] of [["<BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>", "{index}"], ["{index}", "<MarketPagerSlot />"]]) assert.ok(at(sec, x) < at(sec, y), `${x} before ${y}`);
+  for (const [x, y] of [["<BoardSearchListener/>", "{index}"], ["{index}", "<MarketPagerSlot />"]]) assert.ok(at(sec, x) < at(sec, y), `${x} before ${y}`);
   // ⛔ 47q audit (changed on purpose): the sheet is portalled to <body> (inside the market it sat under the area nav)
   // ⛔ 47s (changed on purpose, owner 12-01): the deck is no longer a sheet on demand — it is the right half beside the map
   assert.ok(!/createPortal|aria-modal/.test(sec), "no deck sheet in the section");

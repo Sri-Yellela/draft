@@ -128,6 +128,7 @@
   --pl-t-card-xl: calc(36px * var(--pl-scale));    /* an opening's title */
   --pl-t-bearing: calc(34px * var(--pl-scale));    /* the cartouche sentence, 1.35 */
   --pl-t-card: calc(28px * var(--pl-scale));       /* card / ticket title, stats number */
+  --pl-t-card-label: calc(var(--pl-t-card) * .75);   /* 12-02: a Home tab cell's label, three quarters of the card title */
   --pl-t-num-sm: calc(22px * var(--pl-scale));
   --pl-t-lead: calc(18px * var(--pl-scale));
   --pl-t-body: calc(16px * var(--pl-scale));

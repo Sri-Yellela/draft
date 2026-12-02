@@ -18,16 +18,15 @@ test("d152OneHomeScreen: /app and /app/jobs both draw the one Home grid — the 
   // grid and the plate market render; the grid draws them in that order, and the pieces live in the two elements.
   // 47j R2 (changed on purpose): the classic grid is deleted — the plate market's one section draws the deck, then the board
   // ⛔ 47s (changed on purpose, owner 12-01: "the map 50% … the deck 50 percent"): the deck beside the map (MarketSplit), before the board
-  assert.ok(APP.includes("<MarketSplit deck={homeDeck}/><MarketSectionSlot index={homeBoard} />"), "the deck comes before the board");
+  // ⛔ 47s (owner 12-01, changed on purpose — the MarketOneBand sketch: "remove the deck entirely"): the band, then the postings
+  assert.ok(APP.includes("<MarketSplit/><MarketSectionSlot index={homeBoard} />"), "the band comes before the board");
   assert.ok(!APP.includes('<div className="home" data-home="">'), "the classic grid is back");
-  const body = APP.slice(at(APP, "const homeDeck = ("), at(APP, "    <JobBoardProvider>"));
-  assert.ok(body.indexOf("<DeckView") < body.indexOf("<JobsConsole"), "the deck's element is built before the board's");
-  assert.match(body, /<DeckView canUseAPlusResume=\{canUseAPlusResumeHere\} home\/>/);
+  const body = APP.slice(at(APP, "const homeBoard = ("), at(APP, "    <JobBoardProvider>"));
+  assert.ok(!APP.includes("<DeckView"), "no deck on the market (owner 12-01)");
   for (const part of ["<BoardViews ", "<JobsConsole"]) assert.ok(body.includes(part), part);
-  assert.ok(APP.slice(at(APP, "function MarketSectionSlot(")).includes("<BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>"), "the sentence heads the one section");   // ⛔ 47q-MARKET (changed on purpose): the finder's open sentence with the deck button
+  assert.ok(APP.includes("sentence={<MarketSentence onPreview={setPreview}/>} tools={<MarketTools/>}"), "the sentence heads the band");   // ⛔ 47q-MARKET (changed on purpose): the finder's open sentence with the deck button
   for (const gone of ["<BoardBar />", "<BoardCounts />"]) assert.ok(!APP.includes(gone), `${gone} is back (47j R2)`);
   // no second copy of either screen outside Home
-  assert.equal(APP.split("<DeckView").length - 1, 1, "DeckView is drawn once");
   assert.equal(APP.split("<JobsConsole").length - 1, 1, "the board is drawn once");
 });
 

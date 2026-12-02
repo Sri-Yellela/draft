@@ -11,20 +11,23 @@ const APP = read("client/src/App.jsx");
 const CSS = read("client/src/plate/plate.css");
 const fn = (name) => { const i = at(APP, `function ${name}(`), j = APP.slice(i + 10).search(/\nfunction /); return APP.slice(i, j < 0 ? APP.length : i + 10 + j); };
 
-test("marketLaneOneRow — search · The deck · sort · Import a job · Starred, in that order", () => {
+// ⛔ 47s (owner 12-01, changed on purpose — seventh pass: "the lane's own search button is gone — its words are the market's one
+// search"; the MarketOneBand sketch: no deck): the lane is sort · Import a job · Starred; the search is the finder's MarketSearch,
+// writing the board's own local search
+test("marketLaneOneRow → 47s — sort · Import a job · Starred, in that order; no deck button, no lane search", () => {
   const lane = fn("MarketLane");
-  const order = ["<MarketLaneSearch", "{deckButton}", "<SortIconButton/>", "{importButton}", "<StarredLaneButton/>"];
+  const order = ["<SortIconButton/>", "{importButton}", "<StarredLaneButton/>"];
   let last = -1;
   for (const x of order) { const at = lane.indexOf(x); assert.ok(at > last, `${x} in order`); last = at; }
-  assert.match(fn("MarketSectionSlot"), /<BoardHeadlineSlot aside=\{<MarketLane deckButton=\{deckButton\} importButton=\{importButton\}\/>\}\/>/);
+  assert.ok(!/deckButton|MarketLaneSearch/.test(APP), "the deck button and the lane's own search are gone");
+  assert.match(APP, /sentence=\{<MarketSentence onPreview=\{setPreview\}\/>\} tools=\{<MarketTools\/>\}/);
 });
 
-test("marketLaneSearchIsTheBoardsLocalSearch — the field writes localSearch (the board's debounced refetch)", () => {
-  const s = fn("MarketLaneSearch");
+test("marketLaneSearchIsTheBoardsLocalSearch → 47s — the market's one search writes localSearch (the board's debounced refetch)", () => {
+  const s = fn("MarketHeroSlot");
   assert.match(s, /const \{ localSearch, applyBarFilters \} = useJobBoard\(\)/);
-  assert.match(s, /const setLocalSearch = \(v\) => applyBarFilters\(\{ query: v \}, \{ fields: \["query"\] \}\)/);
-  assert.match(s, /onChange=\{\(e\) => setLocalSearch\(e\.target\.value\)\}/);
-  assert.match(s, /aria-label="Search the postings"/);
+  assert.match(s, /const setLocalSearch = useCallback\(\(v\) => applyBarFilters\(\{ query: v \}, \{ fields: \["query"\] \}\), \[applyBarFilters\]\)/);
+  assert.match(s, /text=\{localSearch \|\| ""\} onText=\{setLocalSearch\}/);
 });
 
 test("marketLaneSearchCoversTheLane — opened, it covers the lane; the buttons keep their room, hidden", () => {
@@ -33,11 +36,13 @@ test("marketLaneSearchCoversTheLane — opened, it covers the lane; the buttons 
   assert.match(CSS, /\.plate \.pl-tape__word, \.pl-lane__field \{ animation: none; \}/);   // in the plate's one reduced-motion block (d196ReducedMotionStill)
 });
 
-test("marketLaneSearchRetracts — Esc clears then closes, an empty blur closes, and an applied search stays visible", () => {
-  const s = fn("MarketLaneSearch");
-  assert.match(s, /if \(e\.key === "Escape"\) \{[^}]*if \(localSearch\) setLocalSearch\(""\); else close\(\);/);
-  assert.match(s, /onBlur=\{\(\) => \{ if \(!\(localSearch \|\| ""\)\.trim\(\)\) close\(\); \}\}/);
-  assert.match(s, /has \? <span className="pl-lane__q">\{localSearch\}<\/span> : null/);
+// ⛔ 47s (changed on purpose): the search is MarketSearch — Esc clears the words, then leaves the field; an applied search
+// stays in the field (never an invisible filter)
+test("marketLaneSearchRetracts → 47s — Esc clears then leaves; the applied words stay in the field", () => {
+  const ms = read("client/src/plate/MarketFinderMap.jsx");
+  const s = ms.slice(at(ms, "export function MarketSearch("));
+  assert.match(s, /else if \(e\.key === "Escape"\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); if \(q\) onText\?\.\(""\); else e\.currentTarget\.blur\(\);/);
+  assert.match(s, /<input type="search" value=\{q\}/);
 });
 
 test("marketLaneStarred — Starred toggles the board between your starred and every posting", () => {

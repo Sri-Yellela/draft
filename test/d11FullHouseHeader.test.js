@@ -19,7 +19,9 @@ const appCode = strip(app);
 test("D11 → D26: the header is ONE line — the filter sentence, where the caption was", () => {
   assert.doesNotMatch(appCode, /Let's get to work\./);
   // ⛔ 47r (changed on purpose): the sentence's aside is the market's lane (search · deck · sort · import · starred) — owner 11-30
-  assert.match(appCode, /<BoardHeadlineSlot aside=\{<MarketLane deckButton=\{deckButton\} importButton=\{importButton\}\/>\}\/>/);
+  // ⛔ 47s (owner 12-01, changed on purpose — the MarketOneBand sketch: "remove the deck entirely"; the sentence under the role search): the sentence is MarketSentence, drawn in the finder panel with MarketTools (sort · Import a job · Starred)
+  assert.match(appCode, /function MarketSentence\(\{ onPreview = null \}\) \{\s*return <BoardHeadlineSlot onPreview=\{onPreview\}\/>;/);
+  assert.match(appCode, /sentence=\{<MarketSentence onPreview=\{setPreview\}\/>\} tools=\{<MarketTools\/>\}/);
   assert.doesNotMatch(appCode, /Your jobs\./);
   assert.doesNotMatch(appCode, /Pick up where you left off/);
   assert.doesNotMatch(appCode, /Welcome back, \$\{/);

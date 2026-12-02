@@ -142,11 +142,14 @@ export function LedgerWorker({ worker, open = false, onToggle = null, children }
     return (
       <section className="pl-lg-workerbox" aria-label="The apply worker" data-worker-box="" data-open="true"
         role={stalled ? "alert" : undefined} {...(stalled ? { "data-runner-stalled": "" } : {})}>
-        <div className="pl-lg-workerbox__head" data-worker={worker?.state}>
-          <span className="pl-label">THE APPLY WORKER</span>
-          <span className="pl-lg-worker__st"><span aria-hidden="true" className={`pl-lg-dot${worker?.state === "running" ? " at-tick" : ""}`} data-s={worker?.state}/>{worker?.line}</span>
-          <span className="pl-lg-worker__sub">{worker?.sub}</span>
-        </div>
+        {/* ⛔ owner 12-02 ("remove all of this from the apply worker just the run button is good"): no heading, state line or
+            sub-line — the box is the Run ticket and the timeline; only a STUCK worker still says so (the safety signal) */}
+        {stalled ? (
+          <div className="pl-lg-workerbox__head" data-worker={worker?.state}>
+            <span className="pl-lg-worker__st"><span aria-hidden="true" className="pl-lg-dot" data-s={worker?.state}/>{worker?.line}</span>
+            <span className="pl-lg-worker__sub">{worker?.sub}</span>
+          </div>
+        ) : null}
         <div className="pl-lg-workerbox__body">{children}</div>
       </section>
     );
@@ -335,12 +338,18 @@ export function LedgerTabs({ cells = [], label = "Show" }) {
 // opened bubble's detail (the route first) opens under its row, across. The bar keeps select-all, the page's tools and the bulk.
 const BUB_TONES = ["iv", "vi", "rose", "iii", "ii", "lit"];
 const bubTone = (name) => BUB_TONES[[...String(name || "?")].reduce((n, ch) => n + ch.charCodeAt(0), 0) % BUB_TONES.length];
-export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen, onBulk, tools = null, message = null, label = "Your applications", state = null, emptyText = "" }) {
+export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen, onBulk, tools = null, message = null, label = "Your applications", state = null, emptyText = "", groupBy = null }) {
   const [sel, setSel] = useState(() => new Set());
   const all = rows.length > 0 && sel.size === rows.length;
   const toggle = (id) => setSel((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
-  const pairs = [];
-  for (let i = 0; i < rows.length; i += 2) pairs.push(rows.slice(i, i + 2));
+  // ⛔ owner 12-02 ("lets do one posting per row, labelled by company and then role, can be grouped by company"): one application
+  // per row; `groupBy="company"` puts them under a heading per company, in the order the sort gives (a company's first row)
+  const groups = [];
+  if (groupBy === "company") {
+    const at = new Map();
+    for (const r of rows) { const k = r.company || "—"; if (!at.has(k)) { at.set(k, groups.length); groups.push({ name: k, rows: [] }); } groups[at.get(k)].rows.push(r); }
+  } else groups.push({ name: null, rows });
+  const pairs = groups.flatMap((g) => g.rows.map((r, i) => ({ head: g.name && i === 0 ? { name: g.name, n: g.rows.length } : null, list: [r] })));
   const stop = (fn) => (e) => { e.stopPropagation(); fn?.(); };
   return (
     <section className="pl-lg-bubs" aria-label={label} data-ledger-bubbles="">
@@ -357,10 +366,11 @@ export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen,
       </div>
       {state === "empty" ? <p className="pl-q-note pl-lg-bubs__empty">{emptyText}</p> : (
         <div className="pl-bubs pl-lg-bubs__list">
-          {pairs.map((p, i) => {
+          {pairs.map(({ head, list: p }, i) => {
             const opened = p.find((a) => a.id === openId);
             return (
               <div key={i} style={{ display: "contents" }}>
+                {head ? <h3 className="pl-lg-bubs__group" data-company-group={head.name}>{head.name}<span className="pl-lg-bubs__groupn">{head.n}</span></h3> : null}
                 <div className="pl-bubs__row">
                   {p.map((a) => (
                     <article key={a.id} className="pl-bub pl-lg-bub" tabIndex={0} aria-expanded={openId === a.id} data-hover={openId === a.id ? "" : undefined}
@@ -371,8 +381,8 @@ export function LedgerBubbles({ rows = [], openId = null, onRowOpen, renderOpen,
                         onClick={(e) => e.stopPropagation()} onChange={() => toggle(a.id)}/>
                       <span className="pl-bub__logo" data-tone={bubTone(a.company)} aria-hidden="true">{a.logo ? <img src={a.logo} alt=""/> : String(a.company || a.role || "?").trim().charAt(0).toUpperCase()}</span>
                       <span className="pl-bub__words">
-                        <span className="pl-bub__title">{a.role || a.company}</span>
-                        <span className="pl-bub__co">{a.company}</span>
+                        <span className="pl-bub__title">{a.company || a.role}</span>
+                        {a.company && a.role ? <span className="pl-bub__co">{a.role}</span> : null}
                         {a.where ? <span className="pl-bub__pay">{a.where}</span> : null}
                       </span>
                       {a.action && !a.cancel ? <span className="pl-bub__acts"><button type="button" className="pl-dbx" onClick={stop(a.action.onClick)} {...a.action.attrs}>{a.action.label}</button></span> : null}

@@ -150,7 +150,7 @@
 .pl-lg-tabsbox .pl-stats__cell:has([aria-pressed="true"]) { box-shadow: var(--pl-s6); transform: translate(-3px, -3px); }
 .pl-lg-tabsbox .pl-stats__act { border-radius: inherit; }
 .pl-lg-tabsbox .pl-stats__act[aria-pressed="true"] { outline: 0; }
-.pl-lg-tabsbox .pl-stats .pl-label { font-size: calc(var(--pl-t-card) * .75); line-height: 1.1; display: inline-flex; align-items: center; gap: 6px; }
+.pl-lg-tabsbox .pl-stats .pl-label { font-size: var(--pl-t-card-label); line-height: 1.1; display: inline-flex; align-items: center; gap: 6px; }
 @media (prefers-reduced-motion: reduce) { .pl-lg-tabsbox .pl-stats__cell { transition: none; } }
 /* ⛔ owner 12-02 · the tabs: one lane of plate depth tabs (symbol + number; the current one names itself and sits deepest) */
 .pl-lg-tabs { display: flex; gap: 10px; flex-wrap: nowrap; overflow-x: auto; padding: 2px 8px 10px 2px; scrollbar-width: thin; }
@@ -169,6 +169,11 @@
 /* ⛔ owner 12-02 · the applications as the market's bubbles; the opened one's detail under its row, a plate card */
 .pl-lg-bubs { margin-top: 16px; border: var(--pl-border); border-radius: var(--pl-r-card); background: var(--pl-card); box-shadow: var(--pl-s5); overflow: hidden; }
 .pl-lg-bubs__list { padding: 16px; }
+/* ⛔ owner 12-02: one application per row (company, then role); grouped, a company's heading over its rows */
+.pl-lg-bubs__group { margin: 6px 0 -4px; display: flex; align-items: baseline; gap: 8px; font-family: var(--pl-serif); font-size: var(--pl-t-at-18); font-weight: 400; color: var(--pl-ink); }
+.pl-lg-bubs__group:first-child { margin-top: 0; }
+.pl-lg-bubs__groupn { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); font-weight: 700; color: var(--pl-muted-2); }
+.pl-lg-bubs .pl-bub { height: 72px; }
 .pl-lg-bubs__empty { padding: 16px; margin: 0; }
 .pl-lg-bub { cursor: pointer; overflow: hidden; }
 .pl-lg-bub .pl-bub__words { overflow: hidden; }
@@ -282,6 +287,7 @@
 .pl-lg-workerbox[data-runner-stalled] { border-color: var(--pl-clay); }
 .pl-lg-workerbox__body { display: flex; flex-direction: column; gap: 12px; padding: 12px 16px 16px; border-top: var(--pl-line-thin) solid var(--pl-rule); min-width: 0; }
 .pl-lg-workerbox__body .pl-lg-after { margin: 0; min-width: 0; }
+.pl-lg-workerbox__body:first-child { border-top: 0; padding-top: 16px; }   /* owner 12-02: no heading above the Run ticket */
 .pl-lg-workerbox__body .pl-lg-mode { flex-wrap: wrap; }
 .pl-lg-rowroute { margin: 0 0 12px; }
 .pl-lg-rowroute g[role="button"]:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }

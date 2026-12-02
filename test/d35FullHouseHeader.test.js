@@ -368,7 +368,8 @@ test("D35 ⑦ every word is reachable by KEYBOARD, and the panel is reachable fr
   // ⛔ 47q-MARKET (changed on purpose, owner 11-29): no search row under the sentence (search lives in the dock); the postings follow
   assert.ok(!slotFn.includes("<MarketSearchRow "), "the search row is back");
   const section = app.slice(at(app, "function MarketSectionSlot("), at(app, "function MarketPagerSlot("));
-  assert.ok(at(section, "<BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>") < at(section, "{index}"));
+  // ⛔ 47s (owner 12-01, changed on purpose): the band (MarketSplit: the sentence in the finder) comes before the postings
+  assert.ok(at(app, "<MarketSplit/>") < at(app, "<MarketSectionSlot index={homeBoard}"), "the postings come after the sentence");
   // On opening, focus moves INTO the panel: the find box, else the chosen option, else the first one a
   // press can change — never a dimmed one.
   const q = (map) => ({ querySelector: (sel) => map[sel] ?? null });
@@ -432,7 +433,8 @@ test("D35 §4: the VERTICAL ORDER is the sentence, the open panel, the openings,
   assert.ok(at(slotFn, "<PlateBearing ") < at(slotFn, "<WordPanel "), "sentence → panel");
   assert.ok(!slotFn.includes("<MarketSearchRow "), "the search row is back under the sentence");
   const section = app.slice(at(app, "function MarketSectionSlot("), at(app, "function MarketPagerSlot("));
-  assert.ok(at(section, "<BoardHeadlineSlot aside={<MarketLane deckButton={deckButton} importButton={importButton}/>}/>") < at(section, "{index}"), "the postings come after the sentence");
+  // ⛔ 47s (owner 12-01, changed on purpose): the band (MarketSplit: the sentence in the finder) comes before the postings
+  assert.ok(at(app, "<MarketSplit/>") < at(app, "<MarketSectionSlot index={homeBoard}"), "the postings come after the sentence");
   assert.ok(at(app, "<BoardViews ") < at(app, "<JobsConsole "), "the jobs come after the import box");
   for (const gone of ["function BoardBar()", "function BoardCounts()", "function BoardControlIcons()", "<StickyBar", "<BoardCounts />"])
     assert.ok(!app.includes(gone), `${gone} is back`);
@@ -769,7 +771,9 @@ test("D30 → D35: THE SENTENCE IS A PROJECTION — four permanent words, posted
   assert.deepEqual(allDomainsPatch(clause("domain"))[JOB_FUNCTIONS.param], JOB_FUNCTIONS.options.map(o => o.value));
   const app = strip(read("client/src/App.jsx"));
   assert.doesNotMatch(app, /Let's get to work\./);
-  assert.match(app, /<BoardHeadlineSlot aside=\{<MarketLane deckButton=\{deckButton\} importButton=\{importButton\}\/>\}\/>/);
+  // ⛔ 47s (owner 12-01, changed on purpose — the MarketOneBand sketch: "remove the deck entirely"; the sentence under the role search): the sentence is MarketSentence, drawn in the finder panel with MarketTools (sort · Import a job · Starred)
+  assert.match(app, /function MarketSentence\(\{ onPreview = null \}\) \{\s*return <BoardHeadlineSlot onPreview=\{onPreview\}\/>;/);
+  assert.match(app, /sentence=\{<MarketSentence onPreview=\{setPreview\}\/>\} tools=\{<MarketTools\/>\}/);
 });
 
 test("D26/D28: the board's bar is the search input only; a search never touches the sentence's filters", () => {

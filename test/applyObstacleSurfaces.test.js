@@ -65,9 +65,10 @@ test("the panel is organised as D113 UI's tree + side column — no sub-tabs, he
   // D113 UI (owner 10-31) RE-PINS it: a vertical tree of runs whose jobs are bubbles, and a side column
   // for what matters now. Stopped is a ring and a filter, never a column of its own.
   // ⭐ D146 (changed on purpose, 11-03): the side column is gone — ONE tracker, the table and the timeline beside it.
-  assert.match(panel, /<DraftHouseTree view=\{view\}/);
-  // ⛔ 47j w1-retire (changed on purpose): R3 — Home's list is the ledger's register (the classic table is deleted)
-  assert.match(panel, /<Register label="Your applications" rows=\{lgRows\}/);
+  // ⛔ 47s (owner 12-02, changed on purpose: "empty timeline runs omitted", the timeline in the apply worker's box): the tree is
+  // fed the runs that hold something, and Home's list is the applications as the market's bubbles
+  assert.match(panel, /<DraftHouseTree view=\{view\.filter\(v => !v\.run\.future && \(v\.items \|\| \[\]\)\.length > 0\)\}/);
+  assert.match(panel, /<LedgerBubbles label="Your applications" rows=\{lgRows\}/);
   assert.doesNotMatch(panel, /DraftHouseSide/);
   // "Stopped" here is the D14 COLUMN of exceptions, never a SectionHeading that flattens
   // held-on-purpose into failed — only the BROKE half of splitByFault reaches it.
@@ -559,7 +560,8 @@ test("every capability of the old strip survived the reorganisation", () => {
     // now, and the dated record of what happened is The Table's (D15). What remains here is the
     // control over what is still live.
     // D113 UI: the run bar became the header — the mode, Pause (= Stop everything), Settings.
-    ["the run bar",             /onClick=\{\(\) => setStopEverything\?\.\(!held\)\}/],
+    // ⛔ 47s (owner 12-02, changed on purpose): Pause / Resume is the Run ticket's symbol (its `hold`)
+    ["the run bar",             /hold=\{\{ held, disabled: holdBusy \|\| !runBar, onClick: \(\) => setStopEverything\?\.\(!held\)/],
     ["stop, on in flight",      /onAbort=\{rowAbort\}/],
     ["soft delete",             /const hideApplication = \(app\) =>/],
     ["per-run detail",          /onOpenRun=\{loadApplyRunDetail\}/],
@@ -662,8 +664,11 @@ test("PanelControls is ONE implementation: the Database panel renders it, Draft 
     assert.ok(new RegExp(`<${name}`).test(dbPanel), `DatabasePanel does not render ${name}`);
     assert.ok(!new RegExp(`function ${name}\\b`).test(panel), `Draft House forked its own ${name}`);
   }
-  assert.match(panel, /import \{ PanelSearch \} from "\.\.\/components\/ui\/PanelControls\.jsx";/);
-  assert.match(panel, /<PanelSearch /);
+  // ⛔ 47s (owner 12-02, changed on purpose: "shrink the sort and search with symbols"): Home's search is the plate's ONE search
+  // (MarketFinderMap's MarketSearch, the market's own) behind a magnifier — still shared, never redrawn
+  assert.match(panel, /import \{ MarketSearch \} from "\.\.\/plate\/MarketFinderMap\.jsx";/);
+  assert.match(panel, /<MarketSearch noun="APPLICATION"/);
+  assert.doesNotMatch(panel, /function MarketSearch\b/);
   // And neither panel writes the markup any more. These are the exact strings the two copies would
   // reintroduce: the underline, the magnifier, the pill's label.
   for (const [name, src] of [["DatabasePanel", dbPanel], ["AutoApplyPanel", panel]]) {

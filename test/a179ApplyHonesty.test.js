@@ -112,9 +112,11 @@ test("a179HeadingCountsReal: the heading counts the questions waiting; 'everythi
 
 test("a179RunNowVisible: Run now shows in both modes; every held row can be Run again", () => {
   const panel = fs.readFileSync("client/src/panels/AutoApplyPanel.jsx", "utf8");
-  const head = panel.slice(at(panel, "const timelineHead = ("), at(panel, "const chooseAsk = async"));
-  assert.match(head, /\{!held && \(\s*<p className="dht-head__sub" data-run-now-row="">/);
-  assert.doesNotMatch(head, /\(fullAuto \|\| picksOn\) && !held/, "no longer hidden in Ask me first");
+  // ⛔ 47s (owner 12-02, changed on purpose: "move the run button inside the auto apply worker panel" · "just the run button is
+  // good"): the Run ticket is always in the worker's box, in both modes; paused, Run is disabled and the ticket shows ▶ (resume)
+  const top = panel.slice(at(panel, "const lgTop = ("));
+  assert.match(top, /<LedgerWorker worker=\{lgWorker\}>[\s\S]{0,200}<LedgerRunTicket/);
+  assert.doesNotMatch(top.slice(0, at(top, "<LedgerRunTicket")), /fullAuto \|\| picksOn/, "never hidden in Ask me first");
   assert.match(panel, /const runAgain = !r\.postingGone \? \[\{ id: "rerun", label: rr === "busy" \? "Starting…" : rr === "started" \? "Running again…" : "Run again"/);
   assert.equal((panel.match(/\.\.\.runAgain/g) || []).length, 3, "on the question, empty and default held rows");
   assert.match(fs.readFileSync("server.js", "utf8"), /no_auto_mode: "Run now starts your daily picks/);
@@ -143,7 +145,10 @@ test("a179WorkerDownBanner: a queue waiting with no start is reported stalled; t
   } finally { server.close(); }
   const panel = fs.readFileSync("client/src/panels/AutoApplyPanel.jsx", "utf8");
   assert.match(panel, /api\("\/api\/apply\/health"\)/);
-  assert.match(panel, /\{runnerHealth\?\.stalled && \(/);
+  // ⛔ 47s (owner 12-02, changed on purpose): the timeline's head is gone; a stuck worker is the worker box's own alert — the
+  // only words the box keeps besides Run
+  assert.match(panel, /const lgWorker = runnerHealth\?\.stalled\s+\? \{ state: "stalled", line: `Stuck · \$\{runnerHealth\.waiting\} waiting`/);
+  assert.match(fs.readFileSync("client/src/plate/Ledger.jsx", "utf8"), /\{stalled \? \(\s*<div className="pl-lg-workerbox__head" data-worker=\{worker\?\.state\}>/);
 });
 
 test("a179OnlyNeverListAndDraftsHeld + a179OptionalNotListed: once the form was read, only its real questions are listed", async () => {

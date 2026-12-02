@@ -20,7 +20,6 @@ import { REJECTION_REASONS, REJECTION_NOTE_MAX, RESPONSE_OUTCOME, RESPONSE_LABEL
 import { C } from "../styles/colorTokens.js";
 import { markStyle } from "../styles/mark.js";
 // U6 · the tree's search is the shared one (PanelControls), never redrawn.
-import { PanelSearch } from "../components/ui/PanelControls.jsx";
 import WaitingLine from "../components/WaitingLine.jsx";
 import AutoSettingsDrawer from "../components/AutoSettingsDrawer.jsx";
 import DraftHouseTree, { Branch, RunCard } from "../components/DraftHouseTree.jsx";
@@ -52,7 +51,7 @@ import { jobDetailHref } from "../lib/jobUrl.js";
 import { useViewport } from "../hooks/useViewport.js";
 import { A_PLUS_TOOL } from "../lib/applyTools.js";
 import { ChangesSummaryLine, WhatWeSentLink } from "../components/ResumeChangesPanel.jsx";
-import { postingClick } from "../lib/openPosting.js";
+import { postingClick, openPosting } from "../lib/openPosting.js";
 import AttemptResume from "../components/AttemptResume.jsx";
 import AttemptPosting from "../components/AttemptPosting.jsx";
 import { ts } from "../themes/shapes.js";   // A116 (46g): inline sizes follow Settings → Text size
@@ -60,16 +59,13 @@ import { ts } from "../themes/shapes.js";   // A116 (46g): inline sizes follow S
 // here; plate/Ledger.jsx draws. ⛔ 47j R3 (w1-retire): the classic Home (`?plate=0` — the dh-head header, the dh-auto bar,
 // the needs cards, the classic table and its filters) is DELETED with the plate switch; Home is always the ledger.
 import { useBestCard, sectorRegion } from "../plate/marketPlate.js";
-import { LedgerPage, LedgerHeader, LedgerRun, LedgerNeeds, LedgerDone, LedgerRegister, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute, PlateDatePick, LedgerTabs, LedgerBubbles, LedgerRunTicket, LedgerFind, LedgerSortIcon } from "../plate/Ledger.jsx";
+import { LedgerPage, LedgerDone, LedgerBanner, LedgerTickets, LedgerWorker, LedgerRoute, PlateDatePick, LedgerTabs, LedgerBubbles, LedgerRunTicket, LedgerFind, LedgerSortIcon } from "../plate/Ledger.jsx";
 import { StatsStrip } from "../plate/Plates.jsx";
 import { FactSheet } from "../plate/Cards.jsx";
 import { MarketSearch } from "../plate/MarketFinderMap.jsx";
 import { QuestionTicket } from "../plate/Tickets.jsx";
-import { Register, RegisterKey } from "../plate/Lists.jsx";
-import { FilterChips } from "../plate/Marks.jsx";
-import { ledgerFront, runStops, squaresOf, tagOf, actOf, countCells, isoWeekOf, ledgerTickets } from "../plate/ledgerModel.js";
-import { trackerCounts, TRACKER_FILTERS, STAGES } from "../lib/trackerRows.js";
-import { numWord } from "../plate/surveySheet.js";
+import { ledgerFront, runStops, squaresOf, tagOf, actOf, ledgerTickets } from "../plate/ledgerModel.js";
+import { trackerCounts, TRACKER_FILTERS } from "../lib/trackerRows.js";
 import { useJobBoard } from "../contexts/JobBoardContext.jsx";
 import { marketFigures } from "../lib/filterSentenceModel.js";
 import { companyPath } from "../lib/companySlug.js";
@@ -714,6 +710,8 @@ export function AutoApplyPanel({ user = null } = {}) {
   // ⭐ 46y · home-sketch.html: Home's two parts — Applications · Inbox ("4 new": messages newer than the newest one this
   // browser has shown; a per-viewer convenience, so localStorage, guarded).
   const [homeTab, setHomeTab] = useState("apps");
+  const [byCompany, setByCompany] = useState(false);   // ⛔ owner 12-02: "can be grouped by company"
+  const [rowFocus, setRowFocus] = useState(null);   // ⛔ owner 12-02: the row opened from its bubble's Résumé button shows only the résumé
   const [rowAsk, setRowAsk] = useState(null);   // ⛔ owner 12-02: the opened row whose answers box is open (the Filled stop opens it)
   const [inboxHead, setInboxHead] = useState({ total: 0, fresh: 0 });
   const INBOX_SEEN = "draft:inbox-seen-at";
@@ -735,7 +733,6 @@ export function AutoApplyPanel({ user = null } = {}) {
   const [listView, setListView] = useState(() => { try { return new URLSearchParams(window.location.search).get("sheet") ? "sheet" : "table"; } catch { return "table"; } });
   const [sheetAt, setSheetAt] = useState(null);   // { sheet, jobId } — "I applied" opens the sheet's Pending at that job
   const [importing, setImporting] = useState(false);
-  const [exporting, setExporting] = useState(false);
   const [rowMsg, setRowMsg] = useState("");
   const [runNowState, setRunNowState] = useState({ busy: false, msg: "" });   // ⭐ A166 (2) Run now
   // ⭐ A179 F6: the run processor's health for this person (GET /api/apply/health) — a stalled queue is SAID, never shown
@@ -1299,7 +1296,8 @@ export function AutoApplyPanel({ user = null } = {}) {
     // ⛔ owner 12-02: the answers box is on demand — the Filled (form) stop, or You, opens it when the row has questions
     const asksOpen = rowAsk === row.key;
     const onStop = (id) => {
-      if (id === "posting") { if (postingUrl) { window.open(postingUrl, "_blank", "noopener,noreferrer"); return; } if (row.panes.includes("posting")) setPane(pane === "posting" ? null : "posting"); return; }
+      if (id !== "resume" && id !== "attached") setRowFocus(null);   // another stop brings the whole row back
+      if (id === "posting") { if (postingUrl) { void openPosting({ jobId: row.jobId ?? null, applyUrl: postingUrl }, { url: postingUrl, intent: "view" }); return; } if (row.panes.includes("posting")) setPane(pane === "posting" ? null : "posting"); return; }   // d99Bridge: the posting through openPosting
       if ((id === "filled" || id === "you") && hq.length) { setRowAsk(asksOpen ? null : row.key); return; }
       const p = paneOf[id];
       if (p && row.panes.includes(p)) setPane(pane === p ? null : p);
@@ -1307,11 +1305,15 @@ export function AutoApplyPanel({ user = null } = {}) {
     const canOpen = (id) => (id === "posting" ? !!postingUrl || row.panes.includes("posting")
       : (id === "filled" || id === "you") && hq.length ? true : !!paneOf[id] && row.panes.includes(paneOf[id]));
     const acts = hasRoute ? rowActions(row).filter(a => a.id !== "again" && a.id !== "cancel") : rowActions(row);
+    // ⛔ owner 12-02 ("when i click on the resume button, remove the additional buttons below the answers section and link directly to
+    // open relevant sections like the resume"): opened from the bubble's Résumé button, the row is its route + the résumé itself —
+    // no action buttons, no answers box; another stop (or the stage button) brings the rest back
+    const resumeOnly = rowFocus === row.key && pane === "resume";
     return (
-      <RowOpen row={row} pane={pane} onPane={setPane} paneBody={paneFor(row)} actions={acts} onClose={() => step({ type: "close" })}
+      <RowOpen row={row} pane={pane} onPane={setPane} paneBody={paneFor(row)} actions={resumeOnly ? [] : acts} onClose={() => step({ type: "close" })}
         hidePanes={hasRoute ? ["posting", "resume", "answers"] : []}
         held={h} route={hasRoute ? <LedgerRoute stops={runStops(h.steps, { answers: hq.filter(x => x.kind !== "draft").length || hq.length })} onStop={onStop} canOpen={canOpen}/> : null}>
-        {node && (<>
+        {node && !resumeOnly && (<>
             {/* D90 P3: the CHANGES, read before Approve & send — nothing to show until the résumé is written. */}
             {node.kind === "approval" && !node.ref.generationDeferred && <ChangesSummaryLine jobId={node.ref.jobId} jobLabel={companyLabel(node.ref.company)} />}
             {/* ⭐ A181 (3b): the held questions ONE AT A TIME, typed (the old single inline box remains for a row whose
@@ -1450,11 +1452,6 @@ export function AutoApplyPanel({ user = null } = {}) {
     nextRunAt && ` · next run at ${timeLabel(nextRunAt, timeZone)}`].filter(Boolean).join("");
   // ⭐ D146 · the timeline's head: "Auto-apply · Runs at 9 AM and 6 PM" (D182: the mode words left), the sentence.
   const runAt = (t) => { const [h, m] = t.split(":").map(Number); return `${h % 12 || 12}${m ? `:${String(m).padStart(2, "0")}` : ""} ${h < 12 ? "AM" : "PM"}`; };
-  const runTimes = (Array.isArray(settings?.runTimes) ? settings.runTimes : []).filter(t => /^\d\d:\d\d$/.test(t)).map(runAt);
-  const runsWord = !runTimes.length ? "" : `Runs at ${runTimes.length > 1 ? `${runTimes.slice(0, -1).join(", ")} and ${runTimes[runTimes.length - 1]}` : runTimes[0]}`;
-  // ⭐ A166 (1) (owner 11-10: "the timeline says it runs at 9am, does it mean the auto apply happens at this time regardless
-  // of when i draft it"): the run times are when draft LOOKS for new picks; a Draft you press runs at once. Said plainly.
-  const runsNote = runTimes.length ? "A Draft you press runs right away — these are when draft picks new jobs for you." : "";
   // ⭐ A166 (2) · Run now: the scheduled batch at once (POST /api/apply/run-now — the same picks, caps and rules).
   const runNow = async () => {
     setRunNowState({ busy: true, msg: "" });
@@ -1468,36 +1465,6 @@ export function AutoApplyPanel({ user = null } = {}) {
       setRunNowState({ busy: false, msg });
     } catch (e) { setRunNowState({ busy: false, msg: e.message || "Couldn't start — try again." }); }
   };
-  const timelineHead = (
-    // ⭐ D149 (11-03) · the sketch's .tl head: "Auto-apply" (15 / 600) over "Ask me first · runs at 9 AM and 6 PM". The
-    // running sentence is not on the sketch (shown only while paused). ⭐ 46y (home-sketch.html): Pause — the safety stop —
-    // moved to the auto-apply bar above the table, beside the mode (it is also Settings → Pausing, D148).
-    <div className="dht-head" data-held={held ? "true" : "false"}>
-      <div className="dht-head__top">
-        <h3 className="dht-head__t" data-timeline-title="">Auto-apply</h3>
-      </div>
-      {/* D182 (45n): no mode words here — the header's mode switch already shows Ask me first / Apply for me. */}
-      {runsWord && <p className="dht-head__sub">{runsWord}</p>}
-      {runsNote && <p className="dht-head__sub" data-runs-note="">{runsNote}</p>}
-      {/* ⭐ A179 F5 (owner 11-10: "i cant see run now button anywhere"): shown in BOTH modes — in Ask me first with daily
-          picks off it says what Run now starts and how to turn picks on, instead of not being there at all. */}
-      {!held && (
-        <p className="dht-head__sub" data-run-now-row="">
-          <button type="button" className="dht-link" data-run-now="" disabled={runNowState.busy || !runBar}
-            title="Start the next batch now — the same picks, limits and rules as a run time" onClick={runNow}>
-            {runNowState.busy ? "Starting…" : "Run now"}
-          </button>
-          {runNowState.msg && <span role="status" data-run-now-msg=""> {runNowState.msg}</span>}
-        </p>
-      )}
-      {held && <p className="dht-head__say" data-house-sentence="">{sentence}</p>}
-      {runnerHealth?.stalled && (
-        <p className="dht-head__say" role="alert" data-runner-stalled="">
-          {`${runnerHealth.waiting} of your drafts ${runnerHealth.waiting === 1 ? "is" : "are"} waiting: draft's form filler has been stuck for ${Math.max(3, Math.round((runnerHealth.oldestWaitMs || 0) / 60000))} minutes. They start on their own once it's back.`}
-        </p>
-      )}
-    </div>
-  );
   const chooseAsk = async () => {
     if (fullAuto) await setApplyMode?.("semi");
     const s = await setPicksSwitch(true);
@@ -1621,7 +1588,7 @@ export function AutoApplyPanel({ user = null } = {}) {
             <JobWorkspacePanel jobId={sideJob} embedded />
           </aside>
         ) : (
-          <DraftHouseTree view={view.filter(v => !v.run.future && (v.items || []).length > 0)} open={open} onOpen={step} onBubble={(node) => openRow(node.key)} head={timelineHead}
+          <DraftHouseTree view={view.filter(v => !v.run.future && (v.items || []).length > 0)} open={open} onOpen={step} onBubble={(node) => openRow(node.key)}
             renderRunBranch={renderRunBranch}
             nextLine={fullAuto ? "Next look. Good matches are sent for you." : "Next look. You'll get one email with the picks."}
             empty={!view.some(v => !v.run.future) ? <p className="dht-empty">No runs yet. Each run's picks show here as they are made.</p> : null}
@@ -1633,34 +1600,11 @@ export function AutoApplyPanel({ user = null } = {}) {
               </div>
             ) : <div className="dht-foot" data-timeline-foot="">{timelineExtra.tidy}</div>} />
         ));
-  // ⭐ 47h (D197 #3): Home's controls are built ONCE (A93) and placed in the ledger's header; each keeps its data-* hook, its
-  // handler and its lock. (⛔ 47j R3: the classic header / auto-apply bar that also placed them is deleted.)
-  // The Table's Excel / CSV import and export, unchanged in function (lib/tableExport.js, ApplicationHistory's ImportPanel).
-  const importBtn = <button type="button" className="pl-btn" data-import-open="" aria-pressed={importing} onClick={() => setImporting(v => !v)}>Import</button>;
-  const exportBtn = <button type="button" className="pl-btn" data-export-open="" aria-pressed={exporting} onClick={() => setExporting(v => !v)}>Export</button>;
   const sendAllBtn = (
     <button type="button" className="pl-btn pl-btn--ink" data-kind="primary" data-send-all-ready="" disabled={!ready.length || pendingBusy}
       title="Approves every application that is Ready to send. Approving submits it to the employer and cannot be undone."
       onClick={sendAllReady}>Send all ready ({ready.length})</button>
   );
-  const askBtn = (
-    <button type="button" className="pl-btn" data-mode="ask" aria-pressed={!fullAuto}
-      disabled={holdBusy || !runBar} onClick={chooseAsk}>Ask me first</button>
-  );
-  const autoBtn = (
-    <button type="button" className="pl-btn" data-mode="auto" aria-pressed={fullAuto}
-      data-locked={mode.selectable ? "false" : "true"} disabled={!mode.selectable || holdBusy}
-      aria-describedby={mode.selectable ? undefined : "dh-auto-why"}
-      onClick={mode.selectable ? () => !fullAuto && setApplyMode?.("auto") : undefined}>Apply for me</button>
-  );
-  const pauseBtn = (
-    <button type="button" className="pl-btn pl-btn--dashed" data-stop-everything="" data-held={held ? "true" : "false"}
-      disabled={holdBusy || !runBar} title={`${STOP_DOES} ${STOP_DOES_NOT}`} onClick={() => setStopEverything?.(!held)}>
-      {held ? "Resume" : "Pause"}
-    </button>
-  );
-  const settingsBtn = <button type="button" className="pl-btn pl-btn--dashed" data-settings-open="" onClick={(e) => openSettings(null, e.currentTarget)}>Settings</button>;
-  const lockWhy = !mode.selectable && <p className="pl-lg-why" id="dh-auto-why" data-auto-locked-reason="">Apply for me is locked: {mode.reason}</p>;
   const holdLine = holdMsg && <p className="pl-lg-why" role="status">{holdMsg}</p>;
   // Settings → View → The full sheet: The Table's own views (D15 / D54 / D55), kept, not on the first screen.
   const fullSheet = (
@@ -1675,80 +1619,12 @@ export function AutoApplyPanel({ user = null } = {}) {
   // (docs/revamp/ledger.md says where each of Home's features lives now).
   const lgCounts = trackerCounts(rows);
   const lgFront = ledgerFront(rows);
-  const lgNode = lgFront?.node || null;
-  const lgHeldQs = lgNode ? heldQuestionsFor(lgNode) : [];
   const lgStepsOf = (node) => (node ? heldFor(node)?.steps || runSteps(node) : []);
-  // "only you can give": the questions that are yours to state (a free-text one is drafted for you in Ask draft)
-  const lgOwnQs = lgHeldQs.filter(x => x.kind !== "draft");
-  const lgOwnCount = lgOwnQs.length || lgHeldQs.length;
-  const lgStops = lgNode ? runStops(lgStepsOf(lgNode), { answers: lgOwnCount }) : [];
-  const lgWho = lgFront ? [companyLabel(lgFront.company), lgFront.title].filter(Boolean).join(" · ").toUpperCase() : "";
-  const lgCap = sub ? `${sub.used} OF ${settings?.dailyCap ?? sub.limit} SENT TODAY` : null;
-  const lgRunNow = held ? null : {
-    kicker: [fullAuto ? "APPLY FOR ME" : "ASK ME FIRST", lgCap, nextRunAt && `NEXT ${timeLabel(nextRunAt, timeZone)}`].filter(Boolean).join(" · ").toUpperCase(),
-    line: slots && Number.isFinite(Number(slots.remaining)) ? `${slots.remaining} of ${slots.limit} new drafts left today · re-runs are free` : "The next batch, now — the same picks, limits and rules.",
-    busy: runNowState.busy, disabled: runNowState.busy || !runBar, onClick: runNow, title: "Start the next batch now — the same picks, limits and rules as a run time" };
   const lgWorker = runnerHealth?.stalled
     ? { state: "stalled", line: `Stuck · ${runnerHealth.waiting} waiting`,
         sub: `draft's form filler has been stuck for ${Math.max(3, Math.round((runnerHealth.oldestWaitMs || 0) / 60000))} minutes. Your drafts start on their own once it's back.` }
     : held ? { state: "paused", line: "Paused", sub: "Nothing new is picked or sent until you resume." }
     : { state: "running", line: `Running${autoLine}`, sub: "If it stops, this turns red and drafts say so." };
-  const lgHeader = (
-    <LedgerHeader week={isoWeekOf(new Date(now))} summary={summary}
-      cells={countCells(lgCounts, { filter, onFilter: (f) => { setFilter(f); setHomeTab("apps"); setListView("table"); document.getElementById("register")?.scrollIntoView?.({ block: "start" }); } })}
-      actions={<>
-        <a className="pl-lg-daily" href="/app/atlas/todays-question" data-daily-line="">Today's question · 2 minutes</a>
-        <span className="pl-grow"/>
-        {importBtn}{exportBtn}{sendAllBtn}
-      </>}
-      controls={<>
-        <div className="pl-lg-mode" role="group" aria-label="Auto-apply" data-ledger-auto="" data-held={held ? "true" : "false"}>{askBtn}{autoBtn}{pauseBtn}{settingsBtn}</div>
-        {lockWhy}
-        {holdLine}
-      </>}
-      run={<LedgerRun stops={lgStops} kicker={lgFront ? `THE RUN · ${lgWho}` : "THE RUN"} onOpen={lgFront ? () => openRow(lgFront.key) : undefined}
-        runNow={lgRunNow} worker={lgWorker}
-        message={runNowState.msg ? <p className="pl-lg-runmsg" role="status" data-run-now-msg="">{runNowState.msg}</p> : null}/>}/>
-  );
-  // 01 · Needs you: the front application's questions one at a time; else what waits on you; else what's ready to send
-  const lgNeedRow = lgFront && (lgFront.stage === "question" || lgFront.stage === "needs") ? lgFront : null;
-  const lgReady = !lgNeedRow ? rows.find(r => r.stage === "ready") || null : null;
-  const lgAskDraft = lgNeedRow && lgHeldQs.length ? <button type="button" className="pl-q-link" data-action="open-questions-thread" onClick={() => openQuestionsThread(lgNeedRow.node)}>Ask draft</button> : null;
-  const lgAnswers = lgNeedRow ? answersCache.current.get(runJobOf(lgNeedRow.node)) : null;
-  useEffect(() => {
-    const id = lgNeedRow ? runJobOf(lgNeedRow.node) : null;
-    if (id != null) answersCache.current.open(id, () => rerender(n => n + 1));
-  }, [lgNeedRow?.key]); // eslint-disable-line react-hooks/exhaustive-deps
-  const lgFilledRows = lgAnswers?.state === "ready" ? answerRows(lgAnswers.data.answers, lgAnswers.data.openQuestions) : null;
-  const lgFilled = lgNeedRow && !(lgFilledRows && !lgFilledRows.some(a => a.value != null)) ? {
-    kicker: lgFilledRows ? `FILLED FOR YOU · ${lgFilledRows.filter(a => a.value != null).length} OF ${lgFilledRows.length}` : "FILLED FOR YOU",
-    label: "What draft filled for you", foot: "From your résumé and profile. Nothing here is guessed.",
-    ...(lgFilledRows ? { rows: lgFilledRows.filter(a => a.value != null).slice(0, 6).map(a => ({ label: a.label, value: a.value })) }
-      : lgAnswers?.state === "error" ? { state: "error", errorText: lgAnswers.error } : { state: "loading" }),
-  } : null;
-  const lgNeeds = (
-    <LedgerNeeds
-      meta={lgNeedRow ? `NEEDS YOU · ${lgWho}` : lgReady ? `READY TO SEND · ${[companyLabel(lgReady.company), lgReady.title].filter(Boolean).join(" · ").toUpperCase()}` : "NEEDS YOU"}
-      title={lgNeedRow && lgHeldQs.length ? `${numWord(lgOwnCount, true)} answer${lgOwnCount === 1 ? "" : "s"} only you can give`
-        : lgNeedRow ? `${companyLabel(lgNeedRow.company)} is waiting for you` : lgReady ? "Ready for you to send" : "Nothing needs you right now"}
-      lead={lgNeedRow && lgHeldQs.length ? "Everything else is filled. One question at a time; each one goes away once you’ve answered it."
-        : lgNeedRow ? lgNeedRow.node?.say || "One step only you can take." : lgReady ? "Everything is filled. Submit when you’re happy." : "Every answer is in. New drafts that need you show here first."}
-      ask={lgNeedRow && lgHeldQs.length ? (
-        <HeldQuestionStepper face="plate" jobId={lgNeedRow.node.jobId} questions={lgHeldQs} values={questionDrafts || {}}
-          setValue={(k, v) => setQuestionDrafts(prev => ({ ...prev, [k]: v }))}
-          remember={questionRemember || {}} setRemember={(k, v) => setQuestionRemember?.(prev => ({ ...prev, [k]: v }))}
-          busy={answersSaving} message={answersMsg} kicker={(STAGES[lgNeedRow.stage]?.eyebrow || "Only you can answer this").toUpperCase()}
-          askDraftLink={lgAskDraft} onLeave={() => openRow(lgNeedRow.key)}
-          onFinish={() => submitApplyAnswers(true, { jobIds: [lgNeedRow.node.jobId], questions: lgHeldQs.map(x => x.question) })} />
-      ) : lgNeedRow ? (
-        <LedgerDone kicker="WAITING FOR YOU" title={companyLabel(lgNeedRow.company)} line={lgNeedRow.headline || lgNeedRow.status} stamp={null} tone="clay"
-          attrs={{ "data-home-need": "need" }} actions={<button type="button" className="pl-btn pl-btn--primary" data-need-act="open" onClick={() => openRow(lgNeedRow.key)}>Open it</button>}/>
-      ) : lgReady ? (
-        <LedgerDone kicker="READY TO SEND" title="Ready to approve" line={[companyLabel(lgReady.company), lgReady.title].filter(Boolean).join(" · ")} attrs={{ "data-home-need": "ready" }}
-          actions={<button type="button" className="pl-btn pl-btn--primary" data-need-act="open" onClick={() => openRow(lgReady.key)}>Review and submit</button>}/>
-      ) : null}
-      filled={lgFilled}/>
-  );
   // 02 · the register: Home's tabs, filters and find over the board's register; a row opens IN PLACE (the same RowOpen)
   const lgRows = shownRows.map(r => ({ id: r.key, row: r, company: companyLabel(r.company), role: r.title, region: sectorRegion(r.title),
     steps: squaresOf(r, r.node ? runStops(lgStepsOf(r.node)) : []),
@@ -1774,8 +1650,8 @@ export function AutoApplyPanel({ user = null } = {}) {
     const cancel = acts.find(x => x.id === "cancel" || x.id === "stop" || x.id === "remove");
     return {
       stage: cur ? { id: cur.id, state: cur.state, label: cur.state === "fail" ? `${STAGE_WORDS[cur.id]} · stopped` : STAGE_WORDS[cur.id] || cur.word, title: cur.sub,
-        onClick: () => { if ((cur.id === "you" || cur.id === "filled") && qs.length) setRowAsk(r.key); lgOpenAt(r); } } : null,
-      resume: r.panes?.includes("resume") ? () => lgOpenAt(r, "resume") : null,
+        onClick: () => { setRowFocus(null); if ((cur.id === "you" || cur.id === "filled") && qs.length) setRowAsk(r.key); lgOpenAt(r); } } : null,
+      resume: r.panes?.includes("resume") ? () => { setRowAsk(null); setRowFocus(r.key); lgOpenAt(r, "resume"); } : null,
       cancel: cancel && typeof cancel.onClick === "function" ? cancel.onClick : null,
     };
   }
@@ -1834,7 +1710,7 @@ export function AutoApplyPanel({ user = null } = {}) {
     <div data-tracker-table="" data-ledger-register="">
       {importing && <ImportPanel face="plate" onClose={() => setImporting(false)} onImported={() => { refreshTableRecords(); loadTableRows().then(setTableRows); }} />}
       <LedgerBubbles label="Your applications" rows={lgRows} openId={open?.type === "job" ? open.key : null} renderOpen={(a) => renderRow(a.row)} message={bulkMsg || null}
-        onRowOpen={(a) => lgToggle(a.id)} tools={regTools}
+        onRowOpen={(a) => lgToggle(a.id)} tools={regTools} groupBy={byCompany ? "company" : null}
         onBulk={lgBulk} {...(rows.length ? {} : { state: "empty", emptyText: nothingYet ? "Nothing drafted yet. Draft jobs from the market." : "Nothing to show yet." })}/>
       {rows.length > 0 && !shownRows.length ? <p className="pl-q-note">Nothing here with this filter or search.</p> : null}
     </div>
@@ -1842,6 +1718,22 @@ export function AutoApplyPanel({ user = null } = {}) {
   const lgTop = (
     <div className="pl-lg-top" data-home-top="">
       <div className="pl-lg-tabsbox" data-home-tabs="">
+        {/* ⛔ 47s fix: the Home flip (a7a85e33) dropped these two with the old header — the owner's rule was "utility unchanged".
+            ⭐ A186-CAPTCHA (1): a run waiting on a visible check — solve it here, live; ⭐ D146: a broken connection is one
+            banner line with its fix */}
+        <LiveCheck />
+        {brokenConnections.map(c => (
+          <div key={c.key} className="dh-banner" data-connection-banner={c.key} data-connection={c.key} role="status">
+            <b>{c.title}</b>{c.sub && <span>{c.sub}</span>}
+            <button type="button" className="dh-btn" onClick={() => fixConnection(c)}>{c.fixLabel || "Fix it"}</button>
+          </div>
+        ))}
+        {/* ⛔ 47s fix: the register's re-run banner, dropped with the old register (lgRegister) by the Home flip */}
+        {applySlots?.heldBeforeUpdate > 0 && lgHeldAll.length > 0 && !bannerGone ? (
+          <LedgerBanner action={<button type="button" className="pl-btn pl-btn--ink" onClick={() => { rerunHeld(lgHeldAll); setBannerGone(true); }}>Re-run all {lgHeldAll.length}</button>}>
+            <b>{applySlots.heldBeforeUpdate} draft{applySlots.heldBeforeUpdate === 1 ? " was" : "s were"} held by a problem we’ve fixed.</b> Re-run {applySlots.heldBeforeUpdate === 1 ? "it" : "them"} with the fix, free.{" "}
+            <button type="button" className="pl-q-link pl-lg-notnow" onClick={() => setBannerGone(true)}>Not now</button></LedgerBanner>
+        ) : null}
         <LedgerTabs label="Show" cells={lgTabCells}/>
         <div className="pl-lg-tools" data-home-tools="">
           {/* ⭐ owner 12-02 ("shrink the sort and search with symbols so that the tab menu above and the utility options below fit in
@@ -1854,6 +1746,10 @@ export function AutoApplyPanel({ user = null } = {}) {
               <MarketSearch noun="APPLICATION" placeholder="Search your applications" roles={lgFindItems} onPick={lgFindPick} text={q} onText={setQ}/>
             </LedgerFind>
             <LedgerSortIcon value={`${sort.key}:${sort.dir}`} options={lgSorts} onChange={(v) => { const [key, dir] = v.split(":"); setSort({ key, dir }); }}/>
+            <button type="button" className="pl-btn pl-lg-icon" aria-pressed={byCompany} data-group-company="" onClick={() => setByCompany(v => !v)}
+              aria-label={byCompany ? "Stop grouping by company" : "Group by company"} title={byCompany ? "Grouped by company" : "Group by company"}>
+              <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 21V5l8-3v19M12 9h8v12M7 8h2M7 12h2M7 16h2M15 13h2M15 17h2M2 21h20"/></svg>
+            </button>
             <select className="pl-q-select pl-lg-sort" aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
               {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
             {/* ⭐ owner 12-02: the pre-Atlas Database's calendar — pick a day; days with applications are dotted */}
@@ -1864,12 +1760,14 @@ export function AutoApplyPanel({ user = null } = {}) {
           {settingsIcon}
         </div>
         {lgList}
+        {/* ⛔ 47s fix: 03 · tickets out, dropped by the Home flip (a7a85e33) — where the page leads next (D199 C1: the market's
+            old third section lives here) */}
+        <LedgerTicketsSlot rows={rows} counts={lgCounts} front={lgFront}/>
       </div>
       <LedgerWorker worker={lgWorker}>
         {/* ⭐ owner 12-02: Run lives in the worker's panel — one ticket, pause / resume as its symbol */}
         <LedgerRunTicket
-          run={{ busy: runNowState.busy, disabled: held || runNowState.busy || !runBar, onClick: runNow, line: lgRunNow?.kicker || "PAUSED · RESUME TO RUN",
-            title: held ? "Paused — resume to run" : "Start the next batch now — the same picks, limits and rules as a run time" }}
+          run={{ busy: runNowState.busy, disabled: held || runNowState.busy || !runBar, onClick: runNow, title: held ? "Paused — resume to run" : "Start the next batch now — the same picks, limits and rules as a run time" }}
           hold={{ held, disabled: holdBusy || !runBar, onClick: () => setStopEverything?.(!held), title: `${held ? "Resume" : "Pause"} — ${STOP_DOES} ${STOP_DOES_NOT}` }}/>
         {runNowState.msg ? <p className="pl-lg-runmsg" role="status" data-run-now-msg="">{runNowState.msg}</p> : null}
         {holdLine}
@@ -1894,45 +1792,6 @@ export function AutoApplyPanel({ user = null } = {}) {
         : a?.state === "error" ? { state: "error", errorText: a.error } : { state: "loading" }) };
     return <div className="pl-lg-filled"><FactSheet {...props}/></div>;
   }
-  const lgRegister = (
-    <LedgerRegister count={rows.length} lead="Each line says what really happened. Re-running a draft is free; cancelling one gives the day’s credit back."
-      banner={applySlots?.heldBeforeUpdate > 0 && lgHeldAll.length > 0 && !bannerGone ? (
-        <LedgerBanner action={<button type="button" className="pl-btn pl-btn--ink" onClick={() => { rerunHeld(lgHeldAll); setBannerGone(true); }}>Re-run all {lgHeldAll.length}</button>}>
-          <b>{applySlots.heldBeforeUpdate} draft{applySlots.heldBeforeUpdate === 1 ? " was" : "s were"} held by a problem we’ve fixed.</b> Re-run {applySlots.heldBeforeUpdate === 1 ? "it" : "them"} with the fix, free.{" "}
-          <button type="button" className="pl-q-link pl-lg-notnow" onClick={() => setBannerGone(true)}>Not now</button></LedgerBanner>
-      ) : null}
-      controls={listView === "sheet" ? null : (
-        <div className="pl-lg-controls" data-home-tabs="">
-          <FilterChips label="Show" chips={[{ id: "apps", label: "Applications", count: rows.length, on: homeTab === "apps" }, { id: "inbox", label: inboxHead.fresh ? "Inbox · new" : "Inbox", count: inboxHead.fresh || inboxHead.total, on: homeTab === "inbox" }]}
-            onToggle={(id) => { if (id === "inbox") setOpen(null); setHomeTab(id); }}/>
-          {homeTab === "apps" ? <>
-            <FilterChips label="Filter" chips={TRACKER_FILTERS.map(([id, label]) => ({ id, label, count: fcounts[id] ?? 0, on: filter === id }))} onToggle={(id) => setFilter(id)}/>
-            {/* 47i: the register's Sort sits with the list's other controls (at 292 px it took its own line in the ink bar) */}
-            <select className="pl-q-select pl-lg-sort" aria-label="Sort the register" value={`${sort.key}:${sort.dir}`}
-              onChange={(e) => { const [key, dir] = e.target.value.split(":"); setSort({ key, dir }); }}>
-              {lgSorts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-            <button type="button" className="pl-btn pl-btn--dashed" aria-expanded={findOpen || !!q || period !== "any"}
-              onClick={() => { const on = !(findOpen || !!q || period !== "any"); setFindOpen(on); if (!on) { setQ(""); setPeriod("any"); } }}>Find</button>
-            {(findOpen || !!q || period !== "any") && <>
-              <PanelSearch theme={theme} value={q} onChange={setQ} width={200} placeholder="Search" />
-              <select className="pl-q-select" style={{ width: "auto", minHeight: 44 }} aria-label="When" value={period} onChange={(e) => setPeriod(e.target.value)}>
-                {TRACKER_PERIODS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select>
-            </>}
-          </> : null}
-        </div>
-      )}
-      register={listView === "sheet" ? (
-        <div style={{ marginTop: 18 }}>{fullSheet}</div>
-      ) : homeTab === "inbox" ? <div style={{ marginTop: 16 }}>{inboxEl}</div> : (
-        <div data-tracker-table="">
-          <Register label="Your applications" rows={lgRows} openId={open?.type === "job" ? open.key : null} renderOpen={(a) => renderRow(a.row)} message={bulkMsg || null}
-            onRowOpen={(a) => lgToggle(a.id)}
-            onBulk={lgBulk} {...(rows.length ? {} : { state: "empty", emptyText: nothingYet ? "Nothing drafted yet. Draft jobs from the market." : "Nothing to show yet." })}/>
-          {rows.length > 0 && !shownRows.length ? <p className="pl-q-note">Nothing here with this filter.</p> : null}
-        </div>
-      )}
-      after={<div className="pl-lg-after dh-main" data-draft-split="" data-phone-view={phoneView} data-detail={sideJob && sideDetail ? "true" : undefined}>{sideCol}</div>}/>
-  );
   return (
     <LedgerPage>
     <div className="dh-page">
@@ -1944,14 +1803,6 @@ export function AutoApplyPanel({ user = null } = {}) {
         mode={{ fullAuto, selectable: mode.selectable, reason: mode.reason }} onAsk={runBar ? chooseAsk : null}
         onAuto={mode.selectable ? () => setApplyMode?.("auto") : null} modeBusy={holdBusy} held={held} onPauseNow={setStopEverything}
         onClose={() => { setSettingsOpen(false); settingsOpener.current?.focus?.(); }} />
-      {/* ⭐ 47j R3 (w1-retire): the export choices and the import panel's controls in the plate's buttons (one page) */}
-      {exporting && (
-        <div className="pl-actions" data-export="" role="group" aria-label="Export">
-          <button type="button" className="pl-btn pl-btn--secondary" data-export-kind="excel" onClick={exportExcel}>Excel (.xlsx) — every application</button>
-          <button type="button" className="pl-btn pl-btn--secondary" data-export-kind="csv" disabled={!csvRows.length}
-            title="Download the rows shown as a CSV" onClick={() => saveText(csvName(), historyToCsv(csvRows))}>CSV — the rows shown</button>
-        </div>
-      )}
 
 
 

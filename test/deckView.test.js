@@ -43,7 +43,8 @@ test("/app lands on Today, and the board keeps /app/jobs", () => {
   assert.match(app, /if \(!routeKey \|\| routeKey === "today"\) \{\s*navigate\(\{ pathname: consolePath, search: location\.search \|\| "", hash: location\.hash \|\| "" \}, \{ replace:true \}\);/);
   // ⭐ D152 (1), changed on purpose: Today is HOME — the deck is Home's left column (test/d152Home.test.js).
   assert.match(app, /const home = activeTab === "today" \|\| activeTab === "console";/);
-  assert.match(app, /<DeckView canUseAPlusResume=\{canUseAPlusResumeHere\} home\/>/);
+  // ⛔ 47s (owner 12-01, changed on purpose — the MarketOneBand sketch: "remove the deck entirely"): the band, then the postings
+  assert.doesNotMatch(app, /<DeckView /);
 });
 
 test("a brand-new account is a SET-UP state on Today, never an error", () => {

@@ -84,8 +84,10 @@ test("a181OneQuestionAtATime + a181QuestionLargeType + a181ReduceMotionNoSlide: 
   assert.match(css, /@media \(prefers-reduced-motion: reduce\) \{ \.dht-step__card, \.dht-step__done \{ animation: none; \} \}/);
   // A199 (2) (46j, owner, changed on purpose): the questions are answered in Ask draft's thread by default; the stepper is
   // the row's "answer here instead".
-  assert.match(src, /heldQuestionsFor\(node\)\.length > 0 && answerHere\[node\.jobId\] && \(\s*<HeldQuestionStepper/);
-  assert.match(src, /heldQuestionsFor\(node\)\.length > 0 && !answerHere\[node\.jobId\] && \(\s*<QuestionsInAskDraft/);
+  // ⛔ 47s (owner 12-02, changed on purpose: "the answers box … inside each application"): the opened row asks its questions
+  // in the plate stepper itself (on demand from the route's Filled / You stop), Ask draft one press away as its link
+  assert.match(src, /\{hq\.length > 0 && \(asksOpen \|\| !hasRoute\) && \(/);
+  assert.match(src, /askDraftLink=\{<button type="button" className="pl-q-link" data-action="open-questions-thread" onClick=\{\(\) => openQuestionsThread\(node\)\}>Ask draft<\/button>\}/);
 });
 
 test("a181RerunFree: a job counts once, from its first draft — Run again (today or tomorrow) is free", () => {

@@ -33,8 +33,8 @@ test("a199QuestionsThread: a held application's questions open as a thread in As
   assert.match(nav, /window\.addEventListener\("draft:open-questions", open\)/, "Ask draft opens beside Home");
   assert.match(nav, /<AskDraftThread key=\{`[^`]*`\} thread=\{thread\}/);   // ⛔ A210 (46l) changed it on purpose: keyed by job + held run
   const panel = read("client/src/panels/AutoApplyPanel.jsx");
-  assert.match(panel, /<QuestionsInAskDraft node=\{node\}/, "the row points at Ask draft");
+  // ⛔ 47s (owner 12-02, changed on purpose): the row's stepper is shown in place and carries the Ask draft link
+  assert.match(panel, /data-action="open-questions-thread" onClick=\{\(\) => openQuestionsThread\(node\)\}>Ask draft/, "the row points at Ask draft");
   assert.match(panel, /new CustomEvent\("draft:open-questions",/);
-  assert.match(panel, /data-action="answer-here"/, "the stepper stays one press away");
   assert.match(read("client/src/modules.manifest.js"), /"components\/AskDraftThread\.jsx":/);
 });

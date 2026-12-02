@@ -47,18 +47,24 @@ test("47s · a word's wheel: the role word = all + every role, biggest first; th
 
 test("47s · the split: the map and the deck share the screen; no deck sheet, no side wheel; the words are wheels; stacked on a phone", () => {
   const a = read("client/src/App.jsx"), css = read("client/src/plate/plate.css"), bearing = read("client/src/plate/PlateBearing.jsx");
-  assert.ok(a.includes('<PlateRoot className="pl-marketpage" data-plate-page="market"><MarketSplit deck={homeDeck}/><MarketSectionSlot index={homeBoard} /></PlateRoot>'));
-  assert.match(a, /<div className="pl-market-split__deck" id="deck" data-market-deck="">/);
+  // ⛔ 47s (owner 12-01, changed on purpose — the MarketOneBand sketch: "remove the deck entirely"): ONE band, no deck half
+  assert.ok(a.includes('<PlateRoot className="pl-marketpage" data-plate-page="market"><MarketSplit/><MarketSectionSlot index={homeBoard} /></PlateRoot>'));
+  assert.ok(!/data-market-deck=""/.test(a), "no deck half");
   assert.ok(!/RoleFamilyWheel/.test(a) && !/pl-deck-sheet/.test(a), "no side wheel, no deck sheet");
   assert.match(a, /facets=\{facets\} onPatch=\{onPatch\}/, "the sentence's wheels read the facets and pick through the board's patch");
   assert.match(bearing, /<WheelWord word=\{s\.key === slots\[0\]\?\.key/, "every sentence word is a wheel word");
   // ⛔ owner 12-01 fourth pass: the sentence opens on the count (no "discovering all"); the box is sized only while its wheel is open
-  assert.ok(!/<span>\{verb\}<\/span>/.test(bearing), "no 'discovering' verb before the count");
+  // 47s fix: scoped to the finder's sentence (the market's); the older cartouche branch below it keeps its own verb
+  const cut = bearing.search(/<PlateRoot className="pl-bearing" data-plate-bearing="">/);
+  assert.ok(cut > 0, "the cartouche branch is where it was");
+  const finder = bearing.slice(0, cut);
+  assert.ok(finder.length > 0 && !/<span>\{verb\}<\/span>/.test(finder), "no 'discovering' verb before the count");
   assert.match(bearing, /\{open && usable \? <span className="pl-ww__sizer"/, "closed, a word is its own width");
-  assert.match(css, /\.pl-market-split \{[^}]*grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/, "two equal halves");
+  assert.match(css, /\.pl-market-split \{[^}]*grid-template-columns: minmax\(0, 1fr\);/, "one band (owner 12-01)");
   assert.match(css, /@media \(max-width: 900px\) \{\n  \.pl-market-split \{ grid-template-columns: minmax\(0, 1fr\); \}/, "one column on a phone");
   assert.match(css, /\.pl-ww__list \{[^}]*scroll-snap-type: y mandatory/, "the word wheel snaps");
   // ⛔ owner 12-01 third pass: no glide — the box is fixed at its widest option and the wheel opens over the word
   assert.match(css, /\.pl-ww__pop \{ position: absolute;/, "the wheel opens over the word");
-  assert.match(bearing, /const WHEEL_HOVER_MS = 1000;/, "a held hover of 1 s opens it");
+  // ⛔ 47s (owner 12-01, changed on purpose, b113750f: "the wheels pick only on a click or a leave"): no hover timer opens a wheel
+  assert.ok(!/WHEEL_HOVER_MS/.test(bearing), "no held-hover opening");
 });
