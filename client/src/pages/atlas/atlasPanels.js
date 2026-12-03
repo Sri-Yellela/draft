@@ -77,7 +77,12 @@ export const isPanelSlug = (slug) => PANEL_IDS.includes(String(slug || "")) || C
 
 /** ⭐ D178 · a Learn piece's address. ⭐ D201 (47m, lane gaz): a piece is a GAZETTEER ENTRY now — its own page, where its links
  *  are opened, its checkpoints explained and its build linked (the circle stays a route's overview: /atlas/routes/<course>?view=circle). */
-export const learnStepHref = (base, stepId) => `${base}/gazetteer/${encodeURIComponent(stepId)}`;
+// ⭐ D210 P1 (47t, owner 12-02: "shouldn't the lessons be a part of the courses?"): a Volume I lesson is a LESSON of its course —
+// /atlas/courses/silicon-to-software/<id>, the lesson page (AtlasCourses.jsx VolumeLessonPage). The Gazetteer only points to it.
+export const VOLUME_COURSE = "silicon-to-software";
+export const learnStepHref = (base, stepId) => `${base}/courses/${VOLUME_COURSE}/${encodeURIComponent(stepId)}`;
+/** Is this Gazetteer id a Volume I lesson (forwarded to its lesson page)? Pattern entries (`pattern-…`) keep their entry. */
+export const isVolumeLessonId = (id) => !!id && !String(id).startsWith("pattern-");
 /** ⭐ D201 (47m): the Gazetteer's and Routes' own addresses (reserved: no node can take "gazetteer" or "routes"). */
 export const GAZETTEER_SLUGS = Object.freeze(["gazetteer", "routes"]);
 /** ⭐ 47q D204: /atlas/courses[/<course>[/<lesson>]] → { course, lesson } | null. ⭐ D208 L1 (47t): here (pure), so AtlasPage reads

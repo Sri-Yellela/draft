@@ -15,6 +15,7 @@
 import { matchCandidate } from "../../../../shared/atlasSearchNormalize.js";
 import { lessonState } from "./libraryModel.js";
 import { REGION_META, STAGES, placeChecks } from "./volumeModel.js";
+import { learnStepHref, isVolumeLessonId } from "./atlasPanels.js";   // ⭐ D210 P1: a lesson opens in its course
 
 export const SHOW = Object.freeze([
   // ⛔ owner 12-02: no "Due" filter — review is the Playground's Due again
@@ -29,7 +30,9 @@ const COURSE_ID = "silicon-to-software", PATTERN_ID = "coding-interview-patterns
 /** ≈ minutes a due review takes (the board's "Review 4 · about 6 min"): agent's pick, 1.5 min a question. */
 export const MIN_PER_REVIEW = 1.5;
 
-export const entryHref = (base, e) => (e.slug ? `${base}/${encodeURIComponent(e.slug)}` : e.deck ? `${base}/library/${encodeURIComponent(e.deck)}` : `${base}/gazetteer/${encodeURIComponent(e.lessonId || e.key)}`);
+// ⭐ D210 P1 (47t): the Gazetteer points to a lesson, it never houses one — a Volume I lesson's row opens the lesson in its course
+export const entryHref = (base, e) => (e.slug ? `${base}/${encodeURIComponent(e.slug)}` : e.deck ? `${base}/library/${encodeURIComponent(e.deck)}`
+  : e.lessonId && isVolumeLessonId(e.lessonId) && !e.pattern ? learnStepHref(base, e.lessonId) : `${base}/gazetteer/${encodeURIComponent(e.lessonId || e.key)}`);
 export const routeHref = (base, id) => `${base}/routes/${encodeURIComponent(id)}`;
 
 const regionOf = (moduleN) => {

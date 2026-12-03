@@ -62,14 +62,17 @@ test("d209GazetteerOwnBarItem · the bar is Your map · Library ▾ · Gazetteer
   const nav = read("client/src/pages/atlas/AtlasVolume.jsx");
   const body = nav.slice(at(nav, "export function useAtlasAreaNav("), at(nav, "// ── /atlas/region/<n>"));
   const ids = [...body.slice(at(body, "const views = ["), at(body, "const folded")).matchAll(/\{ id: "([a-z-]+)", label: "([^"]+)"/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(ids, [["map", "Your map"], ["library", "Library"], ["gazetteer", "Gazetteer"]]);
+  // ⛔ 47t D210 P1 (moved on purpose, owner 12-02: "courses should be part of the top bar since it has many subsections and that way
+  // we can have another subset menu dock like the one we have inside library" · "shouldn't the lessons be a part of the courses?")
+  assert.deepEqual(ids, [["map", "Your map"], ["courses", "Courses"], ["library", "Library"], ["gazetteer", "Gazetteer"]]);
+  assert.match(body, /id: "courses"[\s\S]*?drop: <LibraryMenu sections=\{coursesMenuSections\(/, "Courses drops its own menu: each course, its sections beside it");
   assert.match(body, /id: "library"[\s\S]*?drop: <LibraryMenu/, "Library drops its menu of collections");
   assert.match(body, /id: "gazetteer"[\s\S]*?drop: <BarPanel/, "the Gazetteer drops its own panel (not a Library section)");
   assert.ok(!/id: "map"[^\n]*drop:/.test(body), "Your map has no dropdown");
   assert.match(body, /pill: null/, "the VOL. I subjects pill leaves the bar");
-  assert.ok(!/id: "courses"/.test(body), "Courses is a Library collection now, not a bar item");
+  // (47t D210 P1: Courses is a bar item again — above)
   assert.match(body, /current = slug === "your-map"[^\n]*\? "map"/);
-  assert.match(body, /slug === "library" \|\| slug === "courses" \|\| slug\.startsWith\("courses\/"\) \? "library"/, "a course page lights the Library");
+  assert.match(body, /slug === "courses" \|\| slug\.startsWith\("courses\/"\) \? "courses"/, "a course page (and its lessons) lights Courses");
 });
 
 test("d209LibraryLayoutUnchanged · the approved collections stay, in order, with Courses in Courses elsewhere's place and Subjects after it", () => {
@@ -151,7 +154,9 @@ test("D209 · the Library's dropdown lists its own collections, each with a pane
   assert.deepEqual(sections.map((s) => s.id), COLLECTIONS.map((c) => c.id), "the Library's collections, in its order");
   const courses = sections.find((s) => s.id === "courses");
   assert.deepEqual(courses.panel.cards.map((c) => c.href), COURSE_GROUPINGS.map((g) => `${base}/library?c=courses&by=${g.id}`));
-  assert.equal(courses.panel.rows[0].href, `${base}/courses/data-structures-and-algorithms`);
+  // ⛔ 47t D210 P1 (moved on purpose, owner 12-02: "courses should be part of the top bar since it has many subsections and that way
+  // we can have another subset menu dock like the one we have inside library" · "shouldn't the lessons be a part of the courses?") — the Library's Courses are the outside ones; Atlas's own are the bar's Courses menu
+  assert.deepEqual(courses.panel.rows, []);
   const subjects = sections.find((s) => s.id === "subjects");
   assert.equal(subjects.panel.rows.length, 8);
   assert.equal(subjects.panel.cards[0].href, base, "VOL. I opens Atlas home");

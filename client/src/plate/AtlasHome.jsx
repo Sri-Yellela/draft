@@ -215,13 +215,13 @@ export function BarPanel({ kicker, cards = [], rows = [], onGo, ...attrs }) {
 
 /** ⭐ D209 · the Library's dropdown: a menu of the Library's own collections (in the Library page's order); hovering or
  *  focusing one opens its panel beside it (a BarPanel). Choosing a collection goes to that collection's page. */
-export function LibraryMenu({ sections = [], onGo }) {
+export function LibraryMenu({ sections = [], onGo, label = "Library" }) {   // ⭐ D210 P1: the bar's Courses reuses it
   const [at, setAt] = useState(sections.find((s) => s.panel)?.id || null);
   const click = (href) => (e) => { if (!onGo || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo(href); };
   const shown = sections.find((s) => s.id === at && s.panel);
   return (
     <div className="pl-at-libmenu" data-library-menu="">
-      <nav className="pl-at-libmenu__list" aria-label="Library collections">
+      <nav className="pl-at-libmenu__list" aria-label={label === "Library" ? "Library collections" : `${label} menu`}>
         {sections.map((s) => (
           <a key={s.id} className="pl-at-libmenu__item" href={s.href} data-library-section={s.id} aria-current={s.id === at ? "true" : undefined}
             onPointerEnter={() => setAt(s.id)} onFocus={() => setAt(s.id)} onClick={click(s.href)}>

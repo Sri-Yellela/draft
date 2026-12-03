@@ -17,6 +17,9 @@ import { ErrorLine, Skeleton, Drawer } from "../../plate/PlateState.jsx";
 import { api } from "../../lib/api.js";
 import CourseGlyph from "./CourseGlyphs.jsx";   // ⭐ 47q D204: the AtlasCourse board's section drawings
 import "../../plate/coursePlate.css";
+import { BuildLink } from "./LearnChecks.jsx";   // ⭐ D210 P1: the lesson's build link (the one implementation)
+import { useVolume } from "./AtlasVolume.jsx";   // ⭐ D210 P1: Volume I's course, circle and marks (one shared read)
+import { volumeLessonOf, VOLUME } from "./volumeModel.js";
 
 const two = (n) => String(n).padStart(2, "0");
 export { coursesOf } from "./atlasPanels.js";   // ⭐ D208 L1: the pure address reader lives in atlasPanels.js (AtlasPage reads it before this chunk loads)
@@ -457,7 +460,11 @@ export function CoursePage({ base, id }) {
 // the scene, the steps strip, the step card (STEP n / N · its tag, the title, the words, the callout, Back / Next: the next
 // step's name), the pseudocode (dark, this step's lines lit, the lines still ahead dimmed), the table so far, Onward.
 const outlined = (n) => String(n).padStart(2, "0");
-function CourseOutline({ course, sectionN, lessonId, lessonHref }) {
+// ⭐ D210 P1 (47t, owner 12-02: "use the drop down menu for the lesson navigation since there are so many"): the outline is the
+// lesson drop-down's panel (LessonJump) — every section opens in place (a button), the current one open first; a section may
+// carry its own mark (Volume I's regions: I … VIII). It no longer stands as a column beside the lesson.
+function CourseOutline({ course, sectionN, lessonId, lessonHref, note = "A lesson is done when you’ve walked its steps; one square per lesson." }) {
+  const [openN, setOpenN] = useState(sectionN);
   if (!course) return null;
   return (
     <aside className="co-outline" aria-label="The course">
@@ -465,14 +472,14 @@ function CourseOutline({ course, sectionN, lessonId, lessonHref }) {
         <div className="co-outline__head"><span className="co-outline__title">{course.title}</span><span className="co-k">{course.total} LESSONS</span></div>
         <ol className="co-outline__list">
           {course.sections.map((s) => {
-            const open = s.n === sectionN;
+            const open = s.n === openN, here = s.n === sectionN;
             return (
               <li key={s.n}>
-                <span className="co-outline__row" data-open={open ? "" : undefined}>
-                  <span aria-hidden="true" className="co-outline__n">{outlined(s.n)}</span>
+                <button type="button" className="co-outline__row" data-open={open ? "" : undefined} data-here={here ? "" : undefined} aria-expanded={open} onClick={() => setOpenN(open ? null : s.n)}>
+                  <span aria-hidden="true" className="co-outline__n">{s.mark ?? outlined(s.n)}</span>
                   <span className="co-outline__name">{s.title}</span>
-                  <span className="co-outline__sqs" aria-label={`${s.done} of ${s.total} done`}>{s.lessons.map((l, k) => <span key={l.id} className="co-outline__sq" data-s={l.done ? "done" : open && l.id === lessonId ? "here" : undefined}/>)}</span>
-                </span>
+                  <span className="co-outline__sqs" aria-label={`${s.done} of ${s.total} done`}>{s.lessons.map((l, k) => <span key={l.id} className="co-outline__sq" data-s={l.done ? "done" : here && l.id === lessonId ? "here" : undefined}/>)}</span>
+                </button>
                 {open ? (
                   <ol className="co-outline__lessons">
                     {s.lessons.map((l) => (
@@ -486,8 +493,26 @@ function CourseOutline({ course, sectionN, lessonId, lessonHref }) {
           })}
         </ol>
       </div>
-      <p className="co-outline__note">A lesson is done when you’ve walked its steps; one square per lesson.</p>
+      <p className="co-outline__note">{note}</p>
     </aside>
+  );
+}
+
+/** ⭐ D210 P1 · the lesson drop-down: "All lessons · <where you are> ▾" opens the course's sections and their lessons (the
+ *  outline). A native <details>: Esc or a press outside closes it; choosing a lesson goes there (the page remounts, closed). */
+export function LessonJump({ here, ...outline }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const off = (e) => { const d = ref.current; if (d?.open && !d.contains(e.target)) d.open = false; };
+    document.addEventListener("pointerdown", off);
+    return () => document.removeEventListener("pointerdown", off);
+  }, []);
+  const esc = (e) => { if (e.key === "Escape" && ref.current?.open) { ref.current.open = false; ref.current.querySelector("summary")?.focus(); } };
+  return (
+    <details ref={ref} className="co-jump" data-lesson-jump="" onKeyDown={esc}>
+      <summary className="pl-btn co-btn co-jump__btn"><span className="co-k">All lessons</span><span className="co-jump__here">{here}</span><span aria-hidden="true" className="co-jump__caret">▾</span></summary>
+      <div className="co-jump__panel"><CourseOutline {...outline}/></div>
+    </details>
   );
 }
 
@@ -523,7 +548,6 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
   const maxLit = Math.max(0, ...st.code.lit);
   return (
     <div className="co-lesson-page">
-      <CourseOutline course={outline} sectionN={s.n} lessonId={l.id} lessonHref={lessonHref}/>
       <div className="co-lesson-main">
         <header className="co-lhead">
           <div className="co-lhead__main">
@@ -536,6 +560,7 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
             </div>
           </div>
           <div className="co-lhead__nav">
+            {outline ? <LessonJump here={`${outlined(s.n)} · lesson ${nth} of ${ofLessons.length}`} course={outline} sectionN={s.n} lessonId={l.id} lessonHref={lessonHref}/> : null}
             {prev ? <Link className="pl-btn co-btn" to={lessonHref(prev)}>← Lesson {nth - 1 || ""}</Link> : null}
             {next ? <Link className="pl-btn co-btn" to={lessonHref(next)}>Lesson {nth + 1} →</Link> : null}
           </div>
@@ -688,6 +713,177 @@ export function LessonPage({ base, course, id, signedIn = true }) {
   return (
     <PlateRoot className="co-page co-page--lesson" data-plate-page="lesson" data-region="III">
       <LessonView base={base} data={{ ...data, practice }} outline={o?.course} i={i} onStep={walk} onBack={() => setI(Math.max(0, i - 1))} onNextLesson={nextLesson}/>
+    </PlateRoot>
+  );
+}
+
+// ══ ⭐ D210 P1 (47t) · A VOLUME I LESSON — a lesson of its course ═══════════════════════════════════════════════════════════
+// The owner (12-02): "when i click on a lesson its taking me to a gazeteer page with a bland definition and not an actual
+// lesson" · "shouldn't the lessons be a part of the courses?". /atlas/courses/silicon-to-software/<id>: the course lesson's
+// frame (the board AtlasVolumeLesson, real data) — the drop-down of the eight regions and their lessons, Volume › region ›
+// lesson k of n, ← / →, what you'll learn, Needs · Opens (each a LESSON), the material in order (each opened link ticks its
+// step: the /api/learn/opened write that lights the lesson), the worked example (its build), Onward, Go deeper. The Gazetteer
+// only points here. A lesson whose walk-through is written elsewhere (a D204 lesson teaching the same term) links it.
+let walkIndex = null;
+function useWalkFor(slugs) {
+  const [hit, setHit] = useState(null);
+  const key = slugs.join(",");
+  useEffect(() => {
+    if (!key) return undefined;
+    let live = true;
+    walkIndex ||= api("/api/atlas/courses").then(async (r) => {
+      const out = new Map();
+      for (const c of r?.courses || []) {
+        const o = await api(`/api/atlas/courses/${encodeURIComponent(c.id)}`).catch(() => null);
+        for (const s of o?.course?.sections || []) for (const l of s.lessons) for (const t of l.teaches || []) if (l.steps && !out.has(t)) out.set(t, { course: c.id, courseTitle: c.title, lesson: l.id, title: l.title });
+      }
+      return out;
+    }).catch(() => new Map());
+    walkIndex.then((m) => { if (live) setHit(key.split(",").map((s) => m.get(s)).find(Boolean) || null); });
+    return () => { live = false; };
+  }, [key]);
+  return hit;
+}
+
+const LessonCardLink = ({ x }) => (
+  <Link className="co-vl-to" to={x.href} data-lesson-link={x.id}>
+    <span className="co-vl-to__top"><span className="pl-gz-plate" data-region={x.roman}>PL. {x.roman}</span><span className="co-vl-to__title">{x.title}</span></span>
+    <span className="co-vl-to__where">{x.where}</span>
+  </Link>
+);
+
+/** The Volume lesson, stateless (the page feeds it). `v` = volumeLessonOf(…); `checks` = the lesson's "explain" lines. */
+export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, onOpen, buildSaved, onBuild }) {
+  const { lesson: l, region: r } = v;
+  const href = (x) => `${base}/courses/${VOLUME.course}/${x.id}`;
+  const words = v.teaches.filter((t) => t.slug);
+  return (
+    <div className="co-lesson-page co-lesson-page--volume">
+      <div className="co-lesson-main">
+        <header className="co-lhead">
+          <div className="co-lhead__main">
+            <span className="co-k co-k--vl co-k--10">Volume I · {r.roman} {r.name} · lesson {v.k} of {v.of}</span>
+            <h1 className="co-lhead__title">{l.title}</h1>
+            <div className="co-lhead__facts">
+              <span className="pl-gz-plate" data-region={r.roman}>PL. {r.roman}</span>
+              {v.teaches.length ? <span>teaches {v.teaches.map((t, k) => <span key={t.name}>{k ? ", " : ""}{t.slug ? <Link className="co-dotted" to={`${base}/${encodeURIComponent(t.slug)}`}>{t.name.toLowerCase()}</Link> : t.name.toLowerCase()}</span>)}</span> : null}
+              <span className="co-sep">·</span><span>{v.steps.length} step{v.steps.length === 1 ? "" : "s"}{v.build ? " · a build" : ""}</span>
+            </div>
+          </div>
+          <div className="co-lhead__nav">
+            <LessonJump here={`${r.roman} · lesson ${v.k} of ${v.of}`} course={v.outline} sectionN={r.n} lessonId={l.id} lessonHref={href}
+              note="A lesson is done when you’ve opened its steps and saved its build; one square per lesson."/>
+            {v.prev ? <Link className="pl-btn co-btn" to={v.prev.href} title={v.prev.title}>← {v.prev.roman === r.roman ? `Lesson ${v.prev.k}` : `Region ${v.prev.roman}`}</Link> : null}
+            {v.next ? <Link className="pl-btn co-btn" to={v.next.href} title={v.next.title}>{v.next.roman === r.roman ? `Lesson ${v.next.k}` : `Region ${v.next.roman}`} →</Link> : null}
+          </div>
+        </header>
+        <section className="co-vl-learn" aria-label="What you'll learn">
+          <span className="co-k co-k--vl co-k--lg">What you’ll learn</span>
+          {l.goal ? <p className="co-vl-learn__goal">{l.goal}</p> : null}
+          {checks.length ? <div className="co-vl-learn__by"><span className="co-k">By the end you can explain</span><ul>{checks.map((c) => <li key={c}>{c}</li>)}</ul></div> : null}
+        </section>
+        {v.needs.length || v.opens.length ? (
+          <section className="co-vl-sits" aria-label="Where it sits">
+            {v.needs.length ? <div className="co-vl-sits__col"><span className="co-k">Needs · before this</span><div className="co-vl-sits__row">{v.needs.map((x) => <LessonCardLink key={x.id} x={x}/>)}</div></div> : null}
+            {v.opens.length ? <div className="co-vl-sits__col co-vl-sits__col--wide"><span className="co-k">Opens · it leads to</span><div className="co-vl-sits__row">{v.opens.map((x) => <LessonCardLink key={x.id} x={x}/>)}</div></div> : null}
+          </section>
+        ) : null}
+        <section className="co-vl-steps" aria-label="The lesson">
+          <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">The lesson · in order</span>{v.steps.length ? <span className="co-vl-steps__count">{v.opened} of {v.steps.length} opened</span> : null}</div>
+          <ol className="co-vl-steps__list">
+            {v.steps.map((x, k) => (
+              <li key={x.id} className="co-vl-step" data-opened={x.opened ? "" : undefined} data-step-link={x.id}>
+                <span aria-hidden="true" className="co-vl-step__n">{two(k + 1)}</span>
+                <span className="co-vl-step__body"><span className="co-k co-k--vl">{x.word}</span><span className="co-vl-step__title">{x.title}</span><span className="co-vl-step__by">{[x.by, x.kind].filter(Boolean).join(" · ")}</span></span>
+                <span className="co-vl-step__go">
+                  <a className="pl-btn co-btn" href={x.url} target="_blank" rel="noreferrer" onClick={() => onOpen?.(x)}>Open ↗</a>
+                  <span className="co-vl-step__state"><span aria-hidden="true" className="co-vl-step__sq"/>{x.opened ? "Opened" : signedIn ? "Not opened yet" : "Sign in to keep your place"}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          {walk ? (
+            <Link className="co-vl-walk" to={`${base}/courses/${walk.course}/${walk.lesson}`} data-walk-through="">
+              <span className="co-k co-k--vl">Walk through it · step by step</span><span className="co-vl-walk__title">{walk.title}</span><span className="co-vl-walk__line">A drawn walk-through in {walk.courseTitle}</span>
+            </Link>
+          ) : <p className="co-vl-coming" data-walk-coming=""><span className="co-k">Walk-through coming</span> This lesson’s drawn, step-by-step walk-through is being written; until then its steps are the material above, in order.</p>}
+        </section>
+        {v.build ? (
+          <section className="co-panel co-vl-build" aria-label="Worked example">
+            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Worked example · build it</span><span className="co-k co-k--vl">{two(v.steps.length + 1)} · Try</span></div>
+            <div className="co-vl-build__body">
+              <h2 className="co-vl-build__title">{v.build.title}</h2>
+              {v.build.brief ? <p className="co-vl-build__brief">{v.build.brief}</p> : null}
+              <BuildLink step={v.build.step} saved={buildSaved} onBuild={onBuild} signedIn={signedIn}/>
+            </div>
+          </section>
+        ) : null}
+        <section className="co-onward" aria-label="Onward">
+          <span className="co-k co-k--ink">ONWARD</span>
+          <div className="co-onward__row">
+            <Link className="co-onward__card co-onward__card--play" to={`/app/playground?lesson=${encodeURIComponent(l.id)}`}>
+              <span className="co-onward__body"><span className="co-k co-k--play">Practise it in the Playground</span><span className="co-onward__title">Problems on this lesson</span><span className="co-onward__line">In the Playground</span></span>
+              <span aria-hidden="true" className="co-onward__go">GO →</span></Link>
+            {words.length ? <div className="co-onward__card"><span className="co-k co-k--ink">Look it up in the Gazetteer</span>
+              <span className="co-onward__words">{words.map((t) => <Link key={t.slug} className="co-onward__word" to={`${base}/${encodeURIComponent(t.slug)}`}>{t.name.toLowerCase()}</Link>)}</span></div> : null}
+            {v.next ? <Link className="co-onward__card co-onward__card--next" to={v.next.href}><span className="co-k co-k--lit">Next lesson</span><span className="co-onward__title">{v.next.title}</span>
+              <span className="co-onward__line">Region {v.next.roman} · lesson {v.next.k} of {v.next.of}</span></Link> : null}
+          </div>
+        </section>
+        {v.deeper.length ? (
+          <section className="co-vl-deeper" aria-label="Go deeper">
+            <span className="co-k">Go deeper · optional</span>
+            <ul className="co-vl-deeper__list">{v.deeper.map((x) => (
+              <li key={x.id}><a className="co-vl-deeper__row" href={x.url} target="_blank" rel="noreferrer" onClick={() => onOpen?.(x)}>
+                <span className="co-k co-k--vl">{x.word}</span><span className="co-vl-deeper__title">{x.title}</span>{x.by ? <span className="co-vl-deeper__by">{x.by}</span> : null}<span aria-hidden="true" className="co-vl-deeper__go">↗</span></a></li>
+            ))}</ul>
+          </section>
+        ) : null}
+      </div>
+    </div>
+  );
+}
+
+/** /atlas/courses/silicon-to-software/<id> — reads the course, the circle, your marks and the lesson's own "explain" lines. */
+export function VolumeLessonPage({ base, id, signedIn = true }) {
+  const vol = useVolume(signedIn, { circle: true });
+  const { data: content } = useApi("/api/learn");
+  const [marks, setMarks] = useState(null);
+  const [builds, setBuilds] = useState({});
+  useEffect(() => { if (vol.status === "ready") setMarks((m) => m || vol.marks || {}); }, [vol.status, vol.marks]);
+  useEffect(() => {
+    if (!signedIn) return undefined;
+    let live = true;
+    api("/api/learn/earned").then((r) => { if (live) setBuilds(r?.builds || {}); }).catch(() => {});
+    return () => { live = false; };
+  }, [signedIn]);
+  const v = useMemo(() => (vol.course ? volumeLessonOf(vol.course, id, { circle: vol.circle, marks: marks || {}, base }) : null), [vol.course, vol.circle, marks, id, base]);
+  const walk = useWalkFor((v?.teaches || []).map((t) => t.slug).filter(Boolean));
+  useEffect(() => { if (v) document.title = `${v.lesson.title} · Atlas`; }, [v]);
+  if (vol.status === "error") return <PlateRoot className="co-page"><ErrorLine text={vol.error || "This didn't load."} onRetry={vol.retry}/></PlateRoot>;
+  if (vol.status !== "ready") return <PlateRoot className="co-page"><Skeleton label="Loading the lesson" lines={8}/></PlateRoot>;
+  if (!v) {
+    return <PlateRoot className="co-page"><Drawer kicker="Not found" title="No lesson by that name" text="This lesson isn’t in From silicon to software."
+      actions={<><Link className="pl-btn pl-btn--secondary" to={base}>← Volume I</Link><Link className="pl-btn" to={`${base}/gazetteer?q=${encodeURIComponent(id)}`}>Look it up in the Gazetteer</Link></>}/></PlateRoot>;
+  }
+  let checks = [];
+  for (const part of content?.PARTS || []) for (const ph of part.phases || []) for (const st of ph.steps || []) if (st.id === id) checks = st.c || [];
+  const onOpen = (x) => {
+    if (!signedIn || !x?.id) return;
+    api("/api/learn/opened", { method: "POST", body: JSON.stringify({ id: x.id }), keepalive: true })
+      .then(() => setMarks((m) => ({ ...(m || {}), [x.id]: Math.floor(Date.now() / 1000) }))).catch(() => {});
+  };
+  const onBuild = async (step, url, kind) => {
+    try {
+      const r = await api("/api/learn/built", { method: "PUT", body: JSON.stringify({ step, url, kind }) });
+      setBuilds((b) => ({ ...b, [step]: { url, kind } }));
+      setMarks((m) => ({ ...(m || {}), [v.build.id]: Math.floor(Date.now() / 1000) }));
+      return r;
+    } catch (e) { return { ok: false, message: e?.payload?.message || e?.message || "Could not save it just now." }; }
+  };
+  return (
+    <PlateRoot className="co-page co-page--lesson co-page--volume" data-plate-page="volume-lesson" region={v.region.roman}>
+      <VolumeLessonView base={base} v={v} checks={checks} walk={walk} signedIn={signedIn} onOpen={onOpen} buildSaved={builds[id]} onBuild={onBuild}/>
     </PlateRoot>
   );
 }

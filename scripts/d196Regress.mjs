@@ -131,7 +131,8 @@ export const PAIRS = {
   "co-chead": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasCourse", fixture: "CourseBoard", boardSel: "header:has(h1)", buildSel: ".co-chead", pad: 0, reduced: true },
   "co-contents": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasCourse", fixture: "CourseBoard", boardSel: "section[aria-label=\"The contents\"]", buildSel: "section[aria-label=\"The contents\"]", pad: 0, reduced: true },
   "co-rail": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasCourse", fixture: "CourseBoard", boardSel: "aside[aria-label=\"About this course\"]", buildSel: "aside[aria-label=\"About this course\"]", pad: 0, reduced: true },
-  "co-outline": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "aside[aria-label=\"The course\"]", buildSel: "aside[aria-label=\"The course\"]", pad: 0, reduced: true },
+  // ⛔ 47t D210 P1 (owner 12-02: "use the drop down menu for the lesson navigation since there are so many"): the course outline is the
+  // lesson drop-down's panel now (closed until asked) — its pair "co-outline" is retired; the board AtlasLesson still draws the column
   "co-lhead": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "header:has(h1)", buildSel: ".co-lhead", pad: 0, reduced: true },
   "co-scene": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "section[aria-label=\"The scene\"]", buildSel: "section[aria-label=\"The scene\"]", pad: 0, reduced: true },
   "co-strip": { source: "final", lookAt: { 390: PHONE_47Q_LOOK }, board: "AtlasLesson", fixture: "LessonBoard", boardSel: "nav[aria-label=\"This lesson's steps\"]", buildSel: "nav[aria-label=\"This lesson's steps\"]", pad: 0, reduced: true },

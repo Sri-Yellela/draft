@@ -139,11 +139,12 @@ export function libraryMenuSections({ base, vol = null, items = [], atlasCourses
   return COLLECTIONS.map((c) => {
     const href = libHref(base, c.id);
     if (c.id === "courses") {
-      return { id: c.id, label: c.label, href, count: String(count("courses") + atlasCourses.length || "") || null, panel: { kicker: "Courses", "data-bar-panel": "courses",
+      // ⛔ D210 P1 (47t, moved on purpose): Atlas's own courses left the Library for the bar's Courses — this collection is the
+      // outside courses the lessons link to (the Library is outside resources only)
+      return { id: c.id, label: c.label, href, count: count("courses") ? String(count("courses")) : null, panel: { kicker: "Courses", "data-bar-panel": "courses",
         cards: COURSE_GROUPINGS.map((g, i) => ({ tag: g.label.toUpperCase(), name: g.label.replace(/^By /, ""), line: ["Atlas, Harvard, MIT …", "The region it teaches", "Start · Build · Deepen", "Interactive or video"][i],
           href: libHref(base, "courses", `&by=${g.id}`) })),
-        rows: atlasCourses.slice(0, 8).map((k) => { const r = regions.find((x) => x.roman === k.region) || regions[2] || { roman: "III", kind: "tree" };
-          return { key: k.id, kind: r.kind, region: r.roman, label: "Atlas course", name: k.title, line: `${k.total} lessons${k.done ? ` · ${k.done} done` : ""}`, href: `${base}/courses/${k.id}` }; }) } };
+        rows: [] } };
     }
     if (c.id === "subjects") {
       return { id: c.id, label: c.label, href, count: "1", panel: { kicker: "Subjects", "data-bar-panel": "subjects",
@@ -160,6 +161,24 @@ export function libraryMenuSections({ base, vol = null, items = [], atlasCourses
       cards: [],
       rows: held.map((r) => regionRow(r, libHref(base, c.id, `&r=${r.roman}`), `${items.filter((x) => x.collection === c.id && x.region?.roman === r.roman).length} here`)) } : null };
   });
+}
+
+/** ⭐ D210 P1 · the bar's Courses menu: every course (Volume I's first), each with its sections in a panel beside it — a section
+ *  opens its first lesson (Volume I: a region's first lesson; a D204 course: its contents). Pure. */
+export function coursesMenuSections({ base, vol = null, course = null, atlasCourses = [] }) {
+  const regions = vol?.regions || [];
+  const volume = { id: VOLUME.course, label: VOLUME.title, href: base, count: vol ? String(vol.lessons) : null, panel: { kicker: `Volume ${VOLUME.roman} · ${VOLUME.title}`, "data-bar-panel": "course-volume",
+    cards: [],
+    rows: regions.map((r, i) => { const first = course?.modules?.[i]?.lessons?.[0];
+      return regionRow(r, first ? learnStepHref(base, first.id) : `${base}/region/${r.n}`, `${r.total} lessons${r.lit ? ` · ${r.lit} done` : ""}`); }) } };
+  const own = atlasCourses.map((k) => {
+    const r = regions.find((x) => x.roman === k.region) || regions[2] || { roman: "III", kind: "tree" };
+    return { id: k.id, label: k.title, href: `${base}/courses/${k.id}`, count: String(k.total || "") || null, panel: { kicker: k.title, "data-bar-panel": `course-${k.id}`,
+      cards: [],
+      rows: (k.sections || []).map((sec) => ({ key: `${k.id}:${sec.n}`, kind: r.kind, region: r.roman, label: `Section ${String(sec.n).padStart(2, "0")}`, name: sec.title,
+        line: `${sec.total} lessons${sec.done ? ` · ${sec.done} done` : ""}`, href: `${base}/courses/${k.id}` })) } };
+  });
+  return [volume, ...own];
 }
 
 /** ⭐ D209 · the Gazetteer's dropdown (D208's panel, kept): Search · By region · By role, then the regions → the Gazetteer by region. */
@@ -187,6 +206,11 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
   // its panel; a click on either goes to its page. Every other place stays in More (D200 Rule 1: nothing lost).
   const views = [
     { id: "map", label: "Your map", href: panelHref(base, "your-map"), icon: "map" },
+    // ⭐ D210 P1 (47t, owner 12-02: "courses should be part of the top bar since it has many subsections and that way we can have
+    // another subset menu dock like the one we have inside library"): Courses is its own item — every course (Volume I's
+    // From silicon to software first) with its sections in a panel beside it; the lessons live inside their courses
+    { id: "courses", label: "Courses", href: `${base}/courses`, icon: "courses",
+      drop: <LibraryMenu sections={coursesMenuSections({ base, vol, course: v.course, atlasCourses })} onGo={go} label="Courses"/> },
     { id: "library", label: "Library", href: panelHref(base, "library"), icon: "library",
       drop: <LibraryMenu sections={libraryMenuSections({ base, vol, items, atlasCourses })} onGo={go}/> },
     { id: "gazetteer", label: "Gazetteer", href: `${base}/gazetteer`, icon: "gazetteer",
@@ -199,13 +223,14 @@ export function useAtlasAreaNav({ base = "/app/atlas", signedIn = true, compete 
     { id: "routes", label: "Routes", href: `${base}/routes`, icon: "route" },
   ];
   const current = slug === "your-map" || slug === "your-route" || slug.startsWith("family/") ? "map"
-    : slug === "library" || slug === "courses" || slug.startsWith("courses/") ? "library"
+    : slug === "courses" || slug.startsWith("courses/") ? "courses"
+    : slug === "library" ? "library"
     : !slug || slug.startsWith("region/") ? undefined
     : slug === "gazetteer" || slug.startsWith("gazetteer/") ? "gazetteer"
     : slug === "routes" || slug.startsWith("routes/") ? undefined
     : /^(your-run|todays-question|the-audit|this-weeks-market|league|challenges|overview|check|library\/.+|bar\/.+)$/.test(slug) ? undefined
     : "gazetteer";   // a term's entry, /atlas/<slug>, is the Gazetteer's
-  const inViews = new Set(["your-map", "library", "gazetteer"]);
+  const inViews = new Set(["your-map", "courses", "library", "gazetteer"]);
   const more = [...folded, ...atlasPlaces(base, compete).flatMap((g) => g.links).filter((l) => !inViews.has(l.id))];
   // ⛔ owner 12-02: "remove the progress indicator on the top right, it doesnt have any purpose, now that practise is not a part of
   // atlas" — no streak chip; practice progress (the Logbook) lives in the Playground's Your progress.
@@ -282,7 +307,7 @@ export function AtlasLibraryPage({ base, signedIn }) {
   const counts = Object.fromEntries(COLLECTIONS.map((c) => [c.id, items.filter((x) => x.collection === c.id).length]));
   counts.courses += atlasCourses.length;   // ⭐ D209: Atlas's own courses are in the Courses collection
   counts.subjects = 1;
-  const shelf = useMemo(() => courseShelf({ outside: items.filter((x) => x.collection === "courses"), atlas: atlasCourses, regions: vol?.regions || [], course: v.course, base }),
+  const shelf = useMemo(() => courseShelf({ outside: items.filter((x) => x.collection === "courses"), atlas: [],   /* ⛔ D210 P1: Atlas's courses are the bar's Courses */ regions: vol?.regions || [], course: v.course, base }),
     [items, atlasCourses, vol, v.course, base]);
   const pool = items.filter((x) => x.collection === cat);
   // ⭐ D117 C8: opening an outside link FROM DRAFT is an earned mark (the course page records it the same way)

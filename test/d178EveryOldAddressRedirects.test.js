@@ -52,7 +52,9 @@ test("d178EveryOldAddressRedirects: today, every old address still resolves to i
   const page = read("client/src/pages/atlas/AtlasPage.jsx");
   // ⭐ D201 (47m, changed on purpose): /atlas/learn#step-<id> forwards to that piece's Gazetteer entry; without a step, to the
   // course as a route in its circle view — the step is never lost (AtlasPage forwardOf).
-  assert.ok(page.includes('return m ? `${base}/gazetteer/${m[1]}` : `${base}/routes/silicon-to-software?view=circle`;'), "Learn's forward keeps the step");
+  // ⛔ 47t D210 P1 (moved on purpose, owner 12-02: "shouldn't the lessons be a part of the courses?"): the step opens its lesson in
+  // its course, /atlas/courses/silicon-to-software/<id> — still never lost
+  assert.ok(page.includes('return m ? `${base}/courses/${VOLUME_COURSE}/${m[1]}` : `${base}/routes/silicon-to-software?view=circle`;'), "Learn's forward keeps the step");
   // ⭐ 46u (owner 11-17, changed on purpose): signed in, Atlas opens on Your map (D178 opened Your run).
   // ⭐ D197 #5 (47h, changed on purpose — D201: "v2's Atlas home (Volume I) stays Atlas's front page"): the mount opens
   // Volume I for everyone (it returns before the panel rule below, which still lights Your map for a panel-less address).

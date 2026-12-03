@@ -9,7 +9,7 @@ export const loadCourses = once(() => import("./AtlasCourses.jsx"));
 export const loadYourMap = once(() => Promise.all([import("./SkillMap.jsx"), import("./Logbook.jsx"), import("./TrackBoard.jsx")]));
 
 /** Which chunk a bar view's page needs (null = none of these). */
-export const CHUNK_FOR_VIEW = Object.freeze({ gazetteer: loadGazetteer, map: loadYourMap, library: loadCourses });
+export const CHUNK_FOR_VIEW = Object.freeze({ gazetteer: loadGazetteer, map: loadYourMap, library: loadCourses, courses: loadCourses });   // ⭐ D210 P1: the bar's Courses
 
 /** A prefetch on intent: wait ~150 ms (a pointer passing over isn't intent), then load; cancel when the pointer leaves first. */
 export function prefetchOnIntent(load, delay = 150) {

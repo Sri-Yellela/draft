@@ -23,6 +23,7 @@ export const ICON_PATHS = Object.freeze({
   replies: "M4 5h16v11H9l-5 4z",
   map: "M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z M9 4v14 M15 6v14",
   library: "M4 4h5v16H4z M10 4h4v16h-4z M15.5 5l3.8-1 2.7 15.5-3.8 1z",
+  courses: "M2.5 9.5L12 5l9.5 4.5L12 14z M6.5 11.5v4.5c3 2.2 8 2.2 11 0v-4.5 M21.5 9.5v5",   // ⭐ D210 P1: the bar's Courses
   // ⭐ D201 (47m): Atlas's five — the Gazetteer's book, Routes' line, Your survey's plots (the Gazetteer board's shell)
   gazetteer: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M9 8h6 M9 12h6",
   route: "M5 18c4 0 4-12 8-12s4 12 6 12 M5 18h.01 M19 18h.01",

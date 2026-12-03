@@ -12,7 +12,8 @@
 //   /atlas/glossary            → /atlas/gazetteer            (the A–Z)
 //   /atlas/roles-and-skills    → /atlas/gazetteer?by=role
 //   /atlas/how-it-works        → /atlas/gazetteer?by=stage   (each idea's parts are its entry's Why it works)
-//   /atlas/learn#step-<id>     → /atlas/gazetteer/<id>       (a lesson is an entry; no step → the course's circle)
+//   /atlas/learn#step-<id>     → /atlas/courses/silicon-to-software/<id>   (⭐ D210 P1: a lesson is a lesson of its course)
+//   /atlas/gazetteer/<lesson>  → the same lesson page (a pattern's entry, gazetteer/pattern-…, keeps its Gazetteer page)
 //   /atlas/library/shelf       → /atlas/routes
 //   /atlas/library/<course>    → /atlas/routes/<course>      (?view=circle kept: the circle is the route's overview)
 // A guide or a deck (/atlas/library/<guide-or-deck>) keeps its page (the deck's Watch is the entry's Watch it).
@@ -26,7 +27,7 @@ import { BRAND } from "../../../../shared/brand.js";
 import { FamilyMap } from "./YourMap.jsx";
 import PlaceNav from "../../components/PlaceNav.jsx";
 import { OverviewPanel, YourRoutePanel, AuditPanel, AtlasMarketPanel } from "./AtlasPanels.jsx";
-import { panelFor, isPanelSlug, PANEL_LABEL, navGroups, panelHref, courseIdOf, gazetteerOf, coursesOf } from "./atlasPanels.js";
+import { panelFor, isPanelSlug, PANEL_LABEL, navGroups, panelHref, courseIdOf, gazetteerOf, coursesOf, VOLUME_COURSE, isVolumeLessonId } from "./atlasPanels.js";
 import { ChallengesPanel, SharedBar } from "./CompetePanels.jsx";   // A154 / D172 (4) (45s): behind their switches (47m: the league is the Logbook's Standings)
 import { LibraryItem } from "./LibraryGuides.jsx";
 // ⭐ D197 Wave 2 #11 (47m, M5): Your run → the Logbook on Your map (D203 (1)); ⛔ D209 (b): Today's question is removed (its address forwards to Your map);
@@ -47,6 +48,7 @@ const RoutePage = pick(loadGazetteer, "RoutePage");
 const CoursesPage = pick(loadCourses, "CoursesPage");
 const CoursePage = pick(loadCourses, "CoursePage");
 const LessonPage = pick(loadCourses, "LessonPage");
+const VolumeLessonPage = pick(loadCourses, "VolumeLessonPage");   // ⭐ D210 P1
 const SkillMap = pick(loadYourMap, "default", 0);
 const StackOnTheBoard = pick(loadYourMap, "StackOnTheBoard", 1);
 const TrackBoard = pick(loadYourMap, "default", 2);
@@ -74,14 +76,19 @@ export function forwardOf(base, slug, q = "", search = "", hash = "") {
   if (s === `routes/${PATTERNS_ROUTE}`) return `${base}/courses/${PATTERNS_COURSE}`;
   if (s === "learn") {
     const m = /^#step-(.+)$/.exec(String(hash || ""));
-    return m ? `${base}/gazetteer/${m[1]}` : `${base}/routes/silicon-to-software?view=circle`;
+    return m ? `${base}/courses/${VOLUME_COURSE}/${m[1]}` : `${base}/routes/silicon-to-software?view=circle`;
   }
+  // ⭐ D210 P1 (47t): a Volume I lesson's old Gazetteer address → its lesson page in its course (the Gazetteer is the glossary:
+  // it points to lessons, it never houses one); the course's own address → Volume I's front page (its contents)
+  const gz = /^gazetteer\/(.+)$/.exec(s);
+  if (gz && isVolumeLessonId(gz[1])) return `${base}/courses/${VOLUME_COURSE}/${gz[1]}`;
+  if (s === `courses/${VOLUME_COURSE}`) return base;
   const course = courseIdOf(s);
   if (course === "shelf") return `${base}/routes`;
   if (course && ROUTE_COURSES.includes(course)) {
     const p = new URLSearchParams(search);
     const m = /^#step-(.+)$/.exec(String(hash || ""));
-    if (m && p.get("view") === "circle") return `${base}/gazetteer/${m[1]}`;
+    if (m && p.get("view") === "circle") return course === VOLUME_COURSE ? `${base}/courses/${VOLUME_COURSE}/${m[1]}` : `${base}/gazetteer/${m[1]}`;
     if (course === PATTERNS_ROUTE) return `${base}/courses/${PATTERNS_COURSE}`;
     return `${base}/routes/${course}${p.get("view") === "circle" ? "?view=circle" : ""}`;
   }
@@ -144,6 +151,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
       : plateView === "region" ? <AtlasRegionPage base={base} n={regionN} signedIn={signedIn}/>
       : plateView === "courses" ? <CoursesPage base={base}/>
       : plateView === "course" ? <CoursePage key={co.course} base={base} id={co.course}/>
+      : plateView === "lesson" && co.course === VOLUME_COURSE ? <VolumeLessonPage key={co.lesson} base={base} id={co.lesson} signedIn={signedIn}/>
       : plateView === "lesson" ? <LessonPage key={`${co.course}/${co.lesson}`} base={base} course={co.course} id={co.lesson} signedIn={signedIn}/>
       : plateView === "library" ? <AtlasLibraryPage base={base} signedIn={signedIn}/>
       : plateView === "gazetteer" ? <GazetteerIndexPage base={base} signedIn={signedIn}/>

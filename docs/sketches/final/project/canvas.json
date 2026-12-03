@@ -319,6 +319,16 @@
       "expand": "fill",
       "title": "The market, one band (47s) · the selection’s stats card at the top + each posting’s divided stats box at its foot, with Save · Draft",
       "is_interactive": true
+    },
+    "AtlasVolumeLesson.dc.html": {
+      "x": 15827,
+      "y": 0,
+      "w": 1280,
+      "h": 2050,
+      "page": "final",
+      "expand": "fill",
+      "is_interactive": true,
+      "title": "A Volume I lesson · the course-lesson frame for a map lesson (D210 P1) · NEW 47t, awaiting the owner’s look"
     }
   },
   "createdOnFiles": {
@@ -416,7 +426,8 @@
     "YourProfile.dc.html",
     "MarketFinder.dc.html",
     "ShortPosting.dc.html",
-    "MarketOneBand.dc.html"
+    "MarketOneBand.dc.html",
+    "AtlasVolumeLesson.dc.html"
   ],
   "pages": [
     {

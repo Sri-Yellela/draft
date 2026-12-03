@@ -260,3 +260,54 @@ export function atlasPlaces(base, compete = null) {
   return groups.filter((g) => g.links.length);
 }
 
+
+// ── ⭐ D210 P1 (47t) · A VOLUME I LESSON AS A LESSON OF ITS COURSE ──────────────────────────────────────────────────────────
+// The owner (12-02): "each lesson should be part of a course and path that completes the picture and in place is also part of a
+// bigger picture fitting together" · "shouldn't the lessons be a part of the courses?". A lesson of *From silicon to software*
+// is drawn in the course lesson's frame (the board AtlasVolumeLesson): where it is (Volume › region › lesson k of n), the
+// lessons either side, what it needs and opens (each a LESSON), its material in order, its build, the optional extras.
+const STEP_WORD = { Watch: "WATCH", Read: "READ", Try: "TRY" };
+const BUILD_KIND = new Set(["Build", "Project"]);
+/** Every lesson of the volume in order, with its region (n, roman, name) and its place in it (k of n). */
+export function volumeLessons(course) {
+  const out = [];
+  (course?.modules || []).forEach((m, mi) => {
+    const meta = REGION_META[mi] || { roman: String(m.n), kind: "net", name: null };
+    const region = { n: m.n, roman: meta.roman, kind: meta.kind, name: m.title || meta.name };
+    m.lessons.forEach((l, i) => out.push({ ...l, region, k: i + 1, of: m.lessons.length }));
+  });
+  return out;
+}
+/**
+ * One lesson → { lesson, region, k, of, prev, next, needs, opens, teaches, steps, build, deeper, outline } | null.
+ * `circle` = GET /api/learn/circle (needs / opens / teaches); `marks` = the reader's earned marks. Pure.
+ */
+export function volumeLessonOf(course, id, { circle = null, marks = {}, base = "/atlas", hrefOf = (x) => `${base}/courses/${VOLUME.course}/${x}` } = {}) {
+  const all = volumeLessons(course);
+  const i = all.findIndex((l) => l.id === id);
+  if (i < 0) return null;
+  const l = all[i], byId = new Map(all.map((x) => [x.id, x]));
+  const ref = (x) => (x ? { id: x.id, title: x.title, roman: x.region.roman, k: x.k, of: x.of, href: hrefOf(x.id), where: `Region ${x.region.roman} · lesson ${x.k}` } : null);
+  const pc = circle?.pieces?.[id] || null;
+  const links = l.links || [];
+  const steps = links.filter((x) => !x.optional && x.url && !BUILD_KIND.has(x.kind))
+    .map((x) => ({ id: x.id, word: STEP_WORD[x.type] || "READ", title: x.title, by: x.by || x.source?.name || "", kind: x.kind, url: x.url, opened: !!marks[x.id] }));
+  const b = links.find((x) => !x.optional && BUILD_KIND.has(x.kind));
+  const done = (x) => lessonState(x, marks).complete;
+  const sections = (course?.modules || []).map((m, mi) => {
+    const ls = all.filter((x) => x.region.n === m.n);
+    return { n: m.n, mark: (REGION_META[mi] || {}).roman || String(m.n), title: m.title, done: ls.filter(done).length, total: ls.length,
+      lessons: ls.map((x) => ({ id: x.id, title: x.title, done: done(x) })) };
+  });
+  return {
+    lesson: l, region: l.region, k: l.k, of: l.of,
+    prev: ref(all[i - 1]), next: ref(all[i + 1]),
+    needs: (pc?.needs || []).map((n) => ref(byId.get(n.id))).filter(Boolean),
+    opens: (pc?.opens || []).map((o) => ref(byId.get(o))).filter(Boolean),
+    teaches: (pc?.teaches || []).map((t) => ({ name: t.name || t.term, slug: t.slug || null })),
+    steps, opened: steps.filter((x) => x.opened).length,
+    build: l.build ? { id: l.build, step: l.id, title: b?.title || "Build it", brief: b?.by || "" } : null,
+    deeper: links.filter((x) => x.optional && x.url).map((x) => ({ id: x.id, word: STEP_WORD[x.type] || "READ", title: x.title, by: x.by || x.source?.name || "", url: x.url })),
+    outline: { title: VOLUME.title, total: all.length, sections },
+  };
+}
