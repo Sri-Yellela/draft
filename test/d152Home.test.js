@@ -47,8 +47,7 @@ test("d152 (1) · the grid is CSS — the deck's 390 column sticky in its track,
   assert.doesNotMatch(block, /(^|\n)\s*\.home \{/, "the classic grid is back");
   assert.match(block, /\.home__deck \{ position: sticky;[^}]*width: 390px; \}/);
   assert.match(block, /@media \(max-width: 980px\) \{\n  \.home__deck \{ position: static;/);
-  assert.match(DECK, /export const HOME_DECK_COLUMN = 390;/);
-  assert.match(DECK, /const orientation = home \? "vertical" : orientationFor\(vw\);/, "the card-shaped layout at every width");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — HOME_DECK_COLUMN and the panel's orientation went with it
   // ⭐ D152 (8) (b), changed on purpose: the report beside the card is deleted outright, not switched off on Home.
   assert.doesNotMatch(DECK, /twoPanel/, "no report beside the card inside the column");
 });

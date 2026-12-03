@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "about": "47o (owner 11-27, docs/ATLAS_WIKI_PLAN_47o.md, approved 'go ahead with the recommendations'): the hub entries, the senses of a word with several meanings, the merges and renames that make the Atlas one entry per meaning. Imported at boot by services/atlas/atlasCurated.js, idempotent; a curator's later edit in Admin wins. Definitions are draft's own plain words (no model, D190). · 47t (12-02): + 35 concept entries (and \"load balancing\" as an alias of the live Load balancer entry) — the Atlas courses' \"teaches\" words that had no page on production (GET /api/atlas/node/<slug>: 404), written by the agent in its own words (the importer tags curated definitions definition_by 'owner'). Left out on purpose: 15 that are also everyday English (requirements, latency, timeout, retry, rollback, scheduling, pointers, hashing, heartbeat, cohesion, replication, partitioning, raft, quorum, alerting) — a published concept is matched in posting text; their definitions wait in definitions-drafted.json batch 6 until each has a sense (cues) and a tested pass.",
+  "about": "47o (owner 11-27, docs/ATLAS_WIKI_PLAN_47o.md, approved 'go ahead with the recommendations'): the hub entries, the senses of a word with several meanings, the merges and renames that make the Atlas one entry per meaning. Imported at boot by services/atlas/atlasCurated.js, idempotent; a curator's later edit in Admin wins. Definitions are draft's own plain words (no model, D190). · 47t (12-02): + 35 concept entries (and \"load balancing\" as an alias of the live Load balancer entry) — the Atlas courses' \"teaches\" words that had no page on production (GET /api/atlas/node/<slug>: 404), written by the agent in its own words (the importer tags curated definitions definition_by 'owner'). · 47t (12-02, later): + the 15 that are also everyday English (requirements, latency, timeout, retry, rollback, scheduling, pointers, hashing, heartbeat, cohesion, replication, partitioning, raft, quorum, alerting) — each with a sense (its cues: linked in Atlas text only beside them) and on the posting matcher's ambiguous list (services/atlas/postingMatcher.js ATLAS_ONLY_AMBIGUOUS: a posting asks for one only when its own skills list names it). Families from shared/atlasFamilies.js.",
   "entries": [
     {
       "name": "CPU",
@@ -486,6 +486,96 @@
         "WebSocket"
       ],
       "definition": "A protocol that keeps one connection open between a browser and a server so both can send messages at any time. Chat, live dashboards and multiplayer games use it instead of repeated polling."
+    },
+    {
+      "name": "Requirements",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "The clear statement of what a system must do and how well it must do it, gathered before designing. In a design interview they are split into functional needs and limits such as scale and latency."
+    },
+    {
+      "name": "Latency",
+      "kind": "concept",
+      "family": "infra",
+      "definition": "The time a single request takes from being sent to getting its answer. It is usually reported as percentiles, because the slowest requests are what users notice."
+    },
+    {
+      "name": "Timeout",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "A limit on how long to wait for an operation before giving up on it. Timeouts stop a slow dependency from holding up everything that calls it."
+    },
+    {
+      "name": "Retry",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "Trying a failed operation again, usually after a short wait. Retries are only safe when the operation is idempotent, and they need a limit so they do not pile up."
+    },
+    {
+      "name": "Rollback",
+      "kind": "concept",
+      "family": "infra",
+      "definition": "Returning a system to its last known good version after a bad change, such as a failed deploy or migration. Being able to roll back quickly is what makes frequent releases safe."
+    },
+    {
+      "name": "Scheduling",
+      "kind": "concept",
+      "family": "systems",
+      "definition": "Deciding which task runs when, and on which resource, so work finishes in time and resources are used well. Operating systems, job queues and calendars all solve versions of it."
+    },
+    {
+      "name": "Pointers",
+      "kind": "concept",
+      "family": "systems",
+      "definition": "Values that hold the location of other data rather than the data itself. Linked lists, trees and the two-pointer technique all rely on following or moving references like these."
+    },
+    {
+      "name": "Hashing",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "Turning data of any size into a fixed-size value with a function, so the same input always gives the same output. It powers hash tables, quick equality checks and spreading data across machines."
+    },
+    {
+      "name": "Heartbeat",
+      "kind": "concept",
+      "family": "infra",
+      "definition": "A small signal a process or server sends at regular intervals to say it is still alive. When the signals stop, the rest of the system treats it as failed."
+    },
+    {
+      "name": "Cohesion",
+      "kind": "concept",
+      "family": "backend",
+      "definition": "How closely the parts inside one module belong together and serve a single purpose. High cohesion makes code easier to understand, test and change."
+    },
+    {
+      "name": "Replication",
+      "kind": "concept",
+      "family": "data",
+      "definition": "Keeping copies of the same data on several machines, so the data survives a failure and reads can be spread out. The hard part is keeping the copies in agreement."
+    },
+    {
+      "name": "Partitioning",
+      "kind": "concept",
+      "family": "data",
+      "definition": "Splitting a large dataset into smaller parts that can be stored or processed separately, by key range, by hash or by another rule. It lets a system grow past one machine."
+    },
+    {
+      "name": "Raft",
+      "kind": "concept",
+      "family": "systems",
+      "definition": "A consensus algorithm that keeps a group of servers agreeing on one ordered log, by electing a leader that replicates every entry to the others. It was designed to be easier to understand than Paxos."
+    },
+    {
+      "name": "Quorum",
+      "kind": "concept",
+      "family": "systems",
+      "definition": "The minimum number of replicas that must agree for a read or write to count. Choosing read and write quorums that overlap keeps replicated data consistent."
+    },
+    {
+      "name": "Alerting",
+      "kind": "concept",
+      "family": "infra",
+      "definition": "Sending a person a notice when a monitored measure crosses a set limit, so a problem is looked at before users feel it. Good alerts fire on symptoms people notice, not on every small blip."
     }
   ],
   "senses": [
@@ -576,6 +666,259 @@
         "5s",
         "value stream",
         "process improvement"
+      ]
+    },
+    {
+      "slug": "requirements",
+      "word": "requirements",
+      "cues": [
+        "functional",
+        "non-functional",
+        "system design",
+        "design interview",
+        "scale",
+        "latency",
+        "throughput",
+        "sla",
+        "constraints",
+        "capacity"
+      ]
+    },
+    {
+      "slug": "latency",
+      "word": "latency",
+      "cues": [
+        "p50",
+        "p95",
+        "p99",
+        "percentile",
+        "percentiles",
+        "milliseconds",
+        "ms",
+        "throughput",
+        "request",
+        "requests",
+        "network",
+        "cache",
+        "tail latency"
+      ]
+    },
+    {
+      "slug": "timeout",
+      "word": "timeout",
+      "cues": [
+        "request",
+        "requests",
+        "rpc",
+        "http",
+        "connection",
+        "retry",
+        "retries",
+        "circuit breaker",
+        "dependency",
+        "socket",
+        "deadline"
+      ]
+    },
+    {
+      "slug": "retry",
+      "word": "retry",
+      "cues": [
+        "backoff",
+        "exponential backoff",
+        "idempotent",
+        "idempotency",
+        "jitter",
+        "request",
+        "timeout",
+        "failed request",
+        "rpc",
+        "queue"
+      ]
+    },
+    {
+      "slug": "rollback",
+      "word": "rollback",
+      "cues": [
+        "deploy",
+        "deployment",
+        "release",
+        "migration",
+        "canary",
+        "blue-green",
+        "version",
+        "ci/cd",
+        "transaction",
+        "database"
+      ]
+    },
+    {
+      "slug": "scheduling",
+      "word": "scheduling",
+      "cues": [
+        "cpu",
+        "scheduler",
+        "process",
+        "processes",
+        "thread",
+        "threads",
+        "operating system",
+        "job queue",
+        "cron",
+        "kubernetes",
+        "round robin"
+      ]
+    },
+    {
+      "slug": "pointers",
+      "word": "pointers",
+      "cues": [
+        "linked list",
+        "array",
+        "memory",
+        "c++",
+        "two-pointer",
+        "two pointers",
+        "reference",
+        "references",
+        "null",
+        "dereference"
+      ]
+    },
+    {
+      "slug": "hashing",
+      "word": "hashing",
+      "cues": [
+        "hash table",
+        "hash function",
+        "hash map",
+        "consistent hashing",
+        "sha",
+        "md5",
+        "bucket",
+        "buckets",
+        "collision",
+        "collisions",
+        "key"
+      ]
+    },
+    {
+      "slug": "heartbeat",
+      "word": "heartbeat",
+      "cues": [
+        "node",
+        "nodes",
+        "cluster",
+        "server",
+        "servers",
+        "leader",
+        "failure detection",
+        "health check",
+        "replica",
+        "timeout",
+        "interval"
+      ]
+    },
+    {
+      "slug": "cohesion",
+      "word": "cohesion",
+      "cues": [
+        "coupling",
+        "module",
+        "modules",
+        "class",
+        "classes",
+        "solid",
+        "refactoring",
+        "single responsibility",
+        "design pattern",
+        "codebase"
+      ]
+    },
+    {
+      "slug": "replication",
+      "word": "replication",
+      "cues": [
+        "database",
+        "replica",
+        "replicas",
+        "leader",
+        "follower",
+        "primary",
+        "secondary",
+        "failover",
+        "consistency",
+        "shard",
+        "postgres",
+        "mysql"
+      ]
+    },
+    {
+      "slug": "partitioning",
+      "word": "partitioning",
+      "cues": [
+        "shard",
+        "sharding",
+        "partition key",
+        "database",
+        "table",
+        "tables",
+        "kafka",
+        "dataset",
+        "hash",
+        "range",
+        "node",
+        "nodes"
+      ]
+    },
+    {
+      "slug": "raft",
+      "word": "Raft",
+      "cues": [
+        "consensus",
+        "paxos",
+        "leader election",
+        "log",
+        "replicated log",
+        "etcd",
+        "distributed",
+        "cluster",
+        "quorum",
+        "followers"
+      ]
+    },
+    {
+      "slug": "quorum",
+      "word": "quorum",
+      "cues": [
+        "replica",
+        "replicas",
+        "read quorum",
+        "write quorum",
+        "consensus",
+        "distributed",
+        "cassandra",
+        "dynamo",
+        "consistency",
+        "raft",
+        "paxos"
+      ]
+    },
+    {
+      "slug": "alerting",
+      "word": "alerting",
+      "cues": [
+        "monitoring",
+        "on-call",
+        "pagerduty",
+        "prometheus",
+        "grafana",
+        "metrics",
+        "slo",
+        "sli",
+        "incident",
+        "observability",
+        "dashboards"
       ]
     }
   ],

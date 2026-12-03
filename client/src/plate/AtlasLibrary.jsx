@@ -4,6 +4,7 @@
 // EMPTY DRAWER that says so. The board's markup in plate classes (plate/atlasPlate.css).
 import { RegionEmblem } from "./Drawings.jsx";
 import "./atlasPlate.css";
+import { InView } from "./windowing.js";   // ⭐ D208 L3 (47t): the third region's videos on draw as they near the screen
 
 const plain = (e) => !(e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey);
 const CAT_ICONS = {
@@ -174,9 +175,9 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
         {chipRow}
         <div className="pl-at-lview at-in">
           <CollectionHead kicker="Videos" title="Short videos, by region" aside={<span className="pl-at-lhead__note">Each video opens on its own site. Opening it from here counts toward its lesson.</span>}/>
-          {regions.filter((r) => mod === "all" || r.roman === mod).map((r) => {
+          {regions.filter((r) => mod === "all" || r.roman === mod).map((r, ri) => {
             const notes = shown.filter((x) => x.region.roman === r.roman);
-            return (
+            const drawer = (
               <NotesDrawer key={r.roman} region={r} count={notes.length}>
                 {notes.map((x, i) => (
                   <LibraryNote key={x.id} region={r} code={`${r.roman}.${i + 1}`} kicker={x.kind} pre={x.lesson.title} title={x.title} creator={x.by}
@@ -184,6 +185,7 @@ export function LibraryShelfView({ status, onRetry, cat, view, items = [], mod =
                 ))}
               </NotesDrawer>
             );
+            return ri < 2 ? drawer : <InView key={r.roman} minHeight={300}>{drawer}</InView>;
           })}
         </div>
       </main>

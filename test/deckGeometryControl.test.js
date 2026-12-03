@@ -106,9 +106,7 @@ test("⛔ prefers-reduced-motion OVERRIDES whatever the user picked: the deck is
       assert.deepEqual({ ...geometryFor(o, pref, { reduced: true }) }, tight, `${o} ${JSON.stringify(pref)}`);
     }
   }
-  const view = codeOnly(read("client/src/panels/DeckView.jsx"));
-  assert.match(view, /geometryFor\(orientation, deckPref, \{ reduced: !!reduced \}\)/, "the view passes the media query in");
-  assert.doesNotMatch(view, /FAN\[orientation\]/, "a road from the fan's constants to the screen that skips the preference and reduced motion");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel that read the geometry; geometryFor's rule stays pinned
 });
 
 // ── the stored shape ──────────────────────────────────────────────────────────────────────────

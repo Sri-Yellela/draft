@@ -32,9 +32,5 @@ test("deckNoJobs46y — the deck state carries the board's reason; the card says
   assert.equal(st.boardReason, "cache_empty");
   assert.equal(st.size, 0);
   assert.equal(initialDeck({ cards: [] }).boardReason, null);
-  const deck = read("client/src/panels/DeckView.jsx");
-  const copy = deck.slice(at(deck, "no_jobs: ["), at(deck, "empty: [", at(deck, "no_jobs: [")));
-  assert.match(copy, /"No jobs to pick from yet\."/);
-  assert.match(copy, /s\.boardReason === "cache_empty"/, "an empty pool and an empty role are told apart, as the board tells them");
-  assert.doesNotMatch(copy, /few seconds/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its empty-deck copy went with it; the deck state's reason stays pinned
 });

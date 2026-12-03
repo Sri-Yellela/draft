@@ -29,9 +29,7 @@ test("the route accepts only 'dealt', 'ats' and 'best', defaults to dealt, and l
 // ⭐ D149 (owner 11-03) changed this on purpose: the choice moved off the deck page into Settings → Customise (the deck
 // shows only the card); the deck still asks the server for the chosen order.
 test("the order is chosen on Customise (Best bets | Dealt | ATS match) and the deck asks the server for it", () => {
-  const deck = fs.readFileSync("client/src/panels/DeckView.jsx", "utf8");
-  assert.match(deck, /\/api\/draft\/today\?date=\$\{encodeURIComponent\(localDate\(\)\)\}&order=\$\{deckOrder\}/);
-  assert.match(deck, /const \[deckOrder\] = useState\(readDeckOrder\);/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel that asked for the order; Customise stays
   const page = fs.readFileSync("client/src/panels/CustomisePanel.jsx", "utf8");
   assert.match(page, /<RadioCards label="Deck order" name="deck-order" value=\{order\} onChange=\{onOrder\}/);
   assert.deepEqual(DECK_ORDERS_UI(), ["best", "dealt", "ats"]);   // D152 (3): best bets first, the default

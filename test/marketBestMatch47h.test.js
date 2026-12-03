@@ -21,8 +21,4 @@ test("47h · bestOfDeck: best bets' top undecided card, the ticket's figure; not
   assert.equal(bestOfDeck([card("a", 70, 60, { decision: "drafted" })]), null);
 });
 
-test("47h · DeckView publishes it on the plate market; App's hero reads it", () => {
-  const dv = read("client/src/panels/DeckView.jsx");
-  assert.match(dv, /useEffect\(\(\) => \{ if \(home && plateMarket\) publishBestCard\(bestOfDeck\(s\.cards\)\); \}, \[home, plateMarket, s\.cards\]\);/);
-  // ⛔ cdx-05 (changed on purpose): "the signed-in map reads the best deck card" retired — owner 11-29
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — it was the one publisher of the best card

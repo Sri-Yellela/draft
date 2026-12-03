@@ -137,8 +137,7 @@ test("the client: Messages with Requests and job cards, Send from the deck (only
   const picker = fs.readFileSync("client/src/components/SendJobPicker.jsx", "utf8");
   assert.ok(picker.includes("export const boardIdOf = (path) =>"), "the job id from its public page");
   assert.match(picker, /Copy public link/);
-  const deck = fs.readFileSync("client/src/panels/DeckView.jsx", "utf8");
-  assert.match(deck, /if \(networkOn && top\?\.job\) \{ setPicking/, "Send opens the picker only while the network is on");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its Send button went with it; the picker itself stays pinned
   assert.match(fs.readFileSync("client/src/panels/adminNetwork.jsx", "utf8"), /function ReportsQueue\(\)/);
   assert.match(fs.readFileSync("routes/network.js", "utf8"), /unread = myThreads\(db, box, req\.user\.id\)\.unread/);
   void boardIdOf;

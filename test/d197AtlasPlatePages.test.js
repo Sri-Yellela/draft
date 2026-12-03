@@ -149,7 +149,8 @@ test("⛔ D200 Rule 2 · every mark answers on Atlas's three pages", () => {
   assert.match(region, /<a className="pl-at-waypoint" href=\{waypoint\.href\}/);
   assert.match(region, /<button type="button" className="pl-at-mk"/);
   assert.match(region, /<a className="pl-at-pcard__open" href=\{c\.href\}/);
-  assert.match(region, /<button key=\{p\.id\} type="button" className="pl-at-index__row" role="row" onClick=\{\(\) => onOpen\(p\.id\)\}/);
+  // ⛔ owner 12-02 (47t, moved on purpose: "this is the kind of loop we need to avoid"): a row opens the lesson, not the terrain
+  assert.match(region, /<a key=\{p\.id\} className="pl-at-index__row" role="row" href=\{card\?\.\(p\)\?\.href\}/);
   assert.match(region, /<a className="pl-at-ichange" href=/);
   // the Library: collections and chips are buttons, every resource opens, every catalogue card's button goes to its lesson
   assert.match(lib, /<button key=\{c\.id\} type="button" className="pl-at-lcat"/);

@@ -60,7 +60,7 @@ export const MODULES = Object.freeze({
   // plate/plate.css is the library's look, worn by the library's files and the gallery only; P1–P5's pages join as members.
   plate: { why: "D196's plate component library and its gallery (F3 / F4)", css: ["plate/plate.css", "plate/sheets.css" /* 47h: the ledger + the survey sheet */, "plate/atlasPlate.css" /* 47h: Atlas */, "plate/person.css" /* 47j (w2-person): the person's pieces */, "plate/practicePlate.css" /* 47m (lane practice): the Proving ground, the Logbook, the Today card, Ask draft's route */, "plate/gazetteer.css" /* 47m (gaz): the Gazetteer + routes */, "plate/playgroundPlate.css" /* 47q: the Playground */, "plate/coursePlate.css" /* 47q D204: Atlas courses */, "plate/profileSheet.css" /* 47q cdx-06: Your profile as one sheet */, "plate/personPages.css" /* 47m (lane person): the person's pages — passport, settings, setting out, sign-in, bearings, voyage */],
     members: ["App.jsx", "main.jsx" /* 47k: the root error boundary, the last net under every page */, "plate/PlateRoot.jsx", "plate/PlateState.jsx", "plate/AreaErrorBoundary.jsx", "plate/areaFault.js" /* 47k: each area's error boundary in the shell + its pure chunk-error / reload guard */, "plate/Shell.jsx", "plate/Marks.jsx", "plate/Plates.jsx", "plate/Tickets.jsx",
-      "plate/Cards.jsx", "plate/Lists.jsx", "plate/Drawings.jsx", "plate/icons.jsx", "plate/motion.js", "plate/registry.js", "plate/fonts.js",
+      "plate/Cards.jsx", "plate/Lists.jsx", "plate/Drawings.jsx", "plate/icons.jsx", "plate/motion.js", "plate/windowing.js" /* D208 L3 + L4 (47t): draw only what is near the screen */, "plate/registry.js", "plate/fonts.js",
       "plate/drawings/index.js", "plate/fixtures.jsx", "pages/dev/PlateGallery.jsx",
       "pages/dev/platePages/index.js" /* D197 Wave 2 · M3: the page mocks (`/dev/plate?page=<id>`); each mock file joins here */,
       "pages/dev/platePages/Dispatches.jsx", "pages/dev/platePages/ExtensionPanel.jsx", "pages/dev/platePages/Admin.jsx" /* 47j w2-outside: #18 / #19 / #21 */,
@@ -78,7 +78,7 @@ export const MODULES = Object.freeze({
       "plate/MarketControls.jsx", "plate/MarketPager.jsx", "plate/MarketMap.jsx", "plate/MarketFinderMap.jsx", "plate/marketLod.js" /* D204: the map's levels of detail */, "plate/MarkPopover.jsx" /* D199 / D200 (47h): the market rebuilt */,
       // ⛔ 47j w1-market (D197 Wave 1 #2): the cartouche's panels (a word's options, the sort's menu), its search field, Import a
       // job and the deck's first upload are drawn as plate pieces (MarketPanel, .pl-mk-*) — they wear plate.css, so they join
-      "components/WordPanel.jsx", "components/SortPanel.jsx", "components/BoardBar.jsx", "components/StartFromResume.jsx", "components/ExtensionPrompt.jsx",
+      "components/WordPanel.jsx", "components/SortPanel.jsx", "components/BoardBar.jsx", "components/ExtensionPrompt.jsx",
       "components/DecisionToast.jsx" /* 47j w1-market round 2: the toast is a plate card on both its mounts (deck, Index) */,
       "components/UsbSuggest.jsx" /* 47m: the search suggest is a plate card (.pl-suggest) on /jobs, the market and the dock */,
       "plate/explainer/Explainer.jsx", "plate/explainer/explainerModel.js" /* D198 E1: the explainer engine */,
@@ -292,7 +292,6 @@ export const SHARED = Object.freeze({
   "components/DraftHouse.css":          { what: "Draft House's look", owner: "panels/AutoApplyPanel.jsx" },
   "components/ApplicationHistory.jsx":  { what: "The Table's history view (D15) — the full sheet's History; its CSV import is the tracker's header Import (D146)", module: "draftHouse" },
   "components/RefineJobProfile.jsx":   { what: "'Refine your job profile' — a profile made from a résumé opens the same wizard, everything filled (D112 e2); profiles and the profile panel" },
-  "components/StartFromResume.jsx":    { what: "the first screen of a new account — one résumé upload sets up the first job profile (A104); the deck (A214: the board beside it no longer repeats it)" },
   "components/ProfileSections.jsx":    { what: "Profile in sections + Application defaults — what the fill reads for eligibility and self-ID (D101)" },
   "components/ApplicationInbox.jsx":    { what: "The Table's Inbox — replies from job sites, forwarded or read through a Gmail connection, filed by rule (D103, D112)", module: "draftHouse" },
   "components/ApplicationHistory.css":  { what: "its look", owner: "components/ApplicationHistory.jsx" },
@@ -332,7 +331,6 @@ export const SHARED = Object.freeze({
   "lib/companyBrief.js":                { what: "D199 C6 / D200 Rule 2 · a company in brief (filings, hiring trend, open roles, its stack with your marks) from the survey sheet's own answer — the market's popovers and field card" },
   "lib/boardViewCache.js":              { what: "the board's view cache (D45)" },
   "lib/deckState.js":                   { what: "the deck's reducer" },
-  "lib/deckWheel.js":                   { what: "the deck gesture — one flick turns one card (D168); Home's deck and Atlas's lesson deck (D178-3)" },
   "lib/deckCardFacts.js":               { what: "what the deck card says and where — collapsed, hover, Why this job (D145); one function, nothing said twice" },
   "lib/deckOrder.js":                   { what: "the deck's order (dealt | ATS match) — the deck's control and Customise read one store (D93)" },
   "lib/draftHouseExceptions.js":        { what: "Draft House's exceptions" },

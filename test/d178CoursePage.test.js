@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { courseOf } from "../services/learn/learnCourse.js";
 import { halfRingLayout, HALF, lessonState, lessonStateLine, courseProgress } from "../client/src/pages/atlas/libraryModel.js";
-import { deckWheelHandler, WHEEL_STEP } from "../client/src/lib/deckWheel.js";
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — lib/deckWheel.js deleted (this file imported it unused)
 
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 const course = courseOf(JSON.parse(fs.readFileSync("content/learn/silicon-to-software.json", "utf8")), { sources: [] });

@@ -5,7 +5,9 @@
 //            the market's political map draws borders (D200, test/d200AtlasMapNoBorders) — every closed line here is a
 //            contour (data-contour), every band an elevation (data-elevation).
 //   Route    the region as a transit line: stops in stage colours on an ink casing, ⇄ interchanges into other regions.
-//   Index    the region's gazetteer: grid, place, elevation, checks, field notes, status — a row opens it on the terrain.
+//   Index    the region's gazetteer: grid, place, elevation, checks, field notes, status — a row opens the LESSON.
+// ⛔ owner 12-02 (47t, "this is the kind of loop we need to avoid"): a stop on the route and a row in the index open the lesson
+// itself (card(place).href) — never back to the terrain to find it again.
 // The board's markup in plate classes (plate/atlasPlate.css); the data is the page's (pages/atlas/AtlasVolume.jsx) or the
 // F5 fixture's (the board's own).
 import { useEffect, useRef, useState } from "react";
@@ -192,7 +194,7 @@ function Terrain({ places = [], trails = [], selected, onSelect, card, uid = "at
 }
 
 /** The route line: the places in order as stops, 8 to a row, snaking; ⇄ interchanges into other regions. */
-function Route({ roman, places = [], onInterchange, interchangeHref }) {
+function Route({ roman, places = [], card, onInterchange, interchangeHref }) {
   const per = 8, rows = Math.max(1, Math.ceil(places.length / per));
   const stops = places.map((p, i) => {
     const r = Math.floor(i / per), k = i % per;
@@ -223,11 +225,13 @@ function Route({ roman, places = [], onInterchange, interchangeHref }) {
           </svg>
           {stops.map((p) => {
             const size = p.state === "next" || p.summit ? 34 : 26;
+            const c = card ? card(p) : null;
+            const open = (e) => { if (c?.onOpen && plain(e)) { e.preventDefault(); c.onOpen(); } };
             return (
               <li key={p.id} className="pl-at-stop" style={{ left: p.x, top: p.y }} data-s={p.state} aria-current={p.state === "next" ? "step" : undefined}>
-                <span className="pl-at-stop__dot" aria-hidden="true" style={{ width: size, height: size, borderRadius: "50%" }}>{p.state === "lit" ? "✓" : p.summit ? "▲" : ""}</span>
+                <a className="pl-at-stop__dot" href={c?.href} onClick={open} tabIndex={-1} aria-hidden="true" style={{ width: size, height: size, borderRadius: "50%" }}>{p.state === "lit" ? "✓" : p.summit ? "▲" : ""}</a>
                 <span className="pl-at-stop__label">
-                  <span className="pl-at-stop__name">{p.name}</span>
+                  <a className="pl-at-stop__name" href={c?.href} onClick={open} data-stop-open="">{p.name}</a>
                   <span className="pl-at-stop__count">{p.checks.done}/{p.checks.total}</span>
                   {p.interchange ? (
                     <a className="pl-at-ichange" href={interchangeHref?.(p.interchange)} data-region={p.interchange.region}
@@ -245,8 +249,8 @@ function Route({ roman, places = [], onInterchange, interchangeHref }) {
 }
 
 const GZ_STATUS = { lit: "lit", next: "next", open: "open", later: "later" };
-/** The index: the region's gazetteer — find a place, a row opens it on the terrain. */
-function Index({ roman, places = [], statusWord, onOpen }) {
+/** The index: the region's gazetteer — find a lesson, a row opens it. */
+function Index({ roman, places = [], statusWord, card }) {
   const [q, setQ] = useState("");
   const rows = [...places].sort((a, b) => (a.grid < b.grid ? -1 : 1)).filter((p) => !q || p.name.toLowerCase().includes(q.toLowerCase()));
   return (
@@ -265,14 +269,15 @@ function Index({ roman, places = [], statusWord, onOpen }) {
             {["Square", "Lesson", "Stage", "Questions", "Videos", "Status"].map((h) => <span key={h} role="columnheader">{h}</span>)}
           </div>
           {rows.map((p) => (
-            <button key={p.id} type="button" className="pl-at-index__row" role="row" onClick={() => onOpen(p.id)} data-place={p.id}>
+            <a key={p.id} className="pl-at-index__row" role="row" href={card?.(p)?.href} data-place={p.id}
+              onClick={(e) => { const c = card?.(p); if (c?.onOpen && plain(e)) { e.preventDefault(); c.onOpen(); } }}>
               <span role="cell" className="pl-at-index__grid">{p.grid}</span>
               <span role="cell" className="pl-at-index__name">{p.name}</span>
               <span role="cell" className="pl-at-index__stage"><span className="pl-at-index__sw" style={{ background: STAGE_COLOUR[p.stage] }}/>{STAGE_LABEL[p.stage]}</span>
               <span role="cell" className="pl-at-sqs pl-at-sqs--nowrap">{p.checks.squares.map((on, i) => <span key={i} className="pl-at-sq pl-at-sq--13" data-s={on ? "lit" : undefined}/>)}</span>
               <span role="cell" className="pl-at-index__notes">{p.notesLabel ?? (p.notes ? `${p.notes} video${p.notes === 1 ? "" : "s"}` : "—")}</span>
               <span role="cell" className="pl-at-stag" data-s={GZ_STATUS[p.state]}>{statusWord[p.state]}</span>
-            </button>
+            </a>
           ))}
         </div>
       </div>
@@ -306,8 +311,8 @@ export function RegionViews({ views = [], view = "terrain", onView, roman, place
       </div>
       <div className="pl-at-panel" id="pl-at-tabpanel" role="tabpanel" aria-labelledby={`pl-at-tab-${view}`}>
         {view === "terrain" ? <Terrain places={places} trails={trails} selected={sel} onSelect={setSel} card={card}/> : null}
-        {view === "route" ? <Route roman={roman} places={places} onInterchange={onInterchange} interchangeHref={interchangeHref}/> : null}
-        {view === "index" ? <Index roman={roman} places={places} statusWord={statusWord} onOpen={(id) => { setSel(id); onView("terrain"); }}/> : null}
+        {view === "route" ? <Route roman={roman} places={places} card={card} onInterchange={onInterchange} interchangeHref={interchangeHref}/> : null}
+        {view === "index" ? <Index roman={roman} places={places} statusWord={statusWord} card={card}/> : null}
       </div>
     </div>
   );

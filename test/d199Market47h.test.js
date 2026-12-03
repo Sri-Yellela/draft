@@ -277,9 +277,7 @@ test("D199 C3 · d199DeckPagesBoardList — the deck deals the board's page (not
   assert.equal(deckPagePosition({ index: 24, page: 1, pageSize: 50, total: 11247 }), "25 OF 11,247 · PAGE 1");
   assert.equal(deckPagePosition({ index: 0, page: 2, pageSize: 50, total: 11247 }), "51 OF 11,247 · PAGE 2");
   const dv = read("client/src/panels/DeckView.jsx");
-  assert.match(dv, /useEffect\(\(\) => \{ if \(!plateDeck\) fetchDeck\(\); \}, \[fetchDeck, plateDeck\]\);/, "no daily deal on the plate market");
-  assert.match(dv, /initialDeck\(\{ date: localDate\(\), cards: boardPageCards\(pager\.jobs\)/);
-  assert.match(dv, /data-deck-next-page=""/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its board-page deal went with it; the pure helpers stay pinned above
 });
 
 test("D199 C8 · d199IndexBubblePushesLeft — the actions cell grows in the row's flow; the title gives way; no ✱; ★ before a saved title", async () => {
@@ -350,7 +348,7 @@ test("D200 Rule 3 · d200HeaderOneLine — a mono kicker, 'Openings for you', on
 
 test("D199 C7 (47h) · the deck's card, an Index row and the field card's link open the opening sheet; a direct link can still decide", () => {
   const dv = read("client/src/panels/DeckView.jsx");
-  assert.match(dv, /if \(!cur \|\| cur\.decision\) return;\n\s*navigate\(openingSheetHref\(cur\.job\.id\)\);/);   // 47m: the deck-slot posting is deleted — the sheet always
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its card press went with it; the Index row and the field card stay
   assert.doesNotMatch(dv, /openPostingOnDeck|POSTING_ON_DECK_EVENT|DECK_POST_SLOT_ID/);
   const jp = read("client/src/panels/JobsPanel.jsx");
   assert.match(jp, /onOpen=\{\(job\) => navigateSheet\(job\)\}/);

@@ -100,8 +100,7 @@ test("D136 · fit is required — a posting not scored yet is never ranked on fr
   assert.equal(r.unscored, 1);
   const none = await bestBetsFor(db, { userId: 1, fetchBoardPage: page([{ id: "fresh-unscored" }]), now: NOW });
   assert.equal(none.reason, "scoring", "nothing scored yet is said, not ranked");
-  // D152 (3): the deck says so while a new résumé's matches are scored (DeckView's scoring state).
-  assert.match(read("client/src/panels/DeckView.jsx"), /Your best matches will be here in a few seconds/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its scoring state went with it; the server's reason stays pinned
   // picks: an unscored candidate's best bet is null, so the ATS order decides (choosePicks reads Number.isFinite)
   assert.equal(bestBetOf({ hoursSinceFirstSeen: 1 }).score, null);
 });

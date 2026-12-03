@@ -49,10 +49,7 @@ test("priming happens only for a profile with NOTHING scored (a ranked board som
 test("the deck says SCORING, not empty, while a new profile's scores land — and asks again", () => {
   const server = read("server.js");
   assert.match(server, /if \(scoredSoFar < 30\) \{ scheduleBoardFit\(req\.user\.id, "deck", profile\); return res\.json\(\{ \.\.\.deck, reason: "scoring" \}\); \}/);
-  const deck = read("client/src/panels/DeckView.jsx");
-  assert.match(deck, /if \(deck\.reason === "scoring" && scoringTries\.current < 45\) \{/);
-  assert.match(deck, /setTimeout\(\(\) => fetchDeck\(\), 4000\);/);
-  assert.match(deck, /Your best matches will be here in a few seconds/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its scoring state went with it; the server's answer stays pinned
 });
 
 test("migration 208 indexes lca_employer_periods.employer_name, byte-identical in both runners", () => {

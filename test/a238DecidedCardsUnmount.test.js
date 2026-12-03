@@ -18,8 +18,8 @@ const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 
 test("A238: FanCard's inner content (the drag element and its MeasureLayout) is cut off from the card's presence", () => {
   const src = read("client/src/panels/DeckView.jsx");
-  assert.match(src, /import \{ AnimatePresence, MotionConfig, PresenceContext, motion,/);
-  const card = src.slice(at(src, "function FanCard("), at(src, "function leaveFor("));
+  assert.match(src, /import \{ AnimatePresence, PresenceContext, motion,/);   // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted (MotionConfig left with it)
+  const card = src.slice(at(src, "function FanCard("), at(src, "function PlatePosRow("));
   assert.ok(card.length > 0, "FanCard is still in DeckView.jsx");
   const open = card.indexOf("<PresenceContext.Provider value={null}>"), close = card.indexOf("</PresenceContext.Provider>");
   const drag = card.indexOf('drag={isFront && !expanded ? "x" : false}');
@@ -29,17 +29,4 @@ test("A238: FanCard's inner content (the drag element and its MeasureLayout) is 
   assert.doesNotMatch(card.slice(open, close), /\bexit=/, "nothing inside the card plays an exit of its own");
 });
 
-test("A238 (real Chrome, the plate market): each decision takes one card out of the stage, and none lingers invisible", { timeout: 300000 }, (t) => {
-  const out = fidelityProbe("a238");
-  if (out.skipped) { t.skip(out.skipped); return; }
-  const d = out.desktop;
-  // 47i: since 47h the plate deck pages the BOARD (D199 C3) — the stage holds the board page's cards (HOME156: 14), not
-  // the day's ten; what A238 is about is the count falling by one per decision, below
-  assert.ok(d.before >= 4, `the deck dealt enough cards for three decisions (${d.before})`);
-  d.steps.forEach((s, i) => {
-    assert.notEqual(s.now, s.was, `${s.act} decided the card`);
-    assert.equal(s.mounted, d.before - (i + 1), `after ${i + 1} decision(s) the stage holds ${d.before - (i + 1)} cards`);
-    assert.equal(s.ghosts, 0, `${s.act}: no invisible card at offset 0 in the stage`);
-    assert.equal(s.docGhosts, 0, `${s.act}: none anywhere on the page`);
-  });
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its real-Chrome walk drove that panel's decisions on the market, where no deck is mounted; FanCard's own cut-off stays pinned above

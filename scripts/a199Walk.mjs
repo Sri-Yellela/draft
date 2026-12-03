@@ -93,17 +93,27 @@ try {
   await page.evaluateOnNewDocument(() => { try { localStorage.setItem("draft:extension-prompt-seen", "1"); } catch {} });
   // ⛔ 47j R3 (changed on purpose): the classic tracker (?plate=0) is DELETED — Home is the ledger. Its 01 · Needs you shows the
   // front held application's questions in place, with an "Ask draft" link that opens the same thread (AskDraftThread).
+  // ⛔ 47t (moved on purpose): Home's separate 01 · Needs you is gone (owner 12-02: "the answers box at the top should replace the
+  // design inside each applications answer now button") — the held row's own answers box ([data-row-answers]) asks in place, so
+  // the walk opens the Halcyon row first
+  const openRow = async () => {
+    if (await page.$("[data-row-answers]")) return;
+    await page.waitForSelector(".pl-lg-bub", { timeout: 30000 }).catch(() => {});
+    await page.$$eval(".pl-lg-bub", (b) => b.find((x) => /Halcyon/.test(x.textContent))?.click()).catch(() => {});
+  };
   const openFromLedger = async () => {
-    await page.waitForSelector('[data-home-needs] [data-action="open-questions-thread"]', { timeout: 30000 }).catch(() => {});
+    await openRow();
+    await page.waitForSelector('[data-row-answers] [data-action="open-questions-thread"]', { timeout: 30000 }).catch(() => {});
     // a DOM click: the open Ask draft card floats over the page and can sit on top of the link at 1440 × 900
-    await page.$eval('[data-home-needs] [data-action="open-questions-thread"]', el => el.click()).catch(() => {});
+    await page.$eval('[data-row-answers] [data-action="open-questions-thread"]', el => el.click()).catch(() => {});
   };
   await page.goto(`${vite.url}/app/auto-apply`, { waitUntil: "networkidle2", timeout: 90000 }).catch(() => {});
-  await page.waitForSelector("[data-home-needs]", { timeout: 30000 }).catch(() => {});
+  await openRow();
+  await page.waitForSelector("[data-row-answers]", { timeout: 30000 }).catch(() => {});
   await sleep(600);
-  const needs = await page.$eval("[data-home-needs]", el => el.textContent).catch(() => "");
+  const needs = await page.$eval("[data-row-answers]", el => el.textContent).catch(() => "");
   check("1 the ledger's Needs you shows the held application's question", /authorized/.test(needs), needs.slice(0, 200));
-  check("1 …and offers its questions in Ask draft", !!(await page.$('[data-home-needs] [data-action="open-questions-thread"]')));
+  check("1 …and offers its questions in Ask draft", !!(await page.$('[data-row-answers] [data-action="open-questions-thread"]')));
   // 1 · Ask draft → its thread opens
   await openFromLedger();
   await page.waitForSelector('[data-ask-thread="a199-h"]', { timeout: 10000 }).catch(() => {});
@@ -139,15 +149,15 @@ try {
   check("3 the thread says it was saved", !!(await page.$('[data-ask-saved="true"]')));
   // 4 · the re-run came back with questions (a new held run) — the ledger refreshes; its Ask draft opens a NEW thread (A210)
   // the ledger shows the row running (no Ask draft link), then the NEW held run's questions — only then is its link the new run's
-  await page.waitForFunction(() => !document.querySelector('[data-home-needs] [data-action="open-questions-thread"]'), { timeout: 15000 }).catch(() => {});
-  await page.waitForFunction(() => !!document.querySelector('[data-home-needs] [data-action="open-questions-thread"]'), { timeout: 25000 }).catch(() => {});
+  await page.waitForFunction(() => !document.querySelector('[data-row-answers] [data-action="open-questions-thread"]'), { timeout: 15000 }).catch(() => {});
+  await page.waitForFunction(() => !!document.querySelector('[data-row-answers] [data-action="open-questions-thread"]'), { timeout: 25000 }).catch(() => {});
   await sleep(300);
   await openFromLedger();
   await page.waitForFunction(() => !document.querySelector('[data-ask-saved="true"]') && !!document.querySelector('[data-ask-thread="a199-h"] [data-ask-turn="current"]'), { timeout: 25000 }).catch(() => {});
   const reopened = await page.$('[data-ask-thread="a199-h"] [data-ask-turn="current"]');
   check("4 a Run again with questions opens a new thread", !!reopened && /authorized/.test(await q()), await q());
   // 5 · the ledger answers in place too (the classic "answer here instead" is the ledger's own stepper)
-  check("5 the ledger's Needs you still asks the question in place", /authorized/.test(await page.$eval("[data-home-needs]", el => el.textContent).catch(() => "")));
+  check("5 the ledger's Needs you still asks the question in place", /authorized/.test(await page.$eval("[data-row-answers]", el => el.textContent).catch(() => "")));
   check("no page errors", errors.length === 0, errors.join(" | "));
 } finally {
   await browser.close();

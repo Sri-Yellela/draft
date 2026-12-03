@@ -55,10 +55,21 @@ export const POSTING_MATCH = Object.freeze({
 // ⛔ The scorer's rule for words that are also English (packages/ats-scorer/src/scorer.js AMBIGUOUS_SKILL_WORDS — not
 // exported by the package, so mirrored here; "can" added: the embedded registry's CAN bus): such a term counts for a
 // posting only when the posting's own skills list names it. "Trust the reader, not the substring."
+// ⭐ 47t (12-02) · ATLAS-ONLY ambiguous words: Atlas concepts that are also everyday English ("the latency of the
+// response", "a retry", "the requirements of the role"), published with sense cues (content/atlas/curated-wiki-v1.json).
+// A posting asks for one only when its own skills list names it. NOT in the scorer's list on purpose: none of them is in the
+// scorer's vocabulary (packages/ats-scorer/src/vocabulary.js — measured 12-02, 0 of 15), so the scorer can never admit
+// them and adding them there would change no score — only its version, which re-scores the whole board (atsBasisHash).
+// Normalised terms (atlasStore termOf): "requirement", "pointer". test/atlasHeld15Ambiguous47t.test.js pins it.
+export const ATLAS_ONLY_AMBIGUOUS = Object.freeze([
+  "requirement", "latency", "timeout", "retry", "rollback", "scheduling", "pointer", "hashing", "heartbeat", "cohesion",
+  "replication", "partitioning", "raft", "quorum", "alerting",
+]);
 export const AMBIGUOUS_TERMS = new Set([
   "go", "r", "c", "swift", "rust", "dart", "ruby", "scratch", "processing", "spring", "struts",
   "unity", "shell", "bash", "spark", "hive", "pig", "storm", "flink", "beam", "arrow", "can",
   "safe",   // 47i (A122's check): the scorer's 47c addition (CSI's SAFE from "keep our members safe"), never mirrored here
+  ...ATLAS_ONLY_AMBIGUOUS,
 ]);
 // ⭐ A122 (owner 11-26): "kafka" is the technology in job text — ambiguous only where the posting names Franz Kafka (the
 // scorer's KAFKA_THE_AUTHOR, mirrored)

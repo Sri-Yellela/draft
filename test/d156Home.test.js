@@ -72,11 +72,7 @@ test("d156DeckBehaviourAsDeckView (pure): one flick one card, the flip timings, 
   // ⛔ (1b)'s per-gesture flip, its arrow-key flip and its swipe-flips are gone (owner 11-05 (1c): "retain how the cards
   // flipped and how they behaved … from the previous version of the daily deck").
   assert.doesNotMatch(DECK, /WHEEL_GESTURE_GAP_MS|WHEEL_FLIP_COOLDOWN_MS|onHomeWheel|onFlip\?\.\(info/);
-  // ⭐ D178-3 (changed on purpose): the gesture is ONE copy, lib/deckWheel.js, shared with Atlas's lesson deck — same numbers, same rule.
-  const WHEEL = fs.readFileSync("client/src/lib/deckWheel.js", "utf8");
-  assert.match(WHEEL, /export const WHEEL_STEP = 60; /); assert.match(WHEEL, /export const WHEEL_SETTLE_MS = 140; /);
-  assert.match(DECK, /const onWheel = deckWheelHandler\(\{/);
-  assert.match(WHEEL, /if \(Math\.abs\(acc\) >= WHEEL_STEP\) \{ acc = 0; settleUntil = t \+ WHEEL_SETTLE_MS; step\(dir\); \}/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its wheel (lib/deckWheel.js) and keys went with it; FanCard's flip, swipe and stamps stay
   assert.match(DECK, /const FLIP_EASE = "cubic-bezier\(0\.34, 1\.32, 0\.5, 1\)";/);
   assert.match(DECK, /transition: reduced \? "none" : `transform 520ms \$\{FLIP_EASE\} 40ms`/);
   assert.match(DECK, /const POSITION_EASE = "cubic-bezier\(0\.22, 1, 0\.36, 1\)";/);
@@ -84,15 +80,12 @@ test("d156DeckBehaviourAsDeckView (pure): one flick one card, the flip timings, 
   assert.match(DECK, /const SWIPE_COMMIT_PX = 80;/);
   assert.match(DECK, /if \(info\.offset\.x > SWIPE_COMMIT_PX\) onDecide\(DECISIONS\.DRAFTED\);\n\s+else if \(info\.offset\.x < -SWIPE_COMMIT_PX\) onDecide\(DECISIONS\.PASSED\);/);
   assert.match(DECK, /\{isFront && <motion\.div aria-hidden data-deck-stamp="draft"/, "the stamps are back on Home's card");
-  assert.match(DECK, /if \(k === "d" \|\| k === "D" \|\| k === "ArrowRight"\) \{ e\.preventDefault\(\); decide\(DECISIONS\.DRAFTED\); \}/);
   // 47j R2 (changed on purpose): the classic count row's ‹ › and action row are deleted — the plate position row's squares
   // (PlatePosRow) and the ticket's own Pass (TicketActions) carry the same step and the same keys
   assert.match(DECK, /<FlipButton dir=\{-1\} disabled=\{!prev\} onFlip=\{onFlip\}/);
-  assert.match(DECK, /<PlatePosRow [^>]*onFlip=\{step\} \/>/);
   assert.match(DECK, /aria-keyshortcuts=\{dir > 0 \? "J ArrowDown" : "K ArrowUp"\}/);
   // ⛔ owner 11-30 (changed on purpose): Pass and Send are obsolete on a posting — removed site-wide: the ticket's Pass button is gone; X / ← still pass (the deck's key handler) and a left swipe still passes (above)
   assert.doesNotMatch(read("client/src/plate/MarketCardFace.jsx"), /data-deck-action="pass"/, "Pass is back on the ticket");
-  assert.match(DECK, /k === "x" \|\| k === "X" \|\| k === "ArrowLeft"|"ArrowLeft"[^\n]*DECISIONS\.PASSED|DECISIONS\.PASSED[^\n]*"ArrowLeft"/, "X / ← still pass the card");
   assert.doesNotMatch(DECK, /<ActionButton label="Pass" ariaKeys="X ArrowLeft"/, "the classic action row is back on the market");
 });
 

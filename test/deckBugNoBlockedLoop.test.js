@@ -107,24 +107,9 @@ test("44p · server.js: the drainer starts after listen; the 10-minute pass runs
   assert.match(s, /setInterval\(\(\) => runJobTagPassSliced\("interval"\)/);
 });
 
-test("44p · deckNeverSpinsForever — the deck's request has a timeout and a failure shows Try again", () => {
-  const deck = read("client/src/panels/DeckView.jsx");
-  assert.match(deck, /const DECK_TIMEOUT_MS = 8000;/);
-  assert.match(deck, /api\(`\/api\/draft\/today\?[^`]*`, \{ timeoutMs: DECK_TIMEOUT_MS \}\)/);
-  // ⛔ 47j w1-market (changed on purpose): the failure is the plate's ErrorLine (PlateState.jsx) — its button says Try again
-  assert.match(deck, /load\.status === "error"[\s\S]{0,300}<ErrorLine [^>]*onRetry=\{fetchDeck\}/);
-  assert.match(read("client/src/plate/PlateState.jsx"), /onRetry \? <button type="button" className="pl-btn" onClick=\{onRetry\}>Try again<\/button>/);
-  const api = read("client/src/lib/api.js");
-  assert.match(api, /AbortSignal\.timeout\(timeoutMs\)/);
-  assert.match(api, /TimeoutError[\s\S]{0,120}didn't answer in time/);
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its request and its Try again went with it
 
-test("44p · precomputeFailureShowsLastGood — a failed refresh keeps today's last good deal on screen, saying so", () => {
-  const deck = read("client/src/panels/DeckView.jsx");
-  assert.match(deck, /lastGoodDeck\.set\(cacheKey, deck\)/);
-  assert.match(deck, /const last = lastGoodDeck\.get\(cacheKey\);[\s\S]{0,500}stale:/);   // D156 (6): +the "keep the picks on screen" guard
-  assert.match(deck, /data-deck-stale[\s\S]{0,400}Try again/);
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its last good deal went with it
 
 test("44p · resumePromptOnlyOnEmptySuccess — 'Start with your résumé' only when the profile read succeeded and found none", () => {
   const jp = read("client/src/panels/JobsPanel.jsx");

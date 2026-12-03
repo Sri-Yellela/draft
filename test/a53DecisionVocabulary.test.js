@@ -96,9 +96,9 @@ test("⛔ Save and Pass SET — no client code calls the per-id toggle routes", 
 });
 
 test("Undo is ONE component and ONE call on both surfaces", () => {
-  const deck = code(read("client/src/panels/DeckView.jsx"));
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the board is the one surface left that decides with a toast
   const board = code(read("client/src/panels/JobsPanel.jsx"));
-  for (const [name, src] of [["deck", deck], ["board", board]]) {
+  for (const [name, src] of [["board", board]]) {
     assert.match(src, /<DecisionToast toast=\{/, `the ${name} renders its own toast`);
     assert.match(src, /await undoDecision\(\{ jobId: t\.jobId, decision: t\.decision, runId: /, `the ${name} undoes through its own call`);
   }

@@ -108,18 +108,13 @@ test("A104 · POST /from-resume: one upload → an active job profile with the r
 });
 
 test("A104 UI · a new account's board and deck ask for the résumé; the wizard is 'Set it up by hand instead'", () => {
-  const start = fs.readFileSync("client/src/components/StartFromResume.jsx", "utf8");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the résumé-first card (components/StartFromResume.jsx, drawn only by it) went with it; the board's own line stays
   const jobs = fs.readFileSync("client/src/panels/JobsPanel.jsx", "utf8");
-  const deck = fs.readFileSync("client/src/panels/DeckView.jsx", "utf8");
   const profiles = fs.readFileSync("client/src/panels/JobProfilesPanel.jsx", "utf8");
-  assert.match(start, /api\("\/api\/domain-profiles\/from-resume", \{ method: "POST", body: JSON\.stringify\(\{ content: text, name: file\.name \}\) \}\)/);
-  assert.match(start, /Set it up by hand instead/);
   // A214 (46r, moved on purpose): the deck carries the one upload; the board beside it says where its jobs will be,
   // and the deck hands the new profile to the shared active id so the board's profile read re-runs.
   assert.doesNotMatch(jobs, /<StartFromResume/);
   assert.match(jobs, /title: "Your jobs show here once your résumé is in"/);
-  assert.match(deck, /s\.reason === "no_profile"\s*\?\s*<StartFromResume onDone=\{\(r\) => \{ fetchDeck\(\); if \(r\?\.profile\?\.id\) setActiveProfileId\?\.\(r\.profile\.id\); \}\}/);
-  assert.match(deck, /const setActiveProfileId = useJobBoard\(\)\?\.setActiveProfileId;/);
   // One file reader, not two (A93).
   assert.match(profiles, /import \{ parseResumeFile \} from "\.\.\/lib\/parseResumeFile\.js";/);
   assert.doesNotMatch(profiles, /const parseResumeFile = async/);

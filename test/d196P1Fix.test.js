@@ -91,9 +91,9 @@ test("FIX-4 · d196TicketActionsAreTheDecks — the ticket's Save · Draft call 
   assert.doesNotMatch(face, /onDecide\?\.\(DECISIONS\.PASSED\)|act\(onSend\)/, "Pass / Send are back on the ticket");
   assert.ok(!/api\(|fetch\(|commitDecision/.test(face), "the face decides nothing itself (A93: one implementation, DeckView's)");
   const deck = read("client/src/panels/DeckView.jsx");
-  const fan = deck.slice(at(deck, "function FanCard("), at(deck, "function leaveFor("));
+  const fan = deck.slice(at(deck, "function FanCard("), at(deck, "function PlatePosRow("));
   assert.ok(fan.includes("onDecide={onDecide} onSend={onSend} />"), "FanCard hands the face the deck's decide and send");
-  assert.ok(deck.includes("plate={plateDeck} onSend={sendTop}"), "the deck passes its own sendTop");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel that passed sendTop; FanCard's hand-over stays
   // 47j R2 (changed on purpose): the classic action row is deleted outright (no switch left to draw it)
   assert.ok(!deck.includes("<div data-deck-actions"), "the classic action row is back under the plate ticket");
   assert.ok(fan.includes("<CardBack company={card.job.company}"), "the deck's own back stays (the owner's keep)");
@@ -125,7 +125,7 @@ test("FIX-2 · d196DeckAtBoardSize — the board's ticket and its two sheets", (
   assert.equal(plateFanTransform(-1).shown, false);
   const deck = read("client/src/panels/DeckView.jsx");
   assert.ok(deck.includes("Math.max(0, size.height - 12)"), "a back sheet is 12 px shorter than the ticket");
-  assert.ok(deck.includes('maxWidth: plateDeck ? "none"'), "the plate deck fills its column (no Home 640 / 390 cap)");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel's column cap went with it
   const css = read("client/src/plate/plate.css");
   // D199 C6 (47h, moved on purpose): the deck column is fixed at 560, the field card takes the spare width (d199Market47h)
   assert.match(css, /\.pl-market-deck > :first-child \{ flex: 0 1 560px; width: 560px; max-width: 100%; min-width: 0; \}/);

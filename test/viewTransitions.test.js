@@ -111,10 +111,4 @@ test("⛔ a transition never gates input, is short, and stops for reduced motion
 
 // ⛔ 47m (changed on purpose): "the three surfaces carry the shared title, and the tab row navigates through the" retired — the posting panel is deleted (D199 C7): a job opens as its opening sheet (plate/OpeningSheet.jsx, SheetResume.jsx), pinned by d199Market47h and a204.
 
-test("where did that go: Draft flies to the Drafted counter, Pass drops BEHIND the fan", () => {
-  const src = read("client/src/panels/DeckView.jsx");
-  const leave = src.slice(at(src, "function leaveFor(", 0, "leaveFor"), at(src, "// ── the end of the deck", 0, "end"));
-  assert.match(leave, /x: target\?\.dx \?\? \d+, y: target\?\.dy/, "the draft flight is aimed at the measured counter");
-  assert.match(leave, /zIndex: Z\.FAN - \d+/, "a pass goes under the fan, by tier");
-  assert.match(src, /counterRef\.current\?\.getBoundingClientRect/);
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — leaveFor and its counter went with it

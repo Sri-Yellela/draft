@@ -8,6 +8,7 @@
 // (plate/AtlasHome.jsx · AtlasRegion.jsx · AtlasLibrary.jsx). Nothing that was reachable before is lost (D200 Rule 1):
 // every other Atlas place stays at its address and in the nav's More (docs/revamp/atlas.md, "where each row lives now").
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { InView } from "../../plate/windowing.js";   // ⭐ D208 L3 (47t): below-the-fold sections draw as they near the screen
 import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api.js";
 import PlateRoot from "../../plate/PlateRoot.jsx";
@@ -76,9 +77,10 @@ export function AtlasVolumeHome({ base, signedIn, compete }) {
     here: { kicker: started ? "You are here" : "Start here", line: here.title, href: learnStepHref(base, here.id), onClick: () => go(learnStepHref(base, here.id)),
       squares: here.region.squares },
     ...(next ? { next: { kicker: `Next: ${next.title}`, line: `Region ${next.region.roman} · ${next.region.name}`, href: learnStepHref(base, next.id), onClick: () => go(learnStepHref(base, next.id)) } } : {}),
-    ...(summit && summit.id !== here.id ? { ahead: { kicker: `Later: ${summit.title}`, line: `The last lesson in ${here.region.name}`, href: regionHref(base, here.module, summit.id), onClick: () => go(regionHref(base, here.module, summit.id)) } } : {}),
+    ...(summit && summit.id !== here.id ? { ahead: { kicker: `Later: ${summit.title}`, line: `The last lesson in ${here.region.name}`, href: learnStepHref(base, summit.id), onClick: () => go(learnStepHref(base, summit.id)) } } : {}),
   } : {};
-  const resume = here ? regionHref(base, here.module, here.id) : regionHref(base, 1);
+  // ⛔ owner 12-02 (47t, "this is the kind of loop we need to avoid"): a lesson tag and Resume open the LESSON, not the map
+  const resume = here ? learnStepHref(base, here.id) : regionHref(base, 1);
   return (
     <PlateRoot region="I" className="pl-at-page" data-atlas-volume="">
       <AtlasHero tapes={TAPES} lead={LEAD} onGo={(href) => (href.includes("#") ? document.getElementById(href.split("#")[1])?.scrollIntoView({ behavior: "smooth", block: "start" }) : go(href))}
@@ -91,9 +93,9 @@ export function AtlasVolumeHome({ base, signedIn, compete }) {
       ) : v.status === "loading" ? (
         <p className="pl-at-msg" role="status">Opening the regions…</p>
       ) : (
-        <RegionPlates regions={regions} note={REGIONS_NOTE} onGo={go}/>
+        <InView minHeight={720} anchor="pl-at-regions-title"><RegionPlates regions={regions} note={REGIONS_NOTE} onGo={go}/></InView>
       )}
-      <AtlasFooter groups={atlasPlaces(base, compete)} onGo={go}/>
+      <InView minHeight={260}><AtlasFooter groups={atlasPlaces(base, compete)} onGo={go}/></InView>
     </PlateRoot>
   );
 }

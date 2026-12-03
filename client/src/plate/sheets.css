@@ -245,6 +245,9 @@
 .pl-lg-icon { min-width: 44px; min-height: 44px; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
 /* ⭐ owner 12-02 · the tab menu above and the utilities below in ONE width: the utilities never wrap; search / sort are symbols */
 .pl-lg-tabsbox > .pl-lg-tools { flex-wrap: nowrap; gap: 8px; min-width: 0; }
+/* ⛔ 47t (A201 / A200, the browser tier): at 390 the row's ⚙ Settings ran to 434 px — the page scrolled sideways. On a phone the
+   utilities may wrap under one another; above it they stay on one line (the owner's rule above) */
+@media (max-width: 600px) { .pl-lg-tabsbox > .pl-lg-tools { flex-wrap: wrap; } }
 .pl-lg-find { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
 .pl-lg-find[data-open="true"] { flex: 1 1 220px; }
 .pl-lg-find .pl-finder__rolefind { flex: 1 1 auto; min-width: 0; max-width: 360px; }

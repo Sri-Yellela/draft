@@ -371,3 +371,9 @@ a.pl-at-subject:hover { box-shadow: var(--pl-s4); }
 .pl-at-cthumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .pl-at-cthumb__plate { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; height: 100%; padding: 12px; text-align: center; }
 .pl-at-cthumb__plate b { font-family: var(--pl-mono); font-size: var(--pl-t-mono-tag); letter-spacing: .08em; color: var(--pl-region); }
+/* ⛔ owner 12-02 (47t): the route's stops and the index's rows open the lesson — links that keep the board's look */
+a.pl-at-stop__dot { text-decoration: none; color: inherit; display: grid; place-items: center; }
+a.pl-at-stop__name { color: inherit; text-decoration: none; }
+a.pl-at-stop__name:hover { text-decoration: underline; text-underline-offset: 3px; }
+a.pl-at-stop__name:focus-visible, a.pl-at-index__row:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+a.pl-at-index__row { color: inherit; }

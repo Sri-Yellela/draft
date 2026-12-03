@@ -115,8 +115,8 @@ function Standings({ base, n }) {
             {league.gap ? (
               <div className="pl-tickets" data-league-gap={league.gap.points}>
                 <Ticket kicker={`To move up · ${String(league.gap.words)}`} title={league.gap.move.label} line={`+${league.gap.move.points} points.`}
-                  go="Start →" tone="plain" href={`${base}/your-map#waypoints`}
-                  onClick={go(`${base}/your-map#waypoints`)}/>
+                  go="Start →" tone="plain" href="/app/playground?view=progress#waypoints"
+                  onClick={go("/app/playground?view=progress#waypoints")}/>
                 <Ticket kicker="Challenges" title="Challenge someone" line="Beat the bar, time attack or the Friday duel — they earn no points." go="Open the challenges →"
                   href={`${base}/challenges`} onClick={go(`${base}/challenges`)}/>
               </div>

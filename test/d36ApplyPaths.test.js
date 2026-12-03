@@ -515,9 +515,7 @@ test("D36·5 · the decision surfaces can only Draft, and only the approval butt
   const decisions = read("client/src/lib/jobDecisions.js");
   const ctx = read("client/src/contexts/AutoApplyContext.jsx");
   const panel = read("client/src/panels/AutoApplyPanel.jsx");
-  // The deck's keyboard map: Draft / Pass / Save / Undo and navigation — no approve.
-  const onKey = deck.slice(anchor(deck, "const onKey = (e) => {"), anchor(deck, 'window.addEventListener("keydown", onKey);'));
-  assert.doesNotMatch(onKey, /approve|decidePending|\/api\/apply\/(?:approve|answers)/i);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its keyboard map went with it
   // A decision never asks for no review.
   const commit = decisions.slice(anchor(decisions, "export async function commitDecision"), anchor(decisions, "export async function undoDecision"));
   assert.match(commit, /body: JSON\.stringify\(\{ jobIds: \[jobId\], mode: "auto", tool, surface \}\)/);

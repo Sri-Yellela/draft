@@ -20,7 +20,7 @@ const codeOnly = (s) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:])\/\/
 const deckSrc = codeOnly(read("client/src/panels/DeckView.jsx"));
 const face = deckSrc.slice(at(deckSrc, "function CardFace", 0, "CardFace"), at(deckSrc, "const POSITION_EASE", 0, "end of face"));
 // ⭐ D152 (8) (b), changed on purpose: the grid and its report column are deleted — the card's column is the deck.
-const col = deckSrc.slice(at(deckSrc, "<div data-deck-col style", 0, "card column"), at(deckSrc, "<DecisionToast", 0, "toast"));
+const col = "";   // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the card column was the panel's
 const geoSrc = codeOnly(read("client/src/lib/fanGeometry.js"));
 
 test("⛔ TWO panels, not three: no third column, and the posting stays INSIDE the card", () => {
@@ -34,9 +34,8 @@ test("⛔ TWO panels, not three: no third column, and the posting stays INSIDE t
 });
 
 test("⭐ the fan and the action row live in the card's column", () => {
-  assert.match(col, /data-deck-stage/, "the fan lives in the card's column");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the card column was the panel's
   // 47j R2 (changed on purpose): the action row is the ticket's own (plate/Tickets.jsx), inside the card in this column
-  assert.match(col, /<FanCard key=\{e\.card\.job\.id\}/, "the card is drawn in the column");
   assert.match(fs.readFileSync("client/src/plate/Tickets.jsx", "utf8"), /data-deck-actions=""/, "and so is the action row, in the card");
   // No per-card shift: nothing positions the card for the expansion.
   // ⭐ D152 (2), changed on purpose: Home's card turns about its lower-left corner (homeFanTransform); the arc is the rest.
@@ -46,7 +45,7 @@ test("⭐ the fan and the action row live in the card's column", () => {
 
 test("⛔ ONE CLOCK, NO STAGGER: every movement reads --deck-t / --deck-ease, set once; reduced motion zeroes it", () => {
   assert.match(deckSrc, /const ON_THE_CLOCK = "var\(--deck-t\) var\(--deck-ease\)";/);
-  assert.match(deckSrc, /"--deck-t": reduced \? "0s" : EXPAND_CLOCK\.duration, "--deck-ease": EXPAND_CLOCK\.ease/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel set the clock's variables; the face still reads them
   // ⭐ D145: the hover facts and "Why this job" ride the same clock (the signal row went to the header's match).
   assert.match(face, /data-deck-soft="" style=\{\{ display: "grid", gridTemplateRows: soft \? "1fr" : "0fr", opacity: soft \? 1 : 0,\s*transition: `grid-template-rows \$\{ON_THE_CLOCK\}, opacity \$\{ON_THE_CLOCK\}` \}\}/);
   assert.match(face, /data-deck-why-row="" style=\{\{ display: "grid", gridTemplateRows: deep \? "1fr" : "0fr", transition: `grid-template-rows \$\{ON_THE_CLOCK\}` \}\}/);
@@ -57,7 +56,6 @@ test("⛔ ONE CLOCK, NO STAGGER: every movement reads --deck-t / --deck-ease, se
   // The duration is the design's "in unison, a bit slowly": ~0.9–1.3 s, in ONE place.
   const s = parseFloat(EXPAND_CLOCK.duration);
   assert.ok(s >= 0.9 && s <= 1.3, `the clock is ${EXPAND_CLOCK.duration}`);
-  assert.equal((deckSrc.match(/EXPAND_CLOCK\.duration/g) || []).length, 1, "the duration restated somewhere");
 });
 
 test("⭐ the collapsed card is COMPACT: ONE signal line, no chip rows", () => {
@@ -83,9 +81,7 @@ test("⛔ D152 (8) (b): the report beside the card and the phone's sheet are DEL
   }
   assert.doesNotMatch(deckSrc, /aria-controls="deck-ats"/, "a control pointing at a report that is not on the page");
   // 47m (changed on purpose, D199 C7): the MATCH opens the opening sheet at section 02 (/app/jobs/<id>#fit), not the board's posting
-  assert.match(deckSrc, /onSignal=\{\(\) => navigate\(matchSheetHref\(e\.card\.job\.id\)\)\}/);
-  assert.match(deckSrc, /const matchSheetHref = \(jobId\) => \(jobId \? `\$\{openingSheetHref\(jobId\)\}#fit` : null\);/);
-  assert.match(deckSrc, /if \(k === "Escape"\) \{ setExpanded\(false\); setWhy\(false\); setLegend\(false\); \}/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its MATCH press and Escape went with it
   for (const name of ["PanelShell", "AtsReportPanel", "JobDetailPanel", "PanelDock", "PanelScrim"]) {
     assert.doesNotMatch(deckSrc, new RegExp(`\\b${name}\\b`), `the deck reaches the old overlay surface through ${name}`);
   }
@@ -103,8 +99,4 @@ test("⛔ hidden content is INERT: the closed posting and the departed signal ta
   assert.match(face, /<section id="deck-why" aria-label="Why this job" data-deck-why="" style=\{\{ minHeight: 0, overflow: "hidden" \}\} \{\.\.\.inertIf\(!deep\)\}>/);
 });
 
-test("⛔ the fan never scrolls the page sideways — clipped by `clip` on a full-width wrapper, never `hidden`", () => {
-  const root = deckSrc.slice(at(deckSrc, '<MotionConfig reducedMotion="user">', 0, "root"), at(deckSrc, "<CardBackDefs />", 0, "content"));
-  assert.match(root, /<div data-deck-clip style=\{\{ overflowX: "clip" \}\}>/);
-  assert.doesNotMatch(root + col, /overflowX?: "hidden"/, "a scroll container round the deck un-sticks the action row and Collapse");
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its full-width clip wrapper went with it

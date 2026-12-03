@@ -124,32 +124,9 @@ test("⛔ layering by NAMED tier: --z-bg < --z-fan < --z-content < --z-nav, and 
   assert.doesNotMatch(paper, /-z-10/, "the substrate's old Tailwind literal");
 });
 
-test("⛔ scroll capture is paid back: the keyboard does everything the wheel does, and the ends release the page", () => {
-  // ⭐ D156 (1c): the deck's slot has its own wheel listener above this one — the end is searched after the start.
-  // ⭐ D178-3 (changed on purpose): the gesture is ONE copy, lib/deckWheel.js; the deck passes it skip / canStep / step.
-  const wheelAt = at(deckSrc, "const onWheel = deckWheelHandler({", 0, "wheel handler");
-  const wheel = deckSrc.slice(wheelAt, at(deckSrc, 'el.addEventListener("wheel", onWheel', wheelAt, "wheel listener"));
-  const lib = fs.readFileSync("client/src/lib/deckWheel.js", "utf8");
-  // ⭐ D168: the wheel's one job is turning the fan; the capture still waits until a rotation is possible.
-  assert.ok(at(lib, "if (!canStep(dir)) { acc = 0; return; }") < at(lib, "e.preventDefault()"),
-    "the wheel is only captured AFTER a rotation is known to be possible");
-  assert.match(wheel, /canStep: \(dir\) => stepTarget\(stateRef\.current, dir\) != null,/);
-  assert.match(lib, /if \(e\.ctrlKey \|\| skip\(e\)\) return;/, "pinch-zooming scrolls the page");
-  assert.match(wheel, /skip: \(\) => !!expandedRef\.current,/, "reading an expanded card scrolls the page (47m: the posting is its own sheet, not on the deck)");
-  assert.match(deckSrc, /addEventListener\("wheel", onWheel, \{ passive: false \}\)/);
-  assert.match(wheel, /\n\s+step,\n/, "one flick rotates one card (the deck's step)");
-  for (const k of ['k === "j"', 'k === "k"', 'k === "ArrowDown"', "Enter", "Escape"]) assert.ok(deckSrc.includes(k), `no key for ${k}`);
-  // ⭐ D149: the ‹ › buttons went with the controls row; the visible control is THE FAN ITSELF — a card shown behind the
-  // front one is pressed to bring it forward (no wheel, no keyboard).
-  assert.match(deckSrc, /onClick=\{!isFront && t\.shown \? \(\) => onGoto\(entry\.i\) : undefined\}/, "a visible control rotates it without wheel or keyboard");
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its wheel and keys went with it (lib/deckWheel.js deleted)
 
-test("⛔ every motion honours prefers-reduced-motion — framer through ONE config, the CSS ones by the same switch", () => {
-  assert.equal((deckSrc.match(/<MotionConfig/g) || []).length, 1);
-  assert.match(deckSrc, /const reduced = useReducedMotion\(\)/);
-  const css = deckSrc.match(/transition: reduced \? "none" :/g) || [];
-  assert.equal(css.length, 2, "the fan's position and the flip are CSS transitions, and both stop for reduced motion");
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its one MotionConfig went with it
 
 test("⭐ the flip and the rotation are compositor-only: transform and opacity, nothing that lays out", () => {
   const pos = deckSrc.slice(at(deckSrc, "data-fan-position", 0, "position layer"), at(deckSrc, "<motion.div\n          drag=", 0, "drag layer"));
@@ -173,15 +150,6 @@ test("⛔ the back carries the company's LOGO, tinted by the ACCENT token — ne
   assert.match(backSrc, /onError=\{\(e\) => \{ e\.currentTarget\.style\.display = "none"; \}\}/, "a dead logo leaves the weave, not a broken image");
 });
 
-test("⛔ the deal plays once per DAY: only when the server says this request dealt — or re-dealt for a better match (A126 (9))", () => {
-  assert.match(deckSrc, /setDealing\(!!deck\.dealtNow \|\| !!deck\.reshuffled \|\| reshuffleNextRef\.current\)/);
-  assert.doesNotMatch(deckSrc, /setDealing\(true\)/, "a deal on every navigation means nothing");
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its deal went with it
 
-test("⭐ the end of the deck is a moment: what you drafted, what awaits review, and that is it until tomorrow", () => {
-  const end = deckSrc.slice(at(deckSrc, "function EndOfDeck", 0, "end"), at(deckSrc, "export default function DeckView", 0, "view"));
-  assert.match(end, /aria-label="Drafted today"/);
-  assert.match(end, /needsReview/);
-  assert.match(end, /until tomorrow/);
-  assert.match(end, /untilTomorrow\(\)/);
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — EndOfDeck went with it

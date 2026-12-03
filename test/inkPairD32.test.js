@@ -428,7 +428,7 @@ test("⭐ the hover link: a box lights its term in the posting — ONLY on reque
   assert.match(WRAPPER, /el\.linkable = !!link;/);
   assert.match(WRAPPER, /latest\.current\.link\?\.light\(e\.detail\?\.term \|\| null\)/);
   assert.match(LINK, /const \[lit, setLit\] = useState\(null\);/, "nothing is lit until asked");
-  assert.match(DECK, /<PairLinkProvider>\s*<MotionConfig reducedMotion="user">/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel's pair wrapper went with it
   // One term at a time, whole words, case-insensitive; no term → the text untouched.
   assert.deepEqual(markTerm("Go, golang and GO.", "go"), [
     { text: "Go", lit: true }, { text: ", golang and ", lit: false }, { text: "GO", lit: true }, { text: ".", lit: false }]);

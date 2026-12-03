@@ -32,7 +32,7 @@ test("⛔ the label is \"Collapse\" — one word, at the top and at the bottom, 
   // ⭐ D145 (changed on purpose): the full posting is one press away inside "Why this job" — "The full posting ↓" /
   // "Hide the posting ↑"; the top control still says Collapse.
   assert.match(face, /\{expanded \? "Hide the posting ↑" : "The full posting ↓"\}/, "the posting control's label");
-  assert.match(deckSrc, /\["Esc", "Collapse"\]/, "the keyboard legend");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its keyboard legend went with it
   assert.doesNotMatch(deckSrc, /click to collapse|collapse the card|Fold the card|Fold it again/i, "a longer label");
 });
 

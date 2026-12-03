@@ -18,12 +18,7 @@ const read = (f) => fs.readFileSync(f, "utf8").replace(/\r\n/g, "\n");
 
 // ═══ Part 1 · the findings, fixed at their cause ════════════════════════════════════════════════════════════
 
-test("D92 ① the deck: the column never clips; the full-width wrapper still stops a sideways page scroll", () => {
-  const deck = read("client/src/panels/DeckView.jsx");
-  assert.match(deck, /position: "relative", isolation: "isolate", overflowX: "visible",/);
-  assert.doesNotMatch(deck, /overflowX: vertical \? "clip"/, "the vertical fan is sliced by its 560px column again");
-  assert.match(deck, /<div data-deck-clip style=\{\{ overflowX: "clip" \}\}>/);
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its column wrapper went with it
 
 test("D92 ② the top bar: nothing clips a shadow — the group clips its sides only; the row scrolls only when it overflows", () => {
   const top = read("client/src/components/TopBar.jsx"), css = read("client/src/components/TopBar.css");

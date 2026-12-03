@@ -8,7 +8,8 @@
 // The data is Atlas's own (gazetteerModel.js says where each part comes from); nothing here calls a model (D190). Earning
 // is the one rule (D117 C8): open a link from here, explain a checkpoint in your own words, link what you built — the same
 // three writes the circle made (POST /api/learn/opened · PUT /explained · PUT /built); nothing is ticked by hand.
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useWindowedRows } from "../../plate/windowing.js";   // ⭐ D208 L4 (47t): the A–Z columns draw only the rows near the screen
 import { useLocation, useNavigate } from "react-router-dom";
 import { api } from "../../lib/api.js";
 import PlateRoot from "../../plate/PlateRoot.jsx";
@@ -99,6 +100,20 @@ export function useGazetteerData(signedIn, parts = []) {
 }
 
 const useGo = () => { const navigate = useNavigate(); return useCallback((href) => navigate(href), [navigate]); };
+/** ⭐ D208 L4 (47t): one A–Z column, windowed — only the rows near the screen are drawn (atlasWindowing.js); spacers keep the
+ *  column's height. A short letter, or ⌘F / Ctrl+F, draws every row. */
+function WindowedRows({ rows, render, resetKey }) {
+  const ref = useRef(null);
+  const w = useWindowedRows(ref, rows.length, resetKey);
+  return (
+    <div ref={ref} data-az-window={w.whole ? "whole" : `${w.start}-${w.end}/${rows.length}`}>
+      {w.before ? <div aria-hidden="true" style={{ height: w.before }}/> : null}
+      {rows.slice(w.start, w.end).map((e, k) => <div key={e.key} ref={w.measure(w.start + k)}>{render(e)}</div>)}
+      {w.after ? <div aria-hidden="true" style={{ height: w.after }}/> : null}
+    </div>
+  );
+}
+
 const regionHref = (base, e) => (e?.region ? `${base}/region/${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"].indexOf(e.region.roman) + 1}${e.lessonId && !e.pattern ? `?at=${encodeURIComponent(e.lessonId)}` : ""}` : `${base}`);
 const marketHref = (base) => (base.startsWith("/app") ? "/app/jobs" : "/jobs");
 const num = (n) => Number(n || 0).toLocaleString("en-US");
@@ -182,6 +197,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
   const firstMissing = d.me?.exploreByRole?.items?.[0]?.topSkills?.map((s) => entries.find((e) => e.slug === s.slug)).find((e) => e && e.state !== "lit");
   const plateFirst = entries.find((e) => e.kind === "place" && e.state !== "lit");
   const iq = d.questions?.questions?.[0];
+  const iqEntry = iq ? interviewRows(entries, [iq], [])[0]?.entries?.[0] || null : null;
   if (d.status !== "ready") return <PlateRoot className="pl-at-page"><Message status={d.status} onRetry={d.retry} what="Gazetteer"/></PlateRoot>;
   const range = page.length ? `${page[0].name} — ${page[page.length - 1].name}` : null;
   const regionTitle = pick ? (params.get("region") ? `region ${params.get("region")}` : params.get("stage") ? `the ${params.get("stage")} stage` : "this interview") : null;
@@ -220,7 +236,8 @@ export function GazetteerIndexPage({ base, signedIn }) {
                 (a region, a stage, an interview round) shows its A–Z. Nothing waits further down the page. */}
             {(pick || browse === "az") ? (
             <AzPage letter={letter} letters={LETTERS} have={have} onLetter={(L) => set("letter", L)} range={range}
-              cols={[[<AzLetter key="L" letter={letter} count={page.length}/>, ...page.slice(0, half).map(row)], page.slice(half).map(row)]}
+              cols={[[<AzLetter key="L" letter={letter} count={page.length}/>, <WindowedRows key="w1" rows={page.slice(0, half)} render={row} resetKey={letter}/>],
+                [<WindowedRows key="w2" rows={page.slice(half)} render={row} resetKey={letter}/>]]}
               empty={page.length ? null : show === "due" ? "Nothing is due for review today." : "Nothing here yet."}
               prev={li > 0 ? { letter: sorted[li - 1], onClick: () => set("letter", sorted[li - 1]) } : null}
               next={li >= 0 && li < sorted.length - 1 ? { letter: sorted[li + 1], onClick: () => set("letter", sorted[li + 1]) } : null}/>
@@ -249,9 +266,11 @@ export function GazetteerIndexPage({ base, signedIn }) {
             <GzCard title="Where to start">
               <div className="pl-gz-doors">
                 {firstMissing ? <Door kicker="A skill jobs ask for" text={`${firstMissing.name}: not on your résumé yet`} href={entryHref(base, firstMissing)} onGo={go} tone="market"/> : null}
-                {iq ? <Door kicker="An interview question" text={`“${iq.question}”`} href={`${base}/gazetteer?by=interview`} onGo={go} tone="question"/> : null}
+                {/* ⛔ owner 12-02 (47t, no loops): a door opens its item — the question opens the term it asks about (the
+                    interview list only when it names none); the lesson door opens the lesson, not the map */}
+                {iq ? <Door kicker="An interview question" text={`“${iq.question}”`} href={iqEntry ? entryHref(base, iqEntry) : `${base}/gazetteer?by=interview`} onGo={go} tone="question"/> : null}
                 <Door kicker="Your skills" text="What a role needs, and what’s on your résumé" href={`${base}/your-map`} onGo={go} tone="route"/>
-                {plateFirst ? <Door kicker="A lesson on the map" text={`Region ${plateFirst.region?.roman} · ${plateFirst.name}`} href={regionHref(base, plateFirst)} onGo={go} tone="place"/> : null}
+                {plateFirst ? <Door kicker="A lesson to start" text={`Region ${plateFirst.region?.roman} · ${plateFirst.name}`} href={entryHref(base, plateFirst)} onGo={go} tone="place"/> : null}
               </div>
             </GzCard>
             <GzCard title="Your routes">
@@ -540,7 +559,7 @@ export function RoutesPage({ base, signedIn }) {
         <header className="pl-gz-ihead">
           <span className="pl-gz-k">{routes.length} routes{signedIn && review ? ` · ${review} to review` : ""}</span>
           <h1 className="pl-gz-ihead__title">Routes through the Gazetteer</h1>
-          {signedIn && review ? <p className="pl-gz-empty" data-library-review={review}>{review} question{review === 1 ? "" : "s"} to review across your entries — <GoLink href={`${base}/gazetteer?show=due`} onGo={go}>see what’s due</GoLink>.</p> : null}
+          {signedIn && review ? <p className="pl-gz-empty" data-library-review={review}>{review} question{review === 1 ? "" : "s"} to review across your entries — <GoLink href="/app/playground?view=due" onGo={go}>see what’s due in the Playground</GoLink>.</p> : null}
         </header>
         {groups.map((g) => (
           <GzCard key={g.id} title={g.title} right={g.list.length ? `${g.list.length}` : null} id={`routes-${g.id}`}>
@@ -606,7 +625,7 @@ export function RoutePage({ base, signedIn, id, compete = null }) {
     const open = s.mapState === "here" ? (
       <>
         <div className="pl-gz-stop__next"><span className="pl-gz-k">Up next · {stageWord(s) || "Start"}</span><span className="pl-gz-stop__q">{s.planned ? "This topic isn’t written yet — it’s planned." : "Its next question, explainer and lesson questions are on the entry."}</span>
-          <span className="pl-gz-acts">{href ? <GoLink className="pl-btn pl-btn--ink" href={`${href}#practice`} onGo={go}>Try it</GoLink> : null}{href ? <GoLink className="pl-btn" href={href} onGo={go}>Open the entry</GoLink> : null}</span></div>
+          <span className="pl-gz-acts">{href ? <GoLink className="pl-btn pl-btn--ink" href="/app/playground" onGo={go} data-stop-practise="">Practise it</GoLink> : null}{href ? <GoLink className="pl-btn" href={href} onGo={go}>Open the entry</GoLink> : null}</span></div>
         {hereDeck ? <GoLink className="pl-gz-stop__watch" href={`${base}/library/${encodeURIComponent(hereDeck.id)}?play=watch`} onGo={go}><span className="pl-gz-k">Watch it · {hereDeck.slides || 5} slides</span><span className="pl-gz-stop__wt">{hereDeck.title}</span><span className="pl-gz-stop__wl">plays muted until you turn the sound on</span></GoLink> : null}
       </>
     ) : null;

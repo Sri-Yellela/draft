@@ -35,32 +35,6 @@ test("d156FailedReadNeverShownAsMissing · the résumé: 'Add one' only after a 
 
 // ⛔ 47m (changed on purpose): "d156FailedReadNeverShownAsMissing · the profiles (Full House) and the job-profil" retired — the surface it pinned was rebuilt in the plate system (47m M5).
 
-test("d156FailedReadNeverShownAsMissing · the deck: a failure is an error with Try again or the last good deal — never an empty deck", () => {
-  const fetch = DECK.slice(at(DECK, "const fetchDeck = useCallback(async () => {"), at(DECK, "useEffect(() => { if (!plateDeck) fetchDeck(); }, [fetchDeck, plateDeck]);"   /* D199 C3 (47h, moved on purpose): no daily deal on the plate market */));
-  const katch = fetch.slice(at(fetch, "} catch (e) {"));
-  assert.match(katch, /const last = lastGoodDeck\.get\(cacheKey\);/);
-  assert.match(katch, /setLoad\(\{ status: "error", error: e\.message/);
-  assert.doesNotMatch(katch, /initialDeck\(null\)|cards: \[\]/, "a failure never deals an empty deck");
-  // the empty-deck copy ("Start with your résumé." / "Add your résumé…") is drawn only from a deck the server dealt
-  assert.match(DECK, /\{load\.status === "ready" && s\.size === 0 && \(\(\) => \{/);
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its fetch, error and last-good states went with it
 
-test("d156DeckShowsLastGoodWhileRefreshing · today's last good picks stay on screen while the deck refreshes or scores", () => {
-  const fetch = DECK.slice(at(DECK, "const fetchDeck = useCallback(async () => {"), at(DECK, "useEffect(() => { if (!plateDeck) fetchDeck(); }, [fetchDeck, plateDeck]);"   /* D199 C3 (47h, moved on purpose): no daily deal on the plate market */));
-  const head = fetch.slice(0, at(fetch, "try {"));
-  assert.match(head, /const held = rememberedDeck\(cacheKey\);/);
-  assert.match(head, /if \(held\) \{[\s\S]{0,300}setLoad\(\{ status: "ready", error: null, refreshing: true \}\);[\s\S]{0,40}\} else \{/);
-  assert.ok(head.indexOf('status: "loading"') > head.indexOf("} else {"), "\"Dealing…\" only without a last good deal");
-  assert.match(fetch, /setLoad\(held \? \{ status: "ready", error: null, refreshing: true \} : \{ status: "scoring", error: null \}\);/);
-  assert.match(fetch, /rememberDeck\(cacheKey, deck\);/);
-  // a refresh never replaces the picks on screen (and the decisions made on them)
-  assert.equal(fetch.split('if (loadStatusRef.current !== "ready") {').length - 1, 2);
-  // the session cache: guarded storage, read back on a reload, carrying the decisions made since
-  const helpers = DECK.slice(at(DECK, 'const LAST_GOOD_PREFIX = "draft.deck.lastGood.";'), at(DECK, "const localDate = "));
-  assert.match(helpers, /try \{ sessionStorage\.setItem\(LAST_GOOD_PREFIX \+ key, JSON\.stringify\(deck\)\); \} catch/);
-  assert.match(helpers, /try \{\n\s+const raw = sessionStorage\.getItem\(LAST_GOOD_PREFIX \+ key\);/);
-  assert.match(DECK, /rememberDeck\(key, \{ \.\.\.base, cards: state\.cards\.map/);
-  assert.match(DECK, /load\.refreshing && !load\.stale[\s\S]{0,200}Refreshing today's draft…/);
-  // the box says "Dealing…" only while loading with nothing to show
-  assert.match(DECK, /\(load\.status === "loading" \|\| load\.status === "scoring"\) && \(/);
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its session cache of the last good deal went with it

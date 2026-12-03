@@ -38,7 +38,7 @@ test("D10: no Job Profiles TAB — but the page keeps its route and its ways in"
   assert.doesNotMatch(topBar, /onTabChange\?\.\("job-profiles"\)/);
   // ⭐ D167 (changed on purpose): Profile's panels (pages/profile/ProfilePage.jsx) mount ProfilePanel and keep its way in.
   assert.match(read("client/src/pages/profile/ProfilePage.jsx"), /onOpenJobProfiles=\{\(\) => navigate\("\/app\/job-profiles"\)\}/);
-  assert.match(read("client/src/panels/DeckView.jsx"), /\["\/app\/job-profiles", "Add your résumé →"\]/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its set-up state's way in went with it; Profile's stays
 });
 
 test("D10 → D145: the tab row is gone; the Dock / the Menu set each name on ONE line with its plain words under it", () => {

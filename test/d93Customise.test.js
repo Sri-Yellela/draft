@@ -240,7 +240,7 @@ test("D93 · the deck's layout and order are mirrored on Customise — through t
   assert.deepEqual(lib.DECK_ORDERS.map((o) => o.id), ["best", "dealt", "ats"]);   // ⭐ D152 (3), changed on purpose: best bets, the default
   const deck = read("client/src/panels/DeckView.jsx");
   // ⭐ D149 (owner 11-03): the deck only READS the order now — it is chosen here, on Customise.
-  assert.match(deck, /import \{ readDeckOrder \} from "\.\.\/lib\/deckOrder\.js";/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel that read the order; Customise still writes it
   assert.doesNotMatch(deck, /"draft-deck-order"/, "the deck keeps its own copy of the key");
   assert.match(page, /DECK_ORDERS\.map/); assert.match(page, /writeDeckOrder\(next\)/);
   // A custom layout (the deck's sliders) is named, not silently shown as a preset.

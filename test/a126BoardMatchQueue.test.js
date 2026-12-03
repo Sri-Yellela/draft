@@ -135,15 +135,10 @@ test("A126 (9) · a better match replaces the weakest undecided card; a decided 
 });
 
 test("A126 (9) · the deck keeps its place when a refresh answers the same cards, re-deals with the deal animation, refreshes live", () => {
-  const src = read("client/src/panels/DeckView.jsx");
-  assert.match(src, /if \(sameCards\) \{ setLoad\(\{ status: "ready", error: null \}\); return; \}/);
-  assert.match(src, /setDealing\(!!deck\.dealtNow \|\| !!deck\.reshuffled \|\| reshuffleNextRef\.current\)/);
-  assert.match(src, /board_scored: \(\) => queueDeckRefresh\(\),/);
-  assert.match(src, /if \(deckBusyRef\.current\) \{ queueDeckRefresh\(\); return; \}/, "never while a card is open or a decision is in flight");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its live refresh went with it; the server's re-deal stays pinned
   const server = read("server.js");
   assert.match(server, /const DECK_REDEAL_EVERY_MS = 3 \* 60_000;/);
   // the re-deal is OFF the request path: the answer reads the deal as it stands; the re-deal runs after the response
   assert.match(server, /res\.on\("finish", \(\) => \{\s*todaysDeck\(db, \{[^}]*refresh: true \}\)/);
   assert.match(server, /emitToUser\(redealUser, \{ type: "deck_reshuffled"/);
-  assert.match(src, /deck_reshuffled: \(\) => \{/);
 });

@@ -5,7 +5,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { at } from "../test-support/sourceAnchors.js";
-import { AMBIGUOUS_TERMS, KAFKA_THE_AUTHOR_RE } from "../services/atlas/postingMatcher.js";
+import { AMBIGUOUS_TERMS, ATLAS_ONLY_AMBIGUOUS, KAFKA_THE_AUTHOR_RE } from "../services/atlas/postingMatcher.js";
 
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
 
@@ -15,7 +15,9 @@ test("A122: kafka left both ambiguous-word lists, which still agree (the matcher
   const list = src.slice(at(src, "const AMBIGUOUS_SKILL_WORDS = new Set(["), at(src, "]);", at(src, "const AMBIGUOUS_SKILL_WORDS = new Set([")));
   const scorer = new Set([...list.replace(/\/\/[^\n]*/g, "").matchAll(/"([^"]+)"/g)].map((m) => m[1]));
   assert.ok(!scorer.has("kafka"));
-  assert.deepEqual([...AMBIGUOUS_TERMS].filter((t) => t !== "can").sort(), [...scorer].sort());
+  // ⭐ 47t (moved on purpose): the matcher's Atlas-only words (ATLAS_ONLY_AMBIGUOUS — none is in the scorer's vocabulary)
+  // are the second named exception after "can"; test/atlasHeld15Ambiguous47t.test.js pins why
+  assert.deepEqual([...AMBIGUOUS_TERMS].filter((t) => t !== "can" && !ATLAS_ONLY_AMBIGUOUS.includes(t)).sort(), [...scorer].sort());
 });
 
 test("A122: Kafka the author is caught by name — the technology is not", () => {

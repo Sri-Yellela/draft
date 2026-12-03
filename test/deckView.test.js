@@ -18,16 +18,11 @@ test("⛔ the deck's Draft call carries surface:'deck' and NEVER an approvalMode
   assert.doesNotMatch(call, /approvalMode/, "the deck asks for no review — the route would refuse it, and the client must not try");
   assert.doesNotMatch(lib, /approvalMode/, "no approvalMode anywhere in the shared calls");
   assert.match(lib, /DECK: "deck"/);
-  assert.match(src, /commitDecision\(\{ jobId: id, decision, tool, surface: DECISION_SURFACES\.DECK \}\)/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the panel's own Draft call; the shared call's rule stays above
   assert.doesNotMatch(src, /approvalMode/, "no approvalMode anywhere in the deck");
 });
 
-test("every deck motion is under ONE reduced-motion config", () => {
-  assert.match(src, /<MotionConfig reducedMotion="user">/);
-  const opens = (src.match(/<MotionConfig/g) || []).length;
-  assert.equal(opens, 1);
-  assert.ok(at(src, "<MotionConfig", 0, "config") < at(src, "<AnimatePresence", 0, "presence"), "an animation sits outside the config");
-});
+// ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its one MotionConfig went with it
 
 test("the deck shows a band and never a score", () => {
   assert.doesNotMatch(src, /matchScore|atsScore/, "the deck reads a score");
@@ -57,5 +52,15 @@ test("a brand-new account is a SET-UP state on Today, never an error", () => {
   assert.match(route, /if \(!profile\) return noDeal\("no_profile"\);/);
   assert.match(route, /if \(!hasResume\) return noDeal\("no_resume", profile\.id\);/);
   assert.doesNotMatch(route, /no_active_profile/, "the 404 is back");
-  for (const r of ["no_profile", "no_resume", "empty"]) assert.match(src, new RegExp(`\\b${r}: \\[`), `the deck has no copy for ${r}`);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its set-up copy went with it; the route's reasons stay
+});
+
+// ⛔ 47t (WORKLOG 47t open item 5: "DeckView's unmounted default panel — needs a tested pass, then delete"): the panel is
+// gone and stays gone — its card pieces stay (the F5 fixtures draw PlateDeckStill), and the two files only it used are deleted.
+test("47t · the deck panel is deleted; its card pieces stay", () => {
+  const dv = fs.readFileSync("client/src/panels/DeckView.jsx", "utf8");
+  assert.doesNotMatch(dv, /export default function DeckView\(/, "the unmounted panel is back");
+  assert.match(dv, /export function PlateDeckStill\(/, "the still deck the F5 fixtures draw");
+  assert.match(dv, /function FanCard\(/);
+  for (const gone of ["client/src/components/StartFromResume.jsx", "client/src/lib/deckWheel.js"]) assert.ok(!fs.existsSync(gone), `${gone} is back`);
 });

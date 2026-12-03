@@ -382,7 +382,7 @@ test("a Draft that waits says so in the toast, on the deck and the board alike",
 
   const toast = fs.readFileSync("client/src/components/DecisionToast.jsx", "utf8");
   assert.match(toast, /toast\.line \? lineAfter\(toast\.line\) : DECISION_AFTER\[toast\.decision\]/);
-  assert.match(fs.readFileSync("client/src/panels/DeckView.jsx", "utf8"), /if \(r\.line\) setToast\(/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — the board's toast carries the line
   assert.match(fs.readFileSync("client/src/panels/JobsPanel.jsx", "utf8"), /runId: r\.runId, line: r\.line/);
 });
 

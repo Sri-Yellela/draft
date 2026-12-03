@@ -64,7 +64,7 @@ test("⭐ the approval sentence stays where it is FUNCTIONAL — the auto-apply 
   assert.match(read("client/src/contexts/AutoApplyContext.jsx"), /nothing is sent until you approve each one/);
   assert.match(read("client/src/panels/AutoApplyPanel.jsx"), /Nothing is submitted until you approve/);
   assert.match(read("client/src/lib/jobDecisions.js"), /nothing is sent until you approve it/);
-  assert.match(read("client/src/panels/DeckView.jsx"), /<DecisionToast toast=\{toast\} onUndo=\{undo\} undoKey="U" \/>/);
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — its toast went with it; jobDecisions' sentence stays
 });
 
 test("⛔ the recruiter side is not promised (46q A220, owner: cut)", () => {

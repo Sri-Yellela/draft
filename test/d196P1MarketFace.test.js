@@ -81,7 +81,7 @@ const SIZE = { width: 300, height: 420 };
 test("D196 P1 · d196P1KeepsFrameBacksFlip — the plate branch swaps the face only", () => {
   const s = read("client/src/panels/DeckView.jsx");
   const i = at(s, "{showFace && home && plateFace && <MarketCardFace");
-  const fan = s.slice(at(s, "function FanCard("), at(s, "function leaveFor("));
+  const fan = s.slice(at(s, "function FanCard("), at(s, "function PlatePosRow("));
   assert.ok(fan.includes("{showFace && home && plateFace && <MarketCardFace"), "the plate face is FanCard's");
   // 47j R2 (changed on purpose): the classic face on the market (HomeCardFace) is deleted — the plate face is the only one
   assert.ok(!fan.includes("<HomeCardFace"), "the classic face is back on the market");
@@ -231,8 +231,7 @@ test("D196 P1 · d196ExistingBubblesAndHoverKept — the tabs hold the app's own
   // D199 (47h, moved on purpose): the plate market passes the same elements to its ONE section
   assert.ok(app.includes("<MarketSplit/><MarketSectionSlot index={homeBoard} />"), "the plate market passes the SAME elements");   // ⛔ 47s (owner 12-01, changed on purpose — the MarketOneBand sketch: "remove the deck entirely"): the band, then the postings
   assert.ok(!app.includes('<div className="home" data-home="">'), "47j R2: the classic grid is deleted");
-  const deck = read("client/src/panels/DeckView.jsx");
-  assert.ok(deck.includes("if (home && plateMarket) publishFrontCard("), "only the plate market publishes the front card");
+  // ⛔ 47t (WORKLOG 47t open item 5, moved on purpose): DeckView's unmounted panel is deleted — it was the one publisher of the front card
 });
 
 test("D196 P1 · d196P1FieldCardWords — templates over the scorer's fields, nothing invented", async () => {
