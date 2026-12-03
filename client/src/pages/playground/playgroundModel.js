@@ -19,6 +19,17 @@ export function playgroundRouteOf(routeKey) {
 }
 export const viewOf = (search) => (/[?&]view=(paths|pattern|progress|due|checks)\b/.exec(search || "")?.[1] || "problems");
 
+/** ⭐ D210 P2 (47t) · the lesson a "Practise it" handoff names (/app/playground?lesson=<id>) — null = no lesson. */
+export const lessonOf = (search) => { const m = /[?&]lesson=([^&#]+)/.exec(search || ""); try { return m ? decodeURIComponent(m[1]).slice(0, 80) : null; } catch { return null; } };
+/** ⭐ D210 P2 · the lesson's own page, to go back to: a walk-through lesson in its course, else Volume I's lesson. */
+export const lessonBackHref = (id, course = null, atlasBase = "/app/atlas") =>
+  `${atlasBase}/courses/${encodeURIComponent(course || "silicon-to-software")}/${encodeURIComponent(id)}`;
+/** ⭐ D210 P2 · a Volume I lesson's title and region from the course (GET /api/learn/course/silicon-to-software). */
+export function volumeLessonName(course, id) {
+  for (const m of course?.modules || []) for (const l of m.lessons || []) if (l.id === id) return { title: l.title, region: m.n };
+  return null;
+}
+
 /** ⭐ D209 (c) · the person's local day (the checks are counted per local day, as the Gazetteer reads them). */
 export const todayLocal = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 /** ⭐ D209 (c) · DUE AGAIN: the lessons whose questions are due for review (GET /api/learn/checks → pieces[id].due), most overdue
@@ -27,7 +38,8 @@ export function dueAgain(checks, course, atlasBase = "/app/atlas") {
   const lessons = new Map();
   for (const m of course?.modules || []) for (const l of m.lessons || []) lessons.set(l.id, { title: l.title, region: m.n });
   return Object.entries(checks?.pieces || {}).filter(([, v]) => (v?.due || 0) > 0)
-    .map(([id, v]) => ({ id, title: lessons.get(id)?.title || id, region: lessons.get(id)?.region || null, due: v.due, href: `${atlasBase}/gazetteer/${encodeURIComponent(id)}#practice` }))
+    // ⛔ D210 P3 (47t, moved on purpose): a due lesson links its LESSON — the Gazetteer entry asks no questions now
+    .map(([id, v]) => ({ id, title: lessons.get(id)?.title || id, region: lessons.get(id)?.region || null, due: v.due, href: lessonBackHref(id, null, atlasBase) }))
     .sort((a, b) => b.due - a.due || a.title.localeCompare(b.title));
 }
 /** ≈ minutes a review takes (the Gazetteer's own rate: 1.5 min a question). */

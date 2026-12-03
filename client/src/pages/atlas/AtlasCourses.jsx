@@ -753,7 +753,11 @@ const LessonCardLink = ({ x }) => (
 );
 
 /** The Volume lesson, stateless (the page feeds it). `v` = volumeLessonOf(…); `checks` = the lesson's "explain" lines. */
-export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, onOpen, buildSaved, onBuild }) {
+export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, onOpen, buildSaved, onBuild, practice = null }) {
+  // ⭐ D210 P2 (47t): the handoff names what's waiting — the lesson's self-checks and the problems teaching its ideas
+  const nProblems = practice?.problems?.length ?? null;
+  const practiceTitle = nProblems ? `${nProblems} problem${nProblems === 1 ? "" : "s"} on this lesson` : "Check yourself on this lesson";
+  const practiceLine = [checks.length ? `${checks.length} self-check${checks.length === 1 ? "" : "s"}` : null, nProblems === 0 ? "no coding problem yet" : null].filter(Boolean).join(" · ") || "In the Playground";
   const { lesson: l, region: r } = v;
   const href = (x) => `${base}/courses/${VOLUME.course}/${x.id}`;
   const words = v.teaches.filter((t) => t.slug);
@@ -822,7 +826,7 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, 
           <span className="co-k co-k--ink">ONWARD</span>
           <div className="co-onward__row">
             <Link className="co-onward__card co-onward__card--play" to={`/app/playground?lesson=${encodeURIComponent(l.id)}`}>
-              <span className="co-onward__body"><span className="co-k co-k--play">Practise it in the Playground</span><span className="co-onward__title">Problems on this lesson</span><span className="co-onward__line">In the Playground</span></span>
+              <span className="co-onward__body"><span className="co-k co-k--play">Practise it in the Playground</span><span className="co-onward__title" data-practice-count={nProblems ?? ""}>{practiceTitle}</span><span className="co-onward__line">{practiceLine}</span></span>
               <span aria-hidden="true" className="co-onward__go">GO →</span></Link>
             {words.length ? <div className="co-onward__card"><span className="co-k co-k--ink">Look it up in the Gazetteer</span>
               <span className="co-onward__words">{words.map((t) => <Link key={t.slug} className="co-onward__word" to={`${base}/${encodeURIComponent(t.slug)}`}>{t.name.toLowerCase()}</Link>)}</span></div> : null}
@@ -848,6 +852,7 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, 
 export function VolumeLessonPage({ base, id, signedIn = true }) {
   const vol = useVolume(signedIn, { circle: true });
   const { data: content } = useApi("/api/learn");
+  const { data: practice } = useApi(`/api/playground/lesson/${encodeURIComponent(id)}`);   // ⭐ D210 P2: the count on Practise it
   const [marks, setMarks] = useState(null);
   const [builds, setBuilds] = useState({});
   useEffect(() => { if (vol.status === "ready") setMarks((m) => m || vol.marks || {}); }, [vol.status, vol.marks]);
@@ -883,7 +888,7 @@ export function VolumeLessonPage({ base, id, signedIn = true }) {
   };
   return (
     <PlateRoot className="co-page co-page--lesson co-page--volume" data-plate-page="volume-lesson" region={v.region.roman}>
-      <VolumeLessonView base={base} v={v} checks={checks} walk={walk} signedIn={signedIn} onOpen={onOpen} buildSaved={builds[id]} onBuild={onBuild}/>
+      <VolumeLessonView base={base} v={v} checks={checks} walk={walk} signedIn={signedIn} onOpen={onOpen} buildSaved={builds[id]} onBuild={onBuild} practice={practice}/>
     </PlateRoot>
   );
 }

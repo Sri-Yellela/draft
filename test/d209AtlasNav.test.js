@@ -209,5 +209,6 @@ test("D209 · Interview hides its four coming-soon pieces (guides' drawer, mock,
 
 test("D209 (c) · every Gazetteer entry links its practice in the Playground", () => {
   assert.match(read("client/src/pages/atlas/AtlasGazetteer.jsx"),
-    /<GoLink className="pl-btn" href=\{n\?\.kind === "pattern" \? "\/app\/playground\?view=pattern" : "\/app\/playground"\} onGo=\{go\} data-atlas-playground="">Practise this in the Playground<\/GoLink>/);
+    // ⛔ 47t D210 P2 (moved on purpose): a taught term opens ITS lesson's practice (/app/playground?lesson=<id>)
+    /<GoLink className="pl-btn" href=\{n\?\.kind === "pattern" \? "\/app\/playground\?view=pattern" : practiseLesson \? `\/app\/playground\?lesson=\$\{encodeURIComponent\(practiseLesson\)\}` : "\/app\/playground"\} onGo=\{go\} data-atlas-playground="">Practise this in the Playground<\/GoLink>/);
 });

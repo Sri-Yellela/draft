@@ -15,7 +15,7 @@ import { GzCard, GzSquares } from "../../plate/Gazetteer.jsx";
 import { ErrorLine, Skeleton, Drawer } from "../../plate/PlateState.jsx";
 import { api } from "../../lib/api.js";
 import { runTests } from "./runner.js";
-import { DIFFICULTY, LANGUAGES, PLAYGROUND_PATH, playgroundPath, viewOf, pathOf, pathProgress, patternName, patternHref, squaresOf, statusWords, byPattern, dueAgain, dueMinutesOf, todayLocal,
+import { DIFFICULTY, LANGUAGES, PLAYGROUND_PATH, playgroundPath, viewOf, pathOf, lessonOf, lessonBackHref, volumeLessonName, pathProgress, patternName, patternHref, squaresOf, statusWords, byPattern, dueAgain, dueMinutesOf, todayLocal,
   progressTotals, consoleSummary, indentAt } from "./playgroundModel.js";
 import "../../plate/playgroundPlate.css";
 import PieceQuestions from "../atlas/PieceQuestions.jsx";
@@ -99,12 +99,51 @@ function DueView() {
         {data.map((x) => (
           <li key={x.id} className="pg-row pg-row--due" data-due={x.id}>
             <button type="button" className="pg-row__title pg-row__btn" aria-expanded={open === x.id} onClick={() => setOpen(open === x.id ? null : x.id)}>{x.title}</button>
-            <span className="pg-k pg-k--tight">{x.due} due{x.region ? ` · Region ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][x.region - 1]}` : ""} · <Link to={x.href}>its entry</Link></span>
+            <span className="pg-k pg-k--tight">{x.due} due{x.region ? ` · Region ${["I", "II", "III", "IV", "V", "VI", "VII", "VIII"][x.region - 1]}` : ""} · <Link to={x.href}>the lesson</Link></span>
             {open === x.id ? <div className="pg-row__review" data-due-review={x.id}><PieceQuestions pieceId={x.id} signedIn/></div> : null}
           </li>
         ))}
       </ul>
     </GzCard>
+  );
+}
+
+// ── ⭐ D210 P2 (47t) · ONE LESSON'S PRACTICE (/app/playground?lesson=<id>, the lesson page's "Practise it"): the lesson named in
+// the head with the way back to it, its own self-checks (the "explain it" questions moved here from the Gazetteer — the plan's
+// Q3), then exactly the problems that teach what it teaches (GET /api/playground/lesson/:id). Nothing is answered on an Atlas page.
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII"];
+function LessonPractice({ id, onName }) {
+  const [data, setData] = useState(null), [err, setErr] = useState(null), [name, setName] = useState(null);
+  const load = useCallback(() => {
+    setErr(null); setData(null);
+    api(`/api/playground/lesson/${encodeURIComponent(id)}`).then(setData).catch((e) => setErr(e?.message || "The lesson's practice didn't load."));
+    api("/api/learn/course/silicon-to-software").then((c) => setName(volumeLessonName(c, id))).catch(() => setName(null));
+  }, [id]);
+  useEffect(load, [load]);
+  const title = data?.course?.title || name?.title || null;
+  useEffect(() => { onName?.(title); }, [title, onName]);
+  if (err) return <ErrorLine text={err} onRetry={load}/>;
+  if (!data) return <Skeleton label="Loading the lesson's practice" lines={5}/>;
+  const back = lessonBackHref(id, data.course?.course || null);
+  const where = data.course ? data.course.courseTitle : name ? `Volume I · Region ${ROMAN[name.region - 1]}` : null;
+  return (
+    <div className="pg-groups" data-playground-lesson={id}>
+      <p className="pg-route__line" data-lesson-back="">{where ? <span className="pg-k pg-k--tight">{where}</span> : null}{where ? " · " : ""}<Link to={back}>← Back to the lesson</Link></p>
+      {!data.course ? (
+        <GzCard title="Check yourself" right="Explain it in your own words" data-lesson-checks="">
+          <PieceQuestions pieceId={id} signedIn/>
+          <p className="pg-k">The questions come back for review when they're due — they're listed under Due again.</p>
+        </GzCard>
+      ) : null}
+      {data.problems.length ? (
+        <GzCard title={`${data.problems.length} problem${data.problems.length === 1 ? "" : "s"}`} right={data.concepts.length ? data.concepts.join(" · ") : "From the lesson"} data-lesson-problems="">
+          <ul className="pg-rows">{data.problems.map((p) => <ProblemRow key={p.id} p={p}/>)}</ul>
+        </GzCard>
+      ) : (
+        <Drawer kicker="No coding problem yet" title="Nothing in the Playground teaches this lesson's ideas yet"
+          text="The lesson's own checks are above. Problems are added a pattern at a time; the lesson page will show them here when they are."/>
+      )}
+    </div>
   );
 }
 
@@ -455,7 +494,8 @@ function useWide() {
 export default function PlaygroundPage({ problemId = null }) {
   const wide = useWide();
   const { search } = useLocation();
-  const view = viewOf(search);
+  const view = viewOf(search), lesson = lessonOf(search);   // ⭐ D210 P2: ?lesson= filters the Playground to one lesson
+  const [lessonTitle, setLessonTitle] = useState(null);
   const [list, setList] = useState(null), [err, setErr] = useState(null);
   const load = useCallback(() => { setErr(null); api("/api/playground/problems").then(setList).catch((e) => setErr(e?.message || "The problems didn't load.")); }, []);
   useEffect(() => { if (!problemId) load(); }, [problemId, load]);
@@ -468,14 +508,14 @@ export default function PlaygroundPage({ problemId = null }) {
         <header className="pg-head">
           <div className="pg-head__main">
             <span className="pg-k pg-k--region">Playground · coding practice that runs in your browser</span>
-            <h1 className="pg-head__title">{view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : view === "due" ? "Due again" : view === "checks" ? "Checks" : "Problems"}</h1>
+            <h1 className="pg-head__title">{lesson ? (lessonTitle ? `Practise · ${lessonTitle}` : "Practise this lesson") : view === "paths" ? "Paths" : view === "pattern" ? "By pattern" : view === "progress" ? "Your progress" : view === "due" ? "Due again" : view === "checks" ? "Checks" : "Problems"}</h1>
           </div>
         </header>
-        {view === "paths" ? <PathsView search={search}/> : view === "due" ? <DueView/> : view === "checks" ? <ChecksView/> : view === "progress" ? <><ProblemList problems={list.problems} drafts={list.drafts} view={view}/><ProgressLogbook/></>
+        {lesson ? <LessonPractice id={lesson} onName={setLessonTitle}/> : view === "paths" ? <PathsView search={search}/> : view === "due" ? <DueView/> : view === "checks" ? <ChecksView/> : view === "progress" ? <><ProblemList problems={list.problems} drafts={list.drafts} view={view}/><ProgressLogbook/></>
           : <ProblemList problems={list.problems} drafts={list.drafts} view={view}/>}
       </div>
     );
-  }, [problemId, err, list, view, search, load]);
+  }, [problemId, err, list, view, search, load, lesson, lessonTitle]);
   if (!wide) {
     return <PlateRoot className="pl-playground" data-plate-page="playground" data-region="VI"><div className="pg-page"><Drawer kicker="Best on a bigger screen" title="The Playground is made for a keyboard" text="Open it on a computer: write the code, run the examples, then read the optimal solution and the Atlas entries that explain it."/></div></PlateRoot>;
   }

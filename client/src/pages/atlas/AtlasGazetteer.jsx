@@ -26,12 +26,12 @@ import { routesFor } from "./learnModel.js";
 import { coursePieces, lessonState } from "./libraryModel.js";
 import { loadNode, resolveSearch, payLine, computedLine, orderedResources, WIKI_LICENCE } from "./atlasModel.js";
 import { localDay, MatchAnswer, OrderAnswer } from "./BankAnswers.jsx";
-import { Explain, BuildLink } from "./LearnChecks.jsx";
+import { learnStepHref, isVolumeLessonId } from "./atlasPanels.js";   // ⭐ D210 P3: an entry points to its lessons
 // 47o: the one Atlas-text linker (wiki links)
 import { AtlasProse } from "../../components/AtlasTerm.jsx";
 import { familyCategory, familyName } from "../../../../shared/atlasFamilies.js";
 import EntryMore from "./EntryMore.jsx";   // 47m (D200 Rule 1): the old node page's panes   // 47m: one checkpoint box + one build link, the entry's and the circle's
-import { checkpointId, buildId } from "../../../../shared/learnStepState.js";
+import { buildId } from "../../../../shared/learnStepState.js";
 import LearnView from "./LearnView.jsx";   // the circle (D203 (8): a route's overview view), until a plate ring is drawn
 import WhyHashMapSlots from "../../plate/drawings/WhyHashMapSlots.jsx";
 // ⭐ 47q · D204: the entry's "Walk through it" — the first WRITTEN course lesson whose `teaches` names this entry (one read of
@@ -279,7 +279,7 @@ export function GazetteerIndexPage({ base, signedIn }) {
               <div className="pl-gz-acts pl-gz-acts--tight"><GoLink className="pl-btn" href={`${base}/routes`} onGo={go}>All routes →</GoLink></div>
             </GzCard>
             <GzCard title="Recently looked up">
-              {recent.length ? <div className="pl-gz-words">{recent.map((x) => <WordChip key={x.key} href={x.slug ? `${base}/${encodeURIComponent(x.slug)}` : `${base}/gazetteer/${encodeURIComponent(x.lessonId)}`} onGo={go}>{x.name}</WordChip>)}</div>
+              {recent.length ? <div className="pl-gz-words">{recent.map((x) => <WordChip key={x.key} href={x.slug ? `${base}/${encodeURIComponent(x.slug)}` : isVolumeLessonId(x.lessonId) ? learnStepHref(base, x.lessonId) : `${base}/gazetteer/${encodeURIComponent(x.lessonId)}`} onGo={go}>{x.name}</WordChip>)}</div>
                 : <p className="pl-gz-empty">The entries you open show here (kept in this browser).</p>}
             </GzCard>
           </IndexRail>
@@ -329,11 +329,6 @@ function useEarnedWrites(signedIn, patch) {
   return { onOpen, onExplain, onBuild };
 }
 
-/** A checkpoint's words: the course content's own (GET /api/learn PARTS → steps → c). */
-function checkpointText(content, stepId) {
-  for (const part of content?.PARTS || []) for (const ph of part.phases || []) for (const st of ph.steps || []) if (st.id === stepId) return st.c || [];
-  return [];
-}
 
 /**
  * /atlas/<slug> (a term) and /atlas/gazetteer/<lesson> (a place or a pattern) — ONE entry page. A term the course teaches
@@ -343,7 +338,7 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const location = useLocation();
   const navigate = useNavigate();
   const go = useGo();
-  const d = useGazetteerData(signedIn, ["glossary", "course", "patterns", "circle", "pathways", "guides", "ideas", "content", "earned", "checks"]);
+  const d = useGazetteerData(signedIn, ["glossary", "course", "patterns", "circle", "pathways", "guides", "ideas", "earned", "checks"]);   // ⛔ D210 P3: no "content" — the entry no longer shows the checkpoints' words
   const entries = useEntries(d);
   const routes = useRoutes(d, entries);
   const [node, setNode] = useState({ status: slug ? "loading" : "none", node: null });
@@ -371,7 +366,7 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const entry = entries.find((e) => (slug ? e.slug === slug : e.lessonId === lessonId && (e.kind === "place" || e.kind === "pattern")));
   const writes = useEarnedWrites(signedIn, d.patch);
   useEffect(() => { if (entry) remember(entry); }, [entry?.key]);   // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (location.hash === "#practice") setTimeout(() => document.getElementById("practice")?.scrollIntoView({ behavior: "smooth" }), 60); }, [location.hash, d.status]);
+  // ⛔ D210 P3 (47t): the #practice scroll is gone — the entry asks no questions (they're the lesson's, in the Playground)
   if (d.status !== "ready" || (slug && node.status === "loading")) return <PlateRoot className="pl-at-page"><Message status={d.status === "ready" ? "loading" : d.status} onRetry={d.retry} what="entry"/></PlateRoot>;
   if (slug && node.status === "word") return <WordPage base={base} word={node.word} go={go}/>;
   if ((slug && (node.status === "missing" || node.status === "error")) || (lessonId && !lesson0)) {
@@ -394,7 +389,10 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const deck = deckFor(name, d.guides);
   const video = (lesson?.links || []).find((x) => x.kind === "Video" && x.url);
   const flow = flowFor(name, deck?.id, d.ideas?.ideas);
-  const checks = lesson && !lesson.pattern && d.course?.modules?.some((m) => m.lessons.some((l) => l.id === lesson.id)) ? checkpointText(d.content, lesson.id) : [];
+  // ⭐ D210 P3 (47t, owner 12-02: "the gazateer was supposed to be a glossary with directions to the lessons and courses not
+  // actually house them"): TAUGHT IN — every Volume I lesson whose taught terms name this entry, then the written walk-through
+  const taughtIn = taughtInOf({ base, slug: n?.slug || slug, lesson, pieces: d.circle?.pieces, lessons, walk: walkThrough });
+  const practiseLesson = taughtIn.find((t) => t.lesson)?.lesson || null;   // ⭐ D210 P2: the Playground filtered to that lesson
   const lessonTitles = new Map(lessons.map((l) => [l.id, l.title]));
   const compass = compassOf({ node: n, piece: lesson ? d.circle?.pieces?.[lesson.id] : null, lessonTitles, entries });
   const through = routesThrough(routes, self.key).concat(lesson && !entry?.lessonId ? routesThrough(routes, `l:${lesson.id}`) : []);
@@ -424,16 +422,15 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
   const also = [n?.kind ? KIND_WORD[n.kind] : lesson?.pattern ? "pattern" : "lesson",
     ...(location.state?.via === "alias" && location.state?.from ? [`“${location.state.from}” is another name for ${name}`] : [])].join(" · ");
   const aliases = n?.aliases?.length ? n.aliases.join(", ") : null;
-  const explanations = d.earned?.explanations || {};
   const lessonSt = lesson ? lessonState(lesson, marks) : null;
   const linkLink = (x) => (x.entry ? <WordChip href={entryHref(base, x.entry)} onGo={go}>{x.name}</WordChip>
     : x.slug ? <WordChip href={`${base}/${encodeURIComponent(x.slug)}`} onGo={go}>{x.name}</WordChip>
-    : x.lessonId ? <WordChip href={`${base}/gazetteer/${encodeURIComponent(x.lessonId)}`} onGo={go}>{x.name}</WordChip> : <WordChip dim>{x.name}</WordChip>);
+    : x.lessonId ? <WordChip href={isVolumeLessonId(x.lessonId) ? learnStepHref(base, x.lessonId) : `${base}/gazetteer/${encodeURIComponent(x.lessonId)}`} onGo={go}>{x.name}</WordChip> : <WordChip dim>{x.name}</WordChip>);
   const sideSearch = <SideLook base={base} entries={entries} routes={routes} go={go}/>;
   return (
     <PlateRoot region={region?.roman || "III"} className="pl-at-page" data-gazetteer-entry-page={self.key} data-atlas-node={slug || undefined}>
       <div className="pl-gz-page">
-        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">Gazetteer</span> What this term means, how it works, where jobs use it, and questions to practise.</p>
+        <p className="pl-gz-kicker"><span className="pl-gz-k pl-gz-k--muted">Gazetteer</span> What this term means, how it works, where jobs use it, and where it’s taught.</p>
         <div className="pl-gz-cols">
           <EntrySide search={sideSearch} letters={LETTERS} letter={L} have={new Set(letters.keys())} onLetter={(x) => go(`${base}/gazetteer?letter=${x}`)}
             heading={`${L} · ${(letters.get(L) || []).length} entries`} near={near} onGo={go}
@@ -446,11 +443,12 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
               {n?.you ? <p className="pl-gz-foot" data-atlas-you={n.you.status}>You: {n.you.status === "have" ? "on your résumé" : n.you.status === "partial" ? "partly there" : "not on your résumé yet"}{n.you.missing?.length ? ` · missing ${n.you.missing.map((m) => m.name).join(", ")}` : ""}.</p> : null}
               <div className="pl-gz-head__acts">
                 {region ? <GoLink className="pl-btn" href={regionHref(base, { region, lessonId: lesson?.id, pattern: lesson?.pattern })} onGo={go}>Show on the map</GoLink> : null}
-                {slug && lesson ? <GoLink className="pl-btn" href={`${base}/gazetteer/${encodeURIComponent(lesson.id)}`} onGo={go} data-atlas-learn-it="">The lesson that teaches it</GoLink> : null}
-                {walkThrough ? <GoLink className="pl-btn" href={`${base}/courses/${walkThrough.course}/${walkThrough.lesson}`} onGo={go} data-atlas-walk-it="">Walk through it · {walkThrough.title}</GoLink> : null}
+                {/* ⭐ D210 P3: Taught in is the entry's first action — one link per lesson (a term several lessons teach lists each) */}
+                {taughtIn.map((t, i) => <GoLink key={t.href} className={i ? "pl-btn pl-btn--secondary" : "pl-btn"} href={t.href} onGo={go} data-atlas-taught-in={t.id}
+                  {...(t.walk ? { "data-atlas-walk-it": "" } : i === 0 ? { "data-atlas-learn-it": "" } : {})}>{i ? "" : "Taught in · "}{t.title}{t.where ? ` · ${t.where}` : ""}</GoLink>)}
                 {/* ⭐ D209 (c) (owner 12-02: "everything goes into playground"): every entry links its practice in the Playground —
-                    a pattern opens the Playground by pattern, anything else its problems */}
-                <GoLink className="pl-btn" href={n?.kind === "pattern" ? "/app/playground?view=pattern" : "/app/playground"} onGo={go} data-atlas-playground="">Practise this in the Playground</GoLink>
+                    a pattern opens the Playground by pattern; a taught term its lesson's practice (D210 P2); anything else its problems */}
+                <GoLink className="pl-btn" href={n?.kind === "pattern" ? "/app/playground?view=pattern" : practiseLesson ? `/app/playground?lesson=${encodeURIComponent(practiseLesson)}` : "/app/playground"} onGo={go} data-atlas-playground="">Practise this in the Playground</GoLink>
                 {lessonId && n ? <GoLink className="pl-btn" href={`${base}/${encodeURIComponent(n.slug)}`} onGo={go}>{n.name} in job postings</GoLink> : null}
               </div>
             </EntryHead>
@@ -464,13 +462,11 @@ export function GazetteerEntryPage({ base, signedIn, slug = null, lessonId = nul
                   foot={stats ? computedLine(stats) : null}/>
               </div>
               <div className="pl-gz-main pl-gz-main--wide">
-                <WhyItWorks title={checks.length ? "How it works · questions" : "How it works"} flow={flow?.flow} figure={whyFigure(name)}
-                  line={lesson && !lesson.pattern ? (lessonSt?.complete ? "Practised" : placeChecksLine(lesson, marks)) : null}>
+                {/* ⛔ D210 P3 (47t, moved on purpose): no question form here — the lesson's checks are its Playground practice and its
+                    build is on the lesson page; How it works explains, it doesn't ask */}
+                <WhyItWorks title="How it works" flow={flow?.flow} figure={whyFigure(name)} line={null}>
                   {lesson?.pattern ? <>{lesson.idea ? <p className="pl-gz-q__why"><AtlasProse text={lesson.idea} self={n?.slug || slug} domain={domain} hrefOf={(s) => entryHref(base, { slug: s })} onGo={go}/></p> : null}{lesson.why ? <p className="pl-gz-q__why"><AtlasProse text={lesson.why} self={n?.slug || slug} domain={domain} hrefOf={(s) => entryHref(base, { slug: s })} onGo={go}/></p> : null}</> : null}
-                  {!flow && !checks.length && !lesson?.pattern ? <p className="pl-gz-empty">{n?.wikipedia?.extract ? <span className="pl-gz-wiki">{n.wikipedia.extract}</span> : "How it works hasn’t been drawn for this one yet."}</p> : null}
-                  {checks.length ? <ul className="pl-gz-checks">{checks.map((c, i) => { const id = checkpointId(lesson.id, i); return <Explain key={id} id={id} question={c} saved={marks[id] ? explanations[id] || { text: "" } : null} signedIn={signedIn} onExplain={writes.onExplain}/>; })}</ul> : null}
-                  {lesson?.build && signedIn ? <BuildLink step={lesson.id} saved={d.earned?.builds?.[lesson.id]} onBuild={writes.onBuild}/> : null}
-                  {checks.length && !signedIn ? <p className="pl-gz-foot">Sign in to answer these and keep track of what you’ve practised.</p> : null}
+                  {!flow && !lesson?.pattern ? <p className="pl-gz-empty">{n?.wikipedia?.extract ? <span className="pl-gz-wiki">{n.wikipedia.extract}</span> : "How it works hasn’t been drawn for this one yet."}</p> : null}
                 </WhyItWorks>
               </div>
             </div>
@@ -524,7 +520,17 @@ function WordPage({ base, word, go }) {
   );
 }
 
-const placeChecksLine = (lesson, marks) => { const ids = [...(lesson.checks || []), ...(lesson.build ? [buildId(lesson.id)] : [])]; const done = ids.filter((id) => marks[id]).length; return `${done} of ${ids.length} answered`; };
+/** ⭐ D210 P3 (47t) · TAUGHT IN: the lessons that teach an entry — every Volume I lesson whose taught terms resolve to this slug
+ *  (the circle's pieces), the entry's own lesson first, then the written walk-through (D204). Pure. → [{ id, lesson, title, where, href, walk }] */
+export function taughtInOf({ base, slug = null, lesson = null, pieces = null, lessons = [], walk = null }) {
+  const out = [], seen = new Set(), named = new Map(lessons.map((l) => [l.id, l]));
+  const add = (id) => { const l = named.get(id); if (!l || l.pattern || seen.has(id) || !isVolumeLessonId(id)) return; seen.add(id);
+    out.push({ id, lesson: id, title: l.title, where: l.region?.roman ? `Volume I · Region ${l.region.roman}` : "Volume I", href: learnStepHref(base, id), walk: false }); };
+  if (lesson && !lesson.pattern) add(lesson.id);
+  if (slug) for (const [id, p] of Object.entries(pieces || {})) if ((p?.teaches || []).some((t) => t?.slug === slug)) add(id);
+  if (walk) out.push({ id: `${walk.course}:${walk.lesson}`, lesson: null, title: walk.title, where: "Walk-through", href: `${base}/courses/${walk.course}/${walk.lesson}`, walk: true });
+  return out;
+}
 
 /** The side index's small look-up (the same suggestions). */
 function SideLook({ base, entries, routes, go }) {

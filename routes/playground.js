@@ -2,9 +2,11 @@
 // GET  /api/playground/problems          { problems: [row + your status], drafts: n waiting on the owner }
 // GET  /api/playground/problems/:id      { problem (statement, examples, starter, tests, solution), progress }
 // POST /api/playground/problems/:id/run  { language: js|py, code, solved } → { progress }
+// GET  /api/playground/lesson/:id        ⭐ D210 P2 { lesson, concepts, course, problems: [row + your status] } — a lesson's practice
 // GET  /api/playground/paths             ⭐ 47s P4 { paths: [{ id, kind (role | tier), name, line, stops: [{ concept, name, items }] }] }
 // No code runs here (the runner is the browser's worker); no model (D190).
-import { playgroundProblems, listedProblems, playgroundPaths, problemRow, draftCount, progressFor, recordRun, atlasEntriesFor } from "../services/playground/problems.js";
+import { playgroundProblems, listedProblems, playgroundPaths, problemRow, draftCount, progressFor, recordRun, atlasEntriesFor, lessonPractice } from "../services/playground/problems.js";
+import { teachesByStep } from "../services/learn/learnCircle.js";
 import { visibleCourses } from "../services/learn/atlasCourses.js";
 
 const isAdmin = (req) => !!req.user?.isAdmin;
@@ -29,6 +31,20 @@ export default function playgroundRoutes(app, db, requireAuth) {
       // ⭐ 47s coverage: the Atlas entries that teach it (a course lesson, the Gazetteer's pattern page) — never a dead address
       res.json({ problem, of: all.length, prev, next, progress, entries: atlasEntriesFor(problem, { courses: visibleCourses({ drafts: isAdmin(req) }) }) });
     } catch { res.status(500).json({ error: "read_failed", message: "The problem could not be read." }); }
+  });
+
+  // ⭐ D210 P2 (47t): the Playground filtered to one lesson (/app/playground?lesson=<id>) — the problems teaching what it teaches
+  app.get("/api/playground/lesson/:id", (req, res) => {
+    try {
+      const id = String(req.params.id || "").slice(0, 80);
+      const list = listedProblems({ drafts: isAdmin(req) });
+      let terms = [];
+      try { terms = teachesByStep(db).get(id) || []; } catch { terms = []; }
+      const r = lessonPractice({ lessonId: id, terms, courses: visibleCourses({ drafts: isAdmin(req) }), list });
+      const mine = progressFor(db, req.user?.id ?? null), byId = new Map(list.map(p => [p.id, p]));
+      res.json({ lesson: id, concepts: r.concepts, course: r.courseLesson,
+        problems: r.ids.map(pid => ({ ...problemRow(byId.get(pid)), status: mine[pid]?.status || null })) });
+    } catch { res.status(500).json({ error: "read_failed", message: "The lesson's practice could not be read." }); }
   });
 
   app.get("/api/playground/paths", (req, res) => {

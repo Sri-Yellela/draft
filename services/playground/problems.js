@@ -94,6 +94,35 @@ export function atlasEntriesFor(problem, { courses = visibleCourses(), base = "/
   return out.length ? out : [{ word: "the Gazetteer", href: `${base}/gazetteer`, line: "Look the idea up in the Atlas." }];
 }
 
+/**
+ * ⭐ D210 P2 (47t) · a lesson's practice: the problems that teach what the lesson teaches. Two links, both written content:
+ *   (1) a walk-through lesson (D204) that lists problems in its `playground` — the lesson itself, or one teaching the same term;
+ *   (2) a Playground concept whose id, name or tag is one of the lesson's taught terms (the Atlas node's name or slug too).
+ * `terms` are the lesson's taught terms as the circle resolves them ([{ term, slug, name }]). Pure; returns problem ids in the
+ * list's order (easiest first within it) and the concepts that matched, by name.
+ */
+const normTerm = (s) => String(s || "").toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+export function lessonPractice({ lessonId, terms = [], courses = visibleCourses(), list = listedProblems(), concepts = playgroundConcepts() }) {
+  const words = new Set(terms.flatMap(t => [t?.term, t?.name, t?.slug]).map(normTerm).filter(Boolean));
+  const slugs = new Set(terms.map(t => t?.slug).filter(Boolean));
+  const fromCourse = new Set(), courseLesson = { hit: null };
+  for (const { course } of courses) for (const l of (course.sections || []).flatMap(s => s.lessons || [])) {
+    const own = l.id === lessonId, shared = (l.teaches || []).some(s => slugs.has(s));
+    if (!own && !shared) continue;
+    if (own && !courseLesson.hit) courseLesson.hit = { course: course.id, courseTitle: course.title, title: l.title };
+    for (const id of l.playground || []) fromCourse.add(id);
+  }
+  const matched = concepts.filter(c => [c.id, c.name, ...(c.tags || [])].some(w => words.has(normTerm(w))));
+  const ids = new Set(matched.map(c => c.id));
+  const items = list.filter(p => fromCourse.has(p.id) || fromCourse.has(p.supersedes) || (p.concepts || [p.pattern]).some(c => ids.has(c)))
+    .sort((a, b) => DIFF_ORDER[a.difficulty] - DIFF_ORDER[b.difficulty] || a.n - b.n);
+  return { ids: items.map(p => p.id), concepts: matched.map(c => c.name), courseLesson: courseLesson.hit };
+}
+/** The Playground's concepts (content/playground/concepts.json): [{ id, name, tags }]. */
+export function playgroundConcepts({ dir = PLAYGROUND_DIR } = {}) {
+  return safe(() => JSON.parse(fs.readFileSync(path.join(dir, "concepts.json"), "utf8")).concepts, []) || [];
+}
+
 /** The person's progress by problem id. */
 export function progressFor(db, userId) {
   if (userId == null) return {};
