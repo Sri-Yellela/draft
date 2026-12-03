@@ -1,0 +1,138 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "g5",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/d1", "silicon-to-software/g2", "silicon-to-software/g3"],
+  "steps": [
+    {
+      "title": "Checking is quick, finding is slow",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that some jobs grow faster than others as they get bigger. Now meet jobs that grow so fast they are hopeless.",
+        "Think of a bike lock with three dials, each from 0 to 9. If someone tells you the code, checking it takes one second.",
+        "If nobody tells you, you may have to try all 1,000 codes. Each extra dial makes the search ten times longer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "check one code", "value": 1 }, { "label": "3 dials: try all", "value": 1000 }], "lit": ["3 dials: try all"], "kicker": "Told the answer: 1 try · not told: up to 1,000" } }
+    },
+    {
+      "title": "Doubling gets out of hand",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You are planning a party and have 20 friends. Each friend is either invited or not, so every friend doubles the number of possible guest lists.",
+        "With 20 friends there are about a million guest lists. With 100 friends, even the fastest computer could not look at them all before the Sun burns out."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 friend", "value": 2 }, { "label": "2 friends", "value": 4 }, { "label": "3 friends", "value": 8 }, { "label": "10 friends", "value": 1024 }], "lit": ["10 friends"], "kicker": "Each friend doubles the guest lists" } }
+    },
+    {
+      "title": "A question nobody can answer",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine a wise robot that reads any set of instructions and says whether they ever finish or go round in circles forever.",
+        "Now a sneaky set of instructions says: ask the robot about me, then do the opposite. If the robot says finish, it loops; if it says loop, it finishes.",
+        "Whatever the robot answers is wrong. So a robot that always gets this right cannot exist, however clever we make it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "sneaky instructions", "col": 0, "row": 1 }, { "id": "r", "label": "robot: finishes?", "col": 2, "row": 1 }, { "id": "loop", "label": "then go round forever", "col": 4, "row": 0 }, { "id": "stop", "label": "then stop at once", "col": 4, "row": 2 }], "edges": [["s", "r", "asks about itself"], ["r", "loop", "yes"], ["r", "stop", "no"]], "lit": ["r", "loop", "stop"], "kicker": "Do the opposite of the answer" } }
+    },
+    {
+      "title": "Good enough, and hard on purpose",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A delivery driver with 20 stops cannot try every route. So she uses a simple rule: always drive to the nearest stop she has not visited yet.",
+        "That rule is fast and usually good, but not always the very best. Hardness can also help: multiplying two big numbers is easy, but finding them again from the answer is very slow.",
+        "That one-way trick is how secret messages stay secret."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "number 1", "col": 0, "row": 0 }, { "id": "q", "label": "number 2", "col": 0, "row": 2 }, { "id": "n", "label": "their product", "col": 2, "row": 1 }, { "id": "back", "label": "find 1 and 2 again?", "col": 4, "row": 1 }], "edges": [["p", "n", "easy"], ["q", "n", "easy"], ["n", "back", "very slow"]], "lit": ["n>back"], "kicker": "Easy one way, hard the other" } }
+    },
+    {
+      "title": "The halting problem",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The wise robot is a program halts(p, x) that always correctly says whether program p finishes on input x. The sneaky instructions are trouble(p): if halts says p finishes when given itself, loop forever; otherwise stop.",
+        "Run trouble on itself and both answers lead to a contradiction, so halts cannot exist. This is the halting problem, proved unsolvable by Alan Turing in 1936. It is a limit on every computer, however fast."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "trouble(trouble)", "col": 0, "row": 1 }, { "id": "h", "label": "halts(t, t)?", "col": 2, "row": 1 }, { "id": "loop", "label": "loop forever", "col": 4, "row": 0 }, { "id": "stop", "label": "stop", "col": 4, "row": 2 }], "edges": [["t", "h", "asks"], ["h", "loop", "yes"], ["h", "stop", "no"]], "lit": ["h", "loop", "stop"], "kicker": "Either answer is wrong" } },
+      "code": { "lines": ["suppose halts(p, x) always answers yes or no", "trouble(p): if halts(p, p): loop forever", "            else: stop", "run trouble(trouble) → contradiction either way"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "P and NP",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "P is the set of problems a computer can solve in polynomial time, like n² or n³ steps. NP is the set where a proposed answer can be checked in polynomial time: the bike lock, where checking a code is quick.",
+        "Sudoku shows the gap: checking a filled grid is quick, but finding the filling for big grids seems to need searching. Whether every quickly-checkable problem is also quickly solvable, P = NP, is still unproved either way; it is one of the Clay Institute's million-dollar Millennium Prize problems."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "2", "3", "4"], ["3", "4", "1", "2"], ["2", "1", "4", "3"], ["4", "3", "2", "1"]], "lit": [[0, 0], [0, 1], [0, 2], [0, 3]], "kicker": "Checking a row: quick" } },
+      "code": { "lines": ["P:  an answer can be FOUND in polynomial time", "NP: a proposed answer can be CHECKED in polynomial time", "every problem in P is also in NP", "open question: is every NP problem also in P?"], "lit": [2] }
+    },
+    {
+      "title": "NP-complete: the hardest of NP",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Some NP problems are NP-complete: every other NP problem can be translated into them, cheaply. Stephen Cook showed in 1971 that SAT (can these true/false conditions all be met?) is one; Richard Karp listed 21 more in 1972.",
+        "Other examples are scheduling with conflicts, colouring a map with 3 colours, and the yes/no version of the travelling salesperson problem. A fast algorithm for any one of them would give a fast algorithm for all of NP; decades of failed attempts are why most researchers believe P ≠ NP."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sud", "label": "sudoku", "col": 0, "row": 0 }, { "id": "sch", "label": "scheduling", "col": 0, "row": 2 }, { "id": "col", "label": "map colours", "col": 2, "row": 3 }, { "id": "tsp", "label": "route length", "col": 4, "row": 2 }, { "id": "sat", "label": "SAT", "col": 2, "row": 1 }], "edges": [["sud", "sat", "translate"], ["sch", "sat", "translate"], ["col", "sat"], ["tsp", "sat"]], "lit": ["sat"], "kicker": "All translate into one another" } },
+      "code": { "lines": ["NP-complete: in NP, and every NP problem translates into it", "solve one NP-complete problem fast → solve all of NP fast"], "lit": [2] }
+    },
+    {
+      "title": "Heuristics and cryptography",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The driver's nearest-stop rule is a heuristic: a rule of thumb that gives a good answer quickly without proving it is the best. Real route planners, chip layout tools and timetables use heuristics on NP-complete problems every day.",
+        "The one-way trick is cryptography. RSA encryption (Rivest, Shamir and Adleman, 1977) depends on factoring a huge number into its two primes being impractical; keys are commonly 2048 bits, a number about 617 digits long. Nobody has proved factoring is hard, though; it is a well-tested bet."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "prime p", "col": 0, "row": 0 }, { "id": "q", "label": "prime q", "col": 0, "row": 2 }, { "id": "n", "label": "p × q = n", "col": 2, "row": 1 }, { "id": "back", "label": "find p, q?", "col": 4, "row": 1 }], "edges": [["p", "n", "easy"], ["q", "n", "easy"], ["n", "back", "hard"]], "lit": ["n>back"], "kicker": "RSA: easy one way, hard the other" } },
+      "callout": { "kicker": "THE CATCH", "text": "\"Believed hard\" is not \"proved hard\": a new algorithm, or a large quantum computer running Shor's 1994 factoring algorithm, would change what is safe." }
+    },
+    {
+      "title": "Polynomial against exponential",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Compare n² steps with 2ⁿ steps. For small n they look alike; then 2ⁿ runs away.",
+        "At 20 items, n² is 400 while 2ⁿ is about a million. At 100 items, n² is only 10,000, but 2ⁿ is about 10³⁰."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n² (n = 10)", "value": 100 }, { "label": "2ⁿ (n = 10)", "value": 1024 }, { "label": "n² (n = 20)", "value": 400 }, { "label": "2ⁿ (n = 20)", "value": 1048576 }], "lit": ["2ⁿ (n = 20)"], "kicker": "Polynomial vs exponential" } },
+      "math": { "lines": ["n = 10:  n² = 100        2ⁿ = 1,024", "n = 20:  n² = 400        2ⁿ = 1,048,576", "n = 100: n² = 10,000     2ⁿ ≈ 1.27 × 10³⁰", "adding 1 to n: n² grows a little, 2ⁿ doubles"] }
+    },
+    {
+      "title": "Longer than the universe",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Suppose a computer does a billion (10⁹) steps a second. How long would 2¹⁰⁰ steps take?",
+        "About 1.27 × 10²¹ seconds. The universe is about 13.8 billion years old, roughly 4.4 × 10¹⁷ seconds, so the job would take about 2,900 times the age of the universe."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "age of universe", "value": 1 }, { "label": "2¹⁰⁰ steps", "value": 2911 }], "lit": ["2¹⁰⁰ steps"], "kicker": "In ages of the universe" } },
+      "math": { "lines": ["time = steps ÷ speed", "1.27 × 10³⁰ ÷ 10⁹ = 1.27 × 10²¹ s", "1 year ≈ 3.156 × 10⁷ s", "13.8 × 10⁹ years × 3.156 × 10⁷ s ≈ 4.36 × 10¹⁷ s", "1.27 × 10²¹ ÷ 4.36 × 10¹⁷ ≈ 2,900 ages of the universe"] }
+    },
+    {
+      "title": "Routes: try all, check one, or guess well",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With n stops and a fixed start, a round trip can visit them in (n − 1)! orders, and each route is counted twice (once each direction), so there are (n − 1)! ÷ 2 routes.",
+        "Checking one proposed route against a budget only means adding n road lengths. The nearest-stop heuristic looks at the remaining stops once per move, about n² steps."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "5 stops", "value": 12 }, { "label": "8 stops", "value": 2520 }, { "label": "10 stops", "value": 181440 }], "lit": ["10 stops"], "kicker": "Distinct round trips: (n − 1)! ÷ 2" } },
+      "math": { "lines": ["routes = (n − 1)! ÷ 2", "n = 5:  4! ÷ 2 = 24 ÷ 2 = 12", "n = 10: 9! ÷ 2 = 362,880 ÷ 2 = 181,440", "n = 20: 19! ÷ 2 = 121,645,100,408,832,000 ÷ 2 ≈ 6.1 × 10¹⁶", "check one route (n = 20): 20 additions", "nearest-stop heuristic (n = 20): about 20² = 400 steps"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Some questions, like the wise robot's, can never be answered: no program can decide whether every program halts. Others, like the bike lock and the guest lists, can be checked fast but seem to need exponential search to solve. P is what can be solved fast, NP is what can be checked fast, NP-complete problems are the hardest of NP, and whether P = NP is still open. In practice we use heuristics like the nearest-stop rule, and cryptography relies on problems believed to be hard.",
+        "Next you leave pure theory and meet the operating system: how one processor runs hundreds of programs at once through processes, scheduling and virtual memory."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "P: solve fast", "col": 0, "row": 1 }, { "id": "np", "label": "NP: check fast", "col": 2, "row": 1 }, { "id": "npc", "label": "NP-complete", "col": 4, "row": 1 }, { "id": "halt", "label": "halting: never", "col": 2, "row": 3 }, { "id": "next", "label": "next: processes", "col": 4, "row": 3 }], "edges": [["p", "np", "inside"], ["npc", "np", "hardest of"], ["halt", "next"]], "lit": ["next"], "kicker": "Easy, checkable, hardest, impossible" } }
+    }
+  ]
+}

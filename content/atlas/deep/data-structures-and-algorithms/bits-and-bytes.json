@@ -1,0 +1,134 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "bits-and-bytes",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/n1"],
+  "steps": [
+    {
+      "title": "A panel of eight switches",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a switch is a yes-or-no answer, and that eight of them make a byte. Picture a panel of eight light switches in a row.",
+        "Write 1 under each switch that is on and 0 under each one that is off. Our panel reads 0 0 1 0 1 1 0 1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 1, 0, 1, 1, 0, 1], "lit": [2, 4, 5, 7], "pointers": {}, "kicker": "Eight switches, four of them on" } }
+    },
+    {
+      "title": "Each switch is worth double",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Give the right-hand switch the value 1. Each switch to its left is worth double the one beside it: 1, 2, 4, 8, 16, 32, 64, 128.",
+        "Add up the switches that are on: 32 + 8 + 4 + 1 = 45. So this panel is the number 45."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["128", "64", "32", "16", "8", "4", "2", "1"], ["0", "0", "1", "0", "1", "1", "0", "1"]], "lit": [[1, 2], [1, 4], [1, 5], [1, 7]], "kicker": "32 + 8 + 4 + 1 = 45" } }
+    },
+    {
+      "title": "A card with one hole",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To check just one switch, cover the panel with a card that has a single hole in it. You see only the switch under the hole.",
+        "Put the hole over the third switch from the right. It is on, so the answer is yes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["▒", "▒", "▒", "▒", "▒", 1, "▒", "▒"], "lit": [5], "pointers": { "hole": 5 }, "kicker": "Only one switch shows through" } }
+    },
+    {
+      "title": "Flip one, leave the rest",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The same card lets you change one switch safely. Reach through the hole and push it up, push it down, or flip it.",
+        "Every switch under the card stays exactly as it was. Push up the second switch from the right, and the panel becomes 47."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 1, 0, 1, 1, 1, 1], "lit": [6], "pointers": { "pushed up": 6 }, "kicker": "45 + 2 = 47" } }
+    },
+    {
+      "title": "Slide the whole row",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now slide every switch's setting one place to the left, and put an off switch at the right end.",
+        "Each on switch is now worth double, so the whole number doubles. Sliding right halves it, and the right-hand setting falls off."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 0, 1, 1, 0, 1, 0], "lit": [1, 3, 4, 6], "pointers": {}, "kicker": "Slide left: 45 becomes 90" } }
+    },
+    {
+      "title": "The real names: bits, masks and bitwise operators",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each switch is a bit, numbered from bit 0 on the right to bit 7 on the left; written in code, our panel is 0b00101101. The card with a hole is a mask, and 1 << i is the mask with only bit i on.",
+        "Sliding is shifting: x << 1 shifts left, x >> i shifts right. To check bit i, shift right by i and keep the last bit with AND 1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 1, 0, 1, 1, 0, 1], "lit": [5], "pointers": { "bit 2": 5 }, "kicker": "45 as 8 bits (bit 7 … bit 0): bit 2 is on" } },
+      "code": { "lines": ["isSet(x, i):   return (x >> i) & 1", "set(x, i):     return x | (1 << i)", "clear(x, i):   return x & ~(1 << i)", "count(x):      while x: x &= x − 1; n += 1"], "lit": [1] }
+    },
+    {
+      "title": "Flip with OR, AND, NOT and XOR",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "These are the gates from Volume I, applied to every bit of a number at once. OR with 1 << i turns bit i on; AND with NOT(1 << i) turns it off; XOR with 1 << i flips it.",
+        "Each is a single machine instruction on a modern processor, so it costs about the same as one addition."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["45 op", "mask", "result", "="], ["OR", "000010", "101111", "47"], ["AND ~", "000001", "101100", "44"], ["XOR", "001000", "100101", "37"]], "lit": [[1, 3], [2, 3], [3, 3]], "kicker": "Set bit 1, clear bit 0, flip bit 3" } },
+      "code": { "lines": ["isSet(x, i):   return (x >> i) & 1", "set(x, i):     return x | (1 << i)", "clear(x, i):   return x & ~(1 << i)", "count(x):      while x: x &= x − 1; n += 1"], "lit": [2, 3] }
+    },
+    {
+      "title": "Where it's used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Permission flags pack yes-or-no settings into one number: Unix file permissions give read 4, write 2 and execute 1. Compact sets store 26 letters in one integer, one bit per letter.",
+        "Hashing, graphics and network masks lean on the same tricks: a /24 network mask is 24 one-bits, written 255.255.255.0, and AND with it keeps an address's network part."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["who", "r=4", "w=2", "x=1", "sum"], ["owner", "1", "1", "1", "7"], ["group", "1", "0", "1", "5"], ["other", "1", "0", "1", "5"]], "lit": [[1, 4], [2, 4], [3, 4]], "kicker": "chmod 755, as bits" } }
+    },
+    {
+      "title": "Shifts multiply and divide by two",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every bit is worth 2ⁱ, so moving every bit one place left doubles the number, and moving right halves it, dropping any remainder.",
+        "Shifting by k places multiplies or divides by 2ᵏ."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "45 >> 1", "value": 22 }, { "label": "45", "value": 45 }, { "label": "45 << 1", "value": 90 }, { "label": "45 << 2", "value": 180 }], "lit": ["45"], "kicker": "Left doubles, right halves" } },
+      "math": { "lines": ["0b00101101 = 32 + 8 + 4 + 1 = 45", "45 << 1 = 0b01011010 = 64 + 16 + 8 + 2 = 90 = 45 × 2", "45 << 2 = 45 × 2² = 45 × 4 = 180", "45 >> 1 = 0b00010110 = 16 + 4 + 2 = 22   (45 ÷ 2 = 22 r 1)", "check bit 2: 45 >> 2 = 11 = 0b1011, 11 & 1 = 1 → on"] }
+    },
+    {
+      "title": "Counting the on switches",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "x − 1 turns the lowest 1 into 0 and every 0 below it into 1. So x & (x − 1) drops exactly the lowest 1.",
+        "Repeat until x is 0, and the loop runs once per set bit: four turns for 45, not one per bit."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["turn", "x", "bits"], ["0", "45", "101101"], ["1", "44", "101100"], ["2", "40", "101000"], ["3", "32", "100000"], ["4", "0", "000000"]], "lit": [[5, 0]], "kicker": "Four turns: 45 has four 1s" } },
+      "code": { "lines": ["isSet(x, i):   return (x >> i) & 1", "set(x, i):     return x | (1 << i)", "clear(x, i):   return x & ~(1 << i)", "count(x):      while x: x &= x − 1; n += 1"], "lit": [4] },
+      "math": { "lines": ["45 & 44 = 101101 & 101100 = 101100 = 44", "44 & 43 = 101100 & 101011 = 101000 = 40", "40 & 39 = 101000 & 100111 = 100000 = 32", "32 & 31 = 100000 & 011111 = 000000 = 0", "4 turns → 4 set bits (32, 8, 4, 1)"] }
+    },
+    {
+      "title": "A set of letters in one number",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Give letter a bit 0, b bit 1, c bit 2, and so on to z at bit 25. Any set of letters is then one number, and 26 bits fit in a 32-bit integer.",
+        "Union is OR, intersection is AND, and checking a letter is one mask test: each is one instruction instead of a loop."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["set", "d", "c", "b", "a", "="], ["{a, c}", "0", "1", "0", "1", "5"], ["{b, c}", "0", "1", "1", "0", "6"], ["OR", "0", "1", "1", "1", "7"], ["AND", "0", "1", "0", "0", "4"]], "lit": [[3, 5], [4, 5]], "kicker": "Union = OR, intersection = AND" } },
+      "math": { "lines": ["{a, c} = 2⁰ + 2² = 1 + 4 = 5", "{b, c} = 2¹ + 2² = 2 + 4 = 6", "5 | 6 = 0101 | 0110 = 0111 = 7 → {a, b, c}", "5 & 6 = 0101 & 0110 = 0100 = 4 → {c}", "all 26 letters = 2²⁶ − 1 = 67,108,863"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A panel of switches is a binary number: each bit is worth 2ⁱ, so 0b00101101 is 45. The card with a hole is a mask: AND checks or clears a bit, OR sets it, XOR flips it, and sliding the row is a shift that doubles or halves. Binary place value and Boolean algebra together let one instruction act on all the bits at once, from permission flags to sets of letters to network masks.",
+        "Next you will use whole numbers in a different way: divisors, primes and the greatest common divisor."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bits", "label": "bits: place value", "col": 0, "row": 1 }, { "id": "mask", "label": "mask: 1 << i", "col": 1, "row": 0 }, { "id": "ops", "label": "AND OR XOR NOT", "col": 2, "row": 0 }, { "id": "shift", "label": "shifts: ×2, ÷2", "col": 2, "row": 2 }, { "id": "next", "label": "next: divisors, primes", "col": 4, "row": 1 }], "edges": [["bits", "mask"], ["mask", "ops"], ["bits", "shift"], ["ops", "next"], ["shift", "next"]], "lit": ["next"], "kicker": "All the bits at once" } }
+    }
+  ]
+}

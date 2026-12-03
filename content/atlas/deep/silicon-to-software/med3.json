@@ -1,0 +1,130 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "med3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/med1", "silicon-to-software/sig1"],
+  "steps": [
+    {
+      "title": "The body sends its own signals",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know machines can look inside the body. Now they just listen, because the body sends out signals all by itself.",
+        "Every heartbeat makes a tiny electric tingle you can catch on the skin. Every pulse changes how much light passes through a fingertip.",
+        "A watch on your wrist can catch some of these too. Then the numbers have to reach your doctor."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "heart", "label": "heartbeat", "col": 0, "row": 1 }, { "id": "skin", "label": "tingle on skin", "col": 2, "row": 0 }, { "id": "light", "label": "light in finger", "col": 2, "row": 2 }, { "id": "doc", "label": "doctor", "col": 4, "row": 1 }], "edges": [["heart", "skin", "electric"], ["heart", "light", "pulse"], ["skin", "doc"], ["light", "doc"]], "lit": ["heart", "skin", "light"], "kicker": "Electricity and light, caught at the skin" } }
+    },
+    {
+      "title": "A whisper at a noisy party",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The heart is a drummer. Before each squeeze, an electric wave runs across it, and a little of that wave reaches your skin.",
+        "Sticky pads on your chest catch it. But it is very faint, like a whisper at a noisy party.",
+        "Lights in the walls hum, muscles twitch and breathing moves the pads. The machine must hush that noise to hear the whisper."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "heartbeat", "value": 1 }, { "label": "wall hum", "value": 3 }, { "label": "muscle twitch", "value": 2 }, { "label": "breathing drift", "value": 2 }], "lit": ["heartbeat"], "kicker": "The signal you want is not the loudest one" } }
+    },
+    {
+      "title": "Two torches through a fingertip",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Press a torch against your finger in the dark and it glows red. Light passes through skin and blood.",
+        "Blood full of oxygen and blood without it soak up light differently. One colour shows the difference one way, another colour the other way.",
+        "So a clip shines two colours through your finger and compares them. Each heartbeat makes the light flicker a little."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "red", "label": "red light", "col": 0, "row": 0 }, { "id": "ir", "label": "second colour", "col": 0, "row": 2 }, { "id": "fing", "label": "fingertip", "col": 2, "row": 1 }, { "id": "eye", "label": "light catcher", "col": 4, "row": 1 }], "edges": [["red", "fing"], ["ir", "fing"], ["fing", "eye", "what gets through"]], "lit": ["fing", "eye", "fing>eye"], "kicker": "Two colours, compared" } }
+    },
+    {
+      "title": "One form for every hospital",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Imagine every school used a different report card. Moving school, your marks would be a muddle.",
+        "Hospitals had that problem with health records. So they agreed on standard forms, one for a patient, one for a measurement.",
+        "They also agreed on the same code word for each thing. Then any hospital can read any other hospital's form."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "hospital A", "col": 0, "row": 1 }, { "id": "form", "label": "shared form", "col": 2, "row": 1 }, { "id": "b", "label": "hospital B", "col": 4, "row": 1 }], "edges": [["a", "form", "fills"], ["form", "b", "reads"]], "lit": ["form"], "kicker": "Same form, same words, everywhere" } }
+    },
+    {
+      "title": "ECG: a millivolt in a lot of noise",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The pads catch an ECG (electrocardiogram): voltage differences between electrodes on the skin, about 1 millivolt at the big spike of each beat, called the R peak. The shape (P wave, QRS spike, T wave) shows how the wave travels through the heart. Willem Einthoven built the first practical ECG in the early 1900s and won the 1924 Nobel Prize for it.",
+        "The party noise is mains hum at 50 or 60 Hz, muscle twitches and a slow drift as the patient breathes. Filters remove each, otherwise noise looks like a heart problem; then the time between R peaks gives the heart rate."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["P", "Q", "R", "S", "T", "…", "P", "Q", "R", "S", "T"], "lit": [2, 8], "kicker": "Two beats; R to R is 0.8 s, so 75 beats per minute" } },
+      "code": { "lines": ["1. electrodes on the skin pick up the heart's millivolt signal", "2. amplify, then filter out mains hum, muscle noise and breathing drift", "3. find the R peaks; heart rate = 60 ÷ seconds between peaks", "4. oximeter: shine red and infrared light through a fingertip", "5. compare the pulsing part of each; the ratio gives SpO2 from a table", "6. FHIR: send a resource such as an Observation as JSON over HTTP"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The pulse oximeter, and when the light lies",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Haemoglobin carrying oxygen absorbs more infrared light and less red; haemoglobin without oxygen does the opposite. A pulse oximeter shines red (about 660 nm) and infrared (about 940 nm) light through a fingertip. Only arterial blood pulses with each beat, so it compares the pulsing part of each colour; the ratio, looked up in a calibration table, gives SpO2, the share of haemoglobin carrying oxygen, normally around 95 to 100%. Takuo Aoyagi worked out the principle in Japan in 1974.",
+        "Oximeters have been shown to over-read oxygen more often in people with darker skin, because calibration studies mostly used lighter-skinned volunteers; a 2020 study in the New England Journal of Medicine found hidden low oxygen about three times as often in Black patients as in white patients. Cold fingers, movement and nail polish also confuse them, and carbon monoxide binds haemoglobin and looks like oxygen, so a poisoned patient can read near 100%.",
+        "Wrist-worn watches use reflected green light, which is fine for pulse; their oxygen readings use reflected red and infrared light and are less reliable than a fingertip clip."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["red: small pulse", "infrared: big pulse", "ratio → SpO2 98%"], "lit": [0, 1, 2], "kicker": "The ratio of the two pulses gives oxygen saturation" } },
+      "code": { "lines": ["1. electrodes on the skin pick up the heart's millivolt signal", "2. amplify, then filter out mains hum, muscle noise and breathing drift", "3. find the R peaks; heart rate = 60 ÷ seconds between peaks", "4. oximeter: shine red and infrared light through a fingertip", "5. compare the pulsing part of each; the ratio gives SpO2 from a table", "6. FHIR: send a resource such as an Observation as JSON over HTTP"], "lit": [4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "A clean-looking number from a sensor still needs its limits known before anyone acts on it." }
+    },
+    {
+      "title": "HL7 FHIR: records that travel",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The shared forms are HL7 FHIR (Fast Healthcare Interoperability Resources). It defines standard pieces called resources, such as Patient, Observation and Medication, written as JSON or XML.",
+        "Systems exchange them over ordinary web requests, such as GET /Patient/123. The shared code words come from code systems such as LOINC, so that 'heart rate' means the same everywhere."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "body", "label": "heart and blood", "col": 0, "row": 1 }, { "id": "ecg", "label": "ECG electrodes", "col": 1, "row": 0 }, { "id": "ox", "label": "pulse oximeter", "col": 1, "row": 2 }, { "id": "filt", "label": "filters", "col": 2, "row": 0 }, { "id": "dev", "label": "device app", "col": 3, "row": 1 }, { "id": "ehr", "label": "hospital A records", "col": 4, "row": 0 }, { "id": "ehr2", "label": "hospital B records", "col": 4, "row": 2 }], "edges": [["body", "ecg", "mV"], ["body", "ox", "light"], ["ecg", "filt"], ["filt", "dev", "heart rate"], ["ox", "dev", "SpO2"], ["dev", "ehr", "FHIR"], ["ehr", "ehr2", "FHIR"]], "lit": ["dev", "ehr", "ehr2", "dev>ehr", "ehr>ehr2"], "kicker": "Standard resources over the web" } },
+      "code": { "lines": ["GET /Patient/123                → the Patient resource as JSON", "POST /Observation               → a new measurement:", "  code: LOINC \"heart rate\"", "  subject: Patient/123", "  value: 75 beats/minute"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "Heart rate from the gap between beats",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A minute has 60 seconds, so if beats are T seconds apart, there are 60 ÷ T beats per minute.",
+        "The software finds each R peak, measures the gap, and divides. A shorter gap means a faster heart."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "gap 1.0 s", "value": 60 }, { "label": "gap 0.8 s", "value": 75 }, { "label": "gap 0.6 s", "value": 100 }], "lit": ["gap 0.8 s"], "kicker": "Beats per minute = 60 ÷ gap" } },
+      "math": { "lines": ["heart rate = 60 ÷ (seconds between R peaks)", "gap 1.0 s → 60 ÷ 1.0 = 60 beats/min", "gap 0.8 s → 60 ÷ 0.8 = 75 beats/min", "gap 0.6 s → 60 ÷ 0.6 = 100 beats/min"] }
+    },
+    {
+      "title": "Oxygen from a ratio of ratios",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "For each colour, divide the pulsing part (AC) by the steady part (DC); that cancels out skin thickness and light brightness. Then divide red's result by infrared's: that is R.",
+        "A common textbook approximation is SpO2 ≈ 110 − 25 × R. Real devices use a calibration table measured on volunteers, which is exactly where the skin-colour bias comes from."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "R = 0.5", "value": 97.5 }, { "label": "R = 1.0", "value": 85 }], "lit": ["R = 0.5"], "kicker": "Bigger R, less oxygen" } },
+      "math": { "lines": ["R = (AC_red ÷ DC_red) ÷ (AC_ir ÷ DC_ir)", "red: 0.008 ÷ 1 = 0.008 · infrared: 0.016 ÷ 1 = 0.016", "R = 0.008 ÷ 0.016 = 0.5", "SpO2 ≈ 110 − 25 × 0.5 = 110 − 12.5 = 97.5%", "R = 1.0 → 110 − 25 = 85% (low)"] }
+    },
+    {
+      "title": "How fast to sample, and how much data",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The sampling rule says to sample at more than twice the highest frequency you want to keep. Diagnostic ECGs keep detail up to about 150 Hz, so they sample at 500 times a second.",
+        "A standard resting ECG has 12 leads and lasts 10 seconds; at 2 bytes a sample it is small enough to send anywhere."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "needed (Hz)", "value": 300 }, { "label": "used (Hz)", "value": 500 }], "lit": ["used (Hz)"], "kicker": "More than twice 150 Hz" } },
+      "math": { "lines": ["sample rate > 2 × 150 Hz = 300 Hz → use 500 Hz", "500 samples/s × 10 s = 5,000 samples per lead", "5,000 × 12 leads = 60,000 samples", "60,000 × 2 bytes = 120,000 bytes ≈ 120 kB"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The heart's electric whisper is the ECG's millivolt wave: filters hush the mains hum, muscle noise and breathing drift, and 60 ÷ the R-to-R gap gives the heart rate. The two torches are a pulse oximeter's red and infrared light, whose ratio of ratios gives SpO2, as long as its limits are known. The shared form is HL7 FHIR, resources sent over the web with shared codes, so any hospital can read them.",
+        "These devices, from wearables to pacemakers, can be attacked too. Next you will see hardware and wireless hacking: debug ports, firmware extraction and radio attacks."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "body", "label": "heart and blood", "col": 0, "row": 1 }, { "id": "ecg", "label": "ECG electrodes", "col": 1, "row": 0 }, { "id": "ox", "label": "pulse oximeter", "col": 1, "row": 2 }, { "id": "filt", "label": "filters", "col": 2, "row": 0 }, { "id": "dev", "label": "device app", "col": 3, "row": 1 }, { "id": "ehr", "label": "hospital A records", "col": 4, "row": 0 }, { "id": "ehr2", "label": "hospital B records", "col": 4, "row": 2 }, { "id": "next", "label": "next: hacking hardware", "col": 2, "row": 3 }], "edges": [["body", "ecg", "mV"], ["body", "ox", "light"], ["ecg", "filt"], ["filt", "dev", "heart rate"], ["ox", "dev", "SpO2"], ["dev", "ehr", "FHIR"], ["ehr", "ehr2", "FHIR"], ["dev", "next"]], "lit": ["filt>dev", "ox>dev", "dev>ehr", "next"], "kicker": "Measure, clean, share" } }
+    }
+  ]
+}

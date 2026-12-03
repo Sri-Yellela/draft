@@ -1,0 +1,129 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "med2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/med1", "silicon-to-software/sig1"],
+  "steps": [
+    {
+      "title": "Seeing inside without opening",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know medical machines feel the body and act on it. Some machines only look, and they look inside without cutting.",
+        "No camera can photograph your insides. So each machine measures something simpler from outside, and a computer works out the picture from it.",
+        "Think of shaking a wrapped present to guess what is inside. These machines guess very cleverly, and then check their guesses."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "shine", "label": "shine through", "col": 0, "row": 0 }, { "id": "sing", "label": "make it sing", "col": 0, "row": 1 }, { "id": "echo", "label": "listen for echoes", "col": 0, "row": 2 }, { "id": "clues", "label": "clues", "col": 2, "row": 1 }, { "id": "pic", "label": "picture", "col": 4, "row": 1 }], "edges": [["shine", "clues"], ["sing", "clues"], ["echo", "clues"], ["clues", "pic", "work it out"]], "lit": ["clues", "pic", "clues>pic"], "kicker": "Clues from outside, a picture from the clues" } }
+    },
+    {
+      "title": "Counting a hidden box by rows and columns",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine a box of nine cups in three rows. You cannot see inside, but you can count the marbles along any row or column.",
+        "Each count tells you a total, not which cup holds what. But counts from many directions overlap, and together they pin each cup down.",
+        "A torch shone through your arm works the same way. Bone blocks more light than muscle, so each line shows how much was blocked."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["?", "?", "?", "3"], ["?", "?", "?", "3"], ["?", "?", "?", "2"], ["2", "3", "3", "."]], "lit": [[0, 3], [1, 3], [2, 3], [3, 0], [3, 1], [3, 2]], "kicker": "Only the totals on the edges are measured" } }
+    },
+    {
+      "title": "A choir where your place sets your note",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture a choir where each singer's note depends on where they stand. Low notes on the left, high notes on the right.",
+        "Everyone sings at once, so you hear one big chord. But a clever ear can split the chord back into its notes.",
+        "How loud each note is tells you how many singers stand in that spot. That is a picture, made from sound."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "low (left)", "value": 2 }, { "label": "middle-low", "value": 5 }, { "label": "middle", "value": 3 }, { "label": "middle-high", "value": 6 }, { "label": "high (right)", "value": 1 }], "lit": ["middle-high"], "kicker": "Each note is a place; its loudness is how much is there" } }
+    },
+    {
+      "title": "Shout and wait for the echo",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Shout at a cliff and your voice bounces back. The longer the wait, the farther away the cliff.",
+        "A bat finds moths this way. A machine can too, with clicks too high for you to hear, bouncing off things inside you.",
+        "Every picture is then saved with a label on the back: whose it is, which machine made it, and how big each dot is."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "click", "col": 0, "row": 1 }, { "id": "near", "label": "near: quick echo", "col": 2, "row": 0 }, { "id": "far", "label": "far: slow echo", "col": 4, "row": 2 }], "edges": [["you", "near", "there and back"], ["you", "far", "there and back"]], "lit": ["far", "you>far"], "kicker": "Longer wait, deeper thing" } }
+    },
+    {
+      "title": "CT: X-ray line sums and back-projection",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The torch is an X-ray tube, and the marble counts are a CT (computed tomography) scan. A detector can only tell how much X-ray energy was absorbed along a whole line through the body, not where along it; each such set of line totals at one angle is a projection.",
+        "CT takes projections from hundreds of angles as the tube and detectors spin. Filtered back-projection spreads each measurement back along its line, after a sharpening filter, and the overlapping values pile up into the slice. Godfrey Hounsfield built the first clinical scanner, first used on a patient in 1971, and shared the 1979 Nobel Prize with Allan Cormack."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "0", "2", "3"], ["0", "3", "0", "3"], ["1", "0", "1", "2"], ["2", "3", "3", "."]], "lit": [[0, 3], [1, 3], [2, 3], [3, 0], [3, 1], [3, 2]], "kicker": "Absorption in a slice; the edges are what detectors measure" } },
+      "code": { "lines": ["1. CT: an X-ray tube and detectors spin around the body", "2. each angle gives a projection: total absorption along each line", "3. filtered back-projection: sharpen each projection, smear it back, add up", "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings", "5. magnetic gradients make each position ring at its own frequency", "6. an inverse Fourier transform turns the frequencies into an image", "7. ultrasound: depth = speed of sound × echo time ÷ 2", "8. save as DICOM: pixels plus patient, scanner and geometry tags"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "MRI: hydrogen that rings at its own frequency",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The singers are hydrogen nuclei in the body's water. In MRI (magnetic resonance imaging) a strong magnet lines them up, and a radio pulse tips them so they wobble and give off a faint radio signal, about 64 MHz in a 1.5-tesla scanner.",
+        "Extra gradient magnets make the field slightly stronger on one side, so each position wobbles at its own frequency: the singer's place sets the note. The scanner records the mixture, and an inverse Fourier transform splits it back into how much signal came from each position. Paul Lauterbur and Peter Mansfield shared the 2003 Nobel Prize for this imaging method."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["63.98 MHz", "63.99", "64.00", "64.01", "64.02"], "lit": [1, 3], "kicker": "Each frequency is one position across the body" } },
+      "code": { "lines": ["1. CT: an X-ray tube and detectors spin around the body", "2. each angle gives a projection: total absorption along each line", "3. filtered back-projection: sharpen each projection, smear it back, add up", "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings", "5. magnetic gradients make each position ring at its own frequency", "6. an inverse Fourier transform turns the frequencies into an image", "7. ultrasound: depth = speed of sound × echo time ÷ 2", "8. save as DICOM: pixels plus patient, scanner and geometry tags"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "Ultrasound, DICOM, and what each costs",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The bat's click is ultrasound: a probe sends a pulse of sound and times its echoes. Every scan is saved as DICOM (Digital Imaging and Communications in Medicine), a standard file and network format holding the pixels plus tags such as patient ID, scanner settings, slice thickness and position, so any hospital's viewer can show it at the right scale.",
+        "Every method has a cost. CT uses ionising radiation: one scan of the abdomen can give a dose comparable to a few years of natural background radiation, so it is used only when the answer is worth it. MRI uses no radiation, but its magnet pulls on metal, so loose objects become projectiles and some implants rule it out, and scans take far longer. Ultrasound is safe and cheap but cannot see through bone or air."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ct", "label": "CT: X-rays", "col": 0, "row": 0 }, { "id": "mri", "label": "MRI: magnet + radio", "col": 0, "row": 1 }, { "id": "us", "label": "ultrasound: echoes", "col": 0, "row": 2 }, { "id": "raw", "label": "raw measurements", "col": 2, "row": 1 }, { "id": "rec", "label": "reconstruction", "col": 3, "row": 1 }, { "id": "img", "label": "image", "col": 4, "row": 1 }, { "id": "dcm", "label": "DICOM file", "col": 4, "row": 3 }], "edges": [["ct", "raw", "projections"], ["mri", "raw", "frequencies"], ["us", "raw", "echo times"], ["raw", "rec"], ["rec", "img"], ["img", "dcm", "save"]], "lit": ["us", "img", "dcm", "us>raw", "img>dcm"], "kicker": "Echo time gives depth; DICOM keeps the context" } },
+      "code": { "lines": ["1. CT: an X-ray tube and detectors spin around the body", "2. each angle gives a projection: total absorption along each line", "3. filtered back-projection: sharpen each projection, smear it back, add up", "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings", "5. magnetic gradients make each position ring at its own frequency", "6. an inverse Fourier transform turns the frequencies into an image", "7. ultrasound: depth = speed of sound × echo time ÷ 2", "8. save as DICOM: pixels plus patient, scanner and geometry tags"], "lit": [7, 8] },
+      "callout": { "kicker": "THE CATCH", "text": "Reconstruction is only as good as the measurements: patient movement during a scan smears the result." }
+    },
+    {
+      "title": "Why one direction is not enough",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "In the 3 × 3 slice, the row sums are 3, 3, 2 and the column sums are 2, 3, 3. Those six numbers match the true slice, but they also match other slices.",
+        "Take 1 from two opposite corners of a little 2 × 2 square and add 1 to the other two corners: every row and column total stays the same. Diagonal lines tell them apart, which is why CT measures from hundreds of angles."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "0", "2"], ["0", "3", "0"], ["1", "0", "1"], ["·", "·", "·"], ["0", "1", "2"], ["1", "2", "0"], ["1", "0", "1"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1], [4, 0], [4, 1], [5, 0], [5, 1]], "kicker": "Top: the true slice · bottom: a different slice with the same row and column sums" } },
+      "math": { "lines": ["true slice rows: 1+0+2 = 3, 0+3+0 = 3, 1+0+1 = 2", "true slice columns: 1+0+1 = 2, 0+3+0 = 3, 2+0+1 = 3", "other slice rows: 0+1+2 = 3, 1+2+0 = 3, 1+0+1 = 2", "other slice columns: 0+1+1 = 2, 1+2+0 = 3, 2+0+1 = 3", "same 6 sums, different insides → add more angles", "main diagonal: true 1+3+1 = 5, other 0+2+1 = 3 → now they differ"] }
+    },
+    {
+      "title": "The MRI frequency: 42.58 MHz per tesla",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Hydrogen wobbles at a frequency proportional to the magnetic field: f = 42.58 MHz per tesla × B. That gives the 64 MHz of a 1.5-tesla scanner.",
+        "A gradient adds a little extra field per metre. Even a small gradient spreads positions a few kilohertz apart per centimetre, which the Fourier transform can easily separate."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1.5 T", "value": 63.87 }, { "label": "3 T", "value": 127.74 }], "lit": ["1.5 T"], "kicker": "Hydrogen's frequency in MHz" } },
+      "math": { "lines": ["f = 42.58 MHz/T × B", "1.5 T: 42.58 × 1.5 = 63.87 MHz ≈ 64 MHz", "3 T: 42.58 × 3 = 127.74 MHz", "gradient 10 mT/m over 1 cm: 0.010 T/m × 0.01 m = 0.0001 T", "Δf = 42,580,000 Hz/T × 0.0001 T = 4,258 Hz ≈ 4.3 kHz per cm"] }
+    },
+    {
+      "title": "Echo depth and the size of a scan",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Sound moves about 1540 metres per second in soft tissue and the echo goes there and back, so depth = speed × time ÷ 2. An echo after 65 microseconds came from about 5 cm deep.",
+        "A CT slice is usually 512 × 512 pixels with 2 bytes each, so a 300-slice scan in DICOM is about 150 MiB of pixels before the tags."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 slice (KiB)", "value": 512 }, { "label": "300 slices (MiB)", "value": 150 }], "lit": ["300 slices (MiB)"], "kicker": "512 × 512 × 2 bytes per slice" } },
+      "math": { "lines": ["depth = 1540 m/s × 65 µs ÷ 2", "1540 × 0.000065 = 0.1001 m (there and back)", "0.1001 ÷ 2 ≈ 0.05 m = 5 cm", "slice: 512 × 512 = 262,144 pixels × 2 bytes = 524,288 bytes = 512 KiB", "scan: 524,288 × 300 = 157,286,400 bytes ÷ 1,048,576 = 150 MiB"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Each scanner gathers clues from outside and a computer rebuilds the picture. CT counts how much X-ray was blocked along many lines, the marble totals, and filtered back-projection rebuilds the slice. MRI makes hydrogen sing at a note set by its place and splits the chord with an inverse Fourier transform. Ultrasound turns echo time into depth, and DICOM stores the pixels with the label on the back.",
+        "Next you will measure the body's own signals instead: the heart's electricity in an ECG, oxygen with a pulse oximeter, and how health data travels between hospitals."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ct", "label": "CT: X-rays", "col": 0, "row": 0 }, { "id": "mri", "label": "MRI: magnet + radio", "col": 0, "row": 1 }, { "id": "us", "label": "ultrasound: echoes", "col": 0, "row": 2 }, { "id": "raw", "label": "raw measurements", "col": 2, "row": 1 }, { "id": "rec", "label": "reconstruction", "col": 3, "row": 1 }, { "id": "img", "label": "image", "col": 4, "row": 1 }, { "id": "dcm", "label": "DICOM file", "col": 4, "row": 3 }, { "id": "next", "label": "next: biosignals", "col": 2, "row": 3 }], "edges": [["ct", "raw", "projections"], ["mri", "raw", "frequencies"], ["us", "raw", "echo times"], ["raw", "rec"], ["rec", "img"], ["img", "dcm", "save"]], "lit": ["ct>raw", "mri>raw", "us>raw", "rec>img", "img>dcm", "next"], "kicker": "Three physics, one reconstruction idea" } }
+    }
+  ]
+}

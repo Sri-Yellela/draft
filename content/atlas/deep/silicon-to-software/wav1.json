@@ -1,0 +1,136 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "wav1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/e1", "silicon-to-software/s1"],
+  "steps": [
+    {
+      "title": "Ripples in a pond",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a battery's push makes electrons flow one way along a wire. Now shake them back and forth instead.",
+        "Think of dropping a stone in a pond. Ripples spread out in rings. The water mostly bobs up and down; what travels outward is the wiggle."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "stone", "label": "stone drops", "col": 0, "row": 1 }, { "id": "r1", "label": "ripple", "col": 1, "row": 1 }, { "id": "r2", "label": "ripple", "col": 2, "row": 1 }, { "id": "r3", "label": "ripple", "col": 3, "row": 1 }, { "id": "shore", "label": "far shore", "col": 4, "row": 1 }], "edges": [["stone", "r1"], ["r1", "r2"], ["r2", "r3"], ["r3", "shore"]], "lit": ["r1", "r2", "r3"], "kicker": "The wiggle travels, the water stays" } }
+    },
+    {
+      "title": "Slow shakes, fast shakes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Tie a rope to a door handle and shake the other end. Shake slowly and you get long, lazy humps.",
+        "Shake fast and the humps get short and close together. Count two things: shakes each second, and the distance from one hump to the next."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow: hump length", "value": 4 }, { "label": "medium: hump length", "value": 2 }, { "label": "fast: hump length", "value": 1 }], "lit": ["fast: hump length"], "kicker": "Faster shaking, shorter humps" } }
+    },
+    {
+      "title": "Two invisible pulls that keep each other going",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A magnet pulls a paperclip without touching it. Rub a balloon on your hair and it pulls on your hair too. Both are invisible pulls spread through the air.",
+        "Here is the trick: a changing electric pull makes a magnetic pull, and a changing magnetic pull makes an electric pull.",
+        "So once shaking electrons start one, each pull keeps making the other. The pair races away, even through empty space."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ant", "label": "shaking electrons", "col": 0, "row": 1 }, { "id": "e", "label": "electric pull", "col": 2, "row": 0 }, { "id": "b", "label": "magnetic pull", "col": 2, "row": 2 }, { "id": "out", "label": "races away", "col": 4, "row": 1 }], "edges": [["ant", "e", "starts"], ["e", "b", "change makes"], ["b", "e", "change makes"], ["e", "out"], ["b", "out"]], "lit": ["e>b", "b>e"], "kicker": "Each pull makes the other" } }
+    },
+    {
+      "title": "One family, many speeds",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Your radio, the Wi-Fi box, a microwave oven, the warmth of a fire, the light you see and a hospital X-ray are all this same wiggle.",
+        "The only difference is how fast it shakes. That one number changes everything about how it behaves."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["radio", "microwave", "infrared", "visible", "ultraviolet", "X-ray", "gamma"], "lit": [0, 1, 3, 5], "kicker": "One family, slow shakes to fast" } }
+    },
+    {
+      "title": "Slow goes far, fast carries more",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "When a neighbour plays music, you hear the low thumps through the wall but not the high notes. Slow wiggles get around and through things better.",
+        "Fast wiggles get stopped sooner by walls. But they leave more room for messages, so they can carry more at once over a short distance."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow: reach", "value": 5 }, { "label": "fast: reach", "value": 3 }, { "label": "slow: messages", "value": 3 }, { "label": "fast: messages", "value": 5 }], "lit": ["slow: reach", "fast: messages"], "kicker": "Reach or room: pick one" } }
+    },
+    {
+      "title": "Electromagnetic waves: Maxwell and Hertz",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The two pulls are the electric field and the magnetic field. James Clerk Maxwell's equations (1865) showed that changing fields regenerate each other and travel as an electromagnetic wave, at a speed that matched the measured speed of light. Light is such a wave.",
+        "In 1887 Heinrich Hertz made and detected radio waves in his lab. The shaking electrons are the current swinging back and forth in an antenna."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ant", "label": "antenna: charge shakes", "col": 0, "row": 1 }, { "id": "e", "label": "electric field", "col": 2, "row": 0 }, { "id": "b", "label": "magnetic field", "col": 2, "row": 2 }, { "id": "out", "label": "wave at light speed", "col": 4, "row": 1 }], "edges": [["ant", "e", "starts"], ["e", "b", "change makes"], ["b", "e", "change makes"], ["e", "out"], ["b", "out"]], "lit": ["e", "b", "e>b", "b>e"], "kicker": "An electromagnetic wave" } },
+      "code": { "lines": ["1. a changing electric field creates a magnetic field", "2. a changing magnetic field creates an electric field", "3. each keeps making the other, so the pair travels on at the speed of light", "4. frequency (Hz): wiggles per second; wavelength: metres between peaks", "5. speed of light = frequency x wavelength (about 300,000 km per second)", "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Frequency, wavelength and the spectrum",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Shakes per second is the frequency, measured in hertz (Hz) after Hertz. The distance between humps is the wavelength. In empty space every electromagnetic wave moves at c = 299,792,458 metres per second, about 300,000 km per second.",
+        "Ordered by frequency they form the electromagnetic spectrum: radio, microwave, infrared, visible light (wavelengths about 400 to 700 nanometres), ultraviolet, X-rays and gamma rays."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["radio", "microwave", "infrared", "visible", "ultraviolet", "X-ray", "gamma"], "lit": [3], "kicker": "Low frequency → high frequency" } },
+      "code": { "lines": ["1. a changing electric field creates a magnetic field", "2. a changing magnetic field creates an electric field", "3. each keeps making the other, so the pair travels on at the speed of light", "4. frequency (Hz): wiggles per second; wavelength: metres between peaks", "5. speed of light = frequency x wavelength (about 300,000 km per second)", "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"], "lit": [4, 5] }
+    },
+    {
+      "title": "Reach, data and energy",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Long, low-frequency waves bend around obstacles and lose less passing through walls, so AM radio can reach across a country. At higher frequencies there is far more spectrum to use, so channels can be wider and carry more data, but walls and air absorb them sooner: 5 GHz Wi-Fi is faster than 2.4 GHz but fades a room or two sooner.",
+        "The wave also comes in packets called photons, and each carries energy E = h × f (h is Planck's constant). From the upper ultraviolet through X-rays and gamma rays a photon can knock electrons off atoms: ionising radiation. Radio and Wi-Fi are far below that line; at normal power their established effect is slight heating."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["radio", "microwave", "infrared", "visible", "ultraviolet", "X-ray", "gamma"], "lit": [4, 5, 6], "kicker": "Ionising from the upper ultraviolet up" } },
+      "code": { "lines": ["1. a changing electric field creates a magnetic field", "2. a changing magnetic field creates an electric field", "3. each keeps making the other, so the pair travels on at the speed of light", "4. frequency (Hz): wiggles per second; wavelength: metres between peaks", "5. speed of light = frequency x wavelength (about 300,000 km per second)", "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "Same kind of wave, very different effects: photon energy rises with frequency, and only the top of the spectrum can break chemical bonds." }
+    },
+    {
+      "title": "Speed = frequency × wavelength",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every wave moves at the same speed c, so frequency and wavelength trade off exactly: c = f × λ, and λ = c ÷ f.",
+        "Double the frequency and the wavelength halves."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "FM 100 MHz: 300 cm", "value": 300 }, { "label": "Wi-Fi 2.4 GHz: 12.5 cm", "value": 12.5 }, { "label": "Wi-Fi 5 GHz: 6 cm", "value": 6 }], "lit": ["Wi-Fi 2.4 GHz: 12.5 cm"], "kicker": "Wavelength = c ÷ frequency" } },
+      "math": { "lines": ["c ≈ 3 × 10⁸ m/s", "FM radio: λ = 3 × 10⁸ ÷ 1 × 10⁸ Hz = 3 m", "Wi-Fi 2.4 GHz: λ = 3 × 10⁸ ÷ 2.4 × 10⁹ = 0.125 m = 12.5 cm", "Wi-Fi 5 GHz: λ = 3 × 10⁸ ÷ 5 × 10⁹ = 0.06 m = 6 cm", "green light, λ = 550 nm: f = 3 × 10⁸ ÷ 5.5 × 10⁻⁷ ≈ 5.45 × 10¹⁴ Hz"] }
+    },
+    {
+      "title": "Photon energy: why Wi-Fi cannot ionise",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "E = h × f, with h ≈ 4.14 × 10⁻¹⁵ electron-volts per hertz. Knocking an electron off an atom takes roughly 10 electron-volts (eV).",
+        "Compare a Wi-Fi photon, a green-light photon and an X-ray photon against that line."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Wi-Fi eV", "value": 0.00001 }, { "label": "green light eV", "value": 2.26 }, { "label": "ionising ≈ 10 eV", "value": 10 }], "lit": ["ionising ≈ 10 eV"], "kicker": "Photon energy (X-rays: thousands of eV)" } },
+      "math": { "lines": ["E = h × f, h ≈ 4.14 × 10⁻¹⁵ eV·s", "Wi-Fi: 4.14 × 10⁻¹⁵ × 2.4 × 10⁹ ≈ 9.9 × 10⁻⁶ eV ≈ 0.00001 eV", "green: 4.14 × 10⁻¹⁵ × 5.45 × 10¹⁴ ≈ 2.26 eV", "X-ray at 10¹⁸ Hz: 4.14 × 10⁻¹⁵ × 10¹⁸ = 4,140 eV", "Wi-Fi is short of 10 eV by 10 ÷ 0.00001 ≈ 1,000,000 ×"] }
+    },
+    {
+      "title": "Wider channels carry more data",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Claude Shannon's 1948 formula gives the most data a channel can carry: C = B × log₂(1 + S/N), where B is the channel's width in hertz and S/N is how much louder the signal is than the noise.",
+        "At the same signal quality, a channel eight times wider carries eight times more. Wide channels fit at high frequencies, which is the real reason 5 GHz Wi-Fi is faster."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "20 MHz: Mbit/s", "value": 160 }, { "label": "160 MHz: Mbit/s", "value": 1280 }], "lit": ["160 MHz: Mbit/s"], "kicker": "Capacity grows with channel width" } },
+      "math": { "lines": ["C = B × log₂(1 + S/N)", "take S/N = 255: log₂(1 + 255) = log₂ 256 = 8", "B = 20 MHz: C = 20 × 8 = 160 Mbit/s", "B = 160 MHz: C = 160 × 8 = 1,280 Mbit/s", "160 ÷ 20 = 8 × wider → 1,280 ÷ 160 = 8 × more data"] }
+    },
+    {
+      "title": "One thing, many frequencies",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Shake electrons in an antenna and you start a ripple of two invisible pulls, the electric and magnetic fields, each making the other as the electromagnetic wave races off at c. Frequency × wavelength = c, and frequency decides everything else: slow waves reach far through walls, fast ones offer wide channels for more data, and the fastest carry photons energetic enough to ionise.",
+        "Light can even knock electrons loose inside a crystal. Next you go inside silicon itself: quantum mechanics, doping and the transistor, the switch every chip is built from."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "shake", "label": "shaking charge", "col": 0, "row": 1 }, { "id": "wave", "label": "EM wave at c", "col": 1, "row": 1 }, { "id": "low", "label": "low f: far reach", "col": 2, "row": 0 }, { "id": "high", "label": "high f: more data", "col": 2, "row": 2 }, { "id": "next", "label": "next: transistors", "col": 4, "row": 1 }], "edges": [["shake", "wave"], ["wave", "low"], ["wave", "high"], ["high", "next"], ["low", "next"]], "lit": ["next"], "kicker": "One wave, many frequencies" } }
+    }
+  ]
+}

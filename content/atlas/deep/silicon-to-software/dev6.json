@@ -1,0 +1,145 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "dev6",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/dev5", "silicon-to-software/o1", "silicon-to-software/k1"],
+  "steps": [
+    {
+      "title": "A building with floors",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know what is inside a phone: a chip, memory, a radio and a battery. You also know one manager program shares the chip between many jobs.",
+        "Now picture the phone's software as a building with floors. The manager lives in the basement, next to the machines. Your games and chat apps live on the top floor.",
+        "A floor may only ask the floor below it for help. Nobody upstairs touches the machines directly, so the basement can make and keep the rules."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["basement: the manager", "machine helpers", "shared services", "toolkits for apps", "top floor: apps"], "lit": [0], "kicker": "Each floor only asks the one below" } }
+    },
+    {
+      "title": "Every app gets its own locked room",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "On the top floor, every app gets its own room with its own key. The chat app cannot open the bank app's door, and the bank app cannot open the chat app's door.",
+        "The manager in the basement holds every key. If one app tries another app's door, the manager simply says no.",
+        "To share a photo, an app hands it to the front desk. The front desk asks you which app should get it, then carries it across."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "chat app", "col": 0, "row": 0 }, { "id": "b", "label": "bank app", "col": 4, "row": 0 }, { "id": "da", "label": "chat's room", "col": 0, "row": 2 }, { "id": "db", "label": "bank's room", "col": 4, "row": 2 }, { "id": "k", "label": "manager", "col": 2, "row": 1 }, { "id": "desk", "label": "front desk", "col": 2, "row": 3 }], "edges": [["a", "da", "own key"], ["b", "db", "own key"], ["a", "k", "open bank's room?"], ["a", "desk", "share a photo"]], "lit": ["k", "a>k"], "kicker": "The manager refuses the wrong door" } }
+    },
+    {
+      "title": "Asking before using the camera",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The camera, the microphone and your location are kept in locked cupboards. An app must ask before it opens one.",
+        "The app does not get to ask you itself. The phone shows the question, so an app cannot fake it. You can answer yes, no, or only while I use it.",
+        "Then the cupboard checks your answer every single time the app reaches in. Change your mind later, and the cupboard stops opening."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "app", "label": "photo app", "col": 0, "row": 1 }, { "id": "phone", "label": "phone asks you", "col": 2, "row": 0 }, { "id": "you", "label": "you: yes", "col": 4, "row": 0 }, { "id": "cam", "label": "camera cupboard", "col": 2, "row": 2 }], "edges": [["app", "phone", "may I?"], ["phone", "you", "question"], ["you", "cam", "answer kept"], ["app", "cam", "checked each time"]], "lit": ["phone", "you", "app>cam"], "kicker": "The phone asks, the cupboard enforces" } }
+    },
+    {
+      "title": "Guards who check each other's badge",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Every morning the building wakes up one guard at a time. Each guard checks the next guard's badge before letting them start work.",
+        "The very first guard is carved into stone, so nobody can swap him. He carries a stamp pattern from the company that built the phone.",
+        "If any badge has been faked, the check fails and the building refuses to open normally. A fake guard never gets to start."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g1", "label": "stone guard", "col": 0, "row": 1 }, { "id": "g2", "label": "guard 2", "col": 1, "row": 1 }, { "id": "g3", "label": "manager", "col": 2, "row": 1 }, { "id": "g4", "label": "services", "col": 3, "row": 1 }, { "id": "g5", "label": "apps", "col": 4, "row": 1 }, { "id": "stamp", "label": "maker's stamp", "col": 0, "row": 3 }], "edges": [["g1", "g2", "check badge"], ["g2", "g3", "check badge"], ["g3", "g4", "check badge"], ["g4", "g5"], ["stamp", "g1", "carved in"]], "lit": ["stamp>g1", "g1", "g1>g2", "g2>g3", "g3>g4"], "kicker": "Each guard checks the next" } }
+    },
+    {
+      "title": "A safe that stamps but never opens",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Your secret keys and fingerprint pattern live in a tiny safe with its own little brain. Even the building manager cannot open it.",
+        "The manager can slide a letter in and say: please stamp this. The safe stamps it and slides it back, but the key never leaves.",
+        "The safe also counts wrong passcodes. After a few bad guesses it makes you wait longer and longer before the next try."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "manager", "col": 0, "row": 1 }, { "id": "safe", "label": "tiny safe", "col": 3, "row": 1 }, { "id": "key", "label": "your keys", "col": 3, "row": 3 }], "edges": [["cpu", "safe", "stamp this"], ["safe", "cpu", "stamped"], ["safe", "key"]], "lit": ["safe", "key", "safe>key"], "kicker": "The key never leaves the safe" } }
+    },
+    {
+      "title": "The real layers of Android and iOS",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The basement manager is the kernel, which controls memory, processes and hardware. Android uses the Linux kernel; iOS uses XNU, Apple's kernel built from Mach and BSD parts.",
+        "Above it on Android sit the hardware abstraction layer (the machine helpers), native libraries and the Android Runtime (ART), then the Java API framework, then apps. Apple describes iOS as Core OS, Core Services, Media and Cocoa Touch, with apps on top.",
+        "Each layer only talks to the one below through defined interfaces. That is what lets the lower layers enforce the rules on everyone above."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["kernel: Linux / XNU", "drivers, HAL", "system services", "frameworks", "apps"], "lit": [0], "kicker": "Phone OS layers, kernel at the bottom" } },
+      "code": { "lines": ["boot ROM checks the bootloader's signature", "the bootloader checks the kernel; the kernel checks the system", "each app runs as its own user, in its own sandbox", "app asks for a permission → the system asks you → the system enforces it", "keys live in the secure enclave; the main CPU can only ask it to use them"], "lit": [] }
+    },
+    {
+      "title": "Sandboxes and permissions",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The locked room is an app sandbox. On Android each app gets its own Linux user ID, so the kernel's ordinary file permissions stop app A from opening app B's files. iOS gives each app a container and a kernel-enforced sandbox profile.",
+        "The front desk is a system-controlled channel, such as the iOS share sheet or an Android content provider. The cupboards are system services: the app declares what it needs, the system shows the prompt, and the service checks the answer on every request.",
+        "You can revoke a permission later. Newer versions added choices such as only while using the app, and approximate location (iOS 14 and Android 12)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "app A", "col": 0, "row": 0 }, { "id": "b", "label": "app B", "col": 4, "row": 0 }, { "id": "da", "label": "A's files", "col": 0, "row": 2 }, { "id": "db", "label": "B's files", "col": 4, "row": 2 }, { "id": "k", "label": "kernel", "col": 2, "row": 1 }, { "id": "svc", "label": "camera service", "col": 2, "row": 3 }], "edges": [["a", "da", "own user"], ["b", "db", "own user"], ["a", "k", "read B's files?"], ["b", "svc", "permission?"]], "lit": ["k", "a>k", "b>svc", "svc"], "kicker": "The kernel and the services enforce the rules" } },
+      "code": { "lines": ["boot ROM checks the bootloader's signature", "the bootloader checks the kernel; the kernel checks the system", "each app runs as its own user, in its own sandbox", "app asks for a permission → the system asks you → the system enforces it", "keys live in the secure enclave; the main CPU can only ask it to use them"], "lit": [3, 4] }
+    },
+    {
+      "title": "Secure boot and the secure enclave",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The guards' morning check is a secure boot chain. Each stage checks the digital signature of the next before running it. The stone guard is the boot ROM: it cannot be changed and holds the maker's public key (or its hash), so only code signed with the maker's private key will run. Android calls its version Verified Boot.",
+        "The safe is a separate security processor running its own small OS: Apple's Secure Enclave (first in the iPhone 5s, 2013), or a chip such as Google's Titan M on Pixel phones. A secure element is a similar sealed chip, used for things like tap-to-pay cards.",
+        "The main CPU can ask the enclave to sign or decrypt but never sees the key. It also counts wrong passcode attempts and enforces growing delays."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rom", "label": "boot ROM", "col": 0, "row": 1 }, { "id": "bl", "label": "bootloader", "col": 1, "row": 1 }, { "id": "kern", "label": "kernel", "col": 2, "row": 1 }, { "id": "sys", "label": "system", "col": 3, "row": 1 }, { "id": "apps", "label": "apps", "col": 4, "row": 1 }, { "id": "key", "label": "maker's key", "col": 0, "row": 3 }, { "id": "enc", "label": "secure enclave", "col": 3, "row": 3 }], "edges": [["rom", "bl", "verify"], ["bl", "kern", "verify"], ["kern", "sys", "verify"], ["sys", "apps"], ["key", "rom", "burned in"], ["kern", "enc", "sign this"]], "lit": ["key>rom", "rom>bl", "bl>kern", "kern>sys", "enc"], "kicker": "Verified from the first instruction; keys kept apart" } },
+      "code": { "lines": ["boot ROM checks the bootloader's signature", "the bootloader checks the kernel; the kernel checks the system", "each app runs as its own user, in its own sandbox", "app asks for a permission → the system asks you → the system enforces it", "keys live in the secure enclave; the main CPU can only ask it to use them"], "lit": [1, 2, 5] }
+    },
+    {
+      "title": "Counting app user IDs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Android numbers app users from 10000 upwards, so app number 123 runs as user 10123, shown as u0_a123.",
+        "Each person using the phone gets a block of 100,000 IDs, so the same app for a second user gets a different ID, and the kernel keeps them apart too."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["user", "app", "uid"], ["0", "123", "10123"], ["0", "124", "10124"], ["10", "123", "1010123"]], "lit": [[1, 2], [3, 2]], "kicker": "uid = user × 100,000 + 10,000 + app" } },
+      "math": { "lines": ["first app ID = 10,000", "app 123 for user 0: 0 × 100,000 + 10,000 + 123 = 10,123", "same app for user 10: 10 × 100,000 + 10,123 = 1,010,123", "different number → different owner → the kernel refuses cross-reads"] }
+    },
+    {
+      "title": "How long to guess a passcode",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Apple tunes the enclave's key-making step so one passcode try takes about 80 milliseconds, even before any waiting is added.",
+        "A 4-digit code has 10⁴ possibilities and a 6-digit code has 10⁶. With the optional erase after 10 wrong tries, a random guesser almost never wins."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "4 digits (min)", "value": 13.3 }, { "label": "6 digits (min)", "value": 1333 }], "lit": ["6 digits (min)"], "kicker": "Minutes to try every code at 80 ms each" } },
+      "math": { "lines": ["4 digits: 10⁴ = 10,000 codes × 0.08 s = 800 s ≈ 13.3 min", "6 digits: 10⁶ = 1,000,000 codes × 0.08 s = 80,000 s ≈ 22.2 hours", "erase after 10 tries: chance = 10 ÷ 1,000,000 = 0.00001 = 0.001 %"] }
+    },
+    {
+      "title": "Why letters make it hopeless",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Add lowercase letters and each place has 26 + 10 = 36 choices. Six places then give 36⁶ codes.",
+        "At 80 ms a try that is over five years of nonstop guessing, before the growing delays even start. That is the number Apple quotes."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "6 digits (days)", "value": 0.93 }, { "label": "6 letters+digits (days)", "value": 2015 }], "lit": ["6 letters+digits (days)"], "kicker": "Days to try every code" } },
+      "math": { "lines": ["choices per place = 26 + 10 = 36", "36⁶ = 2,176,782,336 codes", "× 0.08 s = 174,142,587 s", "÷ 86,400 s per day ≈ 2,016 days", "÷ 365.25 ≈ 5.5 years"] },
+      "callout": { "kicker": "THE CATCH", "text": "Sandboxes and permissions are enforced by the OS; if the OS falls, only hardware that the OS can't read still protects your keys." }
+    },
+    {
+      "title": "Putting the phone back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A phone's software is a building: the kernel in the basement, then drivers, services and frameworks, with apps on top. Each app lives in its own locked room, a sandbox with its own user ID, and asks the system for permissions that a service checks every time.",
+        "Each morning a secure boot chain checks every guard's badge, starting from a boot ROM nobody can change. Your keys sit in a secure enclave that stamps but never opens, and its slow, counted passcode tries make guessing take years.",
+        "Next you will leave the phone and walk around the house: smart homes and the Internet of Things, where lights, locks and sensors talk to each other and to the cloud."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rom", "label": "boot ROM", "col": 0, "row": 1 }, { "id": "bl", "label": "bootloader", "col": 1, "row": 1 }, { "id": "kern", "label": "kernel", "col": 2, "row": 1 }, { "id": "sys", "label": "system", "col": 3, "row": 1 }, { "id": "apps", "label": "sandboxed apps", "col": 4, "row": 1 }, { "id": "enc", "label": "secure enclave", "col": 2, "row": 3 }], "edges": [["rom", "bl", "verify"], ["bl", "kern", "verify"], ["kern", "sys", "verify"], ["sys", "apps", "permissions"], ["kern", "enc", "sign this"]], "lit": ["rom", "bl", "kern", "sys", "apps", "enc"], "kicker": "Trusted from the first instruction" } },
+      "code": { "lines": ["boot ROM checks the bootloader's signature", "the bootloader checks the kernel; the kernel checks the system", "each app runs as its own user, in its own sandbox", "app asks for a permission → the system asks you → the system enforces it", "keys live in the secure enclave; the main CPU can only ask it to use them"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

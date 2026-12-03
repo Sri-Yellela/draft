@@ -106,8 +106,10 @@ test("a course is a draft until approved; a lesson is done when its last step is
   copy.sections.flatMap((s) => s.lessons).find((l) => l.id === "memory-and-pointers").steps = [];
   fs.writeFileSync(path.join(dir, `${course.id}.json`), JSON.stringify(copy));
   fs.writeFileSync(path.join(dir, "approvals.json"), JSON.stringify({ approved: {} }));
-  assert.equal(visibleCourses({ dir }).length, 0);
-  const e = visibleCourses({ dir, drafts: true })[0];
+  // ⭐ D210 P5: the built course's own steps (an empty layered-lessons folder), not the layered versions laid over them
+  const deepDir = fs.mkdtempSync(path.join(os.tmpdir(), "co47q-deep-"));
+  assert.equal(visibleCourses({ dir, deepDir }).length, 0);
+  const e = visibleCourses({ dir, deepDir, drafts: true })[0];
   const d = db();
   assert.equal(recordStep(d, 1, e, "putting-a-key-away", 9).error, "bad_step");
   assert.equal(recordStep(d, 1, e, "memory-and-pointers", 1).error, "not_ready");

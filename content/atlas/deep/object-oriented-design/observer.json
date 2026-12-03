@@ -1,0 +1,114 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "observer",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/strategy", "object-oriented-design/open-for-extension", "object-oriented-design/depend-on-the-shape"],
+  "steps": [
+    {
+      "title": "The shop runs low on apples",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to swap one rule for another without rewriting the code around it. Now picture a shop shelf with only a few apples left.",
+        "Three people care: the person who orders more, the screen in the office, and the manager's phone. Somebody has to tell all three."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "apple shelf: 9 left", "col": 0, "row": 1 }, { "id": "r", "label": "orderer", "col": 4, "row": 0 }, { "id": "d", "label": "office screen", "col": 4, "row": 1 }, { "id": "a", "label": "manager's phone", "col": 4, "row": 2 }], "edges": [["s", "r"], ["s", "d"], ["s", "a"]], "lit": ["s"], "kicker": "One change, three people who care" } }
+    },
+    {
+      "title": "The shelf phones everyone itself",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One way is to make the shelf keep every phone number and ring each person by name. That works until a fourth person wants to know.",
+        "Then you must open up the shelf and teach it a new number. The shelf ends up knowing far too much about people it should not care about."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "shelf knows everyone", "col": 0, "row": 1 }, { "id": "r", "label": "orderer", "col": 4, "row": 0 }, { "id": "d", "label": "office screen", "col": 4, "row": 1 }, { "id": "a", "label": "manager's phone", "col": 4, "row": 2 }, { "id": "x", "label": "new: the counter", "col": 4, "row": 3 }], "edges": [["s", "r", "rings"], ["s", "d", "rings"], ["s", "a", "rings"], ["s", "x", "edit the shelf"]], "lit": ["s>x"], "kicker": "Every new listener means editing the shelf" } }
+    },
+    {
+      "title": "A sign-up sheet instead",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Better: pin a sign-up sheet next to the shelf. Anyone who wants news writes their name on it.",
+        "When the apples run low, the shelf just reads down the sheet and tells each name. It never needs to know what they will do next."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "shelf", "col": 0, "row": 1 }, { "id": "l", "label": "sign-up sheet", "col": 2, "row": 1 }, { "id": "r", "label": "orderer", "col": 4, "row": 0 }, { "id": "d", "label": "office screen", "col": 4, "row": 1 }, { "id": "a", "label": "manager's phone", "col": 4, "row": 2 }], "edges": [["s", "l", "reads"], ["l", "r", "tell"], ["l", "d", "tell"], ["l", "a", "tell"]], "lit": ["l"], "kicker": "The shelf only knows the sheet" } }
+    },
+    {
+      "title": "Sign up, and cross yourself off",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A new helper who counts sales can sign up today, and nobody touches the shelf. Someone who leaves crosses their name off.",
+        "If a leaver forgets to cross off, the shelf keeps telling an empty desk. The sheet grows and the shelf wastes time on nobody."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["orderer", "office screen", "manager", "counter (new)", "left job ✗"], "lit": [3], "kicker": "Add a name freely · cross off when you go" } }
+    },
+    {
+      "title": "The real names: subject, observer, subscribe",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is the Observer pattern, one of the 23 patterns in the 1994 book Design Patterns by Gamma, Helm, Johnson and Vlissides, often called the Gang of Four.",
+        "The shelf is the subject (here, Stock). Each name on the sheet is an observer, usually a function. Writing your name is subscribe; crossing off is unsubscribe; reading down the sheet is emit, also called notify."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "Stock (subject)", "col": 0, "row": 1 }, { "id": "l", "label": "subscribers", "col": 2, "row": 1 }, { "id": "r", "label": "Reorder", "col": 4, "row": 0 }, { "id": "d", "label": "Dashboard", "col": 4, "row": 1 }, { "id": "a", "label": "Alert", "col": 4, "row": 2 }], "edges": [["s", "l", "emit"], ["l", "r"], ["l", "d"], ["l", "a"]], "lit": ["s", "l"], "kicker": "Subject · list of observers · emit" } },
+      "code": { "lines": ["class Subject: subscribers = []", "  subscribe(fn): subscribers.add(fn)", "  emit(event): for fn in subscribers: fn(event)", "stock.subscribe(reorder); stock.subscribe(dashboard)"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Stock drops below 10",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "When a product's stock drops below 10, Stock calls emit with an event such as {item: apples, left: 9}. The loop calls Reorder, then Dashboard, then Alert, each with that event.",
+        "Stock never imports Reorder, Dashboard or Alert. A new Analytics listener calls stock.subscribe(analytics) from its own file, and the Stock code does not change: open for extension, closed for modification."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "Stock: 9 left", "col": 0, "row": 1 }, { "id": "l", "label": "subscribers", "col": 2, "row": 1 }, { "id": "r", "label": "Reorder", "col": 4, "row": 0 }, { "id": "d", "label": "Dashboard", "col": 4, "row": 1 }, { "id": "a", "label": "Alert", "col": 4, "row": 2 }, { "id": "x", "label": "Analytics (new)", "col": 4, "row": 3 }], "edges": [["s", "l", "emit"], ["l", "r"], ["l", "d"], ["l", "a"], ["l", "x"]], "lit": ["x", "l>x"], "kicker": "A new observer, no edit to Stock" } },
+      "code": { "lines": ["class Subject: subscribers = []", "  subscribe(fn): subscribers.add(fn)", "  emit(event): for fn in subscribers: fn(event)", "stock.subscribe(reorder); stock.subscribe(dashboard)"], "lit": [2, 3] }
+    },
+    {
+      "title": "Where you meet it, and the leak",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Browser code does it with addEventListener and removeEventListener. React state stores, message buses and webhooks are the same idea at larger scale.",
+        "The forgotten cross-off is a real bug called the lapsed listener: the subject's list still holds the old function, so it is never freed and keeps firing. Every subscribe needs a matching unsubscribe."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "The subject's list keeps every observer alive. Unsubscribe when the observer goes away, or it leaks memory and keeps reacting." },
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "Stock", "col": 0, "row": 1 }, { "id": "l", "label": "subscribers", "col": 2, "row": 1 }, { "id": "r", "label": "Reorder", "col": 4, "row": 0 }, { "id": "g", "label": "closed page (leak)", "col": 4, "row": 2 }], "edges": [["s", "l"], ["l", "r"], ["l", "g", "still called"]], "lit": ["g"], "kicker": "Forgot to unsubscribe" } },
+      "code": { "lines": ["unsubscribe = stock.subscribe(dashboard)", "on page close: unsubscribe()"], "lit": [2] }
+    },
+    {
+      "title": "Counting the edits",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count the files you must change to add a listener. With direct calls, Stock is edited every time. With a subscriber list, only the new listener's file changes.",
+        "Over many additions the gap adds up, and every edit to Stock is a chance to break the three listeners that already work."
+      ],
+      "math": { "lines": ["direct calls: add 1 listener = edit Stock + write new file = 2 files", "observer: add 1 listener = write new file = 1 file", "add 5 listeners over a year:", "direct: 5 × 2 = 10 file changes, 5 of them to Stock", "observer: 5 × 1 = 5 file changes, 0 to Stock", "Stock's imports: direct 3 + 5 = 8 · observer 0"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "direct: Stock edits", "value": 5 }, { "label": "observer: Stock edits", "value": 0 }], "lit": ["observer: Stock edits"], "kicker": "Edits to Stock for 5 new listeners" } }
+    },
+    {
+      "title": "Counting the calls, and the leak",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "One emit makes one call per subscriber, so it costs n calls for n observers. That is cheap while n is the number you meant to have.",
+        "A dashboard page that subscribes each time it opens, and never unsubscribes, grows n by one per visit."
+      ],
+      "math": { "lines": ["one emit = n calls; n = 3 (Reorder, Dashboard, Alert) → 3 calls", "page opened 50 times, open once now, never unsubscribed:", "n = 2 + 50 = 52 subscribers", "one emit → 52 calls; 52 − 3 = 49 of them to closed pages", "100 stock changes a day → 100 × 52 = 5,200 calls", "with unsubscribe: 100 × 3 = 300 calls"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "correct: 300", "value": 300 }, { "label": "leaking: 5,200", "value": 5200 }], "lit": ["leaking: 5,200"], "kicker": "Calls per day, 100 changes" } }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The shelf with a sign-up sheet is the Observer pattern: a subject keeps a list of observers, and on each change emit calls every one with the event. The subject never knows what they do, so new reactions are added by subscribing, not by editing it. This is inversion of control: the subject calls back code it does not know about, which decouples who changes from who reacts.",
+        "Next, an object whose own behaviour changes with what has happened to it: an order that can be cancelled before it ships but not after. That is the state machine inside an object."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "Stock (subject)", "col": 0, "row": 1 }, { "id": "l", "label": "subscribers", "col": 2, "row": 1 }, { "id": "r", "label": "Reorder", "col": 4, "row": 0 }, { "id": "d", "label": "Dashboard", "col": 4, "row": 1 }, { "id": "a", "label": "Alert", "col": 4, "row": 2 }], "edges": [["s", "l"], ["l", "r"], ["l", "d"], ["l", "a"]], "lit": [], "kicker": "Who changes stays apart from who reacts" } }
+    }
+  ]
+}

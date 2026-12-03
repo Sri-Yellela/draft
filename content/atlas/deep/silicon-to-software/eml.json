@@ -1,0 +1,137 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "eml",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em3", "silicon-to-software/l1", "silicon-to-software/em2"],
+  "steps": [
+    {
+      "title": "A computer hiding in a box",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tiny chip with a strict rule-keeper can hit every deadline. But some gadgets need much more than that.",
+        "The Wi-Fi box at home, a smart TV and a car's dashboard screen all talk to the internet, store files or draw pictures.",
+        "Inside each one is a real little computer, with no keyboard, no setup menu and no hard disk. Its whole system lives on one small memory chip."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "soc", "label": "the brain chip", "col": 2, "row": 1 }, { "id": "ram", "label": "working memory", "col": 2, "row": 0 }, { "id": "fl", "label": "storage chip", "col": 0, "row": 1 }, { "id": "wifi", "label": "Wi-Fi chip", "col": 4, "row": 0 }, { "id": "eth", "label": "cable sockets", "col": 4, "row": 2 }], "edges": [["fl", "soc"], ["soc", "ram"], ["soc", "wifi"], ["soc", "eth"]], "lit": ["soc"], "kicker": "Inside a home Wi-Fi box" } }
+    },
+    {
+      "title": "Waking up is a treasure hunt",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you plug the box in, the brain chip knows almost nothing. It has one tiny note built in at the factory.",
+        "That note says only: fetch the next note from the storage chip. The next note is smarter, and it fetches the big main program.",
+        "Each clue is small and only knows how to find the next, bigger clue. That is how a computer pulls itself up from nothing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "built-in note", "col": 0, "row": 1 }, { "id": "b", "label": "second note", "col": 1, "row": 1 }, { "id": "c", "label": "main program", "col": 2, "row": 1 }, { "id": "d", "label": "toolbox", "col": 3, "row": 1 }, { "id": "e", "label": "the box works", "col": 4, "row": 1 }], "edges": [["a", "b", "finds"], ["b", "c", "finds"], ["c", "d", "opens"], ["d", "e", "starts"]], "lit": ["a", "b", "a>b"], "kicker": "Each clue finds the next, bigger clue" } }
+    },
+    {
+      "title": "A map of the house for a visitor",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The main program is like a visitor who has never seen this house. It cannot guess where the light switches and heaters are.",
+        "So the box carries a written map: a thermometer is on this wire at door number 72, and a little light is on pin 12.",
+        "With a different map, the same visitor can work in a different house. One main program can then serve many different boxes."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["house", "brain", "parts", "core 0", null, "wire 1", "lights", null, null, null, null, "door 72", null, "pin 12"], "lit": [2, 5, 11], "kicker": "A map: on wire 1, a thermometer at door 72" } }
+    },
+    {
+      "title": "The toolbox, then the first helper",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Next the main program opens a toolbox of programs, settings and shared parts. Then it wakes one first helper.",
+        "That first helper wakes everyone else: the part that talks to the internet, the settings web page, and the box's own job."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "k", "label": "main program", "col": 0, "row": 1 }, { "id": "tb", "label": "toolbox", "col": 1, "row": 1 }, { "id": "h", "label": "first helper", "col": 2, "row": 1 }, { "id": "n", "label": "internet part", "col": 4, "row": 0 }, { "id": "w", "label": "settings page", "col": 4, "row": 1 }, { "id": "j", "label": "the box's job", "col": 4, "row": 2 }], "edges": [["k", "tb", "opens"], ["tb", "h", "wakes"], ["h", "n"], ["h", "w"], ["h", "j"]], "lit": ["h", "h>n", "h>w", "h>j"], "kicker": "One helper starts all the others" } }
+    },
+    {
+      "title": "Small and quick, or big and clever",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A pocket calculator turns on instantly and never misses a beat, but it does only a few things. A laptop does almost anything but takes seconds to start.",
+        "Many gadgets carry both: a clever brain for the screen and internet, and a tiny quick one for the motor."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "big", "label": "big brain: screen", "col": 0, "row": 1 }, { "id": "small", "label": "tiny brain: motor", "col": 4, "row": 1 }, { "id": "net", "label": "internet", "col": 0, "row": 3 }, { "id": "mot", "label": "motor", "col": 4, "row": 3 }], "edges": [["big", "small", "messages"], ["big", "net"], ["small", "mot"]], "lit": ["big", "small", "big>small"], "kicker": "One gadget, two brains" } }
+    },
+    {
+      "title": "SoC, flash and Embedded Linux",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The brain chip is an SoC (system on a chip: processor, memory controller and peripherals in one package). Routers, smart TVs and car dashboards often run Linux on one, because they need networking, a file system or a screen.",
+        "The storage chip is flash: often just a few megabytes hold the whole system, built for that one board."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "soc", "label": "SoC", "col": 2, "row": 1 }, { "id": "ram", "label": "RAM", "col": 2, "row": 0 }, { "id": "fl", "label": "flash", "col": 0, "row": 1 }, { "id": "wifi", "label": "Wi-Fi chip", "col": 4, "row": 0 }, { "id": "eth", "label": "Ethernet switch", "col": 4, "row": 2 }], "edges": [["fl", "soc"], ["soc", "ram"], ["soc", "wifi"], ["soc", "eth"]], "lit": ["soc", "fl"], "kicker": "Inside a home router" } }
+    },
+    {
+      "title": "Boot ROM, U-Boot, kernel, init",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The built-in note is the boot ROM, code burned into the chip at the factory; it knows only how to load the next stage from flash. The second note is a bootloader, often U-Boot, which sets up the RAM, copies the kernel and the device tree into it, and jumps to the kernel.",
+        "The toolbox is the root file system (programs, libraries, settings). The kernel mounts it and starts init, the first process, which starts networking, a web interface and the device's own app."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rom", "label": "boot ROM", "col": 0, "row": 1 }, { "id": "ub", "label": "U-Boot", "col": 1, "row": 1 }, { "id": "k", "label": "Linux kernel", "col": 2, "row": 1 }, { "id": "fs", "label": "root file system", "col": 3, "row": 1 }, { "id": "init", "label": "init + apps", "col": 4, "row": 1 }, { "id": "fl", "label": "flash", "col": 0, "row": 3 }, { "id": "dt", "label": "device tree", "col": 2, "row": 3 }], "edges": [["rom", "ub", "load"], ["ub", "k", "load"], ["k", "fs", "mount"], ["fs", "init", "start"], ["fl", "rom"], ["dt", "k", "describes"]], "lit": ["rom", "ub", "k", "fs", "init", "rom>ub", "ub>k", "k>fs", "fs>init"], "kicker": "Boot ROM → bootloader → kernel → root FS → init" } },
+      "code": { "lines": ["boot ROM (inside the chip): load the bootloader from flash", "U-Boot: set up RAM, load the kernel and the device tree", "kernel: read the device tree, start the matching drivers", "mount the root file system, start init (the first process)", "init: start networking, the web interface, the device's app"], "lit": [1, 2, 4, 5] }
+    },
+    {
+      "title": "The device tree, and building the image",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The map is the device tree. A PC's hardware can largely announce itself, but on many embedded boards the kernel can't discover what is soldered where. A small data file tells it: an I2C bus here, a temperature sensor at address 0x48 on it, an LED on GPIO 12. The kernel starts the driver for each entry.",
+        "Tools like Buildroot and Yocto cross-compile the kernel, libraries and apps on a PC and pack them into one image for the board. OpenWrt is a ready-made Linux distribution for routers that you can install on many models."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["/", "cpus", "soc", "cpu0", null, "i2c1", "leds", null, null, null, null, "0x48", null, "gpio12"], "lit": [2, 5, 11], "kicker": "A device tree: the soc has an I2C bus with a sensor at 0x48" } },
+      "code": { "lines": ["boot ROM (inside the chip): load the bootloader from flash", "U-Boot: set up RAM, load the kernel and the device tree", "kernel: read the device tree, start the matching drivers", "mount the root file system, start init (the first process)", "init: start networking, the web interface, the device's app"], "lit": [3] }
+    },
+    {
+      "title": "RTOS or Linux?",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The laptop is Linux: network stacks, file systems, USB and a huge library of software. But it normally needs a processor with a memory management unit, megabytes of RAM and seconds to boot, and it isn't hard real-time by default.",
+        "The calculator is an RTOS: it fits in kilobytes, boots in milliseconds and has predictable timing, but you write much more yourself. Many products use both: Linux for the screen and network, a microcontroller with an RTOS for the motor."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "RTOS RAM, KB", "value": 64 }, { "label": "Linux RAM, KB", "value": 32768 }], "lit": ["Linux RAM, KB"], "kicker": "RTOS or Linux?" } },
+      "callout": { "kicker": "THE CATCH", "text": "Embedded Linux is a full computer: powerful, but slow to boot and not deadline-safe without extra work. Pick it for features, an RTOS for timing." }
+    },
+    {
+      "title": "Reading the map's numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Device tree addresses are written in hexadecimal, base 16. The sensor's 0x48 means 4 sixteens and 8 ones, which is 72: the visitor's door number.",
+        "An I2C address has 7 bits, so one bus can name 2⁷ = 128 addresses, a few of them reserved."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["hex", "16s", "1s", "dec"], ["0x48", "4", "8", "72"], ["0x7F", "7", "15", "127"]], "lit": [[1, 3]], "kicker": "0x48 = 4 × 16 + 8 = 72" } },
+      "math": { "lines": ["0x48 = 4 × 16 + 8 × 1", "     = 64 + 8 = 72", "I2C address: 7 bits → 2⁷ = 128 values (0 … 127)", "largest: 0x7F = 7 × 16 + 15 = 127"] }
+    },
+    {
+      "title": "How much bigger, how much slower",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Compare the two brains with the numbers in the chart: 64 KB of RAM for a small RTOS board and 32 MB for a small Linux one.",
+        "Boot time is a budget too. For an example router, add up every stage of the treasure hunt."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "boot ROM", "value": 0.1 }, { "label": "U-Boot", "value": 1 }, { "label": "kernel", "value": 2 }, { "label": "init + apps", "value": 3 }], "lit": ["init + apps"], "kicker": "Example boot budget, seconds" } },
+      "math": { "lines": ["32 MB = 32 × 1024 KB = 32,768 KB", "32,768 KB ÷ 64 KB = 512 × more RAM", "example boot: 0.1 + 1 + 2 + 3 = 6.1 s", "RTOS boot ≈ 0.01 s (10 ms)", "6.1 ÷ 0.01 = 610 × longer to start"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "An embedded Linux device wakes by a treasure hunt: boot ROM → bootloader (U-Boot) → kernel → root file system → init. The device tree is the map that tells the kernel what hardware is on the board, Buildroot, Yocto and OpenWrt build the whole image, and Linux is chosen for features while an RTOS is chosen for small size and hard deadlines.",
+        "Next you will follow what these brains actually do with the world: sensors, motors and feedback control, the measure-and-correct loop inside drones, thermostats and robots."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rom", "label": "boot ROM", "col": 0, "row": 1 }, { "id": "ub", "label": "U-Boot", "col": 1, "row": 1 }, { "id": "k", "label": "Linux kernel", "col": 2, "row": 1 }, { "id": "fs", "label": "root file system", "col": 3, "row": 1 }, { "id": "init", "label": "init + apps", "col": 4, "row": 1 }, { "id": "dt", "label": "device tree", "col": 2, "row": 3 }, { "id": "nx", "label": "next: feedback control", "col": 4, "row": 3 }], "edges": [["rom", "ub", "load"], ["ub", "k", "load"], ["k", "fs", "mount"], ["fs", "init", "start"], ["dt", "k", "describes"], ["init", "nx"]], "lit": ["rom", "ub", "k", "fs", "init", "dt", "nx"], "kicker": "The whole chain" } },
+      "code": { "lines": ["boot ROM (inside the chip): load the bootloader from flash", "U-Boot: set up RAM, load the kernel and the device tree", "kernel: read the device tree, start the matching drivers", "mount the root file system, start init (the first process)", "init: start networking, the web interface, the device's app"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

@@ -1,0 +1,136 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "l1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a1", "silicon-to-software/c2", "silicon-to-software/c3"],
+  "steps": [
+    {
+      "title": "A recipe the cook can't read",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the chip only follows tiny numbered moves, and you have written programs in C and Python. Those programs were plain text, like x = 1 + 2 * 3.",
+        "Think of a recipe in English handed to a cook who only knows numbered moves. Someone has to turn the words into moves. That takes a few small jobs, one after another."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "src", "label": "words you type", "col": 0, "row": 1 }, { "id": "help", "label": "helpers in the middle", "col": 2, "row": 1 }, { "id": "cook", "label": "chip: numbered moves", "col": 4, "row": 1 }], "edges": [["src", "help", "x = 1 + 2 * 3"], ["help", "cook", "moves"]], "lit": ["help"], "kicker": "Someone must turn words into moves" } }
+    },
+    {
+      "title": "Job one: cut the line into words",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you read a sentence, your eyes split the letters into words. The first helper does the same thing with a line of code.",
+        "It finds a name, a sign, a number, another sign. The spaces between them don't matter, so x=1+2*3 and x = 1 + 2 * 3 give the same seven pieces."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["x", "=", "1", "+", "2", "*", "3"], "lit": [0, 1, 2, 3, 4, 5, 6], "kicker": "Seven pieces, spaces thrown away" } }
+    },
+    {
+      "title": "Job two: arrange the words into a tree",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "At school you learned to do times before plus. The second helper follows that rule by hanging the pieces on a tree, like a family tree.",
+        "Each sign is a parent and its two numbers are its children. The 2 * 3 hangs lowest, so it gets worked out first. The answer is 7, not 9."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["=", "x", "+", null, null, "1", "*", null, null, null, null, null, null, "2", "3"], "lit": [6, 13, 14], "kicker": "Times hangs lower, so it goes first" } }
+    },
+    {
+      "title": "Job three: read it out, or translate the whole book",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the tree must run. One helper reads it aloud a bit at a time, like a friend translating a story for you as they go.",
+        "Another translates the whole book first, so later you read it fast with no waiting. A clever third helper starts reading aloud, then writes out the parts you keep rereading."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tree", "label": "the tree", "col": 0, "row": 1 }, { "id": "live", "label": "reads it aloud", "col": 2, "row": 0 }, { "id": "book", "label": "translates it all first", "col": 2, "row": 2 }, { "id": "mix", "label": "writes out rereads", "col": 4, "row": 1 }], "edges": [["tree", "live", "as it goes"], ["tree", "book", "ahead of time"], ["live", "mix", "same part again?"]], "lit": ["live", "book", "mix"], "kicker": "Three ways to run the same tree" } }
+    },
+    {
+      "title": "Job four: tidy away what nobody can reach",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A running program keeps making things, like toys pulled out of a box. If nobody puts them away, the room fills up.",
+        "Picture strings tied from your hand to each toy you still play with, and from those toys to others. Any toy with no string path to your hand gets put away."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "hand", "label": "your hand", "col": 0, "row": 1 }, { "id": "a", "label": "toy car", "col": 1, "row": 0 }, { "id": "b", "label": "its trailer", "col": 3, "row": 0 }, { "id": "c", "label": "old ball", "col": 2, "row": 2 }, { "id": "d", "label": "old kite", "col": 4, "row": 2 }], "edges": [["hand", "a", "string"], ["a", "b", "string"], ["c", "d"], ["d", "c"]], "lit": ["hand", "a", "b", "hand>a", "a>b"], "kicker": "No string path to your hand = tidy it away" } }
+    },
+    {
+      "title": "Scanner, parser and syntax tree",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Job one is the scanner, or lexer: it groups characters into tokens, the words of the language, and drops spaces and comments. Job two is the parser: it follows the grammar's rules and builds an abstract syntax tree (AST), each operator a node with its operands as children.",
+        "Grace Hopper's A-0 (1952) was an early program that translated for the machine, and John Backus's team at IBM shipped the FORTRAN compiler in 1957, the first widely used high-level language."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "src", "label": "source text", "col": 0, "row": 1 }, { "id": "scan", "label": "scanner", "col": 1, "row": 1 }, { "id": "parse", "label": "parser", "col": 2, "row": 1 }, { "id": "ast", "label": "syntax tree", "col": 3, "row": 1 }, { "id": "interp", "label": "interpreter", "col": 4, "row": 0 }, { "id": "comp", "label": "compiler", "col": 4, "row": 2 }, { "id": "mc", "label": "machine code", "col": 3, "row": 3 }], "edges": [["src", "scan"], ["scan", "parse", "tokens"], ["parse", "ast"], ["ast", "interp", "walk it"], ["ast", "comp", "translate"], ["comp", "mc"]], "lit": ["scan", "parse", "ast"], "kicker": "From the text you type to a tree" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [1, 2] }
+    },
+    {
+      "title": "Interpreter, compiler, JIT, types and WebAssembly",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The friend reading aloud is an interpreter: it walks the tree and does each operation as it goes. The book translator is a compiler: it turns the whole program into machine code ahead of time, which then runs much faster. The third helper is a just-in-time (JIT) compiler: it interprets, counts which code runs most often, and compiles that hot code while the program runs, as JavaScript engines such as Chrome's V8 (2008) do.",
+        "Statically typed languages like Rust check types before running; dynamically typed ones like Python check them as each line runs. WebAssembly is a compact compiled format, supported by all major browsers since 2017, that runs at near machine speed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ast", "label": "syntax tree", "col": 0, "row": 1 }, { "id": "chk", "label": "type check (static)", "col": 1, "row": 1 }, { "id": "interp", "label": "interpreter", "col": 3, "row": 0 }, { "id": "comp", "label": "compiler", "col": 3, "row": 2 }, { "id": "jit", "label": "JIT: hot loops", "col": 4, "row": 1 }, { "id": "mc", "label": "machine code", "col": 4, "row": 3 }], "edges": [["ast", "chk"], ["chk", "interp", "walk it"], ["chk", "comp", "translate"], ["interp", "jit", "runs often"], ["comp", "mc"], ["jit", "mc"]], "lit": ["interp", "comp", "jit"], "kicker": "Three ways to run the same tree" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Garbage collection: mark and sweep",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The toy tidier is a garbage collector; John McCarthy invented it for Lisp around 1959. It starts from the roots (your hand: the variables in use right now), follows every reference and marks what it reaches.",
+        "Anything unmarked can never be used again, so it is swept away, even two objects that point only at each other, like the ball and kite. The cost is that the program may pause while the collector works."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "roots", "col": 0, "row": 1 }, { "id": "a", "label": "list", "col": 1, "row": 0 }, { "id": "b", "label": "user", "col": 2, "row": 0 }, { "id": "c", "label": "name", "col": 3, "row": 0 }, { "id": "d", "label": "old page", "col": 2, "row": 2 }, { "id": "e", "label": "old image", "col": 3, "row": 2 }], "edges": [["root", "a"], ["a", "b"], ["b", "c"], ["d", "e"], ["e", "d"]], "lit": ["root", "a", "b", "c", "root>a", "a>b", "b>c"], "kicker": "Marked: reachable · unmarked: garbage, even in a cycle" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [6, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "Garbage collection saves you from freeing memory by hand, but it costs pauses and extra memory. Languages like C and Rust skip it for that reason." }
+    },
+    {
+      "title": "Walking the tree: 7, not 9",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An interpreter evaluates a node only after its children: left child, right child, then the node itself. Each of the 7 nodes is visited once, so the walk takes steps in proportion to the tree's size, O(n).",
+        "Hang the tree the wrong way, with + lower than *, and the same tokens give 9. Precedence is just the shape of the tree."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["=", "x", "+", null, null, "1", "*", null, null, null, null, null, null, "2", "3"], "lit": [2, 6], "kicker": "Children first, then the parent" } },
+      "code": { "lines": ["eval(node):", "  if node is a number: return it", "  a = eval(node.left); b = eval(node.right)", "  return a (node.op) b"], "lit": [3] },
+      "math": { "lines": ["tokens: x  =  1  +  2  *  3   → 7 tokens, 7 tree nodes", "right tree: 2 × 3 = 6", "           1 + 6 = 7  → x = 7", "wrong tree: 1 + 2 = 3", "           3 × 3 = 9", "visits = one per node = 7"] }
+    },
+    {
+      "title": "When does a JIT pay off?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Compiling costs time once; it saves time on every later run. Take illustrative numbers: interpreting a loop body costs 20 ns, compiled code 1 ns, and compiling it costs 5 ms.",
+        "The JIT is worth it once the loop runs more than the break-even count. That is why JITs count runs and compile only hot code."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "interpret 1M", "value": 20 }, { "label": "JIT 1M", "value": 6 }, { "label": "compile only", "value": 5 }], "lit": ["JIT 1M"], "kicker": "Milliseconds for a million runs" } },
+      "math": { "lines": ["interpret N runs: 20 ns × N", "JIT N runs: 5,000,000 ns + 1 ns × N", "break-even: 20N = 5,000,000 + N → 19N = 5,000,000", "N = 5,000,000 ÷ 19 ≈ 263,158 runs", "N = 1,000,000: interpret = 20,000,000 ns = 20 ms", "               JIT = 5 ms + 1 ms = 6 ms"] }
+    },
+    {
+      "title": "What a collection costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Marking touches only the live objects; sweeping walks the whole heap. Say the heap holds 1,000,000 objects, 200,000 still reachable, and marking takes about 10 ns per object.",
+        "A game drawing 60 frames a second has about 16.7 ms per frame, so a pause must fit well inside that."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "heap objects", "value": 1000000 }, { "label": "live (marked)", "value": 200000 }, { "label": "garbage (swept)", "value": 800000 }], "lit": ["garbage (swept)"], "kicker": "Mark the live, sweep the rest" } },
+      "math": { "lines": ["mark visits live objects = 200,000", "sweep walks the heap = 1,000,000 objects", "garbage freed = 1,000,000 − 200,000 = 800,000", "mark time ≈ 200,000 × 10 ns = 2,000,000 ns = 2 ms", "frame at 60 fps = 1000 ms ÷ 60 ≈ 16.7 ms", "2 ÷ 16.7 ≈ 12 % of one frame"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Code is a recipe in words for a cook who knows only numbered moves. The scanner cuts the text into tokens, the parser hangs them on an abstract syntax tree whose shape is the precedence, and then an interpreter walks the tree, a compiler translates it ahead of time, or a JIT compiles the hot parts on the fly. Static or dynamic typing decides when type errors are caught, WebAssembly carries compiled code into the browser, and a garbage collector marks what the roots can reach and sweeps the rest.",
+        "Next you will see how teams of people write, test and ship this code together without breaking it: software engineering."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "src", "label": "text", "col": 0, "row": 1 }, { "id": "tok", "label": "tokens", "col": 1, "row": 1 }, { "id": "ast", "label": "syntax tree", "col": 2, "row": 1 }, { "id": "run", "label": "interp · compile · JIT", "col": 3, "row": 0 }, { "id": "gc", "label": "GC: mark and sweep", "col": 3, "row": 2 }, { "id": "next", "label": "next: software eng.", "col": 4, "row": 1 }], "edges": [["src", "tok"], ["tok", "ast"], ["ast", "run"], ["run", "gc", "while running"], ["run", "next"]], "lit": ["next"], "kicker": "From text to a running program" } }
+    }
+  ]
+}

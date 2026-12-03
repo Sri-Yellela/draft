@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "d2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/d1", "silicon-to-software/a3"],
+  "steps": [
+    {
+      "title": "Seats in a row",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that we count how many steps a job takes. Now we ask: how should we line things up so the jobs we do often are quick?",
+        "Picture a cinema row with numbered seats, all the same width. If seat 0 is by the door, you can walk straight to seat 4 without asking anyone."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Hey", "Yes", "Run", "Go", "Up", "Oh"], "lit": [4], "kicker": "Six songs in six numbered seats" } }
+    },
+    {
+      "title": "Squeezing in at the front",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now a late friend wants seat 0. Everyone must stand up and shuffle one seat along, starting from the far end.",
+        "Six people means six moves. A thousand people means a thousand moves. The longer the row, the longer the shuffle."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["New", "Hey", "Yes", "Run", "Go", "Up", "Oh"], "lit": [1, 2, 3, 4, 5, 6], "kicker": "Every song shifts one seat right" } }
+    },
+    {
+      "title": "A treasure hunt of notes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is another way. Hide things anywhere in the house, and tape a note to each one saying where the next one is.",
+        "To add a new thing at the start, write one note pointing at the old first thing. Nobody else moves, so it is one step.",
+        "The price: to find the fifth thing, you must follow four notes first. You cannot jump straight there."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "New", "col": 0, "row": 0 }, { "id": "a", "label": "Hey", "col": 1, "row": 1 }, { "id": "b", "label": "Yes", "col": 2, "row": 1 }, { "id": "c", "label": "Run", "col": 3, "row": 1 }, { "id": "z", "label": "end", "col": 4, "row": 1 }], "edges": [["new", "a", "note"], ["a", "b", "note"], ["b", "c", "note"], ["c", "z"]], "lit": ["new", "new>a"], "kicker": "Each thing holds a note to the next" } }
+    },
+    {
+      "title": "A pile of plates and a line at the shop",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Stack plates in a pile. You put new plates on top, and you take from the top. The last plate on is the first plate off.",
+        "Now think of the line at a shop till. You join at the back, and the person at the front is served first. First in, first out."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["plate 1", "plate 2", "plate 3", "plate 4"], "lit": [3], "kicker": "Take from the top: the newest plate" } }
+    },
+    {
+      "title": "Arrays and linked lists",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The cinema row is an array: items side by side in memory, each the same size. The computer finds item i with one sum, start + i × size, so reading any position is O(1).",
+        "Inserting at the front shifts all n items, which is O(n). The treasure hunt is a linked list: each node stores a pointer (the memory address of the next node), and the first node is the head. Adding at the front is O(1), but reaching item k means walking k pointers, O(k).",
+        "Arrays also suit the processor's cache: neighbours arrive together in one cache line (64 bytes on most chips), while linked-list nodes are scattered and cause more slow trips to main memory."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "New", "col": 0, "row": 0 }, { "id": "a", "label": "Hey", "col": 1, "row": 1 }, { "id": "b", "label": "Yes", "col": 2, "row": 1 }, { "id": "c", "label": "Run", "col": 3, "row": 1 }, { "id": "z", "label": "null", "col": 4, "row": 1 }], "edges": [["new", "a", "next"], ["a", "b", "next"], ["b", "c", "next"], ["c", "z"]], "lit": ["new", "new>a"], "kicker": "head = New · each node points to the next" } },
+      "code": { "lines": ["array: item i sits at start + i × item size", "insert at front: shift all n items right   → O(n)", "list: new.next = head; head = new          → O(1)", "append when full: copy into twice the space", "stack: push and pop at the top (last in, first out)", "queue: add at the back, take from the front"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Growable arrays double",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A growable array (a Python list, a JavaScript array, a C++ std::vector) reserves spare room. When it is full, it grabs a block of about twice the size and copies everything across, so one append can cost n copies.",
+        "Those copies are rare, so averaged over many appends the cost per append is constant. That average is called amortized O(1). (Real libraries grow by factors between about 1.125 and 2; Python's list grows by about 1.125, which is still amortized O(1).)"
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "grow to 2", "value": 1 }, { "label": "grow to 4", "value": 2 }, { "label": "grow to 8", "value": 4 }, { "label": "grow to 16", "value": 8 }, { "label": "16 appends", "value": 16 }], "lit": ["16 appends"], "kicker": "Copies at each doubling vs appends made" } },
+      "code": { "lines": ["array: item i sits at start + i × item size", "insert at front: shift all n items right   → O(n)", "list: new.next = head; head = new          → O(1)", "append when full: copy into twice the space", "stack: push and pop at the top (last in, first out)", "queue: add at the back, take from the front"], "lit": [4] }
+    },
+    {
+      "title": "Stacks and queues at work",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The plate pile is a stack: push and pop at the top, last in, first out (LIFO). Undo is a stack, since each edit is pushed and undo pops the newest. Your program's calls are a stack too: each call pushes a frame with its local variables, and returning pops it.",
+        "The shop line is a queue: first in, first out (FIFO). A print queue prints jobs in the order they were sent. Taking from the front of a plain array would shift every job, O(n), so real queues use a ring buffer (an array whose front index moves and wraps around) or a linked list, making both ends O(1)."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["report", "photo", "ticket", "essay"], "lit": [0], "kicker": "The print queue · in at the back, out at the front" } },
+      "code": { "lines": ["array: item i sits at start + i × item size", "insert at front: shift all n items right   → O(n)", "list: new.next = head; head = new          → O(1)", "append when full: copy into twice the space", "stack: push and pop at the top (last in, first out)", "queue: add at the back, take from the front"], "lit": [5, 6] }
+    },
+    {
+      "title": "Address arithmetic and the cost of the front",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An array of 8-byte numbers starting at address 1,000 puts item i at 1,000 + 8i. One multiply and one add, whatever the length.",
+        "Inserting at the front of a million-item array moves a million items; at the front of a linked list it changes two pointers."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1000", "1008", "1016", "1024", "1032", "1040"], "lit": [4], "kicker": "Item 4 sits at 1,000 + 4 × 8 = 1,032" } },
+      "math": { "lines": ["address(i) = start + i × size", "address(4) = 1,000 + 4 × 8 = 1,000 + 32 = 1,032", "front insert, array of n = 1,000,000: 1,000,000 moves", "front insert, linked list: new.next = head; head = new → 2 writes", "ratio: 1,000,000 ÷ 2 = 500,000 × more work for the array"] }
+    },
+    {
+      "title": "Why doubling is amortized O(1)",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Start with room for 1 and double each time it fills. To reach n items you copy 1 + 2 + 4 + … + n/2 items, which adds up to n − 1.",
+        "So n appends cost n writes plus fewer than n copies: under 2 operations each, on average."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "copies to 16", "value": 15 }, { "label": "16 appends", "value": 16 }, { "label": "copies to 1024", "value": 1023 }, { "label": "1024 appends", "value": 1024 }], "lit": ["copies to 1024"], "kicker": "Copies always stay below the appends" } },
+      "math": { "lines": ["copies to reach n = 1 + 2 + 4 + … + n/2 = n − 1", "n = 16:   1 + 2 + 4 + 8 = 15", "n = 1,024: 1,023 copies", "total work = 1,024 writes + 1,023 copies = 2,047", "per append = 2,047 ÷ 1,024 ≈ 2.0 → constant → amortized O(1)"] },
+      "callout": { "kicker": "THE CATCH", "text": "Amortized O(1) is an average: the one append that triggers a copy still takes O(n). Pick the structure by which end you touch: arrays for reading by position, stacks for newest-first, queues for oldest-first." }
+    },
+    {
+      "title": "A ring buffer wraps around",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A ring-buffer queue keeps a front index and a count. The back slot is (front + count) mod capacity, so the array is reused in a circle.",
+        "With capacity 8, front at 6 and 3 jobs waiting, the next job goes into slot (6 + 3) mod 8 = 1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["job C", "new", "·", "·", "·", "·", "job A", "job B"], "lit": [1, 6], "kicker": "front = 6 · back wraps to slot 1" } },
+      "math": { "lines": ["back = (front + count) mod capacity", "front = 6, count = 3, capacity = 8", "back = (6 + 3) mod 8 = 9 mod 8 = 1", "dequeue: front = (6 + 1) mod 8 = 7, count = 3 − 1 = 2", "both ends: one add and one mod → O(1)"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The cinema row is an array: jump to any seat with start + i × size in O(1), but squeezing in at the front shifts all n items, O(n). The treasure hunt of notes is a linked list: adding at the head is O(1), but finding item k means following k pointers. Growable arrays double, so appends are amortized O(1). The plate pile is a stack (undo, the call stack) and the shop line is a queue (print jobs, done well with a ring buffer).",
+        "All of these find things by position. Next you will find things by name, almost instantly, by turning the name into a number: hashing and hash tables."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "arr", "label": "array: jump by index", "col": 0, "row": 0 }, { "id": "ll", "label": "linked list: cheap head", "col": 0, "row": 2 }, { "id": "st", "label": "stack: newest first", "col": 2, "row": 0 }, { "id": "qu", "label": "queue: oldest first", "col": 2, "row": 2 }, { "id": "next", "label": "next: hash tables", "col": 4, "row": 1 }], "edges": [["arr", "st"], ["arr", "qu"], ["ll", "st"], ["ll", "qu"], ["st", "next"], ["qu", "next"]], "lit": ["next"], "kicker": "Line data up for the jobs you do most" } }
+    }
+  ]
+}

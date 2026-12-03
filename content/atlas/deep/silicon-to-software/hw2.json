@@ -1,0 +1,141 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "hw2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/hack3", "silicon-to-software/k1"],
+  "steps": [
+    {
+      "title": "The burglar already has the house keys",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an attacker can sneak into a gadget and take it over. Now picture the worst case: the burglar holds every key in the house.",
+        "The program that runs the whole computer is like the house's caretaker. If the burglar controls the caretaker, every drawer and every diary can be opened.",
+        "So where do you hide the one secret that must never leak, like the key that unlocks your whole disk? It needs a box the caretaker cannot open."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "att", "label": "burglar", "col": 0, "row": 1 }, { "id": "care", "label": "caretaker", "col": 2, "row": 1 }, { "id": "draw", "label": "every drawer", "col": 4, "row": 0 }, { "id": "box", "label": "a box it cannot open?", "col": 4, "row": 2 }], "edges": [["att", "care", "controls"], ["care", "draw", "opens"], ["care", "box", "locked out"]], "lit": ["att", "care", "att>care"], "kicker": "The burglar controls the caretaker" } }
+    },
+    {
+      "title": "Each guard checks the next one's badge",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Start at the front door, before anyone is inside. The first guard is carved into stone, so nobody can swap him for a fake.",
+        "He checks the second guard's badge and only then lets him in. The second guard checks the third, and so on down the line.",
+        "If anyone in the line has a forged badge, the line stops right there. A tampered helper never gets to start work."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g1", "label": "guard in stone", "col": 0, "row": 1 }, { "id": "g2", "label": "second guard", "col": 2, "row": 1 }, { "id": "g3", "label": "caretaker", "col": 4, "row": 1 }, { "id": "fake", "label": "forged badge: stop", "col": 2, "row": 3 }], "edges": [["g1", "g2", "checks badge"], ["g2", "g3", "checks badge"], ["g1", "fake", "refuses"]], "lit": ["g1", "g2", "g1>g2", "g2>g3"], "kicker": "Each one checks the next before it starts" } }
+    },
+    {
+      "title": "A diary you can only add to",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Beside the door sits a small locked diary. As each helper arrives, a fingerprint of that helper is written in. Nothing can ever be rubbed out.",
+        "A precious key sits in a safe next to the diary. The safe opens only if the diary reads exactly as it did on a good day.",
+        "If a strange helper slipped in, the diary looks different, so the safe stays shut. The burglar cannot fake yesterday's diary."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["door guard ✓", "second guard ✓", "caretaker ✓", "diary matches → safe opens"], "lit": [3], "kicker": "Write each arrival down, never erase" } }
+    },
+    {
+      "title": "The window that stamps but never lends the stamp",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Think of a bank window with thick glass. You slide a letter through the slot, the clerk stamps it, and slides it back.",
+        "You can ask as often as you like, but the stamp never comes through the slot. Even the caretaker only ever gets stamped letters back.",
+        "Your phone checks your fingerprint this way. The phone asks \"does this finger match?\" and hears only yes or no."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "care", "label": "caretaker", "col": 0, "row": 1 }, { "id": "slot", "label": "slot in the glass", "col": 2, "row": 1 }, { "id": "clerk", "label": "clerk + stamp", "col": 4, "row": 1 }], "edges": [["care", "slot", "letter in"], ["slot", "clerk", "stamp it"], ["clerk", "care", "stamped letter out"]], "lit": ["clerk", "slot>clerk"], "kicker": "Questions go in, answers come out, the stamp stays" } }
+    },
+    {
+      "title": "Listening through the wall",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now a sneaky trick. Imagine a door lock that checks a code one letter at a time and beeps as soon as a letter is wrong.",
+        "A wrong first letter beeps at once. A right first letter beeps a tiny bit later, because the lock moved on to check the second.",
+        "With a stopwatch, a thief can find the code one letter at a time. Nothing was opened; the thief only listened to how long it took."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["guess A: 40 ns", "guess B: 40 ns", "guess C: 52 ns", "guess D: 40 ns"], "lit": [2], "kicker": "C takes longer: the first letter is C" } }
+    },
+    {
+      "title": "The real names: secure boot and the TPM",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The caretaker is the operating system, and the burglar is malware that owns it: it can read any file and any memory the OS can. The guard in stone is the boot ROM, read-only code that checks the bootloader's digital signature with a key burned into fuses on the chip. Each stage checks the next, so changed boot code will not run. That chain is secure boot.",
+        "The add-only diary is a TPM (trusted platform module), a small separate chip or a protected area of firmware. It keeps registers called PCRs, and each boot stage is hashed into them: new PCR = hash(old PCR ‖ measurement). A key sealed to the expected PCR values, such as a disk-encryption key, is released only if the machine booted exactly the expected software. TPM 2.0 is specified by the Trusted Computing Group, and Windows 11 requires one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rom", "label": "boot ROM + fused key", "col": 0, "row": 0 }, { "id": "bl", "label": "bootloader", "col": 2, "row": 0 }, { "id": "os", "label": "operating system", "col": 4, "row": 0 }, { "id": "tpm", "label": "TPM: PCRs", "col": 2, "row": 2 }, { "id": "key", "label": "sealed disk key", "col": 4, "row": 2 }], "edges": [["rom", "bl", "verify"], ["bl", "os", "verify"], ["bl", "tpm", "measure"], ["os", "tpm", "unseal?"], ["tpm", "key", "only on a match"]], "lit": ["rom", "bl", "tpm", "rom>bl", "bl>os", "bl>tpm", "os>tpm"], "kicker": "Verify each stage, measure it, unseal only on a match" } },
+      "code": { "lines": ["1. secure boot: the boot ROM checks the bootloader's signature with a key in fuses", "2. each stage hashes the next into a TPM register: PCR = hash(PCR ‖ new)", "3. the TPM releases a sealed key only if the PCRs match the expected values", "4. enclave: keys used inside, memory encrypted, the OS only gets answers", "5. attacker times or measures power while the key is used", "6. constant-time code: same steps and memory accesses for every input"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Trusted execution environments",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The bank window is a trusted execution environment (TEE): a walled-off part of the processor with its own memory, encrypted or blocked from the main OS. Examples are ARM TrustZone, Intel SGX (first shipped in 2015 with Skylake processors) and Apple's Secure Enclave, which first appeared in the iPhone 5s in 2013.",
+        "The OS can ask \"sign this\" or \"does this fingerprint match?\" and gets only the answer. The fingerprint template and the keys are used inside and never handed out, so even full control of the OS does not reveal them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "att", "label": "malware", "col": 0, "row": 0 }, { "id": "os", "label": "operating system", "col": 2, "row": 0 }, { "id": "enc", "label": "secure enclave", "col": 4, "row": 0 }, { "id": "keys", "label": "keys + fingerprint", "col": 4, "row": 2 }], "edges": [["att", "os", "owns"], ["os", "enc", "request"], ["enc", "keys", "uses inside"]], "lit": ["enc", "os>enc"], "kicker": "Requests go in, answers come out, keys stay" } },
+      "code": { "lines": ["1. secure boot: the boot ROM checks the bootloader's signature with a key in fuses", "2. each stage hashes the next into a TPM register: PCR = hash(PCR ‖ new)", "3. the TPM releases a sealed key only if the PCRs match the expected values", "4. enclave: keys used inside, memory encrypted, the OS only gets answers", "5. attacker times or measures power while the key is used", "6. constant-time code: same steps and memory accesses for every input"], "lit": [4] }
+    },
+    {
+      "title": "Side channels: timing and power",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Listening through the wall is a side-channel attack: it learns a secret from how a computation behaves, not from what it outputs. Paul Kocher published timing attacks on cryptography in 1996, and differential power analysis with Joshua Jaffe and Benjamin Jun in 1999.",
+        "Power leaks the same way: some encryption code does an extra multiplication only when a key bit is 1, and an oscilloscope on the power line can see each one. These attacks reach enclaves too; Foreshadow (2018) pulled secrets out of Intel SGX. The fix is constant-time code: the same steps and the same memory accesses whatever the secret is. Cryptographic libraries are written this way, with care, because compilers and processors try to optimise the extra work away."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "probe", "label": "oscilloscope probe", "col": 0, "row": 1 }, { "id": "enc", "label": "secure enclave", "col": 2, "row": 1 }, { "id": "leak", "label": "time + power trace", "col": 4, "row": 0 }, { "id": "ct", "label": "constant time: flat", "col": 4, "row": 2 }], "edges": [["probe", "enc", "power + timing"], ["enc", "leak", "leaky code"], ["enc", "ct", "fixed code"]], "lit": ["probe", "enc", "probe>enc"], "kicker": "The probe should see the same pattern every time" } },
+      "code": { "lines": ["// leaky: stops at the first wrong byte", "for i in 0..n: if a[i] != b[i]: return false", "// constant time: always checks every byte", "diff = 0; for i in 0..n: diff |= a[i] XOR b[i]", "return diff == 0"], "lit": [1, 2, 3, 4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "Hardware can keep a key out of reach and still leak it through time and power, one bit at a time." }
+    },
+    {
+      "title": "Why one byte at a time is a disaster",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A 16-byte secret has 256 choices per byte. Guessing it whole means 256¹⁶ = 2¹²⁸ tries, far beyond any computer.",
+        "A timing leak lets the attacker solve each byte on its own: at most 256 guesses per byte, 16 bytes in turn."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "log₂ tries: whole", "value": 128 }, { "label": "log₂ tries: by byte", "value": 12 }], "lit": ["log₂ tries: by byte"], "kicker": "2¹²⁸ tries shrink to 2¹²" } },
+      "math": { "lines": ["whole secret: 256¹⁶ = (2⁸)¹⁶ = 2¹²⁸ ≈ 3.4 × 10³⁸ tries", "byte by byte: 16 × 256 = 4,096 tries at most", "4,096 = 2¹²", "saving: 2¹²⁸ ÷ 2¹² = 2¹¹⁶ times fewer tries"] }
+    },
+    {
+      "title": "Averaging out the noise",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A single timing is noisy. Averaging n timings shrinks the noise by √n, so a small gap eventually stands out.",
+        "Say the gap is 12 ns and one reading wobbles by 100 ns. To get the wobble down to 4 ns you need √n = 25."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 1", "value": 100 }, { "label": "n = 25", "value": 20 }, { "label": "n = 100", "value": 10 }, { "label": "n = 625", "value": 4 }], "lit": ["n = 625"], "kicker": "Noise in ns after averaging n readings" } },
+      "math": { "lines": ["noise after n readings = 100 ns ÷ √n", "want 4 ns: √n = 100 ÷ 4 = 25 → n = 25² = 625 readings per guess", "whole attack: 625 × 4,096 = 2,560,000 readings", "at 1 ms per reading: 2,560,000 × 0.001 s = 2,560 s ≈ 43 minutes"] }
+    },
+    {
+      "title": "What constant time costs",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "The leaky compare stops early, so its time depends on the secret. The constant-time compare always does all 16 XORs.",
+        "Against a random wrong guess the leaky version usually stops after one byte, but that saving is exactly what the attacker measures."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["bytes", "leaky", "const"], ["0 ok", "1", "16"], ["1 ok", "2", "16"], ["5 ok", "6", "16"], ["15 ok", "16", "16"]], "lit": [[1, 2], [2, 2], [3, 2], [4, 2]], "kicker": "Byte checks: the constant column never changes" } },
+      "math": { "lines": ["leaky: checks = (matching bytes) + 1, up to 16", "first byte wrong: 1 check; first 5 right: 6 checks", "constant time: 16 checks every time", "chance a random byte matches = 1 ÷ 256 ≈ 0.4 %", "so the leak costs nothing to check but reveals each match"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Assume the caretaker, the operating system, is already lost. Secure boot is the line of guards from the boot ROM, each checking the next signature; the TPM is the add-only diary of PCR hashes that only unseals a disk key on a good boot; and a trusted execution environment such as a secure enclave is the bank window that uses keys without ever handing them out. A side channel listens to time and power instead, and constant-time code makes every guess look the same.",
+        "Next a new part begins: the mathematics behind machine learning, starting with linear algebra, where arrows and grids of numbers move whole spaces."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "boot", "label": "secure boot: verify", "col": 0, "row": 0 }, { "id": "tpm", "label": "TPM: measure + seal", "col": 0, "row": 2 }, { "id": "enc", "label": "enclave: isolate", "col": 2, "row": 1 }, { "id": "ct", "label": "constant time: no leak", "col": 3, "row": 3 }, { "id": "next", "label": "next: linear algebra", "col": 4, "row": 1 }], "edges": [["boot", "enc"], ["tpm", "enc"], ["enc", "next"], ["ct", "next"]], "lit": ["next"], "kicker": "Verify, measure, isolate, leak nothing" } },
+      "code": { "lines": ["1. secure boot: the boot ROM checks the bootloader's signature with a key in fuses", "2. each stage hashes the next into a TPM register: PCR = hash(PCR ‖ new)", "3. the TPM releases a sealed key only if the PCRs match the expected values", "4. enclave: keys used inside, memory encrypted, the OS only gets answers", "5. attacker times or measures power while the key is used", "6. constant-time code: same steps and memory accesses for every input"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

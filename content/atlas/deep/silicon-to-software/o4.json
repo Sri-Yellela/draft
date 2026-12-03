@@ -1,0 +1,124 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "o4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/lx1", "silicon-to-software/o1"],
+  "steps": [
+    {
+      "title": "One big building, many families",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the kernel is the head office that runs one computer. Now picture one giant computer, far bigger than any single program needs.",
+        "It is like a huge building with one owner. Leaving most of it empty is wasteful, so the owner splits it and lets many families live there."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "hw", "label": "one big building", "col": 2, "row": 3 }, { "id": "c1", "label": "family 1", "col": 0, "row": 0 }, { "id": "c2", "label": "family 2", "col": 2, "row": 0 }, { "id": "c3", "label": "family 3", "col": 4, "row": 0 }], "edges": [["c1", "hw"], ["c2", "hw"], ["c3", "hw"]], "lit": ["hw"], "kicker": "Many tenants, one building" } }
+    },
+    {
+      "title": "Flats with their own kitchens",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One way is to build complete flats. Each flat has its own front door, its own kitchen, its own pipes and its own fuse box.",
+        "A family inside cannot tell it is in a shared building. A building manager sits underneath, handing each flat its share of water and power."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f1", "label": "flat A + kitchen", "col": 0, "row": 1 }, { "id": "f2", "label": "flat B + kitchen", "col": 4, "row": 1 }, { "id": "mgr", "label": "building manager", "col": 2, "row": 2 }, { "id": "b", "label": "the building", "col": 2, "row": 3 }], "edges": [["f1", "mgr"], ["f2", "mgr"], ["mgr", "b"]], "lit": ["f1", "f2", "mgr"], "kicker": "Each flat is a whole home" } }
+    },
+    {
+      "title": "Rooms that share one kitchen",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Another way is a shared house. Each family gets a locked room, but everyone uses the one big kitchen downstairs.",
+        "Rooms are quick to hand out and take little space. But if the kitchen door is broken, one family could wander into everyone's space."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r1", "label": "room 1", "col": 0, "row": 1 }, { "id": "r2", "label": "room 2", "col": 2, "row": 1 }, { "id": "r3", "label": "room 3", "col": 4, "row": 1 }, { "id": "k", "label": "one shared kitchen", "col": 2, "row": 3 }], "edges": [["r1", "k"], ["r2", "k"], ["r3", "k"]], "lit": ["k"], "kicker": "Light and quick, thinner walls" } }
+    },
+    {
+      "title": "A manager who keeps five stalls open",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now imagine you run lemonade stalls in a park. You tell a manager one wish: always keep five stalls open.",
+        "The manager picks the spots. If a stall blows over, the manager sets up a new one somewhere else, without asking you."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "want", "label": "wish: 5 stalls", "col": 0, "row": 0 }, { "id": "m", "label": "manager", "col": 2, "row": 0 }, { "id": "p1", "label": "spot 1: 3 stalls", "col": 0, "row": 2 }, { "id": "p2", "label": "spot 2: 2 stalls", "col": 2, "row": 2 }, { "id": "p3", "label": "spot 3: blown over", "col": 4, "row": 2 }], "edges": [["want", "m"], ["m", "p1"], ["m", "p2"], ["m", "p3", "moved away"]], "lit": ["m", "m>p1", "m>p2"], "kicker": "Say what you want, not how" } }
+    },
+    {
+      "title": "Rent instead of build, or just take a taxi",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Most people rent a flat rather than build a building. Someone else fixes the roof, the pipes and the power.",
+        "Going further, you need not own a car to cross town. You hail a taxi only when you need it, and pay only for that ride."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "build it", "value": 3 }, { "label": "rent it", "value": 2 }, { "label": "taxi", "value": 1 }], "lit": ["taxi"], "kicker": "Less to look after, step by step" } }
+    },
+    {
+      "title": "Hypervisors and virtual machines",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The flat is a virtual machine (VM), and the building manager is a hypervisor, such as KVM, Xen or Hyper-V. A modern server might have dozens of cores and hundreds of gigabytes of memory; the hypervisor gives each VM its own virtual processors, memory and disks.",
+        "Each VM boots a full operating system kernel that believes it owns real hardware. Processors have special support for this (Intel VT-x and AMD-V, from 2005–2006), so the guest's code runs directly on the real CPU at nearly full speed; only sensitive operations are caught and handled by the hypervisor."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "app", "col": 0, "row": 0 }, { "id": "a2", "label": "app", "col": 4, "row": 0 }, { "id": "os1", "label": "Linux kernel", "col": 0, "row": 1 }, { "id": "os2", "label": "Windows kernel", "col": 4, "row": 1 }, { "id": "hv", "label": "hypervisor", "col": 2, "row": 2 }, { "id": "hw", "label": "hardware", "col": 2, "row": 3 }], "edges": [["a1", "os1"], ["a2", "os2"], ["os1", "hv"], ["os2", "hv"], ["hv", "hw"]], "lit": ["hv", "os1", "os2"], "kicker": "Each VM brings its own kernel" } },
+      "code": { "lines": ["1. a hypervisor splits one machine into virtual machines", "2. each VM boots its own operating system kernel", "3. containers share the host kernel, fenced by namespaces", "4. cgroups cap each container's CPU and memory", "5. kubernetes: want 5 copies → keep 5 running", "6. serverless: run the function only when a request comes"], "lit": [1, 2] }
+    },
+    {
+      "title": "Containers share one kernel",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The locked room is a container: a group of ordinary processes that the host kernel fences off. Namespaces give it its own view of files, processes and network, and cgroups cap how much CPU and memory it may use. The shared kitchen is the host's one kernel.",
+        "There is no second kernel to boot, so a container starts in about a second or less and weighs megabytes, against tens of seconds and gigabytes for a VM. Docker (2013) packages an app and its libraries into an image that runs the same anywhere."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "container 1", "col": 0, "row": 1 }, { "id": "c2", "label": "container 2", "col": 2, "row": 1 }, { "id": "c3", "label": "container 3", "col": 4, "row": 1 }, { "id": "k", "label": "one shared kernel", "col": 2, "row": 2 }, { "id": "hw", "label": "hardware", "col": 2, "row": 3 }], "edges": [["c1", "k"], ["c2", "k"], ["c3", "k"], ["k", "hw"]], "lit": ["k"], "kicker": "One kernel bug reaches every container" } },
+      "code": { "lines": ["1. a hypervisor splits one machine into virtual machines", "2. each VM boots its own operating system kernel", "3. containers share the host kernel, fenced by namespaces", "4. cgroups cap each container's CPU and memory", "5. kubernetes: want 5 copies → keep 5 running", "6. serverless: run the function only when a request comes"], "lit": [3, 4] },
+      "callout": { "kicker": "THE CATCH", "text": "Because containers share the host kernel, a bug in that kernel can let one container break out and reach the others; a VM's wall is the hypervisor, a much smaller target. Containers are for packaging and density, not as strong a security boundary as a VM, so providers that run strangers' code side by side usually put containers inside small, fast VMs (AWS's Firecracker microVMs are one example)." }
+    },
+    {
+      "title": "Kubernetes, the cloud and serverless",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The stall manager is Kubernetes, which Google open-sourced in 2014. It runs containers across many machines from a description of what you want, such as \"5 copies of the web app\". It places them, restarts crashed ones, replaces those on a failed machine and spreads traffic across them.",
+        "Renting is cloud computing: providers such as AWS, Azure and Google Cloud rent VMs, storage and managed databases by the second or hour, and run the buildings, power, hardware and networks. The taxi is serverless: you upload a function and pay only per request (AWS Lambda, 2014)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "want", "label": "want: 5 copies", "col": 0, "row": 0 }, { "id": "k8s", "label": "kubernetes", "col": 2, "row": 0 }, { "id": "n1", "label": "machine 1", "col": 0, "row": 2 }, { "id": "n2", "label": "machine 2", "col": 2, "row": 2 }, { "id": "n3", "label": "machine 3 (down)", "col": 4, "row": 2 }], "edges": [["want", "k8s"], ["k8s", "n1", "3 copies"], ["k8s", "n2", "2 copies"], ["k8s", "n3", "moved away"]], "lit": ["k8s", "k8s>n1", "k8s>n2"], "kicker": "Keeping the desired state true" } },
+      "code": { "lines": ["1. a hypervisor splits one machine into virtual machines", "2. each VM boots its own operating system kernel", "3. containers share the host kernel, fenced by namespaces", "4. cgroups cap each container's CPU and memory", "5. kubernetes: want 5 copies → keep 5 running", "6. serverless: run the function only when a request comes"], "lit": [5, 6] }
+    },
+    {
+      "title": "How many fit on one server?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take a server with 512 GB of memory and an app that needs 2 GB. Suppose, for the example, each VM's own operating system costs another 2 GB, while a container costs only the app.",
+        "Sharing the kernel doubles how many copies fit. Start-up time differs even more: roughly 30 seconds against roughly 1."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "VMs that fit", "value": 128 }, { "label": "containers that fit", "value": 256 }], "lit": ["containers that fit"], "kicker": "Same server, twice the copies" } },
+      "math": { "lines": ["VM        = 2 GB app + 2 GB guest OS = 4 GB", "container = 2 GB app (kernel shared)   = 2 GB", "VMs:        512 ÷ 4 = 128", "containers: 512 ÷ 2 = 256   → 2 × as many", "start-up: about 30 s ÷ about 1 s ≈ 30 × faster"] }
+    },
+    {
+      "title": "Rent all month, or pay per ride?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Compare, with illustrative prices: a VM at $0.10 an hour, always on, against serverless at $0.20 per million requests plus $0.0000166667 per GB-second of running.",
+        "Each request here runs 0.1 s with 0.5 GB. At a million requests a month the taxi wins easily; past about 70 million, renting the VM all month is cheaper."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "VM, $/month", "value": 73 }, { "label": "serverless 1M req", "value": 1.03 }, { "label": "serverless 70.6M req", "value": 73 }], "lit": ["serverless 1M req"], "kicker": "Break-even ≈ 70.6 million requests" } },
+      "math": { "lines": ["VM: $0.10 × 730 hours = $73.00 a month", "one request = 0.1 s × 0.5 GB = 0.05 GB-s", "compute: 0.05 × $0.0000166667 ≈ $0.00000083", "plus request fee: $0.20 ÷ 1,000,000 = $0.0000002", "per request ≈ $0.00000103", "1 million requests ≈ $1.03", "break-even: $73 ÷ $0.00000103333 ≈ 70.6 million a month", "70.6 million ÷ 2,628,000 s ≈ 27 requests a second"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "One big server is a building split for many families. Whole flats are virtual machines, each booting its own kernel on a hypervisor; locked rooms around one kitchen are containers, sharing the host kernel through namespaces and cgroups, lighter but with thinner walls. Kubernetes is the manager keeping the copies you asked for running, the cloud is renting instead of building, and serverless is the taxi you pay per ride.",
+        "All these machines must talk to each other and to you. Next you will see how the internet carries those messages across the world."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "hw", "label": "one server", "col": 0, "row": 1 }, { "id": "vm", "label": "VMs: own kernel", "col": 1, "row": 0 }, { "id": "ct", "label": "containers: shared", "col": 1, "row": 2 }, { "id": "k8s", "label": "kubernetes", "col": 2, "row": 1 }, { "id": "cloud", "label": "cloud + serverless", "col": 3, "row": 1 }, { "id": "next", "label": "next: the internet", "col": 4, "row": 1 }], "edges": [["hw", "vm"], ["hw", "ct"], ["ct", "k8s"], ["vm", "k8s"], ["k8s", "cloud"], ["cloud", "next"]], "lit": ["next"], "kicker": "Layers of sharing" } }
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "breadth-first",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/storing-a-graph", "data-structures-and-algorithms/first-in-first-out", "data-structures-and-algorithms/level-by-level"],
+  "steps": [
+    {
+      "title": "Fewest stops on the metro",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to write a map as cards: each station's card lists the stations one stop away. You also know a line at a shop: first in, first served.",
+        "Now a question. You start at station A. How few stops does it take to reach every other station?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a"], "kicker": "Start at A" } }
+    },
+    {
+      "title": "Ripples in a pond",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Drop a pebble in a pond. The ripples spread out in rings, the near ring first and the far rings later.",
+        "Do the same from A. Ring 0 is A itself. Ring 1 is every station one stop away. Ring 2 is every new station one stop past ring 1."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "b", "c", "a>b", "a>c"], "kicker": "Ring 0: A · ring 1: B, C" } }
+    },
+    {
+      "title": "A line of stations to visit",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "How do you keep the rings in order? Use a line, like at a shop. When you discover a station, it joins the back of the line.",
+        "You always visit the station at the front. A's card says B and C, so they join the line, each marked 1 stop."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["B", "C"], "lit": [0, 1], "kicker": "After visiting A" } }
+    },
+    {
+      "title": "Never write a station twice",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Visit B. Its card says A, C and D. A and C already have a number, so skip them. Only D is new: it gets 2 stops and joins the line.",
+        "This rule matters. Without it, A and B would keep adding each other forever, and you would walk in circles."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["C", "D"], "lit": [1], "kicker": "After visiting B: D is new" } }
+    },
+    {
+      "title": "The line runs out",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Visit C: E is new, 2 stops. Visit D: F is new, 3 stops. Visit E and F: nothing new.",
+        "The line is empty, so you are done. Every station has its fewest stops: A 0, B 1, C 1, D 2, E 2, F 3."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A · 0", "col": 0, "row": 1 }, { "id": "b", "label": "B · 1", "col": 1, "row": 0 }, { "id": "c", "label": "C · 1", "col": 1, "row": 2 }, { "id": "d", "label": "D · 2", "col": 3, "row": 0 }, { "id": "e", "label": "E · 2", "col": 3, "row": 2 }, { "id": "f", "label": "F · 3", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["d", "e", "f", "b>d", "c>e", "d>f"], "kicker": "Every station's fewest stops" } }
+    },
+    {
+      "title": "The real name: breadth-first search",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is breadth-first search, or BFS: it covers the whole breadth of one ring before going deeper. The line is a queue (first in, first out), and the numbers are a distance table, dist.",
+        "Edward F. Moore published it in 1959 to find the shortest way through a maze. The distance table doubles as the visited set: a station with a number has been seen."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["A"], "lit": [0], "kicker": "dist = {A: 0} · q = [A]" } },
+      "code": { "lines": ["bfs(start):", "  dist = {start: 0}; q = [start]", "  while q:", "    u = q.popFront()", "    for v in nbrs[u]:", "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"], "lit": [1, 2] }
+    },
+    {
+      "title": "The queue, step by step",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Pop A, push B and C. Pop B, push D. Pop C, push E. Pop D, push F. Pop E, then F: nothing new. The queue goes [B, C] → [C, D] → [D, E] → [E, F] → [F] → empty.",
+        "Every node at distance 1 enters the queue before any node at distance 2, so the queue always holds at most two neighbouring rings, in order."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["E", "F"], "lit": [1], "kicker": "After popping D: F joins at 3" } },
+      "code": { "lines": ["bfs(start):", "  dist = {start: 0}; q = [start]", "  while q:", "    u = q.popFront()", "    for v in nbrs[u]:", "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"], "lit": [3, 4, 5, 6] }
+    },
+    {
+      "title": "Why the first visit is the shortest",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "When every edge costs the same (one stop), distances grow by exactly one per ring. Rings are explored in order, so the first time BFS reaches a node is by the fewest edges.",
+        "That is why journey planners counting stops, puzzle solvers finding the fewest moves, \"degrees of separation\" counts and web crawlers use BFS. With unequal costs, such as kilometres, it no longer holds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "A", "value": 0 }, { "label": "B", "value": 1 }, { "label": "C", "value": 1 }, { "label": "D", "value": 2 }, { "label": "E", "value": 2 }, { "label": "F", "value": 3 }], "lit": ["F"], "kicker": "dist from A" } },
+      "code": { "lines": ["bfs(start):", "  dist = {start: 0}; q = [start]", "  while q:", "    u = q.popFront()", "    for v in nbrs[u]:", "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "BFS gives the fewest edges, not the shortest kilometres. If edges have different costs, you need a priority queue instead of a plain queue." }
+    },
+    {
+      "title": "Counting the work: O(V + E)",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each node is pushed and popped once, because it gets a number only once. Each card is read once, when its node is popped.",
+        "The cards hold 2E entries in all, so the work is V pops plus 2E neighbour checks: O(V + E)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pops", "value": 6 }, { "label": "checks", "value": 14 }, { "label": "total", "value": 20 }], "lit": ["total"], "kicker": "6 + 14 = 20 steps" } },
+      "math": { "lines": ["pops = V = 6", "neighbour checks = 2 + 3 + 3 + 2 + 2 + 2 = 14 = 2E", "total = 6 + 14 = 20", "a road map: V = 1,000,000, E = 2,500,000", "V + 2E = 1,000,000 + 5,000,000 = 6,000,000 steps"] }
+    },
+    {
+      "title": "How fast the rings grow",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "In a friend network where each person has 100 friends, ring k can hold up to 100ᵏ people. Real rings are smaller, because friends share friends.",
+        "Even so, the rings explode: three rings out can already reach a million people. That is why the queue can grow large in wide graphs."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ring 1", "value": 100 }, { "label": "ring 2", "value": 10000 }, { "label": "ring 3", "value": 1000000 }], "lit": ["ring 3"], "kicker": "Up to 100ᵏ people in ring k" } },
+      "math": { "lines": ["ring 1 ≤ 100¹ = 100", "ring 2 ≤ 100² = 10,000", "ring 3 ≤ 100³ = 1,000,000", "rings 0–3 ≤ 1 + 100 + 10,000 + 1,000,000 = 1,010,101"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Breadth-first search is ripples in a pond: a queue (the shop line) hands out stations ring by ring, a distance table writes each station's number once, and so the first visit is the fewest stops. It costs O(V + E), and it is the shortest-path method whenever every edge costs the same.",
+        "Next you will meet its opposite: depth-first search, which follows one corridor as far as it goes before backing up."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "queue: FIFO", "col": 0, "row": 0 }, { "id": "d", "label": "dist table", "col": 0, "row": 2 }, { "id": "r", "label": "ring by ring", "col": 2, "row": 1 }, { "id": "s", "label": "fewest edges", "col": 3, "row": 1 }, { "id": "n", "label": "next: depth first", "col": 4, "row": 1 }], "edges": [["q", "r"], ["d", "r"], ["r", "s"], ["s", "n"]], "lit": ["n"], "kicker": "Wide first, then deep" } },
+      "code": { "lines": ["bfs(start):", "  dist = {start: 0}; q = [start]", "  while q:", "    u = q.popFront()", "    for v in nbrs[u]:", "      if v not in dist: dist[v] = dist[u] + 1; q.push(v)"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s11",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s10", "silicon-to-software/s8"],
+  "steps": [
+    {
+      "title": "Who is \"it\"?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an older reader goes word by word, rewriting one notebook. Now try this sentence: \"The dog didn't cross the street because it was too tired.\"",
+        "You know at once that \"it\" is the dog, not the street. Your eyes jumped straight back to \"dog\". A good reader needs that jump."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["The", "dog", "didn't", "cross", "the", "street", "because", "it", "was", "tired"], "lit": [1, 7], "kicker": "\"it\" has to find \"dog\"" } }
+    },
+    {
+      "title": "Three cards for every word",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Give every word three cards. A question card says what it is looking for. A label card says what it is.",
+        "The third card is a backpack of information it will share if picked. \"it\" asks \"which thing could be tired?\", and \"dog\" wears the label \"an animal\"."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "word: it", "col": 0, "row": 1 }, { "id": "q", "label": "question card", "col": 2, "row": 0 }, { "id": "k", "label": "label card", "col": 2, "row": 1 }, { "id": "v", "label": "backpack", "col": 2, "row": 2 }], "edges": [["x", "q", "what I want"], ["x", "k", "what I am"], ["x", "v", "what I share"]], "lit": ["q", "k", "v"], "kicker": "One word, three cards" } }
+    },
+    {
+      "title": "Hand out the marbles",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "\"it\" holds its question up against every other word's label. A good match gets a high score, a poor match a low one.",
+        "Then \"it\" shares out 100 marbles by score. \"dog\" gets most of them, \"street\" a few. \"it\" fills up mostly from the dog's backpack."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "dog", "value": 62 }, { "label": "cross", "value": 4 }, { "label": "street", "value": 18 }, { "label": "because", "value": 3 }, { "label": "it", "value": 8 }, { "label": "tired", "value": 5 }], "lit": ["dog"], "kicker": "Marbles from \"it\" (out of 100)" } }
+    },
+    {
+      "title": "Everyone looks at the same moment",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is the big change. Every word does its matching at the same time, like a whole class looking around the room at once.",
+        "Nobody waits in a line for the word before. So a hundred helpers really can share the job and finish together."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "The", "dog", "it", "tired"], ["The", "9", "1", "0", "0"], ["dog", "4", "6", "0", "0"], ["it", "1", "7", "2", "0"], ["tired", "1", "5", "1", "3"]], "lit": [[3, 2]], "kicker": "Every pair scored at once (rows look at columns)" } }
+    },
+    {
+      "title": "Telling a story one word at a time",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "To write, the reader plays a game: guess the next word, write it down, then guess again. The story grows one word per round.",
+        "One rule keeps it honest. While guessing, no word may peek at words that come after it."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["The", "cat", "sat", "on", "the", "mat"], "lit": [5], "kicker": "Guess, write it down, repeat" } }
+    },
+    {
+      "title": "Queries, keys and values",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The three cards are the query, the key and the value. Each word's embedding is multiplied by three learned matrices, Wq, Wk and Wv, to make them.",
+        "It works like a library: your query is matched against the label on each book (the key), and you read the contents (the value) of the best matches. The whole mechanism is attention."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "\"it\" embedding", "col": 0, "row": 1 }, { "id": "q", "label": "query", "col": 2, "row": 0 }, { "id": "k", "label": "key", "col": 2, "row": 1 }, { "id": "v", "label": "value", "col": 2, "row": 2 }], "edges": [["x", "q", "× Wq"], ["x", "k", "× Wk"], ["x", "v", "× Wv"]], "lit": ["q", "k", "v"], "kicker": "Question card = query · label = key · backpack = value" } },
+      "code": { "lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [1] }
+    },
+    {
+      "title": "Dot products, softmax and the mask",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The match score is the dot product of one word's query with another's key: multiply number by number and add up. Lists pointing the same way give a big score. Scores are divided by √d, the square root of the list length, to keep them moderate.",
+        "Softmax hands out the marbles: it turns scores into weights between 0 and 1 that add up to 1. Each word's output is its weighted mix of all the values. The no-peeking rule is a mask that sets the score of every later position to minus infinity, so its weight becomes 0."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "The", "dog", "it", "tired"], ["The", "1.0", "0", "0", "0"], ["dog", "0.4", "0.6", "0", "0"], ["it", "0.1", "0.7", "0.2", "0"], ["tired", "0.1", "0.5", "0.1", "0.3"]], "lit": [[1, 2], [1, 3], [1, 4], [2, 3], [2, 4], [3, 4]], "kicker": "Masked weights: each row sums to 1, the future is 0" } },
+      "code": { "lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "The transformer and the LLM",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The transformer was introduced by Vaswani and colleagues at Google in the 2017 paper \"Attention Is All You Need\". It stacks attention with a small feed-forward network, layer after layer, and adds position information to each embedding because attention by itself ignores word order. The original base model used lists 512 numbers wide split into 8 attention heads; GPT-3 (2020) stacked 96 layers.",
+        "Because no word waits for another, the scores for all pairs come from one big matrix multiplication, exactly what GPUs are good at. A large language model (LLM) is a big transformer run in the story game: it predicts a probability for every possible next token, picks one, appends it, and runs again."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "tokens + position", "col": 0, "row": 1 }, { "id": "a", "label": "attention", "col": 1, "row": 1 }, { "id": "f", "label": "feed-forward", "col": 2, "row": 1 }, { "id": "s", "label": "× many layers", "col": 3, "row": 1 }, { "id": "p", "label": "next-token odds", "col": 4, "row": 1 }, { "id": "t", "label": "pick, append", "col": 4, "row": 3 }], "edges": [["x", "a"], ["a", "f"], ["f", "s"], ["s", "p"], ["p", "t"], ["t", "x", "run again"]], "lit": ["a", "t"], "kicker": "One transformer block, stacked; then generate" } },
+      "code": { "lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [6, 7] }
+    },
+    {
+      "title": "Attention by hand",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take tiny lists of length d = 2. The query of \"it\" is (1, 2). The keys are dog (2, 2), street (1, 0) and tired (0, 1).",
+        "Dot, divide by √2, then softmax: e raised to each score, divided by the total. \"dog\" ends up with about 92 % of the weight."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "dog", "value": 91.9 }, { "label": "street", "value": 2.7 }, { "label": "tired", "value": 5.4 }], "lit": ["dog"], "kicker": "Softmax weights from \"it\" (percent)" } },
+      "math": { "lines": ["dot: dog = 1×2 + 2×2 = 6;  street = 1×1 + 2×0 = 1;  tired = 1×0 + 2×1 = 2", "÷ √2 ≈ 1.414:  6 → 4.243;  1 → 0.707;  2 → 1.414", "e^4.243 ≈ 69.6;  e^0.707 ≈ 2.03;  e^1.414 ≈ 4.11", "total = 69.6 + 2.03 + 4.11 = 75.74", "weights: 69.6 ÷ 75.74 ≈ 0.919;  2.03 ÷ 75.74 ≈ 0.027;  4.11 ÷ 75.74 ≈ 0.054", "check: 0.919 + 0.027 + 0.054 = 1.000", "original transformer: d = 64 per head, so scores are ÷ √64 = 8"] },
+      "code": { "lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [2, 4] }
+    },
+    {
+      "title": "Every pair costs: n²",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Every word scores every word, so n tokens make n × n scores. Ten times the text costs about a hundred times the attention work.",
+        "And while training runs all positions in parallel, generating cannot: 500 new tokens means 500 full passes of the model, one after another."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1k tokens, M", "value": 1 }, { "label": "4k tokens, M", "value": 16 }, { "label": "10k tokens, M", "value": 100 }], "lit": ["10k tokens, M"], "kicker": "Attention scores per layer per head, millions" } },
+      "math": { "lines": ["scores = n × n = n²", "n = 1,000:  1,000² = 1,000,000", "n = 4,000:  4,000² = 16,000,000", "n = 10,000: 10,000² = 100,000,000", "10× the text → 100,000,000 ÷ 1,000,000 = 100× the scores", "generation: 500 new tokens = 500 sequential passes"] },
+      "code": { "lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [2, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "Attention cost grows with the square of the text length, and text still comes out one token per full pass of the model." }
+    },
+    {
+      "title": "Look at everything, weigh it",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Every word carries three cards: a query (what it wants), a key (what it is) and a value (what it shares). Attention matches each query against every key with dot products, softmax shares out the marbles as weights, and each word takes a weighted mix of values, all words at once, so the GPU never waits in line. Stack that with feed-forward layers and you have a transformer; play the guess-and-append game with a mask and it is an LLM writing text.",
+        "Next: how such a model is actually trained, from chopping text into tokens to pretraining, fine-tuning and human feedback."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "tokens", "col": 0, "row": 1 }, { "id": "qkv", "label": "Q, K, V", "col": 1, "row": 1 }, { "id": "s", "label": "scores", "col": 2, "row": 1 }, { "id": "w", "label": "softmax", "col": 3, "row": 1 }, { "id": "o", "label": "mix of values", "col": 4, "row": 1 }, { "id": "n", "label": "next token", "col": 4, "row": 3 }, { "id": "t", "label": "next: training", "col": 2, "row": 3 }], "edges": [["x", "qkv"], ["qkv", "s", "dot"], ["s", "w"], ["w", "o", "× V"], ["o", "n", "many layers"], ["n", "x", "append"]], "lit": ["s", "w", "o", "t"], "kicker": "Attention, then generation" } },
+      "code": { "lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [1, 2, 4, 5] }
+    }
+  ]
+}

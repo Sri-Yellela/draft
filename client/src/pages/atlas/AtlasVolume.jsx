@@ -17,7 +17,7 @@ import { RegionHeader, RegionViews } from "../../plate/AtlasRegion.jsx";
 import { LibraryAside, LibraryShelfView } from "../../plate/AtlasLibrary.jsx";
 import { useLearnThumbs } from "../../components/ResourceTile.jsx";   // ⭐ 47s P3: the stored book covers
 import { atlasPlaces, volumeOf, volumeStats, VOLUME, regionPlaces, regionTrails, placeStatus, STATUS_WORD, STAGES, libraryOf, COLLECTIONS, collectionView, callNumber,
-  courseShelf, groupCourses, COURSE_GROUPINGS } from "./volumeModel.js";
+  COURSE_GROUPINGS } from "./volumeModel.js";
 import { learnStepHref, panelHref } from "./atlasPanels.js";
 import { CHUNK_FOR_VIEW, prefetchOnIntent } from "./atlasChunks.js";   // ⭐ D208 L1: prefetch a page's chunk on hover intent
 
@@ -139,11 +139,11 @@ export function libraryMenuSections({ base, vol = null, items = [], atlasCourses
   return COLLECTIONS.map((c) => {
     const href = libHref(base, c.id);
     if (c.id === "courses") {
-      // ⛔ D210 P1 (47t, moved on purpose): Atlas's own courses left the Library for the bar's Courses — this collection is the
-      // outside courses the lessons link to (the Library is outside resources only)
-      return { id: c.id, label: c.label, href, count: count("courses") ? String(count("courses")) : null, panel: { kicker: "Courses", "data-bar-panel": "courses",
+      // ⛔ D210 P5 (47t, owner 12-02: "the courses are again divided into 2 sections … fix this"): ONE Courses page — the
+      // Library's Courses collection opens the bar's Courses page (Atlas's own + the outside ones together, as catalogue cards)
+      return { id: c.id, label: c.label, href: `${base}/courses`, count: count("courses") ? String(count("courses") + atlasCourses.length + 1) : null, panel: { kicker: "Courses", "data-bar-panel": "courses",
         cards: COURSE_GROUPINGS.map((g, i) => ({ tag: g.label.toUpperCase(), name: g.label.replace(/^By /, ""), line: ["Atlas, Harvard, MIT …", "The region it teaches", "Start · Build · Deepen", "Interactive or video"][i],
-          href: libHref(base, "courses", `&by=${g.id}`) })),
+          href: `${base}/courses?by=${g.id}` })),
         rows: [] } };
     }
     if (c.id === "subjects") {
@@ -298,17 +298,15 @@ export function AtlasLibraryPage({ base, signedIn }) {
   const [mod, setMod] = useState(params.get("r") || "all");   // ⭐ D209: the bar panel's region rows open ?c=…&r=<roman>
   useEffect(() => { setMod(params.get("r") || "all"); }, [location.search]);   // eslint-disable-line react-hooks/exhaustive-deps
   const atlasCourses = useAtlasCourses() || [];
-  const by = COURSE_GROUPINGS.some((g) => g.id === params.get("by")) ? params.get("by") : "provider";
   const vol = useMemo(() => (v.course ? volumeOf(v.course, v.marks) : null), [v.course, v.marks]);
   const items = useMemo(() => (v.course ? libraryOf(v.course, v.marks, vol) : []), [v.course, v.marks, vol]);
   const [opened, setOpened] = useState({});
-  const setCat = (id) => { const q = new URLSearchParams(location.search); q.set("c", id); q.delete("r"); q.delete("by"); setMod("all"); navigate(`${location.pathname}?${q}`, { replace: true }); };
-  const setBy = (id) => { const q = new URLSearchParams(location.search); q.set("by", id); navigate(`${location.pathname}?${q}`, { replace: true }); };
+  // ⭐ D210 P5: Courses is one page — the aside's Courses (and an old ?c=courses address) open it
+  useEffect(() => { if (params.get("c") === "courses") navigate(`${base}/courses${params.get("by") ? `?by=${params.get("by")}` : ""}`, { replace: true }); }, [location.search]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const setCat = (id) => { if (id === "courses") { go(`${base}/courses`); return; } const q = new URLSearchParams(location.search); q.set("c", id); q.delete("r"); q.delete("by"); setMod("all"); navigate(`${location.pathname}?${q}`, { replace: true }); };
   const counts = Object.fromEntries(COLLECTIONS.map((c) => [c.id, items.filter((x) => x.collection === c.id).length]));
-  counts.courses += atlasCourses.length;   // ⭐ D209: Atlas's own courses are in the Courses collection
+  counts.courses += atlasCourses.length + 1;   // ⭐ D209 / D210 P5: the one Courses page holds Volume I + Atlas's own + the outside ones
   counts.subjects = 1;
-  const shelf = useMemo(() => courseShelf({ outside: items.filter((x) => x.collection === "courses"), atlas: [],   /* ⛔ D210 P1: Atlas's courses are the bar's Courses */ regions: vol?.regions || [], course: v.course, base }),
-    [items, atlasCourses, vol, v.course, base]);
   const pool = items.filter((x) => x.collection === cat);
   // ⭐ D117 C8: opening an outside link FROM DRAFT is an earned mark (the course page records it the same way)
   const open = (x) => {
@@ -327,7 +325,7 @@ export function AtlasLibraryPage({ base, signedIn }) {
           lessonHref={(x) => learnStepHref(base, x.lesson.id)} onLesson={(x) => go(learnStepHref(base, x.lesson.id))}
           glossaryHref={panelHref(base, "glossary")} onGlossary={() => go(panelHref(base, "glossary"))}
           shelfHref={`${base}/library/shelf`} onShelf={() => go(`${base}/library/shelf`)} onGo={go}
-          courses={cat === "courses" ? { groupings: COURSE_GROUPINGS, by, onBy: setBy, groups: groupCourses(shelf.map((c) => ({ ...c, thumb: c.own ? "" : thumbs[c.href]?.src || "" })), by) } : null}
+          courses={null}
           subjects={cat === "subjects" ? { volume: { tag: `VOL. ${VOLUME.roman}`, name: VOLUME.name, href: base, line: vol ? `${VOLUME.title} · ${vol.regions.length} regions · ${vol.lessons} lessons` : VOLUME.title },
             regions: (vol?.regions || []).map((r) => ({ ...r, href: gzRegionHref(base, r.roman), line: `${r.lit} of ${r.total} done · its entries in the Gazetteer` })) } : null}/>
       </div>

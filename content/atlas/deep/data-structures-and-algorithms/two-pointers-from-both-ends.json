@@ -1,0 +1,112 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "two-pointers-from-both-ends",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/strings-are-arrays-of-characters", "data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "Two prices that make the budget",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already checked a word with one finger at each end, walking inwards. Now use the same two fingers on a list of prices.",
+        "A shop lists prices from cheapest to dearest: 1, 3, 4, 6, 8 and 11. You have exactly 10 to spend on two gifts. Which two add up to 10?"
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 4, 6, 8, 11], "lit": [], "pointers": {}, "kicker": "Sorted prices, budget 10" } }
+    },
+    {
+      "title": "Trying every pair is slow",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The slow way is to try every pair: 1 with 3, 1 with 4, and so on. Six prices already make 15 different pairs.",
+        "Double the list and the pairs grow about four times. A long list would take ages."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "6 prices", "value": 15 }, { "label": "12 prices", "value": 66 }, { "label": "24 prices", "value": 276 }], "lit": ["24 prices"], "kicker": "Pairs to try, one by one" } }
+    },
+    {
+      "title": "Too much? Move the right finger",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Put your left finger on the cheapest price and your right finger on the dearest. 1 + 11 = 12, which is too much.",
+        "Even with the cheapest gift, 11 costs too much. So 11 can never be part of the answer. Move the right finger one step left."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 4, 6, 8, 11], "lit": [0, 5], "pointers": { "l": 0, "r": 5 }, "kicker": "1 + 11 = 12: too much" } }
+    },
+    {
+      "title": "Too little? Move the left finger",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now 1 + 8 = 9, too little. Even with the dearest gift left, 1 is too cheap, so 1 can never work. Move the left finger right.",
+        "Then 3 + 8 = 11 is too much, and 3 + 6 = 9 is too little. Finally 4 + 6 = 10. Found it, after only five checks."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 4, 6, 8, 11], "lit": [2, 3], "pointers": { "l": 2, "r": 3 }, "kicker": "4 + 6 = 10" } }
+    },
+    {
+      "title": "The two-pointer technique",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The fingers are two pointers, indexes l and r, starting at both ends of a sorted array. Each step reads sorted[l] + sorted[r]: equal to the target, return; less, move l up; more, move r down.",
+        "It stops when l meets r. The rule it keeps true, its invariant, is that any answer still lies between l and r."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["step", "l", "r", "sum", "move"], ["1", "1", "11", "12", "r−1"], ["2", "1", "8", "9", "l+1"], ["3", "3", "8", "11", "r−1"], ["4", "3", "6", "9", "l+1"], ["5", "4", "6", "10", "found"]], "lit": [[5, 3], [5, 4]], "kicker": "The trace, step by step" } },
+      "code": { "lines": ["pairWithSum(sorted, target):", "  l, r = 0, len − 1", "  while l < r:", "    s = sorted[l] + sorted[r]", "    if s == target: return [l, r]", "    if s < target: l += 1", "    else: r −= 1"], "lit": [2, 3, 4, 5, 6, 7] }
+    },
+    {
+      "title": "Why it is safe, and where it is used",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "It works because the data is sorted, so sums only grow as l moves right and only shrink as r moves left; this is monotonicity. When the sum is too big, sorted[r] is too big even with the smallest partner left, so every pair using r is ruled out at once.",
+        "Each move throws away a whole row of pairs, so the pointers meet in at most n − 1 moves: O(n) after an O(n log n) sort. The same idea solves 3-sum, the container-with-most-water problem, merging two sorted lists and reversing an array in place."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 4, 6, 8, 11], "lit": [5], "pointers": { "l": 0, "r": 5 }, "kicker": "Too big: every pair with 11 is out" } },
+      "callout": { "kicker": "THE CATCH", "text": "On an unsorted list the moves throw away the wrong pairs. Sort first, or use a hash set of the values seen so far instead." }
+    },
+    {
+      "title": "Both ends, in place: reversing",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The same two pointers reverse an array in place, with no second array. Swap sorted[l] and sorted[r], then move both inwards, until they meet.",
+        "For six items that is three swaps: (1, 11), (3, 8), (4, 6). It uses O(1) extra memory, which matters when the array is large."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [11, 8, 6, 4, 3, 1], "lit": [0, 1, 2, 3, 4, 5], "pointers": {}, "kicker": "Reversed in three swaps" } },
+      "code": { "lines": ["reverse(a):", "  l, r = 0, len − 1", "  while l < r:", "    swap a[l], a[r]", "    l += 1; r −= 1"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Counting pairs against moves",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every pair of n items is n × (n − 1) ÷ 2 checks. The two pointers start n − 1 apart and close the gap by one each move, so they need at most n − 1 moves."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "every pair", "value": 15 }, { "label": "two pointers", "value": 5 }], "lit": ["two pointers"], "kicker": "Checks for the 6 prices" } },
+      "math": { "lines": ["pairs = n × (n − 1) ÷ 2", "n = 6: 6 × 5 ÷ 2 = 15 pairs", "two pointers: at most n − 1 = 5 moves (here 5 sums: 12, 9, 11, 9, 10)", "n = 1,000,000: 1,000,000 × 999,999 ÷ 2 = 499,999,500,000 pairs", "two pointers: at most 999,999 moves"] }
+    },
+    {
+      "title": "Three that add up: 3-sum",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "To find three numbers that add to a target, fix the first one, then run two pointers over the numbers to its right. That turns O(n³) into O(n²).",
+        "For 1,000 numbers the difference is huge."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "every triple", "value": 166167000 }, { "label": "fix + 2 pointers", "value": 500000 }], "lit": ["fix + 2 pointers"], "kicker": "Checks for n = 1,000" } },
+      "math": { "lines": ["triples = n × (n − 1) × (n − 2) ÷ 6", "n = 1,000: 1,000 × 999 × 998 ÷ 6 = 166,167,000", "fix i, then at most (n − i − 2) moves for each i", "total ≈ n² ÷ 2 = 1,000,000 ÷ 2 ≈ 500,000 moves", "166,167,000 ÷ 500,000 ≈ 332 × fewer"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Two fingers on a sorted price list are two pointers, l and r, starting at both ends. Too much moves r in, too little moves l in, and because the list is sorted (monotonic) each move rules out a whole row of pairs, so the search takes at most n − 1 moves: O(n) instead of the n × (n − 1) ÷ 2 checks of trying every pair. It powers pair sums, 3-sum, container problems and merging.",
+        "Next the two pointers start at the same end and move at different speeds: two pointers at two speeds."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sorted", "label": "sorted array", "col": 0, "row": 1 }, { "id": "ends", "label": "l and r at the ends", "col": 2, "row": 0 }, { "id": "rule", "label": "each move drops a row", "col": 2, "row": 2 }, { "id": "next", "label": "next: two speeds", "col": 4, "row": 1 }], "edges": [["sorted", "ends"], ["sorted", "rule", "monotonic"], ["ends", "next"], ["rule", "next"]], "lit": ["next"], "kicker": "From two fingers to O(n)" } }
+    }
+  ]
+}

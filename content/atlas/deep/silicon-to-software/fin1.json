@@ -1,0 +1,124 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "fin1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/b2", "silicon-to-software/k1", "silicon-to-software/x1"],
+  "steps": [
+    {
+      "title": "Money is mostly writing",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a database is a careful notebook that computers keep. Most of your money is just a line in a bank's notebook.",
+        "When you pay with a card, no coins fly anywhere. Numbers in notebooks change, and many people must agree they changed."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["name", "balance"], ["you", "£20"], ["shop", "£500"]], "lit": [[1, 1]], "kicker": "Your money is a number in a list" } }
+    },
+    {
+      "title": "Five people in a row",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You tap your card for a £3 coffee. The shop's machine passes a note to the shop's bank.",
+        "That bank passes it to a big middle company that knows every bank. The middle company passes it to your bank, which answers yes or no."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "card", "label": "your card", "col": 0, "row": 1 }, { "id": "pos", "label": "shop machine", "col": 1, "row": 1 }, { "id": "acq", "label": "shop's bank", "col": 2, "row": 0 }, { "id": "net", "label": "middle company", "col": 3, "row": 1 }, { "id": "iss", "label": "your bank", "col": 4, "row": 2 }], "edges": [["card", "pos"], ["pos", "acq"], ["acq", "net"], ["net", "iss", "ok?"]], "lit": ["card", "pos", "acq", "net", "iss"], "kicker": "A note passed along five people" } }
+    },
+    {
+      "title": "Yes now, money later",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Your bank's yes is only a promise. It puts £3 to one side so you cannot spend it twice.",
+        "Tonight, the banks add up every promise of the day and swap the totals. The shop gets its money a day or two later."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["tap", "yes: 2 s", "add up: tonight", "money: 1–2 days"], "lit": [1, 3], "kicker": "Promise first, money later" } }
+    },
+    {
+      "title": "Write it twice",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Every time money moves, the bank writes two lines. Your line goes down by £3. The shop's line goes up by £3.",
+        "The downs and the ups must always match. If a pound goes missing or appears from nowhere, the totals stop matching and someone notices."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["who", "down", "up"], ["you", "3", ""], ["shop", "", "3"], ["total", "3", "3"]], "lit": [[3, 1], [3, 2]], "kicker": "The two sides always match" } }
+    },
+    {
+      "title": "Slow roads and fast roads",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Sending money to a friend's bank can take a slow road or a fast one. The slow road is like a bus: it waits to fill up, then goes.",
+        "The fast road is like a bike: each payment rides alone and arrives in seconds. Sending abroad is like posting a letter between countries."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "your bank", "col": 0, "row": 1 }, { "id": "bus", "label": "bus: in groups", "col": 2, "row": 0 }, { "id": "bike", "label": "bike: one by one", "col": 2, "row": 2 }, { "id": "b", "label": "friend's bank", "col": 4, "row": 1 }], "edges": [["a", "bus", "hours"], ["bus", "b"], ["a", "bike", "seconds"], ["bike", "b"]], "lit": ["bike"], "kicker": "Two ways to the same place" } }
+    },
+    {
+      "title": "Issuer, acquirer, network, and the chip",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The real names: your bank is the issuer, the shop's bank is the acquirer, and the middle company is a card network such as Visa or Mastercard. The yes is authorisation, and the hold is the £3 your bank reserves after checking your balance and its fraud signals.",
+        "The chip on an EMV card (named for Europay, Mastercard and Visa) makes a one-time code, a cryptogram, for this exact payment, so copied card data cannot simply be replayed. A phone wallet goes further with tokenization: it sends a stand-in token instead of your real card number."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "card", "label": "EMV chip / token", "col": 0, "row": 1 }, { "id": "pos", "label": "shop terminal", "col": 1, "row": 1 }, { "id": "acq", "label": "acquirer", "col": 2, "row": 0 }, { "id": "net", "label": "Visa / Mastercard", "col": 3, "row": 1 }, { "id": "iss", "label": "issuer", "col": 4, "row": 2 }], "edges": [["card", "pos"], ["pos", "acq"], ["acq", "net"], ["net", "iss", "approve?"]], "lit": ["iss", "net>iss"], "kicker": "Authorisation: the issuer says yes or no" } },
+      "code": { "lines": ["1. tap: the chip makes a one-time code for this payment", "2. the merchant's bank sends it over the card network", "3. your bank checks funds and fraud, says yes or no (authorisation)", "4. later, payments are batched and totalled (clearing)", "5. money actually moves between the banks (settlement)", "6. each ledger records a debit and a matching credit"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Clearing and settlement",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Adding up the day's promises and working out what each bank owes the others is clearing; usually it runs overnight. Moving the money between the banks' accounts is settlement.",
+        "The shop is paid a day or two later, minus fees. That gap is why a hold can sit on your account, and why refunds and disputes take days."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["tap", "authorised: ~2 s", "cleared: overnight", "settled: 1–2 days"], "lit": [2, 3], "kicker": "Authorisation, clearing, settlement" } },
+      "code": { "lines": ["1. tap: the chip makes a one-time code for this payment", "2. the merchant's bank sends it over the card network", "3. your bank checks funds and fraud, says yes or no (authorisation)", "4. later, payments are batched and totalled (clearing)", "5. money actually moves between the banks (settlement)", "6. each ledger records a debit and a matching credit"], "lit": [4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "Authorisation takes seconds, settlement takes a day or more. Between them, the money is only promised." }
+    },
+    {
+      "title": "The ledger, and the roads by name",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The notebook is a ledger, and writing everything twice is double-entry bookkeeping: each movement is a debit on one account and an equal credit on another. Luca Pacioli described it in print in 1494. Many banks' core ledgers still run on mainframes, often in COBOL written decades ago.",
+        "The bus roads are batch systems: ACH in the US and SEPA in Europe. The bike roads are instant systems: UPI in India (2016), Pix in Brazil (2020) and FedNow in the US (2023). Abroad, SWIFT (founded 1973) is a messaging network: it carries the instructions, while the money moves through accounts banks hold with each other."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "your bank", "col": 0, "row": 1 }, { "id": "ach", "label": "ACH / SEPA", "col": 2, "row": 0 }, { "id": "inst", "label": "UPI / Pix / FedNow", "col": 2, "row": 2 }, { "id": "swift", "label": "SWIFT messages", "col": 2, "row": 3 }, { "id": "b", "label": "their bank", "col": 4, "row": 1 }], "edges": [["a", "ach", "batch"], ["ach", "b"], ["a", "inst", "seconds"], ["inst", "b"], ["a", "swift", "abroad"], ["swift", "b"]], "lit": ["inst", "a>inst", "inst>b"], "kicker": "Batch, instant and international" } },
+      "code": { "lines": ["1. tap: the chip makes a one-time code for this payment", "2. the merchant's bank sends it over the card network", "3. your bank checks funds and fraud, says yes or no (authorisation)", "4. later, payments are batched and totalled (clearing)", "5. money actually moves between the banks (settlement)", "6. each ledger records a debit and a matching credit"], "lit": [5, 6] }
+    },
+    {
+      "title": "The books must balance",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The rule is one equation: the sum of all debits equals the sum of all credits. A day with three payments shows how a check catches a mistake.",
+        "If someone keys £30 instead of £3 on one side, the totals differ by £27, and the ledger refuses to close."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["entry", "debit", "credit"], ["coffee", "3", "3"], ["book", "12", "12"], ["rent", "650", "650"], ["total", "665", "665"]], "lit": [[4, 1], [4, 2]], "kicker": "Σ debits = Σ credits" } },
+      "math": { "lines": ["rule: Σ debits = Σ credits", "debits: 3 + 12 + 650 = 665", "credits: 3 + 12 + 650 = 665  → balanced", "typo: 30 + 12 + 650 = 692", "692 − 665 = 27 → out of balance, flagged"] }
+    },
+    {
+      "title": "Fees, holds and instant scale",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say a shop pays 1.5% in card fees. On a £3 coffee that is 4.5p; on £10,000 of sales a day it is £150.",
+        "Instant systems must be fast at huge scale. UPI passed 10 billion payments in a month in 2023, which is thousands every second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "fee on £3 (p)", "value": 4.5 }, { "label": "fee on £10k (£)", "value": 150 }], "lit": ["fee on £10k (£)"], "kicker": "A small percentage, a large total" } },
+      "math": { "lines": ["fee = price × rate", "£3 × 0.015 = £0.045 = 4.5p", "£10,000 × 0.015 = £150 per day", "£150 × 30 days = £4,500 per month", "one month = 30 × 86,400 s = 2,592,000 s", "10,000,000,000 ÷ 2,592,000 ≈ 3,858 payments per second"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A tap is a note passed along five people: card, terminal, acquirer, card network and issuer. The issuer's yes is authorisation, a promise with a hold; clearing adds up the day's promises and settlement moves the money a day or two later. Every move is written twice in a double-entry ledger so the books balance, and bank transfers take the bus (ACH, SEPA), the bike (UPI, Pix, FedNow) or the international post (SWIFT).",
+        "Next: what if there were no bank keeping the notebook at all? Blockchains and cryptocurrency try to let strangers share one ledger."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tap", "label": "tap: authorise", "col": 0, "row": 1 }, { "id": "clr", "label": "clear + settle", "col": 1, "row": 1 }, { "id": "led", "label": "double-entry ledger", "col": 2, "row": 1 }, { "id": "next", "label": "next: blockchains", "col": 4, "row": 1 }], "edges": [["tap", "clr"], ["clr", "led"], ["led", "next", "no bank?"]], "lit": ["next"], "kicker": "Promise now, money later, written twice" } }
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "z3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s9", "silicon-to-software/h2", "silicon-to-software/z2"],
+  "steps": [
+    {
+      "title": "A picture is a lot of numbers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know text can become a list of numbers that holds its meaning. A picture is numbers too.",
+        "Look very close at a screen and you see tiny coloured dots. Each dot is a mix of red, green and blue, and each amount is a number."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["R", "G", "B", "R", "G", "B", "R", "G", "B", "R", "G", "B"], ["R", "G", "B", "R", "G", "B", "R", "G", "B", "R", "G", "B"], ["R", "G", "B", "R", "G", "B", "R", "G", "B", "R", "G", "B"]], "lit": [[0, 0], [0, 1], [0, 2]], "kicker": "Each dot is three numbers: red, green, blue" } }
+    },
+    {
+      "title": "Messing up a picture on purpose",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Take a photo of a fox and sprinkle a little random speckle over it. You can still see the fox.",
+        "Sprinkle more, and more again. In the end the photo is pure fuzz, like an old television with no signal."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "clean", "value": 0 }, { "label": "a little", "value": 20 }, { "label": "half", "value": 50 }, { "label": "a lot", "value": 80 }, { "label": "all fuzz", "value": 100 }], "lit": ["half"], "kicker": "How much speckle is on the photo (percent)" } }
+    },
+    {
+      "title": "A student who learns to clean",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now show a learner millions of speckled photos. Each time, it guesses which speckles were added, and we tell it how close it was.",
+        "Once it guesses the speckle well, it can wipe the speckle away. Wiping a little at a time turns fuzz back into a clear picture."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ph", "label": "speckled photo", "col": 0, "row": 1 }, { "id": "le", "label": "learner guesses", "col": 2, "row": 1 }, { "id": "sp", "label": "the speckle", "col": 4, "row": 0 }, { "id": "cl", "label": "cleaner photo", "col": 4, "row": 2 }], "edges": [["ph", "le"], ["le", "sp", "guess"], ["le", "cl", "wipe it off"]], "lit": ["le", "sp"], "kicker": "Guess the mess, then remove it" } }
+    },
+    {
+      "title": "Fuzz that becomes a new picture",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is the magic part. Start with fuzz that never was a photo at all, and let the learner clean it step by step.",
+        "Tell it \"a red fox in snow\" while it cleans. Each wipe leans toward a fox, and a brand-new fox picture appears."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "step 0", "value": 100 }, { "label": "step 10", "value": 70 }, { "label": "step 20", "value": 45 }, { "label": "step 30", "value": 25 }, { "label": "step 40", "value": 10 }, { "label": "step 50", "value": 0 }], "lit": ["step 50"], "kicker": "Fuzz left at each cleaning step (percent)" } }
+    },
+    {
+      "title": "Diffusion models: learn to predict the noise",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The speckle is noise, random numbers drawn from a bell curve, and the learner is a neural network. This is a diffusion model; the modern recipe was set out by Ho, Jain and Abbeel in 2020 as denoising diffusion probabilistic models.",
+        "Training takes a real image x, picks a noise level t, adds that much noise, and trains the network by backpropagation to predict exactly which noise was added. A network that can guess the noise at every level can also remove it, which is the whole trick."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "real image x", "col": 0, "row": 1 }, { "id": "n", "label": "noise at level t", "col": 0, "row": 3 }, { "id": "nz", "label": "noisy image", "col": 2, "row": 1 }, { "id": "net", "label": "network", "col": 3, "row": 1 }, { "id": "g", "label": "predicted noise", "col": 4, "row": 1 }], "edges": [["x", "nz"], ["n", "nz", "added"], ["nz", "net"], ["net", "g"]], "lit": ["net", "g"], "kicker": "Training: predict the noise that was added" } },
+      "code": { "lines": ["train: x = a real image; pick a noise level t", "       noisy = x + noise(t); the network learns to predict that noise"], "lit": [1, 2] }
+    },
+    {
+      "title": "Generating, and how the prompt steers",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "To make an image, start with pure noise. At each step the network guesses the noise, part of that guess is subtracted, and the slightly cleaner result goes back in; often 20 to 50 steps turn static into a detailed picture that never existed before.",
+        "A text encoder, trained on huge numbers of images paired with captions (CLIP, from OpenAI in 2021, is the famous one), turns your prompt into vectors, and the denoising network attends to them at every step. Often the network makes two guesses, with and without the prompt, and moves further in the direction the prompt adds; this is called classifier-free guidance."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "\"red fox in snow\"", "col": 0, "row": 0 }, { "id": "enc", "label": "text encoder", "col": 1, "row": 0 }, { "id": "z", "label": "noisy latent", "col": 0, "row": 2 }, { "id": "net", "label": "denoiser", "col": 2, "row": 1 }, { "id": "z2", "label": "cleaner latent", "col": 4, "row": 1 }], "edges": [["p", "enc"], ["enc", "net", "attended to"], ["z", "net"], ["net", "z2", "minus noise"], ["z2", "z", "repeat"]], "lit": ["enc", "enc>net", "net"], "kicker": "Text guides the denoiser at every step" } },
+      "code": { "lines": ["make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Latent space and multimodal models",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Cleaning every pixel dozens of times is slow, so many systems first squeeze the image into a latent space: a smaller grid of numbers that keeps the meaning. Latent diffusion (Rombach and colleagues, 2022) is the basis of Stable Diffusion, released in 2022, whose decoder expands the cleaned latent back to pixels at the end.",
+        "The same idea works for sound, as samples of air pressure, and for video, as a stack of frames. Models that take in or produce several kinds of data, like text and images, are called multimodal."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "img", "label": "512×512 pixels", "col": 0, "row": 1 }, { "id": "enc", "label": "encoder", "col": 1, "row": 1 }, { "id": "lat", "label": "latent 64×64×4", "col": 2, "row": 1 }, { "id": "dif", "label": "diffusion here", "col": 2, "row": 3 }, { "id": "dec", "label": "decoder", "col": 3, "row": 1 }, { "id": "out", "label": "image", "col": 4, "row": 1 }], "edges": [["img", "enc", "squeeze"], ["enc", "lat"], ["lat", "dif"], ["dif", "lat"], ["lat", "dec"], ["dec", "out", "expand"]], "lit": ["lat", "dif"], "kicker": "Work small, expand at the end" } },
+      "code": { "lines": ["image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [1] }
+    },
+    {
+      "title": "Counting the numbers to clean",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A 512 × 512 colour image holds about 786,000 numbers, while Stable Diffusion's latent holds about 16,000, roughly 48 times fewer. Over 50 steps that saving is the difference between practical and painfully slow.",
+        "Sound and video multiply the work: a CD-quality second of audio is 44,100 samples, and a 5-second clip at 24 frames a second is 120 whole pictures."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels, thousands", "value": 786 }, { "label": "latent, thousands", "value": 16 }], "lit": ["latent, thousands"], "kicker": "Numbers to denoise per image" } },
+      "math": { "lines": ["pixels: 512 × 512 × 3 = 262,144 × 3 = 786,432 numbers", "latent: 64 × 64 × 4 = 4,096 × 4 = 16,384 numbers", "ratio: 786,432 ÷ 16,384 = 48", "50 steps in pixels: 50 × 786,432 = 39,321,600", "50 steps in latent: 50 × 16,384 = 819,200", "video: 5 s × 24 frames/s = 120 frames × 786,432 = 94,371,840 numbers", "audio: 10 s × 44,100 samples/s = 441,000 numbers"] },
+      "callout": { "kicker": "THE CATCH", "text": "Dozens of passes per image make diffusion slow; working in a compressed latent space makes it practical but can blur fine detail, such as lettering or fingers." }
+    },
+    {
+      "title": "The guidance arithmetic",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Classifier-free guidance mixes the two guesses with a guidance scale w: start from the no-prompt guess and step w times the difference the prompt makes. A scale around 7.5 is a common default for Stable Diffusion.",
+        "Take one number of the noise guess. Without the prompt the network says 0.20, with it 0.30, so the prompt's push is 0.10, and guidance stretches that push 7.5 times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no prompt", "value": 0.2 }, { "label": "with prompt", "value": 0.3 }, { "label": "guided, w = 7.5", "value": 0.95 }], "lit": ["guided, w = 7.5"], "kicker": "One number of the noise guess" } },
+      "math": { "lines": ["guided = uncond + w × (cond − uncond)", "uncond = 0.20, cond = 0.30, w = 7.5", "cond − uncond = 0.30 − 0.20 = 0.10", "w × 0.10 = 7.5 × 0.10 = 0.75", "guided = 0.20 + 0.75 = 0.95", "w = 1 gives 0.20 + 0.10 = 0.30: just the prompted guess"] }
+    },
+    {
+      "title": "Noise in, picture out",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Sprinkling speckle on photos is adding noise; the learner that guesses the speckle is a diffusion model's network. To make something new it starts from pure static and wipes away its noise guess step by step, steered by the prompt's vectors through classifier-free guidance, and usually working in a small latent space that a decoder expands to pixels. The same recipe makes sound and video, and multimodal models join text with all of them.",
+        "Next you will meet a genuinely different kind of computer, built on quantum physics."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "static", "col": 0, "row": 1 }, { "id": "d", "label": "denoise ×50", "col": 1, "row": 1 }, { "id": "l", "label": "clean latent", "col": 2, "row": 1 }, { "id": "dec", "label": "decoder", "col": 3, "row": 1 }, { "id": "img", "label": "image", "col": 4, "row": 1 }, { "id": "p", "label": "prompt", "col": 1, "row": 3 }, { "id": "nx", "label": "next: quantum computing", "col": 4, "row": 3 }], "edges": [["n", "d"], ["p", "d", "steers"], ["d", "l"], ["l", "dec"], ["dec", "img"], ["img", "nx"]], "lit": ["d", "p", "dec"], "kicker": "Static to picture" } },
+      "code": { "lines": ["make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess", "image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [1, 3, 5] }
+    }
+  ]
+}

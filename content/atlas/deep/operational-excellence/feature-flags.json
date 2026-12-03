@@ -1,0 +1,131 @@
+{
+  "course": "operational-excellence",
+  "lesson": "feature-flags",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/canaries-and-rollbacks", "operational-excellence/dashboards"],
+  "steps": [
+    {
+      "title": "Built is not the same as open",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to try a change on a few people first. But each try meant sending out a whole new version.",
+        "Think of a new slide built in the school playground. The builders finish it on Monday, but a gate stays shut. The slide is there, yet nobody uses it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kids", "label": "children", "col": 0, "row": 1 }, { "id": "gate", "label": "gate: shut", "col": 2, "row": 1 }, { "id": "old", "label": "old swings", "col": 4, "row": 0 }, { "id": "new", "label": "new slide", "col": 4, "row": 2 }], "edges": [["kids", "gate"], ["gate", "old", "everyone"], ["gate", "new", "nobody"]], "lit": ["gate"], "kicker": "The slide is built, the gate is shut" } }
+    },
+    {
+      "title": "A gate you can open from the office",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now give the gate a button in the head teacher's office. Press it, and the gate opens. Press again, and it shuts.",
+        "Nobody has to rebuild the slide to change who may use it. Building it and opening it are now two separate jobs."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "btn", "label": "office button", "col": 0, "row": 0 }, { "id": "kids", "label": "children", "col": 0, "row": 2 }, { "id": "gate", "label": "gate", "col": 2, "row": 2 }, { "id": "new", "label": "new slide", "col": 4, "row": 2 }], "edges": [["btn", "gate", "open / shut"], ["kids", "gate"], ["gate", "new"]], "lit": ["btn", "btn>gate"], "kicker": "Build once, open with a button" } }
+    },
+    {
+      "title": "Choose who goes through",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The teacher can let just the staff's own children try the slide first. Then one class. Then one child in ten.",
+        "The same children stay on the list every day. A child who tried it on Monday is still allowed on Tuesday."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["staff kids", "one class", "1 in 10", "half", "everyone"], "lit": [0], "kicker": "Open it a little more each time" } }
+    },
+    {
+      "title": "Shut it in a second",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If a child scrapes a knee on a loose bolt, the teacher presses the button and the gate shuts at once.",
+        "Nobody has to take the slide apart. The children go back to the swings, and the bolt is fixed later."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kids", "label": "children", "col": 0, "row": 1 }, { "id": "gate", "label": "gate: shut again", "col": 2, "row": 1 }, { "id": "old", "label": "old swings", "col": 4, "row": 0 }, { "id": "new", "label": "slide: loose bolt", "col": 4, "row": 2 }], "edges": [["kids", "gate"], ["gate", "old", "everyone"], ["gate", "new", "nobody"]], "lit": ["gate>old"], "kicker": "One press undoes the change" } }
+    },
+    {
+      "title": "Too many gates",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Once every child loves the slide, take the gate away. A gate nobody needs still has a button someone might press by mistake.",
+        "A playground with fifty forgotten gates is confusing. Nobody remembers which button opens which path, or what happens when two are pressed together."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["gate 1", "gate 2", "gate 3", "gate 4", "gate 5", "…50"], "lit": [5], "kicker": "Old gates become hidden traps" } }
+    },
+    {
+      "title": "Feature flags: deploy is not release",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The gate is a feature flag (also called a feature toggle): an if-statement in the code whose answer is read at run time from configuration. Deploying puts new code on the servers; releasing lets users reach it. A flag separates the two, so a risky new checkout can be deployed switched off, or on only for staff.",
+        "Pete Hodgson's 2017 article on Martin Fowler's site sorts flags into four kinds: release toggles (hide unfinished work), experiment toggles (A/B tests), ops toggles (kill switches) and permission toggles (features for some users only). Release toggles make trunk-based development possible: unfinished work merges to the main branch every day, switched off."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "f", "label": "flag", "col": 2, "row": 1 }, { "id": "o", "label": "old checkout", "col": 4, "row": 0 }, { "id": "n", "label": "new checkout", "col": 4, "row": 2 }], "edges": [["u", "f"], ["f", "o"], ["f", "n", "staff"]], "lit": ["f>n"], "kicker": "Deployed, but on only for staff" } },
+      "code": { "lines": ["if flags.enabled('new-checkout', user): newCheckout()", "else: oldCheckout()", "rollout: 1 % → 10 % → 50 % → 100 %", "kill switch: turn it off without a deploy"], "lit": [1, 2] }
+    },
+    {
+      "title": "Percentage rollouts and the kill switch",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Keeping the same children on the list is done by hashing. The flag service hashes the flag's name with the user's id into a bucket from 0 to 99, and the user is in if the bucket is below the rollout percentage. The same user always lands in the same bucket, so raising 10 % to 50 % keeps everyone already in.",
+        "Flag platforms such as LaunchDarkly and Unleash push changes to running servers, which keep a local copy of the rules, so a flag flips within seconds. That makes the flag a kill switch: when the dashboard shows errors at 10 %, turn it off with no deploy and no rollback. The share of users exposed bounds the blast radius."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "f", "label": "flag", "col": 2, "row": 1 }, { "id": "o", "label": "old checkout", "col": 4, "row": 0 }, { "id": "n", "label": "new checkout", "col": 4, "row": 2 }], "edges": [["u", "f"], ["f", "o", "50 %"], ["f", "n", "50 %"]], "lit": ["n"], "kicker": "Turned up gradually, off in seconds" } },
+      "code": { "lines": ["bucket = hash('new-checkout' + user.id) % 100", "on = bucket < rollout_percent", "rollout: 1 % → 10 % → 50 % → 100 %", "kill switch: turn it off without a deploy"], "lit": [1, 2, 4] }
+    },
+    {
+      "title": "Flag debt, and Knight Capital",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Delete a flag once it is fully rolled out. Old flags become hidden complexity: dead code paths nobody tests, and switches nobody remembers.",
+        "On 1 August 2012 Knight Capital reused an old flag for new trading code. One of its eight servers had not received the new code, so the flag woke up long-retired code there instead. It sent unwanted orders for about 45 minutes, and the firm lost roughly $440 million."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f", "label": "reused old flag", "col": 0, "row": 1 }, { "id": "s7", "label": "7 servers: new code", "col": 3, "row": 0 }, { "id": "s1", "label": "1 server: old code", "col": 3, "row": 2 }], "edges": [["f", "s7", "intended"], ["f", "s1", "dead code woke"]], "lit": ["s1", "f>s1"], "kicker": "A forgotten gate, pressed again" } }
+    },
+    {
+      "title": "How many people a rollout step exposes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count the people each rollout step reaches, and how many a bug would hurt there. The traffic and the bug's failure rate are example figures."
+      ],
+      "math": { "lines": ["Example: 200,000 users check out a day; the bug breaks 5 % of new checkouts", "1 %: 200,000 × 0.01 = 2,000 users → 2,000 × 0.05 = 100 hurt", "10 %: 200,000 × 0.10 = 20,000 users → 1,000 hurt", "50 %: 200,000 × 0.50 = 100,000 users → 5,000 hurt", "100 %: 200,000 users → 10,000 hurt", "Caught at 1 %: 10,000 ÷ 100 = 100 times fewer people hurt"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 %", "value": 100 }, { "label": "10 %", "value": 1000 }, { "label": "50 %", "value": 5000 }, { "label": "100 %", "value": 10000 }], "lit": ["1 %"], "kicker": "Users a 5 % bug hurts in a day" } }
+    },
+    {
+      "title": "Buckets keep users in place",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Four example users hash to buckets 7, 37, 62 and 91. A user is on when the bucket is below the rollout percentage.",
+        "Raising the percentage only ever adds buckets, so nobody who had the new checkout loses it halfway through."
+      ],
+      "math": { "lines": ["on = bucket < percent", "At 10 %: 7 < 10 → on; 37, 62, 91 → off (1 of 4)", "At 50 %: 7 and 37 → on; 62, 91 → off (2 of 4)", "At 100 %: all four → on", "10 % → 50 % turns on buckets 10…49 = 50 − 10 = 40 buckets", "Buckets turned off by raising it: 0"] },
+      "scene": { "primitive": "grid", "state": { "rows": [["bucket", "10 %", "50 %", "100 %"], ["7", "on", "on", "on"], ["37", "off", "on", "on"], ["62", "off", "off", "on"], ["91", "off", "off", "on"]], "lit": [[1, 1], [1, 2], [2, 2]], "kicker": "A user once on stays on" } }
+    },
+    {
+      "title": "Why old flags must go",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each on-or-off flag doubles the number of ways the code can behave. With n flags there are 2ⁿ combinations, and nobody can test them all."
+      ],
+      "math": { "lines": ["combinations = 2ⁿ for n independent on/off flags", "3 flags: 2³ = 8", "10 flags: 2¹⁰ = 1,024", "20 flags: 2²⁰ = 1,048,576", "Delete 5 of 10 finished flags: 2⁵ = 32, that is 1,024 ÷ 32 = 32 times fewer"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 flags", "value": 8 }, { "label": "5 flags", "value": 32 }, { "label": "10 flags", "value": 1024 }], "lit": ["10 flags"], "kicker": "Ways the code can behave" } }
+    },
+    {
+      "title": "Feature flags, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A feature flag is the playground gate with a button in the office. The code is deployed with the gate shut, then released by turning the flag up 1 % → 10 % → 50 % → 100 %, with hashing keeping each user in their bucket. If the dashboard shows trouble, the flag is a kill switch that works in seconds with no deploy. Once fully rolled out, delete the flag, because forgotten gates are hidden complexity, as Knight Capital learned.",
+        "Even with alerts, dashboards, canaries and flags, things still break. Next: running an incident, how a team works together while it is broken."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "f", "label": "flag", "col": 2, "row": 1 }, { "id": "n", "label": "new checkout", "col": 4, "row": 0 }, { "id": "next", "label": "next: incidents", "col": 4, "row": 2 }], "edges": [["u", "f"], ["f", "n", "100 %"], ["n", "next", "when it breaks"]], "lit": ["f>n", "next"], "kicker": "Deploy, then release, then delete the flag" } }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "opt1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/rf2", "silicon-to-software/rf1", "silicon-to-software/w1"],
+  "steps": [
+    {
+      "title": "A torch in a bendy straw",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know radio waves fade fast through air and walls. Light is a wave too, so what if we kept it inside a pipe?",
+        "Shine a torch into one end of a long, clear, bendy thread of glass. The light bounces off the inside walls, again and again, and pops out the far end.",
+        "It follows the thread round corners, the way a ball rolls along a curved slide without falling off."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "torch", "label": "torch", "col": 0, "row": 1 }, { "id": "b1", "label": "bounce", "col": 1, "row": 0 }, { "id": "b2", "label": "bounce", "col": 2, "row": 2 }, { "id": "b3", "label": "bounce", "col": 3, "row": 0 }, { "id": "end", "label": "light comes out", "col": 4, "row": 1 }], "edges": [["torch", "b1"], ["b1", "b2"], ["b2", "b3"], ["b3", "end"]], "lit": ["end"], "kicker": "Light trapped inside a glass thread" } }
+    },
+    {
+      "title": "Very clear glass",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A window looks clear, but stack enough panes and you cannot see through them. Each one swallows a little light.",
+        "The glass in these threads is made extremely pure. Light can travel a whole kilometre and lose only about one part in twenty.",
+        "That is why threads of glass, laid on the sea floor, carry nearly all the messages between countries."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start: light %", "value": 100 }, { "label": "after 1 km", "value": 95.5 }, { "label": "after 10 km", "value": 63 }], "lit": ["after 1 km"], "kicker": "Very pure glass loses little per kilometre" } }
+    },
+    {
+      "title": "Many colours in one thread",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Shine a red torch and a green torch down the same thread at once. The two colours do not mix up or bump into each other.",
+        "At the far end, a sorter like a prism splits the colours apart again. Each colour can carry its own message.",
+        "So one thread can carry dozens of messages side by side, like many lanes on one motorway."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["red", "orange", "yellow", "green", "blue", "violet"], "lit": [0, 3], "kicker": "Each colour is its own lane" } }
+    },
+    {
+      "title": "Cheerleaders along the way",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Even very clear glass dims the light over long distances. After about a hundred kilometres it is too faint to read.",
+        "So every so often there is a booster box that makes all the colours bright again at once, without stopping to read them.",
+        "Think of runners passing cheerleaders who give everyone energy, rather than stopping each runner to check their name."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "shore", "col": 0, "row": 1 }, { "id": "r1", "label": "booster", "col": 1, "row": 2 }, { "id": "r2", "label": "booster", "col": 2, "row": 2 }, { "id": "r3", "label": "booster", "col": 3, "row": 2 }, { "id": "b", "label": "far shore", "col": 4, "row": 1 }], "edges": [["a", "r1", "fading"], ["r1", "r2", "bright"], ["r2", "r3", "bright"], ["r3", "b", "bright"]], "lit": ["r1", "r2", "r3"], "kicker": "Boost every colour, read none" } }
+    },
+    {
+      "title": "More than on and off",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The simplest message is flashing: light on means 1, light off means 0. That is one bit for each flash.",
+        "But a light wave can also be shifted a little earlier or later, and made brighter or dimmer. Each mix of shift and brightness is a different symbol.",
+        "With sixteen different symbols, every single flash carries four bits instead of one."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["flash", "bits"], ["on/off", "1"], ["4 kinds", "2"], ["16 kinds", "4"]], "lit": [[3, 0], [3, 1]], "kicker": "More kinds of flash, more bits each" } }
+    },
+    {
+      "title": "Fibre, submarine cables and WDM",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The glass thread is an optical fibre. Light stays in its core by total internal reflection: light that meets the edge at a shallow angle reflects back in. Good fibre loses only about 0.2 dB per kilometre.",
+        "Almost all traffic between continents crosses the ocean floor in submarine cables: a few to a few dozen hair-thin fibres inside armour roughly the width of a garden hose.",
+        "Many colours in one fibre is wavelength division multiplexing (WDM): often 80 or more lasers, all invisible infrared near 1,550 nm. A filter at the far end separates them, and each is a channel of hundreds of gigabits per second."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1530 nm", "1535", "1540", "1545", "1550", "1555", "1560", "1565"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "Each wavelength is an independent channel" } },
+      "code": { "lines": ["1. a laser sends light down the fibre's glass core", "2. WDM: dozens of colours (wavelengths) share one fibre", "3. every 50-100 km an optical amplifier boosts all colours at once", "4. coherent: data in the light's phase and strength, like QAM", "5. the receiver mixes with its own laser; a DSP chip undoes distortion", "6. data centres: optics replace copper as speeds rise"], "lit": [1, 2] }
+    },
+    {
+      "title": "Erbium amplifiers and coherent optics",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The booster boxes are repeaters, every 50 to 100 km. Each holds a short stretch of fibre laced with erbium that, pumped by its own laser, amplifies every colour together: an optical amplifier, with no need to turn light back into electricity. Power runs along a copper layer in the cable at thousands of volts from shore, and each amplifier adds a little noise, which limits how far a signal can go.",
+        "Setting the light wave's phase and strength is coherent optics, exactly like QAM in radio, and it also uses the light's two polarisations. The receiver mixes the incoming light with its own laser to read the phase, and a signal-processing (DSP) chip undoes the smearing of thousands of kilometres of glass."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0010", "0110", "1110", "1010"], ["0011", "0111", "1111", "1011"], ["0001", "0101", "1101", "1001"], ["0000", "0100", "1100", "1000"]], "lit": [[0, 0], [3, 3]], "kicker": "16-QAM on light: 4 bits per symbol, per polarisation" } },
+      "code": { "lines": ["1. a laser sends light down the fibre's glass core", "2. WDM: dozens of colours (wavelengths) share one fibre", "3. every 50-100 km an optical amplifier boosts all colours at once", "4. coherent: data in the light's phase and strength, like QAM", "5. the receiver mixes with its own laser; a DSP chip undoes distortion", "6. data centres: optics replace copper as speeds rise"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Copper runs out of reach",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Inside a data centre, short copper cables are cheap. But as each lane climbs past 100 Gbit/s, copper loses the signal within a couple of metres and needs more power to push it.",
+        "Light barely loses anything over those distances, so links between racks and, increasingly, near the chips themselves are going optical. Li-Fi carries the same idea into rooms, sending data by flickering LED light too fast to see, though only within line of sight."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "copper at 100G (m)", "value": 3 }, { "label": "multimode fibre (m)", "value": 100 }, { "label": "single-mode fibre (m)", "value": 2000 }], "lit": ["copper at 100G (m)"], "kicker": "Copper runs out of reach" } },
+      "code": { "lines": ["1. a laser sends light down the fibre's glass core", "2. WDM: dozens of colours (wavelengths) share one fibre", "3. every 50-100 km an optical amplifier boosts all colours at once", "4. coherent: data in the light's phase and strength, like QAM", "5. the receiver mixes with its own laser; a DSP chip undoes distortion", "6. data centres: optics replace copper as speeds rise"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "The faster a copper link runs, the shorter it can be; the reaches drawn here are typical, not exact." }
+    },
+    {
+      "title": "How far before a boost?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Loss in decibels adds up with distance: 0.2 dB per km. After one kilometre about 95.5 % of the light is left, and after 80 km only about 2.5 %.",
+        "A transatlantic cable of about 6,600 km with a repeater every 80 km needs roughly 80 of them."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 km %", "value": 100 }, { "label": "1 km %", "value": 95.5 }, { "label": "10 km %", "value": 63 }, { "label": "80 km %", "value": 2.5 }], "lit": ["80 km %"], "kicker": "0.2 dB/km: light left after each distance" } },
+      "math": { "lines": ["loss (dB) = 0.2 × distance (km)", "1 km: 0.2 dB → 10^(−0.02) ≈ 0.955 → 95.5 % left", "10 km: 2 dB → 10^(−0.2) ≈ 0.63 → 63 % left", "80 km: 16 dB → 10^(−1.6) ≈ 0.025 → 2.5 % left", "repeaters ≈ 6,600 ÷ 80 = 82.5 → about 80"] }
+    },
+    {
+      "title": "Terabits through one strand",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Coherent 16-QAM carries 4 bits per symbol on each of two polarisations, so 8 bits per symbol. At 64 billion symbols per second that is 512 Gbit/s raw on one colour.",
+        "Eighty colours of 400 Gbit/s each give 32 Tbit/s in a single fibre. Light in glass moves at about 200,000 km/s, so crossing the Atlantic takes about 33 ms."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "on/off: bits/symbol", "value": 1 }, { "label": "16-QAM", "value": 4 }, { "label": "16-QAM × 2 pol.", "value": 8 }], "lit": ["16-QAM × 2 pol."], "kicker": "Bits per symbol" } },
+      "math": { "lines": ["16 symbols → log₂ 16 = 4 bits", "two polarisations: 4 × 2 = 8 bits per symbol", "64 × 10⁹ symbols/s × 8 = 512 Gbit/s raw per colour", "80 colours × 400 Gbit/s = 32,000 Gbit/s = 32 Tbit/s", "delay = 6,600 km ÷ 200,000 km/s = 0.033 s = 33 ms"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The torch in a bendy straw is a laser in an optical fibre, held in by total internal reflection. Many colours in one thread is WDM, the cheerleaders are erbium optical amplifiers in the repeaters of a submarine cable, and more-than-on-and-off is coherent optics, radio's QAM done with light. The same light is now replacing copper inside data centres, and Li-Fi brings it into rooms.",
+        "All those terabits end up somewhere: stored and looked up. Next you will meet SQL and the relational model, the way most systems keep their data in tables."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fib", "label": "fibre: light trapped", "col": 0, "row": 1 }, { "id": "wdm", "label": "WDM: many colours", "col": 1, "row": 0 }, { "id": "amp", "label": "erbium amplifiers", "col": 1, "row": 2 }, { "id": "coh", "label": "coherent: QAM on light", "col": 2, "row": 1 }, { "id": "tb", "label": "terabits per strand", "col": 3, "row": 1 }, { "id": "next", "label": "next: SQL tables", "col": 4, "row": 1 }], "edges": [["fib", "wdm"], ["fib", "amp"], ["wdm", "coh"], ["amp", "coh"], ["coh", "tb"], ["tb", "next"]], "lit": ["next"], "kicker": "From light in glass to terabits" } }
+    }
+  ]
+}

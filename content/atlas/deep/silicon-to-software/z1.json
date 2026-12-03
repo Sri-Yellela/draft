@@ -1,0 +1,139 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "z1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s11", "silicon-to-software/t1"],
+  "steps": [
+    {
+      "title": "One giant book for every word",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a language model writes one brick at a time, and each brick needs a full pass through the model. Now picture what that pass costs.",
+        "Imagine a cook who must read an enormous recipe book, cover to cover, before writing each single word. Then read it all again for the next word."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "book", "label": "huge recipe book", "col": 0, "row": 1 }, { "id": "cook", "label": "the cook", "col": 2, "row": 1 }, { "id": "word", "label": "one word", "col": 4, "row": 1 }], "edges": [["book", "cook", "read it all"], ["cook", "word", "write"], ["word", "book", "again"]], "lit": ["book"], "kicker": "Read the whole book to write one word" } }
+    },
+    {
+      "title": "The walk to the shelf is the slow part",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The cook thinks lightning fast. What is slow is carrying the pages from the shelf to the table. Mostly, the cook stands waiting for pages.",
+        "One trick helps a lot. Cook for many customers at once, so one trip with the pages serves everybody's next word."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "thinking", "value": 0.05 }, { "label": "fetching pages", "value": 7 }], "lit": ["fetching pages"], "kicker": "Time per word, roughly (ms)" } }
+    },
+    {
+      "title": "Sticky notes for earlier words",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Each new word must look back at every earlier word. Working each one out again would waste time.",
+        "So the cook keeps a sticky note for every word already written, and adds one note per new word. The pile of notes grows all the time."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["note: The", "note: cat", "note: sat", "note: on", "note: the"], "lit": [4], "kicker": "One more note per word; the pile only grows" } }
+    },
+    {
+      "title": "Write the numbers shorter",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Every number in the book is written very precisely, with many digits. What if each one is rounded to the nearest mark on a short ruler?",
+        "The book shrinks to a quarter of its size, so each trip carries it faster. The price is a little lost detail."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "precise", "value": 14 }, { "label": "half-size", "value": 7 }, { "label": "quarter-size", "value": 3.5 }], "lit": ["quarter-size"], "kicker": "The same book, written shorter (GB)" } }
+    },
+    {
+      "title": "Specialist cooks still need a kitchen",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Another trick is a team of specialist cooks. A host sends each word to just two of them, so each word costs less cooking.",
+        "But every specialist must still be standing in the kitchen. The kitchen has to be as big as the whole team."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "word", "col": 0, "row": 1 }, { "id": "r", "label": "host", "col": 1, "row": 1 }, { "id": "e1", "label": "cook 1", "col": 3, "row": 0 }, { "id": "e2", "label": "cook 2", "col": 4, "row": 0 }, { "id": "e3", "label": "cook 3", "col": 3, "row": 1 }, { "id": "e4", "label": "cook 4", "col": 4, "row": 1 }, { "id": "e5", "label": "cook 5", "col": 3, "row": 2 }, { "id": "e6", "label": "cook 6", "col": 4, "row": 2 }], "edges": [["t", "r"], ["r", "e2", "chosen"], ["r", "e5", "chosen"]], "lit": ["e2", "e5", "r>e2", "r>e5"], "kicker": "Two cooks work; all of them take room" } }
+    },
+    {
+      "title": "Inference is memory-bound",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Running a trained model is called inference. The recipe book is the weights: a 7-billion-parameter model stored at 16 bits (2 bytes) per number takes about 14 GB, and to produce each new token the GPU reads essentially all of it from its memory once.",
+        "The walk to the shelf is memory bandwidth. An NVIDIA A100 can do about 312 trillion 16-bit operations a second but moves only about 2 terabytes a second from memory. A token needs about 2 operations per weight, so the chip mostly waits on memory. Serving many users together, batching, shares one read of the weights across everyone's next token."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "math, ms", "value": 0.045 }, { "label": "memory reads, ms", "value": 7 }], "lit": ["memory reads, ms"], "kicker": "Time per token, 7B model on an A100, roughly" } },
+      "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [1, 2] }
+    },
+    {
+      "title": "The KV cache",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The sticky notes are the KV cache. Each new token's attention needs the keys and values of every earlier token, so instead of recomputing them they are stored, and only the new token's k and v are computed and appended.",
+        "It saves math by spending memory that grows with every token of context, and that memory must also be read on every step, so long conversations get slower and take room from other users."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["K", "K", "K", "K", "K", "K", "K", "."], ["V", "V", "V", "V", "V", "V", "V", "."]], "lit": [[0, 6], [1, 6]], "kicker": "One column of keys and values per token; the newest is added" } },
+      "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Quantization and mixture of experts",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Rounding to ruler marks is quantization: storing each weight in fewer bits. At 4 bits each weight is one of 16 levels, with a shared scale for each small group of weights. 8 bits usually costs little accuracy; going much below 4 bits tends to hurt noticeably.",
+        "The specialist cooks are a mixture of experts (MoE): a layer split into expert networks, with a router sending each token to a few. Mistral AI's Mixtral 8x7B (2023) sends each token to 2 of 8 experts, so it does the math of about 12.9 billion parameters per token while all 46.7 billion must sit in memory."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "token", "col": 0, "row": 1 }, { "id": "r", "label": "router", "col": 1, "row": 1 }, { "id": "e1", "label": "expert 1", "col": 3, "row": 0 }, { "id": "e2", "label": "expert 2", "col": 4, "row": 0 }, { "id": "e3", "label": "expert 3", "col": 3, "row": 1 }, { "id": "e4", "label": "expert 4", "col": 4, "row": 1 }, { "id": "e5", "label": "expert 5", "col": 3, "row": 2 }, { "id": "e6", "label": "expert 6", "col": 4, "row": 2 }, { "id": "e7", "label": "expert 7", "col": 3, "row": 3 }, { "id": "e8", "label": "expert 8", "col": 4, "row": 3 }], "edges": [["t", "r"], ["r", "e2", "chosen"], ["r", "e5", "chosen"]], "lit": ["e2", "e5", "r>e2", "r>e5"], "kicker": "Mixtral: 2 of 8 experts per token" } },
+      "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [7, 8] },
+      "callout": { "kicker": "THE CATCH", "text": "Each trick trades something: quantization trades precision, MoE saves math but not memory, and the KV cache saves math by spending memory that grows with every token." }
+    },
+    {
+      "title": "Why memory sets the speed",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Time the two halves of one token for a 7B model at 16 bits on an A100. The math takes hundredths of a millisecond; the reading takes 7.",
+        "So one conversation is capped near 140 tokens a second. Batch 32 users and one read serves 32 tokens, while the math still fits inside the read time."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 user, tok/s", "value": 143 }, { "label": "32 users, tok/s", "value": 4571 }], "lit": ["32 users, tok/s"], "kicker": "Batching shares one read of the weights" } },
+      "math": { "lines": ["weights = 7,000,000,000 × 2 bytes = 14,000,000,000 bytes = 14 GB", "math = 2 × 7,000,000,000 = 14,000,000,000 operations", "math time = 14 × 10⁹ ÷ 312 × 10¹² ≈ 0.000045 s = 0.045 ms", "read time = 14 GB ÷ 2,000 GB/s = 0.007 s = 7 ms", "tokens per second ≈ 1 ÷ 0.007 ≈ 143", "batch of 32: math = 32 × 0.045 ≈ 1.44 ms < 7 ms → 32 ÷ 0.007 ≈ 4,571 tokens/s"] },
+      "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [2] }
+    },
+    {
+      "title": "How big the KV cache gets",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "For each token, every layer stores one key and one value, each as wide as the layer. Take a 32-layer model with 4,096-wide layers at 16 bits, the shape of Llama 2 7B.",
+        "That is about 0.5 MB per token, so a 4,000-token conversation holds about 2 GB, on top of the 14 GB of weights."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1k tokens, GB", "value": 0.52 }, { "label": "4k tokens, GB", "value": 2.1 }, { "label": "16k tokens, GB", "value": 8.4 }], "lit": ["4k tokens, GB"], "kicker": "KV cache for one conversation, GB" } },
+      "math": { "lines": ["per token = 2 (k and v) × layers × width × bytes", "= 2 × 32 × 4,096 × 2 = 524,288 bytes ≈ 0.5 MB", "4,000 tokens: 524,288 × 4,000 = 2,097,152,000 bytes ≈ 2.1 GB", "16,000 tokens: 524,288 × 16,000 = 8,388,608,000 bytes ≈ 8.4 GB", "it grows in a straight line: double the context, double the cache"] },
+      "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [4] }
+    },
+    {
+      "title": "Rounding a weight, and what MoE saves",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "At 4 bits a group shares one scale. If the group's largest weight is 0.8, the signed levels −8 to 7 step by 0.8 ÷ 7.",
+        "A weight of 0.37 is stored as level 3 and read back as about 0.343: a small error, for a quarter of the memory."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "7B 16-bit", "value": 14 }, { "label": "7B 8-bit", "value": 7 }, { "label": "7B 4-bit", "value": 3.5 }, { "label": "Mixtral 16-bit", "value": 93.4 }], "lit": ["7B 4-bit"], "kicker": "Weights in memory, GB" } },
+      "math": { "lines": ["4 bits → 2⁴ = 16 levels", "scale = 0.8 ÷ 7 ≈ 0.1143;  0.37 ÷ 0.1143 ≈ 3.24 → round to 3", "read back: 3 × 0.1143 ≈ 0.343;  error ≈ 0.37 − 0.343 = 0.027", "7B at 8 bits: 7 × 10⁹ × 1 byte = 7 GB;  at 4 bits: × 0.5 byte = 3.5 GB", "4-bit read time: 3.5 GB ÷ 2,000 GB/s = 1.75 ms → ≈ 571 tokens/s", "Mixtral: math for 12.9 B params, memory for 46.7 B × 2 bytes = 93.4 GB"] },
+      "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [7] }
+    },
+    {
+      "title": "Serving is a memory problem",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "For every token the cook re-reads the whole recipe book: inference reads all the weights, and memory bandwidth, not arithmetic, sets the speed; batching shares each read. The sticky notes are the KV cache, saving repeated work at a memory cost that grows with context. Rounding to ruler marks is quantization, shrinking what must be read; specialist cooks are a mixture of experts, cutting math per token but not memory.",
+        "Next: embeddings, retrieval and agents, where a model looks things up and takes actions instead of relying only on what it memorised."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "weights 16-bit", "value": 14 }, { "label": "weights 4-bit", "value": 3.5 }, { "label": "KV cache, 4k tokens", "value": 2 }], "lit": ["weights 4-bit", "KV cache, 4k tokens"], "kicker": "What has to sit in GPU memory, GB" } },
+      "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [2, 4, 7, 8] }
+    }
+  ]
+}

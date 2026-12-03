@@ -1,0 +1,119 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "rf1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/sig1", "silicon-to-software/wav1"],
+  "steps": [
+    {
+      "title": "A steady hum says nothing",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a wave shakes at a frequency, and that a filter can keep one frequency and drop the rest.",
+        "Now hum one steady note, the same forever. A friend can hear you, but a hum that never changes tells them nothing.",
+        "To send a message you must change the hum. The steady hum is only the ride; the changes are the message."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you: steady hum", "col": 0, "row": 1 }, { "id": "air", "label": "the air", "col": 2, "row": 1 }, { "id": "friend", "label": "friend: hears nothing new", "col": 4, "row": 1 }], "edges": [["you", "air", "hum"], ["air", "friend", "hum"]], "lit": ["you"], "kicker": "No change, no message" } }
+    },
+    {
+      "title": "Louder and softer, higher and lower",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "There are two easy ways to change a hum. You can make it louder and softer, or you can slide it a little higher and lower.",
+        "Do it in step with a song, and a listener can follow the song from your changes. Each listener tunes in to one hum and ignores others."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["loud", "soft", "loud", "soft", "loud", "soft"], "lit": [0, 2, 4], "kicker": "Change how strong the hum is, in step with the song" } }
+    },
+    {
+      "title": "Agreed positions carry bits",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "For numbers, use a clock hand instead of a song. Agree that pointing up, right, down or left each means a different pair of bits.",
+        "Four positions give four patterns, so every point of the hand sends two bits at once.",
+        "Now let the hand also be short or long. Four directions, each in four lengths, gives sixteen choices, and sixteen choices carry four bits."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["up", "00"], ["right", "01"], ["down", "11"], ["left", "10"]], "lit": [[1, 0], [1, 1]], "kicker": "Four positions, two bits each" } }
+    },
+    {
+      "title": "Shouting across a noisy playground",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now send that clock hand across a noisy playground. The noise jiggles the hand a little, so your friend sees it slightly off.",
+        "If the choices sit far apart, a small jiggle does not matter. Squeeze in too many choices and your friend picks the wrong neighbour.",
+        "So there is a limit. You can only go faster with a wider road, a louder voice, or less noise."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sent", "label": "sent: 0111", "col": 0, "row": 1 }, { "id": "noise", "label": "noise jiggles it", "col": 2, "row": 0 }, { "id": "air", "label": "the air", "col": 2, "row": 1 }, { "id": "got", "label": "read: 0110?", "col": 4, "row": 1 }], "edges": [["sent", "air"], ["noise", "air"], ["air", "got"]], "lit": ["noise", "got"], "kicker": "Choices too close: the friend guesses wrong" } }
+    },
+    {
+      "title": "The carrier, AM and FM",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The steady hum is the carrier wave: a steady radio wave at one frequency, such as about 100 MHz for an FM station or 2.4 GHz for Wi-Fi. A receiver tuned to that frequency is the band-pass filter from the last lesson.",
+        "Louder and softer is amplitude modulation (AM); higher and lower is frequency modulation (FM), patented by Edwin Armstrong in 1933. Noise mostly disturbs a wave's strength, so FM, which ignores strength, sounds cleaner; that is why music moved to FM."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bits", "label": "bits", "col": 0, "row": 1 }, { "id": "mod", "label": "modulator", "col": 1, "row": 1 }, { "id": "tx", "label": "antenna", "col": 2, "row": 1 }, { "id": "rx", "label": "receiver", "col": 3, "row": 1 }, { "id": "out", "label": "bits again", "col": 4, "row": 1 }, { "id": "osc", "label": "carrier 2.4 GHz", "col": 1, "row": 0 }], "edges": [["bits", "mod"], ["osc", "mod"], ["mod", "tx"], ["tx", "rx", "air"], ["rx", "out"]], "lit": ["osc", "osc>mod"], "kicker": "Data changes a carrier; the receiver reads the changes" } },
+      "code": { "lines": ["1. pick a carrier: a steady wave at one frequency", "2. AM changes its strength; FM changes its frequency", "3. digital: each symbol is one choice of phase and strength", "4. 16-QAM has 16 choices, so each symbol carries 4 bits", "5. the receiver measures each symbol and picks the nearest point", "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"], "lit": [1, 2] }
+    },
+    {
+      "title": "Symbols, PSK and QAM",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Digital radio changes the carrier in short time slots called symbols. The clock hand's direction is the wave's phase, where it is in its cycle; shifting it is phase-shift keying (PSK), and 4 shifts give 2 bits per symbol.",
+        "Direction and length together is quadrature amplitude modulation (QAM): phase and strength change at once. 16-QAM offers 16 points, so 4 bits per symbol; Wi-Fi 6 reaches 1024-QAM and Wi-Fi 7 4096-QAM (10 and 12 bits) when the signal is strong.",
+        "The receiver measures each symbol and picks the nearest point on the agreed chart, called the constellation."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0010", "0110", "1110", "1010"], ["0011", "0111", "1111", "1011"], ["0001", "0101", "1101", "1001"], ["0000", "0100", "1100", "1000"]], "lit": [[1, 1]], "kicker": "16-QAM: each point is one phase and strength, 4 bits" } },
+      "code": { "lines": ["1. pick a carrier: a steady wave at one frequency", "2. AM changes its strength; FM changes its frequency", "3. digital: each symbol is one choice of phase and strength", "4. 16-QAM has 16 choices, so each symbol carries 4 bits", "5. the receiver measures each symbol and picks the nearest point", "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Bandwidth, noise and the Shannon limit",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The wider road is bandwidth B, the range of frequencies a channel may use, in hertz. The louder voice against the noise is the signal-to-noise ratio, S/N: signal power divided by noise power.",
+        "In 1948 Claude Shannon proved that no scheme, however clever, can carry more than B × log₂(1 + S/N) bits per second through a channel. Only more bandwidth, more signal or more antennas raise it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "S/N 10x", "value": 69 }, { "label": "S/N 100x", "value": 133 }, { "label": "S/N 1000x", "value": 199 }], "lit": ["S/N 1000x"], "kicker": "Noise sets a hard ceiling (Mbit/s in 20 MHz)" } },
+      "code": { "lines": ["1. pick a carrier: a steady wave at one frequency", "2. AM changes its strength; FM changes its frequency", "3. digital: each symbol is one choice of phase and strength", "4. 16-QAM has 16 choices, so each symbol carries 4 bits", "5. the receiver measures each symbol and picks the nearest point", "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"], "lit": [6] }
+    },
+    {
+      "title": "Bits per symbol",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With M points in the constellation, each symbol carries log₂ M bits, because M = 2ᵇ patterns need b bits.",
+        "Speed is symbols per second times bits per symbol. Doubling the bits per symbol needs the square of the points, packed much closer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "4 (QPSK)", "value": 2 }, { "label": "16-QAM", "value": 4 }, { "label": "64-QAM", "value": 6 }, { "label": "1024-QAM", "value": 10 }, { "label": "4096-QAM", "value": 12 }], "lit": ["16-QAM"], "kicker": "Bits per symbol = log₂ M" } },
+      "math": { "lines": ["bits per symbol = log₂ M", "M = 4: log₂ 4 = 2;  M = 16: log₂ 16 = 4", "M = 1024 = 2¹⁰ → 10 bits;  M = 4096 = 2¹² → 12 bits", "rate = symbols/s × bits/symbol", "1,000,000 symbols/s × 4 bits (16-QAM) = 4,000,000 bit/s = 4 Mbit/s", "same symbols with 1024-QAM: 1,000,000 × 10 = 10 Mbit/s"] }
+    },
+    {
+      "title": "The Shannon ceiling in a 20 MHz channel",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Put real numbers into C = B × log₂(1 + S/N), with a 20 MHz channel, a common Wi-Fi width.",
+        "Each tenfold rise in signal power adds only about the same step, because capacity grows with the log of S/N."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "S/N 10x", "value": 69 }, { "label": "S/N 100x", "value": 133 }, { "label": "S/N 1000x", "value": 199 }], "lit": ["S/N 10x", "S/N 100x", "S/N 1000x"], "kicker": "About +66 Mbit/s per tenfold power" } },
+      "math": { "lines": ["C = B × log₂(1 + S/N),  B = 20,000,000 Hz", "S/N = 10:   log₂ 11 ≈ 3.46 → C ≈ 20 M × 3.46 ≈ 69 Mbit/s", "S/N = 100:  log₂ 101 ≈ 6.66 → C ≈ 133 Mbit/s", "S/N = 1000: log₂ 1001 ≈ 9.97 → C ≈ 199 Mbit/s", "each ×10 in power adds ≈ 20 M × log₂ 10 ≈ 20 M × 3.32 ≈ 66 Mbit/s", "double B to 40 MHz at S/N 1000: ≈ 40 M × 9.97 ≈ 399 Mbit/s"] },
+      "callout": { "kicker": "THE CATCH", "text": "Ten times more signal power adds only a fixed step of speed, about 66 Mbit/s in a 20 MHz channel, because capacity grows with the log of S/N. Doubling the bandwidth doubles it." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A steady hum carries nothing until you change it: that hum is the carrier wave, and changing its strength is AM, its frequency FM, and its phase and strength together QAM, where each agreed clock-hand position is a constellation point carrying log₂ M bits. Noise on the playground jiggles the points, and Shannon's limit, B × log₂(1 + S/N), caps how fast any scheme can go.",
+        "Next you will see how real networks use this: Wi-Fi, Bluetooth and cellular, and how they share the air between many devices."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bits", "label": "bits", "col": 0, "row": 1 }, { "id": "mod", "label": "modulator", "col": 1, "row": 1 }, { "id": "tx", "label": "antenna", "col": 2, "row": 1 }, { "id": "rx", "label": "receiver", "col": 3, "row": 1 }, { "id": "out", "label": "bits again", "col": 4, "row": 1 }, { "id": "osc", "label": "carrier 2.4 GHz", "col": 1, "row": 0 }, { "id": "noise", "label": "noise", "col": 3, "row": 0 }, { "id": "next", "label": "next: Wi-Fi and cellular", "col": 4, "row": 3 }], "edges": [["bits", "mod"], ["osc", "mod"], ["mod", "tx"], ["tx", "rx", "air"], ["noise", "rx"], ["rx", "out"], ["out", "next"]], "lit": ["mod", "rx", "noise>rx", "next"], "kicker": "Modulate, send, fight the noise, decode" } },
+      "code": { "lines": ["1. pick a carrier: a steady wave at one frequency", "2. AM changes its strength; FM changes its frequency", "3. digital: each symbol is one choice of phase and strength", "4. 16-QAM has 16 choices, so each symbol carries 4 bits", "5. the receiver measures each symbol and picks the nearest point", "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

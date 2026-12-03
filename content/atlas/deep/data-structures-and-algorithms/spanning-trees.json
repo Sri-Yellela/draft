@@ -1,0 +1,121 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "spanning-trees",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/union-find", "data-structures-and-algorithms/spotting-a-cycle", "data-structures-and-algorithms/shortest-paths-with-weights"],
+  "steps": [
+    {
+      "title": "Wire up every house",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know union-find: it tells you whether two things are already in the same group. Now use it to build something.",
+        "Six houses want to share one network. Each possible cable has a price. Every house must be joined, directly or through others, for the least total money."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": [], "kicker": "Candidate cables and their costs" } }
+    },
+    {
+      "title": "A loop wastes cable",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Look at houses A, B and C. Cables A–C and C–B already join all three.",
+        "Adding A–B as well makes a loop. The signal could already get from A to B, so that cable is paid for and never needed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 2, "row": 0 }, { "id": "c", "label": "C", "col": 2, "row": 2 }], "edges": [["a", "c", "1"], ["c", "b", "2"], ["a", "b", "4 (wasted)"]], "lit": ["a>c", "c>b"], "kicker": "Two cables join three houses" } }
+    },
+    {
+      "title": "Cheapest cable first",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Line up the cables from cheapest to dearest, like sorting sweets by price. Then go down the line, one cable at a time.",
+        "The first three are A–C for 1, E–F for 1 and C–B for 2. None of them makes a loop, so take all three."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a>c", "e>f", "c>b"], "kicker": "1, 1, 2 taken" } }
+    },
+    {
+      "title": "Skip a cable that closes a loop",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Next is D–F for 3: take it. Then A–B for 4, but A and B are already joined, so skip it.",
+        "Now there are two groups: A, B, C and D, E, F. B–D for 5 joins them, so take it. C–E for 8 would now close a loop, so skip it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a>c", "e>f", "c>b", "d>f", "b>d"], "kicker": "Five cables connect all six" } }
+    },
+    {
+      "title": "Always one fewer cable than houses",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Start with six houses, each alone: six groups. Every cable you take joins two groups into one.",
+        "To get from six groups down to one, you need exactly five cables. Any network that joins n houses with no loop uses n − 1 cables."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 6 }, { "label": "A–C", "value": 5 }, { "label": "E–F", "value": 4 }, { "label": "C–B", "value": 3 }, { "label": "D–F", "value": 2 }, { "label": "B–D", "value": 1 }], "lit": ["B–D"], "kicker": "Groups left after each cable" } }
+    },
+    {
+      "title": "The real names: Kruskal and union-find",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A set of edges that joins every node with no cycle is a spanning tree. The one with the smallest total weight is the minimum spanning tree, or MST.",
+        "Sorting edges and taking each one unless it closes a cycle is Kruskal's algorithm, published by Joseph Kruskal in 1956. 'Already in one group?' is union-find's find(u) = find(v), and taking an edge is union."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["cable", "cost", "find?", "do"], ["A–C", "1", "apart", "take"], ["E–F", "1", "apart", "take"], ["C–B", "2", "apart", "take"], ["D–F", "3", "apart", "take"], ["A–B", "4", "same", "skip"], ["B–D", "5", "apart", "take"], ["C–E", "8", "same", "skip"]], "lit": [[5, 3], [7, 3]], "kicker": "Five takes, two skips" } },
+      "code": { "lines": ["kruskal(edges):", "  sort edges by cost", "  for (u, v, w) in edges:", "    if find(u) ≠ find(v): take it; join(u, v)"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Why greedy is safe: the cut property",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Split the nodes into any two sides; that split is a cut. The cheapest edge crossing a cut always belongs to some minimum spanning tree. This is the cut property.",
+        "When Kruskal took B–D, the cut was {A, B, C} against {D, E, F}. B–D (5) was the cheapest crossing edge, cheaper than C–E (8), so taking it was safe."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["b>d", "c>e"], "kicker": "Two edges cross the cut · take the cheaper" } }
+    },
+    {
+      "title": "Other builders, and where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Prim's algorithm (Robert Prim, 1957; Vojtěch Jarník found it in 1930) grows one tree from a start node, always adding the cheapest edge leaving it, using a heap like Dijkstra. Otakar Borůvka's 1926 method, for an electricity network in Moravia, came first.",
+        "MSTs lay out cable, pipe and power networks. Stopping Kruskal early leaves separate groups, which is a way to cluster data. They also help approximate harder routing problems."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b26", "label": "Borůvka · 1926", "col": 0, "row": 1 }, { "id": "k56", "label": "Kruskal · 1956", "col": 2, "row": 0 }, { "id": "p57", "label": "Prim · 1957", "col": 2, "row": 2 }, { "id": "mst", "label": "same MST total", "col": 4, "row": 1 }], "edges": [["b26", "mst"], ["k56", "mst", "sort edges"], ["p57", "mst", "grow a tree"]], "lit": ["mst"], "kicker": "Different builders, same cheapest total" } }
+    },
+    {
+      "title": "Adding up the tree",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Compare the tree's cost with buying every cable. Then count how many different spanning trees exist, to see why trying them all is hopeless.",
+        "Cayley's formula says a complete graph on n nodes has n^(n − 2) spanning trees."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all 7 cables", "value": 24 }, { "label": "MST, 5 cables", "value": 12 }], "lit": ["MST, 5 cables"], "kicker": "Half the cable cost" } },
+      "math": { "lines": ["MST = 1 + 1 + 2 + 3 + 5 = 12", "all cables = 4 + 1 + 2 + 5 + 8 + 3 + 1 = 24", "edges in a tree = n − 1 = 6 − 1 = 5", "complete graph, n = 6: 6^(6 − 2) = 6⁴ = 1,296 trees", "n = 20: 20¹⁸ ≈ 2.6 × 10²³ trees"] }
+    },
+    {
+      "title": "Counting Kruskal's work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Sorting the E edges costs about E × log₂ E comparisons. Each find or union then costs almost nothing, so sorting dominates: O(E log E).",
+        "That turns 'try every tree' into a few million steps, even for a million edges."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sort", "value": 20000000 }, { "label": "union-find", "value": 2000000 }], "lit": ["sort"], "kicker": "1 million edges: sorting dominates" } },
+      "math": { "lines": ["E = 1,000,000 edges", "log₂ 1,000,000 ≈ 20", "sort ≈ 1,000,000 × 20 = 20,000,000 comparisons", "union-find: about 2 finds per edge ≈ 2,000,000 near-constant steps"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Sort the cables, take each cheapest one unless union-find says its ends are already joined, and stop at n − 1 cables: that is Kruskal's minimum spanning tree. Skipping loop-makers keeps it a tree, and the cut property proves the greedy choice is safe. Our six houses connect for 12, in O(E log E).",
+        "You now have several walks: breadth-first, Dijkstra, Bellman–Ford, spanning trees and union-find. Next: choosing the right walk for each question."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a", "b", "c", "d", "e", "f"], "kicker": "The MST: 5 cables, total 12" } }
+    }
+  ]
+}

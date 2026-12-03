@@ -1,0 +1,114 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "islands-in-a-grid",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/walking-a-grid", "data-structures-and-algorithms/depth-first", "data-structures-and-algorithms/breadth-first"],
+  "steps": [
+    {
+      "title": "How many islands on the map?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to step around a board: up, down, left, right. You also know how to explore everything reachable from one spot.",
+        "Here is a map from above. # is land and . is water. How many islands are there?"
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["#", "#", ".", ".", "."], ["#", "#", ".", ".", "#"], [".", ".", ".", "#", "#"], ["#", ".", ".", ".", "."]], "lit": [], "kicker": "Land and water · 4 × 5" } }
+    },
+    {
+      "title": "What counts as touching",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Two land squares belong to the same island if they share a side: up, down, left or right. Touching only at a corner does not count.",
+        "So an island is every land square you can walk to from one square, never stepping into water."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", "up", "."], ["left", "you", "right"], [".", "down", "."]], "lit": [[0, 1], [1, 0], [1, 2], [2, 1]], "kicker": "Four sides count · corners don't" } }
+    },
+    {
+      "title": "Read the map like a book",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Look at every square in turn, left to right, top row first, like reading a page.",
+        "The very first square is land, and nobody has coloured it yet. That means you have found a new island: count 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["#", "#", ".", ".", "."], ["#", "#", ".", ".", "#"], [".", ".", ".", "#", "#"], ["#", ".", ".", ".", "."]], "lit": [[0, 0]], "kicker": "First land square: island 1" } }
+    },
+    {
+      "title": "Colour the whole island",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Before reading on, pour paint on that square and let it spread to every land square it touches. Water stops the paint.",
+        "Four squares turn colour. Now they are marked, so when your reading reaches them, you skip them."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", ".", ".", "."], ["1", "1", ".", ".", "#"], [".", ".", ".", "#", "#"], ["#", ".", ".", ".", "."]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1]], "kicker": "Island 1: four squares" } }
+    },
+    {
+      "title": "Keep reading",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Read on. The next uncoloured land is at the end of row 1: island 2. Its paint spreads to two squares below and beside it.",
+        "Read on again. The bottom-left square is land on its own: island 3. Nothing else is left, so the map has three islands."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", ".", ".", "."], ["1", "1", ".", ".", "2"], [".", ".", ".", "2", "2"], ["3", ".", ".", ".", "."]], "lit": [[1, 4], [2, 3], [2, 4], [3, 0]], "kicker": "Three islands in all" } }
+    },
+    {
+      "title": "The real names: flood fill and components",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The grid is a graph in disguise: each land cell is a node, and each pair of land cells sharing a side is an edge. An island is a connected component, one largest set of nodes all reachable from each other.",
+        "The spreading paint is flood fill, the same idea as the paint-bucket tool in drawing programs. Image processing calls counting regions this way connected-component labelling."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "(0,0)", "col": 0, "row": 0 }, { "id": "b", "label": "(0,1)", "col": 1, "row": 0 }, { "id": "c", "label": "(1,0)", "col": 0, "row": 1 }, { "id": "d", "label": "(1,1)", "col": 1, "row": 1 }, { "id": "e", "label": "(1,4)", "col": 4, "row": 1 }, { "id": "f", "label": "(2,3)", "col": 3, "row": 2 }, { "id": "g", "label": "(2,4)", "col": 4, "row": 2 }, { "id": "h", "label": "(3,0)", "col": 0, "row": 3 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "d"], ["e", "g"], ["f", "g"]], "lit": ["e", "f", "g", "e>g", "f>g"], "kicker": "Three components" } },
+      "code": { "lines": ["islands(grid):", "  count = 0", "  for each land cell not yet seen:", "    count += 1", "    flood from it, marking every connected land cell"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The flood is a DFS or a BFS",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The flood is either search you already know. DFS: from a cell, mark it, then call flood on each of its four neighbours that is in the grid, is land, and is not yet marked.",
+        "BFS works just as well with a queue of cells. Either way, each search marks exactly one whole component, and the outer scan counts how many searches it started."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["(0,0)", "(1,0)", "(1,1)", "(0,1)"], "lit": [3], "kicker": "DFS flood of island 1" } },
+      "code": { "lines": ["flood(r, c):", "  if r, c off the grid: return", "  if grid[r][c] is not land or seen: return", "  mark (r, c) seen", "  flood(r-1, c); flood(r+1, c)", "  flood(r, c-1); flood(r, c+1)"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The scan reads every cell once. Each land cell is marked once and checks its four neighbours once. So the work is about rows × cols, plus four checks per land cell: O(rows × cols).",
+        "Our map: 20 cells, 8 of them land."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "island 1", "value": 4 }, { "label": "island 2", "value": 3 }, { "label": "island 3", "value": 1 }, { "label": "water", "value": 12 }], "lit": ["island 1", "island 2", "island 3"], "kicker": "4 + 3 + 1 = 8 land cells" } },
+      "math": { "lines": ["cells scanned = 4 × 5 = 20", "land cells = 4 + 3 + 1 = 8", "neighbour checks ≤ 8 × 4 = 32", "total ≤ 20 + 32 = 52 steps", "islands = searches started = 3"] }
+    },
+    {
+      "title": "A real photo",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A 1,000 × 1,000 image has a million pixels. The count still takes only a few million steps.",
+        "But if one region covers the whole image, a recursive DFS flood could go a million calls deep. Use BFS or an explicit stack instead."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels", "value": 1000000 }, { "label": "checks", "value": 4000000 }], "lit": ["checks"], "kicker": "About 5 million steps at most" } },
+      "math": { "lines": ["pixels = 1,000 × 1,000 = 1,000,000", "neighbour checks ≤ 1,000,000 × 4 = 4,000,000", "total ≤ 1,000,000 + 4,000,000 = 5,000,000", "worst recursion depth ≈ 1,000,000 = 1,000 × Python's limit of 1,000"] },
+      "callout": { "kicker": "THE CATCH", "text": "A grid looks small but one island can be huge. The recursion depth of a DFS flood is the size of the island, so big maps need a queue or an explicit stack." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Read the map square by square; each uncoloured land square starts a new island, and paint (a flood fill, done by DFS or BFS over the four side-neighbours) colours its whole connected component. The number of floods is the number of islands, in O(rows × cols). It counts regions in images and maps, territory in games and clusters of pixels.",
+        "Next you will start the flood from many cells at once and watch it spread in waves, minute by minute."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", ".", ".", "."], ["1", "1", ".", ".", "2"], [".", ".", ".", "2", "2"], ["3", ".", ".", ".", "."]], "lit": [[0, 0], [1, 4], [3, 0]], "kicker": "Three floods, three islands" } },
+      "code": { "lines": ["islands(grid):", "  count = 0", "  for each land cell not yet seen:", "    count += 1", "    flood from it, marking every connected land cell"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

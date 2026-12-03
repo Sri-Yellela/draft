@@ -1,0 +1,136 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "a5",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a4", "silicon-to-software/a1", "silicon-to-software/s5"],
+  "steps": [
+    {
+      "title": "A city map made of copper",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know what lives inside a chip. Now look at the flat green board the chip sits on, the city it lives in.",
+        "Thin copper roads are printed onto the board, layer on layer like a stack of maps. They join the main chip to its memory, its storage, its power and every plug on the back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "main chip", "col": 2, "row": 1 }, { "id": "ram", "label": "memory sticks", "col": 4, "row": 1 }, { "id": "disk", "label": "storage", "col": 0, "row": 2 }, { "id": "pow", "label": "power", "col": 0, "row": 0 }, { "id": "plugs", "label": "plugs on the back", "col": 4, "row": 3 }], "edges": [["pow", "cpu", "road"], ["cpu", "ram", "road"], ["cpu", "disk", "road"], ["cpu", "plugs", "road"]], "lit": ["cpu"], "kicker": "Every road leads to the main chip" } }
+    },
+    {
+      "title": "Side by side, or single file",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine thirty-two runners in a row, each carrying one letter of a message. Walking slowly, they stay neatly side by side.",
+        "Sprint, and they fall out of line, because no two tracks are exactly the same length. So fast roads send letters one after another down a single lane, very quickly."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "0", "1", "1", "0", "0", "1", "0"], "lit": [0], "kicker": "Single file: one bit after another" } }
+    },
+    {
+      "title": "A gentle push with a lot of flow",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A water tower pushes water hard, but you would not drink straight from its pipe. A tap turns that hard push into a gentle stream.",
+        "The main chip is fussy the same way. It wants a gentle push but an enormous flow, and the board has little helpers right beside it that make exactly that."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "push from the box", "value": 12 }, { "label": "push the chip wants", "value": 1.1 }], "lit": ["push the chip wants"], "kicker": "Strong push in, gentle push out" } }
+    },
+    {
+      "title": "Waking up is a relay race",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When you press the power button, the main chip wakes up knowing nothing at all. It only knows one place to look first.",
+        "That place holds a tiny program on a chip that keeps it with the power off. It checks the machine, then finds the next runner, who finds the next, until your desktop appears."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["button", "first note", "check", "next runner", "big program", "desktop"], "lit": [1], "kicker": "Each runner hands on the baton" } }
+    },
+    {
+      "title": "The real names: PCB and motherboard",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The board is a motherboard, a printed circuit board (PCB): thin layers of fibreglass with copper tracks etched between them, often eight or more layers deep.",
+        "Those tracks join the CPU socket to the DDR RAM slots, the PCIe slots for graphics cards and NVMe SSDs, the chipset, the voltage regulators and a firmware flash chip."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU socket", "col": 2, "row": 1 }, { "id": "ram", "label": "DDR RAM slots", "col": 4, "row": 1 }, { "id": "gpu", "label": "PCIe x16: graphics", "col": 2, "row": 3 }, { "id": "nvme", "label": "NVMe SSD", "col": 0, "row": 2 }, { "id": "chip", "label": "chipset", "col": 4, "row": 3 }, { "id": "vrm", "label": "VRM", "col": 0, "row": 0 }, { "id": "flash", "label": "firmware flash", "col": 4, "row": 0 }], "edges": [["vrm", "cpu", "power"], ["cpu", "ram"], ["cpu", "gpu"], ["cpu", "nvme"], ["cpu", "chip"], ["chip", "flash"]], "lit": ["cpu"], "kicker": "Everything wires to the CPU" } }
+    },
+    {
+      "title": "Buses went serial",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The runners in a row are an old parallel bus: 32 wires sending 32 bits side by side. At high speeds the bits stop arriving together, a problem called skew.",
+        "Modern buses send bits one after another down a few fast wire pairs called lanes. PCIe joins graphics cards and NVMe SSDs; SATA is the older disk link; USB is serial too.",
+        "DDR memory is the exception: it still uses a wide 64-bit parallel bus, kept very short and carefully matched in length."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "SATA SSD", "value": 0.6 }, { "label": "PCIe 3.0 x4", "value": 3.9 }, { "label": "PCIe 4.0 x4", "value": 7.9 }, { "label": "PCIe 4.0 x16", "value": 31.5 }], "lit": ["PCIe 4.0 x4"], "kicker": "Top speed one way, GB/s" } }
+    },
+    {
+      "title": "Voltage regulators and the chipset",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The taps are voltage regulator modules (VRMs). The power supply delivers 12 volts, but a CPU core runs near 1 volt and can draw over 100 amps; the VRMs beside the socket convert it and adjust it thousands of times a second as the load changes.",
+        "The chipset is a helper chip linked to the CPU that adds extra USB, SATA and network ports, so the CPU's own lanes stay free for the fastest devices."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "from the power supply", "value": 12 }, { "label": "to the CPU cores", "value": 1.1 }], "lit": ["to the CPU cores"], "kicker": "Volts, before and after the VRM" } },
+      "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [1, 2] }
+    },
+    {
+      "title": "From button to desktop",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "When power is steady the CPU reads instructions from a fixed address that points at the firmware in flash, which keeps its contents with the power off. On modern PCs that firmware is UEFI; older PCs used BIOS.",
+        "There is no working RAM yet: the firmware must measure and tune the memory's timing (memory training), then run the power-on self test (POST). Then it finds a bootloader, such as GRUB or Windows Boot Manager, which loads the operating system's kernel into RAM and hands over.",
+        "Old BIOS could only load the first 512 bytes of a disk and start them; UEFI reads real files from a small FAT partition and, with Secure Boot, refuses a bootloader not signed by a trusted key."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["power good", "firmware", "RAM ready", "POST", "bootloader", "kernel", "desktop"], "lit": [1, 4, 5], "kicker": "Each stage loads the next" } },
+      "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [3, 4, 5, 6, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "Each stage can only start the next one: a corrupt firmware chip or a missing bootloader stops the machine before the operating system ever runs." }
+    },
+    {
+      "title": "How fast is a lane?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A PCIe 4.0 lane signals 16 billion times a second and spends 2 of every 130 bits on bookkeeping. SATA III signals 6 billion times a second but uses 10 bits to send every 8.",
+        "That gives about 2 GB/s per PCIe 4.0 lane each way, so an NVMe SSD on 4 lanes gets about 8 GB/s, while SATA tops out near 0.6 GB/s."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "SATA III", "value": 0.6 }, { "label": "PCIe 4.0 x1", "value": 1.97 }, { "label": "PCIe 4.0 x4", "value": 7.88 }, { "label": "PCIe 4.0 x16", "value": 31.5 }], "lit": ["PCIe 4.0 x4"], "kicker": "GB/s one way" } },
+      "math": { "lines": ["PCIe 4.0 lane: 16 Gbit/s × 128 ÷ 130 ≈ 15.75 Gbit/s", "15.75 ÷ 8 bits per byte ≈ 1.97 GB/s per lane", "×4 lanes (NVMe): 1.97 × 4 ≈ 7.88 GB/s", "×16 lanes (graphics): 1.97 × 16 ≈ 31.5 GB/s", "SATA III: 6 Gbit/s × 8 ÷ 10 = 4.8 Gbit/s ÷ 8 = 0.6 GB/s"] }
+    },
+    {
+      "title": "Amps for the CPU, bytes from DDR",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Power is volts times amps, P = V × I. Feed a 110-watt CPU at 1.1 volts and it needs 100 amps; at 12 volts the same power is only about 9 amps, which is why the conversion happens right beside the socket.",
+        "The wide DDR bus moves 8 bytes per transfer. DDR4-3200 does 3,200 million transfers a second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "amps at 12 V", "value": 9.2 }, { "label": "amps at 1.1 V", "value": 100 }], "lit": ["amps at 1.1 V"], "kicker": "Same 110 W, two voltages" } },
+      "math": { "lines": ["I = P ÷ V", "at 1.1 V: 110 W ÷ 1.1 V = 100 A", "at 12 V: 110 W ÷ 12 V ≈ 9.2 A", "DDR4-3200: 3,200,000,000 transfers/s × 8 bytes = 25,600,000,000 B/s", "= 25.6 GB/s per channel; two channels = 51.2 GB/s"] }
+    },
+    {
+      "title": "Inside BIOS's 512 bytes",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "The old master boot record (MBR) is the first 512-byte sector of a disk: start-up code, a table of four partitions, and a two-byte signature.",
+        "Its partition table counts sectors with 32-bit numbers, which is why MBR disks top out near 2.2 TB, one of the limits UEFI's GPT partitions removed."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "boot code", "value": 446 }, { "label": "partition table", "value": 64 }, { "label": "signature", "value": 2 }], "lit": ["boot code"], "kicker": "Bytes in the 512-byte MBR" } },
+      "math": { "lines": ["partition table = 4 entries × 16 bytes = 64 bytes", "boot code = 512 − 64 − 2 = 446 bytes", "largest disk = 2³² sectors × 512 bytes", "= 4,294,967,296 × 512 = 2,199,023,255,552 bytes ≈ 2.2 TB"] }
+    },
+    {
+      "title": "A relay race from firmware to OS",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The motherboard is a city map of copper: a PCB whose tracks join the CPU with fast serial lanes (PCIe, NVMe, USB, SATA) and short parallel DDR memory, while VRMs turn 12 volts into the CPU's gentle 1 volt and the chipset adds extra ports. Booting is a relay race: UEFI or BIOS firmware trains the RAM and runs POST, then the bootloader, then the kernel, then your desktop.",
+        "Next you will meet smaller computers where the board and the chip are almost the whole story: embedded computers such as Arduino and Raspberry Pi, and the tiny RFID chips in cards and tags."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["power good", "firmware", "RAM ready", "POST", "bootloader", "kernel", "desktop", "next: embedded"], "lit": [7], "kicker": "Power on to desktop" } }
+    }
+  ]
+}

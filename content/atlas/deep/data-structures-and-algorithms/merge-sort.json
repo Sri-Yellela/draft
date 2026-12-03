@@ -1,0 +1,114 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "merge-sort",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/merging-two-sorted-lists", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "steps": [
+    {
+      "title": "A big pile of exam papers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that two neat piles can be joined into one neat pile by always taking the smaller top card. Now we use that to sort anything.",
+        "A teacher has a messy pile of marked papers: 38, 27, 43, 3, 9, 82, 10. Sorting it alone feels slow."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [38, 27, 43, 3, 9, 82, 10], "lit": [], "pointers": {}, "kicker": "Unsorted" } }
+    },
+    {
+      "title": "Hand half to a helper",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "So the teacher splits the pile in two. One helper gets 38, 27, 43, and another gets 3, 9, 82, 10.",
+        "Each helper does exactly the same thing. They split their half again and pass the pieces on to more helpers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "all", "label": "38 27 43 3 9 82 10", "col": 2, "row": 0 }, { "id": "l", "label": "38 27 43", "col": 1, "row": 1 }, { "id": "r", "label": "3 9 82 10", "col": 3, "row": 1 }, { "id": "ll", "label": "38", "col": 0, "row": 2 }, { "id": "lr", "label": "27 43", "col": 1, "row": 2 }, { "id": "rl", "label": "3 9", "col": 3, "row": 2 }, { "id": "rr", "label": "82 10", "col": 4, "row": 2 }], "edges": [["all", "l"], ["all", "r"], ["l", "ll"], ["l", "lr"], ["r", "rl"], ["r", "rr"]], "lit": ["l", "r"], "kicker": "Split, then split the halves" } }
+    },
+    {
+      "title": "One paper is already sorted",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When does the splitting stop? When a helper is holding just one paper.",
+        "A pile of one paper is already in order, so there is nothing left to do. That tiny job is the floor that every split reaches."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [38, 27, 43, 3, 9, 82, 10], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Seven piles of one: each is sorted" } }
+    },
+    {
+      "title": "Join the neat piles back up",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the helpers pass piles back up. Two neat piles are joined by always taking the smaller top paper.",
+        "27 and 43 join into 27, 43. Add 38 and you get 27, 38, 43. On the other side, 3, 9 and 10, 82 join into 3, 9, 10, 82."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "38", "col": 0, "row": 0 }, { "id": "b", "label": "27 43", "col": 1, "row": 0 }, { "id": "c", "label": "3 9", "col": 3, "row": 0 }, { "id": "d", "label": "10 82", "col": 4, "row": 0 }, { "id": "l", "label": "27 38 43", "col": 1, "row": 1 }, { "id": "r", "label": "3 9 10 82", "col": 3, "row": 1 }, { "id": "all", "label": "3 9 10 27 38 43 82", "col": 2, "row": 2 }], "edges": [["a", "l"], ["b", "l"], ["c", "r"], ["d", "r"], ["l", "all"], ["r", "all"]], "lit": ["l", "r"], "kicker": "Merge pairs of sorted piles" } }
+    },
+    {
+      "title": "The last join",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The teacher gets back two neat piles: 27, 38, 43 and 3, 9, 10, 82. Compare the tops: 3 beats 27, then 9, then 10.",
+        "Then 27, 38 and 43 win against 82. The first pile is empty, so 82 goes on the end. The whole pile is sorted."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 9, 10, 27, 38, 43, 82], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "3 9 10 27 38 43 82" } }
+    },
+    {
+      "title": "The real names: divide and conquer",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is merge sort, and the pattern is divide and conquer: split the problem, solve each part the same way, then combine. John von Neumann described it in 1945.",
+        "The helpers are recursive calls. The one-paper pile is the base case (len ≤ 1). Joining two neat piles is the merge you already know, and it takes O(n) for n items."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [38, 27, 43, "|", 3, 9, 82, 10], "lit": [3], "pointers": { "mid": 3 }, "kicker": "Two halves: mid = 7 ÷ 2 rounded down = 3" } },
+      "code": { "lines": ["mergeSort(xs):", "  if len ≤ 1: return xs", "  left, right = halves", "  return merge(mergeSort(left), mergeSort(right))"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Stable, predictable, and where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "When two tops are equal, the merge takes the left one first, so equal items keep their original order. That makes merge sort stable. Its time is O(n log n) in the best, average and worst case alike.",
+        "The cost is space: merging arrays needs an extra buffer of n items. It shines on linked lists (no buffer needed), in external sorting of data too big for memory, and in counting inversions. Python's and Java's object sort, Timsort, is built on merging runs."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 9, 10, 27, 38, 43, 82], "lit": [0, 6], "pointers": {}, "kicker": "Same O(n log n) on any input" } },
+      "code": { "lines": ["merge(a, b):", "  out = []", "  while a and b:", "    take a's top if a[0] ≤ b[0], else b's top   # ≤ keeps it stable", "  append what is left of a or b", "  return out"], "lit": [4] }
+    },
+    {
+      "title": "Counting the levels",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each split halves the pile, so after log₂ n levels every piece has one item. On each level, the merges together touch every item once, so a level costs about n.",
+        "Multiply them: n items × log₂ n levels. Written as a recurrence, T(n) = 2T(n/2) + O(n), which the master theorem solves to O(n log n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "level 1", "value": 8 }, { "label": "level 2", "value": 8 }, { "label": "level 3", "value": 8 }], "lit": ["level 1", "level 2", "level 3"], "kicker": "n = 8: three levels, 8 moves each" } },
+      "math": { "lines": ["levels = log₂ n", "n = 8: log₂ 8 = 3 levels (8 → 4 → 2 → 1)", "each level moves all 8 items: 3 × 8 = 24 moves", "n = 1,000,000: log₂ 1,000,000 ≈ 20 levels", "20 × 1,000,000 = 20,000,000 moves", "all pairs, for contrast: 1,000,000 × 999,999 ÷ 2 ≈ 5 × 10¹¹"] }
+    },
+    {
+      "title": "Counting the comparisons exactly",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Merging piles of sizes a and b takes at most a + b − 1 comparisons, because the last item never needs one. Add that up over every merge for n = 8.",
+        "In our seven-paper example, the final merge used 6 comparisons: 3, 9, 10, 27, 38 and 43 each won one, and 82 was appended for free."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["level", "merges", "each", "total"], ["1+1", "4", "1", "4"], ["2+2", "2", "3", "6"], ["4+4", "1", "7", "7"], ["sum", "", "", "17"]], "lit": [[4, 3]], "kicker": "Worst case for 8 items: 17 comparisons" } },
+      "math": { "lines": ["one merge of a and b: at most a + b − 1 comparisons", "4 merges of 1 + 1: 4 × (2 − 1) = 4", "2 merges of 2 + 2: 2 × (4 − 1) = 6", "1 merge of 4 + 4: 1 × (8 − 1) = 7", "total: 4 + 6 + 7 = 17 ≤ 8 × log₂ 8 = 24", "lower bound: log₂(8!) = log₂ 40,320 ≈ 15.3, so at least 16"] },
+      "callout": { "kicker": "THE CATCH", "text": "Merge sort is close to the best any comparison sort can do: 17 comparisons against a floor of 16 for eight items. What it gives up is memory, an extra n-item buffer for arrays." }
+    },
+    {
+      "title": "Split it, sort the halves, merge them",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Merge sort is the teacher with helpers: split the pile in half again and again until every pile holds one paper (the base case), then merge neat piles back up by always taking the smaller top. There are log₂ n levels, each level's merging touches every item once, so it is O(n log n) every time, stable, and needs an O(n) buffer for arrays.",
+        "Next: quick sort, which also divides and conquers, but does its work on the way down by splitting around a pivot, so it needs no merge and no buffer."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 9, 10, 27, 38, 43, 82], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Divide, conquer, combine" } },
+      "code": { "lines": ["mergeSort(xs):", "  if len ≤ 1: return xs", "  left, right = halves", "  return merge(mergeSort(left), mergeSort(right))"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

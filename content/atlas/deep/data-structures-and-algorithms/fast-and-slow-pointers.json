@@ -1,0 +1,114 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "fast-and-slow-pointers",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-pointers-at-two-speeds", "data-structures-and-algorithms/nodes-and-next-pointers"],
+  "steps": [
+    {
+      "title": "A path of stepping stones",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know two fingers can move through a row at different speeds. Now we do it on a chain, where you can only go forward.",
+        "Picture a path of stepping stones across a pond. Fog hides the far bank, so you cannot see how many stones there are."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [], "pointers": {}, "kicker": "Where is the middle stone?" } }
+    },
+    {
+      "title": "The slow way: count, then walk again",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You want to stand on the middle stone. One way is to walk to the end counting stones: five.",
+        "Then walk back to the start and take half that many steps. That works, but you crossed the path twice."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [4], "pointers": { "counter": 4 }, "kicker": "Walk 1: count to 5 · walk 2: go to 3" } }
+    },
+    {
+      "title": "Two friends, two speeds",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Instead, send two friends from the first stone at the same moment. The tortoise hops one stone each turn. The hare hops two stones each turn.",
+        "They take their turns together, so the hare always covers twice as many stones as the tortoise."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [0], "pointers": { "tortoise": 0, "hare": 0 }, "kicker": "Both start on stone 1" } }
+    },
+    {
+      "title": "When the hare reaches the bank",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "After one turn the tortoise is on stone 2 and the hare on stone 3. After two turns, the tortoise is on 3 and the hare on 5.",
+        "The hare cannot hop any further. The tortoise has gone half as far, so it is standing on the middle stone."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [2], "pointers": { "tortoise": 2, "hare": 4 }, "kicker": "Half as far = the middle" } }
+    },
+    {
+      "title": "The real names: slow and fast",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The stones are nodes and the hops are next pointers. The tortoise is the slow pointer (slow = slow.next) and the hare is the fast pointer (fast = fast.next.next).",
+        "The loop runs while fast and fast.next both exist, because fast needs two nodes ahead to hop. When it stops, slow is the middle, found in one pass without knowing the length first."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [0], "pointers": { "slow": 0, "fast": 0 }, "kicker": "slow = fast = head" } },
+      "code": { "lines": ["middle(head):", "  slow = fast = head", "  while fast and fast.next:", "    slow = slow.next", "    fast = fast.next.next", "  return slow"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The trace, odd and even",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "With 5 nodes the loop runs twice and slow stops on node 3, the exact middle. With 6 nodes it runs three times: fast steps past the end and slow stops on node 4.",
+        "So for an even length this version returns the second of the two middles. Changing the test to fast.next and fast.next.next returns the first one, which is what merge sort wants when it splits a list."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "turn", "slow", "fast"], ["5", "0", "1", "1"], ["5", "1", "2", "3"], ["5", "2", "3", "5"], ["6", "0", "1", "1"], ["6", "1", "2", "3"], ["6", "2", "3", "5"], ["6", "3", "4", "null"]], "lit": [[3, 2], [7, 2]], "kicker": "Odd: the middle · even: the second middle" } },
+      "code": { "lines": ["middle(head):", "  slow = fast = head", "  while fast and fast.next:", "    slow = slow.next", "    fast = fast.next.next", "  return slow"], "lit": [3, 4, 5, 6] }
+    },
+    {
+      "title": "One idea, many uses",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The same two speeds detect a cycle: if the list loops, fast laps slow and they meet. Splitting a list in half for merge sort uses the middle found this way.",
+        "A close cousin keeps both pointers at the same speed with a fixed gap: start fast n steps ahead, and when it falls off the end, slow is n-th from the end."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [3], "pointers": { "slow": 3, "fast": 4 }, "kicker": "Gap of 1, fast on the last node: slow is 2nd from the end" } },
+      "code": { "lines": ["middle(head):", "  slow = fast = head", "  while fast and fast.next:", "    slow = slow.next", "    fast = fast.next.next", "  return slow"], "lit": [1, 2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "Relative speed: 2k and k",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "After k turns, slow has moved k nodes and fast has moved 2k. The loop stops when fast is on the last node or past it, so 2k is about n − 1, and k is about half of that.",
+        "Counting from 1, slow ends on node ⌊n ÷ 2⌋ + 1."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow after k", "value": 2 }, { "label": "fast after k", "value": 4 }], "lit": ["slow after k"], "kicker": "n = 5, k = 2 turns" } },
+      "math": { "lines": ["after k turns: slow moved k, fast moved 2k", "n = 5: k = 2 → slow moved 2 (node 3), fast moved 4 (node 5)", "node = ⌊5 ÷ 2⌋ + 1 = 2 + 1 = 3", "n = 6: k = 3 → slow moved 3 (node 4)", "node = ⌊6 ÷ 2⌋ + 1 = 3 + 1 = 4"] }
+    },
+    {
+      "title": "One pass, the same moves",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Here is the honest count: the two ways make about the same number of pointer moves, about 1.5 × n. The win is not fewer moves.",
+        "The win is one walk instead of two, with no need to know the length first, and only two pointers of extra memory: O(n) time, O(1) space."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "count + walk", "value": 1500000 }, { "label": "slow + fast", "value": 1500000 }], "lit": ["slow + fast"], "kicker": "n = 1,000,001 nodes: same moves, one pass" } },
+      "math": { "lines": ["count then walk, n = 5: 4 moves to the end + 2 moves to node 3 = 6", "slow and fast, n = 5: 2 turns × (1 + 2) moves = 6", "n = 1,000,001 two-pass: 1,000,000 + 500,000 = 1,500,000 moves", "n = 1,000,001 one-pass: 500,000 turns × 3 = 1,500,000 moves"] },
+      "callout": { "kicker": "THE CATCH", "text": "Check fast AND fast.next before hopping. On an even-length list fast lands on null, and reading null.next crashes." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Fast and slow pointers are a tortoise and a hare on stepping stones: the hare hops two nodes for every one the tortoise hops, so when fast reaches the end of the list, slow is at the middle. One pass, O(n) time, O(1) space, and for an even length it lands on the second middle.",
+        "Next you will use the same two speeds on a list whose last node points back into itself: finding a cycle, where the hare laps the tortoise."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "tortoise = slow, 1 hop", "col": 0, "row": 0 }, { "id": "h", "label": "hare = fast, 2 hops", "col": 0, "row": 2 }, { "id": "mid", "label": "fast at end → slow mid", "col": 2, "row": 1 }, { "id": "cost", "label": "O(n) time, O(1) space", "col": 3, "row": 3 }, { "id": "next", "label": "next: finding a cycle", "col": 4, "row": 1 }], "edges": [["t", "mid"], ["h", "mid"], ["mid", "cost"], ["mid", "next"]], "lit": ["next"], "kicker": "Twice the speed, half the distance" } }
+    }
+  ]
+}

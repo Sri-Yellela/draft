@@ -1,0 +1,130 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "sc1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em3", "silicon-to-software/em4"],
+  "steps": [
+    {
+      "title": "When a mistake can hurt someone",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that small computers read sensors and drive motors on a strict timetable. Now think about the ones inside car brakes and aircraft.",
+        "If a game crashes, you just restart it. If the computer in a car's brakes crashes, someone could get hurt.",
+        "So the builders start from a gloomy rule: every part will break one day. The design must stay safe even when that happens."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "game", "label": "game crashes", "col": 0, "row": 0 }, { "id": "restart", "label": "just restart", "col": 3, "row": 0 }, { "id": "brake", "label": "brake computer crashes", "col": 0, "row": 2 }, { "id": "hurt", "label": "someone gets hurt", "col": 3, "row": 2 }], "edges": [["game", "restart"], ["brake", "hurt"]], "lit": ["brake", "hurt"], "kicker": "Same bug, very different cost" } },
+      "code": { "lines": ["1. read each value from two or three independent sensors", "2. vote: use the value at least two of them agree on", "3. kick the watchdog once per loop; a missed kick resets the chip", "4. on any fault, go to the safe state (brakes on, beam off)", "5. check that every conversion fits before doing it", "6. trace: every requirement → its code → its tests"], "lit": [] }
+    },
+    {
+      "title": "Ask three friends",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine you ask three friends what time it is. Two say ten past four, and one says nine o'clock.",
+        "You trust the two who agree, because one watch being wrong is far more likely than two being wrong the same way.",
+        "Machines can do the same: keep three copies of an important part, and go with the answer at least two agree on."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f1", "label": "friend 1: 4:10", "col": 0, "row": 0 }, { "id": "f2", "label": "friend 2: 4:10", "col": 0, "row": 1 }, { "id": "f3", "label": "friend 3: 9:00", "col": 0, "row": 2 }, { "id": "you", "label": "you pick 4:10", "col": 3, "row": 1 }], "edges": [["f1", "you", "agree"], ["f2", "you", "agree"], ["f3", "you", "ignored"]], "lit": ["f1", "f2", "you", "f1>you", "f2>you"], "kicker": "Two out of three wins" } }
+    },
+    {
+      "title": "A guard who must hear from you",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a guard with an egg timer. You must tap the guard every few seconds to say you are fine.",
+        "If you freeze and stop tapping, the timer runs out and the guard restarts everything. A stuck machine gets a fresh start instead of staying stuck."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["tap", "tap", "tap", "frozen", "frozen", "restart", "tap"], "lit": [3, 4, 5], "kicker": "No tap in time, so the guard restarts it" } }
+    },
+    {
+      "title": "Fall the safe way",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When something goes wrong, a careful machine falls into the least dangerous position it has, like a toy car that stops when its battery dies.",
+        "A train's brakes are held off by air pressure. If a pipe bursts, the air escapes and the brakes clamp on by themselves."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ok", "label": "air pipe: full", "col": 0, "row": 0 }, { "id": "off", "label": "brakes held off", "col": 3, "row": 0 }, { "id": "burst", "label": "air pipe: burst", "col": 0, "row": 2 }, { "id": "on", "label": "brakes clamp on", "col": 3, "row": 2 }], "edges": [["ok", "off", "pressure"], ["burst", "on", "no pressure"]], "lit": ["burst", "on"], "kicker": "Losing power means stopping, not speeding" } }
+    },
+    {
+      "title": "A box too small",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Old instructions can be perfect for the old job and wrong for a new one. Imagine a sticker that only has room for four digits.",
+        "It worked for years on a slow machine. Then a faster machine tried to write a five-digit number on it, and everything stopped."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["2", "0", "0", "0", "0", "?"], "lit": [5], "kicker": "Room for four digits, but the new number needs more" } }
+    },
+    {
+      "title": "Redundancy, voting and the watchdog timer",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Systems where a failure can kill are called safety-critical: brakes, flight controls, spacecraft and radiation-therapy machines. Having more than one copy of each critical part is redundancy, and the three friends are a two-out-of-three voter.",
+        "With three computers reading three sensors, the voter passes on the value at least two agree on, so one broken unit is simply outvoted. Airliners use schemes like this for flight controls, and it works only if the copies fail independently.",
+        "The guard with the egg timer is a watchdog timer: a hardware counter that resets the chip unless the software restarts the count (kicks it) in time, say every 100 ms. If the code hangs in a loop, the kicks stop and the chip restarts instead of freezing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "sensor A", "col": 0, "row": 0 }, { "id": "s2", "label": "sensor B", "col": 0, "row": 1 }, { "id": "s3", "label": "sensor C", "col": 0, "row": 2 }, { "id": "c1", "label": "computer 1: 52", "col": 1, "row": 0 }, { "id": "c2", "label": "computer 2: 52", "col": 1, "row": 1 }, { "id": "c3", "label": "computer 3: 900", "col": 1, "row": 2 }, { "id": "vote", "label": "voter: 52", "col": 3, "row": 1 }, { "id": "act", "label": "actuator", "col": 4, "row": 1 }, { "id": "wd", "label": "watchdog", "col": 3, "row": 3 }], "edges": [["s1", "c1"], ["s2", "c2"], ["s3", "c3"], ["c1", "vote"], ["c2", "vote"], ["c3", "vote"], ["vote", "act", "2 of 3"], ["wd", "vote", "reset"]], "lit": ["c1", "c2", "vote", "c1>vote", "c2>vote", "vote>act"], "kicker": "The odd one out is ignored" } },
+      "code": { "lines": ["1. read each value from two or three independent sensors", "2. vote: use the value at least two of them agree on", "3. kick the watchdog once per loop; a missed kick resets the chip", "4. on any fault, go to the safe state (brakes on, beam off)", "5. check that every conversion fits before doing it", "6. trace: every requirement → its code → its tests"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Fail-safe states and the Ariane 5 failure",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A fail-safe design picks a state to fall into when something goes wrong: train brakes clamp on when air pressure is lost, and a therapy machine shuts its beam off.",
+        "The sticker too small is the Ariane 5 failure. On 4 June 1996 the first Ariane 5 reused guidance code from Ariane 4. About 37 seconds after launch, a horizontal-velocity value too large for the 16-bit integer it was converted into caused an error that shut down the guidance computer.",
+        "The backup ran the same code, so it had failed the same way just before; the rocket veered off course and destroyed itself. The old code was correct for Ariane 4's slower flight, nobody checked it against Ariane 5's, and that function was not even needed after liftoff."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a4", "label": "Ariane 4 code", "col": 0, "row": 1 }, { "id": "main", "label": "main computer", "col": 2, "row": 0 }, { "id": "back", "label": "backup computer", "col": 2, "row": 2 }, { "id": "fail", "label": "both shut down", "col": 4, "row": 1 }], "edges": [["a4", "main", "same code"], ["a4", "back", "same code"], ["main", "fail", "overflow"], ["back", "fail", "overflow"]], "lit": ["main", "back", "fail"], "kicker": "Two copies, one bug" } },
+      "code": { "lines": ["1. read each value from two or three independent sensors", "2. vote: use the value at least two of them agree on", "3. kick the watchdog once per loop; a missed kick resets the chip", "4. on any fault, go to the safe state (brakes on, beam off)", "5. check that every conversion fits before doing it", "6. trace: every requirement → its code → its tests"], "lit": [4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "Redundancy protects against parts that break at random. Identical copies of the same software share the same bug and fail together." }
+    },
+    {
+      "title": "Every requirement traced to a test",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Standards such as DO-178C for aircraft software and ISO 26262 for cars demand traceability: each requirement links to the design and code that meet it, and to the tests that prove it.",
+        "That link works both ways, so no requirement goes untested, and no code exists that no requirement asked for, the kind of leftover code that sank Ariane 5."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["Brake if obstacle < 2 m", "code: brake_check()", "code: sensor_vote()", "test: 1.9 m brakes", "test: 2.1 m doesn't", "test: one sensor fails", "test: two disagree"], "lit": [0, 1, 3, 4], "kicker": "One requirement, its code, its tests" } },
+      "code": { "lines": ["1. read each value from two or three independent sensors", "2. vote: use the value at least two of them agree on", "3. kick the watchdog once per loop; a missed kick resets the chip", "4. on any fault, go to the safe state (brakes on, beam off)", "5. check that every conversion fits before doing it", "6. trace: every requirement → its code → its tests"], "lit": [6] }
+    },
+    {
+      "title": "Why three beats one",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say each computer fails during an hour with probability p = 0.001. A two-out-of-three voter fails only if at least two fail in that hour.",
+        "That happens in three ways with exactly two failing, plus one way with all three. The chance drops from one in a thousand to about three in a million, if the failures are independent."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one computer (per million)", "value": 1000 }, { "label": "2-of-3 voter (per million)", "value": 3 }], "lit": ["2-of-3 voter (per million)"], "kicker": "About 333 times less likely to fail" } },
+      "math": { "lines": ["P(one fails) = p = 0.001", "P(exactly two fail) = 3 × p² × (1 − p) = 3 × 0.000001 × 0.999 = 0.000002997", "P(all three fail) = p³ = 0.000000001", "P(voter fails) = 0.000002997 + 0.000000001 = 0.000002998", "≈ 3 in a million, versus 1,000 in a million for one computer", "0.001 ÷ 0.000002998 ≈ 333 × safer"] }
+    },
+    {
+      "title": "The number that did not fit",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A signed 16-bit integer spends one bit on the sign and 15 on the size, so it holds −32,768 to 32,767. Anything bigger overflows.",
+        "A watchdog is counting too: if the loop kicks every 10 ms and the timeout is 100 ms, the chip resets after ten missed kicks in a row."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "16-bit limit", "value": 32767 }, { "label": "fits: 20,000", "value": 20000 }, { "label": "too big: 64,000", "value": 64000 }], "lit": ["too big: 64,000"], "kicker": "Illustrative sizes: the new number did not fit" } },
+      "math": { "lines": ["values with 15 size bits = 2¹⁵ = 32,768", "signed 16-bit range = −32,768 … 32,767", "20,000 ≤ 32,767 → fits", "64,000 > 32,767 → overflow error", "watchdog: 100 ms timeout ÷ 10 ms per loop = 10 missed kicks before reset"] }
+    },
+    {
+      "title": "Assume failure, plan for it",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like asking three friends the time, safety-critical systems use redundancy and a two-out-of-three voter, which cuts a one-in-a-thousand failure to about three in a million when copies fail independently. A watchdog timer is the guard who restarts a frozen chip, and a fail-safe state is the train brake clamping on. Ariane 5 shows that identical copies share a bug and old code must be re-checked in its new setting, which is why DO-178C and ISO 26262 trace every requirement to its code and tests.",
+        "Next you will see these ideas fly: a drone's flight controller fuses its sensors and corrects its motors hundreds of times a second."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "red", "label": "redundancy + vote", "col": 0, "row": 0 }, { "id": "wd", "label": "watchdog timer", "col": 0, "row": 1 }, { "id": "fs", "label": "fail-safe state", "col": 0, "row": 2 }, { "id": "tr", "label": "traceability", "col": 0, "row": 3 }, { "id": "safe", "label": "safe system", "col": 2, "row": 1 }, { "id": "next", "label": "next: drones", "col": 4, "row": 1 }], "edges": [["red", "safe"], ["wd", "safe"], ["fs", "safe"], ["tr", "safe"], ["safe", "next"]], "lit": ["safe", "next"], "kicker": "Layers of protection" } },
+      "code": { "lines": ["1. read each value from two or three independent sensors", "2. vote: use the value at least two of them agree on", "3. kick the watchdog once per loop; a missed kick resets the chip", "4. on any fault, go to the safe state (brakes on, beam off)", "5. check that every conversion fits before doing it", "6. trace: every requirement → its code → its tests"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

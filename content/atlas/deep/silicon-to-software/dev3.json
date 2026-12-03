@@ -1,0 +1,128 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "dev3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/m2", "silicon-to-software/em4"],
+  "steps": [
+    {
+      "title": "Sound is air being pushed",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a song can be stored as a long list of numbers. Now think about what sound really is.",
+        "Put your hand on your throat and hum. You feel it shaking. That shaking pushes and pulls the air, and the air carries it to an ear."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "throat", "label": "throat shakes", "col": 0, "row": 1 }, { "id": "air", "label": "air squeezed, stretched", "col": 2, "row": 1 }, { "id": "ear", "label": "ear", "col": 4, "row": 1 }], "edges": [["throat", "air", "push, pull"], ["air", "ear", "push, pull"]], "lit": ["air"], "kicker": "Sound = quick pushes and pulls of air" } }
+    },
+    {
+      "title": "Fast shaking, high note",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A slow shake makes a low, rumbly note. A fast shake makes a high, squeaky note.",
+        "The note an orchestra tunes to shakes the air 440 times every second. A bigger push makes the same note louder, not higher."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "low drum", "value": 60 }, { "label": "tuning A", "value": 440 }, { "label": "whistle", "value": 2000 }], "lit": ["tuning A"], "kicker": "Shakes per second: more shakes, higher note" } }
+    },
+    {
+      "title": "A magnet and a coil push a paper cone",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Wrap a wire into a coil and run electricity through it, and it becomes a magnet. Put it next to a fixed magnet and it gets pushed or pulled.",
+        "Glue the coil to a light paper cone. Send electricity one way, the cone pushes out; send it the other way, the cone pulls in.",
+        "Wiggle the electricity in the shape of a song, and the cone wiggles the air in that same shape. That is a speaker."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "el", "label": "wiggling electricity", "col": 0, "row": 1 }, { "id": "coil", "label": "coil", "col": 1, "row": 1 }, { "id": "mag", "label": "fixed magnet", "col": 1, "row": 3 }, { "id": "cone", "label": "paper cone", "col": 3, "row": 1 }, { "id": "air", "label": "air", "col": 4, "row": 1 }], "edges": [["el", "coil"], ["mag", "coil", "push / pull"], ["coil", "cone", "glued"], ["cone", "air", "wiggles"]], "lit": ["coil", "cone"], "kicker": "Electricity in, moving air out" } }
+    },
+    {
+      "title": "Numbers to a smooth wiggle",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The song in your phone is a list of numbers, one for each tiny moment. A helper chip turns each number into a matching push of electricity.",
+        "A second chip makes that push strong enough to move the cone. It works like flicking a light switch very fast: on longer for loud, shorter for soft.",
+        "A microphone is a speaker in reverse. The air wiggles a tiny sheet, and the sheet's wiggle becomes electricity."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "t1", "value": 50 }, { "label": "t2", "value": 85 }, { "label": "t3", "value": 100 }, { "label": "t4", "value": 85 }, { "label": "t5", "value": 50 }, { "label": "t6", "value": 15 }], "lit": ["t3"], "kicker": "One number per moment, joined into a wave" } }
+    },
+    {
+      "title": "Cancelling noise with its mirror",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Two waves in the air add together. If one pushes exactly when the other pulls, they cancel out and you hear almost nothing.",
+        "Noise-cancelling earbuds listen to the noise outside with a tiny microphone. Then they play its mirror image, so the noise and the mirror cancel."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["+3", "+1", "-2", "-3", "-1", "+2"], ["-3", "-1", "+2", "+3", "+1", "-2"], ["0", "0", "0", "0", "0", "0"]], "lit": [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5]], "kicker": "Noise (top) + mirror (middle) = silence (bottom)" } }
+    },
+    {
+      "title": "The real names: voice coil, driver and MEMS microphone",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Sound is small, fast changes in air pressure, and the shakes per second are its frequency, in hertz. The tuning A is 440 Hz, and people hear roughly 20 Hz to 20,000 Hz.",
+        "The coil is the voice coil and the whole unit is a speaker driver. The coil sits in the gap of a permanent magnet, and the force on it is proportional to the current, so the cone follows the signal.",
+        "Most phone microphones are MEMS parts: a tiny membrane on a silicon chip. Its movement changes a capacitance, and that change is read as the signal."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "file", "label": "audio samples", "col": 0, "row": 1 }, { "id": "dac", "label": "DAC", "col": 1, "row": 1 }, { "id": "amp", "label": "class-D amp", "col": 2, "row": 1 }, { "id": "spk", "label": "speaker driver", "col": 3, "row": 1 }, { "id": "ear", "label": "ear", "col": 4, "row": 1 }], "edges": [["file", "dac", "numbers"], ["dac", "amp", "voltage"], ["amp", "spk", "current"], ["spk", "ear", "air pressure"]], "lit": ["amp>spk", "spk"], "kicker": "Current in the voice coil moves the cone" } },
+      "code": { "lines": ["samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls", "class-D: switch the output fully on/off very fast; pulse width follows the audio", "current in the voice coil + magnet → force → cone moves → air pressure", "microphone: air moves a membrane → a voltage (a speaker in reverse)", "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"], "lit": [3, 4] }
+    },
+    {
+      "title": "DAC and class-D amplifier",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The number-to-push chip is a DAC, a digital-to-analog converter. A CD stores 44,100 samples a second, 16 bits each; phones often use 48,000. The DAC turns them into a voltage that follows the waveform.",
+        "The strong, switch-flicking chip is a class-D amplifier. It switches its output fully on and off hundreds of thousands of times a second, and the width of each pulse follows the audio: pulse-width modulation (PWM). A filter smooths the pulses.",
+        "A transistor that is fully on or fully off wastes little power, so class-D amplifiers often lose under 10 %. That is why phones and small speakers use them."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["on", "on", "on", "off", "on", "off", "off", "on", "off", "off"], "lit": [0, 1, 2, 4, 7], "kicker": "PWM: wide on-pulses = loud part, narrow = soft part" } },
+      "code": { "lines": ["samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls", "class-D: switch the output fully on/off very fast; pulse width follows the audio", "current in the voice coil + magnet → force → cone moves → air pressure", "microphone: air moves a membrane → a voltage (a speaker in reverse)", "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"], "lit": [1, 2] }
+    },
+    {
+      "title": "Active noise cancellation",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The mirror trick is active noise cancellation (ANC). A wave flipped so its peaks meet the other's troughs is in opposite phase, and the two sum to almost nothing.",
+        "An outer microphone hears the noise, a chip computes the inverted wave, and the speaker plays it along with your music. The seal of the ear tip or cup blocks higher sounds passively."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "file", "label": "audio samples", "col": 0, "row": 1 }, { "id": "dac", "label": "DAC", "col": 1, "row": 1 }, { "id": "amp", "label": "class-D amp", "col": 2, "row": 1 }, { "id": "spk", "label": "speaker", "col": 3, "row": 1 }, { "id": "ear", "label": "ear", "col": 4, "row": 1 }, { "id": "mic", "label": "outer mic", "col": 3, "row": 3 }, { "id": "anc", "label": "ANC chip", "col": 2, "row": 3 }], "edges": [["file", "dac", "numbers"], ["dac", "amp", "voltage"], ["amp", "spk", "current"], ["spk", "ear", "air pressure"], ["mic", "anc", "noise"], ["anc", "amp", "anti-noise"]], "lit": ["mic", "anc", "mic>anc", "anc>amp"], "kicker": "Hear the noise, play its opposite" } },
+      "code": { "lines": ["samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls", "class-D: switch the output fully on/off very fast; pulse width follows the audio", "current in the voice coil + magnet → force → cone moves → air pressure", "microphone: air moves a membrane → a voltage (a speaker in reverse)", "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"], "lit": [5] }
+    },
+    {
+      "title": "Samples, bits and data rate",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "CD audio is 44,100 samples a second, 16 bits each, in two channels. Multiply them for the data rate the DAC is fed.",
+        "Sixteen bits give 2¹⁶ = 65,536 possible levels for each sample."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "samples/s (k)", "value": 44.1 }, { "label": "bits/sample", "value": 16 }, { "label": "channels", "value": 2 }], "lit": ["samples/s (k)"], "kicker": "44,100 × 16 × 2" } },
+      "math": { "lines": ["rate = samples per second × bits per sample × channels", "= 44,100 × 16 × 2", "44,100 × 16 = 705,600", "705,600 × 2 = 1,411,200 bits per second ≈ 1.41 Mbit/s", "levels per sample = 2¹⁶ = 65,536"] }
+    },
+    {
+      "title": "Why short waves are hard to cancel",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A wave's length is the speed of sound divided by its frequency. Sound travels about 343 metres a second in room air.",
+        "A 100 Hz drone is over 3 metres long, so a small timing slip barely matters. A 5 kHz hiss is about 7 cm long, so a tiny delay or a slightly different spot at the eardrum stops it cancelling."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "100 Hz (cm)", "value": 343 }, { "label": "1 kHz (cm)", "value": 34.3 }, { "label": "5 kHz (cm)", "value": 6.9 }], "lit": ["5 kHz (cm)"], "kicker": "Wavelength shrinks as the note rises" } },
+      "math": { "lines": ["wavelength = speed of sound ÷ frequency", "100 Hz: 343 ÷ 100 = 3.43 m", "1,000 Hz: 343 ÷ 1,000 = 0.343 m = 34.3 cm", "5,000 Hz: 343 ÷ 5,000 = 0.0686 m ≈ 7 cm", "half a period at 5 kHz = 1 ÷ 5,000 ÷ 2 = 0.0001 s = 0.1 ms", "a 0.1 ms slip at 5 kHz turns cancelling into doubling"] },
+      "callout": { "kicker": "THE CATCH", "text": "Cancellation needs the opposite wave at the right moment; the shorter the wave, the harder that gets. So ANC works best on low, steady sound like engine drone, and sudden noises like a dropped plate get through." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Sound is air pushed and pulled; its frequency is how fast. A DAC turns the stored samples into a voltage, a class-D amplifier drives the speaker efficiently by fast switching, and the voice coil in the magnet's gap moves the cone in the shape of the song. A MEMS microphone runs the trip in reverse, and active noise cancellation plays the noise's opposite-phase mirror so the two add to near silence.",
+        "Every one of these parts needs power. Next you will see where it comes from: batteries, power chips and how a charger agrees on how much to send."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "dac", "label": "DAC", "col": 0, "row": 1 }, { "id": "amp", "label": "class-D amp", "col": 1, "row": 1 }, { "id": "spk", "label": "voice coil + cone", "col": 2, "row": 1 }, { "id": "anc", "label": "ANC", "col": 2, "row": 3 }, { "id": "next", "label": "next: batteries", "col": 4, "row": 1 }], "edges": [["dac", "amp"], ["amp", "spk"], ["anc", "amp", "anti-noise"], ["spk", "next"]], "lit": ["next"], "kicker": "Electricity to sound, and noise to silence" } }
+    }
+  ]
+}

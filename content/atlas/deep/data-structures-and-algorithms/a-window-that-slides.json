@@ -1,0 +1,126 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "a-window-that-slides",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-pointers-at-two-speeds", "data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "Which three days in a row?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know two fingers can walk along one row together. Now keep them a fixed distance apart, like the two ends of a ruler.",
+        "A lemonade stand wrote down what it earned each day: 2, 1, 5, 1, 3, 2. Which three days in a row earned the most?",
+        "You could add up every group of three from scratch. But each new group shares two days with the last one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [], "pointers": {}, "kicker": "Coins earned each day" } }
+    },
+    {
+      "title": "A cardboard frame over the numbers",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Cut a hole in a piece of cardboard, just wide enough to show three numbers. Lay it over the start of the row.",
+        "Through the hole you see 2, 1 and 5. Add them once: 2 + 1 + 5 = 8. Write 8 on a sticky note."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [0, 1, 2], "pointers": { "start": 0 }, "kicker": "The frame shows three days: total 8" } }
+    },
+    {
+      "title": "Slide it: one number in, one number out",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Push the frame one place to the right. The 2 on the left disappears, and a new 1 appears on the right.",
+        "You do not need to add all three again. Take the old note, add the number that came in, and take away the one that left.",
+        "So 8 + 1 − 2 = 7. Two small sums, however wide the frame is."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [1, 2, 3], "pointers": { "start": 1 }, "kicker": "8 + 1 − 2 = 7" } }
+    },
+    {
+      "title": "Remember the best you have seen",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Keep a second note: the best total so far. Each time you slide, compare the new total with it and keep the bigger one.",
+        "Slide again: 7 + 3 − 1 = 9, the new best. Slide once more: 9 + 2 − 5 = 6, which is smaller, so 9 stays."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [2, 3, 4], "pointers": { "start": 2 }, "kicker": "5 + 1 + 3 = 9: the best" } }
+    },
+    {
+      "title": "The real name: a fixed-size sliding window",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The cardboard frame is a sliding window of fixed size k. Its two edges are two pointers, i − k and i, that always stay k apart.",
+        "The sticky note is a running total. Updating it from the last answer instead of starting over is called incremental computation.",
+        "In code, the first window is summed once. Then each move adds xs[i] and subtracts xs[i − k]."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [0, 1, 2], "pointers": { "start": 0 }, "kicker": "k = 3: the first window, total 8" } },
+      "code": { "lines": ["bestWindow(xs, k):", "  total = sum(xs[0 .. k − 1])", "  best = total", "  for i in k .. len − 1:", "    total += xs[i] − xs[i − k]", "    best = max(best, total)", "  return best"], "lit": [2, 3] }
+    },
+    {
+      "title": "The trace, slide by slide",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Start: total = best = 8. i = 3: total = 8 + 1 − 2 = 7, best stays 8. i = 4: total = 7 + 3 − 1 = 9, best = 9.",
+        "i = 5: total = 9 + 2 − 5 = 6, best stays 9. The loop ends and the function returns 9: days 2, 3 and 4."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "days 0–2", "value": 8 }, { "label": "days 1–3", "value": 7 }, { "label": "days 2–4", "value": 9 }, { "label": "days 3–5", "value": 6 }], "lit": ["days 2–4"], "kicker": "Four windows, best = 9" } },
+      "code": { "lines": ["bestWindow(xs, k):", "  total = sum(xs[0 .. k − 1])", "  best = total", "  for i in k .. len − 1:", "    total += xs[i] − xs[i − k]", "    best = max(best, total)", "  return best"], "lit": [4, 5, 6, 7] }
+    },
+    {
+      "title": "Where real systems use it",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A moving average is a sliding window divided by k: a 7-day average of sales, or the 50-day average line on a stock chart.",
+        "A rate limiter can count requests over a recent window and refuse new ones when the count is too high. Network protocols such as TCP also use a sliding window to track which bytes may be in flight."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "sliding window", "col": 2, "row": 1 }, { "id": "avg", "label": "moving average", "col": 0, "row": 0 }, { "id": "rate", "label": "rate limiter", "col": 0, "row": 2 }, { "id": "tcp", "label": "TCP send window", "col": 4, "row": 0 }, { "id": "roll", "label": "rolling totals", "col": 4, "row": 2 }], "edges": [["w", "avg"], ["w", "rate"], ["w", "tcp"], ["w", "roll"]], "lit": ["w"], "kicker": "One idea, many uses" } }
+    },
+    {
+      "title": "The rule behind the slide",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Write S(i) for the sum of the window that starts at i. The next window drops x[i] and gains x[i + k], and everything in between is shared.",
+        "Check it on our numbers with k = 3."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [1, 2, 3], "pointers": { "start": 1 }, "kicker": "S(1) = S(0) + x[3] − x[0]" } },
+      "math": { "lines": ["S(i + 1) = S(i) + x[i + k] − x[i]", "S(0) = 2 + 1 + 5 = 8", "S(1) = 8 + x[3] − x[0] = 8 + 1 − 2 = 7", "check: 1 + 5 + 1 = 7 ✓", "S(2) = 7 + x[4] − x[1] = 7 + 3 − 1 = 9", "S(3) = 9 + x[5] − x[2] = 9 + 2 − 5 = 6"] }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Starting over for each window reads k numbers for each of the n − k + 1 windows: about n × k, which is O(n·k).",
+        "The sliding window reads k numbers once, then 2 per slide: about 2n, which is O(n). For a million readings and a window of 1,000, that is about 500 times less work."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "from scratch", "value": 999001000 }, { "label": "sliding", "value": 1999000 }], "lit": ["sliding"], "kicker": "n = 1,000,000, k = 1,000" } },
+      "math": { "lines": ["windows = n − k + 1", "from scratch: (n − k + 1) × k reads", "n = 1,000,000, k = 1,000: 999,001 × 1,000 = 999,001,000", "sliding: k + 2 × (n − k) = 1,000 + 2 × 999,000 = 1,999,000", "999,001,000 ÷ 1,999,000 ≈ 500 × less work"] },
+      "callout": { "kicker": "THE CATCH", "text": "The trick needs an answer you can undo. A sum can take away what left the window; a maximum cannot, because removing the biggest value does not tell you the next biggest. A window maximum needs an extra structure, such as a double-ended queue." }
+    },
+    {
+      "title": "A moving average, worked",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Divide each window's total by k and you have the 3-day moving average. The best window, 9, averages 3 coins a day."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "days 0–2", "value": 2.67 }, { "label": "days 1–3", "value": 2.33 }, { "label": "days 2–4", "value": 3 }, { "label": "days 3–5", "value": 2 }], "lit": ["days 2–4"], "kicker": "3-day moving average" } },
+      "math": { "lines": ["average = total ÷ k", "8 ÷ 3 ≈ 2.67", "7 ÷ 3 ≈ 2.33", "9 ÷ 3 = 3", "6 ÷ 3 = 2"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A cardboard frame sliding over a row of numbers is a fixed-size sliding window: two pointers k apart, and a running total that gains the number coming in and loses the number going out. Using S(i + 1) = S(i) + x[i + k] − x[i], every window costs two steps instead of k, so the whole list costs O(n). The same move gives moving averages, rolling totals and rate limits.",
+        "Next, the frame is allowed to stretch and shrink: a window that grows on the right and shrinks on the left, to find the longest or shortest stretch that obeys a rule."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "frame", "label": "cardboard frame", "col": 0, "row": 1 }, { "id": "win", "label": "window of size k", "col": 1, "row": 1 }, { "id": "inout", "label": "+ in, − out", "col": 2, "row": 0 }, { "id": "on", "label": "O(n) for all", "col": 2, "row": 2 }, { "id": "next", "label": "next: grow and shrink", "col": 4, "row": 1 }], "edges": [["frame", "win"], ["win", "inout"], ["win", "on"], ["inout", "next"], ["on", "next"]], "lit": ["next"], "kicker": "Slide, don't start over" } }
+    }
+  ]
+}

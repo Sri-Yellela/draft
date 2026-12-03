@@ -1,0 +1,112 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "roots-children-and-leaves",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/the-dummy-head", "data-structures-and-algorithms/sets-keys-with-no-values"],
+  "steps": [
+    {
+      "title": "A family tree, drawn upside down",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a list where each box points to one next box. Now let each box point to more than one.",
+        "Think of a family tree, or a school's chart of who looks after whom. One person sits at the top, and the lines branch downward."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [0], "kicker": "One at the top, branching down" } }
+    },
+    {
+      "title": "Who is below whom",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Each person points down to the people they look after. The boss here looks after two people: CTO and CFO.",
+        "Every person except the top one has exactly one person above them. Nobody has two bosses, and nobody loops back up."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [0, 1, 2], "kicker": "The top points down to two" } }
+    },
+    {
+      "title": "The ends of the branches",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some people look after nobody. They sit at the very ends of the branches: Lead, Dev and Acct.",
+        "Like the leaves at the tips of a real tree, nothing grows below them."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [3, 4, 6], "kicker": "Nothing below these three" } }
+    },
+    {
+      "title": "A small tree inside the big one",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Cover everything except CTO and the two people below. What is left is a whole little chart of its own.",
+        "This works for every person in the chart. So a job on the big chart can be done on each little chart, then added up."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [1, 3, 4], "kicker": "CTO's own little chart" } }
+    },
+    {
+      "title": "The real names",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This shape is a tree. Each box is a node, the top one is the root, a node's lower neighbours are its children, and the one above is its parent. A node with no children is a leaf.",
+        "A node together with everything below it is a subtree, which is why tree code is so often \"do it for the children, then combine\". When every node has at most two children, left and right, it is a binary tree."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [1, 3, 4], "kicker": "Root, children, leaves, a subtree" } },
+      "code": { "lines": ["node = { val, left, right }", "isLeaf(n): return not n.left and not n.right"], "lit": [1, 2] }
+    },
+    {
+      "title": "What makes a tree a tree",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "In graph terms a tree is connected and acyclic: you can reach every node, and no path loops back. So there is exactly one path between any two nodes.",
+        "Arthur Cayley studied trees mathematically in 1857. Computers use them everywhere: file systems, the web page DOM, org charts, parse trees, decision trees and database indexes."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "/ (root folder)", "col": 2, "row": 0 }, { "id": "home", "label": "home", "col": 1, "row": 1 }, { "id": "etc", "label": "etc", "col": 3, "row": 1 }, { "id": "ana", "label": "ana", "col": 0, "row": 2 }, { "id": "bo", "label": "bo", "col": 2, "row": 2 }, { "id": "cv", "label": "cv.pdf", "col": 0, "row": 3 }], "edges": [["root", "home"], ["root", "etc"], ["home", "ana"], ["home", "bo"], ["ana", "cv"]], "lit": ["root", "root>home", "home>ana", "ana>cv", "cv"], "kicker": "One path from the root to any file" } }
+    },
+    {
+      "title": "Depth and height",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A node's depth is the number of edges from the root down to it: CEO is at depth 0, CTO and CFO at depth 1, and Lead, Dev and Acct at depth 2.",
+        "A tree's height is the depth of its deepest leaf, so this chart has height 2. Depth and height decide how long many tree operations take."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["depth", "nodes"], ["0", "CEO"], ["1", "CTO"], ["1", "CFO"], ["2", "Lead"], ["2", "Dev"], ["2", "Acct"]], "lit": [[4, 0], [5, 0], [6, 0]], "kicker": "Deepest leaf at depth 2 = height 2" } }
+    },
+    {
+      "title": "Counting nodes and edges",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every node except the root has exactly one line up to its parent. So a tree with n nodes always has n − 1 edges.",
+        "In a binary tree, each level can hold at most twice as many nodes as the level above."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [0, 1, 2, 3, 4, 6], "kicker": "6 nodes, 5 edges" } },
+      "math": { "lines": ["edges = n − 1 (one up-line per non-root node)", "our chart: 6 nodes → 6 − 1 = 5 edges", "level d holds at most 2ᵈ nodes: 1, 2, 4, 8, …", "levels 0 to 2 hold at most 1 + 2 + 4 = 7 = 2³ − 1", "our chart uses 6 of those 7 places"] }
+    },
+    {
+      "title": "Storing a tree in a row",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A binary tree can be laid out in an array, level by level. Node i's children sit at 2i + 1 and 2i + 2, and its parent at (i − 1) ÷ 2, rounded down.",
+        "That is exactly how this lesson's pictures are stored, with an empty place where CFO has no left child."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["CEO", "CTO", "CFO", "Lead", "Dev", "—", "Acct"], "lit": [1, 3, 4], "kicker": "CTO at 1, its children at 3 and 4" } },
+      "math": { "lines": ["CTO is at i = 1", "children: 2 × 1 + 1 = 3 (Lead), 2 × 1 + 2 = 4 (Dev)", "CFO is at i = 2: children 5 (empty) and 6 (Acct)", "parent of 6: (6 − 1) ÷ 2 = 2.5 → 2 (CFO)"] }
+    },
+    {
+      "title": "The chart, put back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A tree is the upside-down family chart: one root at the top, each node pointing to its children, leaves at the tips, and every node the root of its own subtree. It is connected and has no loops, so n nodes always need exactly n − 1 edges.",
+        "Next we walk a tree: going down one branch all the way before trying the next, the depth-first walks."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [0, 1, 2, 3, 4, 6], "kicker": "The whole tree" } },
+      "code": { "lines": ["node = { val, left, right }", "isLeaf(n): return not n.left and not n.right"], "lit": [1, 2] }
+    }
+  ]
+}

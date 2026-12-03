@@ -1,0 +1,146 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "cd2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/f1", "silicon-to-software/cd1"],
+  "steps": [
+    {
+      "title": "Pencil first, then ink",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know you can describe a circuit in code and try it on a re-pluggable chip. Now you want a real chip, made in a factory.",
+        "That is like moving from pencil to a printed book. Pencil can be rubbed out. Once a thousand books are printed, a typo is in every one."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["code", "check", "parts list", "place", "wires", "final check", "print"], "lit": [0, 6], "kicker": "Code in, printed chip out" } }
+    },
+    {
+      "title": "Turn the words into a parts list",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A recipe says \"make a cake\". A shopping list says two eggs, one bag of flour, one bar of butter.",
+        "The chip's code gets the same treatment. A tool turns it into a list of ready-made parts from the factory's catalogue, and which part joins which."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "code", "label": "count <= count + 1", "col": 0, "row": 1 }, { "id": "list", "label": "parts: adders, memories", "col": 3, "row": 1 }], "edges": [["code", "list", "translate"]], "lit": ["list"], "kicker": "Words become a list of standard parts" } }
+    },
+    {
+      "title": "Build the town, then the roads",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now picture each part as a house. First you set out millions of houses on a map, then you draw the roads that join them.",
+        "Every house must hear the school bell at the same moment. And every message sent along a road must arrive before the next bell rings."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bell", "label": "the bell", "col": 2, "row": 0 }, { "id": "h1", "label": "house A", "col": 0, "row": 2 }, { "id": "h2", "label": "house B", "col": 4, "row": 2 }], "edges": [["bell", "h1", "ring"], ["bell", "h2", "ring"], ["h1", "h2", "message"]], "lit": ["h1>h2"], "kicker": "Arrive before the next bell" } }
+    },
+    {
+      "title": "Too many ways to try them all",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A bike lock with 4 dials has 10,000 codes. Add more dials and the number explodes, faster than anyone could ever try.",
+        "A chip remembers millions of tiny yes-or-no answers, so it has far more possible states. Checkers cannot try them all, so they try clever ones and prove some rules hold always."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2 dials", "value": 100 }, { "label": "3 dials", "value": 1000 }, { "label": "4 dials", "value": 10000 }], "lit": ["4 dials"], "kicker": "Each dial multiplies the codes by 10" } }
+    },
+    {
+      "title": "Sending it to the printer",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "When the drawing is finished, it is sent to the factory. The factory makes a stencil for each layer of the chip, and printing takes months.",
+        "Find a mistake after that, and there is no rubber. You need new stencils and months more waiting."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "draw", "label": "the drawing", "col": 0, "row": 1 }, { "id": "sten", "label": "stencils", "col": 2, "row": 0 }, { "id": "chip", "label": "chips: months", "col": 4, "row": 1 }, { "id": "oops", "label": "a mistake", "col": 2, "row": 3 }], "edges": [["draw", "sten", "send"], ["sten", "chip"], ["chip", "oops", "test"], ["oops", "draw", "start again"]], "lit": ["oops", "oops>draw"], "kicker": "No rubber after printing" } }
+    },
+    {
+      "title": "RTL, EDA and synthesis",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A custom chip is an ASIC (application-specific integrated circuit). It starts as RTL code (register-transfer level): Verilog or VHDL describing registers and the logic between them. EDA (electronic design automation) software does most of the journey.",
+        "Synthesis makes the shopping list. It turns the RTL into a netlist: a list of standard cells, pre-drawn gates and flip-flops from the factory's library, and how they connect."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["RTL", "verify", "synthesis", "place", "route", "sign-off", "tapeout"], "lit": [0, 2], "kicker": "The real names of the steps" } },
+      "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [1, 3] }
+    },
+    {
+      "title": "Placement, the clock tree and routing",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Placement sets millions or billions of cells (the houses) on the floor plan. A clock tree, the school bell, carries the clock to every flip-flop at nearly the same instant.",
+        "Routing draws the metal wires (the roads) on a dozen or more layers. Static timing analysis then checks that every signal arrives before the next clock tick, and sign-off checks timing, power and the factory's design rules."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rtl", "label": "count <= count + 1", "col": 0, "row": 0 }, { "id": "net", "label": "netlist", "col": 2, "row": 0 }, { "id": "place", "label": "cells placed", "col": 4, "row": 0 }, { "id": "clk", "label": "clock tree", "col": 4, "row": 2 }, { "id": "route", "label": "metal wires routed", "col": 2, "row": 2 }, { "id": "sta", "label": "timing check", "col": 0, "row": 2 }], "edges": [["rtl", "net", "synthesis"], ["net", "place"], ["place", "clk"], ["clk", "route"], ["route", "sta"]], "lit": ["net>place", "place>clk", "route>sta"], "kicker": "Each tool hands to the next" } },
+      "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [4, 5] }
+    },
+    {
+      "title": "Verification is most of the work",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The checkers are verification. Teams build testbenches that throw random and targeted inputs at the design, use formal tools that prove a property holds for every input, and run the design on rooms of FPGAs (emulation) to boot real software.",
+        "On most chips this takes more effort and more engineers than writing the design itself, because the states cannot be tested one by one and a miss is paid for after printing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "the design", "col": 2, "row": 0 }, { "id": "sim", "label": "testbenches", "col": 0, "row": 2 }, { "id": "fv", "label": "formal proof", "col": 2, "row": 2 }, { "id": "emu", "label": "FPGA emulation", "col": 4, "row": 2 }], "edges": [["sim", "d", "random + targeted"], ["fv", "d", "every input"], ["emu", "d", "real software"]], "lit": ["sim", "fv", "emu"], "kicker": "Three ways to check" } },
+      "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [1, 2] }
+    },
+    {
+      "title": "Tapeout, and the cheaper way in",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "At tapeout the layout file (GDSII or OASIS) goes to the factory, which makes a set of masks, the stencils, one per layer, and spends a couple of months or more making wafers. On an advanced process the masks alone can cost millions of dollars. A bug found afterwards means new masks and months of delay, or a recall: Intel's 1994 Pentium division bug cost it about 475 million dollars.",
+        "The big EDA tools are expensive commercial products, but open-source flows such as OpenROAD now take RTL all the way to a layout on older, cheaper processes. Shared projects like Tiny Tapeout put many small designs on one die, so a student can get a real chip back for the cost of a small piece of it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["des 1", "des 2", "des 3", "des 4"], ["des 5", "yours", "des 7", "des 8"], ["des 9", "des 10", "des 11", "des 12"]], "lit": [[1, 1]], "kicker": "Many designs share one die" } },
+      "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [6, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "Every check skipped before tapeout is paid for after it, at the price of new masks and lost months." }
+    },
+    {
+      "title": "The timing budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At 1 GHz the bell rings every nanosecond, so a signal leaving one flip-flop must cross its gates and wires and reach the next within 1 ns.",
+        "The time left over is the slack. Positive slack passes; negative slack means the chip must run slower or the path must be redesigned."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "launch (ns)", "value": 0.25 }, { "label": "logic (ns)", "value": 0.4 }, { "label": "wires (ns)", "value": 0.3 }, { "label": "slack (ns)", "value": 0.05 }], "lit": ["slack (ns)"], "kicker": "0.25 + 0.40 + 0.30 + 0.05 = 1 ns" } },
+      "math": { "lines": ["clock period = 1 ÷ frequency", "1 GHz → 1 ÷ 1,000,000,000 s = 1 ns", "path = 0.25 + 0.40 + 0.30 = 0.95 ns", "slack = 1.00 − 0.95 = +0.05 ns → passes", "at 1.25 GHz: period = 0.8 ns, slack = 0.80 − 0.95 = −0.15 ns → fails"] }
+    },
+    {
+      "title": "Why nobody can test every state",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "n bits of memory give 2ⁿ states. Just 64 bits give about 18 billion billion.",
+        "Even testing a billion states every second, 64 bits would take about 585 years. A real chip has millions of bits, so testing every state is impossible."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "states of 8 bits", "value": 256 }, { "label": "states of 10 bits", "value": 1024 }, { "label": "states of 12 bits", "value": 4096 }], "lit": ["states of 12 bits"], "kicker": "Each extra bit doubles the states" } },
+      "math": { "lines": ["states = 2ⁿ", "2⁶⁴ = 18,446,744,073,709,551,616 ≈ 1.8 × 10¹⁹", "at 10⁹ tests per second: 1.845 × 10¹⁹ ÷ 10⁹ ≈ 1.845 × 10¹⁰ s", "one year ≈ 3.156 × 10⁷ s → 1.845 × 10¹⁰ ÷ 3.156 × 10⁷ ≈ 585 years", "300 bits: 2³⁰⁰ ≈ 2 × 10⁹⁰, more than the ~10⁸⁰ atoms in the observable universe"] }
+    },
+    {
+      "title": "What a respin costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A respin pays twice: once for new masks, and again for the months the product is not on sale.",
+        "With example numbers, 10 million dollars of masks and a 3-month slip on a product selling 50 million dollars a month, one missed bug costs about 160 million dollars."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "new masks ($M)", "value": 10 }, { "label": "3 months lost ($M)", "value": 150 }, { "label": "Pentium 1994 ($M)", "value": 475 }], "lit": ["3 months lost ($M)"], "kicker": "The delay costs more than the masks (example numbers)" } },
+      "math": { "lines": ["respin cost = masks + months lost × sales per month", "= $10M + 3 × $50M", "= $10M + $150M = $160M", "real case: Pentium FDIV (1994) ≈ $475M to replace chips"] }
+    },
+    {
+      "title": "Check twice, print once",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Making a chip is moving from pencil to print. The RTL is turned into a parts list (synthesis to a netlist of standard cells), the houses are placed and the roads routed, the clock tree is the school bell, and timing analysis checks that every signal beats the next tick. Because a chip has 2ⁿ states far beyond testing and a mistake after tapeout costs new masks and months, verification gets more effort than the design itself.",
+        "Next you will step back from the silicon to the math that all of this, and every algorithm after it, is written in: discrete math, with its logic, proofs, counting and graphs."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["RTL", "verify", "synthesis", "place", "route", "sign-off", "tapeout", "next: discrete math"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "The whole flow" } }
+    }
+  ]
+}

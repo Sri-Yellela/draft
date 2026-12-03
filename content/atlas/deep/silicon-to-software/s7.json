@@ -1,0 +1,147 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s7",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a4", "silicon-to-software/a5", "silicon-to-software/e1"],
+  "steps": [
+    {
+      "title": "A music box and a tablet",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a computer is a chip that follows instructions, and that it starts up step by step. Now meet two very different helpers.",
+        "A music box plays one tune, the same way, every time you wind it. A tablet can play music, show videos and chat, all at once."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "box", "label": "music box: one job", "col": 0, "row": 1 }, { "id": "tab", "label": "tablet: many jobs", "col": 4, "row": 1 }], "edges": [], "lit": ["box", "tab"], "kicker": "One job forever, or many jobs at once" } }
+    },
+    {
+      "title": "A tiny brain with one list",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some small boards hold one tiny chip that has everything inside: a thinker, a little memory and legs that touch the outside world.",
+        "You give it one list of instructions. It reads the start once, then repeats the rest forever, like a music box. Nothing else ever runs."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["start once", "light on", "wait", "light off", "wait", "back to light on"], "lit": [1, 2, 3, 4], "kicker": "Do the start, then loop forever" } }
+    },
+    {
+      "title": "A big board with a manager",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Other boards are more like a small office. Lots of programs want a turn, so a manager decides who goes next.",
+        "Your program cannot touch the light itself. It asks the manager, and the manager flips it when your turn comes. That is handy, but slower."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your program", "col": 0, "row": 0 }, { "id": "other", "label": "other programs", "col": 0, "row": 2 }, { "id": "boss", "label": "the manager", "col": 2, "row": 1 }, { "id": "led", "label": "the light", "col": 4, "row": 1 }], "edges": [["you", "boss", "please?"], ["other", "boss", "me too"], ["boss", "led", "flip"]], "lit": ["boss"], "kicker": "Everyone asks the manager" } }
+    },
+    {
+      "title": "A row of eight little switches",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Inside the tiny chip sits a row of eight little switches. Each one is joined to one leg of the chip.",
+        "Flip switch number 5 on, and that leg gets a push of electricity. A small light wired to that leg glows. Flip it off, and the light goes dark."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["7", "6", "5: ON", "4", "3", "2", "1", "0"], "lit": [2], "kicker": "Switch 5 on = the light on that leg glows" } }
+    },
+    {
+      "title": "A card with no battery",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A bus card or a door badge has a chip inside but no battery. So where does its power come from?",
+        "The reader makes an invisible wobbling magnet around itself. A loop of wire inside the card catches that wobble and turns it into a little electricity.",
+        "Now the card's chip wakes up and answers by flickering, so the reader can read its number. Move the card away and it falls asleep."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rdr", "label": "reader: wobbling magnet", "col": 0, "row": 1 }, { "id": "card", "label": "card: wire loop + chip", "col": 4, "row": 1 }], "edges": [["rdr", "card", "power"], ["card", "rdr", "flicker = number"]], "lit": ["rdr>card", "card>rdr"], "kicker": "Power one way, answer back" } }
+    },
+    {
+      "title": "The microcontroller and its firmware",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The tiny all-in-one chip is a microcontroller. On an Arduino Uno it is the ATmega328P: 16 MHz, 32 KB of flash for the program and just 2 KB of RAM.",
+        "Your compiled sketch is the firmware, the only program on the chip. At reset it runs setup() once, then loop() forever, with nothing else in between. This is called running on bare metal."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sk", "label": "your sketch", "col": 0, "row": 0 }, { "id": "mcu", "label": "ATmega328P pins", "col": 0, "row": 3 }, { "id": "py", "label": "your program", "col": 3, "row": 0 }, { "id": "linux", "label": "Linux kernel + drivers", "col": 3, "row": 1 }, { "id": "soc", "label": "Pi SoC pins", "col": 3, "row": 3 }], "edges": [["sk", "mcu", "direct"], ["py", "linux"], ["linux", "soc"]], "lit": ["sk>mcu"], "kicker": "Straight to the pins, or through the OS" } },
+      "code": { "lines": ["void setup() {", "  pinMode(13, OUTPUT);     // DDRB bit 5 = 1: pin 13 is an output", "}", "void loop() {", "  digitalWrite(13, HIGH);  // PORTB bit 5 = 1: pin at 5 V", "  delay(500);", "  digitalWrite(13, LOW);   // PORTB bit 5 = 0: pin at 0 V", "  delay(500);", "}"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "The Raspberry Pi and Linux",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The office with a manager is a Raspberry Pi. It has a phone-style SoC with several cores at over 1 GHz and gigabytes of RAM, and the manager is the Linux operating system.",
+        "Your program is one process among many. Linux decides when it runs and reaches the pins for it through drivers. That brings files, networks and screens, but takes the chip's exact timing out of your hands: Linux may pause your program for milliseconds."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sk", "label": "your sketch", "col": 0, "row": 0 }, { "id": "mcu", "label": "ATmega328P pins", "col": 0, "row": 3 }, { "id": "py", "label": "your program", "col": 3, "row": 0 }, { "id": "linux", "label": "Linux kernel + drivers", "col": 3, "row": 1 }, { "id": "soc", "label": "Pi SoC pins", "col": 3, "row": 3 }], "edges": [["sk", "mcu", "direct"], ["py", "linux"], ["linux", "soc"]], "lit": ["linux", "py>linux", "linux>soc"], "kicker": "The manager is the operating system" } }
+    },
+    {
+      "title": "What digitalWrite really changes",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The row of eight switches is a register. The chip's pins are grouped into ports, each controlled by 8-bit registers, and Uno pin 13 is bit 5 of port B.",
+        "pinMode(13, OUTPUT) sets bit 5 of the DDRB register (the data direction register). digitalWrite(13, HIGH) sets bit 5 of PORTB, which switches a transistor that ties the pin to 5 volts and lights the LED."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "0", "0"], "lit": [2], "pointers": { "bit 5": 2 }, "kicker": "PORTB, bit 7 to bit 0" } },
+      "code": { "lines": ["void setup() {", "  pinMode(13, OUTPUT);     // DDRB bit 5 = 1: pin 13 is an output", "}", "void loop() {", "  digitalWrite(13, HIGH);  // PORTB bit 5 = 1: pin at 5 V", "  delay(500);", "  digitalWrite(13, LOW);   // PORTB bit 5 = 0: pin at 0 V", "  delay(500);", "}"], "lit": [2, 5, 7] }
+    },
+    {
+      "title": "RFID and NFC: power by induction",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The card is a passive RFID tag. A reader such as the RC522 drives its coil with an alternating current at 13.56 MHz, making a changing magnetic field: the wobbling magnet.",
+        "The tag's coil antenna sits in that field, so a small voltage is induced in it, just as in a transformer. That powers the tag's chip, which answers by switching a load on and off, a flicker the reader senses as a dip in its own field. NFC in phones works the same way, at the same 13.56 MHz."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "Arduino", "col": 0, "row": 1 }, { "id": "rdr", "label": "RC522 reader coil", "col": 2, "row": 1 }, { "id": "tag", "label": "tag coil + chip", "col": 4, "row": 1 }], "edges": [["mcu", "rdr", "SPI"], ["rdr", "tag", "13.56 MHz = power"], ["tag", "rdr", "load changes = ID"]], "lit": ["rdr>tag", "tag>rdr"], "kicker": "Power one way, data back" } },
+      "code": { "lines": ["1. the reader drives its coil at 13.56 MHz", "2. the field induces a voltage in the tag's coil", "3. the tag turns that into DC and its chip wakes", "4. the tag switches a load on and off in the pattern of its ID", "5. the reader sees its own field dip and reads the bits", "6. the Arduino asks the reader for the ID over SPI"], "lit": [1, 2, 3, 4, 5] }
+    },
+    {
+      "title": "Two million times the memory, eight million ticks",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A 4 GB Pi has about two million times the RAM of an Uno. The Uno makes up for it with predictability: it does exactly what the sketch says, tick by tick.",
+        "At 16 MHz the chip ticks 16 million times a second, so delay(500) is 8 million ticks of waiting. One on-plus-off pass of loop() takes 1 second: the LED blinks once a second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Uno RAM (KB)", "value": 2 }, { "label": "Pi RAM (KB, 4 GB)", "value": 4194304 }], "lit": ["Uno RAM (KB)"], "kicker": "Two million times more memory" } },
+      "math": { "lines": ["4 GB = 4 × 1024 × 1024 KB = 4,194,304 KB", "4,194,304 KB ÷ 2 KB = 2,097,152 ≈ 2 million ×", "16 MHz = 16,000,000 ticks per second", "delay(500) = 0.5 s × 16,000,000 = 8,000,000 ticks", "one loop() = 500 ms on + 500 ms off = 1 s → 1 blink per second"] }
+    },
+    {
+      "title": "Bit 5 is the number 32",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each bit in a register is worth a power of two, so bit 5 is worth 2⁵ = 32. Turning it on means writing a pattern with only that bit set.",
+        "Firmware written without the Arduino library does this directly: PORTB |= (1 << 5) sets bit 5 and leaves the other seven pins alone."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "0", "0"], "lit": [2], "pointers": { "2⁵ = 32": 2 }, "kicker": "00100000 = 32 = 0x20" } },
+      "math": { "lines": ["place values: 128  64  32  16   8   4   2   1", "bit 5 only :   0   0   1   0   0   0   0   0", "1 << 5 = 2⁵ = 32 = 0x20", "PORTB = 00000001 (pin 8 on); PORTB |= 00100000", "result = 00100001: pin 13 now on, pin 8 still on"] },
+      "code": { "lines": ["DDRB  |= (1 << 5);   // pinMode(13, OUTPUT)", "PORTB |= (1 << 5);   // digitalWrite(13, HIGH)", "PORTB &= ~(1 << 5);  // digitalWrite(13, LOW)"], "lit": [2] }
+    },
+    {
+      "title": "How fast a tag talks, and how close it must be",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Common 13.56 MHz cards (ISO 14443) send data at 13.56 MHz ÷ 128 ≈ 106 kilobits per second, so a 4-byte ID takes a fraction of a millisecond.",
+        "The wave is about 22 metres long, yet the tag works only within a few centimetres: it lives in the coil's near field, where the magnetic field, and so the induced power, fades fast with distance."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Arduino Uno pin (V)", "value": 5 }, { "label": "Raspberry Pi pin (V)", "value": 3.3 }], "lit": ["Raspberry Pi pin (V)"], "kicker": "Logic levels do not match" } },
+      "math": { "lines": ["one wobble = 1 ÷ 13,560,000 s ≈ 73.7 ns", "bit rate = 13,560,000 ÷ 128 ≈ 105,938 bits/s ≈ 106 kbit/s", "4-byte ID = 32 bits → 32 ÷ 105,938 ≈ 0.0003 s = 0.3 ms (before framing)", "wavelength = 300,000,000 m/s ÷ 13,560,000 /s ≈ 22.1 m", "reading range ≈ 0.05 m, far less than 22 m → near field"] },
+      "callout": { "kicker": "THE CATCH", "text": "Check the voltage before you wire two boards together: a Pi's pins run at 3.3 V and are not 5-volt tolerant, so a 5 V Arduino signal can kill one. And an Arduino has no operating system to protect it: one stuck loop freezes everything." }
+    },
+    {
+      "title": "Bits in a register, power from a field",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The music box is a microcontroller: its firmware is the one list it runs, setup() once and loop() forever, and digitalWrite flips one bit (bit 5 of PORTB, worth 32) in a port register to light an LED. The office with a manager is a Raspberry Pi, whose Linux trades exact timing for files, networks and screens. The battery-free card is a passive RFID or NFC tag, powered by induction from the reader's 13.56 MHz field.",
+        "Next you will meet chips whose wiring itself can be rewritten: hardware description languages, which describe circuits in code, and FPGAs, which turn that code into real gates."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "microcontroller", "col": 0, "row": 0 }, { "id": "fw", "label": "firmware: one loop", "col": 0, "row": 2 }, { "id": "pi", "label": "Pi + Linux", "col": 2, "row": 0 }, { "id": "tag", "label": "RFID: field = power", "col": 2, "row": 2 }, { "id": "next", "label": "next: HDLs + FPGAs", "col": 4, "row": 1 }], "edges": [["mcu", "fw"], ["fw", "next"], ["pi", "next"], ["tag", "next"]], "lit": ["next"], "kicker": "From boards you program to chips you rewire" } }
+    }
+  ]
+}

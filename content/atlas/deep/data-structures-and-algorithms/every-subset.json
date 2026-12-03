@@ -1,0 +1,135 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "every-subset",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/choose-explore-un-choose", "data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/bits-and-bytes"],
+  "steps": [
+    {
+      "title": "Every pizza you could make",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the trick of choosing, exploring, then taking the choice back. Now use it to find every possible pizza.",
+        "The shop has three toppings: cheese, ham and mushroom. You may have any mix of them, even none at all.",
+        "How many different pizzas can you order, counting the plain one? Let us find every single one, missing none."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["cheese", "ham", "mushroom"], "lit": [], "kicker": "Three toppings, any mix" } }
+    },
+    {
+      "title": "One topping, one fork in the road",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Do not think about all three at once. Ask about cheese first: leave it off, or put it on?",
+        "That one question splits your path in two, like a fork in a road. One path has no cheese, the other has cheese."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["{}", "{}", "c"], "lit": [1, 2], "kicker": "Cheese off (left) or on (right)" } }
+    },
+    {
+      "title": "Each path forks again",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "On each path, now ask about ham: off or on? Each of the two paths splits again, so you have four paths.",
+        "Nobody gets lost, because every path remembers its own answers so far. Only the newest question is being asked."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["{}", "{}", "c", "{}", "h", "c", "ch"], "lit": [3, 4, 5, 6], "kicker": "After cheese and ham: four paths" } }
+    },
+    {
+      "title": "The ends of the paths are the pizzas",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Ask about mushroom on all four paths, and you get eight paths. Now there are no questions left.",
+        "The end of each path is one finished pizza. From left to right: plain, mushroom, ham, ham and mushroom, then the same four with cheese."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["{}", "{}", "c", "{}", "h", "c", "ch", "{}", "m", "h", "hm", "c", "cm", "ch", "chm"], "lit": [7, 8, 9, 10, 11, 12, 13, 14], "kicker": "Eight path ends, eight pizzas" } }
+    },
+    {
+      "title": "Write it down, then step back",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "When you reach the end of a path, you write that pizza on your list. Then you step back to the last fork.",
+        "Stepping back means taking the last topping off again. Then you try the other way at that fork, until every way is tried."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["cheese: on", "ham: on", "mushroom: on"], "lit": [2], "kicker": "Written down; now take mushroom off" } }
+    },
+    {
+      "title": "The real names: subsets and backtracking",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each pizza is a subset of the set {cheese, ham, mushroom}, and the list of all of them is the power set. The empty set {} is the plain pizza.",
+        "The forks form a recursion tree: go(i, pick) decides item i, the two calls are the two ways at the fork, and i == len is the base case, a leaf. Walking it, recording leaves and stepping back is backtracking, a word coined by the American mathematician D. H. Lehmer in the 1950s."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["go(0)", "go(1)", "go(1)"], "lit": [0], "kicker": "go(0, []) decides item 0, cheese" } },
+      "code": { "lines": ["subsets(items):", "  out = []", "  go(i, pick):", "    if i == len: out.append(pick); return", "    go(i + 1, pick)            # leave item i out", "    go(i + 1, pick + [items[i]])  # put it in"], "lit": [3, 5, 6] }
+    },
+    {
+      "title": "The trace, leaf by leaf",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The code tries out before in, so the first leaf reached is {}. It goes go(0, []) → go(1, []) → go(2, []) → go(3, []), and records {}.",
+        "Back at go(2, []), the second call puts mushroom in and records {m}. Back at go(1, []), ham goes in, giving {h} and then {h,m}. The list fills in the same left-to-right order as the tree's leaves.",
+        "Here pick + [items[i]] builds a new list, so un-choosing is free: the caller's pick never changed. A version that appends to one shared list must pop the item off after the call."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["{}", "{m}", "{h}", "{h,m}"], "lit": [3], "kicker": "out after the first four leaves" } },
+      "code": { "lines": ["subsets(items):", "  out = []", "  go(i, pick):", "    if i == len: out.append(pick); return", "    go(i + 1, pick)            # leave item i out", "    go(i + 1, pick + [items[i]])  # put it in"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "Subsets are just binary numbers",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Write 1 for on and 0 for off, one bit per item, and each subset becomes a number. With cheese as the top bit, the eight leaves read 000, 001, 010, … 111: the numbers 0 to 7, in order.",
+        "This is the bitmask view. It is used to generate test cases and feature combinations, to search brute-force spaces, and in bitmask dynamic programming, where each subset is a number from 0 to 2ⁿ − 1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["000", "001", "010", "011", "100", "101", "110", "111"], "lit": [0, 7], "kicker": "Subsets as bits: {} … {c,h,m}" } }
+    },
+    {
+      "title": "Count them: 2ⁿ",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every item is a free yes-or-no choice, and the choices multiply. So n items give 2 × 2 × … × 2 = 2ⁿ subsets.",
+        "That doubles with every item you add, which is why a full subset search is only practical for small n."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 3", "value": 8 }, { "label": "n = 5", "value": 32 }, { "label": "n = 8", "value": 256 }, { "label": "n = 10", "value": 1024 }], "lit": ["n = 10"], "kicker": "2ⁿ subsets" } },
+      "math": { "lines": ["subsets = 2ⁿ", "n = 3:  2 × 2 × 2 = 8  (the eight pizzas)", "n = 10: 2¹⁰ = 1,024", "n = 20: 2²⁰ = 1,048,576", "n = 30: 2³⁰ = 1,073,741,824  (over a billion)"] }
+    },
+    {
+      "title": "Count the work: calls and copies",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The recursion tree is a full binary tree n levels deep, so it has 1 + 2 + 4 + … + 2ⁿ = 2ⁿ⁺¹ − 1 calls. 2ⁿ of them are leaves, one more than the 2ⁿ − 1 calls that fork.",
+        "Each item sits in exactly half of the subsets, so writing every subset out costs n × 2ⁿ⁻¹ items in total. The running time is O(n · 2ⁿ)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["subset", "size"], ["{}", "0"], ["{m}", "1"], ["{h}", "1"], ["{h,m}", "2"], ["{c}", "1"], ["{c,m}", "2"], ["{c,h}", "2"]], "lit": [[4, 1], [6, 1], [7, 1]], "kicker": "Seven of eight; {c,h,m} adds 3" } },
+      "math": { "lines": ["calls = 2ⁿ⁺¹ − 1", "n = 3: 2⁴ − 1 = 16 − 1 = 15 calls, 8 of them leaves", "items written = n × 2ⁿ⁻¹", "n = 3: 3 × 2² = 3 × 4 = 12", "check: 0 + 1 + 1 + 2 + 1 + 2 + 2 + 3 = 12", "n = 20: 20 × 2¹⁹ = 20 × 524,288 = 10,485,760 items"] }
+    },
+    {
+      "title": "Read a subset from its number",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each bit position has a value: with three items, cheese is worth 4, ham 2 and mushroom 1. Add the values of the items that are on.",
+        "So the number tells you the pizza, and counting from 0 to 2ⁿ − 1 visits every subset exactly once, with no recursion at all."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["c=4", "h=2", "m=1", "#"], ["1", "0", "1", "5"], ["1", "1", "0", "6"], ["0", "1", "1", "3"]], "lit": [[1, 0], [1, 2], [1, 3]], "kicker": "101 = 4 + 1 = 5 = {cheese, mushroom}" } },
+      "math": { "lines": ["101 = 1×4 + 0×2 + 1×1 = 5 → {cheese, mushroom}", "110 = 1×4 + 1×2 + 0×1 = 6 → {cheese, ham}", "011 = 0×4 + 1×2 + 1×1 = 3 → {ham, mushroom}", "last number = 2³ − 1 = 7 = 111 → all three"] }
+    },
+    {
+      "title": "Every subset, whole",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "To find every pizza, you asked one topping at a time, off or on, and every fork split the path in two. In the real words: the recursion tree decides one item per level, each leaf is a subset, and backtracking records it and steps back to try the other branch. n yes-or-no choices give 2ⁿ subsets, the same as the bitmasks 0 … 2ⁿ − 1, and listing them costs O(n · 2ⁿ).",
+        "Next: every order. Instead of asking whether each band plays, you ask which band plays first, then second, and the count grows even faster than 2ⁿ."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["{}", "{}", "c", "{}", "h", "c", "ch", "{}", "m", "h", "hm", "c", "cm", "ch", "chm"], "lit": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14], "kicker": "n = 3: 15 calls, 8 subsets" } }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "a3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a1", "silicon-to-software/s5"],
+  "steps": [
+    {
+      "title": "Desk, shelf and library",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a processor does billions of tiny steps every second. Now ask a new question: where does it keep the numbers it works on?",
+        "Think of doing homework. Your desk holds a few things right under your hand. The shelf holds more but needs a stretch. The library holds everything but is a bus ride away."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "desk", "label": "desk: a few things", "col": 1, "row": 1 }, { "id": "shelf", "label": "shelf: more", "col": 2, "row": 1 }, { "id": "room", "label": "cupboard: lots", "col": 3, "row": 1 }, { "id": "lib", "label": "library: everything", "col": 4, "row": 1 }], "edges": [["you", "desk", "instant"], ["desk", "shelf", "a stretch"], ["shelf", "room", "a walk"], ["room", "lib", "a bus ride"]], "lit": ["desk"], "kicker": "Closer is smaller, and faster" } }
+    },
+    {
+      "title": "Fetch the whole box",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you go to the shelf for one crayon, you bring back the whole box. The crayon next to it is probably the one you want next.",
+        "Now one long trip has paid for sixteen crayons. The next fifteen are already on your desk, so getting them takes no time at all."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "Ask for one, get the whole box" } }
+    },
+    {
+      "title": "Read along the line, not down the page",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a giant table of numbers written in a long notebook, one row after another. Adding along a row reads neighbours, so every box you fetch gets fully used.",
+        "Adding down a column means jumping a whole row ahead each time. Every number needs a new trip, and the desk fills with boxes you only used once."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["r0c0", "r0c1", "r0c2", "r0c3"], ["r1c0", "r1c1", "r1c2", "r1c3"], ["r2c0", "r2c1", "r2c2", "r2c3"]], "lit": [[0, 0], [0, 1], [0, 2], [0, 3]], "kicker": "Along a row: neighbours, one trip" } }
+    },
+    {
+      "title": "Two friends, one class list",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Two friends each copy the same class list onto their own desk. If one friend changes a name, the other copy is now wrong.",
+        "So the rule is simple: before you write on your copy, you shout, and everyone else throws theirs away. That keeps one truth, but lots of shouting slows everyone down."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "friend A: writes", "col": 0, "row": 0 }, { "id": "b", "label": "friend B", "col": 4, "row": 0 }, { "id": "ca", "label": "A's copy: new", "col": 0, "row": 2 }, { "id": "cb", "label": "B's copy: thrown out", "col": 4, "row": 2 }], "edges": [["a", "ca", "write"], ["b", "cb"], ["ca", "cb", "throw yours away"]], "lit": ["ca>cb", "cb"], "kicker": "Write means: everyone else's copy goes" } }
+    },
+    {
+      "title": "The real names: caches and cache lines",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The desk is a CPU cache: a small, fast memory on the processor that keeps copies of recently used data. The box of crayons is a cache line, usually 64 bytes.",
+        "The ladder is the memory hierarchy: registers (a few hundred bytes, under 1 ns), L1 (tens of KB per core, about 1 ns), L2 (about a MB, about 4 ns), L3 (tens of MB shared by all cores, about 15 ns), RAM (GBs, about 80 ns).",
+        "Below that, an SSD read takes roughly 100,000 ns and a trip across the internet tens of millions of ns, the library across town."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "register", "value": 0.3 }, { "label": "L1", "value": 1 }, { "label": "L2", "value": 4 }, { "label": "L3", "value": 15 }, { "label": "RAM", "value": 80 }], "lit": ["RAM"], "kicker": "Nanoseconds per read, roughly" } },
+      "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Same sum, two speeds",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Add up every number in a 10,000 × 10,000 table of 4-byte numbers twice: row by row, then column by column. The answer is identical, but the column walk is often several times slower.",
+        "The table sits in memory one row after another (row-major order). Down a column, each read is 40,000 bytes past the last, so every read lands in a new line and goes to RAM.",
+        "By the time the walk comes back for that line's other 15 numbers, the cache has thrown it out to make room: the box you used once and put back."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["r0c0", "r0c1", "r0c2", "r0c3"], ["r1c0", "r1c1", "r1c2", "r1c3"], ["r2c0", "r2c1", "r2c2", "r2c3"]], "lit": [[0, 0], [1, 0], [2, 0]], "kicker": "Down a column: each read a different line" } },
+      "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "Coherence, false sharing and NUMA",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Each core has its own L1, so two cores could hold different copies of the same line. Cache coherence is the shouting rule: before a core writes a line, every other core's copy is marked invalid.",
+        "False sharing is the trap: two threads update two different counters that happen to sit in one 64-byte line, and the line bounces between cores on every write, though they share nothing. The fix is to put each counter on its own line."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c0", "label": "core 0: counter A", "col": 0, "row": 0 }, { "id": "c1", "label": "core 1: counter B", "col": 4, "row": 0 }, { "id": "l0", "label": "L1 of core 0", "col": 0, "row": 2 }, { "id": "l1", "label": "L1 of core 1", "col": 4, "row": 2 }, { "id": "line", "label": "one line: A and B", "col": 2, "row": 3 }], "edges": [["c0", "l0", "write A"], ["c1", "l1", "write B"], ["l0", "line"], ["l1", "line"], ["l0", "l1", "invalidate"]], "lit": ["l0>l1", "line"], "kicker": "False sharing: the line ping-pongs" } },
+      "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [7] },
+      "callout": { "kicker": "THE CATCH", "text": "Big servers add one more rung: with NUMA (non-uniform memory access), each processor has its own RAM, and reading the other processor's RAM is slower." }
+    },
+    {
+      "title": "Counting the trips",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A 64-byte line holds 64 ÷ 4 = 16 four-byte numbers. In row order one trip serves 16 reads; in column order every read is its own trip.",
+        "The table has 10,000 × 10,000 = 100,000,000 numbers, so the column walk makes 16 times as many trips to memory."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "row order trips", "value": 6250000 }, { "label": "column order trips", "value": 100000000 }], "lit": ["row order trips"], "kicker": "Line fetches for one sum" } },
+      "math": { "lines": ["numbers per line = 64 bytes ÷ 4 bytes = 16", "numbers in table = 10,000 × 10,000 = 100,000,000", "row order: 100,000,000 ÷ 16 = 6,250,000 line fetches", "column order: 100,000,000 line fetches (one per read)", "ratio: 100,000,000 ÷ 6,250,000 = 16"] }
+    },
+    {
+      "title": "Average time per read",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The average time per read is the hit time plus the share of reads that miss times the cost of a miss.",
+        "With L1 at 1 ns and RAM at 80 ns, row order averages 6 ns a read and column order 81 ns. Real chips narrow that gap, because they spot patterns and fetch ahead, so measured slowdowns are usually several times, not 13."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "row order", "value": 6 }, { "label": "column order", "value": 81 }], "lit": ["row order"], "kicker": "Average ns per read, simple model" } },
+      "math": { "lines": ["average = hit time + miss rate × miss cost", "row order: 1 + (1 ÷ 16) × 80 = 1 + 5 = 6 ns", "column order: 1 + 1 × 80 = 81 ns", "81 ÷ 6 = 13.5 × slower in this simple model"] }
+    },
+    {
+      "title": "If L1 took one second",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "The ladder is easier to feel if you stretch time. Make one L1 read last one second and scale everything else the same way.",
+        "RAM becomes over a minute, an SSD read more than a day, and a 100 ms internet round trip about three years."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "L1", "value": 1 }, { "label": "RAM", "value": 80 }, { "label": "SSD", "value": 100000 }], "lit": ["SSD"], "kicker": "Seconds, if an L1 read took one" } },
+      "math": { "lines": ["scale: 1 ns → 1 s", "RAM: 80 ns → 80 s ≈ 1.3 minutes", "SSD: 100,000 ns → 100,000 s ÷ 3,600 ≈ 27.8 hours", "internet: 100 ms = 100,000,000 ns → 100,000,000 s", "100,000,000 ÷ 31,536,000 s per year ≈ 3.2 years"] }
+    },
+    {
+      "title": "Touch memory in order",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Memory is a ladder from desk to library: registers, L1, L2 and L3 caches, RAM, SSD and network, each rung bigger and slower. Caches fetch whole 64-byte cache lines, so code that reads neighbours in order uses every box it fetches, and code that keeps each core's data on its own lines avoids the coherence shouting of false sharing.",
+        "Next you will meet a chip that turns the CPU's idea on its head: the GPU, which runs thousands of simple cores at once and feeds them from memory in exactly this orderly way."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "reg", "label": "registers", "col": 0, "row": 0 }, { "id": "l1", "label": "L1 · L2 · L3", "col": 1, "row": 1 }, { "id": "ram", "label": "RAM", "col": 2, "row": 2 }, { "id": "ssd", "label": "SSD · network", "col": 3, "row": 3 }, { "id": "gpu", "label": "next: the GPU", "col": 4, "row": 0 }], "edges": [["reg", "l1", "64-byte lines"], ["l1", "ram"], ["ram", "ssd"], ["l1", "gpu"]], "lit": ["gpu"], "kicker": "A ladder of speed" } }
+    }
+  ]
+}

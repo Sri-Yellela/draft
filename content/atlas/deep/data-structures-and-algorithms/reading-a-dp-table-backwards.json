@@ -1,0 +1,116 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "reading-a-dp-table-backwards",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/editing-one-word-into-another", "data-structures-and-algorithms/remember-smaller-answers", "data-structures-and-algorithms/walking-a-grid"],
+  "steps": [
+    {
+      "title": "A park with a toll on every square",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a filled chart gives one number in its corner, like 3 edits. Now we want the steps behind that number, not just the number.",
+        "Picture a park of nine squares. Each square has a toll in coins. You start at the top-left and leave at the bottom-right.",
+        "You may only walk right or down. Which way costs the fewest coins?"
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "3", "1"], ["1", "5", "1"], ["4", "2", "1"]], "lit": [[0, 0], [2, 2]], "kicker": "Tolls: start top-left, exit bottom-right" } }
+    },
+    {
+      "title": "Write the best total on each square",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "On each square, write the cheapest total to reach it. That is its own toll plus the cheaper of the square above or the square on the left.",
+        "Fill it row by row, as in the earlier charts. The exit square ends up holding 7, so the cheapest walk costs 7 coins.",
+        "But 7 is only a number. A friend asks which way to walk, and the chart does not say it out loud."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "4", "5"], ["2", "7", "6"], ["6", "8", "7"]], "lit": [[2, 2]], "kicker": "Best totals; 7 at the corner" } }
+    },
+    {
+      "title": "Ask where you came from",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Stand on the exit square. Its toll is 1, so you must have arrived from a square holding 7 − 1 = 6.",
+        "The square above holds 6. The square on the left holds 8. So you came from above.",
+        "It is like following your own footprints in snow, from the end back to the start."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "4", "5"], ["2", "7", "6"], ["6", "8", "7"]], "lit": [[2, 2], [1, 2]], "kicker": "7 came from above (6 + 1)" } }
+    },
+    {
+      "title": "Keep stepping back, then flip it",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "On the 6, the toll is 1, so you came from a 5. The 5 is above, so step up. On the top row you can only have come from the left: 5, then 4, then 1.",
+        "Write each step down as you go: up, up, left, left. Read the list backwards and you get the real walk: right, right, down, down."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "4", "5"], ["2", "7", "6"], ["6", "8", "7"]], "lit": [[2, 2], [1, 2], [0, 2], [0, 1], [0, 0]], "kicker": "The route" } }
+    },
+    {
+      "title": "The real names: traceback",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Walking a dynamic-programming table from the answer back to the start is called traceback, or reconstructing the solution. Each optimal value was made by one choice, and that choice can be read again.",
+        "There are two ways to know the choice. Re-check which neighbour explains the value, as we did, or store a back-pointer in each cell while filling it.",
+        "The walk ends at the starting cell. On an edge row or column only one neighbour exists, so the walk slides along the edge."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["·", "←", "←"], ["↑", "←", "↑"], ["↑", "←", "↑"]], "lit": [[2, 2], [1, 2], [0, 2], [0, 1], [0, 0]], "kicker": "Back-pointers: which neighbour each total came from" } },
+      "code": { "lines": ["reconstruct(t):", "  i, j = last cell", "  while (i, j) ≠ (0, 0):", "    step back to the neighbour whose choice produced t[i][j]", "    record that choice", "  reverse the record"], "lit": [1, 2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "The same walk in other tables",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "In the edit-distance table for horse → ros, tracing back from the 3 gives the actual edits: delete e, keep s, delete r, keep o, replace h with r.",
+        "In the LCS table, each diagonal step on a match is one shared letter, so a diff tool can print the lines that stayed and the lines that changed. In coin change, each step back names one coin.",
+        "The Viterbi algorithm (1967), used to decode noisy radio signals and in speech recognition, ends with the same backwards walk."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "r", "o", "s"], ["·", "0", "1", "2", "3"], ["h", "1", "1", "2", "3"], ["o", "2", "2", "1", "2"], ["r", "3", "2", "2", "2"], ["s", "4", "3", "3", "2"], ["e", "5", "4", "4", "3"]], "lit": [[6, 4], [5, 4], [4, 3], [3, 3], [2, 2], [1, 1]], "kicker": "horse → ros, traced from the corner" } },
+      "callout": { "kicker": "THE CATCH", "text": "When two neighbours explain a value equally well, there are several best answers. Traceback finds one; the tie rule you pick decides which." }
+    },
+    {
+      "title": "Filling the totals",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each total is the toll plus the smaller total above or on the left. Here is every cell of the tolls [[1,3,1],[1,5,1],[4,2,1]]."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "4", "5"], ["2", "7", "6"], ["6", "8", "7"]], "lit": [[1, 1], [1, 2], [2, 2]], "kicker": "The forward pass" } },
+      "math": { "lines": ["row 0: 1;  1 + 3 = 4;  4 + 1 = 5", "row 1, column 0: 1 + 1 = 2", "t[1][1] = 5 + min(4, 2) = 7;  t[1][2] = 1 + min(5, 7) = 6", "row 2, column 0: 2 + 4 = 6", "t[2][1] = 2 + min(7, 6) = 8;  t[2][2] = 1 + min(6, 8) = 7"] }
+    },
+    {
+      "title": "Walking back and checking",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each step back subtracts the toll and finds the neighbour holding what is left. The tolls on the route must add back up to 7."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "3", "1"], ["1", "5", "1"], ["4", "2", "1"]], "lit": [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]], "kicker": "The route on the tolls" } },
+      "math": { "lines": ["at (2,2): 7 − 1 = 6 → above (6), not left (8)", "at (1,2): 6 − 1 = 5 → above (5), not left (7)", "at (0,2): top row → left (4);  at (0,1): → left (1)", "reversed: right, right, down, down", "check: 1 + 3 + 1 + 1 + 1 = 7"] }
+    },
+    {
+      "title": "What the walk costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Filling the table touches every cell, but the walk back touches only one cell per move. The real price is memory: the walk needs the whole table, or its back-pointers."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "cells filled (3×3)", "value": 9 }, { "label": "steps back (3×3)", "value": 4 }], "lit": ["steps back (3×3)"], "kicker": "Filling vs walking back" } },
+      "math": { "lines": ["3 × 3 park: fill 9 cells; walk back (3 − 1) + (3 − 1) = 4 steps", "1,000 × 1,000 table: fill 1,000,000 cells; walk back 999 + 999 = 1,998 steps", "the number alone: keep 2 rows = 2 × 1,000 = 2,000 numbers", "the route too: keep all 1,000,000 cells (or back-pointers)", "1,000,000 ÷ 2,000 = 500 times more memory"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Following footprints back through the park is traceback: every optimal value in a dynamic-programming table records which choice produced it, so starting at the answer and stepping to the neighbour that explains each value, then reversing, gives the route, the edits, the shared lines or the coins.",
+        "That ends dynamic programming. Next, object-oriented design begins with one reason to change: give each piece of code a single job."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "4", "5"], ["2", "7", "6"], ["6", "8", "7"]], "lit": [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]], "kicker": "Route: right, right, down, down = 7" } },
+      "code": { "lines": ["reconstruct(t):", "  i, j = last cell", "  while (i, j) ≠ (0, 0):", "    step back to the neighbour whose choice produced t[i][j]", "    record that choice", "  reverse the record"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

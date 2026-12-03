@@ -1,0 +1,144 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "ind1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em4", "silicon-to-software/em3", "silicon-to-software/dev7"],
+  "steps": [
+    {
+      "title": "A tough box that runs the factory",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a small computer can measure something, decide, and correct it, over and over. You also know some jobs must never miss a deadline.",
+        "A factory is full of such jobs. Is the tank full? Is the start button pressed? Should the pump run?",
+        "One tough little box answers them all. It reads the buttons and gauges, then switches the pumps, valves and motors. It survives heat, dust and shaking for decades."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lvl", "label": "tank gauge", "col": 0, "row": 0 }, { "id": "btn", "label": "start button", "col": 0, "row": 2 }, { "id": "box", "label": "tough box", "col": 2, "row": 1 }, { "id": "pump", "label": "pump", "col": 4, "row": 0 }, { "id": "valve", "label": "valve", "col": 4, "row": 2 }], "edges": [["lvl", "box", "reads"], ["btn", "box", "reads"], ["box", "pump", "switches"], ["box", "valve", "switches"]], "lit": ["lvl", "btn", "box", "pump", "valve"], "kicker": "Things in, things out" } }
+    },
+    {
+      "title": "Look, think, act, repeat",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of a lifeguard. She looks at the whole pool, decides if anyone needs help, acts, then looks again.",
+        "The box works the same way, very fast. It reads every input, works out every rule once, then sets every output. Then it starts again.",
+        "Each round takes about the same short time. So engineers know the longest it can ever take to notice a problem and react."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "read", "label": "look", "col": 1, "row": 0 }, { "id": "run", "label": "think", "col": 3, "row": 0 }, { "id": "write", "label": "act", "col": 3, "row": 2 }, { "id": "wait", "label": "again", "col": 1, "row": 2 }], "edges": [["read", "run"], ["run", "write"], ["write", "wait"], ["wait", "read", "a blink"]], "lit": ["read", "run", "write", "wait", "read>run", "run>write", "write>wait", "wait>read"], "kicker": "The same loop, round and round" } }
+    },
+    {
+      "title": "Rules drawn like a ladder",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The rules are drawn like a ladder. Power flows from the left pole to the right pole across each rung, through little switches.",
+        "Switches in a row on one rung mean all must be closed: AND. Switches side by side mean either one will do: OR.",
+        "At the right end of the rung is the thing being switched, like a motor. If power gets across, the motor runs."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["Start", "Stop", "Motor"], ["off", "off", "off"], ["on", "off", "on"], ["on", "on", "off"]], "lit": [[2, 2]], "kicker": "Start pressed, Stop not pressed → motor runs" } }
+    },
+    {
+      "title": "A motor that holds itself on",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Press a start button and you let go a second later. But the conveyor belt should keep running.",
+        "So the rung has a second path beside the start button: a switch that is closed whenever the motor is already running.",
+        "Once running, the motor keeps its own path open. Only pressing Stop breaks the rung and lets it stop."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "left", "label": "left pole", "col": 0, "row": 1 }, { "id": "start", "label": "Start", "col": 1, "row": 0 }, { "id": "seal", "label": "motor is on", "col": 1, "row": 2 }, { "id": "stop", "label": "Stop not pressed", "col": 2, "row": 1 }, { "id": "coil", "label": "motor", "col": 3, "row": 1 }, { "id": "right", "label": "right pole", "col": 4, "row": 1 }], "edges": [["left", "start"], ["left", "seal"], ["start", "stop"], ["seal", "stop"], ["stop", "coil"], ["coil", "right"]], "lit": ["seal", "left>seal", "seal>stop", "stop>coil", "coil"], "kicker": "Let go of Start: the motor's own path keeps it on" } }
+    },
+    {
+      "title": "One room watching a whole city",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A water network has hundreds of these boxes, spread across a city. In one control room, people watch screens showing every tank and pump.",
+        "The trouble is that many boxes obey any order that reaches them, with no password. They were built for a locked building, not the internet.",
+        "If a stranger gets in, they can move real things: open valves, spin motors too fast, and even make the screens lie."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "room", "label": "control room", "col": 2, "row": 0 }, { "id": "p1", "label": "box: pumps", "col": 0, "row": 2 }, { "id": "p2", "label": "box: tanks", "col": 2, "row": 2 }, { "id": "p3", "label": "box: valves", "col": 4, "row": 2 }, { "id": "x", "label": "stranger", "col": 4, "row": 0 }], "edges": [["room", "p1", "watch"], ["room", "p2", "watch"], ["room", "p3", "watch"], ["x", "p3", "open up!"]], "lit": ["x", "x>p3", "p3"], "kicker": "The boxes trust whoever talks to them" } }
+    },
+    {
+      "title": "PLCs and the scan cycle",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The tough box is a PLC (programmable logic controller): a rugged computer that reads sensors, such as a tank-level switch, and drives actuators, such as pumps, valves and motors. The first, the Modicon 084, was built in 1969 after General Motors' Hydra-Matic division asked in 1968 for a replacement for its walls of relays.",
+        "Factories use PLCs instead of ordinary PCs because they survive heat, dust, vibration and electrical noise, respond within a fixed time every cycle, and run for decades without updates or restarts.",
+        "The lifeguard's loop is the scan cycle: read all inputs into memory, run the program once, write all outputs, repeat, often every 10 milliseconds or less. Because every cycle does the same work, the worst-case reaction time is known, which matters when the output is a press that could crush a hand."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "read", "label": "read inputs", "col": 1, "row": 0 }, { "id": "run", "label": "run program", "col": 3, "row": 0 }, { "id": "write", "label": "write outputs", "col": 3, "row": 2 }, { "id": "wait", "label": "next cycle", "col": 1, "row": 2 }], "edges": [["read", "run"], ["run", "write"], ["write", "wait"], ["wait", "read", "about 10 ms"]], "lit": ["read", "run", "write", "wait", "read>run", "run>write", "write>wait", "wait>read"], "kicker": "The same loop, every few milliseconds" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [1, 4, 5] }
+    },
+    {
+      "title": "Ladder logic",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The ladder is ladder logic. It draws the program like the relay wiring diagrams electricians used before PLCs: two side rails with rungs between them. Contacts in a row mean AND, contacts side by side mean OR, and the coil at the end is the output. It is one of the PLC languages in the IEC 61131-3 standard.",
+        "A normally open contact, drawn ] [, passes power when its input is on; a normally closed contact, drawn ]/[, passes power when its input is off.",
+        "The start / stop rung is a seal-in circuit: Motor = (Start OR Motor) AND NOT Stop. It starts the motor when Start is pressed, keeps it running through its own contact after Start is let go, and stops it when Stop is pressed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "left", "label": "left rail", "col": 0, "row": 1 }, { "id": "start", "label": "Start ] [", "col": 1, "row": 0 }, { "id": "seal", "label": "Motor ] [", "col": 1, "row": 2 }, { "id": "stop", "label": "Stop ]/[", "col": 2, "row": 1 }, { "id": "coil", "label": "( Motor )", "col": 3, "row": 1 }, { "id": "right", "label": "right rail", "col": 4, "row": 1 }], "edges": [["left", "start"], ["left", "seal"], ["start", "stop"], ["seal", "stop"], ["stop", "coil"], ["coil", "right"]], "lit": ["start", "seal", "stop", "coil"], "kicker": "A start / stop rung: the motor holds itself on" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [2, 3] }
+    },
+    {
+      "title": "SCADA, and why it is hard to secure",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The control room is SCADA (supervisory control and data acquisition): central computers that poll hundreds of PLCs, sometimes spread along a pipeline or across a city's water network. Operators change set points from those screens, alarms come in there, and a historian database records every reading.",
+        "Many industrial protocols, such as Modbus (published by Modicon in 1979), were designed for closed networks and accept commands from anyone who can reach them, with no password. Plants also can't easily stop to patch, so old systems run for years with known holes, and links to office networks give attackers a way in.",
+        "Stuxnet, discovered in 2010, showed the stakes: it reprogrammed Siemens PLCs driving uranium-enrichment centrifuges at Natanz in Iran, speeding the motors to 1,410 Hz against a normal 1,064 Hz to damage them, while the operators' screens showed normal readings. On 23 December 2015 attackers cut power to about 225,000 customers in Ukraine through grid SCADA systems."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "office", "label": "office network", "col": 0, "row": 1 }, { "id": "scada", "label": "SCADA server", "col": 2, "row": 1 }, { "id": "hist", "label": "historian", "col": 2, "row": 3 }, { "id": "plc", "label": "PLC", "col": 4, "row": 0 }, { "id": "cent", "label": "centrifuges", "col": 4, "row": 2 }], "edges": [["office", "scada", "way in"], ["scada", "hist", "readings"], ["scada", "plc", "Modbus, no password"], ["plc", "cent", "drives"]], "lit": ["office>scada", "scada>plc", "plc"], "kicker": "One path in: office network to server to PLC" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "An attack here moves physical things: pumps, valves, turbines. That is why governments treat it as national security." }
+    },
+    {
+      "title": "The worst-case reaction time",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "If an input changes just after the PLC has read it, the change waits for the next scan's read, and the output is written at the end of that scan.",
+        "So the worst-case reaction is about two scan times, not one. With a 10 ms scan that is 20 ms."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "best case (ms)", "value": 10 }, { "label": "worst case (ms)", "value": 20 }], "lit": ["worst case (ms)"], "kicker": "Reaction time with a 10 ms scan" } },
+      "math": { "lines": ["scan time = 10 ms", "input changes just after the read → missed by this scan (up to 10 ms lost)", "next scan reads it, decides, writes at its end (up to 10 ms more)", "worst case ≈ 2 × 10 ms = 20 ms"] }
+    },
+    {
+      "title": "How far from the press?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A light curtain in front of a press must be far enough away that a hand cannot reach the press before it stops.",
+        "Machine-safety standards assume a hand moves at up to about 2,000 mm per second. Distance = hand speed × total stopping time (a simplified form of the rule)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "PLC worst case (ms)", "value": 20 }, { "label": "press stopping (ms)", "value": 180 }, { "label": "total (ms)", "value": 200 }], "lit": ["total (ms)"], "kicker": "Every millisecond costs 2 mm of distance" } },
+      "math": { "lines": ["total time T = 20 ms (PLC) + 180 ms (press brakes) = 200 ms = 0.2 s", "hand speed K = 2,000 mm/s", "distance S = K × T = 2,000 × 0.2 = 400 mm", "a 50 ms scan instead: T = 100 + 180 = 280 ms → S = 2,000 × 0.28 = 560 mm"] }
+    },
+    {
+      "title": "One Modbus command, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A Modbus RTU write-one-value command is 8 bytes: device address, function code, register number, the new value, and a check code. Nothing in it proves who sent it.",
+        "On an old serial line at 9,600 bits per second, each byte takes 11 bits on the wire, so the whole order arrives in under 10 ms."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["addr", "func 6", "reg hi", "reg lo", "val hi", "val lo", "CRC", "CRC"], "lit": [1, 4, 5], "kicker": "8 bytes, and no password field" } },
+      "math": { "lines": ["bytes: 1 (address) + 1 (function) + 2 (register) + 2 (value) + 2 (CRC) = 8", "bits on the wire: 8 bytes × 11 bits = 88 bits", "time at 9,600 bit/s: 88 ÷ 9,600 ≈ 0.0092 s ≈ 9.2 ms"] }
+    },
+    {
+      "title": "Predictable, rugged, exposed",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A PLC is the factory's tough box and its tireless lifeguard: a fixed scan cycle of read inputs, run the rules, write outputs, so the worst-case reaction is known to the millisecond. Ladder logic draws those rules as rungs, AND in a row, OR side by side, with a seal-in contact that holds a motor on.",
+        "SCADA is the control room watching hundreds of PLCs, and its trusting old protocols like Modbus obey whoever reaches them. That is how Stuxnet could spin centrifuges to pieces while the screens looked normal.",
+        "Next you will see how engineers build software that must not fail, for planes, medical devices and plants like these, where a bug can hurt people."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lvl", "label": "level sensor", "col": 0, "row": 0 }, { "id": "btn", "label": "start button", "col": 0, "row": 2 }, { "id": "plc", "label": "PLC", "col": 2, "row": 1 }, { "id": "pump", "label": "pump motor", "col": 4, "row": 0 }, { "id": "valve", "label": "valve", "col": 4, "row": 2 }, { "id": "scada", "label": "SCADA screens", "col": 2, "row": 3 }], "edges": [["lvl", "plc", "input"], ["btn", "plc", "input"], ["plc", "pump", "output"], ["plc", "valve", "output"], ["plc", "scada", "status"]], "lit": ["lvl", "btn", "plc", "pump", "valve", "scada"], "kicker": "Sense, decide, act, report" } }
+    }
+  ]
+}

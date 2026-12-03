@@ -1,0 +1,114 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "c5",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/c1", "silicon-to-software/c3"],
+  "steps": [
+    {
+      "title": "Typing instead of pointing",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already write small programs and read the note an error leaves. Now meet the tools you use around them every day.",
+        "The first is a text window. Instead of clicking a folder, you type a short order like show me the files, and the computer answers in words."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["you type: list the files", "it answers: shop.py  notes.txt", "you type: go into notes"], "lit": [0], "kicker": "Type an order, read the answer" } }
+    },
+    {
+      "title": "A photo album of your build",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Building a big Lego castle, you take a photo after each change. You write a label on each photo, like added the tower.",
+        "Every photo also says which photo came just before it. If you break the castle, you can look back and rebuild it from any earlier photo."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "photo 1: walls", "col": 0, "row": 1 }, { "id": "b", "label": "photo 2: gate", "col": 2, "row": 1 }, { "id": "c", "label": "photo 3: tower", "col": 4, "row": 1 }], "edges": [["b", "a", "came after"], ["c", "b", "came after"]], "lit": ["c", "c>b"], "kicker": "Each photo points to the one before" } }
+    },
+    {
+      "title": "Try it on a copy, then combine",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Your friend wants to try a moat without wrecking your castle. They start their own run of photos from photo 2.",
+        "When the moat works, you combine both runs into one castle. If you both changed the same brick in different ways, someone has to choose which one stays."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "walls", "col": 0, "row": 1 }, { "id": "b", "label": "gate", "col": 1, "row": 1 }, { "id": "c", "label": "tower", "col": 2, "row": 1 }, { "id": "d", "label": "friend: moat", "col": 2, "row": 3 }, { "id": "m", "label": "both combined", "col": 4, "row": 1 }], "edges": [["b", "a"], ["c", "b"], ["d", "b"], ["m", "c"], ["m", "d"]], "lit": ["d", "m"], "kicker": "Two runs, then one" } }
+    },
+    {
+      "title": "A bucket line, and a pause button",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In a bucket line, each person does one job and passes the bucket on. One fills, one sorts, one counts. Small jobs joined make a big one.",
+        "When a film confuses you, you press pause and look closely at one frame. You can do that to a running program too, then step ahead one frame at a time."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f", "label": "big pile", "col": 0, "row": 1 }, { "id": "pick", "label": "pick the bad ones", "col": 1, "row": 1 }, { "id": "sort", "label": "put alike together", "col": 2, "row": 1 }, { "id": "cnt", "label": "count each kind", "col": 3, "row": 1 }, { "id": "out", "label": "answer", "col": 4, "row": 1 }], "edges": [["f", "pick"], ["pick", "sort", "pass"], ["sort", "cnt", "pass"], ["cnt", "out"]], "lit": ["pick>sort", "sort>cnt"], "kicker": "Each person does one job" } }
+    },
+    {
+      "title": "The shell, git and commits",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The text window is the shell, also called the terminal or command line: ls lists files and cd changes folder. Most programming tools live there, git among them.",
+        "The photo album is git, which keeps a project's history. Linus Torvalds wrote it in 2005 to manage the Linux kernel. A commit is a saved snapshot of every file, plus a message and a link to the commit before it, its parent."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 1 }, { "id": "c", "label": "C", "col": 2, "row": 1 }], "edges": [["b", "a", "parent"], ["c", "b", "parent"]], "lit": ["c", "c>b"], "kicker": "Commits, each pointing to its parent" } },
+      "code": { "lines": ["ls                               # list files", "cd shop                          # change folder", "git add shop.py                  # stage a change", "git commit -m \"add login\"        # save a snapshot"], "lit": [4] }
+    },
+    {
+      "title": "Branches, merges and conflicts",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Your friend's own run of photos is a branch: a movable name pointing at a commit. git switch -c fix-typo starts a new line of work, so commits there do not touch main. git merge fix-typo combines the lines in a merge commit with two parents.",
+        "The same brick changed two ways is a merge conflict. Git cannot guess which you want, so it stops, marks the clash in the file and asks you to choose. Small, frequent commits and merges keep conflicts small."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 1 }, { "id": "c", "label": "C", "col": 2, "row": 1 }, { "id": "d", "label": "D (fix-typo)", "col": 2, "row": 3 }, { "id": "m", "label": "M merge", "col": 4, "row": 1 }], "edges": [["b", "a", "parent"], ["c", "b", "parent"], ["d", "b", "parent"], ["m", "c"], ["m", "d"]], "lit": ["d", "m", "m>c", "m>d"], "kicker": "A branch and a merge" } },
+      "code": { "lines": ["git switch -c fix-typo           # start a branch", "git commit -m \"fix typo\"         # commit on the branch", "git switch main", "git merge fix-typo               # bring its commits back"], "lit": [1, 4] },
+      "callout": { "kicker": "THE CATCH", "text": "Git merges text, not meaning. Two changes can merge with no conflict and still break each other, so test after merging." }
+    },
+    {
+      "title": "Pipes, debuggers and open source",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The bucket line is a pipe. Each shell tool reads text in and writes text out, and the symbol | sends one command's output into the next; Doug McIlroy pushed for pipes, and they arrived in Unix in 1973. grep keeps error lines, sort groups identical ones, and uniq -c counts each.",
+        "The pause button is a debugger. You set a breakpoint, a line where the program will pause, print any variable, then step forward one line at a time. Git and much of this toolkit are open source: anyone can read, change and share the code under its licence."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["main()", "checkout()", "line 5: total = 1.25"], "lit": [2], "kicker": "Paused at the breakpoint" } },
+      "code": { "lines": ["grep ERROR app.log | sort | uniq -c   # a pipe", "python -m pdb shop.py            # start Python's debugger", "break shop.py:5                  # pause on line 5", "continue                         # run until the breakpoint", "p total                          # inspect a variable: 1.25", "next                             # step one line"], "lit": [1, 3, 5] }
+    },
+    {
+      "title": "Counting errors through a pipe",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say app.log has 10,000 lines and 120 of them say ERROR. grep passes on only those 120, sort lines up identical ones, and uniq -c counts each run.",
+        "The counts must add back to what grep kept, which is a quick check that nothing was lost on the way."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "timeout", "value": 80 }, { "label": "disk full", "value": 30 }, { "label": "bad login", "value": 10 }], "lit": ["timeout"], "kicker": "uniq -c: which error happens most" } },
+      "math": { "lines": ["app.log: 10,000 lines", "grep ERROR → 120 lines (120 ÷ 10,000 = 1.2 %)", "sort | uniq -c → 80 timeout, 30 disk full, 10 bad login", "check: 80 + 30 + 10 = 120", "top error: 80 ÷ 120 ≈ 67 % of all errors"] }
+    },
+    {
+      "title": "Names for snapshots, and halving the hunt",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Git names each commit by a SHA-1 hash: 40 hexadecimal digits, each worth 4 bits, so 160 bits. People usually type just the first 7 digits, which already give over 268 million names.",
+        "When a bug appeared somewhere in 1,000 commits, git bisect tests the middle one and throws away the half without the change. Ten tests find it, because 2¹⁰ = 1,024."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 1000 }, { "label": "test 1", "value": 500 }, { "label": "test 2", "value": 250 }, { "label": "test 3", "value": 125 }, { "label": "test 10", "value": 1 }], "lit": ["test 10"], "kicker": "Each test halves the suspects" } },
+      "math": { "lines": ["one hex digit = 4 bits", "full hash: 40 × 4 = 160 bits", "short hash: 7 × 4 = 28 bits → 2²⁸ = 268,435,456 names", "bisect: 1,000 → 500 → 250 → 125 → … → 1", "tests needed = smallest n with 2ⁿ ≥ 1,000 → 2¹⁰ = 1,024 → 10 tests"] }
+    },
+    {
+      "title": "Save, combine, connect, inspect",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The shell is the typed conversation with the computer. Git is the photo album: commits are labelled snapshots pointing to their parents, branches are separate runs, and merges combine them, with a conflict when the same line changed twice. Pipes are the bucket line that joins small tools, and a debugger is the pause button that lets you look inside.",
+        "With the tools in hand, you go back to the hardware: starting from a single NAND gate, you will build a whole working computer in a simulator."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sh", "label": "shell", "col": 0, "row": 1 }, { "id": "git", "label": "git: commits", "col": 1, "row": 0 }, { "id": "pipe", "label": "pipes", "col": 1, "row": 2 }, { "id": "dbg", "label": "debugger", "col": 2, "row": 1 }, { "id": "next", "label": "next: build from NAND", "col": 4, "row": 1 }], "edges": [["sh", "git"], ["sh", "pipe"], ["git", "dbg"], ["pipe", "dbg"], ["dbg", "next"]], "lit": ["next"], "kicker": "The toolkit, then the hardware" } }
+    }
+  ]
+}

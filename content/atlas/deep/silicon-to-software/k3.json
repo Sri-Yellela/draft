@@ -1,0 +1,123 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "k3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/fin1", "silicon-to-software/k1", "silicon-to-software/x1"],
+  "steps": [
+    {
+      "title": "A notebook with no owner",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a bank's ledger is trusted because the bank keeps it. Now imagine a class that wants a shared pocket-money notebook with no teacher.",
+        "Every child keeps their own copy. When someone pays, everyone writes the same line in their own copy."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "Ana's copy", "col": 0, "row": 0 }, { "id": "b", "label": "Ben's copy", "col": 4, "row": 0 }, { "id": "c", "label": "Cal's copy", "col": 0, "row": 3 }, { "id": "d", "label": "Dee's copy", "col": 4, "row": 3 }, { "id": "l", "label": "the same lines", "col": 2, "row": 1 }], "edges": [["a", "l"], ["b", "l"], ["c", "l"], ["d", "l"]], "lit": ["l"], "kicker": "Many copies, no teacher" } }
+    },
+    {
+      "title": "Two hard questions",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Without a teacher, who decides which payments happened, and in what order? Everyone must end up with the same notebook.",
+        "And what stops Ana spending the same sweet twice, by telling Ben and Cal different stories at the same time?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ana", "label": "Ana: 1 sweet", "col": 0, "row": 1 }, { "id": "ben", "label": "to Ben?", "col": 3, "row": 0 }, { "id": "cal", "label": "to Cal?", "col": 3, "row": 2 }], "edges": [["ana", "ben", "pays"], ["ana", "cal", "pays"]], "lit": ["ana"], "kicker": "One sweet, two promises" } }
+    },
+    {
+      "title": "Pages glued by a stamp",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Each page of payments gets a stamp made from every word on it. Change one letter and the stamp comes out completely different.",
+        "Each new page copies the stamp of the page before it. Rub out an old payment and every later page's copied stamp stops matching."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["page 1", "← stamp", "page 2", "← stamp", "page 3"], "lit": [1, 3], "kicker": "Each page carries the last page's stamp" } }
+    },
+    {
+      "title": "A puzzle to earn the next page",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To add the next page, you must solve a puzzle that can only be done by guessing, over and over. Whoever solves it first writes the page.",
+        "Faking old pages means re-solving every puzzle since then, faster than the whole class together. That is too much work to be worth it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "guess 1", "value": 1 }, { "label": "guess 2", "value": 1 }, { "label": "…", "value": 1 }, { "label": "winner", "value": 3 }], "lit": ["winner"], "kicker": "Guess until one works" } }
+    },
+    {
+      "title": "A secret pen",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Only you can sign payments from your account, with a secret pen nobody else has. Everyone can check the signature, but nobody can copy it.",
+        "Lose the pen and your sweets are stuck forever. If someone copies your pen, they can spend them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "your pocket", "col": 0, "row": 1 }, { "id": "k", "label": "secret pen", "col": 2, "row": 1 }, { "id": "tx", "label": "signed payment", "col": 4, "row": 1 }], "edges": [["w", "k", "holds"], ["k", "tx", "signs"]], "lit": ["k"], "kicker": "Whoever has the pen has the sweets" } }
+    },
+    {
+      "title": "Blocks, hashes and Bitcoin",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The pages are blocks, and the stamp is a cryptographic hash: Bitcoin uses SHA-256, which turns any data into a 256-bit fingerprint. Each block includes the previous block's hash, so the chain is tamper-evident: history cannot be edited quietly.",
+        "Bitcoin was described by the pseudonymous Satoshi Nakamoto in a 2008 paper, and its first block was mined on 3 January 2009. Thousands of computers, called nodes, each keep a full copy."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["block 1", "← #a3", "block 2", "← #7f", "block 3", "← #c1", "block 4"], "lit": [2, 3], "kicker": "Each block holds the previous block's hash" } },
+      "code": { "lines": ["1. block = transactions + hash of the previous block", "2. change an old block: its hash changes, later links break", "3. proof of work: find a number that makes the hash start with zeros", "4. the chain with the most work is the agreed history", "5. proof of stake: validators lock up coins instead"], "lit": [1, 2] }
+    },
+    {
+      "title": "Proof of work and proof of stake",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The puzzle is proof of work: miners search for a number that, hashed with the block, gives a hash below a target, which looks like many leading zeros. There is no shortcut, so they guess, together more than a billion billion times a second. The chain with the most work is the agreed history, and that also settles the double spend.",
+        "The network re-tunes the difficulty every 2,016 blocks so a block appears about every 10 minutes. The cost is electricity: estimates put Bitcoin's use around that of a mid-sized country. Proof of stake replaces guessing with deposits: validators lock up coins and lose some if they cheat. Ethereum switched in September 2022 and cut its energy use by more than 99%."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pow", "label": "proof of work", "col": 0, "row": 0 }, { "id": "pos", "label": "proof of stake", "col": 0, "row": 2 }, { "id": "e", "label": "cost: electricity", "col": 3, "row": 0 }, { "id": "s", "label": "cost: locked coins", "col": 3, "row": 2 }], "edges": [["pow", "e"], ["pos", "s"]], "lit": ["pow", "pos"], "kicker": "Two ways to choose the next block" } },
+      "code": { "lines": ["1. block = transactions + hash of the previous block", "2. change an old block: its hash changes, later links break", "3. proof of work: find a number that makes the hash start with zeros", "4. the chain with the most work is the agreed history", "5. proof of stake: validators lock up coins instead"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Wallets and private keys",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The secret pen is a private key, and the signature is a digital signature from the cryptography lesson: anyone can check it with your public key. A crypto wallet does not hold coins; it holds the private key that signs your payments.",
+        "Lose the key and the coins are gone for good; anyone who copies it can spend them. No bank can reverse it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "wallet", "col": 0, "row": 1 }, { "id": "k", "label": "private key", "col": 2, "row": 1 }, { "id": "tx", "label": "signed payment", "col": 4, "row": 1 }, { "id": "pub", "label": "public key: checks", "col": 4, "row": 3 }], "edges": [["w", "k", "holds"], ["k", "tx", "signs"], ["pub", "tx", "verifies"]], "lit": ["k"], "kicker": "Whoever has the key has the coins" } }
+    },
+    {
+      "title": "How hard is the puzzle?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A hash digit in hexadecimal is one of 16 symbols, each equally likely. The chance a guess starts with k zeros is 1 in 16ᵏ.",
+        "Every extra zero makes the puzzle 16 times harder. That is the dial the network turns to keep blocks 10 minutes apart."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 zero", "value": 16 }, { "label": "2 zeros", "value": 256 }, { "label": "3 zeros", "value": 4096 }, { "label": "4 zeros", "value": 65536 }], "lit": ["4 zeros"], "kicker": "Average guesses needed" } },
+      "math": { "lines": ["P(hash starts with k zero hex digits) = 1 ÷ 16ᵏ", "k = 1 → 16 guesses on average", "k = 2 → 16² = 256", "k = 4 → 16⁴ = 65,536", "each extra zero: × 16 work", "re-tune: 2,016 blocks × 10 min = 20,160 min = 14 days"] }
+    },
+    {
+      "title": "Coins and speed",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "The reward for a block started at 50 bitcoin and halves every 210,000 blocks. Adding the halvings caps the total at about 21 million.",
+        "Speed is the weak spot. A block holds about 1 MB, a payment is roughly 250 bytes, and a block comes every 600 seconds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Bitcoin tx/s", "value": 7 }, { "label": "card network tx/s", "value": 2000 }], "lit": ["Bitcoin tx/s"], "kicker": "Roughly 7 payments a second" } },
+      "math": { "lines": ["supply = 210,000 × (50 + 25 + 12.5 + …)", "50 + 25 + 12.5 + … → 100", "210,000 × 100 = 21,000,000 bitcoin (cap)", "1,000,000 bytes ÷ 250 bytes ≈ 4,000 payments per block", "4,000 ÷ 600 s ≈ 6.7 ≈ 7 payments per second"] },
+      "callout": { "kicker": "THE CATCH", "text": "Tamper-evident is not the same as true. A blockchain can't check that a shipment arrived; rubbish written into a block stays rubbish, forever." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A blockchain is the class notebook with no teacher: pages (blocks) glued by stamps (hashes) so history is tamper-evident, a guessing puzzle (proof of work) or a deposit (proof of stake) to choose who writes the next block, and a secret pen (private key) that signs your payments. It suits money with no central owner; it is slow (about 7 payments a second against card networks' thousands), mistakes can't be reversed, and if everyone already trusts one organisation an ordinary database is simpler and faster.",
+        "Next: fintech engineering, how real payment companies build fast, correct money systems on ordinary databases and ledgers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "blk", "label": "blocks + hashes", "col": 0, "row": 0 }, { "id": "cons", "label": "work or stake", "col": 0, "row": 2 }, { "id": "key", "label": "private keys", "col": 2, "row": 1 }, { "id": "next", "label": "next: fintech", "col": 4, "row": 1 }], "edges": [["blk", "key"], ["cons", "key"], ["key", "next"]], "lit": ["next"], "kicker": "A ledger with no owner" } }
+    }
+  ]
+}

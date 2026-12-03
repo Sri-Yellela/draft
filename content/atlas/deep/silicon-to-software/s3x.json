@@ -1,0 +1,139 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s3x",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s3", "silicon-to-software/c4", "silicon-to-software/c2"],
+  "steps": [
+    {
+      "title": "A machine that only takes tiny orders",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already built a whole computer out of tiny switches. It only understands long rows of 0s and 1s, one very small order at a time.",
+        "Writing a game that way would take forever. So we build helpers that turn friendly words into those tiny orders, one layer at a time."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "words", "label": "your words", "col": 0, "row": 1 }, { "id": "h1", "label": "helper 1", "col": 1, "row": 0 }, { "id": "mid", "label": "pile orders", "col": 2, "row": 1 }, { "id": "h2", "label": "helper 2", "col": 3, "row": 0 }, { "id": "tiny", "label": "tiny moves", "col": 4, "row": 1 }, { "id": "bits", "label": "0s and 1s", "col": 4, "row": 3 }], "edges": [["words", "h1"], ["h1", "mid"], ["mid", "h2"], ["h2", "tiny"], ["tiny", "bits", "helper 3"]], "lit": ["h1", "h2"], "kicker": "Friendly words in, 0s and 1s out" } }
+    },
+    {
+      "title": "Chop the sentence, then see its shape",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Take the order: put a plus b into x. The first helper chops it into words, like cutting a sentence into word cards.",
+        "Then it finds the shape. The top idea is put something into x. Hanging under it, the something is a plus b.",
+        "Drawn out, it looks like a family tree. The parts lower down get worked out first, then passed up."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["put into", "x", "plus", null, null, "a", "b"], "lit": [0, 2], "kicker": "The shape of: put a plus b into x" } }
+    },
+    {
+      "title": "A pile of plates",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a pile of plates. You may only put a plate on top, or take the top plate off.",
+        "Write 5 on a plate and put it down. Write 3 on another and put it on top.",
+        "The order add takes the top two plates, adds 5 and 3, and puts back one plate that says 8."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["5", "3"], "lit": [1], "kicker": "Put 5, put 3, then add" } }
+    },
+    {
+      "title": "Every order has a fixed recipe",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Even put a plate on top is too big for the bare machine. So the second helper swaps it for a short list of tiny moves.",
+        "It is like make tea becoming: fill the kettle, switch it on, wait, pour. The same order always gets the same list."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["find a", "read it", "find top", "write it", "move top"], "lit": [3, 4], "kicker": "One plate order, five tiny moves" } }
+    },
+    {
+      "title": "Chores the machine cannot do",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "The bare machine cannot even multiply. It cannot draw a letter, read a key press, or keep track of borrowed memory.",
+        "So we write a toolbox of small programs that do these chores. Every program you write can borrow them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "prog", "label": "your program", "col": 2, "row": 0 }, { "id": "times", "label": "multiply", "col": 0, "row": 2 }, { "id": "lend", "label": "lend memory", "col": 1, "row": 2 }, { "id": "draw", "label": "draw letters", "col": 3, "row": 2 }, { "id": "keys", "label": "read keys", "col": 4, "row": 2 }], "edges": [["prog", "times"], ["prog", "lend"], ["prog", "draw"], ["prog", "keys"]], "lit": ["times", "lend", "draw", "keys"], "kicker": "A toolbox of chores" } }
+    },
+    {
+      "title": "Jack, the tokenizer and the parse tree",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is Part II of Nand2Tetris, the course by Noam Nisan and Shimon Schocken (book: The Elements of Computing Systems). Your words are Jack, a small Java-like language: let x = a + b;",
+        "Helper 1 is the compiler. Its tokenizer cuts the text into tokens: let, x, =, a, +, b, ;. Its parser checks them against the grammar and builds a parse tree: an assignment whose right side is an addition.",
+        "The tree makes order explicit. In a + b * c, the multiplication sits lower in the tree, so it is worked out first."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["+", "a", "*", null, null, "b", "c"], "lit": [2, 5, 6], "kicker": "a + b * c: the lower * runs first" } },
+      "code": { "lines": ["tokens: let | x | = | a | + | b | ;", "letStatement", "  varName: x", "  expression: a + b"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The VM is a stack machine",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The pile of plates is the virtual machine (VM), a stack machine. push puts a value on top; add pops two and pushes their sum; pop takes the top into a variable.",
+        "The compiler walks the tree, emitting the operands first and the operator after. Then the VM translator, helper 2, swaps each VM command for a fixed recipe of Hack assembly, and the assembler you wrote in Part I turns that into 16-bit binary.",
+        "The stack lives in RAM from address 256, and the pointer SP holds the address of the next free slot. push local 0 finds a through the LCL pointer, copies it to RAM[SP] and adds 1 to SP."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["SP → 258", "RAM[256] = 5", "RAM[257] = 3", "RAM[258] (next)"], "lit": [3], "kicker": "The stack in RAM, from address 256", "pointers": { "SP": 3 } } },
+      "code": { "lines": ["let x = a + b;   // Jack source", "push local 0     // a", "push local 1     // b", "add", "pop local 2      // x", "// push local 0 in Hack assembly:", "@LCL", "D=M", "@0", "A=D+A", "D=M     // D = a", "@SP", "A=M", "M=D     // top of stack = a", "@SP", "M=M+1   // SP grows by one"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "The operating system: Hack's missing parts",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The toolbox is the Jack operating system (OS). Hack has no multiply instruction, so Math.multiply does it in software with shifts and adds. Memory.alloc hands out heap blocks, and Output draws characters.",
+        "The screen is memory-mapped: 512 × 256 pixels, one bit per pixel, starting at RAM[16384]. The keyboard is one word at RAM[24576] holding the code of the key held down. The Screen and Keyboard classes read and write those addresses."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "prog", "label": "your program", "col": 2, "row": 0 }, { "id": "math", "label": "Math", "col": 0, "row": 2 }, { "id": "mem", "label": "Memory", "col": 1, "row": 2 }, { "id": "scr", "label": "Screen", "col": 3, "row": 2 }, { "id": "key", "label": "Keyboard", "col": 4, "row": 2 }, { "id": "hw", "label": "Hack hardware", "col": 2, "row": 3 }], "edges": [["prog", "math"], ["prog", "mem"], ["prog", "scr"], ["prog", "key"], ["scr", "hw", "RAM[16384]"], ["key", "hw", "RAM[24576]"]], "lit": ["math", "mem", "scr", "key"], "kicker": "What the OS provides" } },
+      "callout": { "kicker": "THE CATCH", "text": "Even a multiply is a library call on Hack. On a tiny machine the operating system is mostly a set of services the hardware never offered." }
+    },
+    {
+      "title": "Trace the stack: a = 5, b = 3",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each push writes to RAM[SP] and adds 1 to SP; each pop subtracts 1 from SP and reads RAM[SP]. add is a pop, a pop and a push.",
+        "Follow SP and the slots, and x ends up as 8 with SP back where it started."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["8"], "lit": [0], "kicker": "After add: one slot, 5 + 3 = 8" } },
+      "math": { "lines": ["start: SP = 256", "push a: RAM[256] = 5, SP = 257", "push b: RAM[257] = 3, SP = 258", "add: pop 3, pop 5, push 5 + 3 = 8 → RAM[256] = 8, SP = 257", "pop x: SP = 256, x = RAM[256] = 8", "VM lines: 4 · Hack lines: about 10 per push or pop → dozens of instructions"] }
+    },
+    {
+      "title": "Multiply with only shifts and adds",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Math.multiply writes one number in binary. For every 1 bit, it adds the other number shifted to that place; doubling is just adding a number to itself.",
+        "A 16-bit word needs at most 16 rounds of the loop, however big the numbers are."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["8", "4", "2", "1"], "lit": [0, 2, 3], "kicker": "11 = 1011 in binary: 8 + 2 + 1" } },
+      "math": { "lines": ["13 × 11, with 11 = 1011₂ = 8 + 2 + 1", "bit 1 (×1): 13", "bit 2 (×2): 13 + 13 = 26", "bit 8 (×8): 26 → 52 → 104", "sum: 13 + 26 + 104 = 143", "check: 13 × 11 = 143", "rounds for a 16-bit word: at most 16"] }
+    },
+    {
+      "title": "Finding a pixel in memory",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Each screen row is 512 pixels, and each word holds 16 of them, so a row takes 32 words. The whole screen fills exactly the space up to the keyboard's address.",
+        "To light the pixel at row r, column c, Screen.drawPixel finds the word 16384 + 32r + c ÷ 16 and sets bit c mod 16."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "screen start", "value": 16384 }, { "label": "pixel (100, 50)", "value": 19587 }, { "label": "keyboard", "value": 24576 }], "lit": ["pixel (100, 50)"], "kicker": "Addresses in Hack RAM" } },
+      "math": { "lines": ["pixels: 512 × 256 = 131,072", "words: 131,072 ÷ 16 = 8,192", "screen ends: 16,384 + 8,192 = 24,576 = the keyboard word", "row length: 512 ÷ 16 = 32 words", "pixel (row 100, col 50): 16,384 + 32 × 100 + 50 ÷ 16", "= 16,384 + 3,200 + 3 = 19,587, bit 50 mod 16 = 2"] }
+    },
+    {
+      "title": "Layers that each do one thing",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Your friendly words are Jack. The compiler chops them into tokens and its parser builds a parse tree, then walks it into stack commands for the VM, our pile of plates. The VM translator swaps each command for a fixed recipe of Hack assembly, the assembler makes binary, and the OS toolbox adds multiply, memory, screen and keyboard. Each layer is simple on its own; stacked, they turn one line into a running program.",
+        "So far everything has been 0s and 1s on paper. Next you go down below the gates, to the real stuff they are made of: electricity, with voltage, current and resistance."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "jack", "label": "Jack", "col": 0, "row": 1 }, { "id": "tree", "label": "parse tree", "col": 1, "row": 0 }, { "id": "vm", "label": "VM stack code", "col": 2, "row": 1 }, { "id": "asm", "label": "Hack assembly", "col": 3, "row": 0 }, { "id": "bin", "label": "binary + OS", "col": 4, "row": 1 }, { "id": "next", "label": "next: electricity", "col": 4, "row": 3 }], "edges": [["jack", "tree"], ["tree", "vm"], ["vm", "asm"], ["asm", "bin"], ["bin", "next"]], "lit": ["next"], "kicker": "One line, many layers" } },
+      "code": { "lines": ["let x = a + b;   // Jack source", "push local 0     // a", "push local 1     // b", "add", "pop local 2      // x"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

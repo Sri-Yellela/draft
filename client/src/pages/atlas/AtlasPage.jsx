@@ -149,7 +149,7 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
   if (plateView) {
     const page = plateView === "home" ? <AtlasVolumeHome base={base} signedIn={signedIn} compete={compete}/>
       : plateView === "region" ? <AtlasRegionPage base={base} n={regionN} signedIn={signedIn}/>
-      : plateView === "courses" ? <CoursesPage base={base}/>
+      : plateView === "courses" ? <CoursesPage base={base} signedIn={signedIn}/>
       : plateView === "course" ? <CoursePage key={co.course} base={base} id={co.course}/>
       : plateView === "lesson" && co.course === VOLUME_COURSE ? <VolumeLessonPage key={co.lesson} base={base} id={co.lesson} signedIn={signedIn}/>
       : plateView === "lesson" ? <LessonPage key={`${co.course}/${co.lesson}`} base={base} course={co.course} id={co.lesson} signedIn={signedIn}/>

@@ -1,0 +1,124 @@
+{
+  "course": "system-design",
+  "lesson": "the-shape-of-an-answer",
+  "depth": "layered",
+  "builds_on": ["system-design/requirements-first", "object-oriented-design/depend-on-the-shape"],
+  "steps": [
+    {
+      "title": "Time runs out",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know to ask what, who and how much before you build. Now you need an order for everything that comes after.",
+        "Imagine a 45-minute talk about a new restaurant. With no plan, you spend 30 minutes on the fridge and never mention the cooking."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "the fridge", "value": 30 }, { "label": "everything else", "value": 15 }], "lit": ["the fridge"], "kicker": "No plan: one part eats the time" } }
+    },
+    {
+      "title": "Write the menu first",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A menu lists exactly what a customer can ask for and what they get back. It says nothing about how the kitchen works.",
+        "Write the menu before anything else. Once everyone agrees on it, the kitchen can be built any way that serves it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["ask", "get"], ["soup", "bowl"], ["cake", "slice"]], "lit": [[0, 0], [0, 1]], "kicker": "The menu: what you can ask for" } }
+    },
+    {
+      "title": "Then the pantry list",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Next, list what the restaurant must keep in the pantry, and how each thing is labelled so a cook finds it fast.",
+        "Once the menu and the pantry list exist, the kitchen's layout almost draws itself."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["needs", "menu", "pantry", "kitchen", "hard dish", "choices"], "lit": [1, 2], "kicker": "Menu and pantry before the kitchen" } }
+    },
+    {
+      "title": "A simple kitchen, end to end",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Draw the plainest kitchen that works: an order comes in, a cook takes food from the pantry, a plate goes out.",
+        "Follow one order all the way through. If it gets from the door to the table, the simple version is complete."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "o", "label": "order", "col": 0, "row": 1 }, { "id": "k", "label": "cook", "col": 2, "row": 1 }, { "id": "p", "label": "pantry", "col": 2, "row": 3 }, { "id": "t", "label": "table", "col": 4, "row": 1 }], "edges": [["o", "k"], ["k", "p", "fetch"], ["k", "t", "plate"]], "lit": ["o>k", "k>t"], "kicker": "One order, door to table" } }
+    },
+    {
+      "title": "Spend the time on the hard dish",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Every restaurant has one dish that is truly hard, like a soufflé that collapses if it waits. Spend most of your time there.",
+        "Finish by saying what you gave up. A small menu means faster plates but fewer choices, and that was your choice to make."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["needs", "menu", "pantry", "kitchen", "hard dish", "choices"], "lit": [4, 5], "kicker": "Go deep, then name the trade" } }
+    },
+    {
+      "title": "The six beats, with their real names",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A design discussion has a shape. The needs are the requirements and numbers. The menu is the API. The pantry list is the data model.",
+        "The simple kitchen is the high-level design, the boxes. The hard dish is the deep dive. The choices you gave up are the trade-offs. Design docs, architecture reviews and interviews all follow this order."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["needs", "API", "data", "boxes", "deep dive", "trade-offs"], "lit": [0, 1, 2, 3, 4, 5], "kicker": "The six beats" } },
+      "code": { "lines": ["1. requirements and numbers", "2. the API", "3. the data model", "4. the high-level boxes", "5. deep dive: the hard part", "6. trade-offs and what's next"], "lit": [1, 2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "Contract before boxes",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "For a link shortener, the API is POST /links (send a long URL, get a code back) and GET /{code} (answer with a redirect to the long URL). The data model is one record: code → url, created, owner.",
+        "This is interfaces before implementations, from object-oriented design: the API and the data model are the contract every box must honour. A redirect can be 301 (permanent, browsers may cache it) or 302 (temporary, every click reaches you, so you can count clicks)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["code", "url", "owner"], ["aZ3k9", "x.com/…", "u17"], ["Qp81b", "y.org/…", "u42"]], "lit": [[0, 0], [0, 1], [0, 2]], "kicker": "The data model: code → url" } },
+      "code": { "lines": ["1. requirements and numbers", "2. the API", "3. the data model", "4. the high-level boxes", "5. deep dive: the hard part", "6. trade-offs and what's next"], "lit": [2, 3] }
+    },
+    {
+      "title": "Boxes, then the hard part",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Draw the simple version end to end: clients call app servers, which read and write the database. Then spend most of the time on what is actually hard.",
+        "Here the hard parts are generating unique codes and serving redirects fast. Codes are usually written in base 62 (a–z, A–Z, 0–9), from a counter or at random with a collision check."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "clients", "col": 0, "row": 1 }, { "id": "a", "label": "app servers", "col": 2, "row": 1 }, { "id": "g", "label": "code generator", "col": 2, "row": 3 }, { "id": "db", "label": "database", "col": 4, "row": 1 }], "edges": [["c", "a", "POST · GET"], ["a", "g", "new code"], ["a", "db", "code → url"]], "lit": ["g"], "kicker": "The simple boxes, and the hard part" } },
+      "code": { "lines": ["1. requirements and numbers", "2. the API", "3. the data model", "4. the high-level boxes", "5. deep dive: the hard part", "6. trade-offs and what's next"], "lit": [4, 5] }
+    },
+    {
+      "title": "A time budget for 45 minutes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Split the time before you start. The deep dive gets the largest share, because it is where the real design lives.",
+        "This split is an example, not a rule; the point is that the parts add up to the time you have."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "needs", "value": 5 }, { "label": "API + data", "value": 10 }, { "label": "boxes", "value": 10 }, { "label": "deep dive", "value": 15 }, { "label": "trade-offs", "value": 5 }], "lit": ["deep dive"], "kicker": "Minutes per beat (an example split)" } },
+      "math": { "lines": ["Example split: needs 5, API 5, data 5, boxes 10, deep dive 15, trade-offs 5", "Total = 5 + 5 + 5 + 10 + 15 + 5 = 45 minutes", "Deep dive share = 15 ÷ 45 = 1/3 ≈ 33 %", "Without a plan: 30 minutes on the database leaves 45 − 30 = 15 for the other five beats"] }
+    },
+    {
+      "title": "How many codes are there?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each character of a base-62 code has 62 choices, so a code of n characters has 62ⁿ possible values. Compare that with the links you must store.",
+        "A random code can land on one already taken. The chance is the fraction of the space already used."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "links (M)", "value": 100 }, { "label": "6 chars (M)", "value": 56800 }], "lit": ["6 chars (M)"], "kicker": "Six characters give 568 times the room needed" } },
+      "math": { "lines": ["62² = 3,844 · 62³ = 238,328 · 62⁴ = 14,776,336", "62⁵ = 916,132,832 · 62⁶ = 56,800,235,584 ≈ 56.8 billion", "62⁷ = 3,521,614,606,208 ≈ 3.5 trillion", "Example: 100,000,000 links already stored", "6 chars: chance a random code is taken = 100,000,000 ÷ 56,800,235,584 ≈ 0.18 %", "7 chars: 100,000,000 ÷ 3,521,614,606,208 ≈ 0.003 %"] }
+    },
+    {
+      "title": "The shape, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like opening a restaurant, a design answer goes in order: the needs (requirements and numbers), the menu (the API), the pantry (the data model), the simple kitchen (the high-level boxes), the hard dish (the deep dive), and what you gave up (the trade-offs). Budget the time so the deep dive gets the biggest share, and let the numbers, such as 62⁶ ≈ 56.8 billion codes, settle the details.",
+        "Next: caching, the first building block of the boxes, which remembers an answer so the database is not asked the same question again."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["needs", "API", "data", "boxes", "deep dive", "trade-offs"], "lit": [5], "kicker": "Six beats, in order" } },
+      "code": { "lines": ["1. requirements and numbers", "2. the API", "3. the data model", "4. the high-level boxes", "5. deep dive: the hard part", "6. trade-offs and what's next"], "lit": [6] }
+    }
+  ]
+}

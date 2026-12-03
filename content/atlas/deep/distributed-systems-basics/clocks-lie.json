@@ -1,0 +1,125 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "clocks-lie",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/timeouts-and-retries", "system-design/consistency-models"],
+  "steps": [
+    {
+      "title": "Two notes, two watches",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a message between machines can be slow or lost. Now think about time. Two friends each write a note and put their watch time on it.",
+        "Your rule is simple: the note with the later time is the newest one, so you keep that one. It sounds fair. But are the two watches the same?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "Ann's note 10:05", "col": 0, "row": 1 }, { "id": "b", "label": "Ben's note 10:03", "col": 4, "row": 1 }, { "id": "box", "label": "keep the later one", "col": 2, "row": 2 }], "edges": [["a", "box"], ["b", "box"]], "lit": ["a", "b"], "kicker": "Each note carries its own watch time" } }
+    },
+    {
+      "title": "One watch runs fast",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Ann's watch is five minutes fast. She really wrote her note at 10:00, before Ben wrote his at 10:03.",
+        "So your rule keeps Ann's old note and throws away Ben's newer one. Nobody lied on purpose. The watches simply did not agree."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["who", "watch", "real"], ["Ann", "10:05", "10:00"], ["Ben", "10:03", "10:03"]], "lit": [[1, 1], [2, 2]], "kicker": "The watch says Ann last; really Ben was last" } }
+    },
+    {
+      "title": "Watches slip, and get yanked back",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "No two watches tick at exactly the same speed. One gains a little each day, another loses a little.",
+        "When you fix a fast watch, you turn it back. For a moment, time on that watch goes backwards, and a later note can get an earlier time."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["10:04", "10:05", "fix it", "10:01", "10:02"], "lit": [2, 3], "kicker": "After the fix, time jumps back" } }
+    },
+    {
+      "title": "Count instead of reading the watch",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is a better trick. Forget the watch. Each friend keeps a counter and adds one every time they do something.",
+        "When you pass a note, you write your counter on it. The reader sets their own counter past that number, then adds one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Ann: 1", "Ann: 2, sends", "Ben reads 2", "Ben: 3"], "lit": [1, 3], "kicker": "Ben's count jumps past Ann's" } }
+    },
+    {
+      "title": "Why counting works",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If one thing could have caused another, the cause always gets the smaller number. A reply can never be numbered before the note it answers.",
+        "The counter does not tell you the time of day. It only tells you a fair order that never puts an effect before its cause."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "Ann asks · 2", "col": 0, "row": 1 }, { "id": "b1", "label": "Ben reads · 3", "col": 2, "row": 1 }, { "id": "b2", "label": "Ben answers · 4", "col": 4, "row": 1 }], "edges": [["a1", "b1", "note"], ["b1", "b2"]], "lit": ["a1", "b2"], "kicker": "Cause gets the smaller number" } }
+    },
+    {
+      "title": "Wall clocks, drift and NTP",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The watch is a machine's wall clock, driven by a quartz crystal. Crystals tick at slightly different rates, measured in parts per million (ppm); this slow slip is called clock drift.",
+        "Machines correct themselves with the Network Time Protocol (NTP), which asks time servers across the network. A correction can step the clock, even backwards, so two machines' stamps can order events wrongly."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "server A 10:00:00.050", "col": 0, "row": 1 }, { "id": "b", "label": "server B 10:00:00.020", "col": 4, "row": 1 }, { "id": "db", "label": "store", "col": 2, "row": 2, "kind": "store" }], "edges": [["a", "db"], ["b", "db"]], "lit": ["a", "b"], "kicker": "A runs 40 ms fast: its older write looks newer" } },
+      "code": { "lines": ["wall clock: can jump (NTP), drift, differ per machine", "lamport(event): t = max(t, received) + 1", "order by (t, node id) — consistent, not 'real' time"], "lit": [1] },
+      "callout": { "kicker": "THE CATCH", "text": "Last-write-wins on wall-clock stamps can silently drop the write that really came last." }
+    },
+    {
+      "title": "Lamport clocks and happened-before",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The counter is a Lamport clock, from Leslie Lamport's 1978 paper \"Time, Clocks, and the Ordering of Events in a Distributed System\". It defines happened-before: a → b if b could have learned of a.",
+        "Rule: add one on every event and stamp each message. On receiving, set t = max(t, received) + 1. Then a → b always means L(a) < L(b)."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A: 1", "A: 2 → send", "B: max(0, 2) + 1 = 3"], "lit": [2], "kicker": "Logical time: B jumps past A" } },
+      "code": { "lines": ["wall clock: can jump (NTP), drift, differ per machine", "lamport(event): t = max(t, received) + 1", "order by (t, node id) — consistent, not 'real' time"], "lit": [2] }
+    },
+    {
+      "title": "Breaking ties, and vector clocks",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Two machines can reach the same count for unrelated events. Ordering by the pair (t, node id) breaks the tie, so every machine sorts events the same way.",
+        "The reverse is not true: L(a) < L(b) does not prove a caused b. Vector clocks keep one counter per machine to tell real causes from mere coincidence; Dynamo-style stores use them to spot conflicting writes."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["event", "t", "node"], ["x", "3", "A"], ["y", "3", "B"], ["z", "4", "A"]], "lit": [[1, 2], [2, 2]], "kicker": "Same t: node id decides (A before B)" } },
+      "code": { "lines": ["wall clock: can jump (NTP), drift, differ per machine", "lamport(event): t = max(t, received) + 1", "order by (t, node id) — consistent, not 'real' time"], "lit": [3] }
+    },
+    {
+      "title": "How far a clock drifts",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Drift is a rate: ppm means millionths of a second gained or lost per second. Multiply the rate by the time since the last correction.",
+        "Take an example crystal rated at 50 ppm. Two such machines drifting in opposite directions move apart at 100 ppm."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "64 s", "value": 6.4 }, { "label": "1 hour", "value": 360 }, { "label": "1 day", "value": 8640 }], "lit": ["64 s"], "kicker": "Gap between two clocks, ms (100 ppm apart)" } },
+      "math": { "lines": ["drift = rate × elapsed time", "one clock, 1 hour: 50 × 10⁻⁶ × 3,600 s = 0.18 s", "two clocks apart: 100 × 10⁻⁶ × 3,600 s = 0.36 s = 360 ms", "one day: 100 × 10⁻⁶ × 86,400 s = 8.64 s", "corrected every 64 s: 100 × 10⁻⁶ × 64 s = 0.0064 s = 6.4 ms", "the 40 ms skew above is 0.04 ÷ 0.0001 = 400 s of drift"] }
+    },
+    {
+      "title": "Counting a Lamport trace",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Follow three machines. A does one event and sends; B receives, works and sends to C; C has already done two events of its own.",
+        "Each line applies the rule exactly. The final numbers respect every cause, whatever the wall clocks said."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A: 1", "A: 2 send", "B: 3 recv", "B: 4 send", "C: 1", "C: 2", "C: 5 recv"], "lit": [1, 3, 6], "kicker": "Every receive jumps past its send" } },
+      "math": { "lines": ["A event: 0 + 1 = 1", "A sends: 1 + 1 = 2, message carries 2", "B receives: max(0, 2) + 1 = 3", "B sends: 3 + 1 = 4, message carries 4", "C local events: 1, then 2", "C receives: max(2, 4) + 1 = 5", "check: 2 < 3 < 4 < 5 along the chain of causes"] },
+      "code": { "lines": ["wall clock: can jump (NTP), drift, differ per machine", "lamport(event): t = max(t, received) + 1", "order by (t, node id) — consistent, not 'real' time"], "lit": [2, 3] }
+    },
+    {
+      "title": "Order without trusting the time",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Wall clocks are like friends' watches: they drift by parts per million, and NTP can yank them back, so their stamps can put a later write first. A Lamport clock counts events instead and jumps past every message it receives, so a cause always gets a smaller number than its effect; ties break on node id. Replicated databases, event logs and chat use this, and vector clocks extend it in Dynamo-style stores.",
+        "Next: if you cannot trust the clock, how do you tell that a quiet machine has actually failed? That is detecting a failed machine."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "2", "3", "4", "5"], "lit": [0, 1, 2, 3, 4], "kicker": "Logical time respects causality" } }
+    }
+  ]
+}

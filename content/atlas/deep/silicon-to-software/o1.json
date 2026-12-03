@@ -1,0 +1,147 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "o1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a1", "silicon-to-software/a3", "silicon-to-software/d2"],
+  "steps": [
+    {
+      "title": "One cook, many orders",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a processor follows one instruction at a time, and that a waiting line is a queue. Now picture one cook in a busy kitchen.",
+        "Five orders arrive: soup, toast, pasta, salad and cake. The cook cannot make them all at the same instant.",
+        "So she works on the soup for a minute, then the toast, then the pasta, round and round. Every customer sees their food moving along."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["soup", "toast", "pasta", "salad", "cake"], "lit": [0], "kicker": "One cook, five orders waiting their turn" } }
+    },
+    {
+      "title": "A bookmark before switching",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Before leaving the soup, the cook writes a sticky note: stirred twice, add salt next. She sticks it on the pot.",
+        "When the soup's turn comes back, she reads the note and carries on exactly where she stopped. Nothing is forgotten, and nothing is done twice."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "soup", "label": "soup: paused", "col": 0, "row": 1 }, { "id": "note", "label": "note: add salt next", "col": 2, "row": 0 }, { "id": "toast", "label": "toast: cooking", "col": 4, "row": 1 }], "edges": [["soup", "note", "write"], ["soup", "toast", "switch"]], "lit": ["note", "toast"], "kicker": "Save your place, then switch" } }
+    },
+    {
+      "title": "A timer and a manager",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A kitchen timer rings every minute, so no order can hog the cook. When it rings, a manager chooses the next order.",
+        "Orders waiting for the oven to heat do not need the cook, so they wait aside. The manager picks the ready order that has had the least cooking so far."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "soup", "value": 6 }, { "label": "toast", "value": 3 }, { "label": "pasta", "value": 5 }, { "label": "cake", "value": 1 }], "lit": ["cake"], "kicker": "Minutes of cooking so far · least goes next" } }
+    },
+    {
+      "title": "Ask at the window",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The knives, the oven and the fridge belong to the manager. An order cannot grab them; it must ask at a little window.",
+        "The manager checks the request is allowed, does the job, and hands back the result. That keeps one order from spoiling another."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "o1", "label": "soup", "col": 0, "row": 0 }, { "id": "o2", "label": "toast", "col": 2, "row": 0 }, { "id": "o3", "label": "cake", "col": 4, "row": 0 }, { "id": "m", "label": "manager's window", "col": 2, "row": 1 }, { "id": "oven", "label": "oven", "col": 0, "row": 3 }, { "id": "fridge", "label": "fridge", "col": 2, "row": 3 }, { "id": "knife", "label": "knives", "col": 4, "row": 3 }], "edges": [["o1", "m", "please"], ["o2", "m"], ["o3", "m"], ["m", "oven"], ["m", "fridge"], ["m", "knife"]], "lit": ["m", "o1>m"], "kicker": "Orders ask; the manager touches the tools" } }
+    },
+    {
+      "title": "Everyone's page 1",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Each order gets its own notebook with pages numbered 1, 2, 3. Every order thinks its notes start on page 1.",
+        "A lookup sheet says where each page really sits on the one big shelf. Soup's page 1 is on shelf spot 7; toast's page 1 is on spot 2.",
+        "When the shelf is full, old pages go to the basement. Fetching one back is very slow."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pa", "label": "soup page 1", "col": 0, "row": 0 }, { "id": "pb", "label": "toast page 1", "col": 0, "row": 2 }, { "id": "sheet", "label": "lookup sheet", "col": 2, "row": 1 }, { "id": "s7", "label": "shelf spot 7", "col": 4, "row": 0 }, { "id": "s2", "label": "shelf spot 2", "col": 4, "row": 2 }, { "id": "base", "label": "basement (slow)", "col": 2, "row": 3 }], "edges": [["pa", "sheet"], ["pb", "sheet"], ["sheet", "s7", "soup"], ["sheet", "s2", "toast"], ["sheet", "base", "old pages"]], "lit": ["sheet", "sheet>s7", "sheet>s2"], "kicker": "Same page number, different real spot" } }
+    },
+    {
+      "title": "Processes, threads, the kernel and system calls",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each order is a process: a running program with its own memory and open files. Inside it, a thread is one line of instructions being followed, and a process can have many threads, which share its memory. A laptop with 8 cores is often running hundreds of processes.",
+        "The manager is the kernel, the core of the operating system, which owns the hardware. Programs cannot touch the disk or network directly; they ask the kernel with a system call (the window), such as open, read or write. The CPU enforces this with a privileged kernel mode that ordinary programs cannot enter."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "app1", "label": "browser", "col": 0, "row": 0 }, { "id": "app2", "label": "music", "col": 2, "row": 0 }, { "id": "app3", "label": "editor", "col": 4, "row": 0 }, { "id": "k", "label": "kernel", "col": 2, "row": 1 }, { "id": "cpu", "label": "CPU cores", "col": 0, "row": 3 }, { "id": "ram", "label": "memory", "col": 2, "row": 3 }, { "id": "disk", "label": "disk", "col": 4, "row": 3, "kind": "store" }], "edges": [["app1", "k", "syscall"], ["app2", "k"], ["app3", "k"], ["k", "cpu"], ["k", "ram"], ["k", "disk"]], "lit": ["k", "app1>k"], "kicker": "Programs ask; the kernel controls the hardware" } }
+    },
+    {
+      "title": "The context switch",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The kitchen timer is a hardware timer interrupt. Every few milliseconds it stops whatever is running and hands control to the kernel.",
+        "The sticky note is the thread's registers, its exact place in the work. The kernel saves them, loads another thread's registers and page table, and returns. This context switch happens thousands of times a second, so each program seems to run all the time, though each core runs only one thread at any instant."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["browser", "music", "editor", "backup", "chat"], "lit": [0], "kicker": "The ready queue · waiting for a core" } },
+      "code": { "lines": ["1. a timer interrupt fires every few milliseconds", "2. the kernel saves the running thread's registers", "3. the scheduler picks the next ready thread", "4. the kernel loads its registers and page table"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "The scheduler",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The manager choosing the next order is the scheduler, the part of the kernel that picks the next thread. Threads waiting for a key press or a disk read sleep and use no CPU time; only ready ones compete.",
+        "Linux's Completely Fair Scheduler (2007) gave each core to the ready thread with the least weighted CPU time so far, kept in a red-black tree so the smallest is found fast. Busy jobs share fairly, and a thread that just woke up because you typed a key runs quickly. Linux 6.6 (2023) replaced it with EEVDF, which keeps the same fairness goal."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "browser", "value": 40 }, { "label": "music", "value": 6 }, { "label": "editor", "value": 3 }, { "label": "backup", "value": 55 }, { "label": "chat", "value": 9 }], "lit": ["editor"], "kicker": "CPU time so far (ms) · least runs next" } },
+      "code": { "lines": ["ready = threads not waiting on input or disk", "next  = the ready thread with the least CPU time", "run next until the timer fires or it sleeps"], "lit": [2] }
+    },
+    {
+      "title": "Virtual memory and page faults",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The private notebook is virtual memory: each process sees its own addresses starting near zero. The CPU's memory management unit translates every address, page by page (usually 4 KB at a time), using a page table the kernel sets up: the lookup sheet. A small cache of recent translations, the TLB, keeps this fast. Manchester's Atlas computer (1962) was the first to do it.",
+        "So two programs can both use address 4096 and land in different places in real memory, and neither can read the other's data. The basement is swap on disk: touching a page there causes a page fault, and the program pauses while the kernel reads it back. If the working set does not fit in RAM, the machine spends its time swapping and crawls; this is thrashing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pa", "label": "browser page 1", "col": 0, "row": 0 }, { "id": "pb", "label": "editor page 1", "col": 0, "row": 2 }, { "id": "mmu", "label": "page tables", "col": 2, "row": 1 }, { "id": "f7", "label": "RAM frame 7", "col": 4, "row": 0 }, { "id": "f2", "label": "RAM frame 2", "col": 4, "row": 2 }, { "id": "swap", "label": "swap on disk", "col": 2, "row": 3, "kind": "store" }], "edges": [["pa", "mmu"], ["pb", "mmu"], ["mmu", "f7", "browser"], ["mmu", "f2", "editor"], ["mmu", "swap", "page fault"]], "lit": ["mmu", "mmu>f7", "mmu>f2"], "kicker": "Same address, different real place" } },
+      "code": { "lines": ["5. each memory access: virtual page → physical frame", "6. page not in RAM → page fault → kernel fetches it"], "lit": [1, 2] },
+      "callout": { "kicker": "THE CATCH", "text": "Virtual memory makes memory look bigger than it is, but pages on disk are far slower than pages in RAM." }
+    },
+    {
+      "title": "Sharing the time",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Suppose the timer gives each thread a 4 ms slice, five threads are ready, and a context switch costs about 5 µs.",
+        "Each thread gets a fifth of the core, waits at most 16 ms for its next turn, and switching wastes only about a tenth of a percent."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "useful work (µs)", "value": 4000 }, { "label": "switch cost (µs)", "value": 5 }], "lit": ["switch cost (µs)"], "kicker": "One slice: work vs switching" } },
+      "math": { "lines": ["share of the core = 1 ÷ 5 = 20 %", "longest wait = 4 other threads × 4 ms = 16 ms", "switches per second = 1,000 ms ÷ 4 ms = 250", "overhead = 5 µs ÷ (4,000 µs + 5 µs) ≈ 0.12 %"] }
+    },
+    {
+      "title": "Turning an address into a page",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With 4 KB pages, an address splits into a page number and an offset inside that page. Only the page number is looked up; the offset is kept as it is.",
+        "A 32-bit address space has 2³² bytes, which is 4 GiB, cut into about a million pages."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["page 0", "page 1", "page 2", "page 3", "page 4", "page 5"], "lit": [4], "kicker": "Address 20,000 lands in page 4" } },
+      "math": { "lines": ["page size = 4 KB = 2¹² = 4,096 bytes", "address 20,000 ÷ 4,096 = 4 remainder 3,616", "4 × 4,096 = 16,384;  20,000 − 16,384 = 3,616", "→ page 4, offset 3,616", "32-bit space = 2³² = 4,294,967,296 bytes = 4 GiB", "pages = 2³² ÷ 2¹² = 2²⁰ = 1,048,576"] }
+    },
+    {
+      "title": "What page faults cost",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A RAM read takes about 0.1 µs (100 ns); fetching a page from even a fast SSD takes tens of microseconds, hundreds of times longer. Say a fault costs 50 µs.",
+        "Average the two by how often faults happen. One fault in a thousand accesses already makes memory 1.5 times slower; one in a hundred makes it 6 times slower."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no faults (ns)", "value": 100 }, { "label": "1 in 1,000 (ns)", "value": 149.9 }, { "label": "1 in 100 (ns)", "value": 599 }], "lit": ["1 in 100 (ns)"], "kicker": "Average access time" } },
+      "math": { "lines": ["average = (1 − p) × 100 ns + p × 50,000 ns", "p = 0.001: 0.999 × 100 + 0.001 × 50,000 = 99.9 + 50 = 149.9 ns", "p = 0.01:  0.99 × 100 + 0.01 × 50,000 = 99 + 500 = 599 ns", "599 ÷ 100 ≈ 6 × slower than RAM alone"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "One cook juggling orders is one CPU core running processes: a timer interrupt stops each thread, the kernel saves its registers like a sticky note, and the scheduler picks the ready thread with the least time so far. Programs ask the kernel for hardware through system calls, as orders ask at the manager's window. Virtual memory gives every process its own page 1, translated through page tables, and pages pushed out to swap make page faults that can slow everything down.",
+        "Next you will see how data outlives a process: files and file systems, which keep it safe on disk even through a crash."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "proc", "label": "process + threads", "col": 0, "row": 1 }, { "id": "sched", "label": "scheduler", "col": 1, "row": 0 }, { "id": "sys", "label": "system calls", "col": 2, "row": 1 }, { "id": "vm", "label": "virtual memory", "col": 1, "row": 2 }, { "id": "k", "label": "kernel", "col": 3, "row": 1 }, { "id": "next", "label": "next: file systems", "col": 4, "row": 3 }], "edges": [["proc", "sched"], ["proc", "sys"], ["proc", "vm"], ["sys", "k"], ["sched", "k"], ["vm", "k"], ["k", "next"]], "lit": ["next"], "kicker": "One kernel sharing one machine" } }
+    }
+  ]
+}

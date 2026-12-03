@@ -1,0 +1,115 @@
+{
+  "course": "operational-excellence",
+  "lesson": "on-call-that-lasts",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/running-an-incident", "operational-excellence/alerts-that-matter"],
+  "steps": [
+    {
+      "title": "The same person, every night",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that when a service breaks, someone has to answer the alarm and lead the fix. Now ask: who answers it, night after night?",
+        "Picture a family dog that needs letting out at 3 a.m. If the same child gets up every single night, they are soon exhausted and grumpy.",
+        "Teams do this too. The person who knows the system best gets every call, burns out within months, and then nobody knows the system."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Ana", "Ana", "Ana", "Ana", "Ana", "Ana", "Ana"], "lit": [0, 1, 2, 3, 4, 5, 6], "kicker": "Every night, the same person" } }
+    },
+    {
+      "title": "Take turns, like a chore wheel",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A chore wheel on the fridge fixes it. Each week the wheel turns, and a different person gets the night job.",
+        "Now everyone learns how to let the dog out. Nobody carries the job alone, and everyone gets long stretches of proper sleep."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Ana", "Ben", "Cy", "Dee", "Eli", "Fay"], "lit": [0], "kicker": "This week: Ana, then the wheel turns" } }
+    },
+    {
+      "title": "A buddy behind you, and a note for the next one",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Give the person on duty a backup buddy. If they sleep through the alarm or get stuck, the buddy steps in.",
+        "When the week ends, they leave a short note for the next person. It says what was wobbly this week and what changed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "al", "label": "alarm", "col": 0, "row": 1 }, { "id": "p", "label": "on duty: Ana", "col": 2, "row": 1 }, { "id": "s", "label": "buddy: Ben", "col": 2, "row": 3 }, { "id": "n", "label": "note for next week", "col": 4, "row": 1 }], "edges": [["al", "p", "first"], ["p", "s", "no answer?"], ["p", "n", "hand-off"]], "lit": ["p", "s"], "kicker": "A first helper, a backup, and a note" } }
+    },
+    {
+      "title": "Every wake-up fixes something",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "If a squeaky gate wakes you every night, you oil the gate. You do not just keep getting up.",
+        "After each call, fix what caused it, or fix the alarm if it rang for nothing. Count the calls each shift. If there are too many, fixing comes before building new things."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "A rotation spreads the pain, but only fixing the causes shrinks it." },
+      "scene": { "primitive": "queue", "state": { "items": ["call → fix cause", "call → tune alarm", "quiet", "quiet"], "lit": [2, 3], "kicker": "Fewer calls each week" } }
+    },
+    {
+      "title": "The real names: primary, secondary, hand-off",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The night job is being on call: carrying a pager (today, a phone app) and answering pages within an agreed time. The chore wheel is the rotation, often a week each; the person on duty is the primary and the buddy is the secondary.",
+        "The note is the hand-off: open incidents, flaky alerts, risky changes this week. Healthy SRE and platform teams also pay for on-call time or give time off for it, and run blameless reviews of every serious page."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["week", "prim", "sec"], ["1", "Ana", "Ben"], ["2", "Ben", "Cy"], ["3", "Cy", "Dee"], ["4", "Dee", "Eli"], ["5", "Eli", "Fay"], ["6", "Fay", "Ana"]], "lit": [[1, 1], [1, 2]], "kicker": "This week: Ana (Ben backs up)" } },
+      "code": { "lines": ["rotation: a week each, a secondary behind the primary", "hand-off notes: what's flaky, what changed", "after each page: fix the cause or the alert", "budget: if pages > 2 a shift, stop features, fix reliability"], "lit": [1, 2] }
+    },
+    {
+      "title": "Google's limits on toil and pages",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Google's Site Reliability Engineering book (2016) sets hard limits. Repetitive manual operations work, which it calls toil, is capped at 50 % of an engineer's time; the rest goes to engineering that removes toil.",
+        "It also caps on-call at about 25 % of an engineer's time. And because handling one incident properly, including the postmortem and follow-up fixes, takes about 6 hours on average, it allows at most 2 incidents per 12-hour shift.",
+        "That is the feedback loop: counting pages per shift turns on-call pain into prioritised engineering work."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "toil cap %", "value": 50 }, { "label": "on-call cap %", "value": 25 }, { "label": "incidents per 12 h", "value": 2 }], "lit": ["incidents per 12 h"], "kicker": "Limits from the Google SRE book" } },
+      "code": { "lines": ["rotation: a week each, a secondary behind the primary", "hand-off notes: what's flaky, what changed", "after each page: fix the cause or the alert", "budget: if pages > 2 a shift, stop features, fix reliability"], "lit": [3, 4] }
+    },
+    {
+      "title": "Pages per person: one hero versus a rotation",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A rotation does not change how many pages the team gets. It changes how many land on each person.",
+        "Take an example team that gets 14 pages a week, shared by 6 people taking turns as primary."
+      ],
+      "math": { "lines": ["Pages a year: 14 × 52 = 728 (example rate)", "One hero: 728 pages a year, all on one person", "Rotation of 6: 728 ÷ 6 ≈ 121.3 pages per person a year", "Weeks on primary each: 52 ÷ 6 ≈ 8.7 weeks a year", "Share of weeks free of primary duty: 5 ÷ 6 ≈ 83 %"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one hero", "value": 728 }, { "label": "each of 6", "value": 121.3 }], "lit": ["each of 6"], "kicker": "Pages per person per year (example)" } }
+    },
+    {
+      "title": "How big must the team be?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each week needs two people on call: a primary and a secondary. To keep each person at or under 25 % of weeks, divide the two slots among enough people.",
+        "This is why the SRE book's minimum for a single-site week-long rotation is eight engineers."
+      ],
+      "math": { "lines": ["Share of weeks on call per person = 2 ÷ N", "Need 2 ÷ N ≤ 0.25", "So N ≥ 2 ÷ 0.25 = 8 engineers", "With 6 people: 2 ÷ 6 ≈ 33 % of weeks on call, over the limit", "With 8 people: 2 ÷ 8 = 25 %, exactly at the limit"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "4 people", "value": 50 }, { "label": "6 people", "value": 33 }, { "label": "8 people", "value": 25 }], "lit": ["8 people"], "kicker": "% of weeks each person is on call" } }
+    },
+    {
+      "title": "When the budget says stop",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Turn the 2-per-shift limit into a check you run every week. Here is an example week with two 12-hour shifts a day."
+      ],
+      "math": { "lines": ["Shifts in a week: 7 × 2 = 14", "Budget: 14 × 2 = 28 incidents at most", "Hours that budget implies: 28 × 6 = 168 hours of incident work", "Example week: 3 pages in every shift → 14 × 3 = 42 pages", "42 > 28, so stop new features and fix reliability", "Over budget by 42 − 28 = 14 pages, which is 14 ÷ 28 = 50 %"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "budget", "value": 28 }, { "label": "this week", "value": 42 }], "lit": ["this week"], "kicker": "Over budget: reliability work comes first" } }
+    },
+    {
+      "title": "Putting it back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "On call that lasts is the chore wheel with a buddy: a weekly rotation with a primary and a secondary, a hand-off note each week, and paid or given-back time. The rotation spreads the pages so each person carries about one share, the 25 % rule says how big the team must be, and the budget of 2 incidents per 12-hour shift says when reliability work must beat new features. Every page should fix a cause or an alert, so the wheel gets quieter.",
+        "The person who wakes at 2 a.m. may never have touched the broken part. Next: runbooks, the written steps that tell them exactly what to do."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "rotation", "col": 0, "row": 1 }, { "id": "p", "label": "primary + secondary", "col": 1, "row": 1 }, { "id": "pg", "label": "page", "col": 2, "row": 1 }, { "id": "f", "label": "fix cause or alert", "col": 3, "row": 1 }, { "id": "b", "label": "pages per shift ≤ 2", "col": 4, "row": 1 }, { "id": "rb", "label": "next: runbooks", "col": 2, "row": 3 }], "edges": [["r", "p"], ["p", "pg"], ["pg", "f"], ["f", "b", "count"], ["pg", "rb", "what to do?"]], "lit": ["f", "b"], "kicker": "Spread it, count it, shrink it" } }
+    }
+  ]
+}

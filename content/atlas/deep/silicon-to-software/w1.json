@@ -1,0 +1,125 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "w1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/d5", "silicon-to-software/o1", "silicon-to-software/o4"],
+  "steps": [
+    {
+      "title": "A puzzle sent by postcards",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know places joined by roads make a map, and one computer runs many programs at once. Now we send something between computers far apart.",
+        "Imagine mailing a big jigsaw puzzle to a friend overseas. It is too big for one envelope, so you post each piece on its own postcard.",
+        "You number every card, so your friend can rebuild the picture even if cards arrive mixed up."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["card 1", "card 2", "card 3", "card 4", "card 5"], "lit": [0, 1, 2, 3, 4], "kicker": "One picture, many small numbered cards" } }
+    },
+    {
+      "title": "A street address and a flat number",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Each card needs your friend's address, so it reaches the right building. It also needs your address, so replies can come back.",
+        "A big building holds many flats. The flat number says which person inside the building should get the card."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "card", "label": "postcard", "col": 0, "row": 1 }, { "id": "bld", "label": "street address", "col": 2, "row": 0 }, { "id": "flat", "label": "flat number", "col": 2, "row": 2 }, { "id": "who", "label": "the right person", "col": 4, "row": 1 }], "edges": [["card", "bld", "which building"], ["card", "flat", "which flat"], ["bld", "who"], ["flat", "who"]], "lit": ["bld", "flat"], "kicker": "Building first, then the flat" } }
+    },
+    {
+      "title": "Post offices pass it along",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "No single postman walks all the way. Your local post office reads the address and sends the card to the next office closer to it.",
+        "That office does the same, and so on, office after office. Two cards may travel different ways and arrive in a different order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "p1", "label": "local post office", "col": 1, "row": 1 }, { "id": "p2", "label": "city office", "col": 2, "row": 0 }, { "id": "p3", "label": "other city office", "col": 2, "row": 2 }, { "id": "p4", "label": "far office", "col": 3, "row": 1 }, { "id": "fr", "label": "friend", "col": 4, "row": 1 }], "edges": [["you", "p1"], ["p1", "p2"], ["p1", "p3"], ["p2", "p4"], ["p3", "p4"], ["p4", "fr"]], "lit": ["you>p1", "p1>p2", "p2>p4", "p4>fr"], "kicker": "Each office sends it one step closer" } }
+    },
+    {
+      "title": "Got-it notes, or just keep talking",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Some cards get lost. For the puzzle, your friend sends back a note: got 1, 2 and 4. You see 3 is missing and post it again.",
+        "A phone call works differently. If a word drops out, going back for it would make everyone wait, so you just keep talking."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["card 1 ✓", "card 2 ✓", "card 3 lost", "card 4 ✓", "card 3 again"], "lit": [2, 4], "kicker": "The gap is noticed and refilled" } }
+    },
+    {
+      "title": "A wide pipe or a short pipe",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Think of water in a garden hose. A wider hose fills a bucket faster, because more water flows each second.",
+        "But a longer hose still takes time before the first drop comes out. Wide and short are two different things."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "how wide: amount", "value": 4 }, { "label": "how long: wait", "value": 2 }], "lit": ["how long: wait"], "kicker": "Width and length are different" } },
+      "callout": { "kicker": "THE CATCH", "text": "A faster connection makes big downloads quicker, but cannot make the first byte arrive sooner than the speed of light allows." }
+    },
+    {
+      "title": "Packets, IP addresses and ports",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The postcards are packets of up to about 1,500 bytes, each carrying the source and destination addresses. This is packet switching: no wire is reserved for you; packets share every link with everyone else's. Paul Baran and Donald Davies proposed it independently in the 1960s.",
+        "The street address is an IP address. Every device on the internet has one: an IPv4 address is 32 bits written as four numbers from 0 to 255, like 198.51.100.7 (IPv6 addresses are 128 bits). The flat number is a port (0 to 65,535), which picks the program on that machine: 443 is the usual one for secure websites."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your laptop", "col": 0, "row": 1 }, { "id": "home", "label": "home router", "col": 1, "row": 1 }, { "id": "isp", "label": "ISP router", "col": 2, "row": 0 }, { "id": "r2", "label": "backbone", "col": 3, "row": 0 }, { "id": "r3", "label": "backbone", "col": 2, "row": 2 }, { "id": "srv", "label": "server", "col": 4, "row": 1 }], "edges": [["you", "home"], ["home", "isp"], ["isp", "r2"], ["isp", "r3"], ["r2", "srv"], ["r3", "srv"]], "lit": ["you", "srv"], "kicker": "Two addresses, many networks between" } },
+      "code": { "lines": ["1. split the data into packets (about 1,500 bytes each)", "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443", "3. each router reads the address and picks the next hop", "4. TCP: number, acknowledge and resend lost packets", "5. UDP: just send; late data is skipped", "6. put the pieces back in order at the far end"], "lit": [1, 2] }
+    },
+    {
+      "title": "Routers and switches",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The post offices are routers. Your laptop in London sends a photo to a server in Sydney; each router reads a packet's destination and forwards it one hop closer using its routing table.",
+        "A switch, by contrast, only moves packets between devices on the same local network, like the sorting shelf inside one building. Packets may take different routes and arrive out of order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your laptop", "col": 0, "row": 1 }, { "id": "home", "label": "home router", "col": 1, "row": 1 }, { "id": "isp", "label": "ISP router", "col": 2, "row": 0 }, { "id": "r2", "label": "backbone", "col": 3, "row": 0 }, { "id": "r3", "label": "backbone", "col": 2, "row": 2 }, { "id": "srv", "label": "server", "col": 4, "row": 1 }], "edges": [["you", "home"], ["home", "isp"], ["isp", "r2"], ["isp", "r3"], ["r2", "srv"], ["r3", "srv"]], "lit": ["you>home", "home>isp", "isp>r2", "r2>srv"], "kicker": "Each router chooses the next hop" } },
+      "code": { "lines": ["1. split the data into packets (about 1,500 bytes each)", "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443", "3. each router reads the address and picks the next hop", "4. TCP: number, acknowledge and resend lost packets", "5. UDP: just send; late data is skipped", "6. put the pieces back in order at the far end"], "lit": [3] }
+    },
+    {
+      "title": "TCP and UDP",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "IP itself is best effort: packets can be lost, duplicated or reordered. The got-it notes are TCP: it numbers the bytes, the receiver acknowledges them, lost ones are resent, and the sender slows down when the network is congested. The web, email and file downloads use TCP. Vint Cerf and Bob Kahn described TCP/IP in 1974, and ARPANET switched to it on 1 January 1983.",
+        "The phone call is UDP: it just sends each packet and hopes. Video calls, online games and DNS use it, because a late packet is useless and waiting for a resend would cause a freeze."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["pkt 1 ✓", "pkt 2 ✓", "pkt 3 lost", "pkt 4 ✓", "pkt 3 resent"], "lit": [2, 4], "kicker": "TCP: the gap is noticed and refilled" } },
+      "code": { "lines": ["1. split the data into packets (about 1,500 bytes each)", "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443", "3. each router reads the address and picks the next hop", "4. TCP: number, acknowledge and resend lost packets", "5. UDP: just send; late data is skipped", "6. put the pieces back in order at the far end"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "How many addresses, ports and packets?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An address of n bits gives 2ⁿ possible addresses, the same doubling as with light switches. 32 bits run out at about 4.3 billion, fewer than the people and devices on Earth, which is why IPv6 uses 128 bits.",
+        "A 3 MB photo split into packets: each 1,500-byte packet spends about 40 bytes on IPv4 and TCP headers, leaving 1,460 bytes of photo."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ports 2¹⁶", "value": 65536 }, { "label": "packets for 3 MB", "value": 2055 }], "lit": ["packets for 3 MB"], "kicker": "Counting with powers of two" } },
+      "math": { "lines": ["IPv4: 2³² = 4,294,967,296 ≈ 4.3 billion addresses", "IPv6: 2¹²⁸ ≈ 3.4 × 10³⁸ addresses", "ports: 2¹⁶ = 65,536 values, numbered 0 to 65,535", "photo payload per packet: 1,500 − 40 = 1,460 bytes", "3,000,000 ÷ 1,460 ≈ 2,054.8 → 2,055 packets"] }
+    },
+    {
+      "title": "Bandwidth versus latency, London to Sydney",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Bandwidth is how much data per second a link carries, the width of the pipe. Latency is how long one bit takes to arrive, the length of the pipe.",
+        "Light in glass fibre travels about 200,000 km per second, and London to Sydney is about 17,000 km in a straight line, longer by cable. So the first byte takes at least about 85 ms one way, however fast your plan is; real round trips are typically about 250 ms."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "light one way, ms", "value": 85 }, { "label": "light round trip, ms", "value": 170 }, { "label": "typical round trip, ms", "value": 250 }, { "label": "3 MB at 100 Mbit/s, ms", "value": 240 }], "lit": ["light one way, ms"], "kicker": "Bandwidth is not latency" } },
+      "math": { "lines": ["latency ≥ distance ÷ speed = 17,000 km ÷ 200,000 km/s", "= 0.085 s = 85 ms one way, 170 ms there and back", "3 MB = 3,000,000 × 8 = 24,000,000 bits = 24 Mbit", "at 100 Mbit/s: 24 ÷ 100 = 0.24 s = 240 ms", "total ≈ 85 ms + 240 ms = 325 ms (ignoring TCP's set-up and acks)", "at 1,000 Mbit/s: 24 ms + 85 ms = 109 ms: the 85 ms never shrinks"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Your photo becomes numbered postcards: packets stamped with IP addresses (the building) and ports (the flat). Routers, like post offices, forward each one a hop closer, and switches move them within a local network. TCP adds the got-it notes for reliable, ordered delivery, while UDP trades that for speed like a phone call; bandwidth is how much flows, latency is how long the first bit waits.",
+        "Next you will see how a name like a website's becomes an IP address, and how HTTP and TLS carry a web page safely: DNS, HTTP and TLS."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pk", "label": "packets", "col": 0, "row": 1 }, { "id": "ip", "label": "IP + port", "col": 1, "row": 0 }, { "id": "rt", "label": "routers, hop by hop", "col": 2, "row": 1 }, { "id": "tcp", "label": "TCP or UDP", "col": 3, "row": 2 }, { "id": "next", "label": "next: DNS, HTTP, TLS", "col": 4, "row": 1 }], "edges": [["pk", "ip"], ["ip", "rt"], ["rt", "tcp"], ["tcp", "next"]], "lit": ["next"], "kicker": "Packets, addresses, routes" } }
+    }
+  ]
+}

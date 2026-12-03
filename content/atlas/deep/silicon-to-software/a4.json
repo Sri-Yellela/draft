@@ -1,0 +1,146 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "a4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a2", "silicon-to-software/a3", "silicon-to-software/f1"],
+  "steps": [
+    {
+      "title": "A town in one building",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a processor is a fast worker and a GPU is a whole school of simple ones. Now put every worker a computer needs into one building.",
+        "An older computer was like a town: the thinking part, the picture part and the internet part each sat in their own house, joined by roads.",
+        "A phone has no room for a town and only a small battery. So almost everything is built as rooms inside one building."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU chip", "col": 0, "row": 0 }, { "id": "gpu", "label": "graphics card", "col": 2, "row": 0 }, { "id": "net", "label": "network chip", "col": 4, "row": 0 }, { "id": "board", "label": "roads on the board", "col": 2, "row": 2 }], "edges": [["cpu", "board"], ["gpu", "board"], ["net", "board"]], "lit": ["board"], "kicker": "The old way: a town of chips" } }
+    },
+    {
+      "title": "Rooms with one job each",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Inside the building, each room does one kind of job. One room thinks, one draws pictures, one cleans up camera photos, one talks to the phone mast.",
+        "All the rooms share one big kitchen where the food is kept. Nobody has to carry food from house to house any more."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "think", "label": "thinking room", "col": 0, "row": 0 }, { "id": "draw", "label": "drawing room", "col": 2, "row": 0 }, { "id": "cam", "label": "camera room", "col": 4, "row": 0 }, { "id": "kitchen", "label": "one shared kitchen", "col": 2, "row": 2 }], "edges": [["think", "kitchen"], ["draw", "kitchen"], ["cam", "kitchen"]], "lit": ["kitchen"], "kicker": "Many rooms, one kitchen" } }
+    },
+    {
+      "title": "Sprinters and walkers",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "You do not sprint to the letterbox. Sprinting is fast but leaves you tired and hungry.",
+        "So the building keeps two kinds of worker. Sprinters wake up for a big rush, and calm walkers handle the small jobs all day on very little food."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "boss", "label": "the manager", "col": 2, "row": 0 }, { "id": "mail", "label": "check the post", "col": 0, "row": 1 }, { "id": "rush", "label": "open a big game", "col": 4, "row": 1 }, { "id": "walk", "label": "walkers", "col": 0, "row": 3 }, { "id": "sprint", "label": "sprinters", "col": 4, "row": 3 }], "edges": [["boss", "mail"], ["boss", "rush"], ["mail", "walk", "small job"], ["rush", "sprint", "big rush"]], "lit": ["mail>walk", "rush>sprint"], "kicker": "Each job to the right worker" } }
+    },
+    {
+      "title": "A tool made for one job",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A garlic press crushes garlic far faster than a knife. But you cannot slice bread with it.",
+        "Some rooms are like that press. One room does nothing but multiply and add, over and over, so it is amazing at that one job and useless for anything else."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"]], "lit": [[0, 0], [1, 1], [2, 2], [3, 3]], "kicker": "A room full of multiply-add tools" } }
+    },
+    {
+      "title": "Small biscuits beat one giant one",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Imagine baking on a tray where a few crumbs of grit land at random. A giant biscuit is likely to catch one, and the whole thing goes in the bin.",
+        "Bake many small biscuits instead and only the few with grit are lost. Then you can glue good small ones together into one big treat."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["ok", "ok", "grit", "ok"], ["ok", "ok", "ok", "ok"], ["ok", "grit", "ok", "ok"]], "lit": [[0, 2], [2, 1]], "kicker": "Two bad pieces, ten good ones" } }
+    },
+    {
+      "title": "The real name: system on a chip",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The building is a system on a chip, or SoC. A typical phone or laptop SoC holds CPU cores, a GPU, a neural engine (an NPU, for AI maths), an image signal processor for the camera, video encoders, memory controllers and, in many phones, the cellular modem.",
+        "The shared kitchen is unified memory. Apple's M1 (2020), with about 16 billion transistors, lets CPU and GPU share one pool of RAM, so a photo never has to be copied from one to the other."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "performance cores", "col": 0, "row": 0 }, { "id": "e", "label": "efficiency cores", "col": 1, "row": 1 }, { "id": "gpu", "label": "GPU", "col": 2, "row": 0 }, { "id": "npu", "label": "neural engine", "col": 3, "row": 1 }, { "id": "isp", "label": "image processor", "col": 4, "row": 0 }, { "id": "mc", "label": "memory controller", "col": 2, "row": 2 }, { "id": "ram", "label": "shared RAM", "col": 2, "row": 3 }], "edges": [["p", "mc"], ["e", "mc"], ["gpu", "mc"], ["npu", "mc"], ["isp", "mc"], ["mc", "ram"]], "lit": ["mc", "ram", "mc>ram"], "kicker": "One die, one memory pool" } },
+      "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [1, 2, 3, 5] }
+    },
+    {
+      "title": "Performance and efficiency cores",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The sprinters are performance cores: big and fast, but they burn a lot of power. The walkers are efficiency cores: small and slower, doing light work on a fraction of the energy. The M1 has four of each.",
+        "Most of the time a phone is checking mail or playing music, so the operating system's scheduler, the manager, keeps that on efficiency cores and wakes the performance cores only when you open an app or a page loads."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "os", "label": "OS scheduler", "col": 2, "row": 0 }, { "id": "mail", "label": "mail sync", "col": 0, "row": 1 }, { "id": "app", "label": "app launch", "col": 4, "row": 1 }, { "id": "e", "label": "efficiency cores", "col": 0, "row": 3 }, { "id": "p", "label": "performance cores", "col": 4, "row": 3 }], "edges": [["os", "mail"], ["os", "app"], ["mail", "e", "light work"], ["app", "p", "burst"]], "lit": ["mail>e", "app>p"], "kicker": "Each task on the right core" } },
+      "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [4] }
+    },
+    {
+      "title": "NPUs and TPUs: silicon built for AI",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The garlic press is an accelerator. AI is mostly multiply-and-add on huge grids of numbers, and it works fine with small 8-bit numbers instead of 64-bit ones. An NPU in a phone, or a TPU in Google's data centres, is a grid of tiny multiply-add units and little else.",
+        "Google's first TPU, in its data centres from 2015, had a 256 × 256 grid of 8-bit multiply-add units working in step, against a handful per cycle in a CPU core, so it did far more AI work per watt."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 2], [3, 3]], "kicker": "A grid of multiply-add units" } },
+      "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [2, 6] }
+    },
+    {
+      "title": "Chiplets",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The grit is the random defects on every silicon wafer: the bigger one chip (a die) is, the more likely it hits one and is thrown away.",
+        "The small biscuits are chiplets: a design split into several smaller dies joined inside one package. AMD's Ryzen and EPYC processors do this. The cost is that signals between chiplets are slower and use more energy than wires on a single die."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "core chiplet 1", "col": 0, "row": 1 }, { "id": "c2", "label": "core chiplet 2", "col": 4, "row": 1 }, { "id": "io", "label": "I/O chiplet", "col": 2, "row": 1 }, { "id": "ram", "label": "RAM", "col": 2, "row": 3 }], "edges": [["c1", "io", "package link"], ["c2", "io", "package link"], ["io", "ram"]], "lit": ["c1>io", "c2>io"], "kicker": "Small dies, one package" } },
+      "callout": { "kicker": "THE CATCH", "text": "A specialised block is fast only at what it was built for: an NPU cannot run your web browser, so every chip still needs general-purpose cores." }
+    },
+    {
+      "title": "Why the walkers save so much",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A chip's switching power grows with the square of its voltage times its clock speed: P ∝ C × V² × f, where C is how much wire and gate it charges each tick.",
+        "A slower core can run at a lower voltage, so cutting both together saves far more than either alone."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1.0 V, full speed", "value": 100 }, { "label": "0.7 V, full speed", "value": 49 }, { "label": "0.7 V, half speed", "value": 24.5 }], "lit": ["0.7 V, half speed"], "kicker": "% of the switching power" } },
+      "math": { "lines": ["P ∝ C × V² × f", "drop voltage 1.0 V → 0.7 V: (0.7 ÷ 1.0)² = 0.49", "so about 49 % of the power at the same speed", "also halve the clock: 0.49 × 0.5 = 0.245", "≈ 25 % of the power for 50 % of the speed"] }
+    },
+    {
+      "title": "How much the first TPU could do",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The first TPU's grid was 256 units on a side, clocked at 700 MHz. Each multiply-add counts as two operations.",
+        "Small numbers help too: an 8-bit number takes a quarter of the memory of a 32-bit one, so four times as many fit through the same wires."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "8-bit (bytes)", "value": 1 }, { "label": "32-bit (bytes)", "value": 4 }, { "label": "64-bit (bytes)", "value": 8 }], "lit": ["8-bit (bytes)"], "kicker": "Bytes per number" } },
+      "math": { "lines": ["units = 256 × 256 = 65,536", "per second = 65,536 × 700,000,000 = 45,875,200,000,000 multiply-adds", "operations = 2 × 45,875,200,000,000 ≈ 91.75 × 10¹²", "≈ 92 trillion operations per second (92 TOPS)", "8-bit vs 32-bit: 32 ÷ 8 = 4 × more numbers per byte moved"] }
+    },
+    {
+      "title": "Chip yield, big die against chiplet",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A simple model of yield, the share of dies that come out working, is Y = e^(−D × A), where D is defects per square centimetre and A is the die's area.",
+        "Take an illustrative D of 0.1 per cm². A big 8 cm² die works less than half the time; a 1 cm² chiplet works about nine times in ten."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "8 cm² die", "value": 45 }, { "label": "1 cm² chiplet", "value": 90 }], "lit": ["1 cm² chiplet"], "kicker": "% of dies that work (D = 0.1 / cm²)" } },
+      "math": { "lines": ["Y = e^(−D × A)", "big die: e^(−0.1 × 8) = e^(−0.8) ≈ 0.449 → 45 %", "chiplet: e^(−0.1 × 1) = e^(−0.1) ≈ 0.905 → 90 %", "a defect wastes 8 cm² of big die, but only 1 cm² of chiplet"] }
+    },
+    {
+      "title": "Specialise to save energy",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A modern chip is a building of specialist rooms: a system on a chip packs CPU, GPU, NPU, image processor and modem onto one die with one shared kitchen of unified memory. Performance and efficiency cores split the work like sprinters and walkers, accelerators like TPUs do AI maths far more efficiently, and chiplets, the small biscuits, keep large designs affordable.",
+        "Next you will step out of the chip onto the motherboard, the copper roads that join it to memory, storage and power, and follow what happens from the power button to the desktop."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["CPU", "GPU", "NPU", "ISP", "modem", "memory", "next: board"], "lit": [6], "kicker": "One chip, many specialists" } }
+    }
+  ]
+}

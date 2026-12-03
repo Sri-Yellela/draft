@@ -1,0 +1,141 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "w3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/rf1", "silicon-to-software/sig1", "silicon-to-software/w1"],
+  "steps": [
+    {
+      "title": "One room, many talkers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a radio sends bits by changing a steady wave. Now picture a whole classroom where everyone wants to use the same air.",
+        "Your phone has three radios inside: one for the router at home, one for earbuds, and one for towers far away.",
+        "Each radio solves the same puzzle in its own way: how do many talkers share one room without drowning each other out?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ph", "label": "phone", "col": 2, "row": 2 }, { "id": "rt", "label": "home router", "col": 0, "row": 0 }, { "id": "bud", "label": "earbuds", "col": 0, "row": 3 }, { "id": "tw", "label": "far tower", "col": 4, "row": 0 }, { "id": "lap", "label": "laptop", "col": 2, "row": 0 }], "edges": [["ph", "rt"], ["lap", "rt"], ["ph", "bud"], ["ph", "tw"]], "lit": ["ph"], "kicker": "One phone, three ways to share the air" } }
+    },
+    {
+      "title": "Wait your turn, then speak in a chorus",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "In a polite class, you listen first. If someone is talking, you count to a random small number and try again, so two kids rarely start together.",
+        "In a big echoey hall, fast talk blurs. So instead of one fast talker, many kids each say their own word slowly, all at once, each on a different note.",
+        "Slow words are long enough that a late echo off the walls cannot smear one word into the next."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "voice 1", "value": 5 }, { "label": "voice 2", "value": 5 }, { "label": "voice 3", "value": 5 }, { "label": "voice 4", "value": 5 }, { "label": "voice 5", "value": 5 }, { "label": "voice 6", "value": 5 }], "lit": ["voice 1", "voice 2", "voice 3", "voice 4", "voice 5", "voice 6"], "kicker": "Many slow voices side by side, not one fast one" } }
+    },
+    {
+      "title": "Neighbourhoods and a relay baton",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A town is cut into neighbourhoods, and each has its own lifeguard tower. Towers far apart can use the same channel without hearing each other.",
+        "As you walk from one neighbourhood to the next, the old tower hands you to the new one, like passing a relay baton.",
+        "The handing over happens before the old voice fades, so your call keeps going while you move."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "old tower", "col": 0, "row": 1 }, { "id": "ph", "label": "you, walking", "col": 2, "row": 1 }, { "id": "b", "label": "new tower", "col": 4, "row": 1 }], "edges": [["ph", "a", "fading"], ["ph", "b", "getting louder"]], "lit": ["b", "ph>b"], "kicker": "Handed on like a baton" } }
+    },
+    {
+      "title": "Hop between rooms, then take a nap",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Two friends whisper while jumping between 79 small rooms in a secret order they both know. If one room is noisy, they lose only one moment.",
+        "A cat sleeps nearly all day and wakes for a few seconds to look around. A tiny radio can do the same and barely use its battery."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [12, 47, 3, 66, 29, 71, 8, 55], "lit": [3], "kicker": "The room used in each moment: a secret order" } }
+    },
+    {
+      "title": "Ten kids, one slide",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Ten kids share one slide. Each gets about a tenth of the turns, however fast the slide is.",
+        "If one kid climbs very slowly, everyone waits through those slow turns too. A faster slide cannot add more turns to the playground."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 kid", "value": 100 }, { "label": "2 kids", "value": 50 }, { "label": "5 kids", "value": 20 }, { "label": "10 kids", "value": 10 }], "lit": ["10 kids"], "kicker": "Share of the turns, in percent" } }
+    },
+    {
+      "title": "Wi-Fi: listen before talk, and OFDM",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The polite class is Wi-Fi's carrier-sense rule (CSMA/CA, carrier-sense multiple access with collision avoidance): a device listens, and if the channel is busy it waits a random back-off before trying, so two rarely start together.",
+        "The slow chorus is OFDM, orthogonal frequency-division multiplexing: the channel is split into many narrow subcarriers (64 in a classic 20 MHz channel), each sent slowly side by side, each carrying its own QAM symbols. Slow symbols shrug off echoes off walls that arrive a little late. The receiver separates them with the FFT from the signals lesson."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sub 1", "value": 5 }, { "label": "sub 2", "value": 5 }, { "label": "sub 3", "value": 5 }, { "label": "sub 4", "value": 5 }, { "label": "sub 5", "value": 5 }, { "label": "sub 6", "value": 5 }], "lit": ["sub 1", "sub 2", "sub 3", "sub 4", "sub 5", "sub 6"], "kicker": "Wi-Fi takes turns, in many lanes" } },
+      "code": { "lines": ["1. Wi-Fi: listen first; if the channel is busy, wait a random time", "2. OFDM: split the channel into many narrow subcarriers", "3. cellular: cut the map into cells and reuse frequencies", "4. handover: the phone reports signal; the network moves it", "5. Bluetooth: hop between channels many times a second", "6. BLE: sleep almost always, wake briefly to send"], "lit": [1, 2] }
+    },
+    {
+      "title": "Cells, frequency reuse, handover and 5G",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The neighbourhoods are cells, each served by one tower's antenna, so the same frequencies can be reused a few cells away; smaller cells mean more phones served on the same airwaves.",
+        "The baton pass is handover: your phone keeps measuring nearby towers and reports them, and when a neighbour gets clearly stronger the network tells the phone to switch before the old link fades.",
+        "5G adds wider channels (up to 100 MHz below 6 GHz, and up to 400 MHz at millimetre-wave frequencies) and very small, very fast cells."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "tower A", "col": 0, "row": 1 }, { "id": "ph", "label": "phone moving", "col": 2, "row": 1 }, { "id": "b", "label": "tower B", "col": 4, "row": 1 }, { "id": "core", "label": "network core", "col": 2, "row": 3 }], "edges": [["ph", "a", "weak"], ["ph", "b", "strong"], ["a", "core"], ["b", "core"]], "lit": ["b", "ph>b"], "kicker": "Handover: the network moves the phone to the stronger tower" } },
+      "code": { "lines": ["1. Wi-Fi: listen first; if the channel is busy, wait a random time", "2. OFDM: split the channel into many narrow subcarriers", "3. cellular: cut the map into cells and reuse frequencies", "4. handover: the phone reports signal; the network moves it", "5. Bluetooth: hop between channels many times a second", "6. BLE: sleep almost always, wake briefly to send"], "lit": [3, 4] }
+    },
+    {
+      "title": "Bluetooth's frequency hopping and BLE",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The 79 rooms are real: classic Bluetooth splits the 2.4 GHz band into 79 channels of 1 MHz and hops to a new one 1,600 times a second, in an order both ends know. This is frequency hopping, so interference on one channel spoils only a sliver of the data.",
+        "The napping cat is Bluetooth Low Energy (BLE): it keeps the radio off almost all the time and wakes for a few milliseconds to send a small packet, which is how a fitness band or tag runs for months on a coin battery.",
+        "The 2.4 GHz band is crowded with Wi-Fi, Bluetooth and even microwave ovens; 5 and 6 GHz have more room but pass through walls less well."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [12, 47, 3, 66, 29, 71, 8, 55], "lit": [3], "kicker": "Channel used in each time slot" } },
+      "code": { "lines": ["1. Wi-Fi: listen first; if the channel is busy, wait a random time", "2. OFDM: split the channel into many narrow subcarriers", "3. cellular: cut the map into cells and reuse frequencies", "4. handover: the phone reports signal; the network moves it", "5. Bluetooth: hop between channels many times a second", "6. BLE: sleep almost always, wake briefly to send"], "lit": [5, 6] }
+    },
+    {
+      "title": "Why OFDM survives echoes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Split 20 MHz into 64 subcarriers and each one is only 312.5 kHz wide, so each symbol lasts 3.2 µs. Classic Wi-Fi adds a 0.8 µs guard before each symbol.",
+        "An echo that travels an extra 100 metres off a far wall arrives only about a third of a microsecond late, well inside the guard."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "symbol µs", "value": 3.2 }, { "label": "guard µs", "value": 0.8 }, { "label": "100 m echo µs", "value": 0.33 }], "lit": ["100 m echo µs"], "kicker": "The echo lands inside the guard" } },
+      "math": { "lines": ["subcarrier width = 20,000,000 Hz ÷ 64 = 312,500 Hz", "symbol time = 1 ÷ 312,500 Hz = 0.0000032 s = 3.2 µs", "with the 0.8 µs guard: 3.2 + 0.8 = 4.0 µs per symbol", "echo delay = extra path ÷ speed of light", "           = 100 m ÷ 300,000,000 m/s ≈ 0.33 µs", "0.33 µs < 0.8 µs guard → the echo does no harm"] }
+    },
+    {
+      "title": "Hops and naps in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At 1,600 hops a second each slot is 625 µs, and a noisy fixed channel catches only 1 of the 79 hops.",
+        "A BLE tag that wakes for 3 ms each second at 6 mA, and sleeps at about 2 µA, averages about 20 µA. A coin cell holds about 225 mAh."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "awake mA", "value": 6 }, { "label": "average mA", "value": 0.02 }], "lit": ["average mA"], "kicker": "Napping cuts the average draw 300 ×" } },
+      "math": { "lines": ["slot = 1 s ÷ 1,600 = 0.000625 s = 625 µs", "share of hops on one bad channel = 1 ÷ 79 ≈ 1.3 %", "BLE awake: 6 mA × (3 ms ÷ 1,000 ms) = 6 × 0.003 = 0.018 mA = 18 µA", "plus sleep ≈ 2 µA → average ≈ 20 µA = 0.02 mA", "battery life = 225 mAh ÷ 0.02 mA = 11,250 hours", "11,250 ÷ 24 ≈ 469 days ≈ 15 months"] }
+    },
+    {
+      "title": "Shared airtime and the slow device",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Every device on a Wi-Fi channel shares its airtime, so ten busy devices each get roughly a tenth.",
+        "A far-away laptop that can only manage 6 Mbit/s needs 50 times longer on the air than a nearby one at 300 Mbit/s to send the same megabyte, and everyone waits through it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "near, 300 Mbit/s ms", "value": 27 }, { "label": "far, 6 Mbit/s ms", "value": 1333 }], "lit": ["far, 6 Mbit/s ms"], "kicker": "Airtime to send 1 MB" } },
+      "math": { "lines": ["1 MB = 8,000,000 bits", "near: 8,000,000 ÷ 300,000,000 bit/s ≈ 0.027 s = 27 ms", "far:  8,000,000 ÷ 6,000,000 bit/s ≈ 1.33 s = 1,333 ms", "ratio: 300 ÷ 6 = 50 × more airtime", "10 busy devices sharing 300 Mbit/s: 300 ÷ 10 = 30 Mbit/s each, at best"] },
+      "callout": { "kicker": "THE CATCH", "text": "A faster router does not create more air: devices on one channel still take turns, and the slowest one costs everyone time." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The polite class and the slow chorus are Wi-Fi: listen-before-talk (CSMA/CA) shares one channel, and OFDM splits it into many slow subcarriers that shrug off echoes. The neighbourhoods and baton are cellular: cells reuse frequencies and handover moves you between towers, with 5G adding wider channels and small cells. The whispering friends are Bluetooth's frequency hopping, and the napping cat is BLE.",
+        "Next you will look up at the sky: how satellite navigation works out where you are, and the specialty radios beyond the phone."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ph", "label": "phone", "col": 2, "row": 2 }, { "id": "rt", "label": "Wi-Fi router", "col": 0, "row": 0 }, { "id": "bud", "label": "earbuds", "col": 0, "row": 3 }, { "id": "tw", "label": "cell tower", "col": 4, "row": 0 }, { "id": "lap", "label": "laptop", "col": 2, "row": 0 }, { "id": "gps", "label": "next: satellites", "col": 4, "row": 3 }], "edges": [["ph", "rt", "turns + OFDM"], ["lap", "rt"], ["ph", "bud", "hopping"], ["ph", "tw", "cells"], ["ph", "gps"]], "lit": ["ph>rt", "ph>bud", "ph>tw", "gps"], "kicker": "Three ways to share the air" } },
+      "code": { "lines": ["1. Wi-Fi: listen first; if the channel is busy, wait a random time", "2. OFDM: split the channel into many narrow subcarriers", "3. cellular: cut the map into cells and reuse frequencies", "4. handover: the phone reports signal; the network moves it", "5. Bluetooth: hop between channels many times a second", "6. BLE: sleep almost always, wake briefly to send"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

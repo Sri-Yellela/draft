@@ -1,0 +1,123 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "z4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/h2"],
+  "steps": [
+    {
+      "title": "A dial instead of a switch",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a bit is a switch, up or down. You also know a chance is a number between 0 and 1.",
+        "Now picture a dial with two arms, one for 0 and one for 1. The longer an arm is, the likelier that answer is when you look."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "arm for 0", "value": 0.71 }, { "label": "arm for 1", "value": 0.71 }, { "label": "chance of 0", "value": 0.5 }, { "label": "chance of 1", "value": 0.5 }], "lit": ["arm for 0", "arm for 1"], "kicker": "Two arms set the chances" } }
+    },
+    {
+      "title": "Looking gives one plain answer",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you look at the dial, it snaps to a plain 0 or a plain 1. You never see both.",
+        "After the snap, the dial stays on that answer. So it is wrong to think you get every answer at once and can read them all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "dial: both arms", "col": 0, "row": 1 }, { "id": "l", "label": "look", "col": 2, "row": 1 }, { "id": "z", "label": "0", "col": 4, "row": 0 }, { "id": "o", "label": "1", "col": 4, "row": 2 }], "edges": [["d", "l"], ["l", "z", "half the time"], ["l", "o", "half the time"]], "lit": ["l"], "kicker": "One look, one answer" } }
+    },
+    {
+      "title": "Ripples that cancel",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Drop two pebbles in a pond. Where a high ripple meets a low ripple, the water goes flat.",
+        "The dial's arms can point backwards, so they can cancel like ripples. A clever recipe cancels the wrong answers and makes the right one big."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "answer A", "value": 5 }, { "label": "answer B", "value": 3 }, { "label": "right answer", "value": 85 }, { "label": "answer D", "value": 4 }, { "label": "answer E", "value": 3 }], "lit": ["right answer"], "kicker": "After cancelling: chance of each answer (percent)" } }
+    },
+    {
+      "title": "Two linked dials",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Two dials can be linked so they always give the same answer. Each one alone still looks like a coin toss.",
+        "Look at one and you know the other, however far apart they are. But nobody chooses the answer, so you cannot send a message this way."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["pair", "chance"], ["0 0", "50%"], ["0 1", "0%"], ["1 0", "0%"], ["1 1", "50%"]], "lit": [[1, 0], [1, 1], [4, 0], [4, 1]], "kicker": "Linked: only same answers appear" } }
+    },
+    {
+      "title": "Fragile as a house of cards",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "The dials are very easy to disturb. A little warmth, a stray magnet or a tiny shake blurs the arms.",
+        "So builders keep them colder than outer space and use many shaky dials together to make one steady dial."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "h", "label": "warmth", "col": 0, "row": 0 }, { "id": "m", "label": "stray magnet", "col": 0, "row": 1 }, { "id": "s", "label": "a tiny shake", "col": 0, "row": 2 }, { "id": "d", "label": "the dial", "col": 2, "row": 1 }, { "id": "b", "label": "blurred answer", "col": 4, "row": 1 }], "edges": [["h", "d"], ["m", "d"], ["s", "d"], ["d", "b"]], "lit": ["d", "b"], "kicker": "Small disturbances spoil the dial" } }
+    },
+    {
+      "title": "Qubits, amplitudes and measurement",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The dial is a qubit, and its two arms are amplitudes, one for |0⟩ and one for |1⟩, whose squares add up to 1. Looking is measurement: you get 0 or 1 with chance equal to that amplitude squared, and the state becomes that answer.",
+        "A Hadamard gate turns a plain |0⟩ into equal amplitudes of about 0.71 each, giving 50 % each. Amplitudes, unlike probabilities, can be negative, so they interfere like waves; a quantum algorithm is an arrangement of gates that makes wrong answers cancel before you measure."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "amplitude of 0", "value": 0.71 }, { "label": "amplitude of 1", "value": 0.71 }, { "label": "chance of 0", "value": 0.5 }, { "label": "chance of 1", "value": 0.5 }], "lit": ["chance of 0", "chance of 1"], "kicker": "After a Hadamard gate: equal amplitudes" } },
+      "code": { "lines": ["start:    qubit = 1·|0⟩ + 0·|1⟩", "Hadamard: qubit = 0.71·|0⟩ + 0.71·|1⟩", "measure:  0 with chance 0.71² ≈ 0.5, else 1; the state becomes that answer", "algorithm: arrange gates so wrong answers' amplitudes cancel"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Entanglement, Shor and post-quantum cryptography",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The linked dials are entangled qubits: a Hadamard then a CNOT gate gives 0.71·|00⟩ + 0.71·|11⟩, so 01 and 10 have zero amplitude. Measuring forces 00 or 11, and since neither side controls which, it sends no message.",
+        "Peter Shor's algorithm (1994) factors large numbers exponentially faster than any known ordinary method, which would break RSA and similar encryption; simulating molecules and materials is the other natural fit, since nature is quantum. Lov Grover's search algorithm (1996) gives only a square-root speed-up, and most everyday tasks get none. Post-quantum cryptography replaces vulnerable schemes with ones based on problems such as lattices, and the US standards body NIST published its first such standards in August 2024."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "quantum computer", "col": 2, "row": 1 }, { "id": "f", "label": "factoring (Shor)", "col": 0, "row": 0 }, { "id": "m", "label": "molecules", "col": 4, "row": 0 }, { "id": "s", "label": "search (Grover)", "col": 0, "row": 3 }, { "id": "w", "label": "web, games, email", "col": 4, "row": 3 }], "edges": [["q", "f", "huge"], ["q", "m", "huge"], ["q", "s", "square root"], ["q", "w", "none"]], "lit": ["f", "m", "q>f", "q>m"], "kicker": "Big wins for a few problems, not all" } },
+      "code": { "lines": ["CNOT with a second qubit: 0.71·|00⟩ + 0.71·|11⟩   // entangled"], "lit": [1] }
+    },
+    {
+      "title": "Decoherence and error correction",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The house of cards is decoherence: heat, stray fields and vibration blur the amplitudes. Many machines cool their qubits to a few thousandths of a degree above absolute zero, yet today's gates still fail somewhere around 0.1 % to 1 % of the time.",
+        "Error correction spreads one reliable logical qubit across many physical qubits, often estimated at hundreds to a thousand. Estimates for breaking 2048-bit RSA have fallen from about 20 million physical qubits (Gidney and Ekerå, 2019) to under a million (Gidney, 2025), still far more than today's machines have."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "logical qubits", "value": 1 }, { "label": "physical per logical", "value": 1000 }], "lit": ["physical per logical"], "kicker": "One reliable qubit costs many real ones (rough)" } },
+      "code": { "lines": ["error correction: many physical qubits -> one logical qubit"], "lit": [1] }
+    },
+    {
+      "title": "Chances, and the size of the state",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Chances are amplitudes squared. Equal amplitudes of 1/√2 ≈ 0.71 give exactly one half each.",
+        "With n qubits there are 2ⁿ amplitudes to track, so an ordinary computer copying the state runs out of room fast: 300 qubits involve more numbers than there are atoms in the observable universe, about 10⁸⁰."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 qubit", "value": 2 }, { "label": "2 qubits", "value": 4 }, { "label": "3 qubits", "value": 8 }, { "label": "4 qubits", "value": 16 }, { "label": "5 qubits", "value": 32 }], "lit": ["5 qubits"], "kicker": "Amplitudes to track: 2ⁿ" } },
+      "math": { "lines": ["P(0) = a₀²,  P(1) = a₁²,  a₀² + a₁² = 1", "a₀ = a₁ = 1/√2 ≈ 0.71:  0.71² = 0.5041 ≈ 0.5 (exactly ½ with 1/√2)", "amplitudes for n qubits = 2ⁿ", "n = 10: 2¹⁰ = 1,024;  n = 50: 2⁵⁰ ≈ 1.1 × 10¹⁵", "n = 300: 2³⁰⁰ ≈ 2 × 10⁹⁰ > 10⁸⁰ atoms"] }
+    },
+    {
+      "title": "Grover's square root, and errors piling up",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Searching an unsorted list of N items takes about N ÷ 2 looks on average; Grover's algorithm needs about (π/4)√N. That is a real but modest gain, nothing like Shor's.",
+        "Errors pile up as in an agent's steps: at 0.1 % failure per gate, a 1,000-gate program finishes cleanly only about 37 % of the time, which is why error correction matters."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ordinary search", "value": 500000 }, { "label": "Grover", "value": 785 }], "lit": ["Grover"], "kicker": "Looks to search 1,000,000 items" } },
+      "math": { "lines": ["ordinary: N ÷ 2 = 1,000,000 ÷ 2 = 500,000 looks on average", "Grover: (π/4) × √1,000,000 = 0.785 × 1,000 ≈ 785", "gate success 0.999, 1,000 gates: 0.999¹⁰⁰⁰ ≈ 0.368 → 37 %", "gate success 0.99, 1,000 gates: 0.99¹⁰⁰⁰ ≈ 0.000043 → almost never"] }
+    },
+    {
+      "title": "Interference, not magic parallelism",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The two-armed dial is a qubit, its arms are amplitudes, and looking is measurement, which gives one answer. Amplitudes cancel like ripples, so algorithms such as Shor's factoring make the right answer likely before one measurement reads it out; entangled qubits agree but send no message. Because qubits are a house of cards, error correction must bundle many physical qubits into each logical one, and encryption is already moving to post-quantum schemes.",
+        "Next you will return to AI and ask what happens inside these models, and how to make them reliably safe."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "amplitudes", "col": 0, "row": 1 }, { "id": "g", "label": "gates interfere", "col": 1, "row": 1 }, { "id": "m", "label": "measure once", "col": 2, "row": 1 }, { "id": "r", "label": "likely answer", "col": 3, "row": 1 }, { "id": "e", "label": "error correction", "col": 1, "row": 3 }, { "id": "nx", "label": "next: aligning AI", "col": 4, "row": 3 }], "edges": [["a", "g"], ["g", "m"], ["m", "r"], ["e", "g", "protects"], ["r", "nx"]], "lit": ["g", "m", "e"], "kicker": "How a quantum computation runs" } }
+    }
+  ]
+}

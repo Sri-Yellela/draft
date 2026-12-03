@@ -1,0 +1,125 @@
+{
+  "course": "system-design",
+  "lesson": "replication",
+  "depth": "layered",
+  "builds_on": ["system-design/databases-and-indexes", "system-design/load-balancers", "system-design/object-storage-and-cdns"],
+  "steps": [
+    {
+      "title": "One answer sheet, a whole class asking",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know one busy till needs helpers, and that a database is one big notebook. Now picture a teacher holding the only answer sheet.",
+        "Thirty children queue to look at it, and only now and then does the teacher change an answer. The looking, not the changing, makes the queue."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "children asking", "col": 0, "row": 1 }, { "id": "p", "label": "teacher's sheet", "col": 3, "row": 1, "kind": "store" }], "edges": [["a1", "p", "30 looks"]], "lit": ["p"], "kicker": "One sheet answers everyone" } }
+    },
+    {
+      "title": "Copies on every table",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "So the teacher gives a copy of the sheet to a helper on each table. Children now look at their own table's copy.",
+        "Only the teacher may change an answer. Each change goes on a list, and the helpers copy every change from the list in order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "teacher: changes", "col": 2, "row": 0, "kind": "store" }, { "id": "r1", "label": "table 1 copy", "col": 1, "row": 2, "kind": "store" }, { "id": "r2", "label": "table 2 copy", "col": 2, "row": 2, "kind": "store" }, { "id": "r3", "label": "table 3 copy", "col": 3, "row": 2, "kind": "store" }], "edges": [["p", "r1", "list"], ["p", "r2", "list"], ["p", "r3", "list"]], "lit": ["r1", "r2", "r3"], "kicker": "One writer, many copies to read" } }
+    },
+    {
+      "title": "A helper who is a little behind",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Copying takes a moment. You fix your answer with the teacher, then run to your table and look at its copy.",
+        "The helper has not copied your change yet, so the old answer is still there. You think your fix was lost."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "teacher: new answer", "col": 1, "row": 1, "kind": "store" }, { "id": "r1", "label": "table copy: old", "col": 3, "row": 1, "kind": "store" }], "edges": [["p", "r1", "not copied yet"]], "lit": ["r1"], "kicker": "The copy is a moment in the past" } }
+    },
+    {
+      "title": "When the teacher is away",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "One day the teacher goes home sick. A helper is chosen to become the new teacher, and the others now copy from them.",
+        "But any change the old teacher made and nobody copied is gone. A careful teacher waits for one helper to copy before saying done."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "teacher: away", "col": 1, "row": 1, "kind": "store" }, { "id": "r1", "label": "helper: new teacher", "col": 3, "row": 0, "kind": "store" }, { "id": "r2", "label": "helper", "col": 3, "row": 2, "kind": "store" }], "edges": [["r1", "r2", "list"]], "lit": ["r1"], "kicker": "A helper takes over" } }
+    },
+    {
+      "title": "The real names: primary, replicas and the log",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Keeping copies of a database is replication. The teacher is the primary (or leader), the table copies are read replicas (or followers), and the list of changes is the change log. In PostgreSQL it is the write-ahead log, streamed to replicas since version 9.0 in 2010; MySQL replicas read the binary log.",
+        "Writes go to the primary; reads spread over the replicas, often behind a load balancer. A news site with 200 writes and 20,000 reads a second can send each of five replicas 4,000 reads."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "app", "col": 0, "row": 1 }, { "id": "p", "label": "primary", "col": 2, "row": 0, "kind": "store" }, { "id": "r1", "label": "replica 1", "col": 1, "row": 2, "kind": "store" }, { "id": "r2", "label": "replica 2", "col": 2, "row": 2, "kind": "store" }, { "id": "r3", "label": "replica 3", "col": 3, "row": 2, "kind": "store" }], "edges": [["a1", "p", "writes"], ["p", "r1", "log"], ["p", "r2", "log"], ["p", "r3", "log"]], "lit": ["p", "r1", "r2", "r3"], "kicker": "A primary and its replicas" } },
+      "code": { "lines": ["writes → primary", "reads  → any replica", "primary → replicas: the change log"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Replication lag and reading your own write",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The helper running behind is replication lag: how far a replica trails the primary, usually milliseconds, sometimes seconds under load. A person edits their profile, the page reloads from a replica 300 ms behind, and shows the old name.",
+        "The guarantee you want is read-your-writes. Either read a person's own recent changes from the primary, or read from a replica that has already applied the log up to that person's write."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "primary", "col": 1, "row": 1, "kind": "store" }, { "id": "r1", "label": "replica (behind)", "col": 3, "row": 1, "kind": "store" }], "edges": [["p", "r1", "300 ms late"]], "lit": ["r1"], "kicker": "Replication lag" } },
+      "code": { "lines": ["after a write: read from the primary for 5 s", "or: read from a replica that has seen log position ≥ mine"], "lit": [1, 2] },
+      "callout": { "kicker": "THE CATCH", "text": "Replicas are slightly in the past — design for it." }
+    },
+    {
+      "title": "Failover: synchronous or asynchronous",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Promoting a replica when the primary dies is failover. MongoDB replica sets elect a new primary automatically; managed databases call the same thing a high-availability switch.",
+        "With asynchronous replication the primary confirms a write at once and ships it later: fast, but a failover can lose the last moments. With synchronous replication (PostgreSQL added it in 9.1, 2011) a commit waits until at least one replica has it: safer, but every write pays a round trip."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "primary ✗", "col": 1, "row": 1, "kind": "store" }, { "id": "r1", "label": "new primary", "col": 3, "row": 0, "kind": "store" }, { "id": "r2", "label": "replica", "col": 3, "row": 2, "kind": "store" }], "edges": [["r1", "r2", "log"]], "lit": ["r1"], "kicker": "Failover" } },
+      "code": { "lines": ["sync: commit waits for ≥ 1 replica", "async: commit returns at once"], "lit": [1, 2] }
+    },
+    {
+      "title": "How many replicas?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every replica must still apply every write, so reads divide but writes do not. The per-machine capacity below is an example.",
+        "This is why replication helps read-heavy systems and does little for write-heavy ones."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one machine", "value": 20200 }, { "label": "each of 5 replicas", "value": 4200 }, { "label": "capacity", "value": 5000 }], "lit": ["each of 5 replicas"], "kicker": "Operations per second per machine" } },
+      "math": { "lines": ["load: 200 writes + 20,000 reads = 20,200 per second", "one machine at 5,000 per second: 20,200 > 5,000 ✗", "five replicas: 20,000 ÷ 5 = 4,000 reads each", "each also applies all 200 writes: 4,000 + 200 = 4,200 ≤ 5,000 ✓"] }
+    },
+    {
+      "title": "Counting lag, loss and log",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Lag in time becomes lag in writes: multiply by the write rate. With asynchronous replication, that is also what a failover can lose. The 1 KB per change is an example size.",
+        "The log itself is bytes on the network, sent once to every replica."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["lag", "w/s", "behind"], ["0.1 s", "200", "20"], ["0.3 s", "200", "60"], ["2 s", "200", "400"]], "lit": [[2, 2]], "kicker": "Writes not yet on the replica" } },
+      "math": { "lines": ["writes behind = lag × write rate = 0.3 s × 200 per second = 60 writes", "async failover at that moment: up to 60 confirmed writes lost", "log rate = 200 × 1 KB = 200 KB per second", "per day = 200 KB × 86,400 = 17,280,000 KB ≈ 17.3 GB per replica", "five replicas: 5 × 17.28 GB = 86.4 GB a day sent"] }
+    },
+    {
+      "title": "What waiting costs",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A synchronous commit costs the local write plus a round trip to the replica it waits for. Waiting for all replicas means waiting for the slowest. The times below are examples: 1 ms to write locally, 1 ms to a replica in the same region, 70 ms to one in another region.",
+        "The trade is written in milliseconds: the more copies you wait for, the less a failure can lose and the slower every write gets."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "async", "value": 1 }, { "label": "sync, 1 replica", "value": 2 }, { "label": "sync, all", "value": 71 }], "lit": ["sync, 1 replica"], "kicker": "Commit time in milliseconds" } },
+      "math": { "lines": ["async: 1 ms (the replica gets it later)", "sync to a same-region replica: 1 + 1 = 2 ms", "sync to all, slowest 70 ms away: 1 + 70 = 71 ms", "71 ÷ 2 ≈ 36× slower per write than syncing to the near replica"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Replication is the teacher and the table copies: one primary takes every write and streams its change log to read replicas, which share the reads. Replicas are a moment in the past, so design for replication lag with read-your-writes. When the primary fails, a replica is promoted, and whether the last writes survive depends on synchronous or asynchronous replication. A write is durable only once enough copies have it; how many you wait for trades latency against what a failure can lose.",
+        "Copies share the reads, but every copy still holds all the data and takes every write. Next comes sharding: splitting the data itself into pieces, each on its own machine."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "app", "col": 0, "row": 1 }, { "id": "p", "label": "primary: writes", "col": 2, "row": 0, "kind": "store" }, { "id": "r1", "label": "replica: reads", "col": 1, "row": 2, "kind": "store" }, { "id": "r2", "label": "replica: reads", "col": 3, "row": 2, "kind": "store" }], "edges": [["a1", "p", "write"], ["a1", "r1", "read"], ["p", "r1", "log"], ["p", "r2", "log"]], "lit": ["p", "p>r1", "p>r2"], "kicker": "Copies for reads and safety; pieces come next" } }
+    }
+  ]
+}

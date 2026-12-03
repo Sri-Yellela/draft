@@ -1,0 +1,136 @@
+{
+  "course": "operational-excellence",
+  "lesson": "slos",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/detecting-failure", "distributed-systems-basics/timeouts-and-retries", "system-design/numbers-worth-knowing"],
+  "steps": [
+    {
+      "title": "Is the school bus good?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that machines fail and messages get lost, so no system works every single time. The question is how good is good enough.",
+        "Think of the school bus. One parent says it is great. Another says it was late all week. How could you settle it fairly?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p1", "label": "parent: it's great", "col": 0, "row": 0 }, { "id": "p2", "label": "parent: late all week", "col": 0, "row": 2 }, { "id": "bus", "label": "the school bus", "col": 3, "row": 1 }], "edges": [["p1", "bus"], ["p2", "bus"]], "lit": ["bus"], "kicker": "Two opinions, no number yet" } }
+    },
+    {
+      "title": "Count the trips the children feel",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Do not ask whether the engine was running. Ask what the children feel: did I get to school on time?",
+        "Count good trips and all trips. If 19 of 20 trips were on time, the bus scored 19 out of 20, which is 95 out of 100."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "on time", "value": 19 }, { "label": "late", "value": 1 }], "lit": ["late"], "kicker": "Good trips ÷ all trips = 19 ÷ 20" } }
+    },
+    {
+      "title": "Set a target, get an allowance",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now promise a target: at least 95 of every 100 trips on time. That promise leaves 5 late trips that are allowed.",
+        "Those 5 are like pocket money for mistakes. Being late is never wanted, but a few late trips do not break the promise."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "must be on time", "value": 95 }, { "label": "allowed late", "value": 5 }], "lit": ["allowed late"], "kicker": "The gap below 100 is the allowance" } }
+    },
+    {
+      "title": "Spend the allowance wisely",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "While plenty of the allowance is left, the driver may try a new, faster route, even though new things sometimes go wrong.",
+        "If a bad week uses most of it up, the driver sticks to the safe route and gets the bus fixed. The number decides, not an argument."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "allowance at start", "value": 5 }, { "label": "after a bad week", "value": 1 }], "lit": ["after a bad week"], "kicker": "Little left: play it safe" } }
+    },
+    {
+      "title": "Averages hide the child left waiting",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Nine children wait 1 minute for the bus. One child waits 30 minutes and misses the start of school.",
+        "Add the waits and share them out: 39 minutes ÷ 10 children is 3.9 minutes each. That sounds fine, but nobody waited 3.9 minutes."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "most children", "value": 1 }, { "label": "average", "value": 3.9 }, { "label": "unlucky child", "value": 30 }], "lit": ["unlucky child"], "kicker": "No one experiences the average" } }
+    },
+    {
+      "title": "The real names: SLI, SLO and SLA",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Counting good trips is a service level indicator (SLI): good events ÷ valid events, where good means answered, correctly, fast enough. Measure it where users are, such as at the load balancer or in the client, not on the server's CPU.",
+        "The target is the service level objective (SLO), set over a window, for example 99.9 % over 28 days. A service level agreement (SLA) is a contract with penalties, usually looser than the SLO. Google's Site Reliability Engineering book (2016) made these terms standard."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sli", "label": "SLI: good ÷ valid", "col": 0, "row": 1 }, { "id": "slo", "label": "SLO: 99.9 % / 28 days", "col": 2, "row": 1 }, { "id": "sla", "label": "SLA: contract", "col": 4, "row": 1 }], "edges": [["sli", "slo", "target for it"], ["slo", "sla", "looser, with penalties"]], "lit": ["slo"], "kicker": "Measure, aim, promise" } },
+      "code": { "lines": ["SLI: % of requests answered OK in < 300 ms", "SLO: 99.9 % over 28 days", "error budget: 0.1 % ≈ 40 min a month"], "lit": [1, 2] }
+    },
+    {
+      "title": "The error budget and its policy",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The allowance is the error budget: 1 − SLO, so a 99.9 % SLO leaves 0.1 % of requests or minutes allowed to fail. While budget remains, the team ships features; an example policy freezes risky changes when less than 25 % is left.",
+        "A whole-service number can hide one customer's pain. Your API can answer 99.9 % of all requests in a month while one big customer's own requests last week ran at 99.0 %. Both are true, so keep per-customer views too."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all users, month", "value": 99.9 }, { "label": "one customer, week", "value": 99 }], "lit": ["one customer, week"], "kicker": "Both can be right" } },
+      "code": { "lines": ["budget left > 25 %: ship normally", "budget left < 25 %: freeze risky changes"], "lit": [1, 2] }
+    },
+    {
+      "title": "Percentiles, not averages",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The child left waiting is the tail of the latency distribution. A percentile is a point in that distribution: p50 is the middle request, p99 is slower than 99 % of requests.",
+        "Response times are heavy-tailed, so the tail, not the mean, decides what users feel. Set latency SLOs and alerts on p95 or p99, not on the mean."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "p50", "value": 40 }, { "label": "mean", "value": 119.2 }, { "label": "p99", "value": 4000 }], "lit": ["p99"], "kicker": "Milliseconds: the tail is what hurts" } },
+      "code": { "lines": ["alert on p99 latency, not the mean"], "lit": [1] },
+      "callout": { "kicker": "THE CATCH", "text": "No one experiences the average." }
+    },
+    {
+      "title": "How many minutes is 99.9 %?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Turn the SLO into minutes of allowed failure. A 30-day month has 30 × 24 × 60 minutes; a 28-day window has 28 × 24 × 60.",
+        "Then spend some. Take, as an example, a 32-minute outage inside the 28-day window, under the 25 % freeze policy."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "99 %", "value": 432 }, { "label": "99.9 %", "value": 43.2 }, { "label": "99.99 %", "value": 4.32 }], "lit": ["99.9 %"], "kicker": "Allowed minutes in a 30-day month" } },
+      "math": { "lines": ["30 days = 30 × 24 × 60 = 43,200 minutes", "99 %: 43,200 × 0.01 = 432 min = 7.2 h", "99.9 %: 43,200 × 0.001 = 43.2 min", "99.99 %: 43,200 × 0.0001 = 4.32 min", "28 days = 40,320 min; budget = 40,320 × 0.001 = 40.32 min", "after a 32-min outage: 40.32 − 32 = 8.32 min left", "8.32 ÷ 40.32 ≈ 20.6 % left, below 25 %, so freeze risky changes"] }
+    },
+    {
+      "title": "Burn rate: how fast the budget goes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Burn rate compares today's error rate with the rate the budget allows. A burn rate of 1 spends exactly the whole budget by the end of the window.",
+        "Take, as an example, a 99.9 % SLO over 30 days and a bad hour where 1.44 % of requests fail."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "allowed error %", "value": 0.1 }, { "label": "observed error %", "value": 1.44 }], "lit": ["observed error %"], "kicker": "Burn rate 14.4: about 2 % of the budget per hour" } },
+      "math": { "lines": ["burn rate = error rate ÷ (1 − SLO)", "1.44 % ÷ 0.1 % = 14.4", "30 days = 30 × 24 = 720 hours", "budget spent in one hour = 14.4 × (1 ÷ 720) = 0.02 = 2 %", "whole budget gone in 720 ÷ 14.4 = 50 hours"] }
+    },
+    {
+      "title": "Working out the mean and p99",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take, as an example, 100 requests: 98 take 40 ms and 2 take 4,000 ms. Sort them and count positions to find the percentiles.",
+        "The mean looks healthy at about 120 ms, while 2 % of users waited 4 seconds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "p50", "value": 40 }, { "label": "mean", "value": 119.2 }, { "label": "p99", "value": 4000 }], "lit": ["mean", "p99"], "kicker": "Same 100 requests, three very different numbers" } },
+      "math": { "lines": ["total = 98 × 40 + 2 × 4,000 = 3,920 + 8,000 = 11,920 ms", "mean = 11,920 ÷ 100 = 119.2 ms ≈ 120 ms", "p50 = the 50th of 100 sorted = 40 ms", "p99 = the 99th of 100 sorted; positions 99 and 100 are the slow ones = 4,000 ms", "p99 ÷ mean = 4,000 ÷ 119.2 ≈ 33.6 ×"] }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Counting the bus trips children feel is an SLI, good events ÷ valid events measured near users. The promised target is the SLO, the contract is the SLA, and the allowance below 100 % is the error budget: 43.2 minutes a month at 99.9 %. Burn rate says how fast it is going, a budget policy decides when to slow releases, and percentiles show the child left waiting that an average hides.",
+        "Next: alerts that matter, which page a person only when the budget is truly burning."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sli", "label": "SLI: measure", "col": 0, "row": 1 }, { "id": "slo", "label": "SLO: target", "col": 2, "row": 0 }, { "id": "eb", "label": "error budget", "col": 2, "row": 2 }, { "id": "act", "label": "ship or freeze", "col": 4, "row": 1 }], "edges": [["sli", "slo"], ["slo", "eb", "1 − SLO"], ["eb", "act", "burn rate"]], "lit": ["eb"], "kicker": "Reliability as a number, not an argument" } },
+      "code": { "lines": ["SLI: % of requests answered OK in < 300 ms", "SLO: 99.9 % over 28 days", "error budget: 0.1 % ≈ 40 min a month"], "lit": [1, 2, 3] }
+    }
+  ]
+}

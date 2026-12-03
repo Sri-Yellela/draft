@@ -1,0 +1,115 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "quorums",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/detecting-failure", "system-design/consistency-models", "distributed-systems-basics/clocks-lie"],
+  "steps": [
+    {
+      "title": "Three notebooks, one fact",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a friend can go quiet and you cannot tell why. So you keep one important fact, the club's meeting day, in three friends' notebooks.",
+        "If one friend is away, two notebooks still have it. Copies keep the fact safe. But copies bring a new puzzle: keeping them in step."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "you", "col": 0, "row": 1 }, { "id": "r1", "label": "notebook 1", "col": 3, "row": 0, "kind": "store" }, { "id": "r2", "label": "notebook 2", "col": 3, "row": 1, "kind": "store" }, { "id": "r3", "label": "notebook 3 (away)", "col": 3, "row": 2, "kind": "store" }], "edges": [["c", "r1"], ["c", "r2"], ["c", "r3"]], "lit": ["r3"], "kicker": "Three copies of one fact" } }
+    },
+    {
+      "title": "Wait for everyone, or just one?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The day changes to Friday. If you wait until all three friends write it down, one slow friend holds you up.",
+        "If you tell just one friend and leave, it is quick. But later you might ask a different friend, who still says Tuesday."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["book", "day"], ["1", "Fri"], ["2", "Tue"], ["3", "Tue"]], "lit": [[2, 1]], "kicker": "Told one, asked another: old answer" } }
+    },
+    {
+      "title": "Two and two always meet",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is the trick. When the day changes, make sure two of the three friends write it down. When you ask, ask two friends.",
+        "Any two friends you ask must include at least one who wrote it. There are only three friends, so two plus two cannot avoid each other."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r1", "label": "friend 1: wrote, asked", "col": 1, "row": 1, "kind": "store" }, { "id": "r2", "label": "friend 2: wrote", "col": 3, "row": 0, "kind": "store" }, { "id": "r3", "label": "friend 3: asked", "col": 3, "row": 2, "kind": "store" }], "edges": [], "lit": ["r1"], "kicker": "The overlap: friend 1 knows" } }
+    },
+    {
+      "title": "Pick the newest answer",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The two friends you ask may disagree: one says Friday, one says Tuesday. So every change gets a number, like page 7 of the notebook.",
+        "You trust the higher number. Then you kindly tell the friend with the old page to copy the new one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["friend 1: Fri, page 7", "friend 3: Tue, page 6", "keep page 7"], "lit": [0, 2], "kicker": "Higher page number wins" } }
+    },
+    {
+      "title": "N, W, R and the quorum rule",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The friends are replicas; their count is N. A write waits for W replicas to confirm, and a read asks R replicas. Any group big enough to act is a quorum.",
+        "If R + W > N, every read set and every write set share at least one replica, so a read meets the latest write. With N = 3, W = 2 and R = 2 each tolerate one slow or dead copy."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r1", "label": "copy 1 ✓w ✓r", "col": 1, "row": 1, "kind": "store" }, { "id": "r2", "label": "copy 2 ✓w", "col": 3, "row": 0, "kind": "store" }, { "id": "r3", "label": "copy 3 ✓r", "col": 3, "row": 2, "kind": "store" }], "edges": [], "lit": ["r1"], "kicker": "W = 2, R = 2, N = 3: the overlap" } },
+      "code": { "lines": ["N = 3 copies", "write waits for W", "read asks R", "R + W > N → every read meets the latest write"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Tuning the dial",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "W = N, R = 1 makes reads fast and writes wait for everyone. W = 1, R = N is the opposite. A majority for both is the balanced choice.",
+        "The 2007 Amazon Dynamo paper describes (N, R, W) = (3, 2, 2) as a common setting. Cassandra offers levels such as ONE, QUORUM and ALL per request, and Riak exposes R and W too."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "W=3 R=1", "value": 3 }, { "label": "W=2 R=2", "value": 2 }, { "label": "W=1 R=3", "value": 1 }], "lit": ["W=2 R=2"], "kicker": "Copies a write waits for" } },
+      "code": { "lines": ["read-heavy: W = N, R = 1", "balanced: W = R = majority"], "lit": [1, 2] }
+    },
+    {
+      "title": "Overlap isn't everything",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Two writers racing, a copy that comes back with old data, or a write that reached only one copy before the client gave up: quorums alone do not settle these.",
+        "Real systems add version numbers or vector clocks, the page numbers of step 4, and use read repair: the reader writes the newest value back to stale copies."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "Quorums bound staleness; versions resolve conflicts." },
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "writer A", "col": 0, "row": 0 }, { "id": "b", "label": "writer B", "col": 0, "row": 2 }, { "id": "r2", "label": "copy 2", "col": 3, "row": 1, "kind": "store" }], "edges": [["a", "r2", "v7"], ["b", "r2", "v7?"]], "lit": ["r2"], "kicker": "A race: two writes claim version 7" } },
+      "code": { "lines": ["each value carries a version", "read repair: write the newest back to stale copies"], "lit": [1, 2] }
+    },
+    {
+      "title": "Counting the overlap",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A read set of R and a write set of W drawn from N replicas must share at least R + W − N of them. If that is 1 or more, they always meet.",
+        "Count every possible pair for N = 3 to see it, then compare the weak setting R = W = 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["N", "W", "R", "share"], ["3", "2", "2", "≥ 1"], ["3", "1", "1", "≥ 0"], ["5", "3", "3", "≥ 1"], ["5", "4", "2", "≥ 1"]], "lit": [[1, 3], [3, 3], [4, 3]], "kicker": "Shared copies at least R + W − N" } },
+      "math": { "lines": ["shared ≥ R + W − N", "N = 3, W = 2, R = 2: 2 + 2 − 3 = 1 ✓", "write sets of 2 from 3: 3 · read sets of 2: 3 · pairs: 3 × 3 = 9, all 9 overlap", "N = 3, W = 1, R = 1: 1 + 1 − 3 = −1, no guarantee", "a random read then hits the one written copy 1 time in 3", "N = 5, W = 3, R = 3: 3 + 3 − 5 = 1 ✓", "majority of N: ⌊N ÷ 2⌋ + 1 → 5 gives 3"] }
+    },
+    {
+      "title": "What waiting costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A write succeeds only if at least W replicas are up. Take an example where each replica is up 99% of the time, independently.",
+        "Waiting for 2 of 3 is far more available than waiting for all 3, and a write can lose N − W replicas and still finish."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "W=3 of 3", "value": 97.03 }, { "label": "W=2 of 3", "value": 99.97 }], "lit": ["W=2 of 3"], "kicker": "Write availability %, replicas up 99% (example)" } },
+      "math": { "lines": ["p = 0.99 up (example)", "W = 3: p³ = 0.99³ = 0.970299 ≈ 97.03%", "W = 2: p³ + 3 × p² × (1 − p)", "= 0.970299 + 3 × 0.9801 × 0.01", "= 0.970299 + 0.029403 = 0.999702 ≈ 99.97%", "failures a write survives: N − W = 3 − 2 = 1"] }
+    },
+    {
+      "title": "Enough copies to trust",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like a fact kept in three notebooks, a value lives on N replicas; a write waits for W of them and a read asks R. When R + W > N, any read and write quorum share a replica, so the read meets the latest write, and version numbers with read repair pick the newest and fix stale copies. Dynamo-style stores such as Cassandra and Riak expose R and W, and Raft and Paxos use majorities, because any two majorities of one set must overlap.",
+        "Next: majorities can also choose one machine to be in charge of every write. That is leaders and consensus."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "N", "value": 5 }, { "label": "majority", "value": 3 }], "lit": ["majority"], "kicker": "Two majorities of 5 share ≥ 1 member" } },
+      "code": { "lines": ["two majorities of 5 share ≥ 1 member"], "lit": [1] }
+    }
+  ]
+}

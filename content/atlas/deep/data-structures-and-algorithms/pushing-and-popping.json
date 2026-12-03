@@ -1,0 +1,122 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "pushing-and-popping",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/the-smallest-on-top", "data-structures-and-algorithms/how-deep-is-a-tree"],
+  "steps": [
+    {
+      "title": "A new patient arrives",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a heap: every parent is no bigger than its children, so the smallest sits on top. Now a new patient arrives with urgency 0.",
+        "First, seat them in the next free spot at the bottom, the leftmost gap in the last row. The tree stays neatly filled."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 2, 7, 4, 5, 0], "lit": [6], "kicker": "0 at the bottom" } },
+      "code": { "lines": ["push(x): h.append(x); sift up while smaller than parent", "pop():   top = h[0]; h[0] = h.removeLast(); sift down", "         swap with the smaller child while larger than it", "         return top"], "lit": [1] }
+    },
+    {
+      "title": "Swap with the parent",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now 0 sits under 2, and 0 is smaller, so the rule is broken. Fix it by swapping them: 0 moves up, 2 moves down.",
+        "Moving 2 down is safe. It lands in the bottom spot with no children, and 0 is smaller than both its new children, 5 and 2."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 0, 7, 4, 5, 2], "lit": [2, 6], "kicker": "0 and 2 swapped" } }
+    },
+    {
+      "title": "Keep climbing until it fits",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now 0 sits under 1, and 0 is still smaller. Swap again, and 0 reaches the top.",
+        "We stop when the parent is smaller, or when there is no parent left. Here 0 climbed two steps and became the new top."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [0, 3, 1, 7, 4, 5, 2], "lit": [0, 2], "kicker": "0 reached the top" } }
+    },
+    {
+      "title": "Treat the top patient",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now treat the most urgent patient: take 0 away. That leaves a hole at the top.",
+        "Fill it with the last patient in the bottom row, 2. The tree stays neatly filled, but 2 on top breaks the rule."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [2, 3, 1, 7, 4, 5], "lit": [0], "kicker": "0 gone, 2 moved to the top" } }
+    },
+    {
+      "title": "Sink it down, always to the smaller side",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "2 has children 3 and 1. Swap it with the smaller child, 1, so the new parent is smaller than its other child too.",
+        "Now 2 sits above 5, and 2 is smaller, so it stops. 1 is on top again, and every parent is no bigger than its children."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 2, 7, 4, 5], "lit": [0, 2], "kicker": "after pop: 1 on top" } }
+    },
+    {
+      "title": "Sift up and sift down",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Climbing is called sift up (also bubble up), and sinking is sift down. push appends at the next free spot and sifts up; pop moves the last item to the root and sifts down.",
+        "Both keep the tree complete, because items only enter or leave at the last spot. Each swap fixes the heap property at one parent, and only along one root-to-leaf path."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [0, 3, 1, 7, 4, 5, 2], "lit": [0, 2, 6], "kicker": "push walked the path 6 → 2 → 0" } },
+      "code": { "lines": ["push(x): h.append(x); sift up while smaller than parent", "pop():   top = h[0]; h[0] = h.removeLast(); sift down", "         swap with the smaller child while larger than it", "         return top"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Why the smaller child",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "In sift down, swapping with the larger child would break the rule at once: if 2 swapped with 3, then 3 would sit above 1.",
+        "The smaller child is no bigger than its sibling, so it can be the parent of both. That one choice is what makes sift down correct."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [3, 2, 1, 7, 4, 5], "lit": [0, 2], "kicker": "wrong swap: 3 above 1" } },
+      "callout": { "kicker": "THE CATCH", "text": "Sift down must swap with the SMALLER child. Swapping with the larger one puts a bigger number above a smaller one." }
+    },
+    {
+      "title": "Heapsort",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Push all n items, then pop n times: the pops come out smallest first. That is the idea behind heapsort, which J. W. J. Williams published in 1964.",
+        "Each push and pop walks one path of the tree, O(log n), so n pushes and n pops cost O(n log n) in all."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 2, 3, 4, 5, 7], "lit": [0, 1, 2], "kicker": "Popping in turn: 0, 1, 2, …" } }
+    },
+    {
+      "title": "Counting this trace",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Swaps are bounded by the height: a heap of n items has height ⌊log₂ n⌋. Sift down makes up to 2 comparisons per level: pick the smaller child, then compare with it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["op", "n", "height", "work"], ["push 0", "7", "2", "2 swap"], ["pop", "6", "2", "1 swap"], ["pop", "6", "2", "3 cmp"]], "lit": [[1, 3], [2, 3], [3, 3]], "kicker": "What our trace cost" } },
+      "math": { "lines": ["push 0 into 7 items: height ⌊log₂ 7⌋ = 2 → at most 2 swaps", "trace: 0 ↔ 2, then 0 ↔ 1 → 2 swaps (the most possible)", "pop with 6 items: height ⌊log₂ 6⌋ = 2 → at most 2 swaps, 2 × 2 = 4 comparisons", "trace: 3 vs 1 (smaller child 1), 2 vs 1 → swap; 2 vs 5 → stop", "→ 3 comparisons, 1 swap"] }
+    },
+    {
+      "title": "At a million items",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The path stays short as the heap grows. Compare n log n with n² for sorting a million items."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "push (swaps)", "value": 19 }, { "label": "pop (comparisons)", "value": 38 }], "lit": ["push (swaps)"], "kicker": "Worst case at n = 1,000,000" } },
+      "math": { "lines": ["n = 1,000,000: height ⌊log₂ 1,000,000⌋ = ⌊19.93⌋ = 19", "push: at most 19 swaps", "pop: at most 2 × 19 = 38 comparisons", "heapsort: about n log₂ n ≈ 1,000,000 × 20 = 20,000,000 steps", "a simple n² sort: 1,000,000² = 1,000,000,000,000 steps → 50,000 × more"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A push seats the newcomer in the next free spot and sifts it up, swapping with its parent while it is smaller. A pop takes the root, moves the last item there and sifts it down, always swapping with the smaller child. Both walk one root-to-leaf path, O(log n), the height of a complete tree.",
+        "Next: a heap inside an array, where the tree is stored as a plain list and parents and children are found by arithmetic."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 2, 7, 4, 5], "lit": [0, 2, 5] } },
+      "code": { "lines": ["push(x): h.append(x); sift up while smaller than parent", "pop():   top = h[0]; h[0] = h.removeLast(); sift down", "         swap with the smaller child while larger than it", "         return top"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

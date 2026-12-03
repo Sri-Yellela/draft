@@ -1,0 +1,127 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "a-window-that-grows-and-shrinks",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/a-window-that-slides", "data-structures-and-algorithms/strings-are-arrays-of-characters", "data-structures-and-algorithms/two-pointers-at-two-speeds"],
+  "steps": [
+    {
+      "title": "Beads with no colour twice",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a frame that slides along a row and always shows the same number of things. Now the frame is allowed to stretch and shrink.",
+        "Picture a string of letter beads: a, b, c, a, b, c, b, b. Find the longest run of beads in a row where no letter appears twice.",
+        "This time nobody tells you how wide the answer is. The frame has to work that out as it goes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a", "b", "c", "a", "b", "c", "b", "b"], "lit": [], "pointers": {}, "kicker": "'abcabcbb'" } }
+    },
+    {
+      "title": "Stretch the right edge",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Hold the frame with two hands. The right hand moves one bead at a time and pulls the next bead inside.",
+        "While every bead inside is a different letter, keep stretching. a, then b, then c: three beads, all different."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a", "b", "c", "a", "b", "c", "b", "b"], "lit": [0, 1, 2], "pointers": { "left": 0, "right": 2 }, "kicker": "a, b, c: length 3" } }
+    },
+    {
+      "title": "A repeat: pull the left edge in",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The right hand pulls in another a. Now a appears twice inside the frame, so the frame breaks the rule.",
+        "The left hand moves just past the old a, letting it fall out. Now the frame holds b, c, a, and every letter is different again."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a", "b", "c", "a", "b", "c", "b", "b"], "lit": [1, 2, 3], "pointers": { "left": 1, "right": 3 }, "kicker": "The old a falls out: b, c, a" } }
+    },
+    {
+      "title": "A notebook of where each letter was",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "How does the left hand know where to jump? Keep a notebook that says where you last saw each letter.",
+        "When a letter comes in that is already inside the frame, look it up. The left hand jumps to the bead just after it.",
+        "After each move, measure the frame. Write down the longest one you have ever had."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["letter", "last at"], ["a", "3"], ["b", "1"], ["c", "2"]], "lit": [[1, 0], [1, 1]], "kicker": "a was last seen at bead 3" } }
+    },
+    {
+      "title": "The real name: a variable-size window",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The stretchy frame is a variable-size sliding window. Its edges are two pointers, left and right, and the rule it must obey is called the window's invariant.",
+        "The notebook is a map from each character to the index where it was last seen; in most languages that is a hash map or dictionary. The window's length is right − left + 1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a", "b", "c", "a", "b", "c", "b", "b"], "lit": [0, 1, 2], "pointers": { "left": 0, "right": 2 }, "kicker": "length = right − left + 1 = 3" } },
+      "code": { "lines": ["longestNoRepeat(s):", "  seen = {}; left = 0; best = 0", "  for right, ch in s:", "    if ch in seen and seen[ch] ≥ left:", "      left = seen[ch] + 1", "    seen[ch] = right", "    best = max(best, right − left + 1)", "  return best"], "lit": [2, 3, 6, 7] }
+    },
+    {
+      "title": "The whole trace on 'abcabcbb'",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "right = 0, 1, 2 bring in a, b, c with left = 0; best = 3. right = 3 is a, last seen at 0 ≥ left, so left = 1. right = 4 is b, seen at 1, so left = 2. right = 5 is c, seen at 2, so left = 3. Each window is still length 3.",
+        "right = 6 is b, seen at 4, so left = 5 (length 2). right = 7 is b, seen at 6, so left = 7 (length 1). The answer is 3, for example 'abc'."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["right", "ch", "left", "len"], ["2", "c", "0", "3"], ["3", "a", "1", "3"], ["4", "b", "2", "3"], ["5", "c", "3", "3"], ["6", "b", "5", "2"], ["7", "b", "7", "1"]], "lit": [[1, 3]], "kicker": "Best length: 3" } },
+      "code": { "lines": ["longestNoRepeat(s):", "  seen = {}; left = 0; best = 0", "  for right, ch in s:", "    if ch in seen and seen[ch] ≥ left:", "      left = seen[ch] + 1", "    seen[ch] = right", "    best = max(best, right − left + 1)", "  return best"], "lit": [4, 5, 8] }
+    },
+    {
+      "title": "The general shape: grow, then shrink while broken",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Most grow-and-shrink problems share one shape. Move right by one; then, while the window breaks the rule, move left by one; then record the answer.",
+        "It answers 'the longest or shortest stretch that satisfies a rule' in one pass: the longest run of unique sessions, the longest quality run, or the shortest window that covers a set of required items."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "grow", "label": "right += 1", "col": 0, "row": 1 }, { "id": "check", "label": "rule broken?", "col": 2, "row": 1 }, { "id": "shrink", "label": "left += 1", "col": 2, "row": 3 }, { "id": "rec", "label": "record length", "col": 4, "row": 1 }], "edges": [["grow", "check"], ["check", "shrink", "yes"], ["shrink", "check"], ["check", "rec", "no"], ["rec", "grow"]], "lit": ["check"], "kicker": "Grow on the right, shrink on the left" } },
+      "code": { "lines": ["window(s):", "  left = 0", "  for right in 0 .. len − 1:", "    add s[right]", "    while window breaks the rule:", "      remove s[left]; left += 1", "    record right − left + 1"], "lit": [3, 5, 6] }
+    },
+    {
+      "title": "Why it is O(n): each bead enters once and leaves once",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The right edge moves forward n times. The left edge only ever moves forward too, and it can never pass the end, so it moves at most n times in total.",
+        "Some steps move left a lot and some not at all, but the total is capped. Counting the total over the whole run like this is amortised analysis."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "right moves", "value": 8 }, { "label": "left moves", "value": 7 }, { "label": "cap 2n", "value": 16 }], "lit": ["cap 2n"], "kicker": "n = 8 beads" } },
+      "math": { "lines": ["right pointer: n moves", "left pointer: at most n moves in total (it only goes forward)", "total ≤ n + n = 2n → O(n)", "'abcabcbb', n = 8: right = 8 moves", "left: 0 → 7, so 7 places in total", "8 + 7 = 15 ≤ 2 × 8 = 16 ✓"] }
+    },
+    {
+      "title": "Against trying every stretch",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A string of n letters has n(n + 1) ÷ 2 stretches, one for each choice of start and end. Checking them all grows like n².",
+        "For 10,000 letters that is over 50 million stretches, while the window makes at most 20,000 pointer moves."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "every stretch", "value": 50005000 }, { "label": "window moves", "value": 20000 }], "lit": ["window moves"], "kicker": "n = 10,000 letters" } },
+      "math": { "lines": ["stretches = n(n + 1) ÷ 2", "n = 8: 8 × 9 ÷ 2 = 36", "n = 10,000: 10,000 × 10,001 ÷ 2 = 50,005,000", "window: ≤ 2n = 2 × 10,000 = 20,000 moves", "50,005,000 ÷ 20,000 ≈ 2,500 × fewer"] }
+    },
+    {
+      "title": "The check that keeps the left edge honest",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Why test seen[ch] ≥ left? The notebook can remember a letter that has already fallen out of the window. Try 'abba'.",
+        "At right = 2 the second b sends left to 2. At right = 3, a was last seen at 0, which is left of the window, so left must stay at 2."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a", "b", "b", "a"], "lit": [2, 3], "pointers": { "left": 2, "right": 3 }, "kicker": "'abba': the window is b, a" } },
+      "math": { "lines": ["'abba': right = 2, ch = b, seen[b] = 1 ≥ 0 → left = 2", "right = 3, ch = a, seen[a] = 0 < left = 2 → left stays 2", "length = 3 − 2 + 1 = 2 ✓ ('ba')", "without the check: left = 0 + 1 = 1, length = 3 − 1 + 1 = 3 ✗ ('bba' repeats b)"] },
+      "callout": { "kicker": "THE CATCH", "text": "The left edge must never move backwards. If it did, a letter that already left could sneak back in, and the window would break its own rule." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A frame held in two hands, stretching on the right and pulling in on the left whenever a bead repeats, is a variable-size sliding window. The notebook is a map from each character to its last index, the length is right − left + 1, and because each index enters and leaves the window once, the whole pass is O(n) by amortised analysis.",
+        "Next comes a different way to answer questions about stretches of a list: write down running totals once, and then any range sum becomes a single subtraction. That is prefix sums."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "beads", "label": "bead string", "col": 0, "row": 1 }, { "id": "grow", "label": "right: grow", "col": 1, "row": 0 }, { "id": "shrink", "label": "left: shrink", "col": 1, "row": 2 }, { "id": "map", "label": "last-seen map", "col": 2, "row": 1 }, { "id": "on", "label": "≤ 2n moves: O(n)", "col": 3, "row": 1 }, { "id": "next", "label": "next: prefix sums", "col": 4, "row": 1 }], "edges": [["beads", "grow"], ["beads", "shrink"], ["grow", "map"], ["shrink", "map"], ["map", "on"], ["on", "next"]], "lit": ["next"], "kicker": "Stretch, shrink, one pass" } }
+    }
+  ]
+}

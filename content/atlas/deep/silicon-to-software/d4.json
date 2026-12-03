@@ -1,0 +1,128 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "d4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/d2", "silicon-to-software/d1", "silicon-to-software/d3"],
+  "steps": [
+    {
+      "title": "Higher or lower?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a row of seats is slow to squeeze into, and a hash table forgets order. Now we want order that is quick to change.",
+        "Play a game: I think of a number from 1 to 100, and you guess. After each guess I only say higher or lower.",
+        "Guess 50 first. Whatever I say, half the numbers are gone. Seven guesses are always enough."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [50, 25, 75, 12, 37, 62, 88], "lit": [0], "kicker": "Each answer throws away half" } }
+    },
+    {
+      "title": "A tree of left and right",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now draw the game as a tree. Put 50 at the top. Smaller numbers hang on its left, bigger numbers hang on its right.",
+        "Every number below does the same: smaller to the left, bigger to the right. To find 60, start at 50, go right to 70, then left to 60.",
+        "A new number slides down the same way and hangs where it falls. Nobody else has to shuffle along."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [50, 30, 70, 20, 40, 60, 80], "lit": [0, 2, 5], "kicker": "Finding 60: right, then left" } }
+    },
+    {
+      "title": "A tree that leans over",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Add 10, then 20, then 30, then 40. Each one is bigger, so each hangs to the right of the last.",
+        "The tree has become one long line, and finding 40 means checking every number again. A good tree must stay bushy, not tall."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, 40], "lit": [0, 2, 6, 14], "kicker": "Sorted input: a tree that is really a line" } }
+    },
+    {
+      "title": "Smallest on top, and words letter by letter",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Think of a pyramid of kids where each kid is shorter than the two below. The shortest kid is always right at the top.",
+        "Now think of words as paths. Car, cat and cap all start c, then a. They share those first two steps, then split.",
+        "Type ca, follow two steps, and every word below is a word you might mean."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 0, "row": 1 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "a", "label": "a", "col": 2, "row": 1 }, { "id": "r", "label": "r → car", "col": 3, "row": 0 }, { "id": "t", "label": "t → cat", "col": 3, "row": 1 }, { "id": "p", "label": "p → cap", "col": 3, "row": 2 }, { "id": "d", "label": "d → card", "col": 4, "row": 0 }], "edges": [["root", "c"], ["c", "a"], ["a", "r"], ["a", "t"], ["a", "p"], ["r", "d"]], "lit": ["root>c", "c>a", "c", "a"], "kicker": "Words that share a start share a path" } }
+    },
+    {
+      "title": "Binary search trees and balance",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The left-and-right tree is a binary search tree (BST): each node has up to two children, every key in its left subtree is smaller and every key in its right subtree is bigger. Search compares and steps down one level, so it costs the tree's height. A sorted array also searches fast, but inserting into it shifts everything after the spot: O(n) per insert.",
+        "Sorted input makes the tree a chain, height n, so search is O(n) again. Self-balancing trees fix this by rotating nodes after inserts: AVL trees (Adelson-Velsky and Landis, 1962) and red-black trees (Guibas and Sedgewick, 1978) keep the height near log₂ n whatever the order. Java's TreeMap and C++'s std::map are red-black trees."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [50, 30, 70, 20, 40, 60, 80], "lit": [0, 2, 5], "kicker": "A balanced BST: height 3 for 7 keys" } },
+      "code": { "lines": ["bst: smaller keys go left, bigger go right", "search: compare, then step down one level", "balance: rotate so height stays near log₂ n", "heap: every parent ≤ its children; min at index 0", "heap in an array: children of i are 2i + 1, 2i + 2", "trie: one letter per level; list all words below"], "lit": [1, 2, 3] },
+      "callout": { "kicker": "THE CATCH", "text": "A tree is only fast while it stays balanced; real libraries use self-balancing trees for exactly this reason." }
+    },
+    {
+      "title": "Heaps and priority queues",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The kid pyramid is a min-heap: each parent is no bigger than its children, so the minimum is always at the top. J. W. J. Williams introduced it in 1964 for heapsort. It lives in a plain array with no pointers: the children of position i are at 2i + 1 and 2i + 2.",
+        "To add, put the item at the end and swap it upward while it beats its parent; to remove the minimum, move the last item to the top and swap it down. Both take O(log n), and reading the minimum is O(1). This is a priority queue, used by task schedulers and by shortest-path searches."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [3, 5, 8, 9, 6, 12, 10], "lit": [0], "kicker": "A min-heap · stored as [3, 5, 8, 9, 6, 12, 10]" } },
+      "code": { "lines": ["bst: smaller keys go left, bigger go right", "search: compare, then step down one level", "balance: rotate so height stays near log₂ n", "heap: every parent ≤ its children; min at index 0", "heap in an array: children of i are 2i + 1, 2i + 2", "trie: one letter per level; list all words below"], "lit": [4, 5] }
+    },
+    {
+      "title": "Tries for autocomplete",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The word paths are a trie (from \"retrieval\"; Edward Fredkin named it in 1960). Each level is one more letter, words that share a prefix share a path, and a node marks where a whole word ends.",
+        "Autocomplete walks the letters typed, then lists every word below. The walk depends on the length of what you typed, not on how many words are stored, unlike a hash table, which cannot answer \"which keys start with ca?\" without checking them all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "root", "col": 0, "row": 1 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "a", "label": "a", "col": 2, "row": 1 }, { "id": "r", "label": "r · end of car", "col": 3, "row": 0 }, { "id": "t", "label": "t · end of cat", "col": 3, "row": 1 }, { "id": "p", "label": "p · end of cap", "col": 3, "row": 2 }, { "id": "d", "label": "d · end of card", "col": 4, "row": 0 }], "edges": [["root", "c"], ["c", "a"], ["a", "r"], ["a", "t"], ["a", "p"], ["r", "d"]], "lit": ["r", "t", "p", "d"], "kicker": "A trie · typing \"ca\" finds four words" } },
+      "code": { "lines": ["bst: smaller keys go left, bigger go right", "search: compare, then step down one level", "balance: rotate so height stays near log₂ n", "heap: every parent ≤ its children; min at index 0", "heap in an array: children of i are 2i + 1, 2i + 2", "trie: one letter per level; list all words below"], "lit": [6] }
+    },
+    {
+      "title": "Height is log₂ n",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A balanced tree doubles its width at each level, so h levels hold about 2ʰ items. Search costs h steps, so h ≈ log₂ n.",
+        "The guessing game is the same sum: 100 numbers need 7 guesses, because 2⁷ = 128 ≥ 100."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "balanced", "value": 20 }, { "label": "chain", "value": 1000000 }], "lit": ["balanced"], "kicker": "Steps to search 1,000,000 keys" } },
+      "math": { "lines": ["items in h full levels = 2ʰ − 1", "1 to 100: 2⁶ = 64 < 100 ≤ 128 = 2⁷ → 7 guesses", "n = 1,000,000: 2²⁰ = 1,048,576 ≥ 1,000,000 → about 20 steps", "chain (sorted input, no balancing): up to 1,000,000 steps", "1,000,000 ÷ 20 = 50,000 × slower"] }
+    },
+    {
+      "title": "A heap insert, step by step",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Insert 2 into [3, 5, 8, 9, 6, 12, 10]. It starts at index 7; its parent is at ⌊(i − 1) ÷ 2⌋.",
+        "It swaps up three times and becomes the new minimum: three swaps for eight items, exactly log₂ 8."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [2, 3, 8, 5, 6, 12, 10, 9], "lit": [0, 1, 3, 7], "kicker": "After inserting 2: [2, 3, 8, 5, 6, 12, 10, 9]" } },
+      "math": { "lines": ["parent(i) = ⌊(i − 1) ÷ 2⌋;  children(i) = 2i + 1, 2i + 2", "append 2 at i = 7 → parent ⌊6 ÷ 2⌋ = 3 holds 9; 2 < 9 → swap", "i = 3 → parent ⌊2 ÷ 2⌋ = 1 holds 5; 2 < 5 → swap", "i = 1 → parent ⌊0 ÷ 2⌋ = 0 holds 3; 2 < 3 → swap", "result [2, 3, 8, 5, 6, 12, 10, 9] · 3 swaps = log₂ 8"] }
+    },
+    {
+      "title": "What a trie saves",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Four words, car, cat, cap and card, have 13 letters between them. The trie stores only 6 letter nodes, because shared prefixes are stored once.",
+        "Finding the words after \"ca\" takes 2 steps down, however many other words the trie holds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "letters as a list", "value": 13 }, { "label": "trie nodes", "value": 6 }], "lit": ["trie nodes"], "kicker": "car, cat, cap, card" } },
+      "math": { "lines": ["letters: car 3 + cat 3 + cap 3 + card 4 = 13", "trie nodes: c, a, r, t, p, d = 6", "saved: 13 − 6 = 7 letters", "prefix search cost = O(L) for L letters typed; \"ca\" → L = 2"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The higher-or-lower tree is a binary search tree: smaller left, bigger right, about log₂ n steps, but only while it stays balanced, so AVL and red-black trees rotate to keep it bushy. The kid pyramid is a min-heap in an array, a priority queue with the minimum on top and O(log n) add and remove. The word paths are a trie, which finds every word with a prefix by walking one letter per level.",
+        "A tree is a special kind of network with no loops. Next you will drop that rule and study any network at all, roads, friends, web pages: graphs."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bst", "label": "BST: sorted", "col": 0, "row": 0 }, { "id": "heap", "label": "heap: min on top", "col": 0, "row": 1 }, { "id": "trie", "label": "trie: prefixes", "col": 0, "row": 2 }, { "id": "tree", "label": "trees: no loops", "col": 2, "row": 1 }, { "id": "next", "label": "next: graphs", "col": 4, "row": 1 }], "edges": [["bst", "tree"], ["heap", "tree"], ["trie", "tree"], ["tree", "next"]], "lit": ["next"], "kicker": "Three hierarchies, three jobs" } }
+    }
+  ]
+}

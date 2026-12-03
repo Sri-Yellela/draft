@@ -1,0 +1,135 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "hack1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/sec1", "silicon-to-software/sec2", "silicon-to-software/k2"],
+  "steps": [
+    {
+      "title": "Checking the locks with a yes",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how attackers sneak in through weak spots in networks and programs. Now picture the other side of that story.",
+        "A shop owner asks a friend: please try to get in tonight, and tell me how. The friend rattles doors and windows, then writes a list.",
+        "That is not breaking in. The owner said yes first, and said which doors to try."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "own", "label": "shop owner", "col": 0, "row": 1 }, { "id": "ok", "label": "a written yes", "col": 2, "row": 1 }, { "id": "fr", "label": "friend tests doors", "col": 4, "row": 1 }], "edges": [["own", "ok", "signs"], ["ok", "fr", "allows"]], "lit": ["ok"], "kicker": "Same rattling, but with permission" } }
+    },
+    {
+      "title": "The yes has edges",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The yes says exactly what is allowed. Front door and back window, yes. The house next door, no. Tonight only, not next week.",
+        "If the friend tries the neighbour's house, the yes does not cover it. Then they really are a burglar, even with good intentions."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["what", "allowed?"], ["front", "yes"], ["window", "yes"], ["next", "no"], ["week 2", "no"]], "lit": [[3, 1], [4, 1]], "kicker": "Inside the lines, and outside them" } }
+    },
+    {
+      "title": "Look, then knock, then try",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A careful tester works in order. First they just look: which doors exist, who works there, what kind of locks they use.",
+        "Next they knock on every door to hear which ones answer. Then they try one weak lock, carefully, to prove it really opens."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["agree", "look", "knock", "try", "climb", "write up"], "lit": [1, 2, 3], "kicker": "One job, in order" } }
+    },
+    {
+      "title": "From the hallway to the safe",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Getting through the front door only gets you into the hallway. The safe is behind another locked door.",
+        "Sometimes a spare key is left lying in the hallway. Using it to reach the safe is climbing from a little power to a lot."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["outside", "hallway", "safe room"], "lit": [2], "kicker": "Each floor needs more power" } }
+    },
+    {
+      "title": "The list is the point",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The friend takes nothing. They write down every weak lock, how they opened it and how to fix it.",
+        "The owner fixes the locks before a real burglar ever finds them. Finding the hole is only useful if somebody closes it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["weak lock", "how opened", "proof", "the fix"], "lit": [3], "kicker": "What the report holds" } }
+    },
+    {
+      "title": "Penetration testing and scope",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The friend is a penetration tester, and the written yes is the authorisation plus the scope: which systems, which dates and which techniques. Without it, the same acts break laws such as the US Computer Fraud and Abuse Act (1986) and the UK Computer Misuse Act (1990).",
+        "The stages have names: reconnaissance (looking at what is public, such as domain names, staff emails and the software in use), scanning, exploitation, privilege escalation and the report of findings, evidence and fixes."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["scope", "recon", "scan", "exploit", "escalate", "report"], "lit": [0], "kicker": "A penetration test, in order" } },
+      "code": { "lines": ["1. agree scope and permission in writing", "2. reconnaissance: learn what the target exposes", "3. scanning: find open ports and services (nmap)", "4. exploitation: try a known weakness, inside scope", "5. escalation: from ordinary user to administrator", "6. report: findings, evidence and fixes"], "lit": [1, 2] }
+    },
+    {
+      "title": "Knocking on ports with nmap",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The doors are ports: numbered entry points where a service listens, such as 22 for ssh, 80 for http and 443 for https. A scanner such as nmap, first released by Gordon Lyon in 1997, knocks on each port and records which answer and what software replies.",
+        "Each open port is a service that could have a flaw. An old database answering on the internet, MySQL on port 3306 here, is exactly the kind of thing a test should find."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["port", "state", "service"], ["22", "open", "ssh"], ["80", "open", "http"], ["443", "open", "https"], ["3306", "open", "mysql"]], "lit": [[4, 0], [4, 1], [4, 2]], "kicker": "nmap's answer, port by port" } },
+      "code": { "lines": ["1. agree scope and permission in writing", "2. reconnaissance: learn what the target exposes", "3. scanning: find open ports and services (nmap)", "4. exploitation: try a known weakness, inside scope", "5. escalation: from ordinary user to administrator", "6. report: findings, evidence and fixes"], "lit": [3] }
+    },
+    {
+      "title": "Privilege escalation, and what stops it",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Getting in usually gives only an ordinary account: the hallway. Privilege escalation turns it into administrator control, often through an unpatched bug or a setting that runs a program with too much power: the spare key.",
+        "Two habits stop most of it: patch promptly, and give every account and program only the permissions it truly needs, called least privilege."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["guest", "user", "admin"], "lit": [2], "kicker": "Climbing privilege" } },
+      "code": { "lines": ["1. agree scope and permission in writing", "2. reconnaissance: learn what the target exposes", "3. scanning: find open ports and services (nmap)", "4. exploitation: try a known weakness, inside scope", "5. escalation: from ordinary user to administrator", "6. report: findings, evidence and fixes"], "lit": [4, 5] }
+    },
+    {
+      "title": "Legal places to practise",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Bug bounty programmes publish their scope and pay people who report flaws responsibly; Netscape ran one of the first in 1995. Capture-the-flag (CTF) contests, such as the one held at DEF CON since 1996, give a legal place to practise.",
+        "Straying outside the agreed scope, even by one server or one day, can make a tester a criminal and can break a live system. Testers stop and ask when unsure."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "skill", "label": "hacking skill", "col": 0, "row": 1 }, { "id": "pt", "label": "pen test: contract", "col": 3, "row": 0 }, { "id": "bb", "label": "bug bounty: rules", "col": 3, "row": 1 }, { "id": "ctf", "label": "CTF: practice target", "col": 3, "row": 2 }], "edges": [["skill", "pt"], ["skill", "bb"], ["skill", "ctf"]], "lit": ["bb", "ctf"], "kicker": "Three legal routes" } },
+      "callout": { "kicker": "THE CATCH", "text": "Permission covers only what it says. Anything outside the written scope is unauthorised access." }
+    },
+    {
+      "title": "How many doors to knock on",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A port number is 16 bits, so there are 2¹⁶ = 65,536 numbers, 0 to 65,535; port 0 is reserved, leaving 65,535 usable on TCP. By default nmap checks only the 1,000 most common.",
+        "At 1,000 knocks a second, the common list takes about a second and every port takes about a minute, for one machine."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "default ports", "value": 1000 }, { "label": "all TCP ports", "value": 65535 }], "lit": ["all TCP ports"], "kicker": "Ports to scan on one machine" } },
+      "math": { "lines": ["port numbers = 2¹⁶ = 65,536  (0 to 65,535)", "usable TCP ports = 65,536 − 1 = 65,535", "default scan: 1,000 ports ÷ 1,000 per s = 1 s", "full scan: 65,535 ÷ 1,000 per s ≈ 65.5 s", "a /24 network of 254 hosts × 65.5 s ≈ 16,637 s ≈ 4.6 hours"] }
+    },
+    {
+      "title": "Why one weak lock is enough",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A defender must close every door; an attacker needs one. Say each of 50 servers has just a 2% chance of an unpatched hole.",
+        "The chance that all 50 are safe is 0.98 multiplied by itself 50 times, about 36%. So the chance at least one is open is about 64%."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all 50 safe %", "value": 36.4 }, { "label": "≥1 hole %", "value": 63.6 }], "lit": ["≥1 hole %"], "kicker": "50 servers, 2% risk each" } },
+      "math": { "lines": ["P(one server safe) = 1 − 0.02 = 0.98", "P(all 50 safe) = 0.98⁵⁰ ≈ 0.364", "P(at least one hole) = 1 − 0.364 = 0.636 ≈ 64%", "halve the risk to 1%: 0.99⁵⁰ ≈ 0.605 → 1 − 0.605 ≈ 40%"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Ethical hacking is the friend rattling the shop's doors with a written yes: a penetration test inside an agreed scope. The tester looks (reconnaissance), knocks (scanning ports with nmap), tries one weak lock (exploitation), climbs from hallway to safe (privilege escalation), then writes the report so the owner can patch and apply least privilege. Bug bounties and CTF contests are the legal places to learn it, and the maths says why: with many doors, one is likely open.",
+        "Next you switch sides for good: defense, where you learn to detect an attack, respond to it and investigate what happened."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["scope", "recon", "scan", "exploit", "escalate", "report", "next: defense"], "lit": [6], "kicker": "From attack, with permission, to defense" } }
+    }
+  ]
+}

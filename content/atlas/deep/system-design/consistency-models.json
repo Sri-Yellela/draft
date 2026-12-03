@@ -1,0 +1,123 @@
+{
+  "course": "system-design",
+  "lesson": "consistency-models",
+  "depth": "layered",
+  "builds_on": ["system-design/replication", "system-design/sharding", "system-design/caching"],
+  "steps": [
+    {
+      "title": "Notice boards in every classroom",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that copies of the data sit on several machines. Picture a school with a main notice board and a copy in every classroom.",
+        "When the main board changes, a runner carries the news to each classroom. The runner is quick, but never instant."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "main", "label": "main board", "col": 0, "row": 1, "kind": "store" }, { "id": "c1", "label": "class 1 board", "col": 3, "row": 0, "kind": "store" }, { "id": "c2", "label": "class 2 board", "col": 3, "row": 2, "kind": "store" }], "edges": [["main", "c1", "runner"], ["main", "c2", "runner"]], "lit": ["main"], "kicker": "One main board, copies carried by a runner" } }
+    },
+    {
+      "title": "I changed my name, and I still see the old one",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You write your new nickname on the main board, then dash into class 2 to check. The runner has not got there yet.",
+        "Class 2's board still shows your old name. Nothing is broken; the copy is just a little behind. That old copy is called stale."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "main", "label": "main: new name", "col": 2, "row": 0, "kind": "store" }, { "id": "c2", "label": "class 2: old name", "col": 2, "row": 2, "kind": "store" }], "edges": [["you", "main", "write"], ["you", "c2", "read"], ["main", "c2", "runner, later"]], "lit": ["c2"], "kicker": "The read hit a board that had not caught up" } }
+    },
+    {
+      "title": "The strict rule: wait for every board",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "One fix: you are not told done until the runners have updated the boards. Then every board you check shows the new name.",
+        "The cost is waiting. If one classroom door is locked, you either wait a long time or you are told no."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "main", "label": "main board", "col": 2, "row": 1, "kind": "store" }, { "id": "c1", "label": "class 1: updated", "col": 4, "row": 0, "kind": "store" }, { "id": "c2", "label": "class 2: door locked", "col": 4, "row": 2, "kind": "store" }], "edges": [["you", "main", "write"], ["main", "c1", "done"], ["main", "c2", "waiting…"]], "lit": ["c2"], "kicker": "Always correct, but you may have to wait" } }
+    },
+    {
+      "title": "The easy rules: your own news, and later for everyone",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A gentler fix: when you check your own news, you always look at the main board. You see your change at once.",
+        "Everyone else may see the old name for a moment. Once the runner finishes, every board says the same thing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 0 }, { "id": "fr", "label": "a friend", "col": 0, "row": 2 }, { "id": "main", "label": "main board", "col": 3, "row": 0, "kind": "store" }, { "id": "c2", "label": "class 2 board", "col": 3, "row": 2, "kind": "store" }], "edges": [["you", "main", "your reads"], ["fr", "c2", "others' reads"], ["main", "c2", "runner"]], "lit": ["you>main"], "kicker": "You see yours now; others see it soon" } }
+    },
+    {
+      "title": "Pick the rule for the job",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Your pocket money total must never be wrong, so it is worth the wait. How many people liked a drawing can be a moment old.",
+        "So you choose a rule for each kind of news, not one rule for the whole school."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["news", "rule"], ["money", "strict"], ["my name", "mine"], ["likes", "later"], ["feed", "later"]], "lit": [[1, 1]], "kicker": "One rule per kind of news" } }
+    },
+    {
+      "title": "The real names: strong and eventual",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The main board is the primary (or leader); the classroom boards are replicas, and the runner's delay is replication lag. The strict rule is strong consistency: every read sees the latest acknowledged write. Its precise form, linearizability, was defined by Herlihy and Wing in 1990.",
+        "To give it, a write must reach the leader and usually a majority of replicas before it is acknowledged, and reads go where the latest value is. That is slower, and less available when machines cannot reach each other."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "p", "label": "primary", "col": 2, "row": 0, "kind": "store" }, { "id": "r", "label": "replica", "col": 2, "row": 2, "kind": "store" }], "edges": [["u", "p", "write + read"], ["p", "r", "ack before done"]], "lit": ["p"], "kicker": "Strong: read where the latest write is" } },
+      "code": { "lines": ["strong: every read sees the latest write", "read-your-writes: you see your own changes", "eventual: replicas agree … eventually", "pick per feature, not per system"], "lit": [1] }
+    },
+    {
+      "title": "Weaker, cheaper guarantees",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Looking at the main board for your own news is read-your-writes: for a short while after you write, your reads go to the primary or to a replica known to have your write. Monotonic reads adds that you never see a newer value and then an older one.",
+        "Letting everyone else catch up later is eventual consistency: if writes stop, all replicas end up agreeing. Most features, like feeds and like counts, are fine with it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "you", "col": 0, "row": 0 }, { "id": "o", "label": "others", "col": 0, "row": 2 }, { "id": "p", "label": "primary", "col": 2, "row": 0, "kind": "store" }, { "id": "r", "label": "replica", "col": 2, "row": 2, "kind": "store" }], "edges": [["u", "p", "your reads"], ["o", "r", "others' reads"], ["p", "r", "copies later"]], "lit": ["u>p"], "kicker": "Read-your-writes for you, eventual for others" } },
+      "code": { "lines": ["strong: every read sees the latest write", "read-your-writes: you see your own changes", "eventual: replicas agree … eventually", "pick per feature, not per system"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "CAP and PACELC: the locked door",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The locked classroom door is a network partition. Eric Brewer's CAP conjecture (2000), proved by Gilbert and Lynch in 2002, says that during a partition a system must give up either consistency (refuse or wait) or availability (answer from a possibly stale copy).",
+        "Daniel Abadi's PACELC (2012) adds the everyday case: if there is a Partition, choose Availability or Consistency; Else, choose Latency or Consistency. Bank balances choose consistency; likes and feeds choose low latency."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "primary", "col": 0, "row": 1, "kind": "store" }, { "id": "cut", "label": "partition", "col": 2, "row": 1 }, { "id": "r", "label": "replica", "col": 4, "row": 1, "kind": "store" }, { "id": "c", "label": "refuse: consistent", "col": 4, "row": 0 }, { "id": "a", "label": "answer: available", "col": 4, "row": 2 }], "edges": [["p", "cut"], ["cut", "r", "cut off"], ["r", "c"], ["r", "a"]], "lit": ["cut"], "kicker": "In a partition, pick C or A" } }
+    },
+    {
+      "title": "Quorums: overlap guarantees a fresh read",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With N copies, wait for W copies to confirm a write and ask R copies on a read. If R + W > N, every read group shares at least one copy with every write group, so a read finds the latest value.",
+        "Dynamo-style stores often use N = 3, W = 2, R = 2. With W = 1 and R = 1 the groups may miss each other, so reads can be stale."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["copy", "1", "2", "3"], ["write", "W", "W", "·"], ["read", "·", "R", "R"]], "lit": [[1, 2], [2, 2]], "kicker": "N = 3, W = 2, R = 2: copy 2 is in both" } },
+      "math": { "lines": ["fresh read guaranteed when R + W > N", "N = 3, W = 2, R = 2: 2 + 2 = 4 > 3 ✓ (overlap ≥ 4 − 3 = 1 copy)", "N = 3, W = 1, R = 1: 1 + 1 = 2 ≤ 3 ✗ (may miss)", "majority of N = 5: ⌊5 ÷ 2⌋ + 1 = 3", "N = 5 with W = 3 survives 5 − 3 = 2 copies down"] }
+    },
+    {
+      "title": "What waiting costs, and how stale",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A write that waits for W confirmations is as slow as the W-th fastest copy. Example: three copies confirm after 2 ms, 5 ms and 40 ms.",
+        "Staleness is a size too. Example: 1,000 writes a second with 200 ms of replication lag leaves about 200 writes not yet on the replica."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "W = 1", "value": 2 }, { "label": "W = 2", "value": 5 }, { "label": "W = 3", "value": 40 }], "lit": ["W = 2"], "kicker": "Write latency in ms: wait for the W-th answer" } },
+      "math": { "lines": ["confirmations sorted: 2 ms, 5 ms, 40 ms", "W = 1 → 2 ms · W = 2 → 5 ms · W = 3 → 40 ms", "W = 3 is 40 ÷ 5 = 8 × slower than W = 2", "writes behind = rate × lag = 1,000 / s × 0.2 s = 200"] },
+      "callout": { "kicker": "THE CATCH", "text": "Strong consistency is paid for on every write: the slowest copy you wait for sets the speed. That is why you pick it only where a stale read would be wrong." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Copies of data are classroom notice boards, and the runner's delay is replication lag. Strong consistency waits so every read sees the latest write; read-your-writes shows you your own change at once; eventual consistency lets others catch up. Quorums (R + W > N) give fresh reads at the price of waiting, and CAP and PACELC name the trade: in a partition, consistency or availability; otherwise, consistency or latency.",
+        "Choose per feature and say which in the design. Next comes rate limiting: giving every client a fair share so no single caller can swamp the system."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lag", "label": "replication lag", "col": 0, "row": 1 }, { "id": "st", "label": "strong: wait", "col": 2, "row": 0 }, { "id": "ryw", "label": "read-your-writes", "col": 2, "row": 1 }, { "id": "ev", "label": "eventual: later", "col": 2, "row": 2 }, { "id": "next", "label": "next: rate limiting", "col": 4, "row": 1 }], "edges": [["lag", "st"], ["lag", "ryw"], ["lag", "ev"], ["ryw", "next"]], "lit": ["next"], "kicker": "Pick per feature" } }
+    }
+  ]
+}

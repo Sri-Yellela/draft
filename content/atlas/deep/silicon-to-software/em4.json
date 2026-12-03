@@ -1,0 +1,137 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "em4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em1", "silicon-to-software/em3"],
+  "steps": [
+    {
+      "title": "Timer or watching?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tiny chip can read a sensor on a timer and run the most important job first. Now it must act on the real world.",
+        "A toaster on a timer heats for two minutes, whatever colour the bread turns. It never looks.",
+        "Filling a bath is different. You watch the water, and you turn the tap down as it nears the line you want."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "timer: 2 min", "col": 0, "row": 0 }, { "id": "toast", "label": "toaster heats", "col": 2, "row": 0 }, { "id": "tap", "label": "tap", "col": 0, "row": 2 }, { "id": "bath", "label": "bath water", "col": 2, "row": 2 }, { "id": "eye", "label": "your eyes", "col": 4, "row": 2 }], "edges": [["t", "toast", "no looking"], ["tap", "bath", "water"], ["bath", "eye", "look"], ["eye", "tap", "adjust"]], "lit": ["eye", "bath>eye", "eye>tap"], "kicker": "Blind timer vs. watch and adjust" } }
+    },
+    {
+      "title": "Measure, compare, act, repeat",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A room heater that watches works in a circle. Measure the room, compare it with the temperature you want, and act on the gap.",
+        "Then do it again, many times a second. The gap you measured, fed back in, is what keeps the room on target."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tgt", "label": "want 21 °C", "col": 0, "row": 1 }, { "id": "ctl", "label": "decider", "col": 1, "row": 1 }, { "id": "act", "label": "heater", "col": 2, "row": 1 }, { "id": "room", "label": "room", "col": 3, "row": 1 }, { "id": "sen", "label": "thermometer", "col": 2, "row": 3 }], "edges": [["tgt", "ctl"], ["ctl", "act", "power"], ["act", "room", "heat"], ["room", "sen", "measure"], ["sen", "ctl", "the gap"]], "lit": ["room>sen", "sen>ctl", "sen"], "kicker": "A circle: measure, compare, act" } }
+    },
+    {
+      "title": "Three ways to decide how hard to push",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "First, push in proportion to the gap. Very cold means full heat; nearly right means a gentle nudge.",
+        "Second, remember the past. If a small gap hangs around for ages, keep adding a little more push until it is gone.",
+        "Third, watch the trend. If the gap is closing fast, ease off early, like braking before a stop line on a bike."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 min", "value": 5 }, { "label": "2 min", "value": 2.5 }, { "label": "4 min", "value": 1.2 }, { "label": "6 min", "value": 0.7 }, { "label": "8 min", "value": 0.5 }, { "label": "10 min", "value": 0.5 }], "lit": ["10 min"], "kicker": "The gap shrinks, then sticks at 0.5 °C" } }
+    },
+    {
+      "title": "Too eager and it wobbles",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Turn the tap too hard and the bath overflows past the line. Then you turn it down too far, and it swings back and forth.",
+        "A shaky hand on the brake makes the bike jerk. Pushing well means settling quickly without wobbling."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 s", "value": 0 }, { "label": "1 s", "value": 125 }, { "label": "2 s", "value": 80 }, { "label": "3 s", "value": 112 }, { "label": "4 s", "value": 94 }, { "label": "5 s", "value": 100 }], "lit": ["1 s", "3 s"], "kicker": "Target 100: over, under, over, settle" } }
+    },
+    {
+      "title": "Three kinds of muscle",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A toy car motor just spins faster with more battery. It cannot tell you where it is pointing.",
+        "A clock's hand moves in small fixed ticks, so counting ticks tells you where it is. A model plane's arm motor holds whatever angle you ask for."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ctl", "label": "decider", "col": 0, "row": 1 }, { "id": "dc", "label": "spinner", "col": 2, "row": 0 }, { "id": "st", "label": "ticker", "col": 2, "row": 1 }, { "id": "sv", "label": "angle holder", "col": 2, "row": 2 }], "edges": [["ctl", "dc", "more battery"], ["ctl", "st", "count ticks"], ["ctl", "sv", "hold 90°"]], "lit": ["st", "sv"], "kicker": "Spin, tick, or hold" } }
+    },
+    {
+      "title": "Open loop, closed loop, feedback",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The toaster is open-loop control: it acts without measuring the result. The bath and the thermostat are closed-loop control: measure, compare with the setpoint, act on the difference.",
+        "That measured difference is the error, and feeding it back is feedback. It is the loop inside drones, ovens, cruise control and robot arms, usually repeated on a timer every few milliseconds."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tgt", "label": "target 21 °C", "col": 0, "row": 1 }, { "id": "ctl", "label": "controller", "col": 1, "row": 1 }, { "id": "act", "label": "heater", "col": 2, "row": 1 }, { "id": "room", "label": "room", "col": 3, "row": 1 }, { "id": "sen", "label": "thermometer", "col": 2, "row": 3 }], "edges": [["tgt", "ctl"], ["ctl", "act", "power"], ["act", "room", "heat"], ["room", "sen", "measure"], ["sen", "ctl", "feedback"]], "lit": ["room>sen", "sen>ctl", "sen"], "kicker": "Closed loop: measure, compare, act" } },
+      "code": { "lines": ["error = target − measured", "P = Kp × error                   // push harder the further off", "I = Ki × (sum of past errors)    // remove the leftover offset", "D = Kd × (change in error)       // ease off before overshooting", "output = P + I + D → heater or motor; repeat every 10 ms"], "lit": [1] }
+    },
+    {
+      "title": "The PID controller",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The three ways to push are the P, I and D terms of a PID controller. The proportional term makes the output proportional to the error. On its own it usually settles a little short, because near the target the push gets too small to beat the heat leaking out.",
+        "The integral term adds up the error over time, so even a small leftover error builds a growing push until it's gone. The derivative term watches how fast the error is shrinking and eases off before the target is passed. P for now, I for the past, D for the trend."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "e", "label": "error", "col": 0, "row": 1 }, { "id": "p", "label": "P: now", "col": 2, "row": 0 }, { "id": "i", "label": "I: the past", "col": 2, "row": 1 }, { "id": "d", "label": "D: the trend", "col": 2, "row": 2 }, { "id": "o", "label": "output", "col": 4, "row": 1 }], "edges": [["e", "p"], ["e", "i"], ["e", "d"], ["p", "o"], ["i", "o"], ["d", "o"]], "lit": ["p", "i", "d", "o"], "kicker": "The controller sums P, I and D" } },
+      "code": { "lines": ["error = target − measured", "P = Kp × error                   // push harder the further off", "I = Ki × (sum of past errors)    // remove the leftover offset", "D = Kd × (change in error)       // ease off before overshooting", "output = P + I + D → heater or motor; repeat every 10 ms"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "Tuning, and integral windup",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Too much P or I and the system overshoots and oscillates; too much D and it amplifies sensor noise into twitching. Tuning means finding gains (Kp, Ki, Kd) that settle quickly without wobbling.",
+        "Integral windup: if the heater is already at 100 %, the integral keeps growing anyway, then causes a big overshoot later. Real controllers clamp it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 s", "value": 0 }, { "label": "1 s", "value": 125 }, { "label": "2 s", "value": 80 }, { "label": "3 s", "value": 112 }, { "label": "4 s", "value": 94 }, { "label": "5 s", "value": 100 }], "lit": ["1 s", "3 s"], "kicker": "Too eager and it wobbles" } },
+      "code": { "lines": ["error = target − measured", "P = Kp × error                   // push harder the further off", "I = Ki × (sum of past errors)    // remove the leftover offset", "D = Kd × (change in error)       // ease off before overshooting", "output = P + I + D → heater or motor; repeat every 10 ms"], "lit": [2, 3, 4] },
+      "callout": { "kicker": "THE CATCH", "text": "A badly tuned loop can be worse than no loop: it turns a steady system into an oscillating one." }
+    },
+    {
+      "title": "DC motors, steppers, servos and ROS",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The spinner is a DC motor: faster with more voltage but silent about where it is, so it needs a sensor (an encoder) for position. The ticker is a stepper motor: it moves in fixed steps, commonly 200 per turn, so counting steps gives position without a sensor, unless it's overloaded and skips.",
+        "The angle holder is a hobby servo: motor, gearbox, position sensor and its own small control loop in one box; you send a target angle as a pulse of roughly 1 to 2 ms. In robots, ROS (Robot Operating System, a framework rather than an OS) connects the sensor, planning and motor programs by messages."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ctl", "label": "controller", "col": 0, "row": 1 }, { "id": "dc", "label": "DC motor", "col": 2, "row": 0 }, { "id": "enc", "label": "encoder", "col": 4, "row": 0 }, { "id": "st", "label": "stepper", "col": 2, "row": 1 }, { "id": "sv", "label": "servo", "col": 2, "row": 2 }], "edges": [["ctl", "dc", "voltage"], ["dc", "enc"], ["enc", "ctl", "position"], ["ctl", "st", "step pulses"], ["ctl", "sv", "target angle"]], "lit": ["st", "sv", "enc>ctl"], "kicker": "Three kinds of motor" } }
+    },
+    {
+      "title": "One PID calculation, by hand",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take the room at 19 °C with a 21 °C target. Say the gains are Kp = 20 % per °C, Ki = 1 % per °C·min and Kd = 30 % per (°C per min).",
+        "The past errors add up to 6 °C·min, and the error fell from 2.2 to 2.0 in the last minute."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["term", "calc", "%"], ["P", "Kp×e", "+40"], ["I", "Ki×Σe", "+6"], ["D", "Kd×Δe", "−6"], ["out", "sum", "40"]], "lit": [[4, 2]], "kicker": "Heater power, %" } },
+      "math": { "lines": ["error = 21 − 19 = 2.0 °C", "P = 20 × 2.0 = 40 %", "I = 1 × 6 = 6 %", "change in error = 2.0 − 2.2 = −0.2 °C per min", "D = 30 × (−0.2) = −6 %", "output = 40 + 6 − 6 = 40 % heater power"] }
+    },
+    {
+      "title": "Overshoot and motor steps in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "In the wobbly chart the target is 100 and the first peak is 125, so the loop overshoots by 25 %.",
+        "A 200-step stepper turns 1.8° per step. A servo gets one pulse every 20 ms (50 times a second), and a 1.5 ms pulse usually means the middle position."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["what", "value"], ["over", "25 %"], ["step", "1.8°"], ["loop/s", "100"], ["servo", "7.5 %"]], "lit": [[1, 1], [2, 1]], "kicker": "The loop's numbers" } },
+      "math": { "lines": ["overshoot = (125 − 100) ÷ 100 = 0.25 = 25 %", "stepper: 360° ÷ 200 steps = 1.8° per step", "90° turn = 90 ÷ 1.8 = 50 steps", "loop every 10 ms → 1000 ÷ 10 = 100 times a second", "servo: 1.5 ms pulse ÷ 20 ms period = 0.075 = 7.5 % on"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The toaster never looks; the bath-filler watches and adjusts. That is open-loop versus closed-loop control. A PID controller pushes for the present error, the accumulated past and the trend, and must be tuned so it settles without wobbling; steppers count steps, servos hold an angle, DC motors need an encoder, and ROS ties a robot's programs together.",
+        "Next you will open up everyday appliances, washing machines, fridges and microwaves, and find this same loop, plus a program that steps from stage to stage."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tgt", "label": "target 21 °C", "col": 0, "row": 1 }, { "id": "ctl", "label": "PID controller", "col": 1, "row": 1 }, { "id": "act", "label": "heater or motor", "col": 2, "row": 1 }, { "id": "room", "label": "the world", "col": 3, "row": 1 }, { "id": "sen", "label": "sensor", "col": 2, "row": 3 }, { "id": "nx", "label": "next: appliances", "col": 4, "row": 3 }], "edges": [["tgt", "ctl"], ["ctl", "act", "power"], ["act", "room", "acts"], ["room", "sen", "measure"], ["sen", "ctl", "feedback"], ["room", "nx"]], "lit": ["tgt", "ctl", "act", "room", "sen", "nx"], "kicker": "Measure, compare, act, repeat" } },
+      "code": { "lines": ["error = target − measured", "P = Kp × error                   // push harder the further off", "I = Ki × (sum of past errors)    // remove the leftover offset", "D = Kd × (change in error)       // ease off before overshooting", "output = P + I + D → heater or motor; repeat every 10 ms"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

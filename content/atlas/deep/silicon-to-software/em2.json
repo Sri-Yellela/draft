@@ -1,0 +1,116 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "em2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em1", "silicon-to-software/a1"],
+  "steps": [
+    {
+      "title": "Chips passing notes",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a chip can switch its legs on and off, and that a clock keeps a steady beat. Now two chips use their legs to talk.",
+        "A little chip wants the temperature from a sensor, a location from a GPS box and pictures on a screen. Each pair must agree on a way to pass notes.",
+        "The agreement covers three things: how many wires, who keeps the beat, and how a chip knows a note is for it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "little chip", "col": 0, "row": 1 }, { "id": "tmp", "label": "thermometer", "col": 2, "row": 0 }, { "id": "eep", "label": "memory chip", "col": 2, "row": 1 }, { "id": "disp", "label": "screen", "col": 2, "row": 2 }, { "id": "gps", "label": "GPS box", "col": 2, "row": 3 }], "edges": [["mcu", "tmp", "notes"], ["mcu", "eep", "notes"], ["mcu", "disp", "notes"], ["gps", "mcu", "notes"]], "lit": ["mcu"], "kicker": "One chip, many friends to talk to" } }
+    },
+    {
+      "title": "Flashing a torch at an agreed speed",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Two friends flash torches across a street, one blink per second. Light means 1, dark means 0. Nobody counts aloud; both just agree on the speed first.",
+        "Before each letter, the sender blinks a \"get ready\" mark. After it, a \"done\" mark. Then the friend knows where each letter starts and stops."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["ready", "1", "0", "0", "0", "0", "0", "1", "0", "done"], "lit": [0, 9], "kicker": "A ready mark, eight blinks, a done mark" } }
+    },
+    {
+      "title": "A classroom with a teacher calling names",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In a classroom, the teacher claps a steady beat and calls a name: \"Number 72, what is the temperature?\" Only number 72 answers. Everyone shares the same air.",
+        "Another teacher skips names. She taps one pupil's shoulder with a long stick, one stick per pupil. It is quicker, but she needs a stick for every child."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "teacher", "col": 0, "row": 1 }, { "id": "a", "label": "pupil 72", "col": 2, "row": 0 }, { "id": "b", "label": "pupil 80", "col": 2, "row": 1 }, { "id": "c", "label": "tapped pupil", "col": 2, "row": 3 }], "edges": [["t", "a", "calls 72"], ["t", "b"], ["t", "c", "own stick"]], "lit": ["a", "t>a"], "kicker": "Call by number, or tap with a stick" } }
+    },
+    {
+      "title": "A party line in a car",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A car is full of small computers: engine, brakes, airbags, doors. They all share one pair of wires, like an old party telephone line.",
+        "Each message says what it is about, such as \"engine speed\", not who it is for. Everyone hears it. If two speak at once, the most urgent one wins and the other waits."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ecu1", "label": "engine", "col": 4, "row": 0 }, { "id": "can", "label": "shared line", "col": 4, "row": 1 }, { "id": "ecu2", "label": "brakes", "col": 4, "row": 2 }, { "id": "ecu3", "label": "dashboard", "col": 4, "row": 3 }], "edges": [["ecu1", "can"], ["ecu2", "can"], ["can", "ecu3"]], "lit": ["can"], "kicker": "Everyone hears every message" } }
+    },
+    {
+      "title": "UART, I2C and SPI",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each agreement is a protocol: wires, voltages, timing and who talks when. The torches are UART: bits go one after another on a TX wire to the other side's RX, with no clock wire. Both sides are set to the same speed, the baud rate, such as 115200 bits per second. Each byte is framed by a start bit (low) and a stop bit (high), so 10 bits carry 8 of data. It links exactly two devices: a GPS module, or a debug console.",
+        "The teacher calling numbers is I2C: two wires shared by many devices, data (SDA) and clock (SCL), often at 100 or 400 kHz. The controller starts each message with a 7-bit address, and only the chip with that address answers.",
+        "The teacher with sticks is SPI: a clock, a wire for each direction and a separate chip-select wire per device, so it needs no addresses. It is simpler and much faster, often tens of MHz, but each extra device costs a pin."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "microcontroller", "col": 0, "row": 1 }, { "id": "tmp", "label": "temp sensor", "col": 2, "row": 0 }, { "id": "eep", "label": "EEPROM", "col": 2, "row": 1 }, { "id": "disp", "label": "display (SPI)", "col": 2, "row": 2 }, { "id": "gps", "label": "GPS (UART)", "col": 2, "row": 3 }], "edges": [["mcu", "tmp", "I2C 0x48"], ["mcu", "eep", "I2C 0x50"], ["mcu", "disp", "SPI"], ["gps", "mcu", "UART"]], "lit": ["tmp", "eep", "mcu>tmp", "mcu>eep", "disp", "mcu>disp"], "kicker": "I2C picks by address, SPI by chip-select wire" } },
+      "code": { "lines": ["UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)", "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address", "SPI: clock + data out + data in, plus one chip-select wire per device", "CAN: 2 twisted wires; every node hears every message; lowest ID wins", "USB: the host asks; a device says what it is when plugged in"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "CAN, USB and the Internet of Things",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The car's party line is CAN bus. It connects dozens of controllers on one twisted pair of wires; each message carries an ID that says what it is, and every node hears it. If two start at once, the lower ID wins bit by bit without garbling either message, so urgent messages get low IDs. The twisted pair cancels electrical noise, a checksum catches errors, and classic CAN runs up to 1 Mbit/s.",
+        "USB works differently: the host asks, and a device says what it is when it is plugged in. In Internet of Things (IoT) gadgets, these buses connect the sensors to the radio chip."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ecu1", "label": "engine ECU", "col": 4, "row": 0 }, { "id": "can", "label": "CAN bus", "col": 4, "row": 1 }, { "id": "ecu2", "label": "brake ECU", "col": 4, "row": 2 }, { "id": "ecu3", "label": "dashboard", "col": 4, "row": 3 }, { "id": "host", "label": "USB host", "col": 0, "row": 1 }, { "id": "dev", "label": "plug-in device", "col": 2, "row": 1 }], "edges": [["ecu1", "can"], ["ecu2", "can"], ["can", "ecu3"], ["host", "dev", "asks"]], "lit": ["can", "ecu1>can", "ecu2>can", "can>ecu3"], "kicker": "CAN: every controller hears every message" } },
+      "code": { "lines": ["UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)", "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address", "SPI: clock + data out + data in, plus one chip-select wire per device", "CAN: 2 twisted wires; every node hears every message; lowest ID wins", "USB: the host asks; a device says what it is when plugged in"], "lit": [4, 5] }
+    },
+    {
+      "title": "Reading a timing diagram",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A datasheet's timing diagram draws each wire as a line over time. You read which clock edge the data is sampled on, the order of the signals and the minimum times between them.",
+        "SPI has four clock modes (which edge, which idle level), and I2C needs pull-up resistors because devices can only pull its lines low."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "0", "1", "0", "1", "0", "1"], ["0", "0", "1", "1", "1", "1", "0", "0"]], "lit": [[1, 1], [1, 3], [1, 5], [1, 7]], "kicker": "SCL (top) and SDA: data is read on each rising clock edge" } },
+      "code": { "lines": ["UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)", "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address", "SPI: clock + data out + data in, plus one chip-select wire per device", "CAN: 2 twisted wires; every node hears every message; lowest ID wins", "USB: the host asks; a device says what it is when plugged in"], "lit": [2, 3] }
+    },
+    {
+      "title": "The letter A over UART, and how fast",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The letter A is 0x41, which is 65 = 64 + 1. UART sends the lowest bit first, wrapped in a start bit and a stop bit.",
+        "At 115200 baud, each byte costs 10 bit-times, so the line carries about 11,520 bytes a second."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["start", "1", "0", "0", "0", "0", "0", "1", "0", "stop"], "lit": [0, 9], "kicker": "UART frame for 'A' (0x41), lowest bit first" } },
+      "math": { "lines": ["A = 0x41 = 65 = 01000001 (bit 7 … bit 0)", "lowest bit first: 1 0 0 0 0 0 1 0", "frame = 1 start + 8 data + 1 stop = 10 bits", "bytes per second = 115,200 ÷ 10 = 11,520", "time per byte = 1 ÷ 11,520 s ≈ 86.8 µs"] }
+    },
+    {
+      "title": "Addresses, a screenful over SPI, and who wins on CAN",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A 7-bit I2C address gives 2⁷ possible names. A small 240 × 320 screen at 16 bits per pixel, sent over SPI at 20 MHz, takes this long to fill.",
+        "On CAN a 0 bit beats a 1 bit on the wire. Compare two 11-bit IDs from the top bit down; the first place they differ, the one with 0 wins."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["ID", "b10", "b9", "b8", "b7", "b6", "b5"], ["0x120", "0", "0", "1", "0", "0", "1"], ["0x0A0", "0", "0", "0", "1", "0", "1"]], "lit": [[2, 3]], "kicker": "At bit 8, 0x0A0 sends 0 and wins the line" } },
+      "math": { "lines": ["I2C names = 2⁷ = 128 (a few are reserved)", "screen bits = 240 × 320 × 16 = 1,228,800", "SPI time = 1,228,800 ÷ 20,000,000 s ≈ 0.061 s ≈ 61 ms", "CAN: 0x120 = 288 = 00100100000, 0x0A0 = 160 = 00010100000", "bits 10 and 9 match; bit 8: 1 vs 0 → 0x0A0 wins", "lower ID wins: 160 < 288"] },
+      "callout": { "kicker": "THE CATCH", "text": "A mismatched clock mode or speed doesn't fail loudly; it returns plausible wrong numbers that look almost right. Check the timing diagram, then check the wires with a logic analyzer." }
+    },
+    {
+      "title": "Five ways to pass notes",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The torches are UART, two devices and no clock; the teacher calling numbers is I2C, two shared wires and a 7-bit address; the teacher with sticks is SPI, fast with a chip-select wire per chip; the party line is the car's CAN bus, where the lowest ID wins; and USB is a host asking plug-in devices what they are. A timing diagram in the datasheet is the rulebook for each.",
+        "Next, a chip juggling many jobs at once must hit every deadline: that is the job of a real-time operating system."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "microcontroller", "col": 0, "row": 1 }, { "id": "uart", "label": "UART: 2 devices", "col": 2, "row": 0 }, { "id": "i2c", "label": "I2C: by address", "col": 2, "row": 1 }, { "id": "spi", "label": "SPI: by select wire", "col": 2, "row": 2 }, { "id": "can", "label": "CAN: lowest ID wins", "col": 2, "row": 3 }, { "id": "next", "label": "next: real-time OS", "col": 4, "row": 1 }], "edges": [["mcu", "uart"], ["mcu", "i2c"], ["mcu", "spi"], ["mcu", "can"], ["i2c", "next"]], "lit": ["next"], "kicker": "Five wire-level languages" } }
+    }
+  ]
+}

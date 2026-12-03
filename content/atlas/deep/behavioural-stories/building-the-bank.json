@@ -1,0 +1,130 @@
+{
+  "course": "behavioural-stories",
+  "lesson": "building-the-bank",
+  "depth": "layered",
+  "builds_on": ["behavioural-stories/two-minute-versions", "behavioural-stories/situation-task-action-result"],
+  "steps": [
+    {
+      "title": "Too many questions to prepare for",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to tell one story in two minutes. But an interview day can ask twenty different questions.",
+        "Tell me about an argument. Tell me about a mistake. Tell me about a deadline. Tell me about a customer.",
+        "Nobody can prepare twenty stories well. So you need a smarter plan."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["conflict", "failure", "ownership", "deadline", "customer", "ambiguity", "influence", "…"], "lit": [7], "kicker": "Twenty questions, not twenty stories" } }
+    },
+    {
+      "title": "One story, many jobs",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of packing for a school trip. A raincoat keeps you dry, keeps you warm, and has pockets for snacks.",
+        "A good story is like that raincoat. The time you moved a big system to a new home might show you owned it, beat a deadline and handled a disagreement."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "the migration", "col": 0, "row": 0 }, { "id": "s2", "label": "the outage", "col": 0, "row": 2 }, { "id": "t1", "label": "ownership", "col": 3, "row": 0 }, { "id": "t2", "label": "failure", "col": 3, "row": 1 }, { "id": "t3", "label": "deadline", "col": 3, "row": 2 }, { "id": "t4", "label": "conflict", "col": 4, "row": 1 }], "edges": [["s1", "t1"], ["s1", "t3"], ["s2", "t2"], ["s2", "t1"], ["s1", "t4"]], "lit": ["s1"], "kicker": "One story, several themes" } },
+      "code": { "lines": ["story · themes it can answer · the number", "the migration · ownership, deadline, conflict · 3 weeks early", "the outage · failure, ownership · 40 min → 6 min"], "lit": [1] }
+    },
+    {
+      "title": "Write the list, then draw the lines",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Write down eight to ten real things that happened to you, at work, in a project or at school. Give each a short name.",
+        "Next to each name, mark every kind of question it could answer. Lines go from stories to question types."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "the migration", "col": 0, "row": 0 }, { "id": "s2", "label": "the outage", "col": 0, "row": 2 }, { "id": "t1", "label": "ownership", "col": 3, "row": 0 }, { "id": "t2", "label": "failure", "col": 3, "row": 1 }, { "id": "t3", "label": "deadline", "col": 3, "row": 2 }, { "id": "t4", "label": "conflict", "col": 4, "row": 1 }], "edges": [["s1", "t1"], ["s1", "t3"], ["s2", "t2"], ["s2", "t1"], ["s1", "t4"]], "lit": ["t1", "t2", "t3", "t4"], "kicker": "The themes covered" } },
+      "code": { "lines": ["story · themes it can answer · the number", "the migration · ownership, deadline, conflict · 3 weeks early", "the outage · failure, ownership · 40 min → 6 min"], "lit": [2, 3] }
+    },
+    {
+      "title": "Look for the empty spot",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now count the lines arriving at each question type. Some will have three stories. One may have none at all.",
+        "The empty one is your homework. Think back until you find a true story for it, before the interview day."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ownership", "value": 3 }, { "label": "customer", "value": 2 }, { "label": "details", "value": 2 }, { "label": "disagree", "value": 1 }, { "label": "failure", "value": 1 }, { "label": "ambiguity", "value": 0 }], "lit": ["ambiguity"], "kicker": "A theme with no story is the gap" } },
+      "code": { "lines": ["a theme with 0 stories → find one before the loop"], "lit": [1] }
+    },
+    {
+      "title": "True stories hold up when poked",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "If you make your part sound bigger than it was, the listener will ask why. Then why again.",
+        "A true story has answers, because you were there. A puffed-up story runs out of answers after two questions.",
+        "So pick stories where you can answer why three times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "inflated", "value": 1 }, { "label": "true and specific", "value": 5 }], "lit": ["true and specific"], "kicker": "Follow-ups find the truth" } },
+      "callout": { "kicker": "THE CATCH", "text": "Follow-ups test whether it really happened the way you tell it. Honest beats impressive." }
+    },
+    {
+      "title": "The story bank and the themes it covers",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The list of stories is a story bank: eight to ten true, rehearsed STAR stories, each tagged with the themes it can answer. The question types are the themes, and most of them are values a company states.",
+        "Common ones: owning an outcome end to end · working back from what the customer needs · digging into details · disagreeing, then committing · delivering under pressure · learning from a failure · raising the bar for a team · making a call with too little information. Amazon's published Leadership Principles name several of these directly (Ownership, Customer Obsession, Dive Deep, Have Backbone; Disagree and Commit, Deliver Results).",
+        "Each theme is a value; your story shows it rather than claims it. An interviewer's written criteria ask for that evidence, not for the adjective."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["theme", "value"], ["own", "Owner"], ["cust", "Cust."], ["detail", "Dive"], ["disag", "Commit"], ["press", "Result"], ["fail", "Learn"], ["ambig", "Action"]], "lit": [[1, 0], [1, 1]], "kicker": "Themes are stated values" } },
+      "code": { "lines": ["Situation: one or two sentences of context", "Task: what was yours to do", "Action: what YOU did, in order", "Result: what changed, with a number", "What you'd do differently"], "lit": [3] }
+    },
+    {
+      "title": "Why saying it aloud beats re-reading",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Retrieval practice is the finding that pulling something out of memory strengthens it more than reading it again. In Roediger and Karpicke's 2006 study, students who practised recalling a passage remembered more of it a week later than students who re-read it.",
+        "So practise each story out loud, in two minutes, then have someone ask follow-ups. Each telling is a retrieval, and that is what makes it come back under the pressure of the real room."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "read notes", "value": 1 }, { "label": "said aloud 3×", "value": 4 }], "lit": ["said aloud 3×"], "kicker": "Recall builds memory more than re-reading" } },
+      "code": { "lines": ["practise each story aloud, 2 minutes, then take questions"], "lit": [1] }
+    },
+    {
+      "title": "The coverage table",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Put the bank in a table: stories down the side, themes across the top, a 1 where a story can answer a theme (an example bank of six stories).",
+        "Add up each column. A column total of 0 is a gap; a total of 1 is thin, because the same story can't answer two questions on one day."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "own", "cust", "detl", "disg", "fail", "ambg"], ["migr", "1", "0", "1", "1", "0", "0"], ["outage", "1", "0", "1", "0", "1", "0"], ["launch", "1", "1", "0", "0", "0", "0"], ["review", "0", "0", "0", "0", "0", "0"], ["survey", "0", "1", "0", "0", "0", "0"], ["mentor", "0", "0", "0", "0", "0", "0"], ["total", "3", "2", "2", "1", "1", "0"]], "lit": [[7, 6]], "kicker": "The ambiguity column adds to 0" } },
+      "math": { "lines": ["column total = number of stories that answer that theme", "own: 1 + 1 + 1 = 3 · cust: 1 + 1 = 2 · detail: 1 + 1 = 2", "disagree: 1 · failure: 1 · ambiguity: 0 → the gap", "links in the table: 3 + 2 + 2 + 1 + 1 + 0 = 9", "two stories (review, mentor) answer nothing yet → retag or replace"] }
+    },
+    {
+      "title": "How many stories do you need?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Suppose (example) a loop asks about 8 themes and you want two stories per theme, so a follow-up interviewer gets a fresh one.",
+        "If each story honestly answers about 2 themes, the bank needs 8 stories. Better stories, answering 3 themes, cut it to 6. That is why eight to ten is enough."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2 themes each", "value": 8 }, { "label": "3 themes each", "value": 6 }, { "label": "1 theme each", "value": 16 }], "lit": ["2 themes each"], "kicker": "Stories needed for 16 story-theme links" } },
+      "math": { "lines": ["links wanted = themes × stories per theme = 8 × 2 = 16", "stories needed = links ÷ themes per story", "2 themes each: 16 ÷ 2 = 8 stories", "3 themes each: 16 ÷ 3 = 5.33 → round up to 6 stories", "1 theme each: 16 ÷ 1 = 16 stories (the trap)"] }
+    },
+    {
+      "title": "The practice budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Rehearsal has a cost you can count. Ten stories, two minutes each, told aloud three times, is one hour.",
+        "Add about three minutes of follow-up questions per story, once, and the whole bank is rehearsed in an hour and a half."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "tellings (min)", "value": 60 }, { "label": "follow-ups (min)", "value": 30 }], "lit": ["tellings (min)"], "kicker": "90 minutes for the whole bank" } },
+      "math": { "lines": ["tellings: 10 stories × 2 min × 3 times = 60 min", "follow-ups (example): 10 stories × 3 min = 30 min", "total: 60 + 30 = 90 min = 1.5 hours"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like a raincoat that does three jobs, one good story answers several questions. A story bank is eight to ten true STAR stories, each tagged with the themes it shows (ownership, the customer, detail, disagree and commit, delivering, failure, raising the bar, ambiguity). A coverage table finds the gap, honest detail survives the follow-ups, and retrieval practice (saying each one aloud) makes them come back in the room. The same bank serves the 'tell me about yourself' opener, promotion packets and even salary conversations.",
+        "Next comes the story every bank needs and most people dodge: the failure story, told plainly, with your part in it and what changed after."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "list", "label": "8–10 true stories", "col": 0, "row": 1 }, { "id": "tag", "label": "tag the themes", "col": 1, "row": 0 }, { "id": "gap", "label": "fill the gap", "col": 2, "row": 1 }, { "id": "say", "label": "say each aloud", "col": 3, "row": 2 }, { "id": "next", "label": "next: the failure story", "col": 4, "row": 1 }], "edges": [["list", "tag"], ["tag", "gap"], ["gap", "say"], ["say", "next"]], "lit": ["next"], "kicker": "A bank, not a script" } }
+    }
+  ]
+}

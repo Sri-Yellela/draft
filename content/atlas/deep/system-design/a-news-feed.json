@@ -1,0 +1,134 @@
+{
+  "course": "system-design",
+  "lesson": "a-news-feed",
+  "depth": "layered",
+  "builds_on": ["system-design/fan-out", "system-design/caching", "system-design/pagination"],
+  "steps": [
+    {
+      "title": "Pictures in the cubbies",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know two ways to share news: copy it to everyone at once, or let everyone come and look. Now we use both to build a whole feed.",
+        "Picture a classroom where every child has a little cubby. When Mia draws a picture, she wants all her friends to see it, newest pictures on top."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mia", "label": "Mia draws", "col": 0, "row": 1 }, { "id": "c1", "label": "Leo's cubby", "col": 3, "row": 0 }, { "id": "c2", "label": "Zoe's cubby", "col": 3, "row": 1 }, { "id": "c3", "label": "Sam's cubby", "col": 3, "row": 2 }], "edges": [["mia", "c1"], ["mia", "c2"], ["mia", "c3"]], "lit": ["mia"], "kicker": "One picture, many friends" } }
+    },
+    {
+      "title": "Looking happens far more than drawing",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Mia draws one picture a day. But each friend peeks into their cubby ten times a day to see what is new.",
+        "So peeking must be quick. The slow work should happen once, when the picture is drawn, not every time someone peeks."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pictures drawn", "value": 1 }, { "label": "peeks", "value": 10 }], "lit": ["peeks"], "kicker": "Peeks outnumber pictures" } }
+    },
+    {
+      "title": "Drop a note in every cubby",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "So when Mia draws, a helper walks round and drops a tiny note in each friend's cubby. The note only says: picture number 12.",
+        "Now a friend just reads the notes in their own cubby. Nobody has to walk around the room to find new pictures."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mia", "label": "Mia: picture 12", "col": 0, "row": 0 }, { "id": "box", "label": "picture folder", "col": 0, "row": 2, "kind": "store" }, { "id": "help", "label": "helper", "col": 2, "row": 1 }, { "id": "c1", "label": "Leo: note 12", "col": 4, "row": 0 }, { "id": "c2", "label": "Zoe: note 12", "col": 4, "row": 1 }, { "id": "c3", "label": "Sam: note 12", "col": 4, "row": 2 }], "edges": [["mia", "box", "keep"], ["mia", "help"], ["help", "c1", "note"], ["help", "c2", "note"], ["help", "c3", "note"]], "lit": ["help", "help>c1", "help>c2", "help>c3"], "kicker": "Copy a small note, not the picture" } }
+    },
+    {
+      "title": "The famous artist",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now a famous artist visits, and the whole school of 1,000 children follows her. Dropping 1,000 notes for every drawing would take the helper all day.",
+        "So for her we flip it. She pins her drawings on one big board, and each child glances at that board when they peek."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "art", "label": "famous artist", "col": 0, "row": 0 }, { "id": "board", "label": "her big board", "col": 2, "row": 0, "kind": "store" }, { "id": "leo", "label": "Leo peeks", "col": 4, "row": 1 }, { "id": "cub", "label": "Leo's cubby", "col": 2, "row": 2 }], "edges": [["art", "board", "pin"], ["leo", "board", "look"], ["leo", "cub", "look"]], "lit": ["leo>board"], "kicker": "Too many friends? Let them come and look" } }
+    },
+    {
+      "title": "Mix, sort, then fetch",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When Leo peeks, he takes the notes from his cubby and the newest drawings from the big board. He sorts them all, newest first.",
+        "Then he fetches only the pictures his top notes point to. He does not carry the whole folder, just the first page."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["board 9:05", "note 9:02", "note 8:50", "board 8:41", "note 8:30"], "lit": [0, 1], "kicker": "Two piles merged, newest first" } }
+    },
+    {
+      "title": "The real names: posts, feeds and fan-out",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The picture folder is the posts store: every post's body, kept once. Each cubby is a feed list, a short list of post ids per user, usually kept in memory (Redis is a common choice).",
+        "The helper is fan-out on write: the new post goes onto a queue, and workers write its id into every follower's feed list. A read is then one quick fetch of ids, so a feed can load in under 200 ms even though reads vastly outnumber posts."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "author", "col": 0, "row": 0 }, { "id": "ps", "label": "posts", "col": 2, "row": 0, "kind": "store" }, { "id": "q", "label": "fan-out queue", "col": 4, "row": 1 }, { "id": "v", "label": "viewer", "col": 0, "row": 2 }, { "id": "fd", "label": "feeds", "col": 2, "row": 2, "kind": "store" }], "edges": [["a", "ps"], ["ps", "q"], ["q", "fd", "write ids"], ["v", "fd", "read ids"]], "lit": ["q", "q>fd"], "kicker": "Fan out on write" } },
+      "code": { "lines": ["post → posts store + fan-out queue", "fan-out: write post id into followers' feed lists", "read feed: ids from my feed list + pull celebrities, merge by time", "hydrate: fetch post bodies from cache"], "lit": [1, 2] }
+    },
+    {
+      "title": "The hybrid: pull the celebrities",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The famous artist is a celebrity account with millions of followers. Her posts skip fan-out; at read time the feed service pulls her newest posts and merges them with the feed list by timestamp. This is the hybrid from the fan-out lesson.",
+        "Fetching the bodies for the top ids is called hydration, and it reads from a cache first, because the same popular posts are fetched by many viewers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "celebrity", "col": 0, "row": 0 }, { "id": "ps", "label": "posts", "col": 2, "row": 0, "kind": "store" }, { "id": "v", "label": "viewer", "col": 0, "row": 2 }, { "id": "fd", "label": "feeds", "col": 2, "row": 2, "kind": "store" }, { "id": "ca", "label": "post cache", "col": 4, "row": 1, "kind": "store" }], "edges": [["a", "ps"], ["v", "fd", "my ids"], ["v", "ps", "pull"], ["v", "ca", "hydrate"]], "lit": ["v>ps", "v>ca"], "kicker": "Push for most, pull for the famous" } },
+      "code": { "lines": ["post → posts store + fan-out queue", "fan-out: write post id into followers' feed lists", "read feed: ids from my feed list + pull celebrities, merge by time", "hydrate: fetch post bodies from cache"], "lit": [3, 4] }
+    },
+    {
+      "title": "Trade-offs a real feed makes",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Ranking instead of time order adds a scoring step between merging and hydrating. Feeds of users who have not logged in for a long time can be dropped and rebuilt on demand instead of stored.",
+        "Scrolling uses cursor pagination: the next page starts after the last post id you saw, so new posts arriving on top do not shift the page and show you repeats."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "m", "label": "merge", "col": 0, "row": 1 }, { "id": "r", "label": "rank (optional)", "col": 2, "row": 1 }, { "id": "h", "label": "hydrate", "col": 4, "row": 1 }, { "id": "c", "label": "cursor: after id", "col": 2, "row": 3 }], "edges": [["m", "r"], ["r", "h"], ["h", "c", "next page"]], "lit": ["r"], "kicker": "Merge, rank, hydrate, page" } }
+    },
+    {
+      "title": "Count the fan-out writes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Fan-out on write costs one feed write per follower per post. So feed writes per second = posts per second × average followers.",
+        "Example numbers, chosen to show the shape: 1,000 posts a second, 200 followers on average, and one celebrity with 10,000,000 followers."
+      ],
+      "math": { "lines": ["feed writes/s = posts/s × followers per post", "= 1,000 × 200 = 200,000 writes/s", "one celebrity post pushed = 10,000,000 writes", "at 200,000 writes/s that is 10,000,000 ÷ 200,000 = 50 s of all fan-out capacity", "pulled instead: 0 writes, 1 extra read per viewer's feed load"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "normal post", "value": 200 }, { "label": "celebrity post", "value": 10000000 }], "lit": ["celebrity post"], "kicker": "Feed writes for one post" } }
+    },
+    {
+      "title": "Count the merge",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At read time you merge k time-ordered lists: your feed list plus each celebrity you follow. A heap holding the front of each list gives the next-newest post in about log₂ k steps, so n posts cost O(n log k).",
+        "Example: you follow 7 celebrities, so k = 8 lists, and the first page shows 50 posts."
+      ],
+      "math": { "lines": ["k = 1 feed list + 7 celebrities = 8 lists", "steps per post ≈ log₂ 8 = 3", "page of n = 50 posts ≈ 50 × 3 = 150 heap steps", "sorting all 8 × 50 = 400 candidates instead ≈ 400 × log₂ 400 ≈ 400 × 8.6 ≈ 3,460 steps"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "heap merge", "value": 150 }, { "label": "sort everything", "value": 3460 }], "lit": ["heap merge"], "kicker": "O(n log k) beats sorting it all" } }
+    },
+    {
+      "title": "How big are the cubbies?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A feed list holds ids, not posts, so it is small. Cap each list at a few hundred ids and rebuild older history on demand.",
+        "Example numbers: 800 ids per list, 8 bytes per id, 100,000,000 users."
+      ],
+      "math": { "lines": ["one list = 800 ids × 8 bytes = 6,400 bytes", "all lists = 6,400 × 100,000,000 = 640,000,000,000 bytes", "= 640 GB, which fits in the memory of a few dozen machines", "the posts themselves are stored once, not 200 times"] },
+      "scene": { "primitive": "grid", "state": { "rows": [["ids", "bytes", "users"], ["800", "×8", "×100M"], ["=", "6.4KB", "640GB"]], "lit": [[2, 2]], "kicker": "Ids are small; copies of ids are cheap" } }
+    },
+    {
+      "title": "The whole feed",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A news feed is the classroom of cubbies. The posts store is the picture folder, each feed list is a cubby of notes, and fan-out on write is the helper dropping ids so reads stay under 200 ms. Celebrities are the big board, pulled at read time and merged with a heap in O(n log k), then the page is hydrated from a cache and scrolled with a cursor.",
+        "A feed can arrive a few seconds late and nobody minds. Next comes a chat service, where two people talk live and every message must appear at once, in order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "author", "col": 0, "row": 0 }, { "id": "ps", "label": "posts", "col": 2, "row": 0, "kind": "store" }, { "id": "q", "label": "fan-out queue", "col": 4, "row": 0 }, { "id": "v", "label": "viewer", "col": 0, "row": 2 }, { "id": "fd", "label": "feeds", "col": 4, "row": 2, "kind": "store" }, { "id": "ca", "label": "post cache", "col": 2, "row": 3, "kind": "store" }], "edges": [["a", "ps"], ["ps", "q"], ["q", "fd"], ["v", "fd", "ids"], ["v", "ps", "pull celebs"], ["v", "ca", "hydrate"]], "lit": [], "kicker": "Push, pull, merge, hydrate" } },
+      "code": { "lines": ["post → posts store + fan-out queue", "fan-out: write post id into followers' feed lists", "read feed: ids from my feed list + pull celebrities, merge by time", "hydrate: fetch post bodies from cache"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

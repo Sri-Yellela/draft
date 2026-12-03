@@ -1,0 +1,124 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "open-for-extension",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/depend-on-the-shape", "object-oriented-design/one-reason-to-change"],
+  "steps": [
+    {
+      "title": "One long page of deals",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a socket lets anything of the right shape plug in. Now use that idea to add new things safely.",
+        "A corner shop keeps all its deals on one long page. For each new deal, the owner rubs out a bit and squeezes in new lines."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["if student", "elif bulk", "elif seasonal", "elif …"], "lit": [3], "kicker": "One page, always growing" } }
+    },
+    {
+      "title": "Rubbing out breaks old deals",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Every rewrite risks smudging a deal that already worked. Yesterday the student deal was right; today a stray line makes it wrong.",
+        "So after each new deal, the cashier must re-check every old deal on the page. The page is never finished."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["if student", "elif bulk", "elif seasonal", "elif new deal"], "lit": [0, 1, 2, 3], "kicker": "Every change, re-check everything" } }
+    },
+    {
+      "title": "A card for each deal",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Instead, put each deal on its own card in a ring binder. Every card answers the same question: how much comes off this order?",
+        "The cashier simply flips through every card, adds up what comes off, and never needs to know what any card says inside."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "cashier", "col": 0, "row": 1 }, { "id": "q", "label": "how much off?", "col": 2, "row": 1 }, { "id": "s", "label": "student card", "col": 4, "row": 0 }, { "id": "b", "label": "bulk card", "col": 4, "row": 2 }], "edges": [["c", "q", "asks"], ["s", "q", "answers"], ["b", "q", "answers"]], "lit": ["q"], "kicker": "One question, many cards" } }
+    },
+    {
+      "title": "Adding is sliding in a card",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A summer sale arrives. The owner writes one new card and slides it in. The old cards are not touched, so they stay right.",
+        "The binder is open for new cards and closed to scribbling on the old ones. That is the whole idea of this lesson."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "cashier", "col": 0, "row": 1 }, { "id": "q", "label": "how much off?", "col": 2, "row": 1 }, { "id": "s", "label": "student card", "col": 4, "row": 0 }, { "id": "b", "label": "bulk card", "col": 4, "row": 1 }, { "id": "x", "label": "summer card", "col": 4, "row": 2 }], "edges": [["c", "q", "asks"], ["s", "q"], ["b", "q"], ["x", "q", "new"]], "lit": ["x"], "kicker": "Add a card, edit nothing" } }
+    },
+    {
+      "title": "Every new discount edits one big function",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "In code, the long page is a pricing function with an if / elif for each discount type. Adding 'bulk buy' means editing, and retesting, the whole thing.",
+        "Each new branch sits beside working code, so one wrong line can break a discount nobody meant to change."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["if student", "elif bulk", "elif seasonal", "elif …"], "lit": [3], "kicker": "One function, growing" } },
+      "code": { "lines": ["price(order):", "  if kind == 'student': off = order.total × 0.10", "  elif kind == 'bulk': off = 5 if order.items ≥ 10 else 0", "  elif …                # every new deal lands here", "  return order.total − off"], "lit": [4] }
+    },
+    {
+      "title": "The open / closed principle",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Bertrand Meyer wrote it down in 1988, in Object-Oriented Software Construction: a module should be open for extension but closed for modification. Meyer meant extending a class by inheritance.",
+        "Robert C. Martin restated it in 1996 with abstract interfaces and polymorphism. The card's question is a Discount interface with apply(order), and pricing loops over whatever discounts it is given."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "Pricing", "col": 0, "row": 1 }, { "id": "d", "label": "Discount", "col": 2, "row": 1 }, { "id": "s", "label": "Student", "col": 4, "row": 0 }, { "id": "b", "label": "Bulk", "col": 4, "row": 2 }], "edges": [["p", "d", "loops over"], ["s", "d", "is a"], ["b", "d", "is a"]], "lit": ["d"], "kicker": "Pricing knows only the shape" } },
+      "code": { "lines": ["interface Discount { apply(order) }", "class Student implements Discount …", "class Bulk implements Discount …", "off = sum(d.apply(order) for d in discounts)"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "A new rule is a new class",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Seasonal discount? Write one new class. Pricing and the existing discounts don't change, so they don't need retesting.",
+        "The same shape runs plug-in systems, payment and shipping providers, rule engines and UI component libraries. Browser extensions add features without anyone editing the browser."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "Pricing", "col": 0, "row": 1 }, { "id": "d", "label": "Discount", "col": 2, "row": 1 }, { "id": "s", "label": "Student", "col": 4, "row": 0 }, { "id": "b", "label": "Bulk", "col": 4, "row": 2 }, { "id": "x", "label": "Seasonal", "col": 4, "row": 3 }], "edges": [["p", "d"], ["s", "d"], ["b", "d"], ["x", "d", "new"]], "lit": ["x"], "kicker": "Extend, don't modify" } },
+      "code": { "lines": ["interface Discount { apply(order) }", "class Student implements Discount …", "class Bulk implements Discount …", "class Seasonal implements Discount …   # the only new code"], "lit": [4] }
+    },
+    {
+      "title": "Closed is not frozen",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Closed does not mean never touched. You still fix a bug in a card, and you still change pricing when the question itself changes.",
+        "If deals start needing to cancel each other, 'how much off?' is no longer enough, and the shape must change. No design is closed against every kind of change; pick the kinds you expect."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "Pricing", "col": 0, "row": 1 }, { "id": "d", "label": "Discount", "col": 2, "row": 1 }, { "id": "n", "label": "deals that clash", "col": 4, "row": 1 }], "edges": [["p", "d"], ["n", "d", "doesn't fit"]], "lit": ["n"], "kicker": "A new kind of change reshapes the socket" } },
+      "callout": { "kicker": "THE CATCH", "text": "Open / closed protects against the changes you predicted. A change of a new kind still edits the interface." }
+    },
+    {
+      "title": "One order through the binder",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Walk one order through. It costs 100 and has 12 items. Student takes 10 % off, Bulk takes 5 off at 10 items or more, and Seasonal takes 8 off.",
+        "Pricing does not know any of these rules. It only adds up what each card returns."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Student", "value": 10 }, { "label": "Bulk", "value": 5 }, { "label": "Seasonal", "value": 8 }, { "label": "pay", "value": 77 }], "lit": ["pay"], "kicker": "Amount off from each card" } },
+      "math": { "lines": ["Student: 100 × 0.10 = 10", "Bulk: 12 ≥ 10 → 5", "Seasonal: 8", "off = 10 + 5 + 8 = 23", "pay = 100 − 23 = 77"] }
+    },
+    {
+      "title": "Counting the re-checks",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With the if-chain, adding the k-th discount edits the function, so all k branches must be re-tested. Add ten discounts one by one and sum the re-tests.",
+        "With one class per discount, each addition tests only the new class, and pricing is edited zero times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "if-chain re-tests", "value": 55 }, { "label": "class tests", "value": 10 }], "lit": ["class tests"], "kicker": "Tests run while adding 10 discounts" } },
+      "math": { "lines": ["if-chain: 1 + 2 + 3 + … + 10 branch re-tests", "= 10 × 11 ÷ 2 = 55", "classes: 1 new class tested each time → 10 × 1 = 10", "edits to the pricing function: 10 against 0", "55 ÷ 10 = 5.5 times the testing"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The long page of deals is a growing if-chain; the binder of cards is a Discount interface with one class per deal. The open / closed principle (Meyer 1988, restated by Martin in 1996) says add new behaviour by adding code, not by editing code that already works. Ten new discounts cost 10 tests instead of 55, and pricing is never touched.",
+        "The cards here are all applied together. Often you need just one rule at a time, picked for the situation and swappable while the program runs. Next: swap the rule, keep the code, the strategy pattern."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "Pricing", "col": 0, "row": 1 }, { "id": "d", "label": "Discount", "col": 2, "row": 1 }, { "id": "s", "label": "Student", "col": 4, "row": 0 }, { "id": "b", "label": "Bulk", "col": 4, "row": 1 }, { "id": "x", "label": "Seasonal", "col": 4, "row": 2 }], "edges": [["p", "d"], ["s", "d"], ["b", "d"], ["x", "d"]], "lit": ["d"], "kicker": "Open for extension, closed for modification" } }
+    }
+  ]
+}

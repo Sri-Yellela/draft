@@ -1,0 +1,146 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "n1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/s2"],
+  "steps": [
+    {
+      "title": "Everything is a row of lights",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know eight on-off lights can stand for a number, and you built a box of gates that adds them. Now: what else can those lights mean?",
+        "A photo is a grid of tiny dots, and each dot's colour is a number. A song is a long list of numbers too. So is this sentence."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["128", "64", "32", "16", "8", "4", "2", "1"], ["0", "0", "0", "0", "1", "1", "0", "1"]], "lit": [[1, 4], [1, 5], [1, 7]], "kicker": "8 + 4 + 1 = 13" } }
+    },
+    {
+      "title": "Rolling a counter backwards",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture a car's mileage counter showing 0000. Roll it back by one and it shows 9999. So 9999 could mean one below zero.",
+        "Bits work the same way. Take 00000000, go back by one, and you get 11111111. We agree that pattern means minus one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "1", "1", "1", "1", "1", "1", "1"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "0 minus 1 rolls round to all ones = −1" } }
+    },
+    {
+      "title": "When the counter runs out",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "An old counter with six wheels can only reach 999999. Add one more mile and every wheel rolls over, back to 000000.",
+        "A row of lights has the same limit. Go past the biggest number it can show, and it quietly wraps round to a wrong one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["9", "9", "9", "9", "9", "9", "→", "0", "0", "0"], "lit": [7, 8, 9], "kicker": "One past the top wraps round" } }
+    },
+    {
+      "title": "Fractions that never end",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Try writing one third as a decimal: 0.3333 and the threes go on forever. You must stop somewhere, so your answer is a tiny bit off.",
+        "Computers count in twos, and for them one tenth is like that. It never ends, so they keep the nearest number they can fit."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", ".", "3", "3", "3", "3", "3", "…"], "lit": [7], "kicker": "Cut it off and it is slightly wrong" } }
+    },
+    {
+      "title": "One big list of letters",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Imagine a secret code club where A is 1, B is 2 and so on. Everyone who knows the list can read the messages.",
+        "Computers share one giant list like that, with a number for every letter, symbol and emoji in every language. Big numbers simply take more boxes to write down."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["sign", "number"], ["A", "65"], ["B", "66"], ["é", "233"], ["😀", "128512"]], "lit": [[4, 0], [4, 1]], "kicker": "Every character gets a number" } }
+    },
+    {
+      "title": "Bits, bytes and hexadecimal",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each light is a bit, and eight bits make a byte, which holds 0 to 255. Each place in binary is worth twice the one to its right, so 00001101 is 8 + 4 + 1 = 13.",
+        "Programmers often write bytes in hexadecimal (base 16), with digits 0–9 then A–F. Each hex digit covers exactly 4 bits, so 00001101 is 0D, and a byte is always two hex digits, 00 to FF."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["bits", "0000", "1101"], ["hex", "0", "D"], ["value", "0", "13"]], "lit": [[0, 2], [1, 2]], "kicker": "4 bits = 1 hex digit" } },
+      "code": { "lines": ["1. a byte is 8 bits: 0 to 255, or two hex digits 00 to FF"], "lit": [1] }
+    },
+    {
+      "title": "Two's complement and integer overflow",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The rolled-back counter is two's complement. The top bit gets a negative weight: in a byte it is worth −128 instead of +128, giving a range of −128 to 127. To negate a number, flip every bit and add 1, so the adder from the last lesson works for negative numbers too.",
+        "The rolled-over counter is integer overflow: in a signed byte, 127 + 1 becomes 10000000, which means −128. A 32-bit signed integer tops out at 2,147,483,647; in 2014 the video Gangnam Style neared that many views, and YouTube moved its view counter to 64-bit numbers."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["-128", "64", "32", "16", "8", "4", "2", "1"], ["0", "0", "0", "0", "0", "1", "0", "1"], ["1", "1", "1", "1", "1", "0", "1", "1"]], "lit": [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 6], [2, 7]], "kicker": "5, then −5 in two's complement" } },
+      "code": { "lines": ["2. negative numbers (two's complement): flip every bit, then add 1", "3. a fixed size can overflow: 127 + 1 in a signed byte gives -128"], "lit": [1, 2] },
+      "callout": { "kicker": "THE CATCH", "text": "Overflow is usually silent. The number just wraps around, and the program carries on with a wrong value unless something checks." }
+    },
+    {
+      "title": "Floating point",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Fractions are stored as floating point, standardised as IEEE 754 in 1985. A 64-bit double has 1 sign bit, 11 bits of exponent (where the point sits) and 52 bits of fraction (the digits).",
+        "In binary, 0.1 is a repeating fraction, 0.000110011001100…, just as 1/3 is 0.333… in decimal. It must be rounded to fit, so 0.1 + 0.2 comes out as 0.30000000000000004. Compare floats with a small tolerance, and use whole cents for money."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sign bits", "value": 1 }, { "label": "exponent bits", "value": 11 }, { "label": "fraction bits", "value": 52 }], "lit": ["fraction bits"], "kicker": "A 64-bit double" } },
+      "code": { "lines": ["4. fractions (floating point): sign, exponent and fraction bits, rounded to fit"], "lit": [1] }
+    },
+    {
+      "title": "Unicode and UTF-8",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The giant shared list is Unicode, which gives every character a number called a code point: A is U+0041 and the grinning-face emoji is U+1F600.",
+        "UTF-8, designed by Ken Thompson and Rob Pike in 1992, stores each code point in 1 to 4 bytes. Plain English letters fit in 1 byte, so old ASCII text is already valid UTF-8; the first byte's leading bits say how many bytes follow."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["F0", "9F", "98", "80"], "lit": [0], "kicker": "U+1F600 in UTF-8: four bytes" } },
+      "code": { "lines": ["5. text: Unicode gives every character a number (a code point)", "6. UTF-8 stores each code point in 1 to 4 bytes"], "lit": [1, 2] }
+    },
+    {
+      "title": "Ranges, negation and the wrap",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "n bits give 2ⁿ patterns. Unsigned, they count 0 to 2ⁿ − 1; in two's complement they run from −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1.",
+        "Work −5 out by hand, then watch 127 + 1 cross the top."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "bits", "value"], ["max", "0111…1", "127"], ["+ 1", "", ""], ["wraps", "1000…0", "-128"]], "lit": [[3, 1], [3, 2]], "kicker": "127 + 1 lands on −128" } },
+      "math": { "lines": ["8 bits unsigned: 0 to 2⁸ − 1 = 255; hex FF = 15 × 16 + 15 = 255", "8 bits signed: −2⁷ = −128 to 2⁷ − 1 = 127", "5 = 00000101 → flip → 11111010 → add 1 → 11111011", "check: −128 + 64 + 32 + 16 + 8 + 2 + 1 = −5 ✓", "127 + 1: 01111111 + 1 = 10000000 = −128", "32 bits signed max: 2³¹ − 1 = 2,147,483,648 − 1 = 2,147,483,647"] }
+    },
+    {
+      "title": "What 0.1 really is",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With 52 fraction bits, a double keeps about 15 to 17 significant decimal digits; the gap just above 1 is 2⁻⁵². Neither 0.1 nor 0.2 is stored exactly.",
+        "The rounded sum lands one step above the double closest to 0.3, so the test 0.1 + 0.2 == 0.3 is false. Money in whole cents stays exact."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0.1 + 0.2", "value": 0.30000000000000004 }, { "label": "0.3", "value": 0.3 }], "lit": ["0.1 + 0.2"], "kicker": "Off by about 4 × 10⁻¹⁷" } },
+      "math": { "lines": ["2⁻⁵² ≈ 2.22 × 10⁻¹⁶", "stored 0.1 = 0.1000000000000000055511…", "stored 0.2 = 0.2000000000000000111022…", "their sum, rounded = 0.3000000000000000444089… → prints 0.30000000000000004", "closest double to 0.3 = 0.2999999999999999888977…", "so 0.1 + 0.2 == 0.3 → false", "in cents: 10 + 20 = 30 exactly"] }
+    },
+    {
+      "title": "Packing the emoji into four bytes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "UTF-8's length depends on the code point's size: 1 byte up to U+007F (7 bits), 2 up to U+07FF (11 bits), 3 up to U+FFFF (16 bits) and 4 up to U+10FFFF (21 bits).",
+        "U+1F600 needs 17 bits, so it takes the 4-byte form, 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx, with its bits poured into the x slots."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["byte", "lead", "data"], ["F0", "11110", "000"], ["9F", "10", "011111"], ["98", "10", "011000"], ["80", "10", "000000"]], "lit": [[1, 1], [2, 2], [3, 2], [4, 2]], "kicker": "21 data bits = 3 + 6 + 6 + 6" } },
+      "math": { "lines": ["U+1F600 = 1 × 65536 + 15 × 4096 + 6 × 256 = 65,536 + 61,440 + 1,536 = 128,512", "in 21 bits: 0 0001 1111 0110 0000 0000", "split 3 | 6 | 6 | 6: 000 | 011111 | 011000 | 000000", "11110 000 = F0, 10 011111 = 9F, 10 011000 = 98, 10 000000 = 80", "\"A😀\" in UTF-8 = 1 + 4 = 5 bytes"] }
+    },
+    {
+      "title": "Formats are agreements",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Every photo, song and message is rows of lights, and what they mean is an agreement. Whole numbers are binary bytes, often written in hexadecimal; the rolled-back counter is two's complement for negatives, and the rolled-over counter is integer overflow. The never-ending decimal is floating point's rounding, and the shared code club list is Unicode, stored as UTF-8 bytes.",
+        "Next you will write your first real programs, in C, and see these bytes, integers and characters as the variables your code creates and changes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["01000001", "11111011", "0.1 ≈ rounded", "F0 9F 98 80", "next: programs"], "lit": [4], "kicker": "One byte pattern, many meanings" } }
+    }
+  ]
+}

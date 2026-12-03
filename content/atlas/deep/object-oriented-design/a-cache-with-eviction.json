@@ -1,0 +1,135 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "a-cache-with-eviction",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a3", "data-structures-and-algorithms/how-a-table-finds-anything", "data-structures-and-algorithms/the-dummy-head"],
+  "steps": [
+    {
+      "title": "A small desk and a far library",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the desk, the shelf and the library: things close by are quick to grab. Now picture a desk with room for just four books.",
+        "The library is a long walk away. Every book you keep on the desk saves you that walk the next time you need it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "desk", "label": "desk: 4 books", "col": 2, "row": 1 }, { "id": "lib", "label": "library: far away", "col": 4, "row": 1 }], "edges": [["you", "desk", "quick"], ["desk", "lib", "long walk"]], "lit": ["desk"], "kicker": "A small, close place saves long trips" } }
+    },
+    {
+      "title": "Full desk: which book goes back?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One day the desk is full and you need a fifth book. One book must go back to the library to make room.",
+        "A good guess is the book you have not touched for the longest time. What you used a moment ago, you will probably use again soon."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["t7", "t3", "t9", "t1"], "lit": [3], "kicker": "Newest touch first · t1 was touched longest ago" } }
+    },
+    {
+      "title": "Keep the books in touch order",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Line the books up by when you last touched them, newest at the front. Each time you use a book, slide it to the front.",
+        "Say you read t9. It jumps to the front, and t7 and t3 each move back one place. The back is always the stalest book."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["t9", "t7", "t3", "t1"], "lit": [0], "kicker": "Read t9: it goes to the front" } }
+    },
+    {
+      "title": "A new book in, the stalest out",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now a new book, t5, arrives and the desk is full. It goes in at the front, because you just touched it.",
+        "The book at the back, t1, goes back to the library. The desk still holds four books, and the freshest four are kept."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["t5", "t9", "t7", "t3"], "lit": [0], "kicker": "t5 in at the front · t1 sent back" } }
+    },
+    {
+      "title": "Two helpers make it quick",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "With thousands of books, hunting along the line for one title is slow. So keep a card box: look up a title, and its card says where the book sits.",
+        "Also, let each book hold hands with the book on each side. Moving a book is then just letting go and taking new hands, with no shuffling."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "box", "label": "card box: title → place", "col": 2, "row": 0 }, { "id": "a", "label": "t5", "col": 0, "row": 2 }, { "id": "b", "label": "t9", "col": 1, "row": 2 }, { "id": "c", "label": "t7", "col": 2, "row": 2 }, { "id": "d", "label": "t3", "col": 3, "row": 2 }], "edges": [["box", "c", "t7 is here"], ["a", "b", "hands"], ["b", "c", "hands"], ["c", "d", "hands"]], "lit": ["box", "c"], "kicker": "Find it with the card box, move it by changing hands" } },
+      "callout": { "kicker": "THE CATCH", "text": "A line alone is slow to search; a card box alone cannot tell which book is stalest. You need both." }
+    },
+    {
+      "title": "The real names: an LRU cache",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The desk is a cache, a small fast store in front of a slow one; its size is the capacity. Finding the book on the desk is a hit, a trip to the library is a miss, and sending a book back is eviction. Evicting the least recently used item is the LRU policy.",
+        "The card box is a hash map from key to node, which finds a key in O(1) on average. Holding hands both ways is a doubly linked list: each node has prev and next pointers, so a node can be unlinked in O(1). Dummy head and tail nodes mean the front and back need no special cases."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "map", "label": "hash map: key → node", "col": 2, "row": 0 }, { "id": "h", "label": "head (dummy)", "col": 0, "row": 2 }, { "id": "n1", "label": "t5", "col": 1, "row": 2 }, { "id": "n2", "label": "t9", "col": 2, "row": 2 }, { "id": "n3", "label": "t7", "col": 3, "row": 2 }, { "id": "t", "label": "tail (dummy)", "col": 4, "row": 2 }], "edges": [["map", "n2"], ["h", "n1", "next"], ["n1", "n2", "next"], ["n2", "n3", "next"], ["n3", "t", "next"]], "lit": ["map", "n2"], "kicker": "Map for lookup, list for recency" } },
+      "code": { "lines": ["class LRUCache(capacity):", "  map: key → node; list: most recent at the front", "  get(k): move k's node to the front; return its value", "  put(k, v): insert at the front; if over capacity: drop the back"], "lit": [1, 2] }
+    },
+    {
+      "title": "get and put, pointer by pointer",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "get(t9) on the list t7, t3, t9, t1: the map hands over t9's node at once. Unlink it (t3.next = t1, t1.prev = t3), then link it in just after the dummy head. Six pointer writes, whatever the cache size.",
+        "put(t5) when the cache holds 4 of 4: create a node, link it after the head and add it to the map. The count is now 5, so take the node just before the dummy tail (t1), unlink it and delete map[t1]. Every step is O(1)."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["t5", "t9", "t7", "t3"], "lit": [0], "kicker": "After get(t9) then put(t5): t1 evicted" } },
+      "code": { "lines": ["class LRUCache(capacity):", "  map: key → node; list: most recent at the front", "  get(k): move k's node to the front; return its value", "  put(k, v): insert at the front; if over capacity: drop the back"], "lit": [3, 4] }
+    },
+    {
+      "title": "Where LRU lives, and the design around it",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Browser and CDN caches, database buffer pools, operating-system page caches and API response caches all evict old entries. Python ships functools.lru_cache, and Java's LinkedHashMap in access order is a ready-made map plus recency list.",
+        "Big systems often approximate LRU to save work: Redis samples a few keys and evicts the oldest of the sample, and PostgreSQL's buffer pool uses a clock sweep. In an object design, the eviction rule is a strategy behind the cache's get and put, so LRU can be swapped for LFU or FIFO without touching callers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Cache: get, put", "col": 0, "row": 1 }, { "id": "p", "label": "EvictionPolicy", "col": 2, "row": 1 }, { "id": "lru", "label": "LRU", "col": 4, "row": 0 }, { "id": "lfu", "label": "LFU", "col": 4, "row": 1 }, { "id": "fifo", "label": "FIFO", "col": 4, "row": 2 }], "edges": [["c", "p", "asks"], ["p", "lru"], ["p", "lfu"], ["p", "fifo"]], "lit": ["lru", "p>lru"], "kicker": "The rule for who leaves is swappable" } }
+    },
+    {
+      "title": "Why both structures: counting the steps",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A plain list must walk to find a key, about n ÷ 2 steps on average. A map alone finds keys fast but must scan every entry to find the oldest. Together, each operation costs a fixed handful of pointer writes.",
+        "Count it for a cache of 1,000 entries serving a million requests."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "list only (steps)", "value": 500000000 }, { "label": "map + list (writes)", "value": 6000000 }], "lit": ["map + list (writes)"], "kicker": "Work for 1,000,000 gets on 1,000 entries" } },
+      "math": { "lines": ["list only: average search = n ÷ 2 = 1,000 ÷ 2 = 500 steps per get", "1,000,000 gets × 500 = 500,000,000 steps", "map + list, move to front: unlink 2 writes + link 4 writes = 6", "1,000,000 gets × 6 = 6,000,000 pointer writes", "500,000,000 ÷ 6,000,000 ≈ 83 times less work"] }
+    },
+    {
+      "title": "Tracing hits and misses",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Run a capacity-3 LRU cache over the requests A B C A D A B. The list is shown newest first after each request.",
+        "The hit rate is hits ÷ requests. Here the cache is small and the stream is short, so most requests miss."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["req", "list", "result"], ["A", "A", "miss"], ["B", "B,A", "miss"], ["C", "C,B,A", "miss"], ["A", "A,C,B", "hit"], ["D", "D,A,C", "evictB"], ["A", "A,D,C", "hit"], ["B", "B,A,D", "evictC"]], "lit": [[4, 2], [6, 2]], "kicker": "2 hits in 7 requests" } },
+      "math": { "lines": ["capacity 3, requests: A B C A D A B", "misses: A, B, C (cold start), D (evicts B), B (evicts C) = 5", "hits: A at request 4, A at request 6 = 2", "hit rate = 2 ÷ 7 ≈ 0.286 = 28.6 %"] }
+    },
+    {
+      "title": "What a hit rate is worth",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Average time = hit rate × hit time + miss rate × miss time. Take an example: a hit from memory costs 100 ns and a miss to a remote store costs 10 ms.",
+        "Because a miss is 100,000 times slower, the misses decide everything. Raising the hit rate from 90 % to 99 % makes the average about ten times faster."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "90 % hits (µs)", "value": 1000.09 }, { "label": "99 % hits (µs)", "value": 100.099 }], "lit": ["99 % hits (µs)"], "kicker": "Average time per request" } },
+      "math": { "lines": ["example: hit = 100 ns, miss = 10 ms = 10,000,000 ns", "90 %: 0.9 × 100 + 0.1 × 10,000,000 = 90 + 1,000,000 = 1,000,090 ns ≈ 1.0 ms", "99 %: 0.99 × 100 + 0.01 × 10,000,000 = 99 + 100,000 = 100,099 ns ≈ 0.1 ms", "1,000,090 ÷ 100,099 ≈ 10 times faster"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The four-book desk is an LRU cache: a fixed capacity, a hash map (the card box) that finds any key's node in O(1), and a doubly linked list (books holding hands) that keeps nodes in recency order. get moves a node to the front, put adds at the front and evicts from the back, and both cost a fixed handful of pointer writes. Its value is the hit rate, because every miss pays the long walk to the slow store.",
+        "Next, another whiteboard classic where objects keep their own state and a separate policy decides who does what: an elevator bank."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["t5", "t9", "t7", "t3"], "lit": [0, 1, 2, 3], "kicker": "Map for lookup + list for order = O(1) for both" } },
+      "code": { "lines": ["class LRUCache(capacity):", "  map: key → node; list: most recent at the front", "  get(k): move k's node to the front; return its value", "  put(k, v): insert at the front; if over capacity: drop the back"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/s1b"],
+  "steps": [
+    {
+      "title": "Adding the way you learned at school",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know gates are switches wired into rules, and Babbage's mill was the part that did sums. Now you will build a mill out of gates.",
+        "Start with how you add 47 + 25 on paper. You add one column at a time, from the right. 7 + 5 is 12, so you write 2 and carry 1 to the next column."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["carry", "1", ""], ["", "4", "7"], ["+", "2", "5"], ["=", "7", "2"]], "lit": [[0, 1], [3, 2]], "kicker": "Write 2, carry 1" } }
+    },
+    {
+      "title": "Counting with only two fingers",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now pretend you only have the digits 0 and 1. Then 0 + 0 is 0, 0 + 1 is 1, and 1 + 0 is 1.",
+        "But 1 + 1 makes two, and there is no digit for two. So you write 0 and carry 1 into the next column, just like 7 + 5."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["a", "b", "carry", "write"], ["0", "0", "0", "0"], ["0", "1", "0", "1"], ["1", "0", "0", "1"], ["1", "1", "1", "0"]], "lit": [[4, 2], [4, 3]], "kicker": "1 + 1 = write 0, carry 1" } }
+    },
+    {
+      "title": "Two small rules answer each column",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Look at the write column. It is 1 when exactly one of the two inputs is 1: one or the other, but not both.",
+        "Look at the carry column. It is 1 only when both inputs are 1. That is the two-doors-in-a-row rule you met before."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "a", "col": 0, "row": 0 }, { "id": "b", "label": "b", "col": 0, "row": 2 }, { "id": "one", "label": "exactly one?", "col": 2, "row": 0 }, { "id": "both", "label": "both?", "col": 2, "row": 2 }, { "id": "w", "label": "write", "col": 4, "row": 0 }, { "id": "c", "label": "carry", "col": 4, "row": 2 }], "edges": [["a", "one"], ["b", "one"], ["a", "both"], ["b", "both"], ["one", "w"], ["both", "c"]], "lit": ["one", "both"], "kicker": "One rule writes, one rule carries" } }
+    },
+    {
+      "title": "Passing the carry down the line",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture four children in a row, one per column. Each adds two digits plus any note passed from the child on their right.",
+        "Each child writes a digit and passes a carry note to the left. The last note to arrive decides the leftmost answer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "k3", "label": "column 4", "col": 0, "row": 1 }, { "id": "k2", "label": "column 3", "col": 1, "row": 1 }, { "id": "k1", "label": "column 2", "col": 2, "row": 1 }, { "id": "k0", "label": "column 1", "col": 3, "row": 1 }], "edges": [["k0", "k1", "note"], ["k1", "k2", "note"], ["k2", "k3", "note"]], "lit": ["k0>k1", "k1>k2", "k2>k3"], "kicker": "The carry note travels right to left" } }
+    },
+    {
+      "title": "One box, a dial on top",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A kitchen blender takes the same fruit, but a dial picks chop, mix or crush. The fruit stays the same; the dial picks the job.",
+        "A computer's number box works like that. It gets two numbers, does several jobs at once, and a little dial picks which answer comes out."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "number 1", "col": 0, "row": 0 }, { "id": "y", "label": "number 2", "col": 0, "row": 2 }, { "id": "box", "label": "number box", "col": 2, "row": 1 }, { "id": "dial", "label": "dial: add", "col": 2, "row": 3 }, { "id": "out", "label": "answer", "col": 4, "row": 1 }], "edges": [["x", "box"], ["y", "box"], ["dial", "box", "picks"], ["box", "out"]], "lit": ["dial", "dial>box"], "kicker": "Same inputs, the dial picks the job" } }
+    },
+    {
+      "title": "XOR and AND make a half adder",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The one-or-the-other-but-not-both rule is the XOR (exclusive or) gate, and it gives the sum bit. The both rule is the AND gate, and it gives the carry bit.",
+        "One XOR and one AND side by side make a half adder: two bits in, a sum and a carry out. It is called half because it has no way to take in a carry from the column to its right."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "a", "col": 0, "row": 0 }, { "id": "b", "label": "b", "col": 0, "row": 2 }, { "id": "xor", "label": "XOR", "col": 2, "row": 0 }, { "id": "and", "label": "AND", "col": 2, "row": 2 }, { "id": "sum", "label": "sum", "col": 4, "row": 0 }, { "id": "c", "label": "carry", "col": 4, "row": 2 }], "edges": [["a", "xor"], ["b", "xor"], ["a", "and"], ["b", "and"], ["xor", "sum"], ["and", "c"]], "lit": ["xor", "and"], "kicker": "A half adder" } },
+      "code": { "lines": ["half_adder(a, b): sum = a XOR b, carry = a AND b"], "lit": [1] }
+    },
+    {
+      "title": "Full adders and the ripple-carry adder",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every column after the first also has a carry coming in, so it adds three bits. A full adder does that with two half adders and an OR gate for the carry out.",
+        "The children in a row are a ripple-carry adder: full adders lined up, each passing its carry to the next column. Adding 0110 (6) and 0011 (3), the carries ripple left and the answer is 1001 (9)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["cin", "1", "1", "0", "0"], ["a=6", "0", "1", "1", "0"], ["b=3", "0", "0", "1", "1"], ["sum=9", "1", "0", "0", "1"]], "lit": [[0, 1], [0, 2], [3, 1], [3, 4]], "kicker": "4-bit ripple-carry adder" } },
+      "code": { "lines": ["full_adder(a, b, cin):", "  s1, c1 = half_adder(a, b)", "  sum, c2 = half_adder(s1, cin)", "  cout = c1 OR c2", "add 4 bits: full_adder on bit 0, pass its carry to bit 1, then 2, then 3"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "The ALU: one box, many operations",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The blender box is the arithmetic logic unit (ALU). It computes several results from the same two inputs, for example a + b, a − b, a AND b and a OR b, and a few control wires, the op code, act as the dial that picks which result goes out.",
+        "Subtraction comes almost free: flip every bit of b and set the first carry in to 1, and the same adder computes a − b. The ALU also raises flags, such as result is zero, that later steps use to make decisions. Texas Instruments' 74181 chip (1970) packed a 4-bit ALU into one package."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "input a", "col": 0, "row": 0 }, { "id": "b", "label": "input b", "col": 0, "row": 2 }, { "id": "add", "label": "adder", "col": 2, "row": 0 }, { "id": "log", "label": "AND / OR", "col": 2, "row": 2 }, { "id": "mux", "label": "selector", "col": 3, "row": 1 }, { "id": "op", "label": "op code", "col": 3, "row": 3 }, { "id": "out", "label": "result", "col": 4, "row": 1 }], "edges": [["a", "add"], ["b", "add"], ["a", "log"], ["b", "log"], ["add", "mux"], ["log", "mux"], ["op", "mux", "picks"], ["mux", "out"]], "lit": ["op", "op>mux", "mux"], "kicker": "Control inputs choose the operation" } },
+      "code": { "lines": ["ALU: compute a + b, a - b, a AND b, a OR b; the op code picks which comes out", "a - b = a + (NOT b) + 1   // flip b, carry in = 1"], "lit": [1, 2] }
+    },
+    {
+      "title": "6 + 3, column by column",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Run the full adder rule on each column, starting at the right, with no carry into the first column.",
+        "Four bits hold 0 to 15, so the biggest sum, 15 + 15 = 30, needs a fifth bit: the final carry out."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "0", "0", "1"], "lit": [0, 3], "kicker": "0110 + 0011 = 1001" } },
+      "math": { "lines": ["bit 0: 0 + 1 + 0 = 1 → sum 1, carry 0", "bit 1: 1 + 1 + 0 = 2 → sum 0, carry 1", "bit 2: 1 + 0 + 1 = 2 → sum 0, carry 1", "bit 3: 0 + 0 + 1 = 1 → sum 1, carry 0", "result 1001 = 8 + 1 = 9 = 6 + 3 ✓", "4 bits: largest value 2⁴ − 1 = 15", "15 + 15 = 30 = 11110 → 5 bits"] }
+    },
+    {
+      "title": "6 − 3 with the same adder",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "To subtract 3, flip its bits and add 1 through the first carry. In 4 bits, any carry out of the top column is thrown away.",
+        "The adder never learns it was subtracting. The op code simply flipped b and set the carry in."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["a=6", "0", "1", "1", "0"], ["~b", "1", "1", "0", "0"], ["cin", "", "", "", "1"], ["out=3", "0", "0", "1", "1"]], "lit": [[1, 1], [1, 2], [3, 3], [3, 4]], "kicker": "0110 + 1100 + 1 = (1)0011" } },
+      "math": { "lines": ["b = 3 = 0011", "flip every bit: 1100 = 12", "6 + 12 + 1 = 19", "19 = 16 + 3 = 10011 in binary", "drop the 5th bit (the 16): 0011 = 3", "6 − 3 = 3 ✓"] }
+    },
+    {
+      "title": "Counting gates and waiting for the carry",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A full adder is 5 gates: 2 XOR, 2 AND and 1 OR. The carry passes through 2 of them (an AND then the OR) in every column.",
+        "In a 64-bit ripple adder the top bit waits for the carry through all 64 columns. Real processors use carry-lookahead logic that works out the carries in parallel, so the delay grows with roughly log₂64 = 6 levels instead of 64 stages."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "4-bit ripple", "value": 8 }, { "label": "64-bit ripple", "value": 128 }, { "label": "64-bit lookahead", "value": 6 }], "lit": ["64-bit ripple"], "kicker": "Gate delays on the carry path (lookahead: levels)" } },
+      "math": { "lines": ["full adder = 2 XOR + 2 AND + 1 OR = 5 gates", "64-bit ripple adder = 64 × 5 = 320 gates", "carry path: 2 gates per column", "4 bits: 4 × 2 = 8 gate delays", "64 bits: 64 × 2 = 128 gate delays", "lookahead: about log₂64 = 6 levels (2⁶ = 64)"] },
+      "callout": { "kicker": "THE CATCH", "text": "A design can be logically correct and still too slow. The longest chain of gates sets how fast the whole circuit can run." }
+    },
+    {
+      "title": "Gates that do arithmetic",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Adding on paper is write a digit and carry one; in binary the write rule is XOR and the carry rule is AND, which together make a half adder. Two half adders and an OR make a full adder, a row of full adders passing carry notes is a ripple-carry adder, and the blender box with a dial is the ALU, whose op code picks add, subtract (flip b, carry in 1), AND or OR.",
+        "So far the ALU only sees patterns of bits. Next you will see how those bits stand for real things: negative numbers, fractions and the letters of text."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "XOR + AND", "col": 0, "row": 1 }, { "id": "ha", "label": "half adder", "col": 1, "row": 1 }, { "id": "fa", "label": "full adder", "col": 2, "row": 1 }, { "id": "alu", "label": "ALU + op code", "col": 3, "row": 1 }, { "id": "next", "label": "next: numbers as bits", "col": 4, "row": 1 }], "edges": [["g", "ha"], ["ha", "fa", "× 2 + OR"], ["fa", "alu", "chained"], ["alu", "next"]], "lit": ["next"], "kicker": "Gates that do arithmetic" } }
+    }
+  ]
+}

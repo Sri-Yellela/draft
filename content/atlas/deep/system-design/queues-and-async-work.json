@@ -1,0 +1,135 @@
+{
+  "course": "system-design",
+  "lesson": "queues-and-async-work",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/first-in-first-out", "system-design/caching", "system-design/requirements-first"],
+  "steps": [
+    {
+      "title": "Waiting at the counter",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a queue: first in, first out, like a line at a shop. And a cache skips repeated work. Some work cannot be skipped, but it can wait.",
+        "Imagine ordering a birthday cake, and the baker makes you stand at the counter while it bakes, ices and boxes. You would wait hours for nothing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "you", "col": 0, "row": 1 }, { "id": "b", "label": "baker", "col": 2, "row": 1 }, { "id": "x", "label": "bake", "col": 4, "row": 0 }, { "id": "y", "label": "ice", "col": 4, "row": 1 }, { "id": "z", "label": "box", "col": 4, "row": 2 }], "edges": [["u", "b"], ["b", "x"], ["b", "y"], ["b", "z"]], "lit": ["u"], "kicker": "You wait on every part" } }
+    },
+    {
+      "title": "Write a slip, come back later",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A better bakery writes your order on a slip, clips it to a rail, and says 'done, see you Saturday'. You leave at once.",
+        "The bakers take slips off the rail in order, at their own pace. If the oven breaks for an hour, the slips simply wait."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["cake 1", "cake 2", "cake 3", "cake 4"], "lit": [0], "kicker": "First slip in, first slip baked" } }
+    },
+    {
+      "title": "A lunchtime rush",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "At lunchtime a hundred orders arrive in an hour. The rail fills up, but nobody is turned away and the bakers keep going.",
+        "The length of the rail is the signal. A long rail means call in another baker; an empty rail means one can go home."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "orders arriving", "value": 100 }, { "label": "bakers finish", "value": 30 }], "lit": ["orders arriving"], "kicker": "More arrive than get done, so the rail grows" } }
+    },
+    {
+      "title": "The rail cannot grow forever",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "If orders arrive faster than bakers bake all day long, the rail grows and grows. Cakes promised for Saturday come out next month.",
+        "So when the rail is too long, the shop says 'sorry, come back tomorrow'. Saying no early is kinder than a promise you cannot keep."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["cake 1", "cake 2", "cake 3", "cake 4", "cake 5", "cake 6", "cake 7", "full"], "lit": [7], "kicker": "A full rail says no" } }
+    },
+    {
+      "title": "Baked twice",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A baker finishes a cake, then trips before ticking the slip. Another baker sees the unticked slip and bakes the cake again.",
+        "The fix is a 'done' list. Before baking, check the list; if the cake is already there, skip it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "the rail", "col": 1, "row": 1 }, { "id": "w", "label": "baker", "col": 3, "row": 1 }, { "id": "log", "label": "done list", "col": 3, "row": 3 }], "edges": [["q", "w", "same slip again"], ["w", "log", "already done?"]], "lit": ["log"], "kicker": "Check before doing it twice" } }
+    },
+    {
+      "title": "Message queue, producers and workers",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The rail is a message queue. The app that adds a job is the producer; the bakers are workers (consumers) that take jobs off. Signing up can send a welcome email, resize an avatar and update analytics, about 3 seconds of work.",
+        "None of it has to finish before the page says 'Welcome'. So the app saves the user, puts the jobs on the queue and answers in about 80 ms; a slow or broken email service no longer breaks sign-up. Kafka, Amazon SQS and RabbitMQ are widely used queues."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "q", "label": "queue", "col": 3, "row": 1, "kind": "store" }, { "id": "w", "label": "workers", "col": 4, "row": 1 }], "edges": [["u", "a2"], ["a2", "q", "put"], ["q", "w", "take"]], "lit": ["q"], "kicker": "A queue between the request and the work" } },
+      "code": { "lines": ["sign up(form):", "  save user", "  queue.put(welcome email)", "  queue.put(resize avatar)", "  return 'Welcome'             # in 80 ms"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Back-pressure and scaling on queue length",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A queue absorbs a spike: when 10,000 sign-ups arrive in a minute, it grows and workers drain it over the next few minutes. Its length is the signal to add workers, or to remove them when it is empty.",
+        "Back-pressure is the 'sorry, come back tomorrow': a bounded queue that refuses or slows producers when full (for an HTTP service, often a 429 Too Many Requests or 503 reply) instead of growing without limit."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "arriving / min", "value": 10000 }, { "label": "drained / min", "value": 3000 }], "lit": ["arriving / min"], "kicker": "A spike the workers drain later" } },
+      "code": { "lines": ["if queue.length > 5,000: add workers", "if queue.length == 0 for 10 min: remove one", "if queue.length > limit: refuse new work (429)"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "At least once, so make jobs idempotent",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A worker can crash after sending the email but before marking the job done, so the queue hands the job out again. Most queues deliver at least once; in SQS, a taken message is hidden for a visibility timeout and reappears if not deleted.",
+        "So make every job safe to repeat (idempotent): record 'sent welcome to user 42' and skip it the second time. A job that keeps failing goes to a dead-letter queue to be looked at."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "queue", "col": 1, "row": 1, "kind": "store" }, { "id": "w", "label": "worker", "col": 3, "row": 1 }, { "id": "log", "label": "done log", "col": 3, "row": 2, "kind": "store" }], "edges": [["q", "w", "again"], ["w", "log", "seen?"]], "lit": ["log"], "kicker": "A repeated job, skipped" } },
+      "code": { "lines": ["handle(job):", "  if done_log.has(job.id): return", "  send email", "  done_log.add(job.id)"], "lit": [2] }
+    },
+    {
+      "title": "Draining a spike",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The queue grows by arrivals minus what workers finish. When the spike stops, it shrinks at the workers' rate.",
+        "The rates here are example inputs."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "after min 1", "value": 7000 }, { "label": "after min 2", "value": 4000 }, { "label": "after min 3", "value": 1000 }, { "label": "after min 4", "value": 0 }], "lit": ["after min 1"], "kicker": "Jobs waiting, minute by minute" } },
+      "math": { "lines": ["Example: 10,000 sign-ups in minute 1; workers finish 3,000 a minute", "After minute 1: 10,000 − 3,000 = 7,000 waiting", "Drain time: 7,000 ÷ 3,000 ≈ 2.33 more minutes", "So the queue is empty about 3.3 minutes after the spike began", "If 10,000 a minute never stopped: it grows 7,000 a minute, 7,000 × 60 = 420,000 in an hour", "The user's wait: 3 s of work becomes an 80 ms reply, 3,000 ÷ 80 = 37.5 times faster"] }
+    },
+    {
+      "title": "Why a busy queue waits so long",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Utilisation is how busy the workers are: arrival rate divided by service rate. In the simplest queueing model (M/M/1), the average wait in line is ρ ÷ (1 − ρ) service times.",
+        "Near 100 % busy, waits explode, which is why you add workers long before the queue is full."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "50 % busy", "value": 1 }, { "label": "80 % busy", "value": 4 }, { "label": "95 % busy", "value": 19 }], "lit": ["95 % busy"], "kicker": "Wait in line, in service times" } },
+      "math": { "lines": ["ρ = arrival rate ÷ service rate; wait in line = ρ ÷ (1 − ρ) × service time", "50 %: 0.5 ÷ 0.5 = 1", "80 %: 0.8 ÷ 0.2 = 4", "95 %: 0.95 ÷ 0.05 = 19", "Example service time 0.1 s: at 95 % the wait is 19 × 0.1 = 1.9 s"] },
+      "code": { "lines": ["wait ∝ utilisation / (1 − utilisation)"], "lit": [1] }
+    },
+    {
+      "title": "How many workers?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Little's law again: jobs in progress equal the arrival rate times the time each job takes. That is how many workers are busy.",
+        "Then divide by the utilisation you want, so the workers never run near 100 %."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "busy workers", "value": 100 }, { "label": "at 80 % target", "value": 125 }], "lit": ["at 80 % target"], "kicker": "Workers to run at 80 % busy" } },
+      "math": { "lines": ["Example: 200 jobs a second, 0.5 s each", "Busy workers L = λ × W = 200 × 0.5 = 100", "Target 80 % busy: 100 ÷ 0.8 = 125 workers", "At 125 workers ρ = 100 ÷ 125 = 0.8, wait in line = 0.8 ÷ 0.2 = 4 service times"] }
+    },
+    {
+      "title": "Queues, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A message queue is the bakery's rail: the producer clips a slip and answers at once, workers take jobs at their own pace, and a spike just makes the rail longer for a while. Back-pressure is saying no when the rail is full, and idempotent jobs with a done log stop at-least-once delivery from baking a cake twice. The math says why: a 10,000 spike drains in about 3.3 minutes, but near 100 % utilisation the wait explodes, so plan workers for about 80 %.",
+        "Next: load balancers, which spread incoming requests across many servers so no single one is swamped."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "producer", "col": 0, "row": 1 }, { "id": "q", "label": "queue", "col": 2, "row": 1, "kind": "store" }, { "id": "w1", "label": "worker 1", "col": 4, "row": 0 }, { "id": "w2", "label": "worker 2", "col": 4, "row": 2 }], "edges": [["p", "q", "put"], ["q", "w1", "take"], ["q", "w2", "take"]], "lit": ["q"], "kicker": "Answer now, do the work later" } }
+    }
+  ]
+}

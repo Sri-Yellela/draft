@@ -1,0 +1,150 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "sec1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/w1", "silicon-to-software/w2", "silicon-to-software/k1"],
+  "steps": [
+    {
+      "title": "Letters with envelopes",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the internet chops a message into small pieces, each with an address on it. You also know a secret code can lock a message.",
+        "Think of each piece as a letter in an envelope. The envelope says who sent it, which house it goes to, and which room in that house.",
+        "Every letter into or out of your home passes one front door: the box your internet comes through. That door is the natural place to check them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "net", "label": "the outside world", "col": 0, "row": 1 }, { "id": "door", "label": "front door", "col": 2, "row": 1 }, { "id": "lap", "label": "laptop", "col": 4, "row": 0 }, { "id": "cam", "label": "camera", "col": 4, "row": 2 }], "edges": [["net", "door", "letters"], ["door", "lap"], ["door", "cam"]], "lit": ["door"], "kicker": "One door for every letter" } }
+    },
+    {
+      "title": "A guard with a list",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Put a guard at the front door holding a short list of rules. The guard reads the list from the top and stops at the first rule that fits.",
+        "Rule one: letters for the shop room may come in from anyone. Rule two: letters for the office room only from the boss. Last rule: nothing else gets in.",
+        "That last rule is the most important. Anything you forgot to think about is turned away, because nobody wrote a rule letting it in."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["shop room: anyone", "office room: boss only", "anything else: no"], "lit": [0, 2], "kicker": "Read from the top; the first fit wins" } }
+    },
+    {
+      "title": "The guard remembers who you wrote to",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A plain guard judges every letter on its own. A smarter guard keeps a notebook of every letter your family sent out.",
+        "When an answer comes back from someone in the notebook, it is let in. A letter from a stranger nobody wrote to is thrown away.",
+        "That one notebook stops most unwanted letters, without anyone writing a rule for each stranger."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "shop", "label": "toy shop", "col": 0, "row": 0 }, { "id": "door", "label": "guard + notebook", "col": 2, "row": 1 }, { "id": "lap", "label": "laptop", "col": 4, "row": 1 }, { "id": "bad", "label": "stranger", "col": 0, "row": 2 }], "edges": [["lap", "door", "asks"], ["shop", "door", "answer: let in"], ["bad", "door", "unasked: thrown away"]], "lit": ["door", "bad>door"], "kicker": "Answers in, strangers out" } }
+    },
+    {
+      "title": "One address for the whole house",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Inside your home, each device has its own little room number. Outside, the whole house has just one street address.",
+        "When the laptop sends a letter, the door crosses out its room number and writes the house address. It adds a ticket number and notes it down.",
+        "When the answer comes back with that ticket number, the door looks it up and carries the letter to the right room."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["room", "ticket"], ["laptop", "1"], ["camera", "2"], ["tablet", "3"]], "lit": [[1, 0], [1, 1]], "kicker": "The door's ticket list" } }
+    },
+    {
+      "title": "A locked tunnel to a friend",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "In a cafe, anyone near the door can peek at your envelopes. So you put each letter in a locked box and send it to a friend's house.",
+        "The friend unlocks it and posts it on for you. The cafe sees only boxes going to your friend, and the shop sees your friend's address.",
+        "But your friend can read every letter now. And once it leaves your friend's house, it is an ordinary envelope again."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "cafe", "label": "cafe", "col": 1, "row": 1 }, { "id": "fr", "label": "friend's house", "col": 3, "row": 1 }, { "id": "shop", "label": "shop", "col": 4, "row": 3 }], "edges": [["you", "cafe", "locked box"], ["cafe", "fr", "locked box"], ["fr", "shop", "plain letter"]], "lit": ["fr"], "kicker": "The friend sees everything" } }
+    },
+    {
+      "title": "Packets, ports and firewall rules",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The letters are packets and the envelope is the header: source IP address, destination IP address, protocol (TCP or UDP) and port. The room number is the port, a number naming a service: 443 is secure web (HTTPS), 22 is remote login (SSH).",
+        "The guard is a firewall, usually built into your home router. Its rules are checked top to bottom and the first match wins. A small web server might allow TCP 443 from anywhere, allow TCP 22 from the office only, and deny everything else. That final 'deny all' is called default deny."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["allow tcp 443", "allow tcp 22 office", "deny all"], "lit": [0, 2], "kicker": "Firewall rules, checked in order" } },
+      "code": { "lines": ["1. a packet arrives: source, destination, port, protocol", "2. check the rules top to bottom; the first match wins", "3. stateful: is this a reply to a connection we opened?", "4. NAT: swap the private address for the router's public one", "5. VPN: wrap the packet, encrypted, to the VPN server"], "lit": [1, 2] }
+    },
+    {
+      "title": "Stateful firewalls and NAT",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The guard's notebook makes a stateful firewall. It keeps a connection table of conversations started from inside, so replies are let back in; a packet that matches no entry is dropped. A plain packet filter, which judges each packet alone, cannot do this.",
+        "The room numbers are private addresses such as 192.168.1.20, set aside in 1996 (RFC 1918: 10.x, 172.16–31.x and 192.168.x) and meaningless on the public internet. Network Address Translation (NAT) rewrites each outgoing packet to the router's one public address and a new port, and records the swap so replies find the right device. A side effect: nobody outside can start a connection to your camera unless you set one up."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["inside", "→", "outside"], ["192.168.1.20:5001", "→", "81.2.69.10:40001"], ["192.168.1.31:5001", "→", "81.2.69.10:40002"]], "lit": [[1, 0], [1, 2]], "kicker": "The router's NAT table" } },
+      "code": { "lines": ["1. a packet arrives: source, destination, port, protocol", "2. check the rules top to bottom; the first match wins", "3. stateful: is this a reply to a connection we opened?", "4. NAT: swap the private address for the router's public one", "5. VPN: wrap the packet, encrypted, to the VPN server"], "lit": [3, 4] }
+    },
+    {
+      "title": "VPNs, proxies and what they hide",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The locked tunnel is a VPN (virtual private network). It encrypts all your traffic to a VPN server, which sends it on. The cafe wifi and your internet provider see only that you talk to the VPN server, how much and when; websites see the VPN's address, not yours.",
+        "The friend who posts letters for you is, more generally, a proxy server: a middleman that makes requests on your behalf. A VPN does not hide you from the VPN company, which now sees what your provider used to, nor from a site you log in to, its cookies or browser fingerprinting. Past the VPN server the traffic is ordinary again, unless it is also protected by TLS."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "wifi", "label": "cafe wifi", "col": 1, "row": 1 }, { "id": "vpn", "label": "VPN server", "col": 3, "row": 1 }, { "id": "site", "label": "website", "col": 4, "row": 3 }, { "id": "co", "label": "VPN company", "col": 3, "row": 3 }], "edges": [["you", "wifi", "encrypted"], ["wifi", "vpn", "encrypted"], ["vpn", "site", "ordinary"], ["vpn", "co", "sees all"]], "lit": ["vpn", "co", "vpn>co"], "kicker": "The tunnel moves who can see, it doesn't remove them" } },
+      "code": { "lines": ["1. a packet arrives: source, destination, port, protocol", "2. check the rules top to bottom; the first match wins", "3. stateful: is this a reply to a connection we opened?", "4. NAT: swap the private address for the router's public one", "5. VPN: wrap the packet, encrypted, to the VPN server"], "lit": [5] },
+      "callout": { "kicker": "THE CATCH", "text": "A VPN moves trust from your provider to the VPN company. It is not an invisibility cloak." }
+    },
+    {
+      "title": "Floods, packet sniffers and zero trust",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A firewall can turn letters away, but not stop a flood of them. A distributed denial-of-service (DDoS) attack sends traffic from thousands of hijacked machines at once; the Mirai botnet of 2016 was built from hacked cameras and routers.",
+        "To see packets for yourself, Wireshark (first released in 1998 as Ethereal) captures them and shows every header field. And modern zero-trust networks drop the idea of a safe inside: every request is checked for who and what is asking, even from behind the firewall."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b1", "label": "hacked camera", "col": 0, "row": 0 }, { "id": "b2", "label": "hacked router", "col": 0, "row": 1 }, { "id": "b3", "label": "hacked DVR", "col": 0, "row": 2 }, { "id": "srv", "label": "victim server", "col": 3, "row": 1 }], "edges": [["b1", "srv", "flood"], ["b2", "srv", "flood"], ["b3", "srv", "flood"]], "lit": ["srv"], "kicker": "Many small senders, one swamped target" } }
+    },
+    {
+      "title": "Why NAT exists: counting addresses",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An IPv4 address is 32 bits, so there are 2³² of them: about 4.3 billion, fewer than the devices on Earth. NAT lets a whole home share one.",
+        "The private range 192.168.x.x alone holds 2¹⁶ addresses, and every home can reuse it, because those addresses never appear on the public internet."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "IPv4 total (bn)", "value": 4.29 }, { "label": "192.168/16 (bn)", "value": 0.000065536 }], "lit": ["IPv4 total (bn)"], "kicker": "2³² public slots for the whole world" } },
+      "math": { "lines": ["IPv4 addresses = 2³² = 4,294,967,296 ≈ 4.3 billion", "192.168.0.0/16: 32 − 16 = 16 free bits", "2¹⁶ = 65,536 private addresses, reusable in every home", "a home with 1 public address and 12 devices: 12 share 1"] }
+    },
+    {
+      "title": "How many conversations can one address hold?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A port is a 16-bit number, so there are 2¹⁶ = 65,536 of them. Ports below 1024 are reserved for well-known services, which leaves the rest for NAT tickets.",
+        "In the simple scheme, one port per outgoing conversation, one public address can track about 64,000 conversations at a time for each protocol."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all ports", "value": 65536 }, { "label": "well-known", "value": 1024 }, { "label": "left for NAT", "value": 64512 }], "lit": ["left for NAT"], "kicker": "16-bit ports" } },
+      "math": { "lines": ["ports = 2¹⁶ = 65,536 (numbered 0 to 65,535)", "well-known ports: 0 to 1,023 = 1,024", "left: 65,536 − 1,024 = 64,512", "64,512 conversations per public address, per protocol"] }
+    },
+    {
+      "title": "Sizing a flood",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Why can a DDoS beat a good firewall? Because the flood fills the wire before the firewall even reads the headers.",
+        "If 100,000 hijacked devices each send 10 megabits a second, the total is a terabit a second, a thousand times what a 1 gigabit server link can carry."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "server link Gbit/s", "value": 1 }, { "label": "flood Gbit/s", "value": 1000 }], "lit": ["flood Gbit/s"], "kicker": "1,000 × more than the pipe holds" } },
+      "math": { "lines": ["flood = devices × rate each", "100,000 × 10 Mbit/s = 1,000,000 Mbit/s", "1,000,000 Mbit/s ÷ 1,000 = 1,000 Gbit/s = 1 Tbit/s", "1,000 Gbit/s ÷ 1 Gbit/s link = 1,000 × too much"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Every packet is a letter with a header envelope, and the router is the front door. A firewall is the guard reading rules top to bottom with default deny; a stateful firewall keeps a notebook so only replies get in; NAT gives the whole house one public address and a ticket (port) per conversation; and a VPN is a locked tunnel to a proxy friend, who can now read everything. Zero trust checks every request even inside, because a guard at the door cannot stop everything.",
+        "Next you will see what gets past the door anyway: malware, and how real attacks unfold step by step."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pk", "label": "packet + header", "col": 0, "row": 1 }, { "id": "fw", "label": "firewall rules", "col": 1, "row": 0 }, { "id": "st", "label": "stateful table", "col": 1, "row": 2 }, { "id": "nat", "label": "NAT", "col": 2, "row": 1 }, { "id": "vpn", "label": "VPN tunnel", "col": 3, "row": 1 }, { "id": "next", "label": "next: malware", "col": 4, "row": 1 }], "edges": [["pk", "fw"], ["pk", "st"], ["fw", "nat"], ["st", "nat"], ["nat", "vpn"], ["vpn", "next"]], "lit": ["next"], "kicker": "Defence at the doorway, and beyond it" } }
+    }
+  ]
+}

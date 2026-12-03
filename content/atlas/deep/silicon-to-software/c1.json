@@ -1,0 +1,146 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "c1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/n1", "silicon-to-software/s1b"],
+  "steps": [
+    {
+      "title": "A helper who does exactly what you say",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know numbers live in bytes, and Lovelace showed a program is a list of steps. Now you will write one yourself.",
+        "Imagine a helper who follows your instructions exactly, never guessing. Your job for them: add up every test score of 70 or more."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["start total at 0", "look at a score", "70 or more? add it", "next score", "say the total"], "lit": [0], "kicker": "A program is steps, followed exactly" } }
+    },
+    {
+      "title": "Boxes with names on them",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Give your helper a box with the word total written on it, and put 0 inside. Later they can swap what is inside.",
+        "For the scores, use a row of boxes joined together, like an egg carton. The carton has one name, and each cup has a number: 0, 1, 2, 3, 4."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["70", "85", "90", "60", "75"], "lit": [], "kicker": "One carton called scores, five cups" } }
+    },
+    {
+      "title": "Repeat, and choose",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Tell the helper: go through the cups one at a time, from the first to the last. That is a repeat.",
+        "At each cup, ask: is this 70 or more? If yes, add it to total. If no, skip it. The 60 gets skipped."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["70", "85", "90", "60", "75"], "lit": [3], "kicker": "Cup 3 holds 60: skip it", "pointers": { "i": 3 } } }
+    },
+    {
+      "title": "Give the recipe a name",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Once you have written a pancake recipe, you can just say make pancakes. You do not repeat every step each time.",
+        "Our steps can get a name too, like add the passing scores. Hand it any carton of scores, and it hands back one total."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "a carton of scores", "col": 0, "row": 1 }, { "id": "f", "label": "add the passing scores", "col": 2, "row": 1 }, { "id": "out", "label": "one total", "col": 4, "row": 1 }], "edges": [["in", "f", "hand in"], ["f", "out", "hand back"]], "lit": ["f"], "kicker": "Name the steps once, use them anywhere" } }
+    },
+    {
+      "title": "Houses on a numbered street",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a street where every house is the same width, and the first house is number 1000. Each house is 4 steps wide.",
+        "To find house 3, you do not knock on every door. You walk 3 × 4 = 12 steps from the start, straight to 1012."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["@1000: 70", "@1004: 85", "@1008: 90", "@1012: 60", "@1016: 75"], "lit": [3], "kicker": "Walk straight there, no knocking" } }
+    },
+    {
+      "title": "Variables and arrays in C",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The named box is a variable: int total = 0; makes a box that holds a whole number (an int, 4 bytes on today's common machines). The egg carton is an array: int scores[5] holds five ints, reached as scores[0] to scores[4].",
+        "This is C, created by Dennis Ritchie at Bell Labs in the early 1970s. It sits close to the hardware, so each line maps onto bytes and addresses you can reason about."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["70", "85", "90", "60", "75"], "lit": [], "kicker": "int scores[5]" } },
+      "code": { "lines": ["#include <stdio.h>", "int sum_passing(int s[], int n) {", "  int total = 0;", "  for (int i = 0; i < n; i++)", "    if (s[i] >= 70) total += s[i];", "  return total;", "}", "int main(void) {", "  int scores[5] = {70, 85, 90, 60, 75};", "  printf(\"%d\\n\", sum_passing(scores, 5));", "}"], "lit": [3, 9] }
+    },
+    {
+      "title": "Conditions, loops and functions",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The repeat is a loop: for (int i = 0; i < n; i++) counts i through 0, 1, 2, 3, 4 and runs the body once for each. The choice is a condition: if (s[i] >= 70) adds the score, otherwise it is skipped, so 60 is left out and the total is 320.",
+        "The named recipe is a function. sum_passing takes any array and its length as inputs and returns the total, so the same steps can be reused anywhere."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["70", "85", "90", "60", "75"], "lit": [3], "kicker": "i = 3: 60 fails the test", "pointers": { "i": 3 } } },
+      "code": { "lines": ["#include <stdio.h>", "int sum_passing(int s[], int n) {", "  int total = 0;", "  for (int i = 0; i < n; i++)", "    if (s[i] >= 70) total += s[i];", "  return total;", "}", "int main(void) {", "  int scores[5] = {70, 85, 90, 60, 75};", "  printf(\"%d\\n\", sum_passing(scores, 5));", "}"], "lit": [2, 4, 5, 6] }
+    },
+    {
+      "title": "Compiling: from C to machine code",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The CPU cannot read C. A compiler such as gcc or clang translates the whole file into machine code, the binary instructions your particular CPU understands, like load, add, compare and jump: the same ALU operations you built from gates.",
+        "It checks your code first and refuses to build if, for example, a variable was never declared. Then the assembler and linker produce a program file the CPU can run directly."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "src", "label": "scores.c", "col": 0, "row": 1 }, { "id": "cc", "label": "compiler", "col": 1, "row": 1 }, { "id": "asm", "label": "assembly", "col": 2, "row": 1 }, { "id": "obj", "label": "machine code", "col": 3, "row": 1 }, { "id": "cpu", "label": "CPU runs it", "col": 4, "row": 1 }], "edges": [["src", "cc"], ["cc", "asm", "translate"], ["asm", "obj", "assemble"], ["obj", "cpu", "link, load"]], "lit": ["cc", "obj"], "kicker": "What compiling does" } },
+      "code": { "lines": ["gcc scores.c -o scores   // compile, assemble and link", "./scores                 // run it: prints 320"], "lit": [1] }
+    },
+    {
+      "title": "Arrays in memory, and the missing edge check",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The numbered street is memory. An array's boxes sit side by side, so scores[i] lives at start + 4 × i, and finding any one is a multiply and an add, with no searching.",
+        "C does not check the edges. Ask for scores[7] and it still computes the address and reads whatever is there: a wrong value, or a crash if that memory is off limits. That is why the loop says i < n and not i <= n."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["70", "85", "90", "60", "75", "?", "?", "?"], "lit": [7], "kicker": "scores[7] is not yours", "pointers": { "scores[7]": 7 } } },
+      "code": { "lines": ["for (int i = 0; i < n; i++)    // stops at i = 4", "for (int i = 0; i <= n; i++)   // reads s[5]: past the end"], "lit": [2] },
+      "callout": { "kicker": "THE CATCH", "text": "C trusts you with indexes. Reading or writing past the end of an array is behind many crashes and security holes." }
+    },
+    {
+      "title": "Tracing the loop",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Follow total through every pass. The test i < n is checked 6 times for 5 items: five times true, and once false to stop.",
+        "The score test s[i] >= 70 runs 5 times, once per item, and adds 4 of them."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["i", "s[i]", ">=70", "total"], ["0", "70", "yes", "70"], ["1", "85", "yes", "155"], ["2", "90", "yes", "245"], ["3", "60", "no", "245"], ["4", "75", "yes", "320"]], "lit": [[4, 2], [5, 3]], "kicker": "total after each pass" } },
+      "math": { "lines": ["start: total = 0", "i = 0: 0 + 70 = 70", "i = 1: 70 + 85 = 155", "i = 2: 155 + 90 = 245", "i = 3: 60 < 70, skip → 245", "i = 4: 245 + 75 = 320", "loop test checked n + 1 = 6 times; score test n = 5 times"] }
+    },
+    {
+      "title": "Address arithmetic",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every index costs the same two operations, however long the array. Searching door by door would cost up to one check per item.",
+        "Out-of-bounds is the same arithmetic, which is exactly why C cannot tell it is wrong."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "by index", "value": 2 }, { "label": "door by door, 5 items", "value": 5 }, { "label": "door by door, 50", "value": 50 }], "lit": ["by index"], "kicker": "Operations to reach one item" } },
+      "math": { "lines": ["address of scores[i] = start + 4 × i", "scores[3]: 1000 + 4 × 3 = 1000 + 12 = 1012", "scores[7]: 1000 + 4 × 7 = 1000 + 28 = 1028 (past the end)", "the whole array: 5 × 4 = 20 bytes, from 1000 to 1019", "item 4,999,999 of 5 million: 1000 + 4 × 4,999,999 = 1000 + 19,999,996 = 20,000,996", "still 1 multiply + 1 add = 2 operations"] }
+    },
+    {
+      "title": "When the total outgrows its box",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "total is an int, and you learned a 32-bit signed int stops at 2,147,483,647. A big enough list makes the sum overflow.",
+        "Using a 64-bit type, long long in C, pushes the limit to about 9.2 × 10¹⁸."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "5 M scores × 100", "value": 0.5 }, { "label": "int limit", "value": 2.147 }, { "label": "30 M scores × 100", "value": 3 }], "lit": ["30 M scores × 100"], "kicker": "Billions: the third sum overflows" } },
+      "math": { "lines": ["int limit = 2³¹ − 1 = 2,147,483,647", "5,000,000 scores of 100: 5,000,000 × 100 = 500,000,000 → fits", "30,000,000 scores of 100: 30,000,000 × 100 = 3,000,000,000 → too big", "3,000,000,000 − 2,147,483,647 = 852,516,353 over the limit", "long long limit = 2⁶³ − 1 ≈ 9.22 × 10¹⁸"] }
+    },
+    {
+      "title": "Steps, choices, repeats, names",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A program is a helper following steps exactly. Named boxes are variables, the egg carton is an array, going cup by cup is a loop, asking 70 or more? is a condition, and the named recipe is a function. The compiler turns it into machine code, and the numbered street is memory, where scores[i] sits at start + 4 × i and C never checks the edges.",
+        "Next you will look at those street addresses directly: pointers, the memory a program asks for, and the data structures you can build out of them in C."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["70", "85", "90", "60", "75"], "lit": [0, 1, 2, 4], "kicker": "70 + 85 + 90 + 75 = 320 · next: pointers" } }
+    }
+  ]
+}

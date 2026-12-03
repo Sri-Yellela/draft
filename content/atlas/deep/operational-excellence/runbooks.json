@@ -1,0 +1,114 @@
+{
+  "course": "operational-excellence",
+  "lesson": "runbooks",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/alerts-that-matter", "operational-excellence/running-an-incident", "operational-excellence/on-call-that-lasts"],
+  "steps": [
+    {
+      "title": "Woken up by something you have never touched",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the person on call this week may not know every part of the system. Now the alarm says the billing queue is backed up.",
+        "It is 2 a.m., and they have never touched the billing queue. What do they do first? With nothing written down, they can only guess."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["?", "?", "?", "?"], "lit": [], "kicker": "No guide: every step is a guess" } }
+    },
+    {
+      "title": "The babysitter's note on the fridge",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Parents leave a babysitter a note on the fridge. It says what each sound means and what to try first.",
+        "It might say: if the baby cries, check the nappy, then try the bottle. If she is still crying after twenty minutes, phone us.",
+        "The babysitter does not need to be an expert. They just need the note."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["what it means", "check", "try this", "call us if"], "lit": [0, 1, 2, 3], "kicker": "The note: four short parts" } }
+    },
+    {
+      "title": "One note for every alarm",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now write one note for every alarm. Each alarm carries a link straight to its own note.",
+        "The note says four things. What the alarm means, how to check it is real, the safe steps to stop the hurting, and when to call for help."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "alarm: queue backed up", "col": 0, "row": 1 }, { "id": "n", "label": "its note", "col": 2, "row": 1 }, { "id": "m", "label": "means", "col": 4, "row": 0 }, { "id": "c", "label": "check", "col": 4, "row": 1 }, { "id": "f", "label": "safe steps", "col": 4, "row": 2 }, { "id": "h", "label": "call for help", "col": 4, "row": 3 }], "edges": [["a", "n", "link"], ["n", "m"], ["n", "c"], ["n", "f"], ["n", "h"]], "lit": ["a>n"], "kicker": "Every alarm points at its own note" } }
+    },
+    {
+      "title": "Steps you can follow half-asleep",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A half-asleep person cannot work out clever things. So each step is short and exact, like a Lego instruction page.",
+        "Write the exact words to type, not hints. Stop the hurting first, and leave hunting for the real cause until daylight."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1 check graph", "2 add workers", "3 pause import", "4 watch 10 min", "5 call billing"], "lit": [1, 2], "kicker": "Exact steps, in order" } }
+    },
+    {
+      "title": "A job you do often should become a button",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Your family once washed clothes by hand, following the same steps every time. A washing machine now does those steps when you press a button.",
+        "Notes work the same way. If people follow the same note every week, turn it into a small program that does the steps itself."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "A note nobody updates goes stale and sends people the wrong way. Fix the note after every use." },
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "note followed by hand", "col": 0, "row": 1 }, { "id": "o", "label": "followed every week", "col": 2, "row": 1 }, { "id": "s", "label": "a button does it", "col": 4, "row": 1 }], "edges": [["n", "o"], ["o", "s", "automate"]], "lit": ["s"], "kicker": "Often-used notes become scripts" } }
+    },
+    {
+      "title": "The real name: a runbook",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The note is a runbook (Google's SRE book calls it a playbook). Each alert links to one: what the alert means, the dashboards and commands that confirm it, the mitigation steps in order, and who to escalate to, and when.",
+        "For the billing queue, the mitigation might read 'scale consumers to 10' and 'pause the importer', each with the exact command. Mitigate first; find the root cause in daylight."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["means", "confirm", "mitigate", "escalate"], "lit": [2, 3], "kicker": "Mitigate, then escalate" } },
+      "code": { "lines": ["title: what the alert means", "check: dashboards and commands to confirm", "mitigate: the safe steps, in order", "escalate: who, and when"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Why checklists work under stress",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Aviation learned this first. After a Boeing Model 299 crashed on a 1935 test flight because the crew left a control lock on, pilots began flying with a written checklist.",
+        "Surgery followed. In a 2009 study across eight hospitals, the World Health Organization's Surgical Safety Checklist cut deaths from 1.5 % to 0.8 % and major complications from 11 % to 7 %.",
+        "Writing the steps down also spreads knowledge beyond the one person who knew them. Google's SRE book reports that recording best practice in a playbook gives roughly a 3× improvement in mean time to repair."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "deaths % before", "value": 1.5 }, { "label": "deaths % with list", "value": 0.8 }, { "label": "complications % before", "value": 11 }, { "label": "complications % with list", "value": 7 }], "lit": ["deaths % with list", "complications % with list"], "kicker": "WHO surgical checklist study, 2009" } }
+    },
+    {
+      "title": "Minutes saved by a runbook",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A runbook pays for itself in minutes of mitigation saved, multiplied by how often the alert fires.",
+        "Take an example alert that fires twice a month, where the runbook cuts time to mitigate from 45 minutes to 15 (the 3× from the SRE book)."
+      ],
+      "math": { "lines": ["Incidents a year: 2 × 12 = 24 (example rate)", "Saved per incident: 45 − 15 = 30 min", "Saved a year: 30 × 24 = 720 min", "In hours: 720 ÷ 60 = 12 hours of outage avoided a year", "Check the 3×: 45 ÷ 15 = 3"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no runbook (min)", "value": 45 }, { "label": "with runbook (min)", "value": 15 }], "lit": ["with runbook (min)"], "kicker": "Time to mitigate, per incident (example)" } }
+    },
+    {
+      "title": "When to turn the runbook into a script",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A script costs time to write, then saves time on every run. It pays back once the runs saved add up to the writing time.",
+        "Use an example: the script takes 8 hours to write and test, and each manual run takes 20 minutes."
+      ],
+      "math": { "lines": ["Writing cost: 8 h × 60 = 480 min", "Break-even runs: 480 ÷ 20 = 24 runs", "If it runs 30 times a year: 30 × 20 = 600 min saved", "Net after year one: 600 − 480 = 120 min saved", "Every later year saves all 600 min (10 hours) of toil"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "cost to write (min)", "value": 480 }, { "label": "saved a year (min)", "value": 600 }], "lit": ["saved a year (min)"], "kicker": "Break-even at 24 runs (example)" } }
+    },
+    {
+      "title": "Putting it back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A runbook is the babysitter's note for a service: every alert links to one that says what it means, how to confirm it, the exact mitigation steps and when to escalate. Like aviation and surgical checklists, it cuts errors under stress, spreads knowledge beyond one person, and can cut time to repair about threefold. The one you follow most often should become a script, which pays back once its runs saved exceed its writing time.",
+        "That ends the operational-excellence course. Next comes telling the story of work like this in an interview: situation, task, action, result."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "alert", "col": 0, "row": 1 }, { "id": "rb", "label": "runbook", "col": 1, "row": 1 }, { "id": "m", "label": "mitigate", "col": 2, "row": 1 }, { "id": "e", "label": "escalate", "col": 2, "row": 3 }, { "id": "s", "label": "script", "col": 3, "row": 1 }, { "id": "st", "label": "next: STAR stories", "col": 4, "row": 1 }], "edges": [["a", "rb", "link"], ["rb", "m"], ["rb", "e", "if stuck"], ["m", "s", "automate"], ["s", "st"]], "lit": ["rb", "s"], "kicker": "Write it down, then automate it" } }
+    }
+  ]
+}

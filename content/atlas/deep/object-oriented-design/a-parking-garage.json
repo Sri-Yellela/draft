@@ -1,0 +1,127 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "a-parking-garage",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/one-reason-to-change", "object-oriented-design/strategy", "object-oriented-design/factories"],
+  "steps": [
+    {
+      "title": "A car park, piece by piece",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You have now met several named shapes for code. Here they meet one real place: a multi-storey car park.",
+        "It has three floors. Each floor has painted spaces in three sizes: small, middle and big. Cars, motorbikes and vans drive in."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "car park", "col": 2, "row": 0 }, { "id": "f", "label": "a floor", "col": 2, "row": 1 }, { "id": "s", "label": "a painted space", "col": 2, "row": 2 }, { "id": "v", "label": "a car or van", "col": 0, "row": 2 }, { "id": "t", "label": "a paper ticket", "col": 4, "row": 2 }], "edges": [["g", "f", "has"], ["f", "s", "has"], ["t", "s", "for"], ["t", "v", "for"]], "lit": [], "kicker": "First, list the things" } }
+    },
+    {
+      "title": "Who does which job",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Each vehicle needs a space its own size or bigger. A motorbike fits a small space, a van needs a big one.",
+        "At the gate you get a ticket with the time on it. When you leave, you pay for the hours you stayed."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["who", "small", "middle", "big"], ["bike", "✓", "✓", "✓"], ["car", "✗", "✓", "✓"], ["van", "✗", "✗", "✓"]], "lit": [[1, 1], [2, 2], [3, 3]], "kicker": "Its size or bigger" } }
+    },
+    {
+      "title": "Ask the floor, don't search it",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The gate keeper does not walk every floor looking for gaps. They phone each floor's helper and ask: any space for a car?",
+        "Floor 1 says no. Floor 2 says yes, space 14. Only the floor's helper looks at that floor's spaces."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "gate keeper", "col": 1, "row": 1 }, { "id": "f1", "label": "Floor 1: full", "col": 3, "row": 0 }, { "id": "f2", "label": "Floor 2: space 14", "col": 3, "row": 1 }, { "id": "f3", "label": "Floor 3", "col": 3, "row": 2 }], "edges": [["g", "f1", "any space?"], ["g", "f2", "any space?"], ["g", "f3"]], "lit": ["f2"], "kicker": "Ask, don't reach in" } }
+    },
+    {
+      "title": "A pile of free tokens",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Each floor helper keeps three piles of tokens, one per size. Each token names a free space.",
+        "A car arrives: take a token off the middle pile. A car leaves: put its token back. Nobody walks the rows."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["space 11", "space 12", "space 13", "space 14"], "lit": [3], "kicker": "Middle pile: take the top token" } }
+    },
+    {
+      "title": "The real names: nouns become classes",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Before any code, list the nouns and who is responsible for what. Garage, Floor, Space, Vehicle and Ticket become classes; park and leave become methods.",
+        "Each class owns an invariant, a rule that is always true about its data: a space holds at most one vehicle, and a ticket records its vehicle, its space and when it entered."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "Garage", "col": 2, "row": 0 }, { "id": "f", "label": "Floor", "col": 2, "row": 1 }, { "id": "s", "label": "Space", "col": 2, "row": 2 }, { "id": "v", "label": "Vehicle", "col": 0, "row": 2 }, { "id": "t", "label": "Ticket", "col": 4, "row": 2 }], "edges": [["g", "f", "has"], ["f", "s", "has"], ["t", "s", "for"], ["t", "v", "for"]], "lit": ["g", "f", "s", "v", "t"], "kicker": "The nouns" } },
+      "code": { "lines": ["Garage: floors, park(vehicle) → ticket, leave(ticket) → fee", "Floor: spaces, free_space_for(size)", "Space: size, vehicle?", "Ticket: vehicle, space, entered_at"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Encapsulation finds the space",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Garage.park asks each floor for a free space that fits; the floor knows its own spaces. Nobody outside reaches into a floor's list.",
+        "The piles are a set of free spaces per size on each floor (small, regular for the middle size, large). free_space_for pops from the smallest set that fits; leaving pushes the space back. Each class answers questions about its own data: that is encapsulation doing the design for you."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "Garage", "col": 1, "row": 1 }, { "id": "f1", "label": "Floor 1", "col": 3, "row": 0 }, { "id": "f2", "label": "Floor 2", "col": 3, "row": 1 }, { "id": "f3", "label": "Floor 3", "col": 3, "row": 2 }], "edges": [["g", "f1", "free space?"], ["g", "f2", "free space?"], ["g", "f3"]], "lit": ["f2"], "kicker": "Floor 1 none · Floor 2 returns one · Floor 3 not asked" } },
+      "code": { "lines": ["park(vehicle):", "  for floor in floors:", "    space = floor.free_space_for(vehicle.size)", "    if space: return Ticket(vehicle, space, now)", "  raise Full", "Floor: free = {small: set, regular: set, large: set}"], "lit": [2, 3, 4, 6] }
+    },
+    {
+      "title": "The fee rule will change",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Weekend rates, monthly passes, the first hour free: the fee is the part of the brief that changes most.",
+        "Keep it out of Garage. A FeeRule strategy, the pattern from the strategy lesson, takes a ticket and an exit time and returns the fee. Garage loses a reason to change, and a new rule is a new class."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "Find the part most likely to change and give it its own seam." },
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "Garage", "col": 1, "row": 1 }, { "id": "fee", "label": "FeeRule", "col": 3, "row": 1 }, { "id": "h", "label": "Hourly", "col": 4, "row": 0 }, { "id": "w", "label": "Weekend", "col": 4, "row": 2 }], "edges": [["g", "fee", "uses"], ["h", "fee", "is a"], ["w", "fee", "is a"]], "lit": ["fee"], "kicker": "The fee as a strategy" } },
+      "code": { "lines": ["leave(ticket): fee = fee_rule.fee(ticket, now)"], "lit": [1] }
+    },
+    {
+      "title": "Scan every space, or pop a set",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Scanning every space on every arrival is fine for 50 spaces and slow for 3,000. Count the checks for a busy day.",
+        "The free sets make each arrival a few constant-time looks instead of a walk over every space."
+      ],
+      "math": { "lines": ["3 floors × 1,000 spaces = 3,000 spaces", "scan: worst case 3,000 checks per arrival, O(n)", "2,000 arrivals a day × 3,000 = 6,000,000 checks", "free sets: at most 3 floors × 3 sizes = 9 set looks, O(1)", "2,000 × 9 = 18,000 looks", "6,000,000 ÷ 18,000 ≈ 333 times fewer"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "scan all", "value": 3000 }, { "label": "free set per size", "value": 9 }], "lit": ["free set per size"], "kicker": "Worst-case checks per arrival" } }
+    },
+    {
+      "title": "Working out a fee",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take an hourly rule that charges every started hour. Then swap in a first-hour-free rule without touching Garage.",
+        "Same ticket, same exit time, two FeeRule classes, two answers."
+      ],
+      "math": { "lines": ["entered 09:40, left 12:05 → 2 h 25 min", "every started hour counts: ⌈2 h 25 min⌉ = 3 hours", "Hourly at $4/hour: 3 × $4 = $12", "FirstHourFree: (3 − 1) × $4 = $8", "files touched to add FirstHourFree: 1 new class, 0 edits to Garage"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Hourly", "value": 12 }, { "label": "FirstHourFree", "value": 8 }], "lit": ["FirstHourFree"], "kicker": "Fee in dollars, same ticket" } },
+      "code": { "lines": ["Hourly.fee(t, out): ceil(hours(out − t.entered_at)) × rate", "FirstHourFree.fee(t, out): max(0, ceil(hours(...)) − 1) × rate"], "lit": [1, 2] }
+    },
+    {
+      "title": "Counting the combinations",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Fee rules and vehicle sizes vary separately. Put both inside one Garage class and every pair is a branch to write.",
+        "Kept apart, each rule is written once and each size once."
+      ],
+      "math": { "lines": ["fee rules: Hourly, Weekend, Monthly, FirstHourFree = 4", "vehicle sizes: small, regular, large = 3", "all mixed in Garage: 4 × 3 = 12 cases", "kept apart: 4 FeeRule classes + 3 size sets = 7 pieces", "add a 5th rule: mixed 5 × 3 = 15 (+3) · apart 1 new class"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "mixed: 12", "value": 12 }, { "label": "apart: 7", "value": 7 }], "lit": ["apart: 7"], "kicker": "n × m vs n + m" } }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The car park became classes by its nouns: Garage, Floor, Space, Vehicle, Ticket and FeeRule. Each owns its data and its invariants, so the garage asks a floor for a space instead of reaching in, the floor pops a free set, and the fee, the part most likely to change, sits behind its own strategy seam. The same shape models hotel rooms, cloud instances and cinema seats: any pool of sized resources.",
+        "Next: another whiteboard design, a cache with eviction, where the hard part is deciding what to throw out when it is full."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "Garage", "col": 2, "row": 0 }, { "id": "f", "label": "Floor", "col": 2, "row": 1 }, { "id": "s", "label": "Space", "col": 2, "row": 2 }, { "id": "t", "label": "Ticket", "col": 4, "row": 2 }, { "id": "fee", "label": "FeeRule", "col": 0, "row": 1 }], "edges": [["g", "f"], ["f", "s"], ["t", "s"], ["g", "fee"]], "lit": [], "kicker": "The design" } },
+      "code": { "lines": ["Garage · Floor · Space · Vehicle · Ticket · FeeRule"], "lit": [1] }
+    }
+  ]
+}

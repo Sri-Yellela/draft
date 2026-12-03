@@ -1,0 +1,114 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "paths-with-a-step-limit",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/shortest-paths-with-weights", "data-structures-and-algorithms/breadth-first"],
+  "steps": [
+    {
+      "title": "At most one change of plane",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to find the cheapest route: always finish the cheapest town next. Now a traveller adds a rule.",
+        "She will change planes at most once, so she takes two flights or fewer. The cheapest route overall might need three flights, and that is not allowed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a", "f"], "kicker": "A to F, at most 2 flights" } }
+    },
+    {
+      "title": "The cheapest trip breaks the rule",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The cheapest way from A to F is A to C to E to F, for 1 + 8 + 1 = 10.",
+        "Count the flights: there are three. So the cheapest answer is no use to her. We need a method that keeps count of flights as well as money."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a>c", "c>e", "e>f"], "kicker": "Costs 10, but takes 3 flights" } }
+    },
+    {
+      "title": "Work in rounds",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Think of passing a note around a class. In each round, the note can travel only one more desk.",
+        "Prices work the same way. In round 1, write the price of every town one flight from A. In round 2, try one more flight from each of those."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 4", "col": 1, "row": 0 }, { "id": "c", "label": "C: 1", "col": 1, "row": 2 }, { "id": "d", "label": "D: ?", "col": 3, "row": 0 }, { "id": "e", "label": "E: ?", "col": 3, "row": 2 }, { "id": "f", "label": "F: ?", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["b", "c", "a>b", "a>c"], "kicker": "After round 1: one flight away" } }
+    },
+    {
+      "title": "Read from last round's page",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Here is the careful part. During a round, only use prices written at the end of the last round, as if copied onto a fresh page.",
+        "If you used a price written a moment ago in the same round, one round could chain two or three flights together. Then the count would be wrong."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["last page: A0 B4 C1", "new page: copy, then improve"], "lit": [0], "kicker": "Read the old page, write the new one" } }
+    },
+    {
+      "title": "The real names: Bellman–Ford",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Trying every flight once per round is the Bellman–Ford algorithm, named after Richard Bellman (1958) and Lester Ford Jr. (1956); Edward Moore published it too (1959). Each try is the same relaxation as in Dijkstra.",
+        "A step limit of k stops means k + 1 flights, so run k + 1 rounds. After round r, each price is the cheapest over all paths of at most r edges."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: ∞", "col": 1, "row": 0 }, { "id": "c", "label": "C: ∞", "col": 1, "row": 2 }, { "id": "d", "label": "D: ∞", "col": 3, "row": 0 }, { "id": "e", "label": "E: ∞", "col": 3, "row": 2 }, { "id": "f", "label": "F: ∞", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a"], "kicker": "price[start] = 0, every other ∞" } },
+      "code": { "lines": ["cheapest(k):", "  price = [∞ …]; price[start] = 0", "  repeat k + 1 times:", "    next = copy(price)", "    for (u, v, w): next[v] = min(next[v], price[u] + w)", "    price = next"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The trace, round by round",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Round 1 reads only A: B = 4, C = 1. Round 2 reads round 1's page: B = min(4, 1 + 2) = 3, D = 4 + 5 = 9, E = 1 + 8 = 9. F is still ∞.",
+        "One stop means two rounds, so we stop here. No route reaches F in two flights, so the answer is 'none', even though a three-flight route costs 10."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["round", "A", "B", "C", "D", "E", "F"], ["start", "0", "∞", "∞", "∞", "∞", "∞"], ["1", "0", "4", "1", "∞", "∞", "∞"], ["2", "0", "3", "1", "9", "9", "∞"]], "lit": [[3, 4], [3, 5], [3, 6]], "kicker": "After round 2: D and E only, F unreached" } },
+      "code": { "lines": ["cheapest(k):", "  price = [∞ …]; price[start] = 0", "  repeat k + 1 times:", "    next = copy(price)", "    for (u, v, w): next[v] = min(next[v], price[u] + w)", "    price = next"], "lit": [3, 4, 5, 6] }
+    },
+    {
+      "title": "Why the copy matters, and negative costs",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Without the copy, one round over the flights in the order listed would set C = 1, then B = 3, D = 8, E = 9 and F = 10. F is three flights away, yet it appears after one round.",
+        "Bellman–Ford also copes with negative costs, which Dijkstra cannot. With no limit it runs V − 1 rounds; if a V-th round still lowers a price, there is a negative cycle."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["edge", "sets"], ["A→B", "B 4"], ["A→C", "C 1"], ["C→B", "B 3"], ["B→D", "D 8"], ["C→E", "E 9"], ["D→F", "F 11"], ["E→F", "F 10"]], "lit": [[7, 1]], "kicker": "In place: F reached in one 'round'" } },
+      "callout": { "kicker": "THE CATCH", "text": "Relax from a copy of the previous round's prices. Updating in place lets one round use several edges and breaks the step limit." }
+    },
+    {
+      "title": "Round 3 and the cost of rounds",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Allow two stops (three flights) and run a third round from round 2's page. Now F can be reached.",
+        "Each round tries every one of the E edges once, and there are k + 1 rounds, so the work is O(k × E)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["round", "A", "B", "C", "D", "E", "F"], ["2", "0", "3", "1", "9", "9", "∞"], ["3", "0", "3", "1", "8", "9", "10"]], "lit": [[2, 6]], "kicker": "Round 3: F = 10" } },
+      "math": { "lines": ["D = min(9, B 3 + 5) = min(9, 8) = 8", "F = min(∞, D 9 + 3, E 9 + 1) = min(12, 10) = 10", "one stop: (1 + 1) rounds × 7 edges = 14 relaxations", "two stops: (2 + 1) × 7 = 21 relaxations"] }
+    },
+    {
+      "title": "At airline scale",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Real route maps are larger, but a small stop limit keeps the work small. Compare it with running Bellman–Ford with no limit at all.",
+        "The limit cuts the work because only k + 1 rounds are needed instead of V − 1."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "k = 3", "value": 80000 }, { "label": "no limit", "value": 19980000 }], "lit": ["k = 3"], "kicker": "1,000 airports, 20,000 flights" } },
+      "math": { "lines": ["V = 1,000 airports, E = 20,000 flights, k = 3 stops", "rounds = k + 1 = 4", "work = 4 × 20,000 = 80,000 relaxations", "no limit: (V − 1) × E = 999 × 20,000 = 19,980,000", "19,980,000 ÷ 80,000 ≈ 250 times more"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Pass the prices outward one flight per round, always reading last round's page: that is Bellman–Ford with k + 1 rounds. After round r, every price is optimal over paths of at most r edges, so a step limit is just a round limit, in O(k × E). It serves fares with a connection limit and hop-limited routing.",
+        "Next: instead of one cheapest route, how do you connect every town for the least total cost? That is a spanning tree."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 3", "col": 1, "row": 0 }, { "id": "c", "label": "C: 1", "col": 1, "row": 2 }, { "id": "d", "label": "D: 9", "col": 3, "row": 0 }, { "id": "e", "label": "E: 9", "col": 3, "row": 2 }, { "id": "f", "label": "F: none", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["d", "e", "b>d", "c>e"], "kicker": "Two flights: F cannot be reached" } },
+      "code": { "lines": ["cheapest(k):", "  price = [∞ …]; price[start] = 0", "  repeat k + 1 times:", "    next = copy(price)", "    for (u, v, w): next[v] = min(next[v], price[u] + w)", "    price = next"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

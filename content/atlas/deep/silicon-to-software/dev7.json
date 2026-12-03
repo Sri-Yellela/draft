@@ -1,0 +1,144 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "dev7",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/w1", "silicon-to-software/eml", "silicon-to-software/sec2"],
+  "steps": [
+    {
+      "title": "Gadgets that shout or whisper",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know computers send messages in small packets across a network. You also know many gadgets hide a small computer inside.",
+        "In a smart home, the lights, locks and sensors must send messages too. Some shout loudly across the whole house, which is quick but tiring.",
+        "Others whisper to someone close by, which uses very little energy. A gadget on a tiny battery has to whisper, or its battery dies in days."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cam", "label": "camera: shouts", "col": 0, "row": 0 }, { "id": "rt", "label": "home router", "col": 2, "row": 1 }, { "id": "phone", "label": "phone", "col": 4, "row": 0 }, { "id": "sen", "label": "sensor: whispers", "col": 4, "row": 2 }], "edges": [["cam", "rt", "loud, fast"], ["phone", "sen", "quiet, close"]], "lit": ["cam>rt", "phone>sen"], "kicker": "Loud uses energy, quiet saves it" } }
+    },
+    {
+      "title": "Passing notes hand to hand",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of a class passing a note to the back row. Nobody shouts; each child just hands it to a neighbour.",
+        "Smart bulbs are plugged into the wall, so they never run out of energy. They can pass along whispers for a little battery sensor far away.",
+        "At the end of the chain stands a helper who speaks both ways. It turns the whispered notes into messages the home router understands."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "battery sensor", "col": 0, "row": 0 }, { "id": "b1", "label": "bulb 1", "col": 1, "row": 1 }, { "id": "b2", "label": "bulb 2", "col": 2, "row": 0 }, { "id": "hub", "label": "helper", "col": 3, "row": 1 }, { "id": "rt", "label": "home router", "col": 4, "row": 1 }], "edges": [["sen", "b1", "pass"], ["b1", "b2", "pass"], ["b2", "hub", "pass"], ["hub", "rt", "translate"]], "lit": ["sen>b1", "b1>b2", "b2>hub"], "kicker": "Plugged-in bulbs carry the notes" } }
+    },
+    {
+      "title": "Everyone speaks the same language",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine every toy brand used its own secret language. A switch from one shop could never talk to a bulb from another.",
+        "So the companies agreed on one shared language. Now any switch can say turn on to any bulb, whoever made them.",
+        "Better still, they talk inside the house. If the internet goes down, the switch still turns the bulb on."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sw", "label": "brand A switch", "col": 0, "row": 1 }, { "id": "lang", "label": "shared language", "col": 2, "row": 1 }, { "id": "bulb", "label": "brand B bulb", "col": 4, "row": 0 }, { "id": "lock", "label": "brand C lock", "col": 4, "row": 2 }], "edges": [["sw", "lang", "turn on"], ["lang", "bulb", "understood"], ["lang", "lock", "understood"]], "lit": ["lang", "sw>lang", "lang>bulb"], "kicker": "One language, any maker" } }
+    },
+    {
+      "title": "A notice board with headings",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a school notice board split into headings, like kitchen temperature. The kitchen sensor pins its reading under that heading.",
+        "Anyone who signed up for that heading gets a copy at once. The sensor never needs to know who is reading.",
+        "The board keeper does all the delivering. That keeps each gadget's job tiny: pin a short note, or read the notes you asked for."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "kitchen sensor", "col": 0, "row": 1 }, { "id": "br", "label": "notice board", "col": 2, "row": 1 }, { "id": "dash", "label": "wall screen", "col": 4, "row": 0 }, { "id": "heat", "label": "heater", "col": 4, "row": 2 }], "edges": [["sen", "br", "pin: 21.5"], ["br", "dash", "copy"], ["br", "heat", "copy"]], "lit": ["sen>br", "br", "br>dash", "br>heat"], "kicker": "Pin once, everyone signed up gets it" } }
+    },
+    {
+      "title": "One key for a million doors",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Cheap cameras often leave the factory with the same password, like admin. Many owners never change it, and the maker never sends fixes.",
+        "A bad program can knock on millions of doors, trying a short list of these passwords. Each door that opens becomes its servant.",
+        "Then all the servants send rubbish at one website at the same moment. The website drowns, and real visitors cannot get in."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "atk", "label": "bad program", "col": 0, "row": 1 }, { "id": "cam", "label": "cameras", "col": 2, "row": 0 }, { "id": "dvr", "label": "video recorders", "col": 2, "row": 2 }, { "id": "site", "label": "one website", "col": 4, "row": 1 }], "edges": [["atk", "cam", "admin/admin?"], ["atk", "dvr", "default login"], ["cam", "site", "flood"], ["dvr", "site", "flood"]], "lit": ["atk>cam", "atk>dvr", "cam>site", "dvr>site"], "kicker": "Default passwords become an army" } }
+    },
+    {
+      "title": "Wi-Fi, Bluetooth, Zigbee, Thread and Matter",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The shouters use Wi-Fi: fast but power-hungry, fine for cameras and speakers. The close whisper is Bluetooth Low Energy, short-range and frugal, often used to set a device up from a phone.",
+        "The note-passing chain is a low-power mesh network. Zigbee and Thread both run on the IEEE 802.15.4 radio standard at 2.4 GHz, at 250 kbit/s; mains-powered devices like bulbs relay messages, so a battery sensor can last years. The helper is a hub, which for Thread is called a border router; Thread speaks IPv6, the internet's own addressing.",
+        "The shared language is Matter, launched in 2022 by the Connectivity Standards Alliance (the group formerly called the Zigbee Alliance). It defines how a light, lock or sensor describes itself and accepts commands, runs over Wi-Fi, Thread or Ethernet, and works locally."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "temp sensor", "col": 0, "row": 0 }, { "id": "lamp", "label": "light bulb", "col": 0, "row": 2 }, { "id": "hub", "label": "hub / border router", "col": 1, "row": 1 }, { "id": "rt", "label": "Wi-Fi router", "col": 2, "row": 1 }, { "id": "cloud", "label": "cloud", "col": 4, "row": 1 }, { "id": "phone", "label": "phone app", "col": 2, "row": 3 }], "edges": [["sen", "hub", "Thread"], ["lamp", "hub", "Zigbee"], ["hub", "rt"], ["rt", "cloud"], ["phone", "rt", "Wi-Fi"]], "lit": ["hub", "sen>hub", "lamp>hub"], "kicker": "Low-power mesh devices reach Wi-Fi through a hub" } },
+      "code": { "lines": ["sensor publishes: topic home/kitchen/temp, value 21.5", "broker receives it and finds who subscribed to that topic", "broker forwards it to the dashboard and the heating app", "Matter: one shared device language over Wi-Fi, Thread or Ethernet"], "lit": [4] }
+    },
+    {
+      "title": "MQTT: publish and subscribe",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The notice board is MQTT, a messaging protocol created in 1999 by Andy Stanford-Clark of IBM and Arlen Nipper. The board keeper is the broker; each heading is a topic, such as home/kitchen/temp.",
+        "A publisher sends a message on a topic, and the broker forwards it to every client that subscribed to that topic. Neither side needs to know the other exists, and the messages are tiny, which suits small devices on weak connections.",
+        "A subscriber can use wildcards: home/+/temp matches every room's temperature, and home/# matches everything under home."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "kitchen sensor", "col": 0, "row": 1 }, { "id": "br", "label": "MQTT broker", "col": 2, "row": 1 }, { "id": "dash", "label": "dashboard", "col": 4, "row": 0 }, { "id": "heat", "label": "heating app", "col": 4, "row": 2 }], "edges": [["sen", "br", "publish"], ["br", "dash", "forward"], ["br", "heat", "forward"]], "lit": ["sen>br", "br", "br>dash", "br>heat"], "kicker": "The broker fans one message out" } },
+      "code": { "lines": ["sensor publishes: topic home/kitchen/temp, value 21.5", "broker receives it and finds who subscribed to that topic", "broker forwards it to the dashboard and the heating app", "Matter: one shared device language over Wi-Fi, Thread or Ethernet"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Mirai, and what defends against it",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Margins are thin, so many devices ship with default passwords, no updates and remote login left open. In 2016 the Mirai malware scanned the internet for cameras and video recorders with telnet open and tried a list of about 60 factory username and password pairs.",
+        "It took over hundreds of thousands of devices and used them as a botnet to flood targets with traffic. On 21 October 2016 it hit the DNS company Dyn, which made many big websites unreachable for hours.",
+        "The defences: unique passwords per device, signed automatic updates, no services open to the internet (devices connect out to the cloud, not the other way), and local control. At home, a separate guest network keeps a hacked bulb away from your laptop, and Matter requires each device to prove with a certificate that it is genuine."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "atk", "label": "Mirai", "col": 0, "row": 1 }, { "id": "cam", "label": "cameras", "col": 2, "row": 0 }, { "id": "dvr", "label": "video recorders", "col": 2, "row": 2 }, { "id": "dyn", "label": "DNS provider", "col": 4, "row": 1 }], "edges": [["atk", "cam", "telnet: admin/admin?"], ["atk", "dvr", "default login"], ["cam", "dyn", "flood"], ["dvr", "dyn", "flood"]], "lit": ["atk>cam", "atk>dvr", "cam>dyn", "dvr>dyn"], "kicker": "Default passwords become a botnet" } },
+      "callout": { "kicker": "THE CATCH", "text": "One weak device is a nuisance; a million identical ones with the same password is a weapon." }
+    },
+    {
+      "title": "How small is an MQTT message?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A basic MQTT publish has a 2-byte fixed header, then 2 bytes giving the topic's length, then the topic, then the value.",
+        "Counting the kitchen reading byte by byte gives just 25 bytes, small enough for a weak radio link."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "fixed header", "value": 2 }, { "label": "topic length", "value": 2 }, { "label": "topic", "value": 17 }, { "label": "value 21.5", "value": 4 }], "lit": ["topic"], "kicker": "Bytes in one publish (25 in all)" } },
+      "math": { "lines": ["topic \"home/kitchen/temp\" = 4 + 1 + 7 + 1 + 4 = 17 characters = 17 bytes", "value \"21.5\" = 4 bytes", "after the header: 2 + 17 + 4 = 23 bytes", "whole message: 2 + 23 = 25 bytes"] }
+    },
+    {
+      "title": "Why a whispering sensor lasts years",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Battery life = battery capacity ÷ average current. A coin cell holds about 225 milliamp-hours.",
+        "A mesh sensor that sleeps almost all the time might average 10 microamps. A radio that stays awake might average 1 milliamp, a hundred times more."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "always awake (days)", "value": 9.4 }, { "label": "mostly asleep (days)", "value": 938 }], "lit": ["mostly asleep (days)"], "kicker": "One 225 mAh coin cell" } },
+      "math": { "lines": ["life = capacity ÷ average current", "asleep: 225 mAh ÷ 0.01 mA = 22,500 h", "22,500 h ÷ 24 = 937.5 days ≈ 2.6 years", "awake: 225 mAh ÷ 1 mA = 225 h ÷ 24 ≈ 9.4 days"] }
+    },
+    {
+      "title": "How a botnet adds up",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each hacked gadget only has a small home upload link. But a botnet multiplies it by every device it owns.",
+        "Here is an example with round numbers: 100,000 devices sending 1 megabit per second each make a flood of 100 gigabits per second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 device (Mbit/s)", "value": 1 }, { "label": "100,000 devices (Gbit/s)", "value": 100 }], "lit": ["100,000 devices (Gbit/s)"], "kicker": "Small links, multiplied" } },
+      "math": { "lines": ["flood = devices × upload each", "100,000 × 1 Mbit/s = 100,000 Mbit/s", "100,000 Mbit/s ÷ 1,000 = 100 Gbit/s", "a list of 60 default logins: at most 60 tries per device"] }
+    },
+    {
+      "title": "The smart home, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Smart gadgets shout over Wi-Fi, whisper over Bluetooth, or pass notes hand to hand over low-power meshes like Zigbee and Thread, reaching the router through a hub or border router. Matter gives every maker one shared language that works inside the house, and MQTT's broker is a notice board that delivers each topic to its subscribers.",
+        "Default passwords and no updates are the one key for a million doors that let Mirai build a botnet. Unique passwords, signed updates and closed doors from the internet are the fix.",
+        "Next you will see computers that move real material: CNC machines, 3D printers and G-code, which turn a drawing on screen into a physical part."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "kitchen sensor", "col": 0, "row": 1 }, { "id": "br", "label": "MQTT broker", "col": 2, "row": 1 }, { "id": "dash", "label": "dashboard", "col": 4, "row": 0 }, { "id": "heat", "label": "heating app", "col": 4, "row": 2 }], "edges": [["sen", "br", "publish"], ["br", "dash", "forward"], ["br", "heat", "forward"]], "lit": ["sen", "br", "dash", "heat"], "kicker": "Publish, subscribe, and lock it down" } },
+      "code": { "lines": ["sensor publishes: topic home/kitchen/temp, value 21.5", "broker receives it and finds who subscribed to that topic", "broker forwards it to the dashboard and the heating app", "Matter: one shared device language over Wi-Fi, Thread or Ethernet"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "the-best-step-now",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/intervals-sort-then-sweep", "data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/spanning-trees"],
+  "steps": [
+    {
+      "title": "One room, many requests",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to line up time slots by sorting them and sweeping left to right. Now there is a puzzle with a prize.",
+        "Your school has one music room. Six groups each ask for it from one hour to another. Two groups cannot use the room at the same time.",
+        "Your job is to say yes to as many groups as you can."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–4", "3–5", "0–6", "5–7", "8–9", "5–9"], "lit": [], "kicker": "Six requests for one room" } }
+    },
+    {
+      "title": "Grab the best thing right now",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One way to solve a puzzle is to look at only this moment. You pick whatever looks best right now, and you never change your mind.",
+        "It is like eating the biggest sweet in the bag first. You do not plan the whole bag. You just keep taking the best one left."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["pick", "keep", "pick", "keep", "pick"], "lit": [0, 2, 4], "kicker": "Pick the best now, never undo" } }
+    },
+    {
+      "title": "Which 'best' do we pick?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is the clever part. The best group to say yes to first is the one that finishes earliest.",
+        "A group that leaves early hands the room back sooner. That leaves the most time for everyone after it.",
+        "So we line the requests up by finishing time, earliest first."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–4", "3–5", "0–6", "5–7", "5–9", "8–9"], "lit": [0], "kicker": "Sorted by end time: 1–4 ends first" } }
+    },
+    {
+      "title": "Walk down the line",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Say yes to 1–4. The room is free again at 4. Now 3–5 starts at 3, too early, so no. 0–6 starts at 0, also no.",
+        "5–7 starts at 5, after 4, so yes. The room is free at 7. 5–9 starts too early, so no. 8–9 starts at 8, so yes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–4", "3–5", "0–6", "5–7", "5–9", "8–9"], "lit": [0, 3, 5], "kicker": "Yes to 1–4, 5–7, 8–9" } }
+    },
+    {
+      "title": "Three groups, and nobody can do better",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "We said yes to three groups. Try any other mix and you cannot fit four.",
+        "The trick only worked because we picked the right kind of best. Picking the longest or the earliest start would not always win."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–4", "5–7", "8–9"], "lit": [0, 1, 2], "kicker": "Three meetings: the most that fit" } }
+    },
+    {
+      "title": "The real name: a greedy algorithm",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Taking the best-looking step now and never undoing it is called a greedy algorithm. The music-room puzzle is the activity-selection problem, and 'earliest end time first' is its greedy rule.",
+        "In code: sort the meetings by end time, keep 'last', the time the room frees up, and accept a meeting whenever its start is at or after 'last'. The sort costs O(n log n); the sweep is one O(n) pass."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–4", "3–5", "0–6", "5–7", "5–9", "8–9"], "lit": [0, 3, 5], "kicker": "last = 4, then 7, then 9" } },
+      "code": { "lines": ["mostMeetings(meetings):", "  sort by end time", "  last = −∞; count = 0", "  for (s, e) in meetings:", "    if s ≥ last: count += 1; last = e"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "Why it is safe: the exchange argument",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Take any best plan. Its first meeting ends at or after the earliest-ending meeting. Swap that first meeting for the earliest-ending one: nothing new clashes, and the count stays the same.",
+        "Repeat the swap for every later choice, and the best plan turns into the greedy plan without ever getting worse. This is an exchange argument; a greedy rule that passes it has the greedy-choice property."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "opt", "label": "a best plan", "col": 0, "row": 1 }, { "id": "swap", "label": "swap in earliest end", "col": 2, "row": 1 }, { "id": "gr", "label": "the greedy plan", "col": 4, "row": 1 }], "edges": [["opt", "swap", "same count"], ["swap", "gr", "repeat"]], "lit": ["swap"], "kicker": "Each swap never makes it worse" } }
+    },
+    {
+      "title": "Greedy algorithms you have met",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Kruskal's and Prim's spanning-tree algorithms are greedy: always add the cheapest safe edge. Dijkstra's shortest paths is greedy: always settle the nearest unsettled place.",
+        "David Huffman's 1952 codes are greedy too: always join the two rarest symbols. Making change with sensible coins, like 25, 10, 5 and 1 cents, is greedy: always take the biggest coin that fits."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "best step now", "col": 2, "row": 0 }, { "id": "k", "label": "spanning trees", "col": 0, "row": 2 }, { "id": "d", "label": "Dijkstra", "col": 1, "row": 3 }, { "id": "h", "label": "Huffman codes", "col": 3, "row": 3 }, { "id": "c", "label": "making change", "col": 4, "row": 2 }], "edges": [["g", "k", "cheapest edge"], ["g", "d", "nearest place"], ["g", "h", "rarest pair"], ["g", "c", "biggest coin"]], "lit": ["g"], "kicker": "One idea, many algorithms" } }
+    },
+    {
+      "title": "Counting the work: greedy versus trying everything",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Trying every mix of meetings means checking every subset: each meeting is in or out, so n meetings give 2ⁿ mixes. Greedy sorts once and sweeps once.",
+        "The gap is small at 6 meetings and enormous at 30."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all mixes, n=6", "value": 64 }, { "label": "greedy, n=6", "value": 21 }], "lit": ["greedy, n=6"], "kicker": "2ⁿ mixes versus n log₂ n + n" } },
+      "math": { "lines": ["n = 6: every mix = 2⁶ = 64 subsets", "greedy ≈ n × log₂ n + n = 6 × 2.58 + 6 ≈ 15.5 + 6 ≈ 21 steps", "n = 30: every mix = 2³⁰ = 1,073,741,824 subsets", "greedy ≈ 30 × log₂ 30 + 30 ≈ 30 × 4.91 + 30 ≈ 147 + 30 = 177 steps", "1,073,741,824 ÷ 177 ≈ 6 million times less work"] }
+    },
+    {
+      "title": "Greedy change, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With coins of 25, 10, 5 and 1 cents, taking the biggest coin that fits always gives the fewest coins. Here is 63 cents.",
+        "Each line takes the biggest coin that still fits into what is left."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [25, 25, 10, 1, 1, 1], "lit": [0, 1, 2], "kicker": "63 = 25 + 25 + 10 + 1 + 1 + 1" } },
+      "math": { "lines": ["63 − 25 = 38", "38 − 25 = 13", "13 − 10 = 3   (5 does not fit into 3)", "3 − 1 − 1 − 1 = 0", "coins used: 2 + 1 + 3 = 6"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A greedy algorithm is the sweet-bag habit made precise: take the best-looking step now and never undo it. For the music room, the right 'best' is the earliest end time; sort by end time, sweep once, and an exchange argument proves no plan fits more. Spanning trees, Dijkstra, Huffman codes and everyday change all work the same way.",
+        "But greedy is only safe when you can prove each choice is never worse than the alternative. Next, in 'When greedy fails', we meet a coin set where the biggest coin first gives the wrong answer."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–4", "5–7", "8–9"], "lit": [0, 1, 2], "kicker": "Best now, proven safe" } },
+      "code": { "lines": ["mostMeetings(meetings):", "  sort by end time", "  last = −∞; count = 0", "  for (s, e) in meetings:", "    if s ≥ last: count += 1; last = e"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

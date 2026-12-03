@@ -1,0 +1,113 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "sets-keys-with-no-values",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/counting-with-a-table", "data-structures-and-algorithms/putting-a-key-away"],
+  "steps": [
+    {
+      "title": "A guest list at the door",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a table can keep a count beside each name. Sometimes you do not need the count at all.",
+        "Think of a guest list at a party door. The only question is: is this name on the list? Yes or no."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "guest", "label": "guest: Sam", "col": 0, "row": 1 }, { "id": "door", "label": "door: on the list?", "col": 2, "row": 1 }, { "id": "yes", "label": "yes: come in", "col": 4, "row": 0 }, { "id": "no", "label": "no: not yet", "col": 4, "row": 2 }], "edges": [["guest", "door", "asks"], ["door", "yes"], ["door", "no"]], "lit": ["door"], "kicker": "Only one question: in or not in?" } }
+    },
+    {
+      "title": "Boxes with only a name inside",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture a row of eight boxes, numbered 0 to 7. Each name has its own box, picked by a fixed rule.",
+        "We drop the name into its box and write nothing else beside it. No count, no phone number, just the name."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [] } }
+    },
+    {
+      "title": "Ask first, then drop it in",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Is there a repeat in the numbers 5, 1, 9, 1? Take them one at a time.",
+        "For each number, look in its box first. If it is not there, drop it in. 5 goes to box 5, and 1 goes to box 1."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1, "hover": true }] } }
+    },
+    {
+      "title": "Sharing a box is not a match",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "The rule sends 9 to box 1 as well. Box 1 already holds something, but it holds 1, not 9.",
+        "So we read what is really in the box. It is a different number, and 9 stacks on top of 1."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1 }, { "key": "9", "slot": 1, "chain": 1, "hover": true }] } },
+      "callout": { "kicker": "THE CATCH", "text": "A busy box only means two names share a home. You still compare the names themselves before you say yes." }
+    },
+    {
+      "title": "The second 1",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Then 1 comes again. Its box is box 1, and we look through the pile there: 1, then 9.",
+        "We find 1 on the first look. That is a repeat, so we stop and answer yes."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1, "hover": true }, { "key": "9", "slot": 1, "chain": 1 }] } }
+    },
+    {
+      "title": "The real names: set, hash, collision",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A table that keeps keys and nothing else is a set. The fixed rule that picks a box is a hash function; here it is the number mod 8, so 9 mod 8 is 1.",
+        "Two different keys landing in one slot is a collision, and the pile in box 1 is a chain. A collision is never a repeat: the set compares the actual keys in the chain before it answers."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1 }, { "key": "9", "slot": 1, "chain": 1 }] } }
+    },
+    {
+      "title": "The repeat check, as code",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The algorithm is: ask the set, then add. Each number is looked up once and added at most once, so a list of n numbers takes O(n) time on average and O(n) extra space.",
+        "Real libraries build sets exactly this way. Java's HashSet is a HashMap whose values are all one shared placeholder object, and Python's set is its own hash table of keys only."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1, "hover": true }, { "key": "9", "slot": 1, "chain": 1 }] } },
+      "code": { "lines": ["hasRepeat(nums):", "seen = empty set", "for x in nums:", "if x in seen: return true", "add x to seen", "return false"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "One look each versus every pair",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Without a set, you would compare every number with every other number. For n numbers that is n(n − 1) ÷ 2 pairs.",
+        "With a set, it is about one lookup and one add per number."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "every pair", "value": 499500 }, { "label": "set lookups", "value": 1000 }], "lit": ["set lookups"], "kicker": "n = 1,000 numbers" } },
+      "math": { "lines": ["pairs = n(n − 1) ÷ 2", "n = 1,000: 1,000 × 999 ÷ 2 = 999,000 ÷ 2 = 499,500 comparisons", "set: 1,000 lookups (plus at most 1,000 adds)", "499,500 ÷ 1,000 ≈ 500 times less work"] }
+    },
+    {
+      "title": "How long the piles get",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The average chain length is the load factor: keys stored ÷ slots. While it stays small, a lookup touches only a box or two.",
+        "Java's HashMap starts with 16 slots and doubles them once the load factor would pass 0.75."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 in 8", "value": 0.375 }, { "label": "12 in 16", "value": 0.75 }, { "label": "13 → 32", "value": 0.40625 }], "lit": ["13 → 32"], "kicker": "Load factor = keys ÷ slots" } },
+      "math": { "lines": ["load factor α = keys ÷ slots", "our trace: 3 ÷ 8 = 0.375", "16 slots × 0.75 = 12 keys before it grows", "13th key: slots double to 32, so α = 13 ÷ 32 = 0.40625"] }
+    },
+    {
+      "title": "The guest list, put back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A set is the guest list at the door: a hash table that stores keys with no values. The hash function picks the box, a collision just means a short walk along the chain, and the answer to \"seen it?\" is never wrong.",
+        "Ask, then add, and a repeat check over n numbers costs O(n) instead of n(n − 1) ÷ 2 comparisons. Next, we leave flat tables behind and meet shapes that branch: roots, children and leaves."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1 }, { "key": "9", "slot": 1, "chain": 1 }] } },
+      "code": { "lines": ["hasRepeat(nums):", "seen = empty set", "for x in nums:", "if x in seen: return true", "add x to seen", "return false"], "lit": [4, 5] }
+    }
+  ]
+}

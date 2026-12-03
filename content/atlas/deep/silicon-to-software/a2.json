@@ -1,0 +1,137 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "a2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a1", "silicon-to-software/a3"],
+  "steps": [
+    {
+      "title": "Two million squares to colour",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a processor does one step after another, very fast, and fetches its numbers in whole boxes. Now picture a giant colouring job.",
+        "A screen is made of about two million tiny squares of colour. A game repaints every one of them sixty times a second."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["p", "p", "p", "p", "p"], ["p", "p", "p", "p", "p"], ["p", "p", "p", "p", "p"]], "lit": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4]], "kicker": "Every square needs a colour, every frame" } }
+    },
+    {
+      "title": "One great artist or a whole school",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You could hire one brilliant artist who paints very fast. But one person still paints one square at a time.",
+        "Or you could hand a crayon to every child in a big school. Each child is slower than the artist, but thousands together finish the wall first."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one artist", "value": 1 }, { "label": "a whole school", "value": 1000 }], "lit": ["a whole school"], "kicker": "Squares coloured at the same moment" } }
+    },
+    {
+      "title": "One shout, everyone moves",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The children do not each need their own instructions. One teacher shouts \"colour your square\", and every child does it to their own square.",
+        "Each child knows their seat number, and the seat number tells them which square is theirs. One instruction, thousands of squares."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["seat 0", "seat 1", "seat 2", "seat 3", "seat 4", "seat 5", "seat 6", "seat 7"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "One shout, eight squares" } }
+    },
+    {
+      "title": "When the school gets stuck",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Suppose the teacher shouts \"if your square is on the edge, colour it red, otherwise blue\". The red group works while the blue group waits, then they swap.",
+        "Some jobs cannot be shared at all. If each step needs the answer to the step before, a thousand children can only stand in line."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["red", "red", "red", "red"], ["red", "blue", "blue", "red"], ["red", "red", "red", "red"]], "lit": [[1, 1], [1, 2]], "kicker": "Two groups: one works, one waits" } }
+    },
+    {
+      "title": "The real names: CPU and GPU",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The artist is a CPU core. A CPU has a handful of big cores, often 8 to 16, each with large caches and clever tricks to finish one task as fast as possible.",
+        "The school is a GPU (graphics processing unit). A big GPU has thousands of small cores with few tricks each; one is slower than a CPU core, but together they finish far more total work per second. That is throughput, not speed."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "laptop CPU cores", "value": 12 }, { "label": "big GPU cores", "value": 10000 }], "lit": ["big GPU cores"], "kicker": "Core counts, roughly" } },
+      "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [5] }
+    },
+    {
+      "title": "SIMD, warps, kernels and CUDA",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The teacher's single shout is SIMD: single instruction, multiple data. One control unit says \"add\" and many lanes each add their own pair of numbers in the same moment.",
+        "NVIDIA GPUs group 32 threads into a warp that runs in lockstep. The program, called a kernel, is written as if for one thread, and its index i, the seat number, picks which data it works on.",
+        "CUDA is NVIDIA's platform for writing those kernels in a C-like language, released in 2007; it turned graphics cards into general-purpose number crunchers."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a0+b0", "a1+b1", "a2+b2", "a3+b3", "a4+b4", "a5+b5", "a6+b6", "a7+b7"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "One \"add\", eight lanes" } },
+      "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Why AI loves this",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "In a matrix multiplication, each cell of the answer is a row times a column, multiplied pair by pair and added up, and no cell depends on any other.",
+        "A neural network layer is exactly this sum, repeated billions of times. In 2012 the AlexNet image network was trained on two NVIDIA GTX 580 gaming cards, and AI training has run on GPUs ever since."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["r1·c1", "r1·c2", "r1·c3"], ["r2·c1", "r2·c2", "r2·c3"], ["r3·c1", "r3·c2", "r3·c3"]], "lit": [[0, 0], [1, 1], [2, 2]], "kicker": "Each answer cell is its own job" } },
+      "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [5] }
+    },
+    {
+      "title": "Where a GPU is slow",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The red-and-blue shout is branch divergence: if threads in one warp take different sides of an if, the warp runs one side while the others wait, then the other side.",
+        "The data also has to be copied over the PCIe link into the GPU's own memory and back, and a task where each step needs the last one's answer cannot be split at all; that work stays on the CPU."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU", "col": 0, "row": 1 }, { "id": "ram", "label": "RAM", "col": 0, "row": 3 }, { "id": "bus", "label": "PCIe link", "col": 2, "row": 1 }, { "id": "gpu", "label": "GPU", "col": 4, "row": 1 }, { "id": "vram", "label": "GPU memory", "col": 4, "row": 3 }], "edges": [["cpu", "ram"], ["ram", "bus", "copy in"], ["bus", "vram", "copy in"], ["gpu", "vram"]], "lit": ["ram>bus", "bus>vram"], "kicker": "The copy is part of the cost" } },
+      "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [4, 6] },
+      "callout": { "kicker": "THE CATCH", "text": "A GPU wins only on work that splits into many identical, independent pieces; for one long chain of decisions, a CPU core is faster." }
+    },
+    {
+      "title": "Counting the pixels",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A 1920 × 1080 screen has about 2 million pixels. At 60 frames a second that is over 120 million colour calculations every second.",
+        "Each frame also has a time budget: everything must be drawn in about 16.7 milliseconds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels per frame (M)", "value": 2.07 }, { "label": "pixels per second (M)", "value": 124.4 }], "lit": ["pixels per second (M)"], "kicker": "Millions of colour jobs" } },
+      "math": { "lines": ["pixels = 1920 × 1080 = 2,073,600", "per second = 2,073,600 × 60 = 124,416,000", "time per frame = 1,000 ms ÷ 60 ≈ 16.7 ms"] }
+    },
+    {
+      "title": "A billion multiply-adds",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Multiplying two 1,000 × 1,000 matrices gives a million answer cells, and each one needs 1,000 multiply-adds: a billion in all.",
+        "Take a round-number lane that does a billion multiply-adds a second. One lane needs a second; ten thousand lanes working at once need a ten-thousandth of that."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 lane (ms)", "value": 1000 }, { "label": "10,000 lanes (ms)", "value": 0.1 }], "lit": ["10,000 lanes (ms)"], "kicker": "Time for 10⁹ multiply-adds, imaginary chip" } },
+      "math": { "lines": ["answer cells = 1,000 × 1,000 = 1,000,000", "work per cell = 1,000 multiply-adds", "total = 1,000,000 × 1,000 = 1,000,000,000 = 10⁹", "1 lane at 10⁹ per second: 10⁹ ÷ 10⁹ = 1 s", "10,000 lanes: 1 s ÷ 10,000 = 0.0001 s = 0.1 ms"] }
+    },
+    {
+      "title": "The waiting costs",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "If a warp of 32 splits down an if, it runs both sides one after the other, so at most half the lanes do useful work at any moment.",
+        "And any part that must run in a chain caps the whole speed-up, however many lanes you add. This rule is Amdahl's law, from Gene Amdahl in 1967."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no branch", "value": 100 }, { "label": "split warp", "value": 50 }], "lit": ["split warp"], "kicker": "% of lanes doing useful work" } },
+      "math": { "lines": ["split warp: 2 passes × 32 lanes = 64 lane-slots", "useful: 32 of 64 = 50 %", "Amdahl: speed-up = 1 ÷ (s + (1 − s) ÷ N)", "s = 0.1 in a chain, N = 10,000 lanes:", "1 ÷ (0.1 + 0.9 ÷ 10,000) = 1 ÷ 0.10009 ≈ 9.99", "so even 10,000 lanes give under 10 × faster"] }
+    },
+    {
+      "title": "Throughput, not speed",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A CPU is the brilliant artist who finishes one task fast; a GPU is the whole school, thousands of simple cores running one instruction on many data items at once (SIMD, in warps of 32). CUDA lets programmers write those kernels, so graphics and matrix maths, the core of AI, fly on it, as long as the work splits into independent pieces.",
+        "Next you will open up the chip in your phone, a system on a chip, where a CPU, a GPU and an AI accelerator share one piece of silicon."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU: few strong cores", "col": 0, "row": 0 }, { "id": "gpu", "label": "GPU: thousands of lanes", "col": 0, "row": 2 }, { "id": "ai", "label": "matrix maths: AI", "col": 2, "row": 2 }, { "id": "soc", "label": "next: system on a chip", "col": 4, "row": 1 }], "edges": [["gpu", "ai", "SIMD"], ["cpu", "soc"], ["ai", "soc"]], "lit": ["soc"], "kicker": "One kernel, a million threads" } }
+    }
+  ]
+}

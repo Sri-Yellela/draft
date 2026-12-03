@@ -1,0 +1,137 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "ml2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s9", "silicon-to-software/ml1"],
+  "steps": [
+    {
+      "title": "A picture is a grid of numbers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a network learns by turning its numbers a little downhill after each mistake. Now we teach one to see pictures.",
+        "Zoom right into a photo and it becomes tiny squares. Give each square a number: 0 for dark, 1 for bright. The picture is now a grid of numbers."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"]], "lit": [], "kicker": "Dark on the left, bright on the right" } }
+    },
+    {
+      "title": "A little window that slides",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Cut a small square window from card, three squares by three. Each hole has its own number written beside it.",
+        "Lay the window on the picture. Multiply each square under a hole by that hole's number and add them all up. Then slide one square along and do it again."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"]], "lit": [[1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2], [3, 0], [3, 1], [3, 2]], "kicker": "A 3 × 3 window on the image" } }
+    },
+    {
+      "title": "A big total means the shape is there",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Give the left holes −1, the middle holes 0 and the right holes +1. Over plain brightness the totals cancel to zero.",
+        "Where dark meets bright, the right side wins and the total jumps up. The window has found an edge. Other windows can hunt for corners, stripes or spots."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["3", "3", "0"], "lit": [0, 1], "kicker": "Totals along one row: big where the edge is" } }
+    },
+    {
+      "title": "Learning to ride versus riding",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Learning to ride a bike takes weeks of wobbles, falls and corrections. Riding once you know how takes no thinking at all.",
+        "A seeing network is the same. Teaching it means millions of tries, each with a check and a fix. Using it afterwards is one quick look."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "using: one look", "value": 1 }, { "label": "learning: one try", "value": 3 }], "lit": ["learning: one try"], "kicker": "A try costs about three looks" } }
+    },
+    {
+      "title": "Stopping the parrot",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A big network can parrot every practice photo by heart and still fail on new ones. So we make memorising hard.",
+        "We cover random team members on each practice, so nobody leans on one friend. We also flip and crop the photos, so one picture becomes many."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["on", "off", "on", "off", "on", "on", "off", "on"], "lit": [1, 3, 6], "kicker": "Some helpers sit out this round" } }
+    },
+    {
+      "title": "The real names: convolution and CNNs",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The sliding window is a filter (or kernel), and sliding it while summing pixel × weight is a convolution. The grid of totals is a feature map. A network built from these layers is a convolutional neural network, a CNN; Yann LeCun's group trained one to read handwritten digits around 1989.",
+        "A CNN does not get its filter numbers by hand: it learns them by backpropagation, exactly as in the last lesson. Stacked layers combine edges into textures, then parts, then objects. In 2012 AlexNet, a CNN with about 60 million parameters, won the ImageNet challenge with a 15.3 % top-5 error against 26.2 % for the next entry."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "img", "label": "pixels", "col": 0, "row": 1 }, { "id": "edge", "label": "edges", "col": 1, "row": 1 }, { "id": "tex", "label": "textures", "col": 2, "row": 1 }, { "id": "part", "label": "parts", "col": 3, "row": 1 }, { "id": "obj", "label": "object: cat", "col": 4, "row": 1 }], "edges": [["img", "edge", "conv"], ["edge", "tex", "conv"], ["tex", "part", "conv"], ["part", "obj"]], "lit": ["edge"], "kicker": "Layer on layer, small patterns become big ones" } },
+      "code": { "lines": ["1. filter rows: (−1, 0, +1) — dark left, bright right", "2. at each spot: sum of pixel × weight under the window", "3. write that sum into the output map; slide one pixel", "4. training: forward + backward + update, for every example", "5. inference: forward only", "6. fight overfitting: weight decay, dropout, data augmentation"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Training versus inference",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Riding the bike is inference: using a trained model, one forward pass per input. Learning is training: a forward pass, a backward pass that costs roughly twice as much, and an update, for every example.",
+        "Training repeats that over millions of examples, many times over; each full pass through the data is an epoch. That is why training needs racks of GPUs while inference can run on a phone. AlexNet trained on two GPUs for five to six days."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "inference, 1 image", "value": 1 }, { "label": "training step, 1 image", "value": 3 }], "lit": ["training step, 1 image"], "kicker": "Rough compute per image" } },
+      "code": { "lines": ["1. filter rows: (−1, 0, +1) — dark left, bright right", "2. at each spot: sum of pixel × weight under the window", "3. write that sum into the output map; slide one pixel", "4. training: forward + backward + update, for every example", "5. inference: forward only", "6. fight overfitting: weight decay, dropout, data augmentation"], "lit": [4, 5] }
+    },
+    {
+      "title": "Regularization, dropout and augmentation",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The parrot is overfitting: a deep network has millions of weights, enough to memorise every training photo, label noise included. The sign is training error still falling while validation error starts to rise. Regularization makes memorising harder; weight decay adds a penalty for large weights, nudging the network towards simpler rules.",
+        "Covering team members is dropout: a random share of units, often half, is switched off on each training step, and it is turned off at inference. Flipping and cropping is data augmentation: new training examples for free."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "train error", "value": 1 }, { "label": "validation error", "value": 15 }], "lit": ["validation error"], "kicker": "An overfit model (illustrative %)" } },
+      "code": { "lines": ["1. filter rows: (−1, 0, +1) — dark left, bright right", "2. at each spot: sum of pixel × weight under the window", "3. write that sum into the output map; slide one pixel", "4. training: forward + backward + update, for every example", "5. inference: forward only", "6. fight overfitting: weight decay, dropout, data augmentation"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "More capacity fits the training set better and can generalise worse; watch the validation score, not the training one." }
+    },
+    {
+      "title": "Computing the edge map",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each filter row is (−1, 0, +1). A 3 × 3 window on a 5 × 5 image fits in 5 − 3 + 1 = 3 places across and 3 down, so the feature map is 3 × 3.",
+        "Every row of the map reads 3, 3, 0: strong over the edge, zero over plain brightness."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["3", "3", "0"], ["3", "3", "0"], ["3", "3", "0"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 0], [2, 1]], "kicker": "The 3 × 3 feature map" } },
+      "math": { "lines": ["map size = (5 − 3 + 1) × (5 − 3 + 1) = 3 × 3", "window on columns 1–3, each row: −1·0 + 0·0 + 1·1 = 1;  3 rows → 3", "window on columns 2–4, each row: −1·0 + 0·1 + 1·1 = 1;  3 rows → 3", "window on columns 3–5, each row: −1·1 + 0·1 + 1·1 = 0;  3 rows → 0", "work: 9 spots × 9 multiplies = 81 multiplies"] },
+      "code": { "lines": ["1. filter rows: (−1, 0, +1) — dark left, bright right", "2. at each spot: sum of pixel × weight under the window", "3. write that sum into the output map; slide one pixel", "4. training: forward + backward + update, for every example", "5. inference: forward only", "6. fight overfitting: weight decay, dropout, data augmentation"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Why training is so much bigger",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count in forward-pass units. One inference is 1. One training step is about 1 forward + 2 backward = 3.",
+        "AlexNet's ImageNet set had about 1.2 million training images and was passed through about 90 times. That is over 300 million forward passes' worth of work, against 1 to label a photo."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "label 1 photo", "value": 1 }, { "label": "1 training step", "value": 3 }], "lit": ["1 training step"], "kicker": "Forward-pass units" } },
+      "math": { "lines": ["inference = 1 forward = 1 unit", "training step ≈ 1 forward + 2 backward = 3 units", "image-steps = 1,200,000 images × 90 epochs = 108,000,000", "training ≈ 108,000,000 × 3 = 324,000,000 units", "ratio: 324,000,000 ÷ 1 → about 3 × 10⁸ inferences' worth"] }
+    },
+    {
+      "title": "Dropout and augmentation by the numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With dropout at 0.5, each unit is off with probability one half, so 8 units lose 4 on average. At inference all units are on, so training scales the survivors by 2 to keep the average signal the same.",
+        "AlexNet cut 224 × 224 crops from 256 × 256 images and also mirrored them; its paper counted that as 32 × 32 × 2 = 2,048 versions of every photo."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0.8", "0", "0.3", "0", "1.2", "0.5", "0", "0.9"], "lit": [1, 3, 6], "kicker": "Dropout: some units zeroed this step" } },
+      "math": { "lines": ["expected units off = 8 × 0.5 = 4", "survivor scale = 1 ÷ (1 − 0.5) = 2", "a unit worth 0.4: training gives 0 or 0.8, average 0.5 × 0.8 = 0.4 ✓", "crop offsets: 256 − 224 = 32 each way", "versions ≈ 32 × 32 × 2 (mirror) = 2,048"] },
+      "code": { "lines": ["1. filter rows: (−1, 0, +1) — dark left, bright right", "2. at each spot: sum of pixel × weight under the window", "3. write that sum into the output map; slide one pixel", "4. training: forward + backward + update, for every example", "5. inference: forward only", "6. fight overfitting: weight decay, dropout, data augmentation"], "lit": [6] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A picture is a grid of numbers, and a convolution slides a little window of learned weights across it; big totals in the feature map mean the pattern is there, and a CNN stacks such layers from edges up to objects. Training is the weeks of wobbles, forward and backward over every example for many epochs; inference is the one quick ride. Regularization, dropout and data augmentation stop the network parroting its practice photos.",
+        "Next is reinforcement learning: no answer sheet at all, just an agent trying moves and learning from the rewards it gets back."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"], ["0", "0", "1", "1", "1"]], "lit": [[0, 1], [1, 1], [2, 1], [3, 1], [4, 1], [0, 2], [1, 2], [2, 2], [3, 2], [4, 2]], "kicker": "Where the filter fires: the edge" } }
+    }
+  ]
+}

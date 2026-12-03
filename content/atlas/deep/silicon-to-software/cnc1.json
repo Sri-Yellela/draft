@@ -1,0 +1,145 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "cnc1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em4", "silicon-to-software/em1"],
+  "steps": [
+    {
+      "title": "A drawing becomes directions",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a small computer can drive a motor and check a sensor in a loop. Now that loop is going to build real things.",
+        "First someone draws the shape on a screen, like a letter L. Then a program works out the path a cutting tool must follow to carve it.",
+        "That path is written as directions, like telling a friend: walk to the door, then turn left. The machine follows them one by one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "draw", "label": "drawing", "col": 0, "row": 1 }, { "id": "path", "label": "tool path", "col": 1, "row": 1 }, { "id": "dir", "label": "directions", "col": 2, "row": 1 }, { "id": "brain", "label": "machine's brain", "col": 3, "row": 1 }, { "id": "mot", "label": "motors", "col": 4, "row": 1 }], "edges": [["draw", "path", "shape"], ["path", "dir", "write"], ["dir", "brain", "one by one"], ["brain", "mot", "pulses"]], "lit": ["draw", "path", "dir", "draw>path", "path>dir"], "kicker": "Draw, plan, instruct, move" } }
+    },
+    {
+      "title": "Directions a machine can follow",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Each direction is one tiny command on its own line. Hurry to this spot without cutting. Now cut slowly in a straight line to that spot.",
+        "Spots are given as two numbers, how far across and how far up, in millimetres. Other commands switch the spinning cutter on or off.",
+        "To carve the L, the tool hurries to the corner, dips into the wood, cuts along the bottom, then cuts up the side."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "home", "label": "home 0,0", "col": 0, "row": 3 }, { "id": "a", "label": "10,10", "col": 1, "row": 2 }, { "id": "b", "label": "50,10", "col": 4, "row": 2 }, { "id": "c", "label": "50,40", "col": 4, "row": 0 }], "edges": [["home", "a", "hurry"], ["a", "b", "cut"], ["b", "c", "cut"]], "lit": ["a", "b", "c", "a>b", "b>c"], "kicker": "The tool's path, in millimetres" } }
+    },
+    {
+      "title": "Counting clicks",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The motors here do not just spin. Each electric pulse turns them one small click, always the same size, like a clock's second hand.",
+        "The motor turns a long threaded rod, and the rod slides the tool along. So each click moves the tool a tiny, known distance.",
+        "To move 40 millimetres, the brain simply counts out the right number of clicks. Counting is how it knows where the tool is."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["click", "click", "click", "click", "click", "…", "click"], "lit": [0, 1, 2, 3, 4], "kicker": "Every pulse is one small, equal click" } }
+    },
+    {
+      "title": "Don't start at full speed",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Try pushing a heavy shopping trolley from standing to running in one instant. You cannot; it has to speed up bit by bit.",
+        "A motor carrying a heavy tool is the same. Pulse it too fast too soon and it slips, missing clicks without anyone noticing.",
+        "The brain still believes the tool is where it counted. So it speeds up gently, cruises, and slows down before each corner."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 0 }, { "label": "speed up", "value": 50 }, { "label": "cruise", "value": 100 }, { "label": "still cruising", "value": 100 }, { "label": "slow down", "value": 50 }, { "label": "stop", "value": 0 }], "lit": ["speed up", "slow down"], "kicker": "Speed along one move, gently up and down" } }
+    },
+    {
+      "title": "A hot glue gun that draws",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A 3D printer works like a hot glue gun on a moving arm. It squeezes out melted plastic, one thin layer on top of another.",
+        "A motor pushes a plastic string into a hot tip. The brain must push just enough plastic for each line it draws.",
+        "The tip must stay hot but not too hot. A tiny thermometer reports, the brain turns the heater up or down, and repeats."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "brain", "label": "brain", "col": 1, "row": 1 }, { "id": "heater", "label": "heater", "col": 3, "row": 0 }, { "id": "therm", "label": "thermometer", "col": 3, "row": 2 }, { "id": "push", "label": "plastic pusher", "col": 1, "row": 3 }, { "id": "tip", "label": "hot tip", "col": 4, "row": 1 }], "edges": [["brain", "heater", "more / less"], ["heater", "tip"], ["tip", "therm"], ["therm", "brain", "how hot"], ["push", "tip", "plastic"]], "lit": ["brain", "heater", "therm", "therm>brain"], "kicker": "Measure, adjust, repeat" } }
+    },
+    {
+      "title": "CAD, CAM, G-code and firmware",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A CNC (computer numerical control) machine moves a cutter or a nozzle along paths a computer gives it. The drawing is made in CAD (computer-aided design); CAM (computer-aided manufacturing) software turns the shape into tool paths.",
+        "CAM writes those paths as G-code, the directions from step 2, standardised in the US as RS-274 and internationally as ISO 6983. G0 means move fast without cutting, G1 means move in a straight line at the feed rate F, and M codes switch things like the spindle on and off. The machine's firmware, the brain, turns each line into exact pulses for its motor drivers.",
+        "Numerical control itself began with punched-tape milling machines; MIT's Servomechanisms Laboratory demonstrated one in 1952."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cad", "label": "CAD model", "col": 0, "row": 1 }, { "id": "cam", "label": "CAM tool paths", "col": 1, "row": 1 }, { "id": "gc", "label": "G-code file", "col": 2, "row": 1 }, { "id": "fw", "label": "firmware", "col": 3, "row": 1 }, { "id": "drv", "label": "motor drivers", "col": 4, "row": 1 }, { "id": "mot", "label": "stepper motors", "col": 4, "row": 3 }, { "id": "heat", "label": "heaters", "col": 3, "row": 3 }], "edges": [["cad", "cam", "shape"], ["cam", "gc", "paths"], ["gc", "fw", "lines"], ["fw", "drv", "pulses"], ["drv", "mot", "current"], ["fw", "heat", "power"]], "lit": ["cad", "cam", "gc", "fw", "cad>cam", "cam>gc", "gc>fw"], "kicker": "The whole chain, by its real names" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E0.33      ; printer: move 10 mm while pushing 0.33 mm of filament"], "lit": [3, 4, 5, 6, 7, 8] }
+    },
+    {
+      "title": "Stepper motors and motion planning",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The clicking motor is a stepper motor, which turns a fixed angle for each pulse; a common one takes 200 steps per turn (1.8° each). The threaded rod is a lead screw, and drivers that split each step into 16 microsteps make the motion finer and smoother.",
+        "The missed clicks are skipped steps. Most hobby steppers have no position sensor, so the firmware never knows and every later move is shifted; that is why the machine finds a home switch before every job.",
+        "Firmware like Marlin or Grbl therefore plans each move as an acceleration ramp, a cruise and a deceleration ramp, and looks ahead at the next moves so it doesn't stop dead at every corner."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "full step (mm)", "value": 0.04 }, { "label": "1/16 microstep (mm)", "value": 0.0025 }], "lit": ["full step (mm)"], "kicker": "Travel per pulse on an 8 mm lead screw" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E0.33      ; printer: move 10 mm while pushing 0.33 mm of filament"], "lit": [6, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "A skipped step is silent. The machine carries on believing it is somewhere it is not, which is why it finds a home switch before every job." }
+    },
+    {
+      "title": "Extruder, heater and thermistor",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A 3D printer treats the filament as one more axis, E: an extruder stepper pushes plastic into a nozzle heated to around 200 °C while X, Y and Z move. PLA, a common plastic, is usually printed at about 190 to 220 °C.",
+        "The thermometer is a thermistor, a resistor whose resistance changes with temperature. The firmware reads it many times a second and adjusts heater power with a control loop (usually PID, from em4's feedback control).",
+        "It also cuts the power if the temperature stops responding, in case the sensor has fallen off. That safety check is called thermal runaway protection."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fw", "label": "firmware", "col": 1, "row": 1 }, { "id": "heater", "label": "nozzle heater", "col": 3, "row": 0 }, { "id": "therm", "label": "thermistor", "col": 3, "row": 2 }, { "id": "ext", "label": "extruder motor", "col": 1, "row": 3 }, { "id": "nozzle", "label": "nozzle 210 °C", "col": 4, "row": 1 }], "edges": [["fw", "heater", "power"], ["heater", "nozzle"], ["nozzle", "therm"], ["therm", "fw", "temperature"], ["ext", "nozzle", "filament"], ["fw", "ext", "pulses"]], "lit": ["fw", "heater", "therm", "fw>heater", "therm>fw"], "kicker": "The heater loop: measure, adjust, repeat" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E0.33      ; printer: move 10 mm while pushing 0.33 mm of filament"], "lit": [9, 10] }
+    },
+    {
+      "title": "Millimetres become pulses",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Distance per step = screw travel per turn ÷ steps per turn. On a lead screw that moves 8 mm per turn, one full step is 0.04 mm.",
+        "So the firmware turns move 40 mm into 1,000 pulses, or 16,000 pulses with 16 microsteps."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "full steps for 40 mm", "value": 1000 }, { "label": "microsteps for 40 mm", "value": 16000 }], "lit": ["full steps for 40 mm"], "kicker": "Pulses to move 40 mm" } },
+      "math": { "lines": ["one full step = 8 mm ÷ 200 = 0.04 mm", "40 mm ÷ 0.04 mm = 1,000 pulses", "one microstep = 0.04 mm ÷ 16 = 0.0025 mm", "40 mm ÷ 0.0025 mm = 16,000 pulses"] },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E0.33      ; printer: move 10 mm while pushing 0.33 mm of filament"], "lit": [6] }
+    },
+    {
+      "title": "Feed rate, pulse rate and the ramp",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "F600 means 600 mm per minute, which is 10 mm per second. The cut up the side, 30 mm long, takes 3 seconds at cruise.",
+        "With an example acceleration of 500 mm/s², the ramp to 10 mm/s takes t = v ÷ a and covers d = v² ÷ 2a."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ramp up (mm)", "value": 0.1 }, { "label": "cruise (mm)", "value": 29.8 }, { "label": "ramp down (mm)", "value": 0.1 }], "lit": ["ramp up (mm)", "ramp down (mm)"], "kicker": "The 30 mm cut, split into its three parts" } },
+      "math": { "lines": ["F600 = 600 mm/min ÷ 60 = 10 mm/s", "time at cruise: 30 mm ÷ 10 mm/s = 3 s", "pulse rate: 10 mm/s ÷ 0.0025 mm = 4,000 pulses/s", "ramp time: t = 10 ÷ 500 = 0.02 s", "ramp distance: d = 10² ÷ (2 × 500) = 100 ÷ 1,000 = 0.1 mm", "cruise part: 30 − 0.1 − 0.1 = 29.8 mm"] }
+    },
+    {
+      "title": "How much plastic per line?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Plastic in = plastic out. The filament is 1.75 mm across; a printed line 0.4 mm wide and 0.2 mm tall has a cross-section of about 0.08 mm².",
+        "So a 10 mm line needs only about a third of a millimetre of filament, which is why the E value is so small."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "filament area mm²", "value": 2.405 }, { "label": "line area mm²", "value": 0.08 }], "lit": ["line area mm²"], "kicker": "Thick string in, thin line out" } },
+      "math": { "lines": ["filament area = π × (1.75 ÷ 2)² = 3.1416 × 0.7656 ≈ 2.405 mm²", "line area ≈ 0.4 × 0.2 = 0.08 mm²", "plastic for 10 mm of line = 10 × 0.08 = 0.8 mm³", "filament to push: E = 0.8 ÷ 2.405 ≈ 0.33 mm"] },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E0.33      ; printer: move 10 mm while pushing 0.33 mm of filament"], "lit": [10] }
+    },
+    {
+      "title": "Shape to motion",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A drawing becomes directions, and directions become counted clicks. CAD draws the shape, CAM plans the tool paths, G-code lists the moves, and firmware turns each line into stepper pulses, ramped gently like a heavy trolley so no step is skipped, plus a measure-and-adjust loop that keeps a printer's nozzle at its temperature.",
+        "Next you will scale this up from one machine to a whole plant: industrial control with PLCs and SCADA, the computers that run factories, power stations and water works."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cad", "label": "CAD model", "col": 0, "row": 1 }, { "id": "cam", "label": "CAM tool paths", "col": 1, "row": 1 }, { "id": "gc", "label": "G-code file", "col": 2, "row": 1 }, { "id": "fw", "label": "firmware", "col": 3, "row": 1 }, { "id": "drv", "label": "motor drivers", "col": 4, "row": 1 }, { "id": "mot", "label": "stepper motors", "col": 4, "row": 3 }, { "id": "heat", "label": "heaters", "col": 3, "row": 3 }], "edges": [["cad", "cam", "shape"], ["cam", "gc", "paths"], ["gc", "fw", "lines"], ["fw", "drv", "pulses"], ["drv", "mot", "current"], ["fw", "heat", "power"]], "lit": ["cad", "cam", "gc", "fw", "drv", "mot", "heat"], "kicker": "The whole chain" } }
+    }
+  ]
+}

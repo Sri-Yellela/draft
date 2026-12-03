@@ -1,0 +1,124 @@
+{
+  "course": "system-design",
+  "lesson": "object-storage-and-cdns",
+  "depth": "layered",
+  "builds_on": ["system-design/databases-and-indexes", "system-design/caching", "system-design/numbers-worth-knowing"],
+  "steps": [
+    {
+      "title": "Photos glued into the notebook",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a database is a big table of rows, found quickly with an index. Now imagine gluing every photo into that notebook.",
+        "The notebook gets fat and heavy. Copying it for safety takes ages, and every time someone wants a photo, the notebook keeper must fetch it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "a1", "label": "app", "col": 2, "row": 1 }, { "id": "db", "label": "database + photos", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "a1"], ["a1", "db", "images"]], "lit": ["db"], "kicker": "Images in the database" } }
+    },
+    {
+      "title": "A warehouse of labelled boxes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Instead, put each photo in a box in a huge warehouse, and write a label on the box, like photos/123.jpg.",
+        "The notebook now keeps only the label. The warehouse never looks inside a box. It just hands over whichever box you name."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "a1", "label": "app", "col": 2, "row": 1 }, { "id": "db", "label": "notebook: labels", "col": 4, "row": 0, "kind": "store" }, { "id": "s3", "label": "warehouse: boxes", "col": 4, "row": 2, "kind": "store" }], "edges": [["u", "a1"], ["a1", "db", "labels"], ["a1", "s3", "files"]], "lit": ["s3"], "kicker": "Small labels in the notebook, big files in the warehouse" } }
+    },
+    {
+      "title": "A corner shop near you",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The warehouse is on the other side of the world, so every trip is slow. So shops open in every town, near the people.",
+        "The first time someone asks for a box, the shop sends away for it and keeps a copy. Everyone after that gets it from the shelf at once."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "you", "col": 0, "row": 1 }, { "id": "cdn", "label": "shop in your town", "col": 2, "row": 1 }, { "id": "s3", "label": "faraway warehouse", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "cdn", "near"], ["cdn", "s3", "first time only"]], "lit": ["cdn"], "kicker": "First ask: fetch and keep · later asks: off the shelf" } }
+    },
+    {
+      "title": "A new photo gets a new label",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "If you change a photo but keep the same label, the shops keep handing out the old copy from their shelves.",
+        "So a changed photo gets a new label, like photo-123-v2.jpg. No shop has that one yet, so everyone gets the new picture."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["label", "shelf", "gives"], ["v1", "old", "old"], ["v2", "none", "new"]], "lit": [[2, 2]], "kicker": "A new name skips the old copy" } }
+    },
+    {
+      "title": "The real names: objects, buckets and keys",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The warehouse is object storage. Each box is an object, its label is a key, and a group of boxes is a bucket. Amazon S3 opened in March 2006, and most clouds now offer an S3-style store.",
+        "Object storage is cheap, durable and effectively unlimited. S3 is designed for 99.999999999 % durability (eleven nines), because each object is stored redundantly across several devices and sites. The database keeps only the key."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "a1", "label": "app", "col": 2, "row": 1 }, { "id": "db", "label": "database: keys", "col": 4, "row": 0, "kind": "store" }, { "id": "s3", "label": "object store", "col": 4, "row": 2, "kind": "store" }], "edges": [["u", "a1"], ["a1", "db", "keys"], ["a1", "s3", "files"]], "lit": ["s3"], "kicker": "Database keeps the key; the bucket keeps the bytes" } },
+      "code": { "lines": ["upload: PUT bucket/photos/123.jpg", "serve:  https://cdn.example/photos/123.jpg", "cdn edge: cache hit → serve; miss → fetch from origin, keep"], "lit": [1] }
+    },
+    {
+      "title": "CDNs: caches at the edge",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The corner shops are a content delivery network, or CDN. Its shops are edge servers in cities around the world, and the warehouse behind them is the origin. Akamai, founded in 1998, was one of the first.",
+        "A CDN is the caching lesson spread over the map. A request the edge can answer is a cache hit; otherwise it is a miss, and the edge fetches from the origin and keeps the copy for as long as its Cache-Control header allows. A user in Sydney gets the photo from Sydney, not Virginia."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "user in Sydney", "col": 0, "row": 1 }, { "id": "cdn", "label": "CDN edge: Sydney", "col": 2, "row": 1 }, { "id": "s3", "label": "origin: Virginia", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "cdn", "hit"], ["cdn", "s3", "on a miss"]], "lit": ["cdn", "u>cdn"], "kicker": "Hit at the edge, miss goes to the origin" } },
+      "code": { "lines": ["upload: PUT bucket/photos/123.jpg", "serve:  https://cdn.example/photos/123.jpg", "cdn edge: cache hit → serve; miss → fetch from origin, keep"], "lit": [2, 3] }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Images, video, downloads, static websites and backups all live in object storage, usually served through a CDN.",
+        "Versioned file names (photo-123-v2.jpg) let the edge keep a file for a long time without ever serving a stale copy. The underlying idea is locality: the nearest copy wins, because a round trip is bounded by distance and the speed of light."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "img", "label": "images", "col": 0, "row": 0 }, { "id": "vid", "label": "video", "col": 0, "row": 1 }, { "id": "dl", "label": "downloads", "col": 0, "row": 2 }, { "id": "web", "label": "static sites", "col": 0, "row": 3 }, { "id": "cdn", "label": "CDN edge", "col": 2, "row": 1 }, { "id": "s3", "label": "object store", "col": 4, "row": 1, "kind": "store" }, { "id": "bk", "label": "backups", "col": 4, "row": 3 }], "edges": [["img", "cdn"], ["vid", "cdn"], ["dl", "cdn"], ["web", "cdn"], ["cdn", "s3", "origin"], ["bk", "s3"]], "lit": ["s3", "cdn"], "kicker": "Big files that change rarely" } }
+    },
+    {
+      "title": "The speed of light sets the floor",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Light in optical fibre travels at about 200,000 km per second, roughly two thirds of its speed in a vacuum. A request has to go there and back.",
+        "Sydney to northern Virginia is about 15,700 km in a straight line, and real cables are longer. The edge distance below is an example."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "edge in town, ms", "value": 0.5 }, { "label": "origin, Virginia, ms", "value": 157 }], "lit": ["edge in town, ms"], "kicker": "Minimum round trip, before any work" } },
+      "math": { "lines": ["round trip = 2 × distance ÷ speed in fibre", "to Virginia: 2 × 15,700 km ÷ 200,000 km/s = 0.157 s = 157 ms", "to an edge 50 km away: 2 × 50 ÷ 200,000 = 0.0005 s = 0.5 ms", "no faster server can beat the 157 ms; only a nearer copy can"] }
+    },
+    {
+      "title": "Hit rates, bytes and storage per year",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take an example app: 1 billion image views a day, 200 KB each, a 95 % CDN hit rate, 20 ms for a hit and 200 ms for a miss, and 1 million new 2 MB photos a day.",
+        "The hit rate decides both the speed users feel and how much the origin has to send."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "served, TB/day", "value": 200 }, { "label": "from origin, TB/day", "value": 10 }, { "label": "stored, TB/year", "value": 730 }], "lit": ["from origin, TB/day"], "kicker": "95 % of the bytes never leave the edge" } },
+      "math": { "lines": ["bytes served = 1,000,000,000 × 200 KB = 200 TB a day", "from the origin = 5 % × 200 TB = 10 TB a day", "average wait = 0.95 × 20 ms + 0.05 × 200 ms = 19 + 10 = 29 ms", "new storage = 1,000,000 × 2 MB = 2 TB a day; × 365 = 730 TB a year", "database keys = 1,000,000 × 100 bytes = 100 MB a day; × 365 = 36.5 GB a year"] }
+    },
+    {
+      "title": "What eleven nines means",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Eleven nines of durability means a yearly chance of about 1 in 100 billion of losing any one object.",
+        "Amazon puts it this way: store 10 million objects and you can expect to lose one about once every 10,000 years."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["objects", "loss/yr", "1 lost"], ["10⁷", "10⁻⁴", "10⁴ yr"]], "lit": [[1, 2]], "kicker": "10 million objects × 10⁻¹¹" } },
+      "math": { "lines": ["chance of losing one object in a year = 1 − 0.99999999999 = 10⁻¹¹", "expected losses = 10,000,000 × 10⁻¹¹ = 10⁷ × 10⁻¹¹ = 10⁻⁴ objects a year", "years per lost object = 1 ÷ 10⁻⁴ = 10,000 years"] },
+      "callout": { "kicker": "THE CATCH", "text": "Durable is not the same as fresh: a CDN serves whatever copy it kept, so change the file's name when you change the file." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Big files leave the notebook for the warehouse: object storage keeps each file as an object under a key in a bucket, cheaply and with eleven nines of durability, while the database keeps only the key. A CDN is the corner shop in every town: edge servers cache the files near users, a hit costs milliseconds and a miss goes back to the origin. Physics sets the floor, so the nearest copy wins.",
+        "The CDN copies files so they are near and safe. Next comes replication: keeping copies of the database itself, and what happens when a copy falls behind."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "cdn", "label": "CDN edge", "col": 2, "row": 2 }, { "id": "a1", "label": "app", "col": 2, "row": 0 }, { "id": "db", "label": "database: next", "col": 4, "row": 0, "kind": "store" }, { "id": "s3", "label": "object store", "col": 4, "row": 2, "kind": "store" }], "edges": [["u", "cdn", "files"], ["u", "a1", "pages"], ["a1", "db", "keys"], ["cdn", "s3", "on a miss"]], "lit": ["cdn", "s3"], "kicker": "Files from the edge; copies of the database come next" } }
+    }
+  ]
+}

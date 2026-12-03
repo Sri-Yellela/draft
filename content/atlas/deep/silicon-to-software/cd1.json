@@ -1,0 +1,145 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "cd1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/a1", "silicon-to-software/s7"],
+  "steps": [
+    {
+      "title": "One cook, or a whole kitchen",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a small chip reads its list one line at a time, like one cook following a recipe. First chop, then stir, then bake.",
+        "Now picture a kitchen with twenty cooks. Each one does a single job, and they all work at the same moment. A circuit is that kitchen."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "a", "col": 0, "row": 0 }, { "id": "b", "label": "b", "col": 0, "row": 2 }, { "id": "and", "label": "AND", "col": 2, "row": 1 }, { "id": "or", "label": "OR", "col": 2, "row": 3 }, { "id": "y", "label": "y", "col": 4, "row": 1 }, { "id": "z", "label": "z", "col": 4, "row": 3 }], "edges": [["a", "and"], ["b", "and"], ["b", "or"], ["and", "y"], ["or", "z"]], "lit": ["and", "or"], "kicker": "Both gates work at once" } }
+    },
+    {
+      "title": "A plan, not a to-do list",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A Lego plan does not say what to do first. It shows which pieces join which, and the finished model just is that way.",
+        "You can write a circuit down like that. You list the wires and say what joins them. The writing describes a machine instead of giving orders."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "button", "col": 0, "row": 1 }, { "id": "w", "label": "wire", "col": 2, "row": 1 }, { "id": "led", "label": "light", "col": 4, "row": 1 }], "edges": [["in", "w", "joins"], ["w", "led", "joins"]], "lit": ["w"], "kicker": "Say what is connected, not what to do" } }
+    },
+    {
+      "title": "Everyone moves on the drumbeat",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some parts need to remember things, like a counter that goes 1, 2, 3. They need a signal saying when to change.",
+        "So a drummer keeps a steady beat. On each beat, every counter in the whole kitchen moves forward together, all at once."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["beat 1", "beat 2", "beat 3", "beat 4", "beat 5"], "lit": [2], "pointers": { "counter = 3": 2 }, "kicker": "On every beat, everything updates together" } }
+    },
+    {
+      "title": "A card that gives the answer",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Instead of building a gate, you could use a little answer card. For every pair of inputs, the card already has the answer written down.",
+        "Write the answers for AND, and the card behaves like AND. Rub them out and write OR's answers, and the very same card is now OR."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["a", "b", "answer"], ["0", "0", "0"], ["0", "1", "0"], ["1", "0", "0"], ["1", "1", "1"]], "lit": [[4, 2]], "kicker": "This card's answers make it act like AND" } }
+    },
+    {
+      "title": "A pegboard you can re-plug",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now picture a big board covered in thousands of answer cards, with little plugs between them. Wires run along rows and columns.",
+        "Plug the right cards together and you have built any machine you like. Tomorrow, pull the plugs and build a different one on the same board."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["card", "+", "card", "+", "card"], ["+", " ", "+", " ", "+"], ["card", "+", "card", "+", "card"], ["+", " ", "+", " ", "+"], ["card", "+", "card", "+", "card"]], "lit": [[0, 0], [0, 1], [0, 2], [1, 2], [2, 2]], "kicker": "Cards (blocks) joined by plugs you can change" } }
+    },
+    {
+      "title": "Verilog and VHDL: wires and clock ticks",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The plan-not-a-list writing is a hardware description language (HDL). Verilog was created at Gateway Design Automation in 1984 and became IEEE standard 1364 in 1995; VHDL grew from a US Department of Defense programme and became IEEE standard 1076 in 1987.",
+        "\"assign led = count[24];\" is not run once: it is a wire, so led always equals the top bit of count. \"always @(posedge clk)\" means on every rising edge of the clock, the drumbeat, update these registers, all at the same instant."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["c24", "c23", "c22", "…", "c2", "c1", "c0"], "lit": [0], "pointers": { "led": 0 }, "kicker": "The top bit drives the LED" } },
+      "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "The FPGA: lookup tables and programmable wiring",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The pegboard is an FPGA, a field-programmable gate array; the first commercial one was the Xilinx XC2064 in 1985. It is a grid of thousands of small logic blocks plus a mesh of wires with programmable switches between them.",
+        "Each answer card is a lookup table (LUT): a tiny memory whose address is the inputs and whose stored bits are the outputs. A 4-input LUT's 16 bits can act as any 4-input logic function, and a flip-flop beside it stores one bit per clock tick."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["a", "b", "stored bit"], ["0", "0", "0"], ["0", "1", "0"], ["1", "0", "0"], ["1", "1", "1"]], "lit": [[4, 2]], "kicker": "A 2-input LUT set up as AND" } },
+      "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [2, 4] }
+    },
+    {
+      "title": "From Verilog to a bitstream",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A synthesis tool turns the Verilog into LUTs and flip-flops, then place-and-route picks which blocks to use and which switches to close: which cards, which plugs.",
+        "The result is a bitstream file, loaded into the FPGA's configuration memory, usually each time it powers up. Change the code, rebuild, reload: new hardware in minutes."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Verilog", "synthesis", "LUTs + flip-flops", "place and route", "bitstream", "FPGA"], "lit": [1, 3, 4], "kicker": "Code becomes wiring" } },
+      "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [1, 2, 3, 4, 5, 6] },
+      "callout": { "kicker": "THE CATCH", "text": "Not all Verilog becomes hardware: a loop is unrolled into copies of circuitry, and a delay like #10 only means something in simulation." }
+    },
+    {
+      "title": "Flexible but not free",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The programmable switches cost speed, power and area. A 2007 study by Ian Kuon and Jonathan Rose measured a design on an FPGA at about 35 times the area, 3 to 4 times slower and about 14 times the dynamic power of the same design on a custom chip (an ASIC).",
+        "So companies pick FPGAs for prototypes, small volumes, and jobs whose rules keep changing, such as telecom gear, test equipment and low-latency trading. Once a design ships in millions and is settled, an ASIC is cheaper."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "how many, how settled?", "col": 2, "row": 0 }, { "id": "f", "label": "FPGA: reprogram", "col": 0, "row": 2 }, { "id": "s", "label": "ASIC: fast, fixed", "col": 4, "row": 2 }], "edges": [["q", "f", "few or changing"], ["q", "s", "millions, fixed"]], "lit": ["q>f"], "kicker": "Choosing the silicon" } }
+    },
+    {
+      "title": "Why the LED blinks every third of a second",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The counter adds 1 on every tick of a 50 MHz clock. Bit 24 is worth 2²⁴, so it flips once every 2²⁴ ticks.",
+        "That is about a third of a second on, a third off: a blink roughly every two thirds of a second, from six lines of Verilog."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "bit 22 (s)", "value": 0.084 }, { "label": "bit 23 (s)", "value": 0.168 }, { "label": "bit 24 (s)", "value": 0.336 }], "lit": ["bit 24 (s)"], "kicker": "Each higher bit flips half as often" } },
+      "math": { "lines": ["clock = 50 MHz = 50,000,000 ticks per second", "bit 24 flips every 2²⁴ = 16,777,216 ticks", "16,777,216 ÷ 50,000,000 ≈ 0.336 s on, then 0.336 s off", "one full blink ≈ 2 × 0.336 ≈ 0.67 s", "a 25-bit counter counts 2²⁵ = 33,554,432 states before it wraps"] }
+    },
+    {
+      "title": "How many gates can one LUT be?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A LUT with k inputs has 2ᵏ rows, one stored bit per row. Each row can hold 0 or 1, so the number of different logic functions is 2 to the power 2ᵏ.",
+        "A 2-input LUT can be any of 16 functions: AND, OR, XOR and 13 more. A 4-input LUT can be any of 65,536."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 input", "value": 4 }, { "label": "2 inputs", "value": 16 }, { "label": "3 inputs", "value": 256 }], "lit": ["2 inputs"], "kicker": "Functions a k-input LUT can be: 2^(2ᵏ)" } },
+      "math": { "lines": ["rows (stored bits) = 2ᵏ", "functions = 2^(2ᵏ)", "k = 2: 2² = 4 bits → 2⁴ = 16 functions", "k = 4: 2⁴ = 16 bits → 2¹⁶ = 65,536 functions", "k = 6: 2⁶ = 64 bits of memory per LUT"] }
+    },
+    {
+      "title": "When the custom chip wins",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An ASIC has a big one-time cost (design, masks) but a low price per chip. An FPGA has no factory cost but a higher price per chip.",
+        "With example numbers, a 5 million dollar ASIC start-up cost, 5 dollars per ASIC and 50 dollars per FPGA, the ASIC wins beyond about 111,000 chips."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "10k: FPGA ($M)", "value": 0.5 }, { "label": "10k: ASIC ($M)", "value": 5.05 }, { "label": "1M: FPGA ($M)", "value": 50 }, { "label": "1M: ASIC ($M)", "value": 10 }], "lit": ["10k: FPGA ($M)", "1M: ASIC ($M)"], "kicker": "Few chips: FPGA · millions: ASIC (example costs)" } },
+      "math": { "lines": ["FPGA total = 50 × N    ASIC total = 5,000,000 + 5 × N", "equal when 50N = 5,000,000 + 5N → 45N = 5,000,000", "N = 5,000,000 ÷ 45 ≈ 111,111 chips", "N = 10,000: FPGA $500,000 vs ASIC $5,050,000 → FPGA", "N = 1,000,000: FPGA $50,000,000 vs ASIC $10,000,000 → ASIC"] }
+    },
+    {
+      "title": "Describe it, then wire it",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A circuit is a kitchen where every cook works at once, so we write it as a plan, not a list: Verilog or VHDL describe wires that always hold their value and registers that update together on the clock's drumbeat. An FPGA is the re-pluggable pegboard: lookup tables are its answer cards (a k-input LUT can be any of 2^(2ᵏ) functions), and the bitstream sets its plugs. It beats a custom chip when volumes are low or the design keeps changing.",
+        "Next you will follow the other road: how the same Verilog becomes a custom chip, an ASIC, through synthesis, layout, verification and tapeout."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Verilog", "synthesis", "LUTs + flip-flops", "place and route", "bitstream", "FPGA", "next: ASIC"], "lit": [0, 5, 6], "kicker": "Code to reprogrammable silicon, then to custom silicon" } }
+    }
+  ]
+}

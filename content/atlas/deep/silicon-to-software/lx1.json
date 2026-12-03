@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "lx1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/o1", "silicon-to-software/o2"],
+  "steps": [
+    {
+      "title": "A school with a head office",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a computer runs many programs at once and keeps files in folders. Now meet the boss program that runs all of that.",
+        "Think of a big school. The head office decides who gets which room, which bell rings, and who may open which cupboard.",
+        "Pupils never move the furniture themselves. They ask the office, and the office does it for them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kid", "label": "pupil", "col": 0, "row": 1 }, { "id": "desk", "label": "front desk", "col": 2, "row": 1 }, { "id": "office", "label": "head office", "col": 4, "row": 1 }, { "id": "rooms", "label": "rooms and bells", "col": 4, "row": 3 }], "edges": [["kid", "desk", "asks"], ["desk", "office", "passes it on"], ["office", "rooms", "controls"]], "lit": ["office"], "kicker": "Everyone asks the office" } }
+    },
+    {
+      "title": "The front desk and the starter box",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You talk to the front desk, not the head office. You write a short request, and the desk hands it on and shows you the answer.",
+        "A new school also arrives as a ready-made box: the office, the desk, books and a catalogue. The catalogue lets you order more books, and anything they need comes too."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "box", "label": "starter box", "col": 2, "row": 0 }, { "id": "office", "label": "head office", "col": 0, "row": 2 }, { "id": "desk", "label": "front desk", "col": 2, "row": 2 }, { "id": "cat", "label": "order catalogue", "col": 4, "row": 2 }], "edges": [["box", "office"], ["box", "desk"], ["box", "cat"]], "lit": ["box", "cat"], "kicker": "One box holds the whole kit" } }
+    },
+    {
+      "title": "Lockers with three kinds of key",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Every locker has an owner and belongs to one class. A sign on it says what each kind of person may do.",
+        "The owner may look inside and change things. Classmates may only look. Everyone else may do nothing at all.",
+        "The caretaker has a master key that opens every locker. That is powerful, so you borrow it for one job and hand it back."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["who", "look", "change", "use"], ["owner", "yes", "yes", "no"], ["class", "yes", "no", "no"], ["others", "no", "no", "no"]], "lit": [[1, 1], [1, 2], [2, 1]], "kicker": "Owner, class, everyone else" } }
+    },
+    {
+      "title": "Every helper was started by someone",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In the morning the caretaker arrives first and unlocks the school. Then the caretaker calls in the cook, the gatekeeper and the cleaner.",
+        "Each helper wears a numbered badge and may call in helpers of their own. If the cook goes home sick, the caretaker calls the cook back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ct", "label": "caretaker · 1", "col": 2, "row": 0 }, { "id": "cook", "label": "cook", "col": 0, "row": 1 }, { "id": "gate", "label": "gatekeeper", "col": 2, "row": 1 }, { "id": "clean", "label": "cleaner", "col": 4, "row": 1 }, { "id": "help", "label": "kitchen helper", "col": 0, "row": 2 }], "edges": [["ct", "cook"], ["ct", "gate"], ["ct", "clean"], ["cook", "help"]], "lit": ["ct", "ct>cook"], "kicker": "A family tree of helpers" } }
+    },
+    {
+      "title": "One letterbox shape, a translator behind each",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine every machine in school had the same letterbox: the printer, the heater, even the clock. You post or read notes the same way.",
+        "Behind each letterbox sits a translator who speaks that one machine's language. A careless translator can break the whole building, so only trusted ones get hired."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your note", "col": 0, "row": 1 }, { "id": "b1", "label": "printer box", "col": 2, "row": 0 }, { "id": "b2", "label": "clock box", "col": 2, "row": 2 }, { "id": "t1", "label": "printer translator", "col": 4, "row": 0 }, { "id": "t2", "label": "clock translator", "col": 4, "row": 2 }], "edges": [["you", "b1", "post"], ["you", "b2", "read"], ["b1", "t1"], ["b2", "t2"]], "lit": ["b1", "b2"], "kicker": "Same letterbox, different machine" } }
+    },
+    {
+      "title": "Kernel, shell, distribution, package manager",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The head office is the kernel. Linux strictly means the kernel: the core program that runs processes, memory, files and hardware. Linus Torvalds announced it in 1991, and it now runs servers, Android phones, routers, TVs and every one of the world's top 500 supercomputers.",
+        "The front desk is the shell, such as bash: an ordinary program that reads your typed commands and asks the kernel through system calls. The starter box is a distribution, like Ubuntu, Debian or Fedora, which bundles the kernel with tools, settings and a package manager (apt, dnf). The catalogue is that package manager: it installs software and everything it depends on from trusted online collections."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 2, "row": 0 }, { "id": "sh", "label": "shell (bash)", "col": 2, "row": 1 }, { "id": "pm", "label": "apt / dnf", "col": 0, "row": 1 }, { "id": "k", "label": "Linux kernel", "col": 2, "row": 2 }, { "id": "hw", "label": "hardware", "col": 2, "row": 3 }, { "id": "drv", "label": "drivers", "col": 4, "row": 2 }], "edges": [["you", "sh", "types"], ["sh", "k", "syscalls"], ["pm", "k"], ["k", "hw"], ["drv", "hw"]], "lit": ["k", "sh", "pm"], "kicker": "Kernel, shell, tools" } },
+      "code": { "lines": ["$ sudo apt install nginx      # the package manager", "$ ls -l notes.txt             # -rw-r----- ana staff", "$ chmod g+w notes.txt         # let the group write", "$ systemctl status nginx      # a service systemd runs", "$ cat /proc/cpuinfo           # a file made by the kernel", "$ lsmod                       # loaded kernel modules"], "lit": [1] }
+    },
+    {
+      "title": "Users, permissions, processes and systemd",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The locker sign is a file's permissions. Every file has an owner, a group and three sets: owner, group and everyone else. Each set says r (read), w (write) and x (run, or enter a folder). -rw-r----- means the owner reads and writes, the group reads, and others get nothing.",
+        "The master key is the root user, who skips these checks entirely; that is why you use sudo for one command rather than staying logged in as root.",
+        "The badge is a process ID (PID), and every process has a parent that started it. The caretaker is PID 1, usually systemd, which starts services at boot, logs what they print and restarts them if they crash. ps lists processes; kill sends one a signal, such as a polite request to stop."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sd", "label": "systemd · 1", "col": 2, "row": 0 }, { "id": "ssh", "label": "sshd", "col": 0, "row": 1 }, { "id": "web", "label": "nginx", "col": 2, "row": 1 }, { "id": "log", "label": "journald", "col": 4, "row": 1 }, { "id": "bash", "label": "bash", "col": 0, "row": 2 }, { "id": "w1", "label": "nginx worker", "col": 2, "row": 2 }, { "id": "ps", "label": "ps", "col": 0, "row": 3 }], "edges": [["sd", "ssh"], ["sd", "web"], ["sd", "log"], ["ssh", "bash"], ["web", "w1"], ["bash", "ps"]], "lit": ["sd", "sd>web", "web"], "kicker": "Every process has a parent" } },
+      "code": { "lines": ["$ sudo apt install nginx      # the package manager", "$ ls -l notes.txt             # -rw-r----- ana staff", "$ chmod g+w notes.txt         # let the group write", "$ systemctl status nginx      # a service systemd runs", "$ cat /proc/cpuinfo           # a file made by the kernel", "$ lsmod                       # loaded kernel modules"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Everything is a file, and drivers behind it",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The shared letterbox is the file interface. Linux presents devices and kernel information as files: a disk appears as /dev/sda, and /proc/cpuinfo is text the kernel writes on the spot when you read it. The same tools (cat, read, write) work on all of them.",
+        "The translator is a device driver: kernel code that knows how to talk to one kind of hardware and presents it through these standard interfaces. Many drivers are kernel modules, loaded and unloaded while the system runs (lsmod lists them)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "prog", "label": "cat, cp, your code", "col": 0, "row": 1 }, { "id": "dev", "label": "/dev/sda", "col": 2, "row": 0 }, { "id": "proc", "label": "/proc/cpuinfo", "col": 2, "row": 2 }, { "id": "drv", "label": "disk driver", "col": 4, "row": 0 }, { "id": "k", "label": "kernel", "col": 4, "row": 2 }], "edges": [["prog", "dev", "read"], ["prog", "proc", "read"], ["dev", "drv"], ["proc", "k"]], "lit": ["dev", "proc", "drv"], "kicker": "One interface for very different things" } },
+      "code": { "lines": ["$ sudo apt install nginx      # the package manager", "$ ls -l notes.txt             # -rw-r----- ana staff", "$ chmod g+w notes.txt         # let the group write", "$ systemctl status nginx      # a service systemd runs", "$ cat /proc/cpuinfo           # a file made by the kernel", "$ lsmod                       # loaded kernel modules"], "lit": [5, 6] },
+      "callout": { "kicker": "THE CATCH", "text": "A driver or module runs inside the kernel with complete access to the machine. A program's crash is contained by the kernel, but a bug in kernel code has nothing underneath to contain it: it can freeze or crash the whole system (a kernel panic). That is why distributions are careful which modules they ship, and why loading one needs root." }
+    },
+    {
+      "title": "Permissions are nine bits",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each of r, w and x is a yes-or-no switch, so one set is 3 bits and the three sets are 9 bits: 2⁹ = 512 possible settings.",
+        "Give the bits place values r = 4, w = 2, x = 1 and add them per set. Each set becomes one digit from 0 to 7, which is why chmod takes numbers like 640 or 755."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["set", "r", "w", "x", "sum"], ["owner", "4", "2", "0", "6"], ["group", "4", "0", "0", "4"], ["other", "0", "0", "0", "0"]], "lit": [[1, 4], [2, 4], [3, 4]], "kicker": "rw- r-- --- = 640" } },
+      "math": { "lines": ["r = 4, w = 2, x = 1", "-rw-r-----: owner rw- = 4 + 2 + 0 = 6", "            group r-- = 4 + 0 + 0 = 4", "            other --- = 0 + 0 + 0 = 0   → 640", "chmod g+w: group rw- = 4 + 2 = 6        → 660", "rwxr-xr-x: 4+2+1 = 7, 4+0+1 = 5, 5     → 755", "all settings: 2³ × 2³ × 2³ = 2⁹ = 512"] }
+    },
+    {
+      "title": "How many badges? Counting PIDs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The kernel hands out PIDs counting upward and wraps around when it reaches a limit, reusing numbers of processes that have ended.",
+        "The kernel's built-in default limit is 32,768, which is 2¹⁵. Many systems raise it (systemd commonly sets 4,194,304 = 2²² on 64-bit machines), so a busy server never runs short."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2¹⁰", "value": 1024 }, { "label": "2¹⁵ default", "value": 32768 }], "lit": ["2¹⁵ default"], "kicker": "The default PID limit is 2¹⁵" } },
+      "math": { "lines": ["2¹⁵ = 2¹⁰ × 2⁵ = 1,024 × 32 = 32,768", "2²² = 2¹⁰ × 2¹⁰ × 2² = 1,024 × 1,024 × 4 = 4,194,304", "4,194,304 ÷ 32,768 = 128 × as many PIDs"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The head office is the kernel, which runs the machine; the front desk is the shell, which runs your commands; the starter box is a distribution, with a package manager as its catalogue. Locker signs are permissions (read, write, run for owner, group and others, nine bits written like 640), the caretaker is systemd as PID 1 starting and watching services, and the translators are device drivers that expose hardware as files, often as kernel modules.",
+        "Next you will see how one machine can pretend to be many: virtual machines, containers and the cloud, all built on top of kernels like this one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 0 }, { "id": "sh", "label": "shell", "col": 1, "row": 0 }, { "id": "k", "label": "kernel", "col": 2, "row": 1 }, { "id": "drv", "label": "drivers as files", "col": 2, "row": 3 }, { "id": "sd", "label": "systemd · PID 1", "col": 0, "row": 2 }, { "id": "next", "label": "next: VMs, containers", "col": 4, "row": 1 }], "edges": [["you", "sh"], ["sh", "k"], ["k", "drv"], ["k", "sd"], ["k", "next"]], "lit": ["next"], "kicker": "From your typing down to the hardware" } }
+    }
+  ]
+}

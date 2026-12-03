@@ -1,0 +1,123 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "memory-and-pointers",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/c2", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "A street of numbered boxes",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an array jumps straight to locker 4. It can do that because every place in a computer's memory has a number.",
+        "Picture a very long street of tiny boxes. Each box holds one small thing, and each box has a house number painted on it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["100", "101", "102", "103", "104", "105", "106", "107"], "lit": [4], "pointers": { "box 104": 4 }, "kicker": "Every box has a house number" } }
+    },
+    {
+      "title": "Carry the address, not the toys",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Your toys fill a big storage unit. You cannot carry the whole unit to school.",
+        "So you write the unit's number on a slip of paper. The slip is tiny, but it tells anyone exactly where your toys are."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "slip", "label": "slip: unit 104", "col": 0, "row": 1 }, { "id": "unit", "label": "unit 104: toys", "col": 3, "row": 1 }], "edges": [["slip", "unit", "points at"]], "lit": ["slip"], "kicker": "A small slip leads to a big thing" } }
+    },
+    {
+      "title": "Two slips, one unit",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "You copy the slip and give it to a friend. Now there are two slips, but still only one storage unit.",
+        "Your friend goes there and adds a box. When you visit, you find the new box too, because you share one unit, not two."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4], "lit": [3], "pointers": { "a, b": 0 }, "kicker": "Two slips (a and b), one unit; b added 4" } }
+    },
+    {
+      "title": "Your own unit means moving the boxes",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "If you want your friend to have their own toys, a copied slip is not enough. You rent a second unit and put copies of every box inside.",
+        "Now your friend can add or remove boxes, and your unit stays exactly as it was. That takes more work and more space."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "your slip", "col": 0, "row": 0 }, { "id": "u1", "label": "unit 104: 1 2 3 4", "col": 3, "row": 0 }, { "id": "c", "label": "friend's slip", "col": 0, "row": 2 }, { "id": "u2", "label": "unit 220: 1 2 3 4", "col": 3, "row": 2 }], "edges": [["a", "u1"], ["c", "u2"], ["u1", "u2", "copy each box"]], "lit": ["u2"], "kicker": "A real copy: two units" } }
+    },
+    {
+      "title": "A treasure hunt of slips",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In a treasure hunt, each clue says where the next clue is hidden. The clues can be anywhere, as long as each one points onward.",
+        "That is how the hand-holding chain from the last lesson really works: every link is a slip saying where the next one lives."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "clue at 310", "col": 0, "row": 1 }, { "id": "n2", "label": "clue at 140", "col": 1, "row": 0 }, { "id": "n3", "label": "clue at 512", "col": 2, "row": 2 }, { "id": "n4", "label": "treasure at 207", "col": 4, "row": 1 }], "edges": [["n1", "n2", "next"], ["n2", "n3", "next"], ["n3", "n4", "next"]], "lit": ["n4"], "kicker": "Each clue points at the next" } }
+    },
+    {
+      "title": "The real names: addresses and pointers",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The numbered boxes are memory, and the house numbers are addresses: on almost every modern machine each address names one byte. The slip is a pointer (or a reference): a value that holds an address.",
+        "A variable that holds a list really holds where the list lives. In Python, b = a copies the address, not the list, so a and b are two names for one object; b.append(4) changes what a sees too."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4], "lit": [3], "pointers": { "a, b": 0 }, "kicker": "b.append(4): a sees 4" } },
+      "code": { "lines": ["a = [1, 2, 3]", "b = a            # b points at the same list", "b.append(4)      # a sees it too", "c = copy(a)      # a new list"], "lit": [2, 3] }
+    },
+    {
+      "title": "Copy when you mean a copy",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "To get an independent list, copy its contents: c = copy(a) builds a new list, the second storage unit. Accidental sharing is a classic bug: changing one 'copy' changes the other.",
+        "A plain copy is shallow: it copies the slips inside the list, so any nested list is still shared. A deep copy follows every pointer and copies what it finds."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4], "lit": [], "pointers": { "c": 0 }, "kicker": "c is a separate list" } },
+      "code": { "lines": ["a = [1, 2, 3]", "b = a            # b points at the same list", "b.append(4)      # a sees it too", "c = copy(a)      # a new list"], "lit": [4] }
+    },
+    {
+      "title": "Where pointers are used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Linked lists, trees and graphs are nodes holding pointers to nodes: the treasure hunt. Passing big data by pointer avoids copying it.",
+        "Garbage collectors follow pointers from the program's variables to find what is still in use, and free the rest; John McCarthy's Lisp introduced automatic garbage collection around 1960. A pointer to nothing is null, which Tony Hoare added to ALGOL W in 1965 and later called his \"billion-dollar mistake\"."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "variables", "col": 0, "row": 1 }, { "id": "x", "label": "list: in use", "col": 2, "row": 0 }, { "id": "y", "label": "node: in use", "col": 4, "row": 0 }, { "id": "z", "label": "old list: no pointer", "col": 2, "row": 2 }], "edges": [["root", "x", "points"], ["x", "y", "points"]], "lit": ["x", "y"], "kicker": "Reachable stays; unreachable is freed" } }
+    },
+    {
+      "title": "Why an array jumps in one step",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An array's items sit side by side, so item i lives at the start address plus i times the size of one item. One multiply and one add, whatever i is: that is the O(1) read.",
+        "A linked list has no such formula: to reach node i you follow i pointers, one hop each, which is O(n)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["item", "0", "1", "2", "3"], ["addr", "1000", "1008", "1016", "1024"]], "lit": [[1, 4]], "kicker": "8-byte items starting at 1000" } },
+      "math": { "lines": ["address(i) = start + i × size", "start = 1000, size = 8 bytes", "item 3 → 1000 + 3 × 8 = 1000 + 24 = 1024", "item 500 → 1000 + 500 × 8 = 1000 + 4,000 = 5,000", "list node 500 → 500 pointer hops"] }
+    },
+    {
+      "title": "A slip versus the whole unit",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "On a 64-bit machine a pointer is 8 bytes. Passing a million-number list by pointer moves 8 bytes; copying it moves 8 million.",
+        "Pointers cost space too: a linked-list node holds its value and a next pointer, so it is at least twice the size of an array slot."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pointer", "value": 8 }, { "label": "array slot", "value": 8 }, { "label": "list node", "value": 16 }], "lit": ["pointer"], "kicker": "Bytes, for 8-byte numbers" } },
+      "math": { "lines": ["list of 1,000,000 numbers × 8 bytes = 8,000,000 bytes ≈ 8 MB", "pointer = 64 bits ÷ 8 = 8 bytes", "8,000,000 ÷ 8 = 1,000,000 × less to move", "list node = 8 (value) + 8 (next) = 16 bytes", "1,000,000 nodes = 16,000,000 bytes ≈ 16 MB, double the array"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Memory is a street of numbered boxes; the house number is an address, and a slip carrying it is a pointer. Two slips to one storage unit are two references to one object, so a change through one shows through the other; a real copy means a second unit. Arrays work out an address in one step, while linked lists, trees and graphs follow pointers like a treasure hunt.",
+        "Next comes recursion: a function that calls a smaller copy of itself, with each waiting call kept in memory on the call stack."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mem", "label": "memory: addresses", "col": 0, "row": 1 }, { "id": "ptr", "label": "pointer: an address", "col": 1, "row": 0 }, { "id": "share", "label": "b = a: shared", "col": 2, "row": 0 }, { "id": "copy", "label": "copy(a): two", "col": 2, "row": 2 }, { "id": "next", "label": "next: recursion", "col": 4, "row": 1 }], "edges": [["mem", "ptr"], ["ptr", "share"], ["ptr", "copy"], ["share", "next"], ["copy", "next"]], "lit": ["next"], "kicker": "References share one object, copies make two" } },
+      "code": { "lines": ["a = [1, 2, 3]", "b = a            # b points at the same list", "b.append(4)      # a sees it too", "c = copy(a)      # a new list"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

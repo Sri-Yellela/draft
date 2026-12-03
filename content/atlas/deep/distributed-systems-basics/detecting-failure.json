@@ -1,0 +1,113 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "detecting-failure",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/timeouts-and-retries", "distributed-systems-basics/clocks-lie"],
+  "steps": [
+    {
+      "title": "A friend stops answering",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a message can be slow or lost, and that clocks cannot be trusted. Now imagine texting a friend who suddenly goes quiet.",
+        "Maybe their phone broke. Maybe they are busy for a minute. Maybe their signal dropped. From your side, all three look exactly the same: silence."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "f", "label": "friend: quiet", "col": 4, "row": 1 }, { "id": "x", "label": "broken? busy? no signal?", "col": 2, "row": 3 }], "edges": [["you", "f", "hello?"]], "lit": ["f"], "kicker": "Silence has three possible reasons" } }
+    },
+    {
+      "title": "Agree to check in",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "So you make a deal. Every second, your friend sends a tiny message that just says: I am still here.",
+        "Now you do not have to ask. You only listen. While the little messages keep arriving, you know your friend is fine."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["here", "here", "here", "here", "here"], "lit": [4], "kicker": "One small 'I am here' every second" } }
+    },
+    {
+      "title": "How long before you worry?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "One missing message might just be lost on the way. Five missing in a row is more worrying.",
+        "So you pick a waiting limit, say five seconds. If nothing arrives for that long, you stop counting on that friend and ask someone else to help."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["here", "here", "—", "—", "—", "—", "—"], "lit": [2, 3, 4, 5, 6], "kicker": "Five quiet seconds: now we worry" } }
+    },
+    {
+      "title": "Worry is only a guess",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Wait too briefly and you give up on a friend who was only busy. They come back, and now two people are doing the same job.",
+        "Wait too long and the job sits undone. No waiting limit is perfect, so you plan for guessing wrong."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "short wait", "value": 2 }, { "label": "long wait", "value": 30 }], "lit": ["short wait"], "kicker": "Short: false alarms · long: slow to react" } }
+    },
+    {
+      "title": "Heartbeats and suspicion",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The 'I am here' message is a heartbeat. A failure detector, often a monitor node, collects heartbeats and marks a node suspect when none arrives within a timeout.",
+        "Suspect is not dead. The silent node may have crashed, may be paused (a long garbage-collection pause can freeze a process for seconds), or may be healthy but cut off by the network."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "node 1", "col": 0, "row": 1 }, { "id": "n2", "label": "node 2 (monitor)", "col": 2, "row": 0 }, { "id": "n3", "label": "node 3: suspect", "col": 4, "row": 1 }], "edges": [["n1", "n2", "♥"], ["n3", "n2", "no ♥ for 5 s"]], "lit": ["n2", "n3"], "kicker": "The monitor collects heartbeats" } },
+      "code": { "lines": ["every node: send heartbeat every 1 s", "monitor: no heartbeat for 5 s → suspect", "suspect ≠ dead: it may be slow or cut off"], "lit": [1, 2] }
+    },
+    {
+      "title": "Why the guess can never be certain",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "In an asynchronous network, where messages have no upper bound on delay, a crashed node and a very slow one cannot be told apart. Fischer, Lynch and Paterson proved in 1985 that consensus then cannot be guaranteed with even one crash.",
+        "So real failure detectors are always approximate. A node wrongly declared dead may return while its work was handed to someone else, and systems guard against that (the next lessons show how)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "m", "label": "monitor", "col": 0, "row": 1 }, { "id": "a", "label": "crashed node", "col": 4, "row": 0 }, { "id": "b", "label": "very slow node", "col": 4, "row": 2 }], "edges": [["a", "m", "silence"], ["b", "m", "silence"]], "lit": ["a", "b"], "kicker": "Same silence, different truth" } },
+      "code": { "lines": ["every node: send heartbeat every 1 s", "monitor: no heartbeat for 5 s → suspect", "suspect ≠ dead: it may be slow or cut off"], "lit": [3] },
+      "callout": { "kicker": "THE CATCH", "text": "A timeout is a guess. Pick one, and design for the times it is wrong." }
+    },
+    {
+      "title": "Where heartbeats run",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Kubernetes liveness probes check a container on a timer and restart it after repeated failures. Load balancers run health checks and stop sending traffic to a server that fails them.",
+        "Leader election uses heartbeats too: followers start an election when the leader's heartbeats stop. Cassandra and Akka use the phi accrual detector (Hayashibara and others, 2004), which scores how unusual the silence is instead of using a fixed cut-off."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "k", "label": "Kubernetes probe", "col": 0, "row": 0 }, { "id": "lb", "label": "load balancer check", "col": 2, "row": 0 }, { "id": "le", "label": "leader election", "col": 4, "row": 0 }, { "id": "hb", "label": "heartbeat + timeout", "col": 2, "row": 2 }], "edges": [["hb", "k"], ["hb", "lb"], ["hb", "le"]], "lit": ["hb"], "kicker": "One idea, many users" } }
+    },
+    {
+      "title": "How fast, and how often wrong",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Detection time is roughly the timeout plus up to one check interval. A Kubernetes liveness probe defaults to every 10 seconds with 3 failures allowed.",
+        "For false alarms, take an example: each heartbeat is lost with probability 1%, independently. The detector fires only if every heartbeat in the window is lost."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 missed", "value": 2 }, { "label": "2 missed", "value": 4 }, { "label": "5 missed", "value": 10 }], "lit": ["5 missed"], "kicker": "Odds of a false alarm: 1 in 10ⁿ (n shown)" } },
+      "math": { "lines": ["heartbeat 1 s, timeout 5 s → detect in about 5–6 s", "Kubernetes default: 10 s × 3 failures = about 30 s", "loss 1% = 0.01 per heartbeat (example)", "1 missed: 0.01 = 1 in 100", "2 in a row: 0.01² = 0.0001 = 1 in 10,000", "5 in a row: 0.01⁵ = 10⁻¹⁰ = 1 in 10 billion"] }
+    },
+    {
+      "title": "Counting a whole cluster",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Small odds add up over many checks. A cluster of 100 nodes, each checked once a second, makes 8.64 million checks a day.",
+        "Sending cost grows too: if every node heartbeats every other node, the count grows with n²."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["window", "odds", "a day"], ["2 s", "10⁻⁴", "864"], ["5 s", "10⁻¹⁰", "0.0009"]], "lit": [[1, 2]], "kicker": "False alarms a day, 100 nodes, 1% loss" } },
+      "math": { "lines": ["checks a day: 100 × 86,400 = 8,640,000", "2-heartbeat window: 8,640,000 × 10⁻⁴ = 864 false alarms a day", "5-heartbeat window: 8,640,000 × 10⁻¹⁰ ≈ 0.00086 a day", "all-to-all heartbeats: n × (n − 1) = 100 × 99 = 9,900 a second", "one central monitor: 100 a second", "but losses are not really independent: one 6 s pause beats any odds"] }
+    },
+    {
+      "title": "Listening for a heartbeat",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like a friend who agrees to text 'I am here' every second, each node sends a heartbeat, and a failure detector marks it suspect after a timeout. Silence cannot say whether a node crashed, paused for garbage collection or was cut off, so the detector only guesses: short timeouts raise false alarms, long ones slow recovery. Kubernetes probes, load-balancer health checks and leader elections all live with that trade.",
+        "Next: if any node might be wrongly thought dead, how many copies of the data must agree before we trust an answer? That is quorums."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "node 1", "col": 0, "row": 1 }, { "id": "n2", "label": "node 2", "col": 2, "row": 0 }, { "id": "n3", "label": "node 3", "col": 4, "row": 1 }], "edges": [["n1", "n2", "♥"], ["n3", "n2", "♥"]], "lit": ["n1", "n2", "n3"], "kicker": "Heartbeats: a guess, made well" } }
+    }
+  ]
+}

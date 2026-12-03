@@ -1,0 +1,124 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "state-machines-in-objects",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/strategy", "object-oriented-design/observer", "object-oriented-design/open-for-extension"],
+  "steps": [
+    {
+      "title": "A toy order moves through stages",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an object can tell listeners when something changes. Now think about what the change itself is allowed to be.",
+        "You order a toy online. First it is a draft in your basket, then you send it, then you pay, then it ships to your door."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "in basket", "col": 0, "row": 1 }, { "id": "s", "label": "sent", "col": 1, "row": 1 }, { "id": "p", "label": "paid", "col": 2, "row": 1 }, { "id": "sh", "label": "on the truck", "col": 4, "row": 1 }], "edges": [["d", "s"], ["s", "p"], ["p", "sh"]], "lit": ["d"], "kicker": "One order, four stages in a row" } }
+    },
+    {
+      "title": "Three tick boxes make a mess",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Suppose the shop tracks the order with separate tick boxes: paid, shipped, cancelled. Nothing stops someone ticking shipped and cancelled together.",
+        "Now the toy is on the truck and also called off. Nobody can say what that order really is."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["box", "ticked"], ["paid", "yes"], ["shipd", "yes"], ["cancel", "yes"]], "lit": [[2, 1], [3, 1]], "kicker": "Shipped AND cancelled: nonsense" } }
+    },
+    {
+      "title": "One arrow on a dial",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Better: give the order one dial with one arrow. The arrow points at exactly one stage, so two stages at once cannot happen.",
+        "Next to the dial, draw a map of the moves. From sent you may pay or cancel. From paid you may only ship."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "in basket", "col": 0, "row": 1 }, { "id": "s", "label": "sent", "col": 1, "row": 1 }, { "id": "p", "label": "paid", "col": 2, "row": 1 }, { "id": "sh", "label": "on the truck", "col": 4, "row": 1 }, { "id": "c", "label": "called off", "col": 2, "row": 3 }], "edges": [["d", "s", "send"], ["s", "p", "pay"], ["p", "sh", "ship"], ["s", "c", "cancel"]], "lit": ["s", "s>p", "s>c"], "kicker": "The arrow is on sent: pay or cancel" } }
+    },
+    {
+      "title": "No arrow on the map? Then no",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Once the toy is on the truck, you ask to cancel. The shop looks at its map and finds no cancel arrow leaving that stage.",
+        "So it says no, clearly, and the order stays exactly as it was. Nothing gets half changed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "in basket", "col": 0, "row": 1 }, { "id": "s", "label": "sent", "col": 1, "row": 1 }, { "id": "p", "label": "paid", "col": 2, "row": 1 }, { "id": "sh", "label": "on the truck", "col": 4, "row": 1 }, { "id": "c", "label": "called off", "col": 2, "row": 3 }], "edges": [["d", "s"], ["s", "p"], ["p", "sh"], ["s", "c"]], "lit": ["sh"], "kicker": "No path from the truck to called off" } }
+    },
+    {
+      "title": "Each stage has its own desk",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a row of desks, one per stage, each with its own small rule card. The order is carried to whichever desk matches its arrow.",
+        "When you ask for something, that desk answers. The paid desk knows shipping; it does not need to know about baskets."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["basket desk", "sent desk", "paid desk", "truck desk", "called-off desk"], "lit": [2], "kicker": "The order sits at the paid desk" } }
+    },
+    {
+      "title": "The real names: state, transition, finite-state machine",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each stage is a state: draft, submitted, paid, shipped, cancelled. Each arrow is a transition, fired by an action (an event) such as submit, pay, cancel or ship.",
+        "A fixed set of states plus a transition function is a finite-state machine, studied by George Mealy (1955) and Edward Moore (1956). The tick boxes were boolean flags, isPaid, isShipped and isCancelled, and their bug is an order both shipped and cancelled."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "draft", "col": 0, "row": 1 }, { "id": "s", "label": "submitted", "col": 1, "row": 1 }, { "id": "p", "label": "paid", "col": 2, "row": 1 }, { "id": "sh", "label": "shipped", "col": 4, "row": 1 }, { "id": "c", "label": "cancelled", "col": 2, "row": 3 }], "edges": [["d", "s", "submit"], ["s", "p", "pay"], ["p", "sh", "ship"], ["s", "c", "cancel"]], "lit": [], "kicker": "5 states, 4 transitions" } },
+      "code": { "lines": ["states: draft → submitted → paid → shipped; submitted → cancelled", "allowed = { draft: [submit], submitted: [pay, cancel], paid: [ship] }", "do(action): if action not in allowed[state]: refuse", "  state = next(state, action)"], "lit": [1] }
+    },
+    {
+      "title": "One state, a table of moves",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The dial is one field, state, holding exactly one value. The map is a table, allowed, listing which actions each state accepts.",
+        "do(action) checks the table first. cancel on a shipped order is not in the table, so it is refused with a clear error instead of corrupting the order. Illegal combinations become impossible to store."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "submit", "pay", "cancel", "ship"], ["draft", "subm.", "✗", "✗", "✗"], ["subm.", "✗", "paid", "cancd", "✗"], ["paid", "✗", "✗", "✗", "shipd"], ["shipd", "✗", "✗", "✗", "✗"], ["cancd", "✗", "✗", "✗", "✗"]], "lit": [[4, 3]], "kicker": "shipped + cancel = refused" } },
+      "code": { "lines": ["states: draft → submitted → paid → shipped; submitted → cancelled", "allowed = { draft: [submit], submitted: [pay, cancel], paid: [ship] }", "do(action): if action not in allowed[state]: refuse", "  state = next(state, action)"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The State pattern: a class per state",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The desks are the State pattern from the 1994 Gang of Four book. Each state is its own class with the same methods; the order (the context) holds one state object and hands every call to it.",
+        "A state's method returns the next state object, or refuses. Adding a state, such as refunded, means one new class instead of an edit to every method. You meet it in order and payment workflows, UI flows (loading, error, ready), protocol handlers and game characters."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "o", "label": "Order (context)", "col": 0, "row": 1 }, { "id": "st", "label": "state: Paid", "col": 2, "row": 1 }, { "id": "sub", "label": "Submitted", "col": 4, "row": 0 }, { "id": "pd", "label": "Paid", "col": 4, "row": 1 }, { "id": "sh", "label": "Shipped", "col": 4, "row": 2 }], "edges": [["o", "st", "delegates"], ["st", "pd", "is a"], ["pd", "sh", "ship()"]], "lit": ["st", "pd"], "kicker": "The order asks its current state object" } },
+      "code": { "lines": ["class Paid: ship(order): return Shipped()", "           cancel(order): refuse 'already paid'", "class Order: state = Draft()", "  ship(): state = state.ship(this)"], "lit": [1, 4] }
+    },
+    {
+      "title": "Counting what flags allow",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each yes-or-no flag doubles the number of combinations. Telling draft from submitted needs a fourth flag, isSubmitted.",
+        "Count how many combinations of four flags exist, and how many of them are real orders."
+      ],
+      "math": { "lines": ["4 flags, each yes or no: 2⁴ = 16 combinations", "legal orders: draft, submitted, paid, shipped, cancelled = 5", "impossible combinations the flags still allow: 16 − 5 = 11", "share of the flag space that is a bug: 11 ÷ 16 ≈ 69%", "one state field with 5 values: 5 storable, 5 legal, 0 bugs"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "flags: legal", "value": 5 }, { "label": "flags: impossible", "value": 11 }, { "label": "state field: legal", "value": 5 }, { "label": "state field: impossible", "value": 0 }], "lit": ["flags: impossible"], "kicker": "What each design lets you store" } }
+    },
+    {
+      "title": "States × actions in a table",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The table has one cell for every state and action pair. Most cells are refusals, and every one is written down rather than forgotten.",
+        "With if-chains, every method tests every state. With a class per state, each class holds only its own row."
+      ],
+      "math": { "lines": ["cells: 5 states × 4 actions = 20", "allowed: submit, pay, cancel, ship = 4 cells", "refused: 20 − 4 = 16 cells", "if-chains: 4 methods × 5 states = 20 branches in one Order class", "State pattern: 5 classes × 4 methods = 20, split 5 ways, 4 each", "add state refunded: if-chains edit 4 methods · pattern adds 1 class"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "allowed", "value": 4 }, { "label": "refused", "value": 16 }], "lit": ["refused"], "kicker": "20 cells, 16 refusals, all explicit" } }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The dial with a map of moves is a finite-state machine inside an object: one state field, a table of allowed transitions, and do(action) that refuses anything not in the table. The desks are the State pattern, where each state is a class that answers for itself. Every legal path is explicit and every illegal one, like cancelling a shipped order, cannot be represented.",
+        "So far the code has chosen which object to use by hand. Next: factories, one place that decides which class to build."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "draft", "col": 0, "row": 1 }, { "id": "s", "label": "submitted", "col": 1, "row": 1 }, { "id": "p", "label": "paid", "col": 2, "row": 1 }, { "id": "sh", "label": "shipped", "col": 4, "row": 1 }, { "id": "c", "label": "cancelled", "col": 2, "row": 3 }], "edges": [["d", "s"], ["s", "p"], ["p", "sh"], ["s", "c"]], "lit": [], "kicker": "Every legal path drawn, nothing else storable" } },
+      "code": { "lines": ["states: draft → submitted → paid → shipped; submitted → cancelled", "allowed = { draft: [submit], submitted: [pay, cancel], paid: [ship] }", "do(action): if action not in allowed[state]: refuse", "  state = next(state, action)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

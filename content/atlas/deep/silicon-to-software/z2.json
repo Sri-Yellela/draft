@@ -1,0 +1,115 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "z2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s8", "silicon-to-software/s11", "silicon-to-software/t1"],
+  "steps": [
+    {
+      "title": "Same meaning, different words",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a language model writes by guessing the next word. Now we teach it to find things and to do things.",
+        "Say you search your notes for \"fixing a flat tyre\". The note you want says \"puncture repair\". Not one word matches, so a word-matching search finds nothing."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["fixing", "a", "flat", "tyre", "≠", "puncture", "repair"], "lit": [4], "kicker": "No shared words, same meaning" } }
+    },
+    {
+      "title": "A map where meanings live",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine a huge map. Every note gets a spot on it, and notes about similar things are placed close together.",
+        "Bike notes sit in one corner and cooking notes sit far away. Your question gets a spot too, and you just look for the nearest notes."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "your question", "col": 1, "row": 1 }, { "id": "p", "label": "puncture repair", "col": 2, "row": 1 }, { "id": "b", "label": "bike tools", "col": 2, "row": 0 }, { "id": "r", "label": "pasta recipe", "col": 4, "row": 3 }, { "id": "t", "label": "tax notes", "col": 0, "row": 3 }], "edges": [["q", "p", "nearest"], ["q", "b", "near"]], "lit": ["q", "p", "q>p"], "kicker": "Close spots share a meaning" } }
+    },
+    {
+      "title": "Open-book answers",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A model only remembers what it read while it was learning. It has never seen your diary or your school's rules.",
+        "So we do what you do in an open-book test. First find the right pages, then lay them in front of the model, then ask the question."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["question", "find pages", "lay them out", "answer"], "lit": [1, 2], "kicker": "Look it up, then answer" } }
+    },
+    {
+      "title": "A helper that takes turns",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Some jobs need more than one look-up. Think of a cook following a recipe: read a step, do it, check the pot, read again.",
+        "A helper model can work the same way. It picks one action, someone carries it out, it reads what happened, and it picks again until done."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "the job", "col": 0, "row": 1 }, { "id": "m", "label": "pick an action", "col": 1, "row": 1 }, { "id": "t", "label": "carry it out", "col": 3, "row": 0 }, { "id": "r", "label": "see what happened", "col": 3, "row": 2 }, { "id": "d", "label": "done", "col": 1, "row": 3 }], "edges": [["g", "m"], ["m", "t"], ["t", "r"], ["r", "m", "read"], ["m", "d", "finished"]], "lit": ["m", "t", "r", "m>t", "r>m"], "kicker": "Decide, act, look, repeat" } }
+    },
+    {
+      "title": "Embeddings and vector databases",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The spot on the map is an embedding: an embedding model turns a chunk of text, a paragraph say, into a vector of a few hundred to a few thousand numbers. Texts with similar meaning land near each other, because the model was trained so that related texts get similar vectors.",
+        "A vector database stores millions of these vectors. Instead of comparing the question against every one, it uses an index, such as HNSW (a layered graph of neighbours, published in 2016), to jump quickly to the nearest ones at the cost of occasionally missing the true best match."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "txt", "label": "chunk of text", "col": 0, "row": 1 }, { "id": "emb", "label": "embedding model", "col": 1, "row": 1 }, { "id": "vec", "label": "vector [0.1, -0.3, …]", "col": 2, "row": 1 }, { "id": "db", "label": "vector database", "col": 3, "row": 1 }, { "id": "idx", "label": "index: find nearest", "col": 4, "row": 1 }], "edges": [["txt", "emb"], ["emb", "vec"], ["vec", "db", "store"], ["db", "idx"]], "lit": ["vec", "db"], "kicker": "The map is a space of vectors" } },
+      "code": { "lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "RAG: retrieval-augmented generation",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The open-book trick is RAG, retrieval-augmented generation. The question is embedded, the vector database returns the closest chunks, and those chunks are pasted into the prompt beside the question.",
+        "The model then answers from text it can actually see, such as your company handbook or yesterday's notes, and can point to where each fact came from. It never had to be retrained to know them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "question", "col": 0, "row": 1 }, { "id": "e", "label": "embed", "col": 1, "row": 1 }, { "id": "db", "label": "vector DB", "col": 2, "row": 1 }, { "id": "c", "label": "top 3 chunks", "col": 3, "row": 1 }, { "id": "m", "label": "model", "col": 4, "row": 1 }, { "id": "a", "label": "answer", "col": 4, "row": 3 }], "edges": [["q", "e"], ["e", "db", "search"], ["db", "c"], ["c", "m", "in prompt"], ["q", "m"], ["m", "a"]], "lit": ["db", "c", "c>m"], "kicker": "Retrieve, then generate" } },
+      "code": { "lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Agents, tool use and MCP",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The helper that takes turns is an AI agent: a model in a loop. It decides on a step, such as \"search the web\" or \"run this code\", the surrounding program performs that tool call, the result is added to what the model sees, and it decides again until it can give a final answer.",
+        "MCP, the Model Context Protocol, is a shared standard that Anthropic published in November 2024 for offering tools and data to models. One MCP server, for a calendar say, can plug into many different AI apps instead of each app writing its own connector."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "goal", "col": 0, "row": 1 }, { "id": "m", "label": "model decides", "col": 1, "row": 1 }, { "id": "t", "label": "tool call", "col": 3, "row": 0 }, { "id": "r", "label": "result", "col": 3, "row": 2 }, { "id": "s", "label": "MCP server", "col": 4, "row": 1 }, { "id": "d", "label": "final answer", "col": 1, "row": 3 }], "edges": [["g", "m"], ["m", "t"], ["t", "s", "request"], ["s", "r", "reply"], ["r", "m", "read"], ["m", "d", "done"]], "lit": ["m", "t", "r", "m>t", "r>m"], "kicker": "The agent loop" } },
+      "code": { "lines": ["agent loop:", "  step = model(goal + history)", "  if step is a tool call: history += run(tool)", "  else: return step                     // the final answer"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Measuring nearness: cosine similarity",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "\"Near\" is usually measured by the angle between two vectors: cosine similarity is the dot product divided by both lengths. It is 1 when they point the same way and 0 when they are at right angles.",
+        "Here are toy vectors with 3 numbers instead of hundreds. The question is close to the puncture note and unrelated to the pasta note."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "puncture note", "value": 0.89 }, { "label": "pasta note", "value": 0 }], "lit": ["puncture note"], "kicker": "Cosine similarity to the question" } },
+      "math": { "lines": ["cos(q, a) = (q · a) ÷ (|q| × |a|)", "q = (1, 2, 2), puncture a = (2, 1, 2), pasta b = (−2, 0, 1)", "|q| = √(1 + 4 + 4) = 3,  |a| = √(4 + 1 + 4) = 3", "q · a = 1×2 + 2×1 + 2×2 = 2 + 2 + 4 = 8 → cos = 8 ÷ 9 ≈ 0.89", "q · b = 1×(−2) + 2×0 + 2×1 = −2 + 0 + 2 = 0 → cos = 0", "brute force: 1,000,000 chunks × 768 numbers = 768,000,000 multiplications per question"] }
+    },
+    {
+      "title": "Errors compound",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "If retrieval brings back the wrong chunk, the model answers confidently from the wrong text. In an agent, small error rates multiply: if each step goes right 95 % of the time, ten steps in a row all go right only about 60 % of the time.",
+        "And tool calls act on the real world, sending email or deleting files, so agents need limits on what they may do."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 step", "value": 95 }, { "label": "3 steps", "value": 86 }, { "label": "5 steps", "value": 77 }, { "label": "10 steps", "value": 60 }, { "label": "20 steps", "value": 36 }], "lit": ["10 steps"], "kicker": "Chance every step goes right, at 95 % each (percent)" } },
+      "math": { "lines": ["P(all n steps right) = pⁿ", "p = 0.95, n = 3:  0.95³ ≈ 0.857 → 86 %", "n = 5:  0.95⁵ ≈ 0.774 → 77 %", "n = 10: 0.95¹⁰ ≈ 0.599 → 60 %", "n = 20: 0.95²⁰ ≈ 0.358 → 36 %"] },
+      "code": { "lines": ["hits = the 3 stored vectors nearest to q", "  if step is a tool call: history += run(tool)"], "lit": [1, 2] },
+      "callout": { "kicker": "THE CATCH", "text": "Retrieval quality caps answer quality, and each extra agent step is one more chance to go wrong." }
+    },
+    {
+      "title": "Find, feed, loop",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The map where meanings live is a space of embeddings, and a vector database finds the nearest spots quickly, so search works by meaning, not spelling. RAG is the open-book test: retrieve the right chunks and feed them to the model so it can answer about things it never trained on. An agent is the cook with the recipe: decide, make a tool call, read the result, repeat, with MCP as the standard plug for tools, and every extra step a fresh chance of error.",
+        "Next you will see how models make pictures, sound and video, starting from pure noise."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "question", "col": 0, "row": 1 }, { "id": "db", "label": "vector DB", "col": 1, "row": 1 }, { "id": "m", "label": "model", "col": 2, "row": 1 }, { "id": "t", "label": "tools", "col": 3, "row": 0 }, { "id": "a", "label": "answer", "col": 3, "row": 2 }, { "id": "nx", "label": "next: images from noise", "col": 4, "row": 1 }], "edges": [["q", "db", "embed"], ["db", "m", "chunks"], ["m", "t", "call"], ["t", "m", "result"], ["m", "a"], ["a", "nx"]], "lit": ["db", "m", "t"], "kicker": "Search, generate, act" } }
+    }
+  ]
+}

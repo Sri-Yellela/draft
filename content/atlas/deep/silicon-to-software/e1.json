@@ -1,0 +1,136 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "e1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/c2"],
+  "steps": [
+    {
+      "title": "A loop for the specks to run around",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a switch lets tiny specks called electrons flow, or stops them. Now we ask how hard they are pushed, and how many flow.",
+        "A battery, a wire and a small light make a loop. The specks leave one end of the battery, run through the light, and come back to the other end.",
+        "Break the loop anywhere and the whole flow stops, like a toy train track with one piece missing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bat", "label": "battery", "col": 0, "row": 1 }, { "id": "res", "label": "narrow bit", "col": 2, "row": 0 }, { "id": "led", "label": "small light", "col": 4, "row": 1 }, { "id": "back", "label": "wire back", "col": 2, "row": 2 }], "edges": [["bat", "res", "flow"], ["res", "led", "flow"], ["led", "back"], ["back", "bat"]], "lit": ["bat", "res", "led", "back"], "kicker": "A closed loop" } }
+    },
+    {
+      "title": "Think of water in pipes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture water in a pipe. A pump pushes it. How much water passes each second is the flow.",
+        "A narrow part of the pipe holds the water back. The battery is the pump, the wire is the pipe, and the specks are the water."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pump", "label": "pump: the push", "col": 0, "row": 1 }, { "id": "pipe", "label": "pipe: the flow", "col": 2, "row": 1 }, { "id": "narrow", "label": "narrow: holds back", "col": 4, "row": 1 }], "edges": [["pump", "pipe", "pushes"], ["pipe", "narrow", "squeezed"]], "lit": ["pump", "pipe", "narrow"], "kicker": "Electricity as water" } }
+    },
+    {
+      "title": "Push harder, squeeze tighter",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Push twice as hard and twice as much water flows. Make the narrow part twice as tight and only half as much flows.",
+        "You have felt this with a garden hose. Put your thumb over the end and the flow drops.",
+        "So there is a simple rule: flow equals push divided by how tight the squeeze is."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "push 1, squeeze 1", "value": 1 }, { "label": "push 2, squeeze 1", "value": 2 }, { "label": "push 2, squeeze 2", "value": 1 }, { "label": "push 1, squeeze 2", "value": 0.5 }], "lit": ["push 2, squeeze 1"], "kicker": "Flow = push ÷ squeeze" } }
+    },
+    {
+      "title": "Protect the little light",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Some small lights barely hold the flow back at all. Wired straight to a battery, far too much rushes through and the light burns out.",
+        "So we add a narrow bit on purpose. It squeezes the flow down to the amount the light can take."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "with narrow bit", "value": 18 }, { "label": "without it", "value": 500 }], "lit": ["without it"], "kicker": "Too much flow burns the light" } }
+    },
+    {
+      "title": "A bucket that holds water",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now imagine a bucket on the pipe. Pour specks in and they stay there, even after the pump stops.",
+        "A full bucket can mean 1 and an empty bucket can mean 0. But these buckets leak a little, so someone must top them up again and again."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["full 1", "empty 0", "full 1", "full 1", "empty 0", "empty 0", "full 1", "empty 0"], "lit": [0, 2, 3, 6], "kicker": "Eight buckets, eight 1-or-0 answers" } }
+    },
+    {
+      "title": "Voltage, current and resistance",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The push is voltage, measured in volts after Alessandro Volta, who built the first battery in 1800. The flow is current, measured in amperes (amps) after André-Marie Ampère: one amp is one coulomb of charge passing a point each second.",
+        "The squeeze is resistance, measured in ohms (Ω) after Georg Ohm, who published the rule in 1827. Ohm's law: current = voltage ÷ resistance, written I = V ÷ R."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "v", "label": "voltage V (volts)", "col": 0, "row": 1 }, { "id": "r", "label": "resistance R (ohms)", "col": 2, "row": 0 }, { "id": "i", "label": "current I (amps)", "col": 4, "row": 1 }], "edges": [["v", "i", "pushes"], ["r", "i", "limits"]], "lit": ["v", "r", "i"], "kicker": "I = V ÷ R" } },
+      "code": { "lines": ["1. voltage (volts, V): the push on charge between two points", "2. current (amps, A): how much charge flows past a point each second", "3. resistance (ohms): how hard a part makes it for charge to flow", "4. Ohm's law: current = voltage / resistance", "5. a capacitor: two plates that store charge, like a tiny bucket"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "The LED and its resistor",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The small light is an LED, a light-emitting diode. A red LED uses about 2 V itself and wants about 20 milliamps (mA). The narrow bit is a resistor.",
+        "An LED has almost no resistance once it starts to conduct, so wired straight to 9 V nothing limits the current. Hundreds of milliamps rush through, it overheats in a moment and burns out."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "battery V", "value": 9 }, { "label": "resistor V", "value": 7 }, { "label": "LED V", "value": 2 }], "lit": ["resistor V"], "kicker": "The 9 V is shared around the loop" } },
+      "callout": { "kicker": "THE CATCH", "text": "Current is set by the whole loop. Take out the part that resists and the current is limited only by the battery itself, and the LED dies." }
+    },
+    {
+      "title": "The capacitor and DRAM",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The bucket is a capacitor: two metal plates with a thin insulator between them. Its size is capacitance, measured in farads after Michael Faraday; the charge it holds is Q = C × V.",
+        "Each bit of DRAM, the main memory in a computer, is one tiny capacitor plus one transistor, a cell Robert Dennard invented at IBM in 1966. It slowly leaks, so the memory refreshes every row at least every 64 milliseconds."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["charged 1", "empty 0", "charged 1", "charged 1", "empty 0", "empty 0", "charged 1", "empty 0"], "lit": [0, 2, 3, 6], "kicker": "Eight DRAM capacitors, one byte" } },
+      "code": { "lines": ["1. voltage (volts, V): the push on charge between two points", "2. current (amps, A): how much charge flows past a point each second", "3. resistance (ohms): how hard a part makes it for charge to flow", "4. Ohm's law: current = voltage / resistance", "5. a capacitor: two plates that store charge, like a tiny bucket"], "lit": [5] }
+    },
+    {
+      "title": "Ohm's law sizes the resistor",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Around a loop, the voltages add up to the battery's. The LED takes 2 V, so the resistor must take the other 7 V while 20 mA flows.",
+        "R = V ÷ I gives 350 Ω. Resistors come in standard sizes, so pick the next one up, 390 Ω, and check the current again."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "350 Ω: mA", "value": 20 }, { "label": "390 Ω: mA", "value": 17.9 }], "lit": ["390 Ω: mA"], "kicker": "A slightly bigger resistor, a little less current" } },
+      "math": { "lines": ["resistor voltage = 9 V − 2 V = 7 V", "R = V ÷ I = 7 ÷ 0.020 = 350 Ω", "next standard size up: 390 Ω", "I = 7 ÷ 390 ≈ 0.0179 A ≈ 18 mA", "resistor power: P = V × I = 7 × 0.018 ≈ 0.13 W", "LED power: 2 × 0.018 ≈ 0.036 W"] }
+    },
+    {
+      "title": "How many electrons is 18 milliamps?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "One electron carries a tiny charge, about 1.602 × 10⁻¹⁹ coulombs. So one coulomb is about 6.24 × 10¹⁸ electrons.",
+        "Even the small current through our LED is a vast river of electrons every second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 A (×10¹⁷ e/s)", "value": 62.4 }, { "label": "18 mA (×10¹⁷ e/s)", "value": 1.12 }], "lit": ["18 mA (×10¹⁷ e/s)"], "kicker": "Electrons per second" } },
+      "math": { "lines": ["electrons per coulomb = 1 ÷ (1.602 × 10⁻¹⁹) ≈ 6.24 × 10¹⁸", "1 A = 1 coulomb per second ≈ 6.24 × 10¹⁸ electrons per second", "18 mA = 0.018 A", "0.018 × 6.24 × 10¹⁸ ≈ 1.12 × 10¹⁷ electrons per second"] }
+    },
+    {
+      "title": "Charge in a memory cell, and the refresh rate",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Take a DRAM capacitor of 20 femtofarads (20 × 10⁻¹⁵ F), an illustrative size, charged to 1 V. Q = C × V tells you how many electrons make one stored 1.",
+        "A 64-millisecond refresh means every cell is topped up more than 15 times a second, forever, just so it does not forget."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "electrons in one 1", "value": 125000 }], "lit": ["electrons in one 1"], "kicker": "One bit ≈ 125,000 electrons" } },
+      "math": { "lines": ["Q = C × V = 20 × 10⁻¹⁵ F × 1 V = 2 × 10⁻¹⁴ C", "electrons = 2 × 10⁻¹⁴ ÷ 1.602 × 10⁻¹⁹ ≈ 125,000", "refresh: 1 s ÷ 0.064 s = 15.625 times per second", "per minute: 15.625 × 60 = 937.5 refreshes of every row"] }
+    },
+    {
+      "title": "Push, flow, limit, store",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Electricity is water in pipes: voltage is the pump's push, current is the flow of electrons, and resistance is the narrow pipe. Ohm's law, I = V ÷ R, ties them together and sizes the resistor that keeps an LED alive, and a capacitor is a leaky bucket of charge, which is how every DRAM bit holds a 1 or a 0.",
+        "Next, shake those electrons back and forth instead of letting them flow one way, and they send out waves: radio, Wi-Fi and light, the electromagnetic spectrum."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "v", "label": "voltage", "col": 0, "row": 1 }, { "id": "r", "label": "resistance", "col": 2, "row": 0 }, { "id": "i", "label": "current", "col": 2, "row": 2 }, { "id": "c", "label": "capacitor: DRAM bit", "col": 4, "row": 2 }, { "id": "next", "label": "next: waves", "col": 4, "row": 0 }], "edges": [["v", "i", "V ÷ R"], ["r", "i", "limits"], ["i", "c", "fills"], ["i", "next", "shake it"]], "lit": ["next"], "kicker": "Push, flow, limit, store" } }
+    }
+  ]
+}

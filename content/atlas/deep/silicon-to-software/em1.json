@@ -1,0 +1,119 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "em1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/a1", "silicon-to-software/l1"],
+  "steps": [
+    {
+      "title": "A wall of light switches",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a switch is a yes-or-no answer, a clock keeps the beat, and a program is a list of steps. Now we let a program flip real switches.",
+        "Picture a small chip on a board with metal legs. Each leg can be on or off, and each one can light a lamp or feel a button.",
+        "Inside the chip is a wall of switches. Every row on the wall has a number painted on it, like a house number."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "prog", "label": "program", "col": 0, "row": 1 }, { "id": "wall", "label": "row number 5", "col": 2, "row": 1 }, { "id": "leg", "label": "metal leg", "col": 3, "row": 1 }, { "id": "lamp", "label": "lamp", "col": 4, "row": 1 }], "edges": [["prog", "wall", "flip"], ["wall", "leg"], ["leg", "lamp", "on"]], "lit": ["wall", "lamp"], "kicker": "A numbered row of switches reaches a real leg" } }
+    },
+    {
+      "title": "One switch per leg",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One row has eight switches. Switch 0 runs leg 0, switch 1 runs leg 1, and so on.",
+        "Flip switch 5 on and leg 5 gets power, so its lamp glows. Flip it off and the lamp goes dark.",
+        "The trick is to touch only switch 5. Its seven neighbours must stay exactly as they were."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "0", "0", "0", "0", "1", "0", "0"], "lit": [5], "kicker": "Switches 0 to 7: only switch 5 is on" } }
+    },
+    {
+      "title": "Keep asking, or get a tap on the shoulder",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Waiting for a friend? You could open the front door every second to check. That is tiring, and you might miss a quick knock.",
+        "Or you can read your book until the doorbell rings. The bell taps you on the shoulder; you mark your page, answer the door, then go back to reading."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you, reading", "col": 0, "row": 1 }, { "id": "page", "label": "bookmark", "col": 1, "row": 3 }, { "id": "bell", "label": "doorbell", "col": 3, "row": 1 }, { "id": "door", "label": "answer the door", "col": 3, "row": 3 }], "edges": [["bell", "you", "ring!"], ["you", "page", "mark place"], ["page", "door"], ["door", "you", "back to book"]], "lit": ["bell", "bell>you"], "kicker": "The bell calls you; you do not keep checking" } }
+    },
+    {
+      "title": "Kitchen timers and fast blinking",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A kitchen timer counts down and rings on time, however busy the cook is. The chip has little timers like that built in.",
+        "Blink a lamp on and off faster than your eye can follow. Mostly on looks bright; on only a quarter of the time looks dim.",
+        "A thermometer turns heat into a number on a scale. The chip has a part that turns a voltage into a number, too."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["on", "on", "off", "off", "off", "off", "off", "off"], "lit": [0, 1], "kicker": "On for 2 of every 8 ticks: the lamp looks dim" } }
+    },
+    {
+      "title": "Registers, GPIO and the datasheet",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "On an Arduino, digitalWrite(5, HIGH) hides what really happens. The numbered rows of switches are registers: small storage cells at fixed memory addresses that the chip's datasheet lists. Because they sit at memory addresses, this is called memory-mapped I/O.",
+        "In a GPIO (general-purpose input/output) register, each bit controls one pin. Setting bit 5 to 1 drives pin 5 to the supply voltage, say 3.3 V; clearing it drives the pin to 0 V. Chips like the ESP32 have hundreds of these registers.",
+        "Code uses OR with a mask (1 << 5) to set one bit without disturbing the others, and AND with the inverted mask to clear it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU core", "col": 0, "row": 1 }, { "id": "bus", "label": "memory bus", "col": 1, "row": 1 }, { "id": "reg", "label": "GPIO register", "col": 2, "row": 1 }, { "id": "pin", "label": "pin 5", "col": 3, "row": 1 }, { "id": "led", "label": "LED", "col": 4, "row": 1 }, { "id": "btn", "label": "button", "col": 2, "row": 3 }, { "id": "irq", "label": "interrupt ctrl", "col": 1, "row": 3 }, { "id": "tmr", "label": "timer", "col": 0, "row": 3 }], "edges": [["cpu", "bus", "write"], ["bus", "reg"], ["reg", "pin", "bit 5"], ["pin", "led", "3.3 V"], ["btn", "irq", "edge"], ["irq", "cpu", "interrupt"], ["tmr", "irq", "count done"]], "lit": ["cpu", "cpu>bus", "bus>reg", "reg"], "kicker": "Memory-mapped: a write to an address reaches a pin" } },
+      "code": { "lines": ["GPIO_DIR |= (1 << 5)        // pin 5 becomes an output", "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on", "on BUTTON interrupt: count = count + 1", "TIMER_PERIOD = 1000         // fire every 1000 µs", "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED", "PWM_DUTY = 25 %             // high a quarter of each cycle", "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"], "lit": [1, 2] }
+    },
+    {
+      "title": "Polling versus interrupts",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Opening the door every second is polling: looping \"is the button pressed yet?\" millions of times a second. It wastes power, and a short press can be missed while the code is busy elsewhere.",
+        "The doorbell is an interrupt: a hardware signal that makes the CPU pause what it is doing, save its place (the bookmark), run a short handler, then carry on. Between events the CPU can sleep."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU core", "col": 0, "row": 1 }, { "id": "bus", "label": "memory bus", "col": 1, "row": 1 }, { "id": "reg", "label": "GPIO register", "col": 2, "row": 1 }, { "id": "pin", "label": "pin 5", "col": 3, "row": 1 }, { "id": "led", "label": "LED", "col": 4, "row": 1 }, { "id": "btn", "label": "button", "col": 2, "row": 3 }, { "id": "irq", "label": "interrupt ctrl", "col": 1, "row": 3 }, { "id": "tmr", "label": "timer", "col": 0, "row": 3 }], "edges": [["cpu", "bus", "write"], ["bus", "reg"], ["reg", "pin", "bit 5"], ["pin", "led", "3.3 V"], ["btn", "irq", "edge"], ["irq", "cpu", "interrupt"], ["tmr", "irq", "count done"]], "lit": ["btn", "btn>irq", "irq", "irq>cpu"], "kicker": "The button interrupts the CPU instead of being asked" } },
+      "code": { "lines": ["GPIO_DIR |= (1 << 5)        // pin 5 becomes an output", "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on", "on BUTTON interrupt: count = count + 1", "TIMER_PERIOD = 1000         // fire every 1000 µs", "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED", "PWM_DUTY = 25 %             // high a quarter of each cycle", "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"], "lit": [3] }
+    },
+    {
+      "title": "Timers, PWM, ADC and DAC",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The kitchen timer is a hardware timer: a counter ticking from the clock. When it reaches a set value it raises an interrupt or flips a pin, so timing does not depend on how busy the code is.",
+        "Fast blinking is PWM (pulse-width modulation): a timer switches a pin on and off quickly. On 25 % of the time, an LED looks dimmer and a motor runs slower.",
+        "The thermometer part is an ADC (analog-to-digital converter), which measures a voltage as a number: a 12-bit ADC gives 0 to 4095 across 0 to 3.3 V. A DAC turns numbers back into voltages."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "1", "0", "0", "0", "0", "0", "0"], "lit": [0, 1], "kicker": "PWM at 25 %: high for 2 of every 8 ticks" } },
+      "code": { "lines": ["GPIO_DIR |= (1 << 5)        // pin 5 becomes an output", "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on", "on BUTTON interrupt: count = count + 1", "TIMER_PERIOD = 1000         // fire every 1000 µs", "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED", "PWM_DUTY = 25 %             // high a quarter of each cycle", "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"], "lit": [4, 5, 6, 7] }
+    },
+    {
+      "title": "Setting and clearing one bit",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The mask 1 << 5 is a 1 shifted five places left: 32 in decimal. OR copies its 1 into bit 5 and leaves every other bit alone.",
+        "To clear bit 5, flip the mask (every bit except bit 5 is 1) and AND with it. Here pins 0 and 1 are already on and must stay on."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "1", "1"], "lit": [2], "kicker": "Bits 7 to 0: 00100011 after setting bit 5" } },
+      "math": { "lines": ["mask = 1 << 5 = 2⁵ = 32 = 00100000", "before:  00000011 = 3", "set:     00000011 OR 00100000 = 00100011 = 35", "~mask  = 11011111", "clear:   00100011 AND 11011111 = 00000011 = 3", "pins 0 and 1 never changed"] }
+    },
+    {
+      "title": "Timer, PWM and ADC with real numbers",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Say the timer counts at 1 MHz, one tick every microsecond. A period of 1000 ticks fires every millisecond; toggling the LED each time gives a full on-off blink every 2 ms.",
+        "A 25 % PWM on a 3.3 V pin averages a quarter of the voltage. A 12-bit ADC splits 3.3 V into 4096 steps, so one step is about 0.8 mV."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "100 % on", "value": 3.3 }, { "label": "25 % PWM", "value": 0.825 }, { "label": "ADC 2048", "value": 1.65 }], "lit": ["25 % PWM"], "kicker": "Average volts on the pin" } },
+      "math": { "lines": ["tick = 1 ÷ 1,000,000 s = 1 µs", "interrupt every 1000 × 1 µs = 1000 µs = 1 ms", "toggle each 1 ms → one blink = 2 ms → 1 ÷ 0.002 = 500 blinks a second", "PWM average = 3.3 V × 0.25 = 0.825 V", "ADC step = 3.3 V ÷ 4096 ≈ 0.000806 V ≈ 0.8 mV", "reading 2048 → 2048 × 0.000806 ≈ 1.65 V"] },
+      "callout": { "kicker": "THE CATCH", "text": "An interrupt can arrive between any two instructions, even while the main loop is reading a variable the handler is changing. Mark shared variables volatile and read them with interrupts briefly disabled, or the value can be half-updated. Keep handlers short: while one runs, other interrupts may wait. And registers do exactly what the bits say: one wrong bit can silently put a pin in the wrong mode, so the datasheet, not the forum post, is the truth." }
+    },
+    {
+      "title": "Recap: switches the program can reach",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The wall of numbered switches is the chip's registers: memory-mapped cells the datasheet lists, where one bit drives one GPIO pin, set with OR and cleared with AND. The doorbell is an interrupt, so the CPU can sleep instead of polling; the kitchen timer is a hardware timer, fast blinking is PWM, and the thermometer part is the ADC, with a DAC going the other way.",
+        "Next, one chip talks to another: UART, I2C, SPI, CAN and USB, the ways bits travel down wires between devices."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "reg", "label": "registers + GPIO", "col": 0, "row": 0 }, { "id": "irq", "label": "interrupts", "col": 0, "row": 1 }, { "id": "tmr", "label": "timers + PWM", "col": 0, "row": 2 }, { "id": "adc", "label": "ADC + DAC", "col": 0, "row": 3 }, { "id": "chip", "label": "one chip", "col": 2, "row": 1 }, { "id": "next", "label": "next: chip to chip", "col": 4, "row": 1 }], "edges": [["reg", "chip"], ["irq", "chip"], ["tmr", "chip"], ["adc", "chip"], ["chip", "next", "wires"]], "lit": ["next"], "kicker": "Registers, interrupts, timers" } }
+    }
+  ]
+}

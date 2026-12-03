@@ -1,0 +1,134 @@
+{
+  "course": "system-design",
+  "lesson": "sharding",
+  "depth": "layered",
+  "builds_on": ["system-design/replication", "system-design/databases-and-indexes"],
+  "steps": [
+    {
+      "title": "The shelf is full",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that copies of a book let many people read it at once. Copies do not help when the books will not fit on one shelf.",
+        "Picture a school library with one shelf for every book. New books arrive each day, and one librarian must put away every single one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "new books", "col": 0, "row": 1 }, { "id": "lib", "label": "one librarian", "col": 2, "row": 1 }, { "id": "shelf", "label": "one shelf: full", "col": 4, "row": 1, "kind": "store" }], "edges": [["new", "lib", "all of them"], ["lib", "shelf", "no room"]], "lit": ["shelf"], "kicker": "One shelf, too many books" } }
+    },
+    {
+      "title": "Split the books across shelves",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Buy three shelves and give each one its own librarian. Now three people put books away at the same time.",
+        "Each shelf holds only part of the library. No book is on two shelves, so together the three shelves hold everything exactly once."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "new books", "col": 0, "row": 1 }, { "id": "s0", "label": "shelf 0", "col": 3, "row": 0, "kind": "store" }, { "id": "s1", "label": "shelf 1", "col": 3, "row": 1, "kind": "store" }, { "id": "s2", "label": "shelf 2", "col": 3, "row": 2, "kind": "store" }], "edges": [["new", "s0"], ["new", "s1"], ["new", "s2"]], "lit": ["s0", "s1", "s2"], "kicker": "Three shelves, each holds a slice" } }
+    },
+    {
+      "title": "One rule to put away and to find",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Every book has a number on its spine. The rule is: divide the number by 3 and look at the remainder. That remainder is the shelf.",
+        "Book 7 leaves remainder 1, so it lives on shelf 1. Anyone looking for book 7 uses the same rule and walks straight to shelf 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["book", "÷ 3", "left", "shelf"], ["7", "2", "1", "1"], ["12", "4", "0", "0"], ["25", "8", "1", "1"], ["14", "4", "2", "2"]], "lit": [[1, 3]], "kicker": "The remainder picks the shelf" } }
+    },
+    {
+      "title": "One shelf gets crowded",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now sort by the writer's name instead, and put one famous writer's books all on shelf 2. Every child wants those books.",
+        "Shelf 2's librarian is swamped while the other two sit idle. A rule is only good if it spreads the work evenly."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "shelf 0", "value": 5 }, { "label": "shelf 1", "value": 4 }, { "label": "shelf 2", "value": 40 }], "lit": ["shelf 2"], "kicker": "One busy shelf, two idle ones" } }
+    },
+    {
+      "title": "A question for every shelf",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Someone asks: which books came out in 1990? The rule uses the book number, not the year, so no single shelf knows.",
+        "You must ask all three librarians and add their answers together. That works, but it is the slowest kind of question."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "books from 1990?", "col": 0, "row": 1 }, { "id": "s0", "label": "shelf 0", "col": 3, "row": 0, "kind": "store" }, { "id": "s1", "label": "shelf 1", "col": 3, "row": 1, "kind": "store" }, { "id": "s2", "label": "shelf 2", "col": 3, "row": 2, "kind": "store" }], "edges": [["q", "s0", "ask"], ["q", "s1", "ask"], ["q", "s2", "ask"]], "lit": ["s0", "s1", "s2"], "kicker": "No rule helps: ask everyone" } }
+    },
+    {
+      "title": "The real names: shards and the shard key",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Splitting the rows of one table across several databases is sharding, also called horizontal partitioning. Each database is a shard (a shelf), and the column the rule reads is the shard key (the book number).",
+        "Replication copies the same rows to more machines, which helps reads. Sharding gives each machine different rows, which also spreads the writes and the storage. Real systems do both: every shard has its own replicas."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "app 1", "col": 0, "row": 1 }, { "id": "s0", "label": "shard 0", "col": 3, "row": 0, "kind": "store" }, { "id": "s1", "label": "shard 1", "col": 3, "row": 1, "kind": "store" }, { "id": "s2", "label": "shard 2", "col": 3, "row": 2, "kind": "store" }, { "id": "r1", "label": "shard 1 replica", "col": 4, "row": 1, "kind": "store" }], "edges": [["a1", "s0"], ["a1", "s1"], ["a1", "s2"], ["s1", "r1", "copies"]], "lit": ["s1", "a1>s1"], "kicker": "user 7 → shard 1" } },
+      "code": { "lines": ["shard(key) = hash(key) mod N", "write(key): go to shard(key)", "read(key):  go to shard(key)", "cross-shard query: ask every shard, combine"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Hash or range, and the two dangers",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Hash partitioning runs the key through a hash function, then takes mod N, which scatters keys evenly. Range partitioning gives each shard a span of keys (A–H, I–P, Q–Z), which keeps neighbours together for range scans but can pile new keys onto one shard.",
+        "The two dangers are the crowded shelf and the ask-everyone question. A hot spot is one shard carrying far more load, like a celebrity's posts all on one shard. A cross-shard query (scatter-gather) must ask every shard and combine. So pick the key your most common queries already filter by."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "app 1", "col": 0, "row": 1 }, { "id": "s0", "label": "shard 0", "col": 3, "row": 0, "kind": "store" }, { "id": "s1", "label": "shard 1", "col": 3, "row": 1, "kind": "store" }, { "id": "s2", "label": "shard 2", "col": 3, "row": 2, "kind": "store" }], "edges": [["a1", "s0", "ask"], ["a1", "s1", "ask"], ["a1", "s2", "ask"]], "lit": ["s0", "s1", "s2"], "kicker": "A cross-shard query asks all three" } },
+      "code": { "lines": ["shard(key) = hash(key) mod N", "write(key): go to shard(key)", "read(key):  go to shard(key)", "cross-shard query: ask every shard, combine"], "lit": [4] }
+    },
+    {
+      "title": "Where it's used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Large user databases, chat histories and analytics stores are sharded. MongoDB shards a collection by a shard key you choose, and Vitess, built at YouTube, shards MySQL behind a router that applies the rule for the app.",
+        "Partitioning trades one machine's simplicity for horizontal scale: a join or a transaction that spans shards gets harder. A good key spreads the load evenly."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "app", "col": 0, "row": 1 }, { "id": "rt", "label": "router: applies rule", "col": 2, "row": 1 }, { "id": "s0", "label": "shard 0", "col": 4, "row": 0, "kind": "store" }, { "id": "s1", "label": "shard 1", "col": 4, "row": 1, "kind": "store" }, { "id": "s2", "label": "shard 2", "col": 4, "row": 2, "kind": "store" }], "edges": [["a1", "rt"], ["rt", "s0"], ["rt", "s1"], ["rt", "s2"]], "lit": ["rt"], "kicker": "The app asks a router; the router knows the rule" } }
+    },
+    {
+      "title": "How many shards? Count it",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "You need enough shards for the data and enough for the writes, so take the larger of the two counts.",
+        "Example numbers: 2 TB of data, 500 GB per machine, 40,000 writes a second, and one machine handles 8,000 writes a second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "for storage", "value": 4 }, { "label": "for writes", "value": 5 }], "lit": ["for writes"], "kicker": "Shards needed: the larger count wins" } },
+      "math": { "lines": ["shards = max(data ÷ per-machine space, writes ÷ per-machine writes)", "storage: 2,000 GB ÷ 500 GB = 4 shards", "writes:  40,000 ÷ 8,000 = 5 shards", "shards = max(4, 5) = 5", "user 7 with N = 5: 7 mod 5 = 2 → shard 2"] }
+    },
+    {
+      "title": "Adding a shard moves most keys",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Growing from 3 shards to 4 changes the rule from mod 3 to mod 4. A key stays put only if both remainders match.",
+        "Across keys 0 to 11 that happens for just 0, 1 and 2: 3 keys of 12 stay, so 9 of 12 (75 %) must be copied to a new shard."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11"], ["0", "1", "2", "0", "1", "2", "0", "1", "2", "0", "1", "2"], ["0", "1", "2", "3", "0", "1", "2", "3", "0", "1", "2", "3"]], "lit": [[1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]], "kicker": "Rows: key · key mod 3 · key mod 4 — only 3 of 12 match" } },
+      "math": { "lines": ["key stays when key mod 3 = key mod 4", "keys 0–11: matches at 0, 1, 2 → 3 of 12", "moved = 9 ÷ 12 = 0.75 = 75 %", "1,000,000 rows × 0.75 = 750,000 rows copied"] },
+      "callout": { "kicker": "THE CATCH", "text": "hash mod N is easy until N changes. Then most rows move at once, which is why the next lesson's consistent hashing exists." }
+    },
+    {
+      "title": "Ask-everyone queries wait for the slowest",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A scatter-gather query finishes only when the last shard answers, so its speed is the slowest shard's speed.",
+        "Example: each shard is slow 1 % of the time. With 10 shards, the chance at least one is slow is about 9.6 %."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 shard", "value": 1 }, { "label": "10 shards", "value": 9.6 }, { "label": "50 shards", "value": 39.5 }], "lit": ["10 shards"], "kicker": "% of queries that hit a slow shard" } },
+      "math": { "lines": ["P(no slow shard) = 0.99ᴺ", "N = 10: 0.99¹⁰ ≈ 0.904", "P(at least one slow) = 1 − 0.904 = 0.096 ≈ 9.6 %", "N = 50: 0.99⁵⁰ ≈ 0.605 → 1 − 0.605 ≈ 39.5 %"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Sharding is the library with many shelves: each shard holds a slice of the rows, and one rule on the shard key, often hash(key) mod N, says where each row lives for both writes and reads. A good key spreads the load and matches your common queries; a bad one makes hot spots and scatter-gather queries.",
+        "The weak spot is growth: with mod N, adding one shard moves about three quarters of the rows. Next, consistent hashing places shards on a ring so that adding one moves only a small slice."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "key", "label": "shard key", "col": 0, "row": 1 }, { "id": "rule", "label": "hash(key) mod N", "col": 1, "row": 1 }, { "id": "sh", "label": "one shard per row", "col": 2, "row": 0 }, { "id": "risk", "label": "hot spots, scatter", "col": 2, "row": 2 }, { "id": "next", "label": "next: a hash ring", "col": 4, "row": 1 }], "edges": [["key", "rule"], ["rule", "sh"], ["rule", "risk"], ["sh", "next", "N changes"]], "lit": ["next"], "kicker": "From one shelf to many" } }
+    }
+  ]
+}

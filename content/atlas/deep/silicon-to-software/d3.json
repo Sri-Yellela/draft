@@ -1,0 +1,128 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "d3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/d2", "silicon-to-software/d1", "silicon-to-software/d0"],
+  "steps": [
+    {
+      "title": "Looking for one name",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that an array lets you jump straight to seat number 4. But what if you only know a name, like Maya, and not a seat number?",
+        "With a million contacts, checking them one by one could take a million looks. We want a way to get there in about one look."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [] } }
+    },
+    {
+      "title": "Turn the name into a number",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is a trick. Give every letter its place in the alphabet: a is 1, b is 2, and so on up to z, which is 26.",
+        "Add up the letters of a word. For cat that is 3 + 1 + 20, which makes 24. The same word always gives the same number."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["word", "letters", "sum"], ["cat", "3+1+20", "24"], ["dog", "4+15+7", "26"], ["emu", "5+13+21", "39"]], "lit": [[1, 2]], "kicker": "Same word in, same number out" } }
+    },
+    {
+      "title": "Number to cubby",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "We have only 8 cubbies, numbered 0 to 7. So divide the number by 8 and keep what is left over.",
+        "24 shared by 8 leaves 0, so cat goes in cubby 0. Dog's 26 leaves 2, so dog goes in cubby 2.",
+        "To find cat later, do the same sum and walk straight to cubby 0. No searching at all."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "dog", "slot": 2 }, { "key": "emu", "slot": 7 }, { "key": "cat", "slot": 0, "hover": true }], "tag": "24 → leftover 0 → cubby 0" } }
+    },
+    {
+      "title": "Two words, one cubby",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now try owl: 15 + 23 + 12 makes 50. Divide by 8 and 2 is left over, but dog is already in cubby 2!",
+        "So both words share the cubby, one on top of the other. To find owl you check cubby 2, then look through its small pile.",
+        "If the cubbies get too full, piles grow tall. Then you build a bigger set of cubbies and sort everything again."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "emu", "slot": 7 }, { "key": "owl", "slot": 2, "chain": 1 }] } }
+    },
+    {
+      "title": "Hash functions and hash tables",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The letter-adding rule is a hash function: it turns any key into a number, the same number every time for the same key. The cubbies are a hash table, and the leftover is the modulo operation: slot = hash(key) mod table size.",
+        "Real hash functions mix the bits much harder than adding letters (adding letters makes \"act\" and \"cat\" collide). To look a key up, hash it again and go straight to its slot, so lookups and inserts are O(1) on average.",
+        "Python's dict, Java's HashMap and JavaScript's Map are all hash tables."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "dog", "slot": 2 }, { "key": "owl", "slot": 7 }, { "key": "cat", "slot": 5, "hover": true }], "tag": "hash → 1,349 → slot 5" } },
+      "code": { "lines": ["slot = hash(key) mod table size", "put: store (key, value) in table[slot]", "get: look only in table[slot]", "collision: keep a short chain in that slot", "if items ÷ slots > 0.75: double, re-insert all", "bloom: any of the key's k bits is 0 → absent"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Collisions, load factor and resizing",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Two keys in one slot is a collision. Separate chaining keeps a short list (a chain) in each slot; open addressing instead tries the next free slot. With a good hash the chains stay short, but if many keys pile into one slot, a lookup walks the whole pile: O(n) in the worst case. An attacker who picks keys can cause this on purpose, which is why many languages randomise their hash.",
+        "The load factor is items ÷ slots. Java's HashMap doubles its table when the load factor passes 0.75, and Python's dict resizes at about 2/3. Every key is re-hashed into the bigger table; that step is slow but rare, so inserts stay amortized O(1), just like a growing array."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "dog", "slot": 2 }, { "key": "owl", "slot": 7 }, { "key": "cat", "slot": 5 }, { "key": "emu", "slot": 5, "chain": 1 }, { "key": "ant", "slot": 0 }, { "key": "bee", "slot": 3 }, { "key": "elk", "slot": 6, "hover": true }], "tag": "7 ÷ 8 > 0.75: resize" } },
+      "code": { "lines": ["slot = hash(key) mod table size", "put: store (key, value) in table[slot]", "get: look only in table[slot]", "collision: keep a short chain in that slot", "if items ÷ slots > 0.75: double, re-insert all", "bloom: any of the key's k bits is 0 → absent"], "lit": [4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "O(1) is the average with a good hash function, not a promise: a bad hash, or an attacker choosing keys, can make every lookup slow." }
+    },
+    {
+      "title": "A Bloom filter: a cheap maybe",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Burton Bloom described this in 1970. A Bloom filter is a row of bits, all 0 at first. Adding a key sets the k bits chosen by k different hash functions; checking a key looks at those same bits.",
+        "If any of them is 0, the key was never added, for certain. If all are 1, it was probably added, because other keys may have set those bits (a false positive). Browsers and databases use this to skip slow lookups for things that are surely absent."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0], "lit": [1, 4, 9], "kicker": "A Bloom filter: 3 bits set by one key" } },
+      "code": { "lines": ["slot = hash(key) mod table size", "put: store (key, value) in table[slot]", "get: look only in table[slot]", "collision: keep a short chain in that slot", "if items ÷ slots > 0.75: double, re-insert all", "bloom: any of the key's k bits is 0 → absent"], "lit": [6] }
+    },
+    {
+      "title": "Modulo and the load factor",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "x mod m is the remainder after dividing x by m, so it always lands between 0 and m − 1: a valid slot.",
+        "With chaining, the average chain length equals the load factor, so keeping it below 0.75 keeps the average look under one extra step."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "8 slots", "value": 0.875 }, { "label": "16 slots", "value": 0.4375 }, { "label": "limit", "value": 0.75 }], "lit": ["16 slots"], "kicker": "Load factor for 7 keys, before and after doubling" } },
+      "math": { "lines": ["slot = hash mod size", "1,349 ÷ 8 = 168 remainder 5   (8 × 168 = 1,344; 1,349 − 1,344 = 5) → slot 5", "load = items ÷ slots = 7 ÷ 8 = 0.875 > 0.75 → resize", "after doubling: 7 ÷ 16 = 0.4375", "re-insert cost: 7 keys re-hashed once, then cheap again"] }
+    },
+    {
+      "title": "Collisions come sooner than you think",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Put 4 keys into 8 slots at random. The chance that no two share a slot is 8 × 7 × 6 × 5 out of 8⁴.",
+        "That is the birthday problem: in a room of 23 people, two share a birthday more often than not (about 50.7%). So tables must handle collisions, not hope to avoid them."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no collision %", "value": 41 }, { "label": "collision %", "value": 59 }], "lit": ["collision %"], "kicker": "4 random keys in 8 slots" } },
+      "math": { "lines": ["P(no collision) = (8 × 7 × 6 × 5) ÷ 8⁴", "8 × 7 × 6 × 5 = 1,680;  8⁴ = 4,096", "1,680 ÷ 4,096 ≈ 0.410", "P(at least one collision) = 1 − 0.410 = 0.590 ≈ 59%"] }
+    },
+    {
+      "title": "How often a Bloom filter says maybe wrongly",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With m bits, n keys and k hash functions, the false-positive rate is about (1 − e^(−kn/m))^k.",
+        "Give each key 10 bits and use 7 hash functions, and fewer than 1 check in 100 is a false yes. A million keys then need only 1.25 MB."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "false yes %", "value": 0.82 }, { "label": "true no %", "value": 99.18 }], "lit": ["false yes %"], "kicker": "10 bits per key, k = 7" } },
+      "math": { "lines": ["rate ≈ (1 − e^(−kn/m))^k", "m/n = 10, k = 7 → kn/m = 7 ÷ 10 = 0.7", "e^(−0.7) ≈ 0.497 → 1 − 0.497 = 0.503", "0.503⁷ ≈ 0.0082 ≈ 0.82%", "memory: 1,000,000 keys × 10 bits = 10,000,000 bits ÷ 8 = 1,250,000 bytes = 1.25 MB"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Turning a word into a number and keeping the leftover is a hash function with mod; the cubbies are a hash table, so a lookup goes straight to one slot, O(1) on average. Two words in one cubby is a collision, handled with chains or the next free slot; a bad pile-up makes the worst case O(n), so the table watches its load factor and doubles when it passes a limit such as 0.75. A Bloom filter keeps only bits: a definite no, or a probable yes.",
+        "A hash table forgets order. Next you will keep things sorted, find the smallest fast, and match word beginnings: trees, heaps and tries."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "key", "label": "key: cat", "col": 0, "row": 1 }, { "id": "hash", "label": "hash: number", "col": 1, "row": 1 }, { "id": "mod", "label": "mod size: slot", "col": 2, "row": 1 }, { "id": "slot", "label": "one look", "col": 3, "row": 0 }, { "id": "next", "label": "next: trees", "col": 4, "row": 2 }], "edges": [["key", "hash"], ["hash", "mod"], ["mod", "slot"], ["mod", "next"]], "lit": ["slot", "next"], "kicker": "Name → number → slot" } }
+    }
+  ]
+}

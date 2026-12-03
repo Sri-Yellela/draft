@@ -1,0 +1,112 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "first-in-first-out",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/an-array-in-memory"],
+  "steps": [
+    {
+      "title": "The line at the counter",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a pile, where the newest plate comes off first. Now think of a line at an ice-cream counter.",
+        "The first person to join the line is the first one served. Ann came first, then Bo, then Cy."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Ann", "Bo", "Cy"], "lit": [0], "kicker": "Ann first, Cy last" } }
+    },
+    {
+      "title": "Join at the back",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When Dee arrives, she does not push in. She joins the back of the line, behind Cy.",
+        "So people enter at one end of the line and leave from the other end."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Ann", "Bo", "Cy", "Dee"], "lit": [3], "kicker": "Dee joins the back" } }
+    },
+    {
+      "title": "Leave from the front",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The server calls the person at the front. Ann gets her ice cream and leaves, so Bo is now at the front.",
+        "Nobody jumps the line. The order people arrive in is exactly the order they are served."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Bo", "Cy", "Dee"], "lit": [0], "kicker": "Ann served, Bo is next" } }
+    },
+    {
+      "title": "Not like the pile",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "On a pile of plates, the newest comes off first. In a line, the oldest leaves first.",
+        "Put A, B, C into each. The pile gives back C, B, A. The line gives back A, B, C, the same order they went in."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["in", "pile out", "line out"], ["A", "C", "A"], ["B", "B", "B"], ["C", "A", "C"]], "lit": [[1, 2], [2, 2], [3, 2]], "kicker": "Pile reverses, line keeps order" } }
+    },
+    {
+      "title": "Enqueue, dequeue and front",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The line is a queue, and its rule is FIFO: first in, first out. Joining the back is enqueue, leaving from the front is dequeue, and looking at the front without removing it is front (or peek).",
+        "The queue is an abstract data type: order of arrival is order of service. Built on a linked list (with head and tail pointers) or on a ring buffer, enqueue and dequeue are both O(1)."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Ann", "Bo", "Cy", "Dee"], "lit": [0, 3], "kicker": "dequeue at the front, enqueue at the back" } },
+      "code": { "lines": ["enqueue(x): items.addLast(x)", "dequeue(): return items.removeFirst()", "front(): return items.first()"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The linked-list queue",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Keep a head pointer at the front and a tail pointer at the back. Enqueue links a new node after tail and moves tail to it. Dequeue reads head and moves head to head.next.",
+        "Each is one or two pointer changes, whatever the length. When the last node leaves, head becomes none, and tail must be set to none too."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "h", "label": "head", "col": 0, "row": 0 }, { "id": "b", "label": "Bo", "col": 0, "row": 1 }, { "id": "c", "label": "Cy", "col": 2, "row": 1 }, { "id": "d", "label": "Dee", "col": 4, "row": 1 }, { "id": "t", "label": "tail", "col": 4, "row": 0 }], "edges": [["h", "b"], ["b", "c", "next"], ["c", "d", "next"], ["t", "d"]], "lit": ["h", "t"], "kicker": "Out at head, in at tail" } }
+    },
+    {
+      "title": "Where queues are used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Print queues and job queues serve work in arrival order. Breadth-first search visits a graph level by level by keeping the places still to visit in a queue.",
+        "Message brokers hold messages in queues between programs, and a rate limiter keeps the times of requests in the last N seconds in a queue, dropping old ones from the front."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "queue", "col": 2, "row": 1 }, { "id": "p", "label": "print jobs", "col": 0, "row": 0 }, { "id": "bfs", "label": "breadth-first search", "col": 0, "row": 2 }, { "id": "mb", "label": "message broker", "col": 4, "row": 0 }, { "id": "rl", "label": "rate limiter", "col": 4, "row": 2 }], "edges": [["p", "q"], ["bfs", "q"], ["q", "mb"], ["q", "rl"]], "lit": ["q"], "kicker": "Order of arrival is order of service" } }
+    },
+    {
+      "title": "The slow way: shifting an array",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "If you store the queue in a plain array and dequeue by removing item 0, every other item must shift one slot left. That is n − 1 moves for one dequeue.",
+        "Emptying a queue of n items that way costs (n − 1) + (n − 2) + … + 0 = n(n − 1) ÷ 2 moves: O(n²) in all. A linked list or ring buffer makes it O(n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "shifting array", "value": 499500 }, { "label": "linked list", "value": 1000 }], "lit": ["linked list"], "kicker": "Emptying 1,000 items" } },
+      "math": { "lines": ["moves to empty by shifting = (n − 1) + (n − 2) + … + 0 = n(n − 1) ÷ 2", "n = 1,000: 1,000 × 999 ÷ 2 = 999,000 ÷ 2 = 499,500 moves", "linked list or ring buffer: 1,000 dequeues × O(1) = 1,000 steps", "499,500 ÷ 1,000 ≈ 500 × more work"] },
+      "callout": { "kicker": "THE CATCH", "text": "Removing from the front of a plain array (Python's list.pop(0), for example) is O(n). Use a real queue type, such as Python's collections.deque, which is O(1) at both ends." }
+    },
+    {
+      "title": "How long is the line? Little's law",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Queues have their own arithmetic. Little's law, proved by John Little in 1961, says the average number waiting equals the arrival rate times the average time each one spends: L = λ × W.",
+        "If 2 people join per minute and each spends 5 minutes in line, there are about 10 people in the line on average."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "lit": [9], "kicker": "λ = 2 per min, W = 5 min → L = 10" } },
+      "math": { "lines": ["L = λ × W", "ice-cream line: λ = 2 per minute, W = 5 minutes", "L = 2 × 5 = 10 people on average", "a job queue: λ = 50 jobs/s, W = 0.2 s → L = 50 × 0.2 = 10 jobs waiting"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A queue is the line at the counter: enqueue joins the back, dequeue serves the front, so the first in is the first out (FIFO). With a linked list or a ring buffer both are O(1), while shifting a plain array costs O(n) per dequeue. Queues run job queues, breadth-first search, message brokers and rate limiters.",
+        "Next you will build a queue in a fixed row of slots that wraps around from the end back to the start: the ring buffer."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Bo", "Cy", "Dee"], "lit": [0, 1, 2], "kicker": "Next: the ring buffer" } }
+    }
+  ]
+}

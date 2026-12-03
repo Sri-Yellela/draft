@@ -1,0 +1,123 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "choose-explore-un-choose",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/when-greedy-fails"],
+  "steps": [
+    {
+      "title": "Lost in a maze",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that grabbing the best step now can trap you. So what do you do when no step is safe to grab?",
+        "Think of a maze. At each fork you pick a path. If you hit a dead end, you walk back to the last fork and try the next path."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "start", "label": "start", "col": 0, "row": 1 }, { "id": "fork", "label": "fork", "col": 2, "row": 1 }, { "id": "dead", "label": "dead end", "col": 4, "row": 0 }, { "id": "exit", "label": "exit", "col": 4, "row": 2 }], "edges": [["start", "fork"], ["fork", "dead", "try first"], ["fork", "exit", "try next"]], "lit": ["fork", "dead"], "kicker": "Dead end: walk back to the fork" } }
+    },
+    {
+      "title": "Seats for party guests",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now a party. Guests A, B and C need two seats in a row. A and B have fallen out, so they must not sit side by side.",
+        "Each seat is one fork in the maze. Who goes in seat one? Then, who goes in seat two? The drawing shows A or B first; C first works the same way."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [0], "kicker": "Each level is one seat to fill" } }
+    },
+    {
+      "title": "Choose, and go deeper",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Put A in seat one. Go deeper: put B in seat two. But A and B side by side breaks the rule.",
+        "So this path is a dead end, just like in the maze."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [0, 1, 3], "kicker": "A, then B: not allowed" } }
+    },
+    {
+      "title": "Un-choose, and try the next",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Take B back out of seat two. Seat two is empty again, clean, as if B was never there.",
+        "Now try C in seat two. A and C get on, so A, C is a plan that works. Write it down and keep looking."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [1, 4], "kicker": "Back to A, try C: it works" } }
+    },
+    {
+      "title": "Stop early when it is hopeless",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "The clever part is to check the rule as soon as you place someone. If a half-filled plan already breaks a rule, every plan grown from it will too.",
+        "So you turn back at once and skip that whole part of the tree."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [4, 6], "kicker": "AB and BA cut · AC and BC kept" } }
+    },
+    {
+      "title": "The real name: backtracking",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is backtracking: choose an option, explore deeper with a recursive call, then un-choose it so the next option starts from a clean state.",
+        "The tree of half-filled plans is the state-space tree, and backtracking is a depth-first walk of it. The call stack remembers the forks, so 'walk back' is simply returning from a call."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [0, 1, 3], "kicker": "A depth-first walk of the choices" } },
+      "code": { "lines": ["search(partial):", "  if partial is a full answer: record it; return", "  for each option:", "    if allowed: choose it; search(partial + option); un-choose it"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Pruning, and the N-queens puzzle",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Checking 'allowed' before going deeper is pruning: one failed check cuts a whole subtree. N-queens asks you to place N chess queens on an N × N board so that no two share a row, column or diagonal.",
+        "Place one queen per row. On 4 × 4, a queen in column 0 of row 0 leads only to dead ends, so the search backs up and tries column 1. That gives the answer 1, 3, 0, 2 (the column in each row)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", "Q", ".", "."], [".", ".", ".", "Q"], ["Q", ".", ".", "."], [".", ".", "Q", "."]], "lit": [[0, 1], [1, 3], [2, 0], [3, 2]], "kicker": "4 queens: columns 1, 3, 0, 2" } },
+      "code": { "lines": ["placeQueens(row, cols):", "  if row == N: record cols; return", "  for c in 0 … N − 1:", "    if no queen attacks (row, c):", "      cols.push(c); placeQueens(row + 1, cols); cols.pop()"], "lit": [4, 5] }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The same choose-explore-un-choose shape lists every subset (each item in or out) and every order of items (permutations). It also solves sudoku, word searches and other constraint puzzles.",
+        "Constraint solvers used for timetables and planning add stronger pruning, but the core is still a depth-first search that backs up when a choice fails."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bt", "label": "choose · explore · undo", "col": 2, "row": 0 }, { "id": "sub", "label": "every subset", "col": 0, "row": 2 }, { "id": "perm", "label": "every order", "col": 1, "row": 3 }, { "id": "q", "label": "N-queens", "col": 3, "row": 3 }, { "id": "sud", "label": "sudoku", "col": 4, "row": 2 }], "edges": [["bt", "sub"], ["bt", "perm"], ["bt", "q"], ["bt", "sud"]], "lit": ["bt"], "kicker": "One shape, many puzzles" } }
+    },
+    {
+      "title": "How big the tree is",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Backtracking visits the state-space tree, so its size is the cost. For orders of n items, level k has n × (n − 1) × … choices; for subsets, each item doubles the count.",
+        "Here are the counts for three guests A, B and C."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "orders of 3", "value": 6 }, { "label": "subsets of 3", "value": 8 }, { "label": "order-tree nodes", "value": 16 }], "lit": ["order-tree nodes"], "kicker": "n! orders, 2ⁿ subsets" } },
+      "math": { "lines": ["orders of 3 = 3! = 3 × 2 × 1 = 6", "subsets of 3 = 2³ = 8", "order-tree nodes: 1 (empty) + 3 + 3 × 2 + 3 × 2 × 1 = 1 + 3 + 6 + 6 = 16", "orders of 10 = 10! = 3,628,800"] }
+    },
+    {
+      "title": "What pruning saves on the queens",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count the boards you would check with no rules, then with one queen per row, then with one per row and column.",
+        "Each rule you check early shrinks the tree before you ever reach the leaves."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one per row, 8⁸", "value": 16777216 }, { "label": "row + column, 8!", "value": 40320 }, { "label": "real answers", "value": 92 }], "lit": ["real answers"], "kicker": "8 queens: 92 answers" } },
+      "math": { "lines": ["4 × 4, any 4 squares: 16 × 15 × 14 × 13 ÷ (4 × 3 × 2 × 1) = 43,680 ÷ 24 = 1,820", "4 × 4, one per row: 4⁴ = 256 · one per row and column: 4! = 24", "4 × 4 answers: 2", "8 × 8, one per row: 8⁸ = 16,777,216", "8 × 8, one per row and column: 8! = 40,320", "8 × 8 answers: 92 · 16,777,216 ÷ 40,320 ≈ 416 times fewer"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Backtracking is the maze habit made exact: choose a path, explore deeper, and when it is a dead end, un-choose and try the next. In code that is a depth-first walk of the state-space tree, where recursion remembers each fork and pruning cuts a subtree the moment a rule breaks. The seating plan, N-queens and sudoku all fall to it, and its cost is the size of the tree: n! orders, 2ⁿ subsets, less what pruning cuts.",
+        "Next, in 'Every subset', we use this shape to list all 2ⁿ subsets: each item is either in or out."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [4, 6], "kicker": "Choose · explore · un-choose" } },
+      "code": { "lines": ["search(partial):", "  if partial is a full answer: record it; return", "  for each option:", "    if allowed: choose it; search(partial + option); un-choose it"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

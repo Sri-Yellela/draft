@@ -1,0 +1,135 @@
+{
+  "course": "system-design",
+  "lesson": "a-link-shortener",
+  "depth": "layered",
+  "builds_on": ["system-design/requirements-first", "system-design/databases-and-indexes", "system-design/caching"],
+  "steps": [
+    {
+      "title": "A cloakroom ticket for a long address",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know to ask what a system must do before drawing it, and that a cache keeps popular answers close.",
+        "At a cloakroom you hand over a big coat and get a tiny ticket. Later the ticket gets the coat back. A link shortener does that for long web addresses."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "long", "label": "long web address", "col": 0, "row": 1 }, { "id": "desk", "label": "the desk", "col": 2, "row": 1 }, { "id": "tick", "label": "ticket: cb", "col": 4, "row": 1 }], "edges": [["long", "desk", "hand in"], ["desk", "tick", "get back"]], "lit": ["tick"], "kicker": "Big thing in, tiny ticket out" } }
+    },
+    {
+      "title": "The ticket is a line number",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The desk keeps a notebook. Each new address goes on the next empty line, and the line number becomes the ticket.",
+        "No two addresses ever share a line, so no two tickets can clash. Nobody has to check."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["line", "address"], ["123", "shop…"], ["124", "news…"], ["125", "maps…"]], "lit": [[3, 0]], "kicker": "Next line, next ticket" } }
+    },
+    {
+      "title": "Writing numbers with more symbols",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "We usually write numbers with ten symbols, 0 to 9. Line 3,000,000,000 would need ten of them.",
+        "Use 62 symbols instead: small letters, capital letters and digits. Each place now holds 62 choices, so even huge numbers fit in seven symbols."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["places", "base 10", "base 62"], ["1", "10", "62"], ["2", "100", "3,844"], ["3", "1,000", "238 k"]], "lit": [[3, 2]], "kicker": "More symbols per place, shorter tickets" } }
+    },
+    {
+      "title": "Ticket in, send them on",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Someone shows ticket cb. The desk turns cb back into line 125, reads the address there, and points them to it.",
+        "This happens far more often than handing in new addresses. A hundred people may show tickets for every one new address."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "ticket: cb", "col": 0, "row": 1 }, { "id": "desk", "label": "cb → line 125", "col": 2, "row": 1 }, { "id": "go", "label": "go to maps…", "col": 4, "row": 1 }], "edges": [["u", "desk", "show"], ["desk", "go", "send on"]], "lit": ["desk"], "kicker": "Looking up is the busy job" } }
+    },
+    {
+      "title": "A sticky note for the favourites",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A few tickets get shown again and again, like a link shared by a famous person.",
+        "So the desk keeps those on a sticky note beside it. Most lookups never need to open the big notebook at all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "ticket shown", "col": 0, "row": 1 }, { "id": "note", "label": "sticky note", "col": 2, "row": 0, "kind": "store" }, { "id": "book", "label": "big notebook", "col": 4, "row": 2, "kind": "store" }], "edges": [["u", "note", "look here first"], ["u", "book", "only if missing"]], "lit": ["u>note"], "kicker": "Favourites close at hand" } }
+    },
+    {
+      "title": "The real requirements and the API",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "In one breath: shorten a URL, redirect fast, store 100 million links, serve 10,000 redirects a second against 100 new links a second. That is 100 reads per write, very read-heavy.",
+        "Showing the ticket is an HTTP redirect. 301 Moved Permanently lets browsers cache it, which saves load but hides later clicks; 302 Found sends every click back to you, so you can count them. Say which you chose."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 1 }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "a1", "POST / GET"], ["a1", "db"]], "lit": [], "kicker": "The simple version" } },
+      "code": { "lines": ["POST /links {url} → code", "code = base62(next id)       # 7 chars ≈ 3.5 trillion", "GET /{code} → 301/302 to url", "cache hot codes; the database is the source of truth"], "lit": [1, 3] }
+    },
+    {
+      "title": "Codes from a counter, or from a hash",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The line number is an auto-incrementing id, written in base 62 (a–z, A–Z, 0–9). With a = 0, 125 = 2 × 62 + 1, so its digits are 2 and 1: 'cb'. Counter codes never collide. To avoid one counter becoming a bottleneck, each app server can be handed its own range of ids.",
+        "The other way is hashing: run the URL through a hash function and keep the first 7 base-62 characters. The same URL always gets the same code, but two different URLs can land on the same code, so every new code must be checked and retried on a collision."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "÷ 62", "rem", "char"], ["125", "2", "1", "b"], ["2", "0", "2", "c"], ["read", "up", "→", "cb"]], "lit": [[3, 3]], "kicker": "125 in base 62 = 'cb'" } },
+      "code": { "lines": ["POST /links {url} → code", "code = base62(next id)       # 7 chars ≈ 3.5 trillion", "GET /{code} → 301/302 to url", "cache hot codes; the database is the source of truth"], "lit": [2] }
+    },
+    {
+      "title": "Serve redirects from a cache",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The sticky note is a cache in front of the database, and the notebook is the database, the source of truth, with the code as its primary key. Popularity is skewed, so a small cache answers most redirects and hits never touch the database.",
+        "One trade-off: sequential codes are guessable, so anyone can walk through every link. If that matters, hand out ids from a shuffled range."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "c", "label": "cache", "col": 3, "row": 0, "kind": "store" }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "lb"], ["lb", "a1"], ["a1", "c", "1st"], ["a1", "db", "on a miss"]], "lit": ["c"], "kicker": "Hits never touch the database" } },
+      "code": { "lines": ["POST /links {url} → code", "code = base62(next id)       # 7 chars ≈ 3.5 trillion", "GET /{code} → 301/302 to url", "cache hot codes; the database is the source of truth"], "lit": [3, 4] }
+    },
+    {
+      "title": "How many codes does k characters give?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each character has 62 choices, so k characters give 62ᵏ codes. Find the shortest k that covers the links, then check how long seven lasts.",
+        "Worked with the requirements above: 100 million links now, and 100 new links a second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "62⁴", "value": 14776336 }, { "label": "62⁵", "value": 916132832 }, { "label": "100 M links", "value": 100000000 }], "lit": ["62⁵"], "kicker": "Five characters already cover 100 M" } },
+      "math": { "lines": ["62⁴ = 14,776,336 → too few for 100,000,000", "62⁵ = 916,132,832 → enough for 100 M links", "62⁷ = 3,521,614,606,208 ≈ 3.5 × 10¹²", "100 links/s × 86,400 s = 8,640,000 a day", "× 365 = 3,153,600,000 ≈ 3.15 × 10⁹ a year", "3.52 × 10¹² ÷ 3.15 × 10⁹ ≈ 1,117 years before 7 characters run out"] }
+    },
+    {
+      "title": "Storage and the cache, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Size the database and the cache from the numbers. The row size and the 20 % hot share are assumed example figures.",
+        "The cache only needs the hot links, not all of them."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all links (GB)", "value": 50 }, { "label": "hot 20 % (GB)", "value": 10 }], "lit": ["hot 20 % (GB)"], "kicker": "Database vs cache size (example)" } },
+      "math": { "lines": ["assume 500 bytes a row (code, URL, owner, time)", "100,000,000 × 500 B = 50,000,000,000 B = 50 GB in the database", "assume the hottest 20 % get most clicks: 0.20 × 100,000,000 = 20,000,000 links", "cache: 20,000,000 × 500 B = 10 GB, fits in memory", "if 90 % of 10,000 redirects/s hit: database sees 10,000 × 0.10 = 1,000 reads/s"] }
+    },
+    {
+      "title": "Why hashed codes collide",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Random-looking codes in a space of N choices start clashing long before the space is full. This is the birthday problem.",
+        "For n codes, the expected number of clashing pairs is about n² ÷ (2N)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "hash: clashes", "value": 1420 }, { "label": "counter: clashes", "value": 0 }], "lit": ["hash: clashes"], "kicker": "Expected clashes over 100 M links, 7 chars" } },
+      "math": { "lines": ["N = 62⁷ ≈ 3.52 × 10¹², n = 100,000,000 = 10⁸", "n² = 10¹⁶", "2N ≈ 7.04 × 10¹²", "clashing pairs ≈ 10¹⁶ ÷ 7.04 × 10¹² ≈ 1,420", "so a hash scheme must check and retry ~1,420 times; a counter never does"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A link shortener is a cloakroom for URLs. Each long URL gets the next id from a counter, written in base 62 as a short code, so 7 characters cover 3.5 trillion links with no collisions to check (a hash gives the same code for the same URL but needs a collision check). A redirect looks the code up, cache first, database as the source of truth, and answers with a 301 or a 302. Because reads outnumber writes 100 to 1, the cache does most of the work.",
+        "Next: a news feed, the next whole design, where fan-out, pagination and caching come together for millions of readers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app: base62(id)", "col": 2, "row": 0 }, { "id": "c", "label": "cache", "col": 3, "row": 0, "kind": "store" }, { "id": "db", "label": "database", "col": 3, "row": 2, "kind": "store" }, { "id": "next", "label": "next: a news feed", "col": 4, "row": 1 }], "edges": [["u", "lb"], ["lb", "a1"], ["a1", "c"], ["a1", "db"], ["a1", "next"]], "lit": ["next"], "kicker": "Counter, base 62, cache, database" } },
+      "code": { "lines": ["POST /links {url} → code", "code = base62(next id)       # 7 chars ≈ 3.5 trillion", "GET /{code} → 301/302 to url", "cache hot codes; the database is the source of truth"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

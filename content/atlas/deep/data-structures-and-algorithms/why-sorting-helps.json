@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "why-sorting-helps",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/big-o-acted-out", "data-structures-and-algorithms/counting-with-a-table"],
+  "steps": [
+    {
+      "title": "A messy pile of cards",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know two fingers can walk in from both ends of a row. That trick needs the row to be in order first.",
+        "Here is a messy pile of six number cards: 7, 3, 9, 3, 1, 7. Your job is to find every pair of twins."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [7, 3, 9, 3, 1, 7], "lit": [], "pointers": {}, "kicker": "Messy: where are the twins?" } }
+    },
+    {
+      "title": "Checking everyone against everyone",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "In a messy pile, a twin could be hiding anywhere. So you hold up the first card and check it against all the others.",
+        "Then you do the same with the second card, then the third. With six cards that is fifteen checks, and the count grows fast."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [7, 3, 9, 3, 1, 7], "lit": [0, 5], "pointers": { "a": 0, "b": 5 }, "kicker": "Card 1 against card 6: a match, after many checks" } }
+    },
+    {
+      "title": "Line them up smallest to biggest",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now tidy the pile into a row from smallest to biggest: 1, 3, 3, 7, 7, 9.",
+        "Look what happened. The twins are standing next to each other. One walk along the row, peeking at each next-door pair, finds them all."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [1, 2, 3, 4], "pointers": {}, "kicker": "Twins sit side by side" } }
+    },
+    {
+      "title": "A tidy row answers other questions too",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Which two cards add up to 12? Put one finger on each end. Too small, move the left finger in. Too big, move the right one.",
+        "Is there a 7? Open the row in the middle, like a dictionary, and throw away the half that cannot hold it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [1, 5], "pointers": { "l": 1, "r": 5 }, "kicker": "3 + 9 = 12, found from both ends" } }
+    },
+    {
+      "title": "Tidy once, ask many times",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Tidying is not free. It takes some work to put the cards in order.",
+        "But you tidy once, and then every question after that is quick. That is why tidying first is often the smartest opening move."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mess", "label": "messy pile", "col": 0, "row": 1 }, { "id": "tidy", "label": "tidy once", "col": 2, "row": 1 }, { "id": "q1", "label": "twins? one walk", "col": 4, "row": 0 }, { "id": "q2", "label": "pair to 12? fingers", "col": 4, "row": 1 }, { "id": "q3", "label": "is 7 there? halve", "col": 4, "row": 2 }], "edges": [["mess", "tidy", "some work"], ["tidy", "q1"], ["tidy", "q2"], ["tidy", "q3"]], "lit": ["tidy"], "kicker": "Pay once, answer many questions cheaply" } }
+    },
+    {
+      "title": "The real names: sorting and sorted order",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Tidying the row is called sorting. The result is sorted order (here ascending: each item is no bigger than the next). The twins are duplicates, and in sorted order every duplicate is adjacent to its copy.",
+        "Most general sorts are comparison sorts: they learn the order only by asking 'is a less than b?'. Good ones, such as merge sort, take O(n log n) steps on n items."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [1, 2], "pointers": { "i": 2 }, "kicker": "xs[i] == xs[i − 1] means a duplicate" } },
+      "code": { "lines": ["sort(xs)                     # O(n log n), once", "duplicates: neighbours equal", "pairs to a target: two pointers", "ranges: binary search"], "lit": [1, 2] }
+    },
+    {
+      "title": "The tools sorted order unlocks",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "On sorted data, two pointers find a pair with a target sum in one O(n) pass. Binary search finds a value in O(log n). Intervals sorted by start can be swept left to right in order.",
+        "Real systems lean on this. Databases sort rows to join two tables (a sort-merge join) and to group equal keys. Schedulers sort meetings by start time before looking for clashes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [0, 5], "pointers": { "l": 0, "r": 5 }, "kicker": "Two pointers start at both ends" } },
+      "code": { "lines": ["sort(xs)                     # O(n log n), once", "duplicates: neighbours equal", "pairs to a target: two pointers", "ranges: binary search"], "lit": [3, 4] }
+    },
+    {
+      "title": "Counting the checks: messy versus sorted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Checking every card against every other is n(n − 1) ÷ 2 checks, which is O(n²). Sorting then walking is about n log₂ n + n steps.",
+        "For six cards the gap is small. For a million it is enormous."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "pairs", "sort"], ["6", "15", "≈ 21"], ["1000", "≈5e5", "≈1e4"], ["1e6", "≈5e11", "≈2e7"]], "lit": [[3, 1], [3, 2]], "kicker": "All pairs versus sort and walk" } },
+      "math": { "lines": ["all pairs: n(n − 1) ÷ 2", "n = 6: 6 × 5 ÷ 2 = 15 checks", "n = 1,000,000: 1,000,000 × 999,999 ÷ 2 = 499,999,500,000 ≈ 5 × 10¹¹", "sort + walk: log₂ 1,000,000 ≈ 20, so ≈ 1,000,000 × 20 + 1,000,000 = 21,000,000", "499,999,500,000 ÷ 21,000,000 ≈ 23,810 times fewer steps"] }
+    },
+    {
+      "title": "Why sorting itself cannot beat n log n",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "n items can be arranged in n! different orders, and a comparison sort must tell them all apart. Each yes-or-no comparison can at best halve the orders still possible.",
+        "So it needs at least log₂(n!) comparisons in the worst case, and log₂(n!) grows like n log₂ n. That is the Ω(n log n) lower bound for comparison sorting."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "6! orders", "value": 720 }, { "label": "2⁹", "value": 512 }, { "label": "2¹⁰", "value": 1024 }], "lit": ["2¹⁰"], "kicker": "9 yes/no answers are not enough for 720 orders" } },
+      "math": { "lines": ["orders of 6 items: 6! = 6 × 5 × 4 × 3 × 2 × 1 = 720", "9 comparisons tell apart at most 2⁹ = 512 orders: 512 < 720", "10 comparisons tell apart up to 2¹⁰ = 1,024 ≥ 720", "so sorting 6 items needs at least 10 comparisons in the worst case"] },
+      "callout": { "kicker": "THE CATCH", "text": "The bound only covers sorts that compare. A sort that reads the values directly, like counting sort, can go faster when the values fall in a small range." }
+    },
+    {
+      "title": "Binary search pays back the sort",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Once a million items are sorted, binary search halves the range on every look. Twenty looks are enough, because 2²⁰ is just over a million.",
+        "Searching a messy million could take a million looks each time. After about 20 searches, the one-time sort has already paid for itself."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [3], "pointers": { "lo": 0, "mid": 3, "hi": 5 }, "kicker": "Look in the middle, keep one half" } },
+      "math": { "lines": ["2²⁰ = 1,048,576 ≥ 1,000,000, so ≤ 20 looks per search", "unsorted search: up to 1,000,000 looks each", "sort once: ≈ 1,000,000 × 20 = 20,000,000 steps", "20 messy searches: 20 × 1,000,000 = 20,000,000 looks, the same cost", "every search after that saves ≈ 999,980 looks"] }
+    },
+    {
+      "title": "Sort first, then the problem gets easy",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A messy pile hides its structure, so finding twins means checking everyone against everyone, O(n²). Sorting it once, in O(n log n), puts duplicates side by side, lets two pointers find pairs, and lets binary search find any value in O(log n). That is why 'sort first' is the first idea to try on so many problems, and why databases and schedulers sort before they join, group or sweep.",
+        "Comparison sorting cannot beat Ω(n log n), but it can reach it. Next: merge sort, which gets there by splitting the pile in half again and again and merging the sorted halves."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [0, 1, 2, 3, 4, 5], "pointers": {}, "kicker": "Sorted: neighbours, pairs and ranges are cheap" } },
+      "code": { "lines": ["sort(xs)                     # O(n log n), once", "duplicates: neighbours equal", "pairs to a target: two pointers", "ranges: binary search"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

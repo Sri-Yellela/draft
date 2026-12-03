@@ -1,0 +1,135 @@
+{
+  "course": "system-design",
+  "lesson": "caching",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/a-cache-with-eviction", "system-design/numbers-worth-knowing"],
+  "steps": [
+    {
+      "title": "The same question, again and again",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already built a small memory that forgets old things when it is full. Now we put one in front of a whole website.",
+        "Picture your friends asking, one after another, what time the film starts. Each time, you walk to the cinema to read the sign. That is slow."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f", "label": "friends", "col": 0, "row": 1 }, { "id": "y", "label": "you", "col": 2, "row": 1 }, { "id": "c", "label": "the cinema", "col": 4, "row": 1 }], "edges": [["f", "y", "when?"], ["y", "c", "every time"]], "lit": ["c"], "kicker": "Every question means a long walk" } }
+    },
+    {
+      "title": "Write it on the fridge",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "After the first walk, you write the time on a note on the fridge. The next friend who asks, you just read the note.",
+        "Look at the fridge first. Only if the note is missing do you walk to the cinema, and then you write a new note."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f", "label": "friends", "col": 0, "row": 1 }, { "id": "y", "label": "you", "col": 2, "row": 1 }, { "id": "n", "label": "fridge note", "col": 3, "row": 0 }, { "id": "c", "label": "the cinema", "col": 4, "row": 1 }], "edges": [["f", "y"], ["y", "n", "look first"], ["y", "c", "only if missing"]], "lit": ["n"], "kicker": "Check the note before the walk" } }
+    },
+    {
+      "title": "When the note is wrong",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The cinema moves the film to eight o'clock. Your note still says seven, and friends who read it arrive an hour early.",
+        "Two fixes help. Write 'good until Friday' on the note and throw it away then. Or tear it up the moment you hear news."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["where", "time"], ["note", "7 pm"], ["cinema", "8 pm"]], "lit": [[1, 1]], "kicker": "An old note gives an old answer" } }
+    },
+    {
+      "title": "Everyone walks at once",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Suppose thirty friends find the note thrown away at the same moment. All thirty walk to the cinema together, and the doorway jams.",
+        "Better: one friend walks while the rest wait, or they read the old note for a minute until the new one arrives."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "friend 1", "col": 1, "row": 0 }, { "id": "b", "label": "friend 2", "col": 1, "row": 1 }, { "id": "d", "label": "friend 30", "col": 1, "row": 2 }, { "id": "c", "label": "the cinema", "col": 4, "row": 1 }], "edges": [["a", "c"], ["b", "c"], ["d", "c"]], "lit": ["c"], "kicker": "All the misses at the same moment" } }
+    },
+    {
+      "title": "A small note answers most questions",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Most friends ask about the same two or three films. So a short note with a few films answers nearly every question.",
+        "Things asked about recently tend to be asked about again. That is why a small memory saves so many walks."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "film A", "value": 50 }, { "label": "film B", "value": 25 }, { "label": "film C", "value": 17 }, { "label": "film D", "value": 12 }, { "label": "film E", "value": 10 }], "lit": ["film A", "film B"], "kicker": "A few favourites get most questions" } }
+    },
+    {
+      "title": "Cache, hit, miss, cache-aside",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The fridge note is a cache: recent answers kept in fast memory. Finding the answer there is a hit; going to the database is a miss. A product page that shows the same price to everyone, rebuilt on every one of 50,000 views a minute, is the classic case.",
+        "When the app checks the cache first and fills it after a miss, the pattern is called cache-aside. Redis or Memcached in front of a database usually does this job; with 99 % hits, the database sees 1 % of the load."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "c", "label": "cache", "col": 3, "row": 0, "kind": "store" }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "a2"], ["a2", "c", "1st"], ["a2", "db", "on a miss"]], "lit": ["c"], "kicker": "Cache-aside: the app asks the cache first" } },
+      "code": { "lines": ["get page(id):", "  page = cache.get(id)", "  if page: return page          # a hit", "  page = db.build(id)           # a miss", "  cache.set(id, page, ttl=60)", "  return page"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "Cache invalidation: TTL or delete on write",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "'Good until Friday' is a time-to-live (TTL): the cache throws the copy away after a set time. A short TTL bounds how stale an answer can get.",
+        "Tearing up the note is cache invalidation on write: the code that changes the price also deletes the cached copy, and the next read rebuilds it. It keeps answers fresh, but every writer must remember to do it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "c", "label": "cache", "col": 3, "row": 0, "kind": "store" }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["a2", "db", "write"], ["a2", "c", "delete key"]], "lit": ["a2>c"], "kicker": "Invalidate on write" } },
+      "code": { "lines": ["update price(id, p):", "  db.update(id, p)", "  cache.delete(id)              # the next read rebuilds it"], "lit": [2, 3] }
+    },
+    {
+      "title": "The stampede, and caches everywhere",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "When a popular key expires, thousands of requests can miss at once and all rebuild it from the database: a cache stampede. Fixes: one request rebuilds under a lock while the rest wait or serve the stale copy, and random jitter on TTLs stops keys expiring together.",
+        "The same idea runs at every layer: CPU caches, browser caches, CDNs, Redis. It works because of locality, and because popularity has a long tail, often Zipf-shaped, so a small cache catches most reads."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "a3", "label": "app 3", "col": 2, "row": 2 }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["a1", "db"], ["a2", "db"], ["a3", "db"]], "lit": ["db"], "kicker": "A cache miss storm" } },
+      "code": { "lines": ["get page(id):", "  page = cache.get(id)", "  if page: return page", "  with lock(id):                # one rebuild, the rest wait", "    page = cache.get(id) or db.build(id)"], "lit": [4, 5] }
+    },
+    {
+      "title": "How much load reaches the database",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Only misses reach the database. So the database load is the number of views times the fraction that miss.",
+        "Going from 90 % hits to 99 % hits looks small, but it cuts the database load by ten."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no cache", "value": 50000 }, { "label": "90 % hits", "value": 5000 }, { "label": "99 % hits", "value": 500 }], "lit": ["99 % hits"], "kicker": "Database builds per minute" } },
+      "math": { "lines": ["database load = misses = views × (1 − hit rate)", "50,000 views a minute ÷ 60 ≈ 833 a second", "No cache: 50,000 × 1 = 50,000 builds a minute", "90 % hits: 50,000 × 0.10 = 5,000 builds a minute", "99 % hits: 50,000 × 0.01 = 500 builds a minute", "5,000 ÷ 500 = 10 times less load"] },
+      "code": { "lines": ["database load = misses", "= views × (1 − hit rate)"], "lit": [1, 2] }
+    },
+    {
+      "title": "The average wait",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A hit costs one trip to the cache. A miss costs the cache trip plus the database build. The average is weighted by how often each happens.",
+        "The times here are example inputs; plug in your own measured ones."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no cache", "value": 20 }, { "label": "90 % hits", "value": 2.5 }, { "label": "99 % hits", "value": 0.7 }], "lit": ["99 % hits"], "kicker": "Average milliseconds per view" } },
+      "math": { "lines": ["Example: cache trip 0.5 ms, database build 20 ms", "Hit = 0.5 ms; miss = 0.5 + 20 = 20.5 ms", "average = hit rate × 0.5 + (1 − hit rate) × 20.5", "90 %: 0.9 × 0.5 + 0.1 × 20.5 = 0.45 + 2.05 = 2.5 ms", "99 %: 0.99 × 0.5 + 0.01 × 20.5 = 0.495 + 0.205 = 0.7 ms", "No cache: 20 ms, so 99 % hits is 20 ÷ 0.7 ≈ 29 times faster"] }
+    },
+    {
+      "title": "Will it fit in memory?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A cache lives in memory, which is smaller than disk. Count the items and their size to see if one machine is enough.",
+        "If only the popular part needs caching, the memory needed shrinks with it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all pages GB", "value": 2 }, { "label": "top 20 % GB", "value": 0.4 }, { "label": "one server GB", "value": 64 }], "lit": ["all pages GB"], "kicker": "The whole catalogue fits easily" } },
+      "math": { "lines": ["Example: 100,000 products, 20 KB per built page", "100,000 × 20,000 bytes = 2,000,000,000 bytes = 2 GB", "Top 20 % only: 2 GB × 0.2 = 0.4 GB", "Example cache server: 64 GB of memory", "2 ÷ 64 ≈ 3 % of one server"] }
+    },
+    {
+      "title": "Caching, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A cache is the note on the fridge: look there first (a hit), walk to the database only on a miss, and write down what you found. Cache invalidation keeps the note honest, by a TTL or by deleting on write, and a lock or jitter stops the stampede when a popular note disappears. The numbers show why it matters: at 99 % hits the database does 1 % of the work and the average view drops from 20 ms to 0.7 ms.",
+        "Next: queues, for the work that cannot be skipped like a cached answer, but can be done a little later."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "a", "label": "app", "col": 2, "row": 1 }, { "id": "c", "label": "cache · 99 % hits", "col": 2, "row": 3, "kind": "store" }, { "id": "db", "label": "database · 1 %", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "a"], ["a", "c", "first"], ["a", "db", "miss"]], "lit": ["c"], "kicker": "Remember the answer, ask less" } }
+    }
+  ]
+}

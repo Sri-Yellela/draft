@@ -1,0 +1,134 @@
+{
+  "course": "system-design",
+  "lesson": "a-chat-service",
+  "depth": "layered",
+  "builds_on": ["system-design/a-news-feed", "system-design/idempotency-keys", "system-design/fan-out"],
+  "steps": [
+    {
+      "title": "A feed can wait, a chat cannot",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a feed, where a new post can show up a few seconds late. In a chat, Ana types to Ben and he expects it right now.",
+        "Ana and Ben want three things. Each message shows up at once, in the right order, and nothing is lost if Ben's phone is switched off."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 0 }, { "id": "y", "label": "Ben", "col": 0, "row": 2 }, { "id": "gw", "label": "post office", "col": 2, "row": 1 }, { "id": "m", "label": "message drawer", "col": 4, "row": 1, "kind": "store" }], "edges": [["x", "gw", "hi Ben"], ["gw", "y", "now!"]], "lit": ["gw>y"], "kicker": "At once, in order, never lost" } }
+    },
+    {
+      "title": "Are we there yet?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One way is for Ben's phone to keep asking the post office: any new notes? Like a child in a car asking, are we there yet?",
+        "Most answers are no, so most asking is wasted. And a note that lands just after a question waits until the next one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["any? no", "any? no", "any? no", "any? yes", "any? no"], "lit": [3], "kicker": "Asking over and over, mostly for nothing" } }
+    },
+    {
+      "title": "Keep the line open",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A better way is like a tin-can telephone with the string kept tight. Ben's phone opens one line to the post office and never hangs up.",
+        "Now the post office can speak first. The moment Ana's note arrives, it goes straight down Ben's open line, with no asking at all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 0 }, { "id": "y", "label": "Ben", "col": 0, "row": 2 }, { "id": "gw", "label": "post office", "col": 2, "row": 1 }], "edges": [["x", "gw", "line open"], ["y", "gw", "line open"]], "lit": ["gw", "x>gw", "y>gw"], "kicker": "An open line lets the office speak first" } }
+    },
+    {
+      "title": "Number every note",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Notes can arrive jumbled, like letters posted on the same day that land on different days. So the post office stamps each note in this chat with the next number.",
+        "Ben's phone shows them by number: 41, then 42, then 43. Even if 43 arrives before 42, the order on screen is right."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["#", "from", "text"], ["41", "Ana", "hi"], ["42", "Ben", "hey"], ["43", "Ana", "lunch?"]], "lit": [[3, 0]], "kicker": "One counter per chat" } }
+    },
+    {
+      "title": "When Ben is away",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "If Ben's phone is off, his line is down. So the post office always files the note in its drawer first, then tries to deliver.",
+        "It rings Ben's doorbell with a short alert. When his phone wakes, it asks: give me every note after 41."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 0 }, { "id": "y", "label": "Ben: phone off", "col": 0, "row": 2 }, { "id": "gw", "label": "post office", "col": 2, "row": 1 }, { "id": "m", "label": "drawer: 42, 43", "col": 4, "row": 1, "kind": "store" }, { "id": "bell", "label": "doorbell alert", "col": 2, "row": 3 }], "edges": [["x", "gw", "send"], ["gw", "m", "file first"], ["gw", "bell"], ["bell", "y", "ring"]], "lit": ["gw>m", "bell>y"], "kicker": "File first, then deliver or ring" } }
+    },
+    {
+      "title": "The real names: WebSockets and gateways",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The asking over and over is polling. The open line is a WebSocket, standardised as RFC 6455 in 2011. It starts as an ordinary HTTP request with an Upgrade header, then becomes a two-way channel over one TCP connection that stays open.",
+        "The post office is a fleet of gateway servers. Each phone keeps a WebSocket open to one gateway, so the server can push a message the moment it arrives, with no polling."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 0 }, { "id": "y", "label": "Ben", "col": 0, "row": 2 }, { "id": "gw", "label": "gateway", "col": 2, "row": 1 }, { "id": "m", "label": "messages", "col": 4, "row": 1, "kind": "store" }], "edges": [["x", "gw", "open socket"], ["y", "gw", "open socket"]], "lit": ["gw"], "kicker": "One WebSocket per phone" } },
+      "code": { "lines": ["client ⇄ gateway over a WebSocket (kept open)", "send: store message (conversation, seq) → route to recipients' gateways", "offline recipient: push notification; fetch history on reconnect", "order: a per-conversation sequence number"], "lit": [1] }
+    },
+    {
+      "title": "Store, then deliver",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "On send, the gateway stores the message with its conversation id and a per-conversation sequence number, which fixes the order. Then it looks up which gateway holds the recipient's socket and routes the message there.",
+        "If the recipient is offline, the service sends a push notification through the phone maker's service (Apple's APNs or Google's FCM). On reconnect the app fetches history: every message with a sequence number above the last one it has."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 0 }, { "id": "y", "label": "Ben", "col": 0, "row": 2 }, { "id": "gw", "label": "gateway", "col": 2, "row": 1 }, { "id": "m", "label": "messages", "col": 4, "row": 1, "kind": "store" }], "edges": [["x", "gw", "send"], ["gw", "m", "store #42"], ["gw", "y", "deliver"]], "lit": ["gw>m", "gw>y"], "kicker": "Store #42, then deliver" } },
+      "code": { "lines": ["client ⇄ gateway over a WebSocket (kept open)", "send: store message (conversation, seq) → route to recipients' gateways", "offline recipient: push notification; fetch history on reconnect", "order: a per-conversation sequence number"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Groups, receipts, repeats",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Group chats fan out one message to many gateways. Delivered and read receipts are just more small messages. End-to-end encryption moves work to the clients, because the server only passes along bytes it cannot read.",
+        "The sequence number per conversation is a logical clock: it orders messages without trusting anyone's wall clock. Delivery is at-least-once plus de-duplication, so a resent message carries the same message id and the phone keeps one copy."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 1 }, { "id": "g1", "label": "gateway 1", "col": 2, "row": 0 }, { "id": "g2", "label": "gateway 2", "col": 2, "row": 1 }, { "id": "g3", "label": "gateway 3", "col": 2, "row": 2 }, { "id": "b", "label": "Ben", "col": 4, "row": 0 }, { "id": "c", "label": "Cleo", "col": 4, "row": 1 }, { "id": "d", "label": "Dev", "col": 4, "row": 2 }], "edges": [["x", "g1"], ["x", "g2"], ["x", "g3"], ["g1", "b"], ["g2", "c"], ["g3", "d"]], "lit": ["g1", "g2", "g3"], "kicker": "A group message fans out to each member's gateway" } }
+    },
+    {
+      "title": "Polling against an open line, in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Polling costs users ÷ poll interval requests per second, whether or not there is news, and a message waits half the interval on average.",
+        "Example numbers: 1,000,000 phones online, polling every 5 seconds, and each user sending one message a minute."
+      ],
+      "math": { "lines": ["polls/s = 1,000,000 ÷ 5 = 200,000 requests/s", "real messages/s = 1,000,000 ÷ 60 ≈ 16,667", "so about 200,000 − 16,667 = 183,333 polls/s find nothing", "average wait with polling = 5 ÷ 2 = 2.5 s", "with a WebSocket: 0 polls, and the wait is just network time"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "polls/s", "value": 200000 }, { "label": "messages/s", "value": 16667 }], "lit": ["messages/s"], "kicker": "Most polls carry nothing" } }
+    },
+    {
+      "title": "How many gateways?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Open sockets cost memory and need a small keep-alive ping now and then, so count both.",
+        "Example numbers: 1,000,000 open sockets, 50,000 per gateway, about 20 KB of memory each, and a ping every 30 seconds."
+      ],
+      "math": { "lines": ["gateways = 1,000,000 ÷ 50,000 = 20", "memory per gateway = 50,000 × 20 KB = 1,000,000 KB ≈ 1 GB", "pings/s = 1,000,000 ÷ 30 ≈ 33,333 (tiny frames)", "a group of 100: 1 message → 99 deliveries", "10 messages/s in that group → 10 × 99 = 990 deliveries/s"] },
+      "scene": { "primitive": "grid", "state": { "rows": [["socks", "per gw", "gws"], ["1M", "50k", "20"], ["group", "msgs/s", "deliv"], ["100", "10", "990"]], "lit": [[1, 2], [3, 2]], "kicker": "Count sockets, then fan-out" } }
+    },
+    {
+      "title": "Ordering and de-duplication, traced",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The phone keeps the highest sequence number it has shown. On reconnect it asks for everything above it, then sorts by number and drops any message id it has already seen.",
+        "Example: Ben last saw 41. The send of message 42 was retried twice, so it arrives three times."
+      ],
+      "math": { "lines": ["last seen = 41 → fetch seq > 41", "arrived: 43, 42, 42, 42", "drop repeats of id 42: 3 copies − 2 = 1 kept", "sort by seq: 42, 43", "new last seen = 43"] },
+      "scene": { "primitive": "array", "state": { "items": ["43", "42", "42 (dup)", "42 (dup)"], "lit": [1, 0], "kicker": "Keep one 42, show 42 then 43" } }
+    },
+    {
+      "title": "The whole chat",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A chat service is the post office with open lines. Each phone holds a WebSocket to a gateway instead of polling; each message is stored first with a per-conversation sequence number, then routed to the recipient's gateway. An offline phone gets a push notification and fetches history on reconnect, and at-least-once delivery plus a message id keeps one copy.",
+        "Chat moves messages between people who stay put. Next comes matching riders and drivers, where the hard part is finding who is near whom while everyone moves."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 0 }, { "id": "y", "label": "Ben", "col": 0, "row": 2 }, { "id": "gw", "label": "gateway", "col": 2, "row": 1 }, { "id": "m", "label": "messages", "col": 4, "row": 1, "kind": "store" }, { "id": "p", "label": "push alert", "col": 2, "row": 3 }], "edges": [["x", "gw"], ["y", "gw"], ["gw", "m"], ["gw", "p", "offline"]], "lit": [], "kicker": "Socket, store, route, push" } },
+      "code": { "lines": ["client ⇄ gateway over a WebSocket (kept open)", "send: store message (conversation, seq) → route to recipients' gateways", "offline recipient: push notification; fetch history on reconnect", "order: a per-conversation sequence number"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

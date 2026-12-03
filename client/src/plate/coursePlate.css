@@ -348,3 +348,13 @@ button.co-outline__row[data-open] { background: var(--pl-r3-tint); border-left: 
 
 /* ⭐ D210 P4 (47t): a Volume lesson's own walk-through — the D204 player inside the lesson page */
 .co-vl-walkthrough { display: grid; gap: 14px; margin: 8px 0 4px; }
+
+/* ⭐ D210 P5 (47t): a layered lesson — the step's layer where its tag was (plain words → the science → the math → the whole),
+   the math panel (the working, line by line), and the "Builds on" line (the earlier lessons in the A–Z sequence) */
+.co-step__tag[data-layer="plain"] { color: var(--pl-r6); background: var(--pl-r6-tint); border-color: var(--pl-r6); }
+.co-step__tag[data-layer="science"] { color: var(--pl-r3); background: var(--pl-r3-tint); border-color: var(--pl-r3); }
+.co-step__tag[data-layer="math"] { color: var(--pl-r5); background: var(--pl-r5-tint); border-color: var(--pl-r5); }
+.co-step__tag[data-layer="whole"] { color: var(--pl-r4); background: var(--pl-r4-tint); border-color: var(--pl-r4); }
+.co-math .co-code__line { white-space: pre-wrap; }
+.co-builds-on { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
+.co-builds-on .co-k { margin-right: 4px; }

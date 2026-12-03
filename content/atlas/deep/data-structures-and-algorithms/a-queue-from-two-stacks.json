@@ -1,0 +1,113 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "a-queue-from-two-stacks",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/first-in-first-out"],
+  "steps": [
+    {
+      "title": "Only piles to work with",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a pile of plates: the last plate put on is the first one taken off. You also know a fair line: first to join, first served.",
+        "Here is a puzzle. You may only use piles, never a line. Can two piles still serve people in the fair, first-come order?"
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["1", "2", "3"], "lit": [2], "kicker": "A pile: 3 came last, so 3 is on top" } }
+    },
+    {
+      "title": "Moving a pile flips it",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Take cards off one pile, one at a time, and put each onto a second pile. Watch what happens to the order.",
+        "The top card goes down first, so it ends up at the bottom. The card that was at the very bottom ends up on top."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["3", "2", "1"], "lit": [2], "kicker": "Second pile: the oldest card, 1, is now on top" } }
+    },
+    {
+      "title": "An in-tray and an out-tray",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Put two trays on a desk. Every new letter goes on top of the in-tray. Letters are only ever handed out from the out-tray.",
+        "When the out-tray is empty, move the whole in-tray over, one letter at a time. Now the oldest letter sits on top, ready to go first."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "new letter", "col": 0, "row": 1 }, { "id": "in", "label": "in-tray", "col": 1, "row": 1 }, { "id": "out", "label": "out-tray", "col": 3, "row": 1 }, { "id": "hand", "label": "handed out", "col": 4, "row": 1 }], "edges": [["new", "in", "put on top"], ["in", "out", "pour when empty"], ["out", "hand", "take the top"]], "lit": ["out"], "kicker": "In at one tray, out at the other" } }
+    },
+    {
+      "title": "Only pour into an empty tray",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Say letters 2 and 3 still wait in the out-tray, and letter 4 arrives. If you poured 4 across now, it would land on top.",
+        "Then 4 would be handed out before 2 and 3, which is not fair. So letter 4 waits in the in-tray until the out-tray is empty."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["3", "2"], "lit": [1], "kicker": "Out-tray still holds 2 and 3: letter 4 must wait" } }
+    },
+    {
+      "title": "The real names: enqueue, dequeue and two stacks",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A pile is a stack (push puts on top, pop takes the top) and the fair line is a queue (enqueue joins the back, dequeue leaves the front). The in-tray is the inbox stack and the out-tray is the outbox stack.",
+        "enqueue is one push onto the inbox. dequeue pops the outbox, and only when the outbox is empty does it first pour the whole inbox across. Pouring reverses the order, so the oldest item ends on top of the outbox."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["3", "2", "1"], "lit": [2], "kicker": "outbox after pouring 1 2 3: 1 on top" } },
+      "code": { "lines": ["enqueue(x): inbox.push(x)", "dequeue():", "  if outbox is empty:", "    while inbox: outbox.push(inbox.pop())", "  return outbox.pop()"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "A trace: first in, first out",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Enqueue 1, 2, 3: inbox holds 1 2 3 with 3 on top. The first dequeue finds the outbox empty, pours, and pops 1. Enqueue 4: it goes onto the inbox, not the outbox.",
+        "The next dequeues pop 2 and then 3 from the outbox. Now the outbox is empty, so the next dequeue pours 4 across and pops it. The order out is 1, 2, 3, 4: first in, first out."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["3", "2"], "lit": [1], "kicker": "outbox after 1 is dequeued; 4 waits in the inbox" } },
+      "code": { "lines": ["enqueue(x): inbox.push(x)", "dequeue():", "  if outbox is empty:", "    while inbox: outbox.push(inbox.pop())", "  return outbox.pop()"], "lit": [5] }
+    },
+    {
+      "title": "Amortised O(1), and where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "One dequeue can be slow: if n items sit in the inbox, that dequeue moves all n. But each item is poured across only once in its whole life, so averaged over all operations every one costs O(1). That average-over-a-sequence promise is called amortised O(1).",
+        "Functional languages, whose lists are naturally stacks, build their queues with exactly this two-list trick. It works because two reversals restore the original order: the inbox holds arrivals newest-on-top, and the pour flips them back to oldest-on-top."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "enqueue", "value": 1 }, { "label": "usual dequeue", "value": 1 }, { "label": "dequeue that pours n=5", "value": 11 }], "lit": ["dequeue that pours n=5"], "kicker": "Most operations are 1 step; a pour is rare" } },
+      "callout": { "kicker": "THE CATCH", "text": "Amortised O(1) is an average, not a promise for every call. A single dequeue that pours can take O(n), which matters if one slow step is never allowed, as in hard real-time code." }
+    },
+    {
+      "title": "Counting the moves per item",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Follow one item through its life: pushed onto the inbox, popped off it, pushed onto the outbox, popped off it. That is exactly 4 stack operations, never more.",
+        "So n items cost at most 4n stack operations in total, however the enqueues and dequeues are mixed."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["op", "1", "2", "3"], ["push I", "✓", "✓", "✓"], ["pop I", "✓", "✓", "✓"], ["push O", "✓", "✓", "✓"], ["pop O", "✓", "✓", "✓"]], "lit": [[1, 1], [2, 1], [3, 1], [4, 1]], "kicker": "Every item: 4 operations (I = inbox, O = outbox)" } },
+      "math": { "lines": ["per item: push in + pop in + push out + pop out = 4", "enqueue 1, 2, 3 → 3 pushes = 3", "1st dequeue → pour: 3 pops + 3 pushes, then 1 pop = 7", "2nd dequeue → 1 pop = 1", "3rd dequeue → 1 pop = 1", "total = 3 + 7 + 1 + 1 = 12 = 4 × 3"] }
+    },
+    {
+      "title": "One slow call, a cheap average",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Enqueue 1,000 items and then dequeue them all. The first dequeue does the whole pour; the other 999 are a single pop each.",
+        "The slow call is real, but spread over all 2,000 operations it costs 2 stack operations each on average."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "first dequeue", "value": 2001 }, { "label": "each later dequeue", "value": 1 }, { "label": "average op", "value": 2 }], "lit": ["average op"], "kicker": "1,000 items in, 1,000 out" } },
+      "math": { "lines": ["1,000 enqueues = 1,000 pushes", "first dequeue = 1,000 pops + 1,000 pushes + 1 pop = 2,001", "other dequeues = 999 × 1 = 999", "total = 1,000 + 2,001 + 999 = 4,000 = 4 × 1,000", "operations = 1,000 + 1,000 = 2,000", "average = 4,000 ÷ 2,000 = 2 stack operations each → O(1)"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Two trays make a fair line: new letters go on the in-tray, and the out-tray is refilled only when empty, by pouring, which flips the order so the oldest is on top. In real words, a queue is built from an inbox stack and an outbox stack; enqueue pushes, dequeue pops the outbox, and because each item is moved across once, every operation is amortised O(1).",
+        "Next you will keep a stack whose items stay in sorted order, so that a single new item can answer a question for many waiting ones at once: the monotonic stack."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "inbox stack", "col": 0, "row": 1 }, { "id": "pour", "label": "pour: reverse", "col": 1, "row": 1 }, { "id": "out", "label": "outbox stack", "col": 2, "row": 1 }, { "id": "q", "label": "FIFO, amortised O(1)", "col": 3, "row": 0 }, { "id": "next", "label": "next: monotonic stack", "col": 4, "row": 2 }], "edges": [["in", "pour"], ["pour", "out"], ["out", "q"], ["q", "next"]], "lit": ["next"], "kicker": "Two piles make a line" } }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "d5",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/d2", "silicon-to-software/d4", "silicon-to-software/d1"],
+  "steps": [
+    {
+      "title": "Dots and lines",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tree: things joined top to bottom, with no loops. Now let the lines go anywhere, even round in circles.",
+        "Draw towns as dots and roads as lines between them. Friends and friendships, or web pages and links, draw the same way.",
+        "Most questions are one of three. Can I get from A to F? What is the shortest way? In what order should things happen?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 2, "row": 0 }, { "id": "e", "label": "E", "col": 2, "row": 2 }, { "id": "f", "label": "F", "col": 3, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"]], "lit": [], "kicker": "A small road map" } }
+    },
+    {
+      "title": "Ripples or one long corridor",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Drop a stone in a pond. The ripple reaches everything one step away, then two steps, then three. That finds the closest things first.",
+        "Or explore a maze: follow one corridor as far as it goes. At a dead end, walk back to the last fork and try another way.",
+        "Both visit every town. The ripple keeps a waiting line; the maze walker keeps a pile of forks to come back to."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A · ring 0", "col": 0, "row": 1 }, { "id": "b", "label": "B · ring 1", "col": 1, "row": 0 }, { "id": "c", "label": "C · ring 1", "col": 1, "row": 2 }, { "id": "d", "label": "D · ring 2", "col": 2, "row": 0 }, { "id": "e", "label": "E · ring 2", "col": 2, "row": 2 }, { "id": "f", "label": "F · ring 3", "col": 3, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"]], "lit": ["a", "b", "c", "a>b", "a>c"], "kicker": "The ripple: the first ring around A" } }
+    },
+    {
+      "title": "Fewest roads is not always shortest",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now each road has a length. The straight road from A to B is 4 miles. Going A to C is 1, then C to B is 2.",
+        "That longer-looking trip is only 3 miles. So always settle the nearest town first, then see if it gives a shortcut to others."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 2, "row": 0 }, { "id": "c", "label": "C", "col": 2, "row": 2 }, { "id": "d", "label": "D", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "1"], ["c", "d", "5"]], "lit": ["a>c", "c>b"], "kicker": "1 + 2 = 3 beats the direct 4" } }
+    },
+    {
+      "title": "Socks before shoes, and friend groups",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Getting dressed has rules: socks before shoes, trousers before belt. Start with anything that waits on nothing, cross it off, and repeat.",
+        "Now picture friend groups at school. When two friends from different groups meet, the groups join. Is Sam in Ali's group? Ask who leads each group."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "socks", "label": "socks", "col": 0, "row": 0 }, { "id": "trou", "label": "trousers", "col": 0, "row": 2 }, { "id": "shoes", "label": "shoes", "col": 2, "row": 0 }, { "id": "belt", "label": "belt", "col": 2, "row": 2 }, { "id": "out", "label": "go out", "col": 4, "row": 1 }], "edges": [["socks", "shoes"], ["trou", "shoes"], ["trou", "belt"], ["shoes", "out"], ["belt", "out"]], "lit": ["socks", "trou"], "kicker": "Start with what waits on nothing" } }
+    },
+    {
+      "title": "Graphs, BFS and DFS",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The dots are vertices (nodes) and the lines are edges. Edges can be one-way (a directed graph, like links between web pages) and can carry weights (like road lengths). Leonhard Euler started graph theory in 1736 with the seven bridges of Königsberg. Programs usually store a graph as an adjacency list: each node keeps a list of its neighbours.",
+        "The ripple is breadth-first search (BFS): it keeps a queue and visits nodes ring by ring, so the first time it reaches F is by the fewest possible edges. Pick BFS for fewest hops. The maze walk is depth-first search (DFS): it keeps a stack (or uses recursion), goes deep and backs up. It uses less memory on wide graphs and suits mazes, cycle checks and dependency walks. Both cost O(V + E)."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["D", "E"], "lit": [0], "kicker": "BFS queue after visiting A, B, C" } },
+      "code": { "lines": ["bfs: a queue; visit the nearest nodes first", "dfs: a stack; go deep, back up at dead ends", "dijkstra: finish the closest unfinished node", "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)", "topological sort: take a node with no arrows in", "union-find: same group? compare the roots"], "lit": [1, 2] }
+    },
+    {
+      "title": "Dijkstra and negative edges",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Settling the nearest town first is Dijkstra's algorithm, which Edsger Dijkstra designed in 1956 and published in 1959. It keeps a best-known distance for every node and repeatedly finishes the closest unfinished one, using a priority queue (the heap from the last lesson). With a heap it runs in O((V + E) log V).",
+        "It assumes a finished node can never be beaten later, which holds only if no edge is negative. Graphs with negative weights (some cost or currency problems) need a slower algorithm such as Bellman-Ford, which keeps relaxing every edge until nothing improves."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 3, "row": 0 }, { "id": "c", "label": "C", "col": 3, "row": 2 }], "edges": [["a", "b", "2"], ["a", "c", "5"], ["c", "b", "−4"]], "lit": ["c>b"], "kicker": "A cheaper path found too late" } },
+      "code": { "lines": ["bfs: a queue; visit the nearest nodes first", "dfs: a stack; go deep, back up at dead ends", "dijkstra: finish the closest unfinished node", "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)", "topological sort: take a node with no arrows in", "union-find: same group? compare the roots"], "lit": [3, 4] },
+      "callout": { "kicker": "THE CATCH", "text": "Dijkstra is only correct when every edge weight is zero or more." }
+    },
+    {
+      "title": "Topological sort and union-find",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The getting-dressed order is a topological sort of a directed graph with no cycles (a DAG): every task comes after the ones it depends on. Repeatedly take a node with no unfinished arrows pointing in. Build tools and course planners do this, and a cycle means no valid order exists.",
+        "The friend groups are union-find (a disjoint-set structure): each group is a tree whose root is the leader. Union merges two groups; find asks whether two nodes share a root. With path compression and union by rank, each step takes nearly constant time. It checks whether a network is connected and builds cheapest-wiring trees (Kruskal's algorithm)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ali", "label": "Ali · leader", "col": 1, "row": 0 }, { "id": "sam", "label": "Sam", "col": 0, "row": 2 }, { "id": "kim", "label": "Kim", "col": 2, "row": 2 }, { "id": "joe", "label": "Joe · leader", "col": 4, "row": 0 }, { "id": "eve", "label": "Eve", "col": 4, "row": 2 }], "edges": [["sam", "ali", "root?"], ["kim", "ali", "root?"], ["eve", "joe", "root?"]], "lit": ["sam", "ali", "sam>ali"], "kicker": "find(Sam) = Ali = find(Kim): same group" } },
+      "code": { "lines": ["bfs: a queue; visit the nearest nodes first", "dfs: a stack; go deep, back up at dead ends", "dijkstra: finish the closest unfinished node", "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)", "topological sort: take a node with no arrows in", "union-find: same group? compare the roots"], "lit": [5, 6] }
+    },
+    {
+      "title": "Dijkstra, line by line",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Run Dijkstra from A on the road map: A→B 4, A→C 1, C→B 2, B→D 1, C→D 5. Every distance starts at ∞ except A = 0.",
+        "Each round finishes the closest unfinished node and relaxes its roads: dist[v] = min(dist[v], dist[u] + w)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A · 0", "col": 0, "row": 1 }, { "id": "b", "label": "B · 3", "col": 2, "row": 0 }, { "id": "c", "label": "C · 1", "col": 2, "row": 2 }, { "id": "d", "label": "D · 4", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "1"], ["c", "d", "5"]], "lit": ["a>c", "c>b", "b>d", "d"], "kicker": "Distances from A" } },
+      "math": { "lines": ["start: A = 0, B = ∞, C = ∞, D = ∞", "finish A (0): B = 0 + 4 = 4, C = 0 + 1 = 1", "finish C (1): B = min(4, 1 + 2) = 3, D = 1 + 5 = 6", "finish B (3): D = min(6, 3 + 1) = 4", "finish D (4) · shortest: A→C→B→D = 1 + 2 + 1 = 4"] }
+    },
+    {
+      "title": "Where negative edges go wrong",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A→B is 2, A→C is 5, C→B is −4. Dijkstra finishes B first, at 2, because 2 < 5.",
+        "Only later does it see A→C→B, which costs less. Bellman-Ford instead relaxes all E edges V − 1 times, O(V × E), and gets it right."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["path", "cost"], ["A→B", "2"], ["A→C→B", "5−4=1"]], "lit": [[2, 1]], "kicker": "The cheaper path arrives too late" } },
+      "math": { "lines": ["Dijkstra: finish B at 2 (closest), then C at 5", "relax C→B: 5 + (−4) = 1 < 2, but B is already final → wrong answer 2", "Bellman-Ford: V − 1 = 3 − 1 = 2 rounds over E = 3 edges = 6 relaxations", "round 1: B = 2, C = 5, then B = min(2, 5 − 4) = 1 → correct answer 1"] }
+    },
+    {
+      "title": "Counting the cost of storing and searching",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An adjacency matrix keeps a V × V table of yes-or-no cells; an adjacency list keeps 2E entries for an undirected graph. BFS and DFS touch each node and each edge once: O(V + E).",
+        "For a million people with 100 friends each, the list is ten thousand times smaller than the matrix."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "matrix cells", "value": 1000000000000 }, { "label": "list entries", "value": 100000000 }], "lit": ["list entries"], "kicker": "Storing 1,000,000 people with 100 friends each" } },
+      "math": { "lines": ["small map: V = 6, E = 6 → BFS work ≈ V + E = 12", "V = 1,000,000; E = 1,000,000 × 100 ÷ 2 = 50,000,000 friendships", "matrix: V² = 1,000,000² = 1,000,000,000,000 cells", "list: 2E = 2 × 50,000,000 = 100,000,000 entries", "1,000,000,000,000 ÷ 100,000,000 = 10,000 × smaller"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Dots and lines are a graph of vertices and edges. The ripple is BFS, a queue that finds fewest hops; the maze walk is DFS, a stack that goes deep and backs up, both O(V + E). Settling the nearest town first is Dijkstra's algorithm, a heap-driven shortest path that breaks on negative edges, where Bellman-Ford takes over. Socks before shoes is topological sort, and friend groups are union-find, answering \"same group?\" in nearly constant time.",
+        "Many of these tricks need things in order, or a search that halves the work. Next you will learn how computers sort and search."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bfs", "label": "BFS: fewest hops", "col": 0, "row": 0 }, { "id": "dfs", "label": "DFS: go deep", "col": 0, "row": 2 }, { "id": "dij", "label": "Dijkstra: shortest", "col": 2, "row": 0 }, { "id": "topo", "label": "topo sort: order", "col": 2, "row": 2 }, { "id": "next", "label": "next: sorting", "col": 4, "row": 1 }], "edges": [["bfs", "dij"], ["dfs", "topo"], ["dij", "next"], ["topo", "next"]], "lit": ["next"], "kicker": "Search, shortest path, order, groups" } }
+    }
+  ]
+}

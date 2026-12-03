@@ -1,0 +1,124 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "one-reason-to-change",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/l2"],
+  "steps": [
+    {
+      "title": "One helper, four jobs",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that in a shared Lego city, a change in one place can break something far away. Now look inside one piece of a program.",
+        "Picture a class bake sale run by one helper, Sam. Sam adds up the money, draws the posters, carries the cakes and writes everything in the record book."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sam", "label": "Sam", "col": 2, "row": 1 }, { "id": "m", "label": "money", "col": 0, "row": 0 }, { "id": "p", "label": "posters", "col": 4, "row": 0 }, { "id": "d", "label": "deliveries", "col": 0, "row": 3 }, { "id": "b", "label": "record book", "col": 4, "row": 3 }], "edges": [["sam", "m"], ["sam", "p"], ["sam", "d"], ["sam", "b"]], "lit": ["sam"], "kicker": "One helper, four jobs" } }
+    },
+    {
+      "title": "Two people ask at once",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The teacher wants a new price rule: two cakes for the price of one. The art club wants the posters in blue.",
+        "Both requests land on Sam at the same time. While fixing the prices, Sam smudges the poster. The poster broke, and nobody even asked to touch it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "teacher: prices", "col": 0, "row": 0 }, { "id": "a", "label": "art club: posters", "col": 4, "row": 0 }, { "id": "sam", "label": "Sam", "col": 2, "row": 2 }], "edges": [["t", "sam", "new rule"], ["a", "sam", "new colour"]], "lit": ["sam", "t>sam", "a>sam"], "kicker": "Two reasons to change, one person" } }
+    },
+    {
+      "title": "One job each",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now give each job its own helper: one for money, one for posters, one for deliveries, one for the record book.",
+        "The teacher's price rule goes only to the money helper. The posters cannot get smudged, because the poster helper was never disturbed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "teacher", "col": 0, "row": 0 }, { "id": "m", "label": "money helper", "col": 0, "row": 2 }, { "id": "p", "label": "poster helper", "col": 2, "row": 2 }, { "id": "d", "label": "delivery helper", "col": 3, "row": 3 }, { "id": "b", "label": "book helper", "col": 4, "row": 2 }], "edges": [["t", "m", "new rule"], ["p", "m", "reads prices"]], "lit": ["m", "t>m"], "kicker": "A price change touches one helper" } }
+    },
+    {
+      "title": "Too many helpers",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Could we go further? One helper for adding pennies, one for pounds, one for the tax, one for the change. Now every price question needs four people.",
+        "Those four bits always change together, so splitting them only makes a maze. The test is not size. Things that change together belong together."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "pennies", "col": 0, "row": 1 }, { "id": "b", "label": "pounds", "col": 1, "row": 1 }, { "id": "c", "label": "tax", "col": 2, "row": 1 }, { "id": "d", "label": "change", "col": 3, "row": 1 }], "edges": [["a", "b"], ["b", "c"], ["c", "d"]], "lit": [], "kicker": "Over-split: one change, four helpers" } }
+    },
+    {
+      "title": "The real thing: one class with four jobs",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "In code, Sam is a class. An Invoice class works out the totals, formats the PDF, emails the customer and saves itself to the database.",
+        "Finance asks for a new tax rule and design asks for a new PDF font, and both edit the same 600-line class. A slip in one job can break another."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fin", "label": "finance", "col": 0, "row": 0 }, { "id": "des", "label": "design", "col": 4, "row": 0 }, { "id": "inv", "label": "Invoice (600 lines)", "col": 2, "row": 2 }], "edges": [["fin", "inv", "tax rule"], ["des", "inv", "PDF font"]], "lit": ["inv"], "kicker": "One class, four jobs" } },
+      "code": { "lines": ["class Invoice:", "  total()       # money rules", "  to_pdf()      # layout", "  email()       # delivery", "  save()        # storage"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "The single-responsibility principle",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Robert C. Martin stated the rule: a class should have only one reason to change. It is the S in SOLID, the five design principles he gathered around 2000.",
+        "A reason to change is a person or group who asks for changes: finance owns the money rules, design owns the layout. Split by who asks, and a tax change touches one small class."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "inv", "label": "Invoice (totals)", "col": 2, "row": 0 }, { "id": "pdf", "label": "InvoicePdf", "col": 0, "row": 2 }, { "id": "mail", "label": "InvoiceMailer", "col": 2, "row": 2 }, { "id": "repo", "label": "InvoiceStore", "col": 4, "row": 2, "kind": "store" }], "edges": [["pdf", "inv", "reads"], ["mail", "pdf", "attaches"], ["repo", "inv", "saves"]], "lit": ["inv"], "kicker": "One reason each" } },
+      "code": { "lines": ["class Invoice:        total()", "class InvoicePdf:     render(invoice)", "class InvoiceMailer:  send(pdf, to)", "class InvoiceStore:   save(invoice)"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Cohesion and coupling",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The older words come from Larry Constantine's structured design work, published by Stevens, Myers and Constantine in 1974. Cohesion is how closely the parts inside one module belong together; coupling is how much one module leans on another.",
+        "Good design maximises cohesion and minimises coupling. The four penny-pound-tax-change helpers had low cohesion each and high coupling between them. Every service, repository and presenter layer in a real codebase is this rule applied."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "cohes", "coupl"], ["goal", "high", "low"], ["split", "high", "low"], ["over", "low", "high"]], "lit": [[2, 1], [2, 2]], "kicker": "High cohesion, low coupling" } },
+      "callout": { "kicker": "THE CATCH", "text": "Cohesion first: group what changes together, separate what doesn't. Splitting by size alone gives a maze." }
+    },
+    {
+      "title": "Counting the lines you must read",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Before you change code you must read it. Take an illustrative year of 13 change requests and count the lines opened for each design.",
+        "With one class, every request opens all 600 lines. With four focused classes of about 150 lines, each request opens only the class for its job."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["shape", "reqs", "lines", "read"], ["one", "13", "600", "7800"], ["split", "13", "150", "1950"]], "lit": [[2, 3]], "kicker": "A quarter of the reading" } },
+      "math": { "lines": ["requests: 6 tax + 4 layout + 2 delivery + 1 storage = 13", "one class: 13 × 600 = 7,800 lines read", "split: 600 ÷ 4 = 150 lines per class", "split: 13 × 150 = 1,950 lines read", "7,800 ÷ 1,950 = 4 → one quarter of the reading"] }
+    },
+    {
+      "title": "Counting who can collide",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "When n teams edit the same file, any two of them can clash. The number of pairs is n × (n − 1) ÷ 2.",
+        "Four teams sharing Invoice give 6 pairs who can trip over each other. After the split each team owns its own class, and no pair shares a file."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one big class", "value": 6 }, { "label": "four focused", "value": 0 }], "lit": ["four focused"], "kicker": "Team pairs sharing a file" } },
+      "math": { "lines": ["pairs = n × (n − 1) ÷ 2", "one class, 4 teams: 4 × 3 ÷ 2 = 12 ÷ 2 = 6 pairs", "split: each team has its own class → 0 shared pairs", "edits that open the tax code's file: one class 13, split 6 (only the tax requests)"] }
+    },
+    {
+      "title": "Counting the over-split",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Now count the over-split. If the total is spread over TotalA, TotalB, TotalC and TotalD, every tax request edits all four.",
+        "The 6 tax requests become 24 file edits instead of 6. The count tells you the split went past the line where things change together."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Invoice (totals)", "value": 6 }, { "label": "TotalA–D", "value": 24 }], "lit": ["Invoice (totals)"], "kicker": "File edits for 6 tax requests" } },
+      "math": { "lines": ["focused: 6 tax requests × 1 class = 6 edits", "over-split: 6 tax requests × 4 classes = 24 edits", "24 ÷ 6 = 4 times the edits, for the same work"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Sam with four jobs is a class with four reasons to change. The single-responsibility principle gives each reason its own class, so a tax change reads 150 lines instead of 600 and no two teams share a file. Cohesion keeps together what changes together, and low coupling keeps the pieces from leaning on each other.",
+        "Once the pieces are split, they still have to talk: the mailer needs a PDF, checkout needs a way to send a message. Next comes how one piece can lean on another without being welded to it: depend on the shape, not the thing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "inv", "label": "Invoice (totals)", "col": 2, "row": 0 }, { "id": "pdf", "label": "InvoicePdf", "col": 0, "row": 2 }, { "id": "mail", "label": "InvoiceMailer", "col": 2, "row": 2 }, { "id": "repo", "label": "InvoiceStore", "col": 4, "row": 2, "kind": "store" }], "edges": [["pdf", "inv", "reads"], ["mail", "pdf", "attaches"], ["repo", "inv", "saves"]], "lit": ["inv", "pdf", "mail", "repo"], "kicker": "One reason to change each" } }
+    }
+  ]
+}

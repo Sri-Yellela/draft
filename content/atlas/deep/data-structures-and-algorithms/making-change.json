@@ -1,0 +1,123 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "making-change",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/take-it-or-leave-it", "data-structures-and-algorithms/when-greedy-fails", "data-structures-and-algorithms/climbing-one-or-two-at-a-time"],
+  "steps": [
+    {
+      "title": "Paying at the shop",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the backpack, where each thing went in once. Now picture a till full of coins that never runs out.",
+        "The coins are worth 1, 2 and 5. You must pay exactly 11. What is the fewest number of coins that does it?"
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, "?", "?", "?", "?", "?", "?", "?", "?", "?", "?", "?"], "lit": [0], "kicker": "fewest coins for 0 … 11" } }
+    },
+    {
+      "title": "Think about the last coin",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "However you pay 11, one coin goes down last. It is a 1, a 2 or a 5.",
+        "Before that last coin you had paid 10, 9 or 6. So the best way to pay 11 is one coin plus the best way to pay one of those."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a10", "label": "pay 10", "col": 0, "row": 0 }, { "id": "a9", "label": "pay 9", "col": 0, "row": 1 }, { "id": "a6", "label": "pay 6", "col": 0, "row": 2 }, { "id": "a11", "label": "pay 11", "col": 4, "row": 1 }], "edges": [["a10", "a11", "+1"], ["a9", "a11", "+2"], ["a6", "a11", "+5"]], "lit": ["a11"], "kicker": "The last coin is 1, 2 or 5" } }
+    },
+    {
+      "title": "Start with tiny amounts",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Paying 0 needs no coins. Paying 1 needs one coin, and so does paying 2.",
+        "Paying 3 needs two, 2 + 1. Paying 4 needs two, 2 + 2. Paying 5 needs just one coin, the 5."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 2, 1, "?", "?", "?", "?", "?", "?"], "lit": [5], "kicker": "fewest[5] = 1" } }
+    },
+    {
+      "title": "Climb up to 11",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Keep going, each time reading answers you already wrote down. Paying 10 takes two coins, 5 + 5.",
+        "Paying 11 takes three coins, 5 + 5 + 1. Every amount leans only on the amounts below it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 2, 3], "lit": [10, 11], "kicker": "fewest[11] = 3" } }
+    },
+    {
+      "title": "Coins can repeat",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is the big difference from the backpack. You may use the same coin again and again, like the two 5s in 11.",
+        "So when you work out an amount, you are allowed to read an answer that already used the same coin."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [5, 5, 1], "lit": [0, 1], "kicker": "11 = 5 + 5 + 1: the 5 is used twice" } }
+    },
+    {
+      "title": "The real name: coin change",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is the coin change problem, a form of the unbounded knapsack: every item may be used any number of times. The subproblem is fewest[a], the fewest coins for amount a.",
+        "The recurrence is fewest[a] = 1 + min of fewest[a − c] over the coins c ≤ a, with base case fewest[0] = 0. Amounts are filled upwards, which is exactly what lets a coin be reused."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 2, 1, "?", "?", "?", "?", "?", "?"], "lit": [0, 3, 4, 5], "kicker": "fewest[5] = 1 + fewest[0]" } },
+      "code": { "lines": ["fewest[0] = 0", "for a in 1 .. amount:", "  fewest[a] = 1 + min(fewest[a − c] for c in coins if c ≤ a)", "return fewest[amount] (or −1)"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "When no coins fit",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Some amounts cannot be paid at all. With only 2s, an amount of 3 is impossible.",
+        "The code marks such amounts as infinity, a number bigger than any real count, so they never win a min. If fewest[amount] is still infinity at the end, it returns −1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, "∞", 1, "∞", 2], "lit": [1, 3], "kicker": "Coins {2}: 1 and 3 can't be paid" } },
+      "code": { "lines": ["fewest[0] = 0", "for a in 1 .. amount:", "  fewest[a] = 1 + min(fewest[a − c] for c in coins if c ≤ a)", "return fewest[amount] (or −1)"], "lit": [4] }
+    },
+    {
+      "title": "Why not grab the biggest coin?",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "For 1, 2 and 5, taking the biggest coin first also gives 5 + 5 + 1. Coin sets where that always works are called canonical, and most modern currencies are.",
+        "With coins 1, 3 and 4, biggest-first pays 6 as 4 + 1 + 1, three coins, but 3 + 3 is two. Old British money had the same trap: for 48 pence, greedy took a half-crown (30), a shilling (12) and a sixpence (6), while two florins (24 each) do it. The table is right for any coin set."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "greedy: 4+1+1", "value": 3 }, { "label": "table: 3+3", "value": 2 }], "lit": ["table: 3+3"], "kicker": "Coins 1, 3, 4 · pay 6" } }
+    },
+    {
+      "title": "Filling the table, amount by amount",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is every box from 6 to 11 for coins 1, 2 and 5, using fewest[a] = 1 + min(f[a − 1], f[a − 2], f[a − 5]).",
+        "Boxes 0 to 5 are 0, 1, 1, 2, 2, 1, as worked out before."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 2, 3], "lit": [6, 10, 11], "kicker": "fewest[0 … 11]" } },
+      "math": { "lines": ["fewest[6] = 1 + min(f[5], f[4], f[1]) = 1 + min(1, 2, 1) = 2", "fewest[7] = 1 + min(f[6], f[5], f[2]) = 1 + min(2, 1, 1) = 2", "fewest[8] = 1 + min(f[7], f[6], f[3]) = 1 + min(2, 2, 2) = 3", "fewest[9] = 1 + min(f[8], f[7], f[4]) = 1 + min(3, 2, 2) = 3", "fewest[10] = 1 + min(f[9], f[8], f[5]) = 1 + min(3, 3, 1) = 2", "fewest[11] = 1 + min(f[10], f[9], f[6]) = 1 + min(2, 3, 2) = 3"] }
+    },
+    {
+      "title": "What it costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each amount tries each coin once, so the work is at most amount × coins checks: O(amount × coins) time and O(amount) memory.",
+        "A coin is skipped when it is bigger than the amount, so small amounts cost a little less."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pay 11, 3 coins", "value": 28 }, { "label": "pay 1,000, 8 coins", "value": 8000 }], "lit": ["pay 11, 3 coins"], "kicker": "O(amount × coins) checks" } },
+      "math": { "lines": ["at most 11 × 3 = 33 checks", "a = 1: 1 coin fits; a = 2 … 4: 2 coins × 3 = 6; a = 5 … 11: 3 coins × 7 = 21", "exact: 1 + 6 + 21 = 28 checks", "UK coins 1, 2, 5, 10, 20, 50, 100, 200 pence, pay 1,000: ≤ 1,000 × 8 = 8,000 checks", "memory: 1,000 + 1 = 1,001 boxes"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "To pay an amount with the fewest coins, look at the last coin: fewest[a] is one coin plus the best of fewest[a − c] over the coins that fit, starting from fewest[0] = 0. Filling amounts upwards lets each coin be reused, which makes this the unbounded knapsack, in O(amount × coins); impossible amounts stay at infinity and return −1. Unlike grabbing the biggest coin, the table is right for every coin set, and the same table with sums instead of min counts the ways to pay.",
+        "Next, in 'Growing a subsequence', each box stops being an amount of money and becomes a position in a list: the longest rising run that ends there."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 2, 1, 2, 2, 3, 3, 2, 3], "lit": [5, 10, 11], "kicker": "The last coin, then the best below" } },
+      "code": { "lines": ["fewest[0] = 0", "for a in 1 .. amount:", "  fewest[a] = 1 + min(fewest[a − c] for c in coins if c ≤ a)", "return fewest[amount] (or −1)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "next-greater-element",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/the-monotonic-stack", "data-structures-and-algorithms/last-in-first-out"],
+  "steps": [
+    {
+      "title": "The next taller building",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the pile of sticky notes that let one warm day answer many waiting days. Now picture five buildings in a row on a street.",
+        "Stand on each roof and look to the right. Which building is the first one taller than yours? If there is none, write −1."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0", "value": 2 }, { "label": "1", "value": 1 }, { "label": "2", "value": 2 }, { "label": "3", "value": 4 }, { "label": "4", "value": 3 }], "lit": [], "kicker": "Heights 2, 1, 2, 4, 3 at positions 0 to 4" } }
+    },
+    {
+      "title": "Start from the right end",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Walk the street backwards, starting at the right end. The last building has nothing to its right, so its answer is −1.",
+        "As you walk, keep a pile of buildings you have passed. Those are the only ones that could be an answer for buildings further left."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["3"], "lit": [0], "kicker": "After position 4: the pile holds 3" } }
+    },
+    {
+      "title": "A tall building hides short ones",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Next comes the building of height 4. The 3 behind it is shorter, and from further left you would always see the 4 first.",
+        "So the 3 can never be anyone's answer again. Throw it off the pile. The pile is now empty, so the 4 also gets −1."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["4"], "lit": [0], "kicker": "After position 3: 3 was thrown away" } }
+    },
+    {
+      "title": "The top of the pile is the answer",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "At each building, first throw away every pile building that is not taller. Whatever is left on top is the first taller one to the right.",
+        "Then put your own building on the pile. At position 2 (height 2) nothing is thrown away, the top is 4, so the answer is 4."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["4", "2"], "lit": [0], "kicker": "Position 2 → 4, then 2 joins the pile" } }
+    },
+    {
+      "title": "Same height is not taller",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "At position 0 the height is 2. The pile holds 4, 2 and 1 on top. Throw away the 1, and the 2 as well.",
+        "That 2 is the same height, and the same height does not count as taller. Now 4 is on top, so position 0's answer is 4."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["4", "2"], "lit": [0], "kicker": "Position 0: 1 and 2 thrown away, answer 4" } }
+    },
+    {
+      "title": "The real names: next greater element",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "For each item xs[i], the next greater element is the first item to its right that is strictly larger, or −1 if none exists. The pile is a monotonic stack of candidates, scanned from right to left.",
+        "Popping while pile.top ≤ xs[i] is safe: any popped value is at most xs[i] and sits to its right, so for every position further left, xs[i] would be met first and would block it. After the pops, the values left run strictly decreasing from bottom to top."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["4"], "lit": [0], "kicker": "From position 3: the pile holds only 4" } },
+      "code": { "lines": ["nextGreater(xs):", "  ans = [−1] × len; pile = []", "  for i in len − 1 down to 0:", "    while pile and pile.top ≤ xs[i]: pile.pop()", "    if pile: ans[i] = pile.top", "    pile.push(xs[i])", "  return ans"], "lit": [3, 4] }
+    },
+    {
+      "title": "The full trace",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "i = 4 (3): pile empty, ans −1, push → [3]. i = 3 (4): pop 3, pile empty, ans −1, push → [4]. i = 2 (2): top 4 > 2, ans 4, push → [4, 2].",
+        "i = 1 (1): top 2 > 1, ans 2, push → [4, 2, 1]. i = 0 (2): pop 1, pop 2 (equal), top 4, ans 4, push → [4, 2]. The answers are 4, 2, 4, −1, −1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [4, 2, 4, -1, -1], "lit": [0, 1, 2, 3, 4], "pointers": {}, "kicker": "Answers for heights 2, 1, 2, 4, 3" } },
+      "code": { "lines": ["nextGreater(xs):", "  ans = [−1] × len; pile = []", "  for i in len − 1 down to 0:", "    while pile and pile.top ≤ xs[i]: pile.pop()", "    if pile: ans[i] = pile.top", "    pile.push(xs[i])", "  return ans"], "lit": [5, 6, 7] }
+    },
+    {
+      "title": "Turn it around",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Flip the comparison (pop while pile.top ≥ xs[i]) and the same loop finds the next smaller element. Scan left to right instead and the top of the pile is the previous greater (or smaller) element.",
+        "These answer real questions: a stock's span is the distance back to its previous greater price, and a skyline view asks which building first blocks the view. Anything not taller than the current item can never be an answer further on, so it is discarded."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["scan", "pop if", "gives"], ["←", "t ≤ x", "next >"], ["←", "t ≥ x", "next <"], ["→", "t ≤ x", "prev >"], ["→", "t ≥ x", "prev <"]], "lit": [[1, 2]], "kicker": "← scans right to left, t is the top: four questions" } }
+    },
+    {
+      "title": "Counting the pushes and pops",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every item is pushed exactly once and popped at most once, so the loop does at most 2n stack operations. On our street there were 5 pushes and 3 pops.",
+        "Looking right from every building instead takes up to n(n − 1) ÷ 2 checks, when the heights only fall and no building finds an answer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pushes", "value": 5 }, { "label": "pops", "value": 3 }, { "label": "bound 2n", "value": 10 }, { "label": "look right, worst", "value": 10 }], "lit": ["pops"], "kicker": "n = 5 buildings" } },
+      "math": { "lines": ["pushes = 5 (one per building)", "pops = 1 (at i = 3) + 2 (at i = 0) = 3", "total = 5 + 3 = 8 ≤ 2 × 5 = 10", "look right, worst case: 4 + 3 + 2 + 1 + 0 = 5 × 4 ÷ 2 = 10"] }
+    },
+    {
+      "title": "A million buildings",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At five buildings the two ways look alike. At a million, they are not.",
+        "Assume a machine doing about a billion simple steps a second: the look-right way takes minutes, the stack takes milliseconds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "look right (s)", "value": 500 }, { "label": "stack (s)", "value": 0.002 }], "lit": ["stack (s)"], "kicker": "n = 1,000,000 at 10⁹ steps a second" } },
+      "math": { "lines": ["look right: 1,000,000 × 999,999 ÷ 2 = 499,999,500,000 checks", "stack: ≤ 2 × 1,000,000 = 2,000,000 operations", "499,999,500,000 ÷ 2,000,000 ≈ 250,000 × less work", "time at 10⁹ steps/s: 499,999,500,000 ÷ 10⁹ ≈ 500 s ≈ 8.3 min", "stack: 2,000,000 ÷ 10⁹ = 0.002 s = 2 ms"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Walking the street from the right with a pile of buildings, throwing away every one that is not taller, leaves the first taller building on top. In real words, a monotonic stack scanned right to left gives each item's next greater element in O(n), because a value that is not greater than the current item can never be an answer further left.",
+        "Next you will leave stacks and queues behind for a different trick: a table that finds any item almost instantly, by turning its key into a position, the hash table."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "street", "label": "street of buildings", "col": 0, "row": 1 }, { "id": "right", "label": "walk from the right", "col": 1, "row": 0 }, { "id": "drop", "label": "drop not-taller", "col": 1, "row": 2 }, { "id": "top", "label": "top = answer, O(n)", "col": 3, "row": 1 }, { "id": "next", "label": "next: a hash table", "col": 4, "row": 2 }], "edges": [["street", "right"], ["street", "drop"], ["right", "top"], ["drop", "top"], ["top", "next"]], "lit": ["next"], "kicker": "The pile keeps only possible answers" } }
+    }
+  ]
+}

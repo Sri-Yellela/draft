@@ -1,0 +1,137 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "ml3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s9", "silicon-to-software/ml2", "silicon-to-software/h2"],
+  "steps": [
+    {
+      "title": "Learning with no answer sheet",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a network can learn from examples that come with the right answers. Now imagine there is no answer sheet at all.",
+        "Think of teaching a puppy to sit. You cannot explain sitting. The puppy tries things, and when it sits, it gets a treat.",
+        "Try, see what happens, get a treat or not, try again. Slowly the puppy learns what earns treats."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pup", "label": "puppy", "col": 0, "row": 1 }, { "id": "try", "label": "tries: sit", "col": 2, "row": 0 }, { "id": "world", "label": "you watch", "col": 4, "row": 1 }, { "id": "treat", "label": "treat!", "col": 2, "row": 2 }], "edges": [["pup", "try"], ["try", "world"], ["world", "treat"], ["treat", "pup"]], "lit": ["treat"], "kicker": "Try, get a treat or not, try again" } }
+    },
+    {
+      "title": "Count the whole trip, not one step",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now a maze game. Reaching the goal wins 10 points, but every step costs 1 point. You want the most points by the end.",
+        "A step that looks dull can still be good if it leads to the goal sooner. So judge each step by all the points that come after it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["S", ".", ".", "#"], [".", "#", ".", "."], [".", ".", ".", "G"]], "lit": [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3]], "kicker": "S start, G goal (+10), # wall; each move −1" } }
+    },
+    {
+      "title": "A notebook of how good each move is",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Keep a notebook. For each square and each direction, write a guess of the points still to come.",
+        "After every move, fix the guess a little using what really happened. Good news near the goal slowly spreads back towards the start."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["5", "6", "7", "8", "9", "G"], "lit": [4, 5], "kicker": "Guesses along the path, rising towards the goal" } }
+    },
+    {
+      "title": "Favourite flavour, or something new?",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "At the ice-cream shop you can pick your favourite, or try a new flavour that might be even better.",
+        "Always picking the favourite means you never find a better one. Always trying new ones means you rarely enjoy the best. Mostly favourite, sometimes new, works well."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "favourite", "value": 9 }, { "label": "something new", "value": 1 }], "lit": ["something new"], "kicker": "Nine times the favourite, one time something new" } }
+    },
+    {
+      "title": "Thinking ahead in a board game",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In a board game you imagine a move, then the reply, then your next move. But there are far too many paths to check them all.",
+        "A strong player only imagines the few moves that look promising. They also glance at a board and feel who is winning."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["now", "good move", "other move", "I lead", "even", "I trail", null], "lit": [0, 1, 3], "kicker": "Look ahead only where it looks promising" } }
+    },
+    {
+      "title": "The real names: agent, environment, reward, policy",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is reinforcement learning. The puppy is the agent (the learner); the world it acts in is the environment; where it is now is the state; what it does is an action; the treat is the reward, a number saying how good that was. The agent's rule for choosing an action in each state is its policy, and it improves by trial and error.",
+        "The total-points idea is the return: all the reward still to come, often with later rewards discounted by a factor γ just below 1. The notebook is Q-learning, from Chris Watkins in 1989: a score Q for each state-and-action pair, nudged after each move towards the reward plus the best score from the next state."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "agent", "label": "agent (policy)", "col": 0, "row": 1 }, { "id": "act", "label": "action", "col": 2, "row": 0 }, { "id": "env", "label": "environment", "col": 4, "row": 1 }, { "id": "rew", "label": "reward + new state", "col": 2, "row": 2 }], "edges": [["agent", "act"], ["act", "env"], ["env", "rew"], ["rew", "agent"]], "lit": ["agent", "act", "env", "rew"], "kicker": "The loop: act, observe, learn" } },
+      "code": { "lines": ["1. observe state s", "2. pick action a: usually the best known, sometimes a random one", "3. receive reward r and the next state s′", "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))", "5. repeat for many episodes"], "lit": [1, 3, 4, 5] }
+    },
+    {
+      "title": "Exploration versus exploitation",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Picking the favourite is exploiting; trying something new is exploring. Two slot machines: A paid out on its first try, B didn't, so A looks better, yet B might pay more on average. Always exploiting can lock in a bad early guess.",
+        "A common fix, epsilon-greedy, picks the best-known action most of the time and a random one a small share of the time, say 10 % (ε = 0.1), so every option keeps getting tested."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "A: looks", "value": 1 }, { "label": "A: really", "value": 0.4 }, { "label": "B: looks", "value": 0 }, { "label": "B: really", "value": 0.6 }], "lit": ["B: really"], "kicker": "Average payout: first impression vs truth (illustrative)" } },
+      "code": { "lines": ["1. observe state s", "2. pick action a: usually the best known, sometimes a random one", "3. receive reward r and the next state s′", "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))", "5. repeat for many episodes"], "lit": [2] },
+      "callout": { "kicker": "THE CATCH", "text": "An agent that never explores can't find out it is wrong; one that always explores never cashes in. It needs both." }
+    },
+    {
+      "title": "AlphaGo: search guided by learned networks",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Go has far too many possible games to search them all, so DeepMind's AlphaGo used two neural networks. A policy network, first trained on expert human games and then improved by playing itself, suggested promising moves; a value network estimated who was winning from a position.",
+        "A Monte Carlo tree search looked ahead mainly along the suggested moves and scored positions by mixing the value network's guess with quick play-outs to the end. In March 2016 it beat Lee Sedol 4 games to 1. AlphaGo Zero (2017) learned from self-play alone and dropped the play-outs. The same reward idea is a key step in training chatbots, where a reward model learned from human preferences scores the answers."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["now", "move A", "move B", "62 %", "55 %", "48 %", null], "lit": [0, 1, 3], "kicker": "Policy picks the branches, value scores the leaves" } },
+      "code": { "lines": ["1. observe state s", "2. pick action a: usually the best known, sometimes a random one", "3. receive reward r and the next state s′", "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))", "5. repeat for many episodes"], "lit": [2, 5] }
+    },
+    {
+      "title": "Adding up the maze, and one notebook update",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The drawn path reaches the goal in 5 moves for a total of +5, while a 9-move wander totals only +1. From a square k moves from the goal the best total is 10 − k, which gives the 5, 6, 7, 8, 9 along the path.",
+        "Now one Q-learning update with rate 0.5. The guess for the last-but-one move starts at 0, the move costs −1, and the next square's best guess is already 9."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Q = 0", "Q = 4", "Q = 6", "Q = 7", "→ 8"], "lit": [4], "kicker": "Each update closes half the gap to 8" } },
+      "math": { "lines": ["short path: +10 − 5 × 1 = +5", "wander: +10 − 9 × 1 = +1", "best total k moves from goal = 10 − k → 5, 6, 7, 8, 9", "target = r + best Q(s′) = −1 + 9 = 8", "update 1: 0 + 0.5 × (8 − 0) = 4", "update 2: 4 + 0.5 × (8 − 4) = 6", "update 3: 6 + 0.5 × (8 − 6) = 7   → heading for 8"] },
+      "code": { "lines": ["1. observe state s", "2. pick action a: usually the best known, sometimes a random one", "3. receive reward r and the next state s′", "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))", "5. repeat for many episodes"], "lit": [4] }
+    },
+    {
+      "title": "What exploring costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With ε = 0.1 and two machines, the agent picks at random 10 % of the time, and a random pick lands on the best machine half of those times.",
+        "If it already knows B pays 0.6 and A pays 0.4, its average payout is 0.59 a pull instead of 0.6. One hundredth a pull is the price of never getting stuck."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "always B", "value": 0.6 }, { "label": "ε-greedy", "value": 0.59 }, { "label": "always A", "value": 0.4 }], "lit": ["ε-greedy"], "kicker": "Average payout per pull" } },
+      "math": { "lines": ["P(pick B) = 0.9 + 0.1 × ½ = 0.95", "P(pick A) = 0.1 × ½ = 0.05", "average = 0.95 × 0.6 + 0.05 × 0.4", "        = 0.57 + 0.02 = 0.59", "cost of exploring = 0.6 − 0.59 = 0.01 per pull"] }
+    },
+    {
+      "title": "Why Go cannot be searched to the end",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The AlphaGo paper puts Go at about 250 legal moves per turn over about 150 moves a game, and chess at about 35 over 80.",
+        "Every possible game is roughly breadth to the power of depth: about 10³⁶⁰ for Go against 10¹²³ for chess. That is why the policy network narrows the breadth and the value network cuts the depth."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "chess: 10^123", "value": 123 }, { "label": "Go: 10^360", "value": 360 }], "lit": ["Go: 10^360"], "kicker": "Size of the game tree, as a power of ten" } },
+      "math": { "lines": ["game tree ≈ bᵈ   (b = moves per turn, d = turns)", "Go: 250¹⁵⁰ → 150 × log₁₀ 250 = 150 × 2.398 ≈ 360 → 10³⁶⁰", "chess: 35⁸⁰ → 80 × log₁₀ 35 = 80 × 1.544 ≈ 123 → 10¹²³", "Go ÷ chess ≈ 10³⁶⁰⁻¹²³ = 10²³⁷"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Reinforcement learning is the puppy and the treat: an agent acts in an environment, gets a reward, and improves its policy by trial and error. It values each move by the whole trip's return, keeps a Q notebook that good news flows back through, and balances exploring new flavours with exploiting the favourite. AlphaGo paired that learning with search, letting a policy network pick the branches and a value network judge the board.",
+        "Next comes language processing: how a computer turns words into numbers it can learn from, and where that gets slow."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "agent", "label": "agent (policy)", "col": 0, "row": 1 }, { "id": "act", "label": "action", "col": 1, "row": 0 }, { "id": "env", "label": "environment", "col": 2, "row": 1 }, { "id": "rew", "label": "reward + new state", "col": 1, "row": 2 }, { "id": "next", "label": "next: language", "col": 4, "row": 1 }], "edges": [["agent", "act"], ["act", "env"], ["env", "rew"], ["rew", "agent"], ["env", "next"]], "lit": ["agent>act", "act>env", "env>rew", "rew>agent", "next"], "kicker": "Trial, reward, improve" } }
+    }
+  ]
+}

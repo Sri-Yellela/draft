@@ -1,0 +1,125 @@
+{
+  "course": "system-design",
+  "lesson": "from-one-box-to-many",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/w4", "silicon-to-software/o4", "object-oriented-design/an-elevator-bank"],
+  "steps": [
+    {
+      "title": "One stall, one server",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a lift desk hands each call to one of several lifts. Now picture a lemonade stall with one person serving.",
+        "A newspaper mentions the stall. Within an hour, forty times more people arrive. The queue stretches round the block, and each cup takes ages."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "customers × 40", "col": 0, "row": 1 }, { "id": "one", "label": "one stall", "col": 2, "row": 1 }, { "id": "db", "label": "fridge", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "one", "long queue"], ["one", "db"]], "lit": ["one"], "kicker": "One server takes every request" } }
+    },
+    {
+      "title": "Bigger, or more?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Fix one: hire the fastest server in town. That is simple, but nobody is infinitely fast, and if they fall ill the stall shuts.",
+        "Fix two: open more stalls, all selling the same lemonade. Ten ordinary stalls can serve far more people than one superstar."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "big", "label": "one giant stall", "col": 0, "row": 1 }, { "id": "s1", "label": "stall 1", "col": 3, "row": 0 }, { "id": "s2", "label": "stall 2", "col": 3, "row": 1 }, { "id": "s3", "label": "stall 3", "col": 3, "row": 2 }], "edges": [], "lit": ["s1", "s2", "s3"], "kicker": "Grow one, or copy many" } }
+    },
+    {
+      "title": "A greeter at the gate",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "With three stalls, someone at the gate points each customer to a stall. The greeter sends people in turn, or to the shortest queue.",
+        "If a stall's server goes home sick, the greeter simply stops sending people there. Customers never notice."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "customers", "col": 0, "row": 1 }, { "id": "lb", "label": "greeter", "col": 1, "row": 1 }, { "id": "a1", "label": "stall 1", "col": 3, "row": 0 }, { "id": "a2", "label": "stall 2", "col": 3, "row": 1 }, { "id": "a3", "label": "stall 3: closed", "col": 3, "row": 2 }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a2"]], "lit": ["lb"], "kicker": "The greeter spreads people and skips a closed stall" } }
+    },
+    {
+      "title": "Any stall must serve anyone",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Say stall 1 keeps your loyalty card in its drawer. Next visit the greeter sends you to stall 2, and your card is missing.",
+        "So keep every card on one shared board that all stalls read. Then the stalls remember nothing, and any stall can serve anyone."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lb", "label": "greeter", "col": 0, "row": 1 }, { "id": "a1", "label": "stall 1", "col": 2, "row": 0 }, { "id": "a2", "label": "stall 2", "col": 2, "row": 2 }, { "id": "ss", "label": "shared card board", "col": 4, "row": 1, "kind": "store" }], "edges": [["lb", "a1"], ["lb", "a2"], ["a1", "ss"], ["a2", "ss"]], "lit": ["ss"], "kicker": "Stalls forget; the board remembers" } }
+    },
+    {
+      "title": "The fridge becomes the queue",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Every stall still fetches lemons from the one fridge in the back. Three stalls make three times the trips to that fridge door.",
+        "The slow spot has moved, not gone. Fix one thing and the next weakest thing becomes the problem."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "stall 1", "col": 1, "row": 0 }, { "id": "a2", "label": "stall 2", "col": 1, "row": 1 }, { "id": "a3", "label": "stall 3", "col": 1, "row": 2 }, { "id": "db", "label": "one fridge", "col": 4, "row": 1, "kind": "store" }], "edges": [["a1", "db"], ["a2", "db"], ["a3", "db"]], "lit": ["db"], "kicker": "Three stalls, one fridge door" } },
+      "callout": { "kicker": "THE CATCH", "text": "Scaling one tier pushes the load onto the next." }
+    },
+    {
+      "title": "The real names: scale up, scale out, load balancer",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The superstar is vertical scaling (scaling up): a bigger machine with more CPU and memory. It is simple, but there is a largest machine, and one machine is a single point of failure. More stalls is horizontal scaling (scaling out): several identical copies of the app server.",
+        "The greeter is a load balancer, such as nginx, HAProxy or a cloud provider's managed balancer. It spreads requests by rules like round robin or least connections, and runs health checks so a failed copy stops getting traffic. The balancer itself is usually run as a pair, so it is not the new single point of failure."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "a3", "label": "app 3", "col": 2, "row": 2 }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a2"], ["lb", "a3"], ["a1", "db"], ["a2", "db"], ["a3", "db"]], "lit": ["lb"], "kicker": "Scaling out: copies behind a load balancer" } },
+      "code": { "lines": ["requirements: who, what, how much", "estimate: requests / s, data / day", "draw the boxes and the arrows", "find the bottleneck", "fix it, say what it costs"], "lit": [3] }
+    },
+    {
+      "title": "Stateless servers and the next bottleneck",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The card board is a shared session store (often an in-memory store such as Redis), and big files such as uploads go to object storage (for example Amazon S3, launched in 2006). With no per-user state in their own memory, the app servers are stateless and interchangeable, as HTTP itself is.",
+        "The fridge is the database: three app servers send it three times the queries. Every design is a chain, and the useful question is always where the next limit is and what removing it costs: read replicas, a cache, or splitting the data come later in this course."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lb", "label": "load balancer", "col": 0, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 2 }, { "id": "ss", "label": "session store", "col": 4, "row": 0, "kind": "store" }, { "id": "obj", "label": "object storage", "col": 4, "row": 3, "kind": "store" }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["lb", "a1"], ["lb", "a2"], ["a1", "ss"], ["a2", "ss"], ["a1", "db"], ["a2", "db"], ["a2", "obj"]], "lit": ["db"], "kicker": "Stateless app servers; the database is the next limit" } },
+      "code": { "lines": ["requirements: who, what, how much", "estimate: requests / s, data / day", "draw the boxes and the arrows", "find the bottleneck", "fix it, say what it costs"], "lit": [4, 5] }
+    },
+    {
+      "title": "How many copies?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Turn daily users into requests per second, multiply by the spike, and divide by what one server can take. The inputs here are an example.",
+        "Then check the next tier: the same spike, multiplied by queries per request, lands on the one database."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "DB queries / s needed", "value": 18518 }, { "label": "DB can take / s", "value": 5000 }], "lit": ["DB queries / s needed"], "kicker": "19 app servers fix the app tier and swamp the database" } },
+      "math": { "lines": ["example: 1,000,000 daily users × 20 requests = 20,000,000 requests a day", "average = 20,000,000 ÷ 86,400 s ≈ 231 requests / s", "launch spike = 40 × 231 ≈ 9,259 requests / s", "one server handles 500 / s → 9,259 ÷ 500 ≈ 18.5 → 19 servers", "2 queries per request → 9,259 × 2 ≈ 18,518 queries / s", "database limit 5,000 / s → 18,518 ÷ 5,000 ≈ 3.7 × over"] }
+    },
+    {
+      "title": "Amdahl's law: the shared part caps the gain",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Copies only add up when they share nothing. Gene Amdahl's 1967 argument: if a fraction p of the work can be split across n workers and the rest cannot, the speed-up is 1 ÷ ((1 − p) + p ÷ n).",
+        "With 90 % splittable, ten copies give about 5.3 times, not 10, and no number of copies can beat 10 times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 copy", "value": 1 }, { "label": "3 copies", "value": 2.5 }, { "label": "10 copies", "value": 5.26 }, { "label": "∞ copies", "value": 10 }], "lit": ["10 copies"], "kicker": "Speed-up when 10 % of the work is shared" } },
+      "math": { "lines": ["speed-up = 1 ÷ ((1 − p) + p ÷ n), p = 0.9", "n = 3: 1 ÷ (0.1 + 0.3) = 1 ÷ 0.4 = 2.5", "n = 10: 1 ÷ (0.1 + 0.09) = 1 ÷ 0.19 ≈ 5.26", "n → ∞: 1 ÷ 0.1 = 10, the ceiling"] }
+    },
+    {
+      "title": "Two copies are far safer than one",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Scaling out also removes the single point of failure. If each copy is down 1 % of the time, independently, the service is down only when every copy is down at once.",
+        "Multiply the chances: two copies cut a year's downtime from days to under an hour."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 server (h / year)", "value": 87.6 }, { "label": "2 copies (h / year)", "value": 0.876 }], "lit": ["2 copies (h / year)"], "kicker": "Downtime a year at 99 % each" } },
+      "math": { "lines": ["a year = 365 × 24 = 8,760 hours", "one server, 99 % up: 0.01 × 8,760 = 87.6 hours down", "two copies: both down = 0.01 × 0.01 = 0.0001", "0.0001 × 8,760 = 0.876 hours ≈ 53 minutes (99.99 % up)"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The swamped lemonade stall is one server at 100 % CPU. Hiring a superstar is scaling up; opening identical stalls behind a greeter is scaling out behind a load balancer, which spreads requests and skips failed copies. It only works when the stalls are stateless, with cards on a shared session store, and then the bottleneck moves to the fridge, the one database, while Amdahl's law says the shared part caps the gain.",
+        "Every step here leaned on rough numbers: requests a second, servers needed, downtime a year. Next come the numbers worth knowing, so those estimates can be made quickly and right."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "a3", "label": "app 3", "col": 2, "row": 2 }, { "id": "ss", "label": "session store", "col": 3, "row": 3, "kind": "store" }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a2"], ["lb", "a3"], ["a1", "db"], ["a2", "db"], ["a3", "db"], ["a3", "ss"]], "lit": ["lb", "db"], "kicker": "Copies behind a balancer; the database is next" } },
+      "code": { "lines": ["requirements: who, what, how much", "estimate: requests / s, data / day", "draw the boxes and the arrows", "find the bottleneck", "fix it, say what it costs"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

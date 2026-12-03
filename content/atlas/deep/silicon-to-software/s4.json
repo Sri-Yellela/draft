@@ -1,0 +1,149 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s3", "silicon-to-software/e1", "silicon-to-software/wav1"],
+  "steps": [
+    {
+      "title": "A crowd where everyone holds hands",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a computer is billions of switches, and that a push called voltage moves electrons. Now look inside one switch.",
+        "Picture a playground where every child holds hands with four neighbours. Nobody can walk anywhere, because every hand is taken.",
+        "That is a crystal of pure silicon. Its electrons are the hands, all locked in place, so almost nothing can flow through it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["kid", "kid", "kid", "kid"], ["kid", "kid", "kid", "kid"], ["kid", "kid", "kid", "kid"]], "lit": [], "kicker": "Every hand held: nobody moves" } }
+    },
+    {
+      "title": "A visitor with a spare hand, a visitor missing one",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now swap in one visitor with five hands. Four hands join the crowd, and one is left over, free to wander off and carry flow.",
+        "Or swap in a visitor with only three hands. That leaves a gap. A neighbour lets go to fill it, which makes a new gap, so the gap seems to move."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["kid", "kid", "kid", "kid"], ["kid", "+1", "kid", "kid"], ["kid", "kid", "gap", "kid"]], "lit": [[1, 1], [2, 2]], "kicker": "A spare hand, and a moving gap" } }
+    },
+    {
+      "title": "Two puddles and a wall",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Make two puddles full of wanderers, one on the left and one on the right. Between them, put a strip of gap-crowd.",
+        "Wanderers that cross into the strip just fall into gaps. So nothing gets from one puddle to the other: the switch is off."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "left", "label": "left puddle", "col": 0, "row": 2 }, { "id": "wall", "label": "strip: blocks", "col": 2, "row": 2 }, { "id": "right", "label": "right puddle", "col": 4, "row": 2 }], "edges": [["left", "wall", "stuck"], ["wall", "right", "nothing"]], "lit": ["wall"], "kicker": "Off: the strip blocks the flow" } }
+    },
+    {
+      "title": "A plate that pulls a road open",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now lay a metal plate just above the strip, on a sheet of glass so thin it is a few hundred atoms thick or less.",
+        "Give the plate a push and it pulls wanderers up into a thin road right under the glass. The road joins the puddles, and current flows: on.",
+        "Take the push away and the road disappears. Nothing moved except electrons, so it can flip billions of times a second."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "plate", "label": "plate: pushed", "col": 2, "row": 0 }, { "id": "left", "label": "left puddle", "col": 0, "row": 2 }, { "id": "road", "label": "road appears", "col": 2, "row": 2 }, { "id": "right", "label": "right puddle", "col": 4, "row": 2 }], "edges": [["plate", "road", "pulls"], ["left", "road", "flow"], ["road", "right", "flow"]], "lit": ["plate", "road", "left>road", "road>right"], "kicker": "On: a road opens under the plate" } }
+    },
+    {
+      "title": "Two kinds of switch make an opposite",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Build a second kind of switch the other way round. It turns on when the plate has no push, and off when it does.",
+        "Stack one of each between full and empty. Push in, and the bottom switch drains the output to empty. No push, and the top switch fills it.",
+        "Whatever goes in, the opposite comes out. That is the NOT you built from gates before."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["in", "top", "bottom", "out"], ["0", "on", "off", "1"], ["1", "off", "on", "0"]], "lit": [[1, 3], [2, 3]], "kicker": "In 0 → out 1 · in 1 → out 0" } }
+    },
+    {
+      "title": "Silicon, quantum energy levels and the band gap",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The hands are silicon's four outer (valence) electrons, each shared in a covalent bond with one of four neighbours. Quantum mechanics says an electron in the crystal can only have energies in allowed bands; to roam free it must jump the band gap, about 1.12 electron-volts in silicon.",
+        "At room temperature very few electrons make that jump, so pure silicon is a semiconductor: a poor conductor whose conduction we can change on purpose."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["Si", "Si", "Si", "Si"], ["Si", "Si", "Si", "Si"], ["Si", "Si", "Si", "Si"]], "lit": [], "kicker": "Pure silicon: every electron bonded" } },
+      "code": { "lines": ["1. pure silicon: every electron is held in a bond, so it barely conducts", "2. n-type: add a few phosphorus atoms, each brings one spare electron", "3. p-type: add a few boron atoms, each leaves one gap, a hole", "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above", "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON", "6. gate voltage low: no channel, no current: OFF", "7. wire on/off switches into NOT, NAND and NOR gates"], "lit": [1] }
+    },
+    {
+      "title": "Doping: n-type and p-type",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Swapping in visitors is doping, often around one atom in a million or fewer. Phosphorus has five outer electrons, so it leaves one spare electron free to move: n-type, n for negative.",
+        "Boron has only three, so it leaves a missing electron, a hole. Nearby electrons hop into it, so the hole moves like a positive charge: p-type."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["Si", "Si", "Si", "Si"], ["Si", "P+e", "Si", "Si"], ["Si", "Si", "B+h", "Si"]], "lit": [[1, 1], [2, 2]], "kicker": "P adds an electron, B adds a hole" } },
+      "code": { "lines": ["1. pure silicon: every electron is held in a bond, so it barely conducts", "2. n-type: add a few phosphorus atoms, each brings one spare electron", "3. p-type: add a few boron atoms, each leaves one gap, a hole", "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above", "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON", "6. gate voltage low: no channel, no current: OFF", "7. wire on/off switches into NOT, NAND and NOR gates"], "lit": [2, 3] }
+    },
+    {
+      "title": "The MOSFET: source, drain, gate and channel",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The puddles-and-plate switch is a MOSFET (metal-oxide-semiconductor field-effect transistor), built at Bell Labs by Mohamed Atalla and Dawon Kahng in 1959. The two puddles are n-type islands, the source and the drain, in p-type silicon; the plate is the gate, on a thin insulating layer of silicon dioxide (glass).",
+        "Raise the gate above its threshold voltage, often well under 1 V today, and its electric field pulls electrons into an n-type channel that joins source to drain: on. The first transistor of all, a point-contact one, was made at Bell Labs in 1947."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "gate", "label": "gate: +V", "col": 2, "row": 0 }, { "id": "src", "label": "source (n)", "col": 0, "row": 2 }, { "id": "ch", "label": "channel forms", "col": 2, "row": 2 }, { "id": "drn", "label": "drain (n)", "col": 4, "row": 2 }, { "id": "body", "label": "body (p)", "col": 2, "row": 3 }], "edges": [["gate", "ch", "field"], ["src", "ch", "electrons"], ["ch", "drn", "electrons"]], "lit": ["gate", "ch", "src>ch", "ch>drn"], "kicker": "An n-channel MOSFET switched on" } },
+      "code": { "lines": ["1. pure silicon: every electron is held in a bond, so it barely conducts", "2. n-type: add a few phosphorus atoms, each brings one spare electron", "3. p-type: add a few boron atoms, each leaves one gap, a hole", "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above", "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON", "6. gate voltage low: no channel, no current: OFF", "7. wire on/off switches into NOT, NAND and NOR gates"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "CMOS gates, and switches too small to stay off",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The second kind of switch is the p-channel MOSFET, on when its gate is low. Pairing the two is CMOS, invented by Frank Wanlass at Fairchild in 1963. A p-channel to the supply and an n-channel to ground on one input make NOT; two n-channels in series plus two p-channels side by side make NAND, and from NAND you can build every gate.",
+        "As transistors shrank, the gate oxide got only a few atoms thick and electrons began to tunnel straight through it, a quantum effect. So off still leaks, and billions of leaks become heat. New gate materials and gates that wrap the channel on three sides (FinFET) or four (gate-all-around) hold this back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "vdd", "label": "supply 1", "col": 2, "row": 0 }, { "id": "pmos", "label": "p-channel", "col": 2, "row": 1 }, { "id": "in", "label": "input A", "col": 0, "row": 2 }, { "id": "out", "label": "output NOT A", "col": 4, "row": 2 }, { "id": "nmos", "label": "n-channel", "col": 2, "row": 2 }, { "id": "gnd", "label": "ground 0", "col": 2, "row": 3 }], "edges": [["vdd", "pmos"], ["pmos", "out"], ["nmos", "out"], ["nmos", "gnd"], ["in", "pmos", "gate"], ["in", "nmos", "gate"]], "lit": ["in", "nmos", "gnd", "out", "nmos>gnd"], "kicker": "A CMOS NOT gate: input 1, output 0" } },
+      "code": { "lines": ["1. pure silicon: every electron is held in a bond, so it barely conducts", "2. n-type: add a few phosphorus atoms, each brings one spare electron", "3. p-type: add a few boron atoms, each leaves one gap, a hole", "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above", "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON", "6. gate voltage low: no channel, no current: OFF", "7. wire on/off switches into NOT, NAND and NOR gates"], "lit": [7] },
+      "callout": { "kicker": "THE CATCH", "text": "Shrinking a switch makes OFF less off: electrons tunnel through a gate oxide a few atoms thick, and leakage turns into wasted power and heat even when the chip is idle." }
+    },
+    {
+      "title": "How much does doping change?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Silicon packs about 5 × 10²² atoms into each cubic centimetre. Pure silicon at room temperature has only about 10¹⁰ free electrons in that space.",
+        "Dope it at one phosphorus atom per million silicon atoms and count again."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pure: log₁₀ e/cm³", "value": 10 }, { "label": "doped: log₁₀ e/cm³", "value": 16.7 }], "lit": ["doped: log₁₀ e/cm³"], "kicker": "Free electrons per cm³ (powers of ten)" } },
+      "math": { "lines": ["atoms per cm³ ≈ 5 × 10²²", "dopant: 1 in 1,000,000 = 10⁻⁶", "free electrons ≈ 5 × 10²² × 10⁻⁶ = 5 × 10¹⁶ per cm³", "pure silicon ≈ 1 × 10¹⁰ per cm³", "5 × 10¹⁶ ÷ 1 × 10¹⁰ = 5 × 10⁶ → about 5 million times more"] }
+    },
+    {
+      "title": "The band gap against heat and light",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Heat gives a typical electron about kT ≈ 0.0259 eV at room temperature, far short of the 1.12 eV gap, which is why so few break free.",
+        "Light can do it. From the last lesson, a photon's energy in eV is about 1240 ÷ wavelength in nanometres, so every visible photon clears the gap: that is how camera sensors and solar cells work."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "heat kT", "value": 0.0259 }, { "label": "band gap", "value": 1.12 }, { "label": "red light 700 nm", "value": 1.77 }, { "label": "violet 400 nm", "value": 3.1 }], "lit": ["band gap"], "kicker": "Energies in electron-volts" } },
+      "math": { "lines": ["kT at 300 K ≈ 0.0259 eV", "gap ÷ kT = 1.12 ÷ 0.0259 ≈ 43", "E (eV) ≈ 1240 ÷ λ (nm)", "red 700 nm: 1240 ÷ 700 ≈ 1.77 eV > 1.12", "violet 400 nm: 1240 ÷ 400 = 3.1 eV > 1.12", "longest wavelength that frees one: 1240 ÷ 1.12 ≈ 1,107 nm (infrared)"] }
+    },
+    {
+      "title": "Counting transistors in the gates you built",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "In CMOS, NOT takes 2 transistors and NAND takes 4. In Part I you built everything from NAND, so counting is multiplying.",
+        "A full adder made from 9 NAND gates, repeated 16 times, gives the 16-bit adder at the heart of Hack's ALU."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "NOT", "value": 2 }, { "label": "NAND", "value": 4 }, { "label": "AND", "value": 6 }, { "label": "full adder", "value": 36 }, { "label": "16-bit adder", "value": 576 }], "lit": ["16-bit adder"], "kicker": "Transistors per circuit" } },
+      "math": { "lines": ["NOT = 2 transistors, NAND = 4", "AND = NAND + NOT = 4 + 2 = 6", "full adder = 9 NAND × 4 = 36", "16-bit adder = 16 × 36 = 576", "Apple's M1 (2020): about 16 billion transistors", "16,000,000,000 ÷ 576 ≈ 28 million such adders' worth"] }
+    },
+    {
+      "title": "Doped silicon, voltage switch",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Pure silicon is a crowd holding hands: every valence electron is bonded and the band gap keeps them still. Doping adds spare hands (n-type, phosphorus) or gaps (p-type, holes, boron). Put two n-type puddles in p-type silicon, lay a gate on thin oxide above, and a gate voltage pulls a channel open: a MOSFET. Pair n- and p-channel switches as CMOS and you get NOT and NAND, and from NAND every gate and adder you built.",
+        "A switch forgets the moment the power goes. Next you will see how memory holds its states, and how storage keeps bits with the power off."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "si", "label": "silicon", "col": 0, "row": 1 }, { "id": "dope", "label": "n-type, p-type", "col": 1, "row": 1 }, { "id": "fet", "label": "MOSFET", "col": 2, "row": 1 }, { "id": "gate", "label": "NOT, NAND", "col": 3, "row": 1 }, { "id": "next", "label": "next: memory states", "col": 4, "row": 1 }], "edges": [["si", "dope"], ["dope", "fet"], ["fet", "gate"], ["gate", "next"]], "lit": ["next"], "kicker": "From crystal to logic" } }
+    }
+  ]
+}

@@ -1,0 +1,140 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "hack3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/hack1", "silicon-to-software/dev7", "silicon-to-software/car1"],
+  "steps": [
+    {
+      "title": "The attacker is holding the device",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know testers knock on a computer's doors over the network. Now the tester holds the gadget itself, with a screwdriver.",
+        "Think of a toy with a hidden panel under the battery cover. The factory used it to test the toy, then forgot to seal it.",
+        "Routers, cameras and smart plugs often have panels like that. Only ever open gadgets you own."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you + screwdriver", "col": 0, "row": 1 }, { "id": "case", "label": "gadget case", "col": 2, "row": 1 }, { "id": "panel", "label": "forgotten test panel", "col": 4, "row": 1 }], "edges": [["you", "case", "opens"], ["case", "panel", "finds"]], "lit": ["panel"], "kicker": "The factory's back door, left open" } }
+    },
+    {
+      "title": "Two tubes for passing notes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine passing notes through two tubes: one for you to send, one for you to receive. A third wire keeps both sides agreeing on 'nothing'.",
+        "You both agree how fast to tap out each letter. Tap too fast or too slow and the note turns to nonsense.",
+        "Plug into these three spots and the gadget chats about what it is doing. Sometimes it even lets you type orders."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your laptop", "col": 0, "row": 1 }, { "id": "send", "label": "send tube", "col": 2, "row": 0 }, { "id": "recv", "label": "receive tube", "col": 2, "row": 2 }, { "id": "gad", "label": "gadget's chip", "col": 4, "row": 1 }], "edges": [["you", "send"], ["send", "gad"], ["gad", "recv"], ["recv", "you"]], "lit": ["send", "recv"], "kicker": "One wire each way, at an agreed speed" } }
+    },
+    {
+      "title": "A pause button for the brain",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Pause a film and you can study every frame. Imagine you could also repaint a frame, then press play again.",
+        "Some gadgets have a hidden pause button like that for their brain chip. Pause it, look at everything it remembers, and change anything.",
+        "Change 'password wrong' to 'password right', press play, and the door swings open."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["run", "run", "PAUSE", "read memory", "change a value", "play"], "lit": [2, 4], "kicker": "Pause, look, change, play" } }
+    },
+    {
+      "title": "Photocopy the diary",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The gadget keeps its program in a small memory chip, like a diary glued to the board. It stays there when the power is off.",
+        "Clip onto that chip and you can copy every page, even if every panel is sealed.",
+        "Read the copy and you may find secrets written in plain words, like a spare key taped under a doormat."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "diary", "label": "memory chip: diary", "col": 1, "row": 1 }, { "id": "clip", "label": "clip + copier", "col": 3, "row": 1 }, { "id": "copy", "label": "a full copy", "col": 3, "row": 3 }], "edges": [["clip", "diary", "reads"], ["clip", "copy", "saves"]], "lit": ["copy"], "kicker": "Copy every page, then read at leisure" } }
+    },
+    {
+      "title": "A key that shouts across the car park",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Some gadgets need no screwdriver at all. A car key, a door card and home Wi-Fi all talk through the air.",
+        "If the key shouts the same password every time, someone can record it and play it back later.",
+        "The fix is a password that changes every time, or a puzzle that only the real key can answer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "key", "label": "car key", "col": 0, "row": 1 }, { "id": "rec", "label": "hidden recorder", "col": 2, "row": 0 }, { "id": "car", "label": "car", "col": 4, "row": 1 }], "edges": [["key", "car", "same code"], ["key", "rec", "overheard"], ["rec", "car", "played back"]], "lit": ["rec", "rec>car"], "kicker": "The air is a door too" } }
+    },
+    {
+      "title": "UART: the chip's console",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The two tubes are UART, a simple serial link with one wire to send (TX), one to receive (RX) and a shared ground (GND). Factories leave these pads, and JTAG headers, on circuit boards for testing, and they are often still live in the product you buy.",
+        "A multimeter finds ground, and the transmit pin flickers with data while the device boots. Connect a USB-serial adapter at the right speed, often 115200 baud, and the boot messages scroll past; on many cheap devices the console ends in a login prompt or even a root shell with no password."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pc", "label": "laptop", "col": 0, "row": 1 }, { "id": "usb", "label": "USB-serial adapter", "col": 1, "row": 1 }, { "id": "uart", "label": "UART pads", "col": 2, "row": 0 }, { "id": "jtag", "label": "JTAG header", "col": 2, "row": 2 }, { "id": "soc", "label": "main chip (SoC)", "col": 3, "row": 1 }, { "id": "flash", "label": "flash chip", "col": 4, "row": 1 }, { "id": "clip", "label": "chip clip reader", "col": 4, "row": 3 }, { "id": "radio", "label": "radio: Wi-Fi, RFID, fob", "col": 3, "row": 3 }], "edges": [["pc", "usb"], ["usb", "uart", "TX/RX/GND"], ["uart", "soc", "console"], ["jtag", "soc", "halt + read"], ["soc", "flash", "boots from"], ["clip", "flash", "dump"], ["soc", "radio"]], "lit": ["pc", "usb", "uart", "pc>usb", "usb>uart", "uart>soc"], "kicker": "Laptop to adapter to UART" } },
+      "code": { "lines": ["1. open the case; look for unlabelled pin headers or rows of test pads", "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)", "3. connect a USB-serial adapter: read the boot log, maybe get a shell", "4. JTAG: halt the processor, read memory and flash, set breakpoints", "5. or clip onto the flash chip and copy it directly", "6. unpack the image; search for keys, passwords and outdated libraries", "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "JTAG and firmware extraction",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The pause button is JTAG, named after the Joint Test Action Group and standardised as IEEE 1149.1 in 1990. It was created to test circuit boards, but on most processors it also offers a debug interface: stop the processor, step one instruction at a time, and read or write any memory. That means reading secrets out of RAM, dumping the firmware, or skipping a password check by changing one value. Makers can disable JTAG with a one-time fuse, but many never do.",
+        "The diary is the firmware, the software stored in the device's flash chip. If the ports are locked, a clip on the flash chip and a cheap reader copy it byte for byte. Tools like binwalk unpack the image into files, where people find hard-coded passwords, private keys shared by every unit, and libraries years out of date. Defences: secure boot, an encrypted flash, and no secrets that are the same on every device."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pc", "label": "laptop", "col": 0, "row": 1 }, { "id": "usb", "label": "USB-serial adapter", "col": 1, "row": 1 }, { "id": "uart", "label": "UART pads", "col": 2, "row": 0 }, { "id": "jtag", "label": "JTAG header", "col": 2, "row": 2 }, { "id": "soc", "label": "main chip (SoC)", "col": 3, "row": 1 }, { "id": "flash", "label": "flash chip", "col": 4, "row": 1 }, { "id": "clip", "label": "chip clip reader", "col": 4, "row": 3 }, { "id": "radio", "label": "radio: Wi-Fi, RFID, fob", "col": 3, "row": 3 }], "edges": [["pc", "usb"], ["usb", "uart", "TX/RX/GND"], ["uart", "soc", "console"], ["jtag", "soc", "halt + read"], ["soc", "flash", "boots from"], ["clip", "flash", "dump"], ["soc", "radio"]], "lit": ["jtag", "soc", "jtag>soc", "clip", "flash", "clip>flash"], "kicker": "JTAG reaches inside; the clip copies the flash" } },
+      "code": { "lines": ["1. open the case; look for unlabelled pin headers or rows of test pads", "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)", "3. connect a USB-serial adapter: read the boot log, maybe get a shell", "4. JTAG: halt the processor, read memory and flash, set breakpoints", "5. or clip onto the flash chip and copy it directly", "6. unpack the image; search for keys, passwords and outdated libraries", "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "Radio reaches through walls",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Old car remotes that send the same code every time can be recorded and replayed; rolling codes fix that, but keyless entry can still be relayed, with one radio near the key and one near the car.",
+        "Many older RFID building cards use broken encryption or none, so they can be cloned: the MIFARE Classic cipher, Crypto-1, with a 48-bit key, was cracked in 2008. Wi-Fi with WPA2 lets anyone who records a login handshake guess the password offline, so a short password falls quickly; WPA3 makes that much harder."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pc", "label": "laptop", "col": 0, "row": 1 }, { "id": "usb", "label": "USB-serial adapter", "col": 1, "row": 1 }, { "id": "uart", "label": "UART pads", "col": 2, "row": 0 }, { "id": "jtag", "label": "JTAG header", "col": 2, "row": 2 }, { "id": "soc", "label": "main chip (SoC)", "col": 3, "row": 1 }, { "id": "flash", "label": "flash chip", "col": 4, "row": 1 }, { "id": "clip", "label": "chip clip reader", "col": 4, "row": 3 }, { "id": "radio", "label": "radio: Wi-Fi, RFID, fob", "col": 3, "row": 3 }], "edges": [["pc", "usb"], ["usb", "uart", "TX/RX/GND"], ["uart", "soc", "console"], ["jtag", "soc", "halt + read"], ["soc", "flash", "boots from"], ["clip", "flash", "dump"], ["soc", "radio"]], "lit": ["radio", "soc>radio"], "kicker": "The air is a port too" } },
+      "code": { "lines": ["1. open the case; look for unlabelled pin headers or rows of test pads", "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)", "3. connect a USB-serial adapter: read the boot log, maybe get a shell", "4. JTAG: halt the processor, read memory and flash, set breakpoints", "5. or clip onto the flash chip and copy it directly", "6. unpack the image; search for keys, passwords and outdated libraries", "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"], "lit": [7] },
+      "callout": { "kicker": "THE CATCH", "text": "A secret that never changes, or a protocol with no fresh challenge, can be copied once and reused forever." }
+    },
+    {
+      "title": "Reading a whole flash chip over UART",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At 115200 baud a UART sends 115,200 bits a second. Each byte travels as 10 bits (a start bit, 8 data bits and a stop bit), so about 11,520 bytes a second get through.",
+        "Dumping a 16 MiB flash chip that way takes about 24 minutes: slow, but well within one afternoon on the desk."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "bits/s", "value": 115200 }, { "label": "bytes/s", "value": 11520 }], "lit": ["bytes/s"], "kicker": "10 bits on the wire per byte" } },
+      "math": { "lines": ["115,200 bits/s ÷ 10 bits per byte = 11,520 bytes/s", "one bit lasts 1 ÷ 115,200 s ≈ 8.68 µs", "16 MiB = 16 × 1,048,576 = 16,777,216 bytes", "16,777,216 ÷ 11,520 ≈ 1,456 s", "1,456 ÷ 60 ≈ 24 minutes"] }
+    },
+    {
+      "title": "How long does guessing take?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Once a handshake or a key is recorded, the attacker guesses offline, as fast as the hardware allows. The number of possibilities is (symbols)^(length).",
+        "Assume one million guesses a second. Eight digits fall in under two minutes, eight lowercase letters in about 2.4 days, and twelve mixed letters and digits would take about 100 million years."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "8 digits", "value": 100 }, { "label": "8 lowercase", "value": 208827 }], "lit": ["8 lowercase"], "kicker": "Seconds to try every guess, at 1,000,000 a second" } },
+      "math": { "lines": ["8 digits: 10⁸ = 100,000,000 ÷ 1,000,000 = 100 s", "8 lowercase: 26⁸ = 208,827,064,576 ÷ 1,000,000 ≈ 208,827 s", "208,827 ÷ 3,600 ≈ 58 hours ≈ 2.4 days", "12 of 62 symbols: 62¹² ≈ 3.2 × 10²¹ ÷ 10⁶ ≈ 3.2 × 10¹⁵ s", "3.2 × 10¹⁵ ÷ 31,557,600 s per year ≈ 1.0 × 10⁸ years"] }
+    },
+    {
+      "title": "Why a 48-bit key and a fixed code are weak",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each extra key bit doubles the work, so key size is a power of two. Crypto-1's 48 bits were small, and its weaknesses let attackers skip most of even that.",
+        "A fixed code is worse: a remote with 12 on-off switches has only 2¹² codes, and a recorder needs just one press to copy it. A rolling code makes the recording worthless after one use."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "12-bit code", "value": 12 }, { "label": "48-bit key", "value": 48 }, { "label": "128-bit key", "value": 128 }], "lit": ["128-bit key"], "kicker": "Key length in bits: each bit doubles the guesses" } },
+      "math": { "lines": ["12 switches: 2¹² = 4,096 codes · at 10 tries/s: 4,096 ÷ 10 ≈ 410 s ≈ 7 min", "48-bit key: 2⁴⁸ = 281,474,976,710,656 ≈ 2.8 × 10¹⁴", "128-bit key: 2¹²⁸ ≈ 3.4 × 10³⁸", "2¹²⁸ ÷ 2⁴⁸ = 2⁸⁰ ≈ 1.2 × 10²⁴ times more keys"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The forgotten test panel is a debug port: UART's two note tubes give a console at an agreed baud rate, and JTAG's pause button halts the chip to read and change its memory. The diary is the firmware in the flash chip, copied with a clip and unpacked with binwalk to find shared keys and passwords. The shouting key is radio: replays, relays, cloned RFID cards and offline Wi-Fi guessing. Locked ports, secure boot, encrypted flash, unique keys, rolling codes and modern cryptography close those doors.",
+        "Next you will see the hardware built to fight back: secure hardware, with TPMs, enclaves and the side channels that still leak secrets."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "port", "label": "UART + JTAG", "col": 0, "row": 0 }, { "id": "fw", "label": "firmware dump", "col": 0, "row": 2 }, { "id": "air", "label": "radio attacks", "col": 2, "row": 1 }, { "id": "def", "label": "fuses, secure boot", "col": 3, "row": 0 }, { "id": "next", "label": "next: secure hardware", "col": 4, "row": 2 }], "edges": [["port", "def"], ["fw", "def"], ["air", "def"], ["def", "next"]], "lit": ["next"], "kicker": "Every way in, and how it closes" } }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "finding-a-cycle",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/fast-and-slow-pointers", "data-structures-and-algorithms/nodes-and-next-pointers"],
+  "steps": [
+    {
+      "title": "A path that bends back",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tortoise and a hare can walk one chain at two speeds. Now the chain has a trick in it.",
+        "Picture stones 3, 2, 0 and −4. A mistake made the last stone point back to stone 2, so walking the path never ends."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n3", "label": "3", "col": 0, "row": 1 }, { "id": "n2", "label": "2", "col": 1, "row": 1 }, { "id": "n0", "label": "0", "col": 3, "row": 0 }, { "id": "n4", "label": "−4", "col": 3, "row": 2 }], "edges": [["n3", "n2", "next"], ["n2", "n0", "next"], ["n0", "n4", "next"], ["n4", "n2", "back!"]], "lit": ["n4>n2"], "kicker": "−4 points back to 2" } }
+    },
+    {
+      "title": "You cannot just look",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Someone walking the path only sees one stone at a time. A very long path and a loop look the same from inside.",
+        "You could drop a pebble on every stone you visit and stop when you find one. But that needs a pebble for every stone."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 2, 0, -4, "→2"], "lit": [1, 4], "pointers": {}, "kicker": "A pebble per stone works, but costs a lot" } }
+    },
+    {
+      "title": "A straight road: the hare finishes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Send the tortoise one stone per turn and the hare two stones per turn, as before.",
+        "If the path has an end, the hare simply reaches it first and stops. Then you know there is no loop."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 2, 0, -4, "end"], "lit": [4], "pointers": { "tortoise": 2, "hare": 4 }, "kicker": "No loop: the hare runs off the end" } }
+    },
+    {
+      "title": "A running track: the hare laps",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If the path loops, it is like a running track. The hare never finishes, and the tortoise walks onto the track too.",
+        "Each turn the hare gains exactly one stone on the tortoise. So the gap shrinks by one every turn, and it cannot jump past zero."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "turn 1", "value": 2 }, { "label": "turn 2", "value": 1 }, { "label": "turn 3", "value": 0 }], "lit": ["turn 3"], "kicker": "Stones the hare is behind: 2, 1, 0" } }
+    },
+    {
+      "title": "Landing on the same stone",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When the gap reaches zero, both friends stand on the same stone. That meeting is the proof there is a loop.",
+        "You needed only two friends, never a pebble per stone, however long the path is."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 2, 0, -4], "lit": [3], "pointers": { "both": 3 }, "kicker": "They meet on −4" } }
+    },
+    {
+      "title": "The real names: Floyd's cycle detection",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A loop in a linked list is a cycle: some node's next pointer points back to an earlier node. The two-speed test is Floyd's cycle detection, nicknamed the tortoise and the hare, named after Robert W. Floyd.",
+        "The pebble idea is a hash set of visited nodes: also correct, but it needs O(n) extra memory. Floyd's method needs O(1): just slow and fast."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 2, 0, -4, "→2"], "lit": [], "pointers": { "head": 0 }, "kicker": "The cycle: 2 → 0 → −4 → 2" } },
+      "code": { "lines": ["hasCycle(head):", "  slow = fast = head", "  while fast and fast.next:", "    slow = slow.next; fast = fast.next.next", "    if slow is fast: return true", "  return false"], "lit": [1, 2] }
+    },
+    {
+      "title": "The trace: they meet after three moves",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Both start on 3. Move 1: slow on 2, fast on 0. Move 2: slow on 0, fast goes −4 then back to 2.",
+        "Move 3: slow on −4, fast goes 0 then −4. They are the same node, so the function returns true. If fast had reached null instead, it would return false."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["move", "slow", "fast", "same?"], ["0", "3", "3", "start"], ["1", "2", "0", "no"], ["2", "0", "2", "no"], ["3", "-4", "-4", "yes"]], "lit": [[4, 1], [4, 2], [4, 3]], "kicker": "slow is fast after move 3" } },
+      "code": { "lines": ["hasCycle(head):", "  slow = fast = head", "  while fast and fast.next:", "    slow = slow.next; fast = fast.next.next", "    if slow is fast: return true", "  return false"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Finding where the loop starts",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Floyd's method can also find the first node of the loop. After they meet, put one pointer back on the head and move both one step at a time; they meet again at the loop's start.",
+        "Here: one pointer starts on 3, the other on −4. One step later both are on 2, the node −4 pointed back to. The same idea finds loops in repeating number sequences and in random-number generators, and Pollard's rho method for factoring uses it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 2, 0, -4], "lit": [1], "pointers": { "both": 1 }, "kicker": "Second meeting: the loop starts at 2" } },
+      "code": { "lines": ["loopStart(head, meet):", "  p, q = head, meet", "  while p is not q:", "    p = p.next; q = q.next", "  return p"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Why they must meet, in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Call the path before the loop μ nodes long and the loop λ nodes long. After μ moves slow is on the loop, and fast is somewhere on it, fewer than λ steps behind.",
+        "Fast gains exactly 1 per move, so the gap closes within λ more moves. They meet in at most μ + λ moves: O(n) time."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "μ (lead-in)", "value": 1 }, { "label": "λ (loop)", "value": 3 }, { "label": "met at move", "value": 3 }], "lit": ["met at move"], "kicker": "3 ≤ μ + λ = 4" } },
+      "math": { "lines": ["our list: lead-in μ = 1 (node 3), loop λ = 3 (2, 0, −4)", "after move 1: slow on 2, fast on 0, fast is 2 steps behind slow on the loop", "gap shrinks by 1 per move: 2 → 1 → 0", "meet at move 1 + 2 = 3 ≤ μ + λ = 1 + 3 = 4", "memory, n = 1,000,000 nodes: hash set ≥ 1,000,000 × 8 bytes = 8 MB; two pointers = 16 bytes"] }
+    },
+    {
+      "title": "A number game that loops",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Replace a number by the sum of the squares of its digits, again and again. Some numbers reach 1 and stay there; these are called happy numbers.",
+        "The others fall into a loop, and the tortoise and the hare detect it without storing the whole sequence."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "4", "col": 0, "row": 0 }, { "id": "b", "label": "16", "col": 1, "row": 0 }, { "id": "c", "label": "37", "col": 2, "row": 0 }, { "id": "d", "label": "58", "col": 3, "row": 0 }, { "id": "e", "label": "89", "col": 4, "row": 1 }, { "id": "f", "label": "145", "col": 3, "row": 2 }, { "id": "g", "label": "42", "col": 2, "row": 2 }, { "id": "h", "label": "20", "col": 1, "row": 2 }], "edges": [["a", "b"], ["b", "c"], ["c", "d"], ["d", "e"], ["e", "f"], ["f", "g"], ["g", "h"], ["h", "a", "back"]], "lit": ["h>a"], "kicker": "4 loops back to itself after 8 steps" } },
+      "math": { "lines": ["19 → 1² + 9² = 82 → 8² + 2² = 68 → 6² + 8² = 100 → 1  (happy)", "4 → 4² = 16 → 1 + 36 = 37 → 9 + 49 = 58", "58 → 25 + 64 = 89 → 64 + 81 = 145", "145 → 1 + 16 + 25 = 42 → 16 + 4 = 20 → 4 + 0 = 4", "loop length λ = 8: 4, 16, 37, 58, 89, 145, 42, 20"] },
+      "callout": { "kicker": "THE CATCH", "text": "Compare the nodes themselves (slow is fast), not their values. Two different nodes can hold the same number without any loop." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Finding a cycle is a hare lapping a tortoise on a running track. In real words: Floyd's cycle detection moves slow one node and fast two; if fast reaches null there is no cycle, and if the pointers meet there is one, found in at most μ + λ moves with O(1) extra memory. Resetting one pointer to the head then finds where the loop starts.",
+        "Next you will meet the dummy head: one placeholder node before the real head, the start-here card from merging, that removes the special case for the first node."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "track = cycle", "col": 0, "row": 0 }, { "id": "h", "label": "hare laps tortoise", "col": 0, "row": 2 }, { "id": "f", "label": "Floyd: slow meets fast", "col": 2, "row": 1 }, { "id": "c", "label": "O(n) time, O(1) space", "col": 3, "row": 3 }, { "id": "next", "label": "next: the dummy head", "col": 4, "row": 1 }], "edges": [["t", "f"], ["h", "f"], ["f", "c"], ["f", "next"]], "lit": ["next"], "kicker": "Two pointers prove a loop" } }
+    }
+  ]
+}

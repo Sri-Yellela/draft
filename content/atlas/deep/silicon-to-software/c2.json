@@ -1,0 +1,603 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "c2",
+  "depth": "layered",
+  "builds_on": [
+    "silicon-to-software/n1",
+    "silicon-to-software/c1"
+  ],
+  "steps": [
+    {
+      "title": "A street of numbered houses",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a byte is eight switches, and that a program keeps values in named boxes. Now look at where those boxes really sit.",
+        "Picture one very long street. Every house holds one byte, and every house has a number on its door. The houses are numbered 0, 1, 2, 3 and on."
+      ],
+      "scene": {
+        "primitive": "array",
+        "state": {
+          "items": [
+            "#996: ?",
+            "#1000: 42",
+            "#1004: ?",
+            "#1008: ?"
+          ],
+          "lit": [
+            1
+          ],
+          "kicker": "Every house has a door number"
+        }
+      }
+    },
+    {
+      "title": "A note with a house number on it",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Your friend lives at house 1000. You write 1000 on a slip of paper and keep the slip in your pocket.",
+        "The slip is not your friend. It only tells you where to go. Walk to house 1000 and knock, and you find what is really there: 42."
+      ],
+      "scene": {
+        "primitive": "graph",
+        "state": {
+          "nodes": [
+            {
+              "id": "slip",
+              "label": "slip: 1000",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "house",
+              "label": "house 1000: 42",
+              "col": 3,
+              "row": 1
+            }
+          ],
+          "edges": [
+            [
+              "slip",
+              "house",
+              "go there"
+            ]
+          ],
+          "lit": [
+            "slip",
+            "slip>house"
+          ],
+          "kicker": "The slip holds a door number"
+        }
+      }
+    },
+    {
+      "title": "A pile of plates and a rented locker",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you start a job, you put a plate on a pile for its scraps. When the job ends, you take the top plate off. The pile cleans itself up.",
+        "Some things must stay longer, so you rent a locker. It stays yours until you hand the key back, even after the job is done."
+      ],
+      "scene": {
+        "primitive": "stack",
+        "state": {
+          "items": [
+            "plate: first job",
+            "plate: second job",
+            "locker: kept until returned"
+          ],
+          "lit": [
+            1
+          ],
+          "kicker": "Plates come and go · the locker stays"
+        }
+      }
+    },
+    {
+      "title": "A treasure hunt of clues",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Books on a shelf sit side by side, so the fifth book is simply five spots along. You can reach it in one go.",
+        "A treasure hunt is different. Each clue says where the next clue is hidden. To reach the fifth clue you must visit the first four.",
+        "The good part: adding a new clue in the middle only means rewriting two notes. Nothing else has to move."
+      ],
+      "scene": {
+        "primitive": "graph",
+        "state": {
+          "nodes": [
+            {
+              "id": "start",
+              "label": "start",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "c1",
+              "label": "clue 1: 3",
+              "col": 1,
+              "row": 1
+            },
+            {
+              "id": "c2",
+              "label": "clue 2: 7",
+              "col": 2,
+              "row": 1
+            },
+            {
+              "id": "c3",
+              "label": "clue 3: 9",
+              "col": 3,
+              "row": 1
+            },
+            {
+              "id": "end",
+              "label": "the end",
+              "col": 4,
+              "row": 1
+            }
+          ],
+          "edges": [
+            [
+              "start",
+              "c1"
+            ],
+            [
+              "c1",
+              "c2",
+              "next is at"
+            ],
+            [
+              "c2",
+              "c3",
+              "next is at"
+            ],
+            [
+              "c3",
+              "end"
+            ]
+          ],
+          "lit": [
+            "c1>c2",
+            "c2>c3"
+          ],
+          "kicker": "Each clue says where the next one is"
+        }
+      }
+    },
+    {
+      "title": "Two ways it goes wrong",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Walk to a house number that is not yours, or a house you already gave back, and the street guard stops you on the spot.",
+        "Rent lockers and never return the keys, and the lockers run out. Nobody else can use them, and in the end you cannot rent any more."
+      ],
+      "scene": {
+        "primitive": "graph",
+        "state": {
+          "nodes": [
+            {
+              "id": "slip",
+              "label": "slip: house 0",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "none",
+              "label": "not your house",
+              "col": 2,
+              "row": 1
+            },
+            {
+              "id": "guard",
+              "label": "guard: stop!",
+              "col": 4,
+              "row": 1
+            },
+            {
+              "id": "lock",
+              "label": "keys never returned",
+              "col": 2,
+              "row": 3
+            }
+          ],
+          "edges": [
+            [
+              "slip",
+              "none",
+              "go there"
+            ],
+            [
+              "none",
+              "guard"
+            ]
+          ],
+          "lit": [
+            "guard",
+            "lock"
+          ],
+          "kicker": "Wrong house · keys never returned"
+        }
+      }
+    },
+    {
+      "title": "The real names: address, pointer, dereference",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The street is memory: to a C program it is one huge row of bytes, and each house number is an address. A variable is a name for some bytes at some address.",
+        "The slip is a pointer, a variable whose value is an address. int *p = &x stores 1000, the address of x, in p. Writing *p (dereferencing) means go there and use what you find, so *p is 42.",
+        "Change *p and you change x, because they are the same bytes. C itself came from Dennis Ritchie at Bell Labs in the early 1970s."
+      ],
+      "scene": {
+        "primitive": "graph",
+        "state": {
+          "nodes": [
+            {
+              "id": "p",
+              "label": "p = 1000",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "x",
+              "label": "x = 42 (at 1000)",
+              "col": 3,
+              "row": 1
+            }
+          ],
+          "edges": [
+            [
+              "p",
+              "x",
+              "points to"
+            ]
+          ],
+          "lit": [
+            "p",
+            "p>x"
+          ],
+          "kicker": "p holds x's address"
+        }
+      },
+      "code": {
+        "lines": [
+          "int x = 42;                       // on the stack",
+          "int *p = &x;                      // p holds x's address",
+          "printf(\"%d\", *p);                // follow the address: 42",
+          "*p = 50;                          // x is now 50"
+        ],
+        "lit": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "title": "The stack and the heap",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The pile of plates is the stack. Each function call gets a frame on it holding its local variables, and the frame is removed automatically when the function returns. It is fast but small: often 8 MB on Linux and 1 MB on Windows by default.",
+        "The rented locker is the heap: memory that must outlive a call, or whose size is only known while running. malloc asks for some, and it stays yours until you call free."
+      ],
+      "scene": {
+        "primitive": "stack",
+        "state": {
+          "items": [
+            "main: x = 42, p",
+            "build_list: n",
+            "malloc'd node lives on the heap"
+          ],
+          "lit": [
+            1
+          ],
+          "kicker": "Stack frames, newest on top"
+        }
+      },
+      "code": {
+        "lines": [
+          "int x = 42;                            // stack: gone when the function returns",
+          "struct node *n = malloc(sizeof *n);    // heap: stays until free",
+          "free(n);                               // hand it back"
+        ],
+        "lit": [
+          2,
+          3
+        ]
+      }
+    },
+    {
+      "title": "Linked lists, segfaults and leaks",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The treasure hunt is a linked list. An array's items must be side by side, so position alone finds them. A list's nodes can be anywhere on the heap, so each node stores the address of the next one in a next pointer, and the last holds NULL (address 0, meaning nowhere).",
+        "The street guard is the operating system. Follow a pointer to memory you do not own, such as NULL or a block you already freed, and it stops the program with a segmentation fault. Forget to free what you malloc, inside a loop, and the program grows until it runs out: a memory leak."
+      ],
+      "scene": {
+        "primitive": "graph",
+        "state": {
+          "nodes": [
+            {
+              "id": "h",
+              "label": "head",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "n1",
+              "label": "3",
+              "col": 1,
+              "row": 1
+            },
+            {
+              "id": "n2",
+              "label": "7",
+              "col": 2,
+              "row": 1
+            },
+            {
+              "id": "n3",
+              "label": "9",
+              "col": 3,
+              "row": 1
+            },
+            {
+              "id": "nul",
+              "label": "NULL",
+              "col": 4,
+              "row": 1
+            }
+          ],
+          "edges": [
+            [
+              "h",
+              "n1"
+            ],
+            [
+              "n1",
+              "n2",
+              "next"
+            ],
+            [
+              "n2",
+              "n3",
+              "next"
+            ],
+            [
+              "n3",
+              "nul",
+              "next"
+            ]
+          ],
+          "lit": [
+            "n1>n2",
+            "n2>n3"
+          ],
+          "kicker": "Each node holds the next one's address"
+        }
+      },
+      "code": {
+        "lines": [
+          "struct node { int value; struct node *next; };",
+          "struct node *n = malloc(sizeof *n);   // on the heap",
+          "n->value = 7; n->next = NULL;",
+          "free(n);                              // hand it back",
+          "n->value = 8;                         // use after free: undefined, may segfault"
+        ],
+        "lit": [
+          1,
+          3,
+          5
+        ]
+      },
+      "callout": {
+        "kicker": "THE CATCH",
+        "text": "C never checks a pointer before you follow it, and never frees memory for you. Both jobs are yours."
+      }
+    },
+    {
+      "title": "Finding item i: one sum or i hops",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An array finds item i with one sum: start address plus i times the item's size. An int is 4 bytes, so if the array starts at 1000, item 3 is at 1012.",
+        "A linked list has no such sum. Reaching item i means following i pointers, so the 500th item costs 500 hops while the array still costs one."
+      ],
+      "scene": {
+        "primitive": "array",
+        "state": {
+          "items": [
+            "@1000: a[0]",
+            "@1004: a[1]",
+            "@1008: a[2]",
+            "@1012: a[3]",
+            "@1016: a[4]"
+          ],
+          "lit": [
+            3
+          ],
+          "kicker": "1000 + 3 × 4 = 1012"
+        }
+      },
+      "math": {
+        "lines": [
+          "address of a[i] = start + i × size",
+          "a[3] = 1000 + 3 × 4 = 1000 + 12 = 1012",
+          "array: 1 step for any i",
+          "linked list: item 500 → 500 pointer hops",
+          "insert in the middle: array shifts every later item · list rewires 2 pointers"
+        ]
+      }
+    },
+    {
+      "title": "How big is a node, how deep is the stack",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "On a 64-bit machine an address is 8 bytes. A node with a 4-byte int and an 8-byte pointer usually takes 16 bytes, because the pointer is lined up on an 8-byte boundary.",
+        "An 8 MB stack with 64-byte frames holds 131,072 nested calls before it overflows."
+      ],
+      "scene": {
+        "primitive": "bars",
+        "state": {
+          "items": [
+            {
+              "label": "int value",
+              "value": 4
+            },
+            {
+              "label": "padding",
+              "value": 4
+            },
+            {
+              "label": "next pointer",
+              "value": 8
+            },
+            {
+              "label": "whole node",
+              "value": 16
+            }
+          ],
+          "lit": [
+            "whole node"
+          ],
+          "kicker": "4 + 4 + 8 = 16 bytes"
+        }
+      },
+      "math": {
+        "lines": [
+          "node = int 4 + padding 4 + pointer 8 = 16 bytes",
+          "1,000 nodes = 1,000 × 16 = 16,000 bytes",
+          "8 MB = 8 × 1,048,576 = 8,388,608 bytes",
+          "8,388,608 ÷ 64 bytes per frame = 131,072 calls"
+        ]
+      }
+    },
+    {
+      "title": "What a leak costs",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A leak is small each time and huge in total. Forget to free one 16-byte node per request, and a server handling a million requests a day loses 16 MB a day.",
+        "Nothing breaks at once. After a few weeks the memory is gone and the program is killed, which is why leaks are hard to spot."
+      ],
+      "scene": {
+        "primitive": "bars",
+        "state": {
+          "items": [
+            {
+              "label": "day 1",
+              "value": 16
+            },
+            {
+              "label": "day 7",
+              "value": 112
+            },
+            {
+              "label": "day 30",
+              "value": 480
+            }
+          ],
+          "lit": [
+            "day 30"
+          ],
+          "kicker": "MB lost, growing every day"
+        }
+      },
+      "math": {
+        "lines": [
+          "lost per day = 16 bytes × 1,000,000 = 16,000,000 bytes = 16 MB",
+          "after 7 days  = 7 × 16 = 112 MB",
+          "after 30 days = 30 × 16 = 480 MB"
+        ]
+      }
+    },
+    {
+      "title": "Addresses all the way down",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Memory is a street of numbered houses: bytes with addresses. A pointer is the slip with a house number on it, and *p walks there. Locals live on the stack, the pile of plates that cleans itself; malloc'd memory lives on the heap, the locker you must hand back with free. A linked list is a treasure hunt of next pointers ending in NULL, and misuse gives a segmentation fault or a memory leak.",
+        "Next you move to Python, where a list is still an array of addresses underneath, but the language hands the lockers back for you."
+      ],
+      "scene": {
+        "primitive": "graph",
+        "state": {
+          "nodes": [
+            {
+              "id": "mem",
+              "label": "memory: addresses",
+              "col": 0,
+              "row": 1
+            },
+            {
+              "id": "p",
+              "label": "pointer",
+              "col": 1,
+              "row": 0
+            },
+            {
+              "id": "stack",
+              "label": "stack: plates",
+              "col": 2,
+              "row": 0
+            },
+            {
+              "id": "heap",
+              "label": "heap: lockers",
+              "col": 2,
+              "row": 2
+            },
+            {
+              "id": "list",
+              "label": "linked list",
+              "col": 3,
+              "row": 2
+            },
+            {
+              "id": "py",
+              "label": "next: Python",
+              "col": 4,
+              "row": 1
+            }
+          ],
+          "edges": [
+            [
+              "mem",
+              "p"
+            ],
+            [
+              "mem",
+              "stack"
+            ],
+            [
+              "mem",
+              "heap"
+            ],
+            [
+              "heap",
+              "list"
+            ],
+            [
+              "p",
+              "list",
+              "next"
+            ],
+            [
+              "list",
+              "py"
+            ]
+          ],
+          "lit": [
+            "py"
+          ],
+          "kicker": "Pointers and memory"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "m1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1"],
+  "steps": [
+    {
+      "title": "Twenty questions",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a bit is one yes-or-no answer. Now play a guessing game: I think of a number from 1 to 8.",
+        "Ask \"is it 5 or more?\" and half the numbers vanish. Ask twice more and you have it. Three yes-or-no answers pin down one of eight things."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "2", "3", "4", "5", "6", "7", "8"], "lit": [4, 5, 6, 7], "kicker": "Each question cuts the choices in half" } }
+    },
+    {
+      "title": "Rare news tells you more",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "If a friend says \"the sun came up today\", you learn nothing. You already expected it.",
+        "If they say \"it snowed in July\", you learn a lot, because it almost never happens. The more surprising the news, the more it tells you."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sun came up", "value": 0.1 }, { "label": "it rained", "value": 2 }, { "label": "snow in July", "value": 9 }], "lit": ["snow in July"], "kicker": "Rarer news, bigger surprise" } }
+    },
+    {
+      "title": "Short names for common things",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "People give short nicknames to things they say often. Old telegraph code did the same: the most common English letter, E, was a single dot.",
+        "Picture a message made of four letters. A turns up half the time, B a quarter, C and D an eighth each. Give A the shortest code."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "A", "value": 50 }, { "label": "B", "value": 25 }, { "label": "C", "value": 12.5 }, { "label": "D", "value": 12.5 }], "lit": ["A"], "kicker": "How often each letter appears (%)" } }
+    },
+    {
+      "title": "Pair up the two smallest piles",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Put each letter in a pile, sized by how often it shows up. Join the two smallest piles into one, then repeat until one pile is left.",
+        "C and D join first, then that pile joins B, then A. The rare letters end up buried deep, so their codes are long. A stays near the top."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "C (small)", "col": 0, "row": 0 }, { "id": "d", "label": "D (small)", "col": 0, "row": 2 }, { "id": "cd", "label": "C+D", "col": 1, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 3 }, { "id": "bcd", "label": "B+C+D", "col": 3, "row": 2 }, { "id": "a", "label": "A (big)", "col": 3, "row": 0 }, { "id": "all", "label": "one pile", "col": 4, "row": 1 }], "edges": [["c", "cd"], ["d", "cd"], ["cd", "bcd"], ["b", "bcd"], ["bcd", "all"], ["a", "all"]], "lit": ["cd"], "kicker": "Smallest two first, every time" } }
+    },
+    {
+      "title": "Pack neatly, or leave things out",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "There are two ways to make a suitcase smaller. Fold everything neatly, and you unpack exactly what you packed.",
+        "Or leave out the things nobody will miss. It gets much smaller, but you can never get those things back."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "messy", "value": 100 }, { "label": "folded neatly", "value": 55 }, { "label": "left things out", "value": 10 }], "lit": ["folded neatly", "left things out"], "kicker": "Two ways to make it smaller" } }
+    },
+    {
+      "title": "Information, bits and entropy",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Claude Shannon founded information theory in 1948 in \"A Mathematical Theory of Communication\". He measured the surprise of an event with probability p as log₂(1/p) bits: a 1-in-2 event 1 bit, a 1-in-8 event 3 bits.",
+        "Entropy is the average surprise per symbol. It is the floor: no lossless code can average fewer bits per symbol than the source's entropy. A fair coin flip carries exactly 1 bit."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "A", "value": 1 }, { "label": "B", "value": 2 }, { "label": "C", "value": 3 }, { "label": "D", "value": 3 }], "lit": ["C", "D"], "kicker": "Bits of surprise in each letter: rarer means more" } },
+      "code": { "lines": ["1. count how often each symbol appears", "2. make each symbol its own little tree, weighted by its count", "3. join the two lightest trees under a new node", "4. repeat until one tree is left", "5. read each code from the root: left = 0, right = 1", "6. replace each symbol in the message with its code"], "lit": [1] }
+    },
+    {
+      "title": "Huffman coding builds the tree",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Pairing the smallest piles is Huffman coding, published by David Huffman in 1952. C and D (1/8 each) make a 1/4 node, that joins B (1/4) to make 1/2, and that joins A (1/2) at the root.",
+        "Reading left as 0 and right as 1 gives A = 0, B = 10, C = 110, D = 111. No code is the start of another (a prefix code), so the bits decode without separators."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["all", "A = 0", "1", null, null, "B = 10", "11", null, null, null, null, null, null, "C = 110", "D = 111"], "lit": [6, 13, 14], "kicker": "The rarest pair, C and D, joined first" } },
+      "code": { "lines": ["1. count how often each symbol appears", "2. make each symbol its own little tree, weighted by its count", "3. join the two lightest trees under a new node", "4. repeat until one tree is left", "5. read each code from the root: left = 0, right = 1", "6. replace each symbol in the message with its code"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "Lossless and lossy compression",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Folding neatly is lossless compression: zip, PNG and FLAC give back every bit exactly. Zip's usual method, DEFLATE, first replaces repeated strings with back-references and then Huffman-codes the result. It can never beat the entropy, so random data or an already-zipped file barely shrinks.",
+        "Leaving things out is lossy compression: JPEG, MP3 and streaming video throw away detail people won't notice, so the original can never be rebuilt exactly."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "original", "value": 100 }, { "label": "lossless", "value": 55 }, { "label": "lossy", "value": 10 }, { "label": "random data", "value": 100 }], "lit": ["lossless", "random data"], "kicker": "Rough sizes after compression (% of the original)" } },
+      "code": { "lines": ["1. count how often each symbol appears", "2. make each symbol its own little tree, weighted by its count", "3. join the two lightest trees under a new node", "4. repeat until one tree is left", "5. read each code from the root: left = 0, right = 1", "6. replace each symbol in the message with its code"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "Compression works by finding patterns. Data with no pattern cannot be squeezed, however clever the method." }
+    },
+    {
+      "title": "Computing the entropy",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Entropy H = Σ p × log₂(1/p): weight each symbol's surprise by how often it appears, and add.",
+        "The guessing game fits the same rule: 8 equally likely numbers each have p = 1/8, so the answer needs log₂ 8 = 3 bits."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["sym", "p", "bits", "p×bits"], ["A", "1/2", "1", "0.5"], ["B", "1/4", "2", "0.5"], ["C", "1/8", "3", "0.375"], ["D", "1/8", "3", "0.375"], ["H", "", "", "1.75"]], "lit": [[5, 3]], "kicker": "Entropy = 1.75 bits per letter" } },
+      "math": { "lines": ["H = Σ p × log₂(1/p)", "A: 0.5 × 1 = 0.5", "B: 0.25 × 2 = 0.5", "C: 0.125 × 3 = 0.375", "D: 0.125 × 3 = 0.375", "H = 0.5 + 0.5 + 0.375 + 0.375 = 1.75 bits", "guessing 1–8: log₂ 8 = 3 bits (3 questions)"] }
+    },
+    {
+      "title": "Huffman meets the floor",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "ABAD becomes 0 10 0 111, seven bits instead of the eight a fixed 2-bit code needs.",
+        "Over a long message the average code length is exactly 1.75 bits, the entropy, because every probability here is a power of ½."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "1", "0", "0", "1", "1", "1"], "lit": [4, 5, 6], "pointers": { "A": 0, "B": 1, "A again": 3, "D": 4 }, "kicker": "ABAD in seven bits" } },
+      "math": { "lines": ["ABAD = 0 | 10 | 0 | 111 = 1 + 2 + 1 + 3 = 7 bits", "fixed 2-bit code: 4 × 2 = 8 bits", "average = 0.5×1 + 0.25×2 + 0.125×3 + 0.125×3 = 1.75 bits", "saving vs fixed = (2 − 1.75) ÷ 2 = 12.5 %", "1,000,000 letters: 2,000,000 bits → 1,750,000 bits"] }
+    },
+    {
+      "title": "How much lossy video throws away",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Raw HD video is 1920 × 1080 pixels, 3 bytes per pixel, 30 frames a second. An HD stream is typically around 5 megabits a second.",
+        "No lossless method gets near that; lossy video gets there by dropping detail your eye ignores and sending only what changes between frames."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "raw 1080p", "value": 1493 }, { "label": "HD stream", "value": 5 }], "lit": ["HD stream"], "kicker": "Megabits per second" } },
+      "math": { "lines": ["pixels per frame = 1920 × 1080 = 2,073,600", "bytes per frame = 2,073,600 × 3 = 6,220,800", "bytes per second = 6,220,800 × 30 = 186,624,000", "bits per second = 186,624,000 × 8 = 1,492,992,000 ≈ 1,493 Mbit/s", "1,493 ÷ 5 ≈ 300 × smaller"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Information is surprise: rare news tells you more, and Shannon measured it in bits as log₂(1/p). Entropy, the average surprise, is how many bits a message really needs. Huffman coding gets there by pairing the smallest piles so common symbols get short codes, lossless compression like zip packs neatly but never beats the entropy, and lossy formats shrink much further by leaving out what you won't miss.",
+        "Next you will see these ideas inside real files: how images, audio and video formats are built."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sur", "label": "surprise: log₂(1/p)", "col": 0, "row": 1 }, { "id": "h", "label": "entropy: the floor", "col": 1, "row": 1 }, { "id": "huff", "label": "Huffman codes", "col": 2, "row": 0 }, { "id": "loss", "label": "lossy: drop detail", "col": 2, "row": 2 }, { "id": "next", "label": "next: media formats", "col": 4, "row": 1 }], "edges": [["sur", "h", "average"], ["h", "huff", "lossless"], ["h", "loss", "go below"], ["huff", "next"], ["loss", "next"]], "lit": ["next"], "kicker": "Bits measure surprise" } }
+    }
+  ]
+}

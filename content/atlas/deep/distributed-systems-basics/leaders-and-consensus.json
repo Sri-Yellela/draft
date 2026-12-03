@@ -1,0 +1,114 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "leaders-and-consensus",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/quorums", "distributed-systems-basics/detecting-failure"],
+  "steps": [
+    {
+      "title": "Who keeps the list?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that two of three friends always overlap. Now three friends share one shopping list, and each item must go in the same order.",
+        "If two friends both think they are in charge, they add items in different orders. Soon the three lists disagree, and nobody knows which is right."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "friend 1", "col": 0, "row": 1 }, { "id": "n2", "label": "friend 2", "col": 2, "row": 0 }, { "id": "n3", "label": "friend 3", "col": 4, "row": 1 }], "edges": [["n1", "n2"], ["n2", "n3"], ["n1", "n3"]], "lit": [], "kicker": "Three friends, nobody in charge yet" } }
+    },
+    {
+      "title": "Hold a vote",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "So the friends choose one boss. A friend who hears no boss puts their hand up and asks the others for a vote.",
+        "Each friend may vote only once in each round. Whoever gets most of the group, two out of three, becomes the boss for that round."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "friend 1", "col": 0, "row": 1 }, { "id": "n2", "label": "friend 2: hand up", "col": 2, "row": 0 }, { "id": "n3", "label": "friend 3", "col": 4, "row": 1 }], "edges": [["n2", "n1", "vote?"], ["n2", "n3", "vote?"]], "lit": ["n2", "n2>n1", "n2>n3"], "kicker": "Friend 2 asks for votes" } }
+    },
+    {
+      "title": "Two bosses cannot both win",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Could two friends both win the same round? To win, each needs two votes out of three.",
+        "That is four votes, but there are only three voters, each voting once. So at most one boss wins each round."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["voter", "vote"], ["1", "F2"], ["2", "F2"], ["3", "F3"]], "lit": [[1, 1], [2, 1]], "kicker": "F2 has 2 of 3; F3 cannot reach 2" } }
+    },
+    {
+      "title": "The boss writes, most agree",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now only the boss adds items. The boss tells the others: item 7 is milk. An item counts once most of the group has written it.",
+        "If the boss goes quiet, the others wait a little, then start a new round and vote again. The list keeps its order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "friend 1: 7 milk", "col": 0, "row": 1 }, { "id": "n2", "label": "boss: 7 milk", "col": 2, "row": 0 }, { "id": "n3", "label": "friend 3: slow", "col": 4, "row": 1 }], "edges": [["n2", "n1", "item 7"], ["n2", "n3", "item 7"]], "lit": ["n2", "n1"], "kicker": "Item 7 on 2 of 3: it counts" } }
+    },
+    {
+      "title": "Consensus, terms and Raft",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Getting machines to agree on one value, or one order of writes, is consensus. Each voting round is a term, numbered 1, 2, 3; a node votes at most once per term.",
+        "In Raft (Diego Ongaro and John Ousterhout, 2014), a follower that hears no leader heartbeat before its election timeout becomes a candidate. A majority of votes makes it leader for that term."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "node 1", "col": 0, "row": 1 }, { "id": "n2", "label": "node 2: candidate", "col": 2, "row": 0 }, { "id": "n3", "label": "node 3", "col": 4, "row": 1 }], "edges": [["n2", "n1", "vote term 4?"], ["n2", "n3", "vote term 4?"]], "lit": ["n2", "n2>n1", "n2>n3"], "kicker": "node 2 asks for votes" } },
+      "code": { "lines": ["candidate: ask for votes for term t", "a node votes once per term", "majority of votes → leader for term t", "leader appends entries; committed once a majority has them"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The replicated log",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The shopping list is the replicated log. The leader appends each write as an entry and sends it to the followers; once a majority stores it, the entry is committed.",
+        "A committed entry survives any minority failing, because any future leader must win a majority, and that majority overlaps the one holding the entry. Raft only elects candidates whose log is at least as up to date."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "node 1", "col": 0, "row": 1 }, { "id": "n2", "label": "node 2 (leader)", "col": 2, "row": 0 }, { "id": "n3", "label": "node 3", "col": 4, "row": 1 }], "edges": [["n2", "n1", "entry 7"], ["n2", "n3", "entry 7"]], "lit": ["n2"], "kicker": "Entry 7 on 2 of 3 → committed" } },
+      "code": { "lines": ["candidate: ask for votes for term t", "a node votes once per term", "majority of votes → leader for term t", "leader appends entries; committed once a majority has them"], "lit": [4] }
+    },
+    {
+      "title": "Old leaders and where this runs",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "A leader wrongly thought dead may wake up and keep sending. Its term number is now old, so the others refuse it, and it steps down when it sees the higher term.",
+        "Leslie Lamport's Paxos came first; Raft was designed to be easier to understand. etcd, Consul and CockroachDB use Raft, ZooKeeper uses its own protocol (Zab), and Google's Spanner uses Paxos."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "Two nodes may both believe they lead, but only one can win a majority in a term, so only one can commit." },
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "old", "label": "old leader, term 3", "col": 0, "row": 1 }, { "id": "new", "label": "new leader, term 4", "col": 4, "row": 1 }, { "id": "f", "label": "follower: term 4", "col": 2, "row": 3 }], "edges": [["old", "f", "term 3: refused"], ["new", "f", "term 4: ok"]], "lit": ["new", "new>f"], "kicker": "The higher term wins" } }
+    },
+    {
+      "title": "Majorities and failures tolerated",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A majority of N nodes is ⌊N ÷ 2⌋ + 1. To survive f failed nodes, the rest must still form a majority, so N = 2f + 1.",
+        "That is why clusters come in odd sizes: a fourth node raises the majority without letting the group survive one more failure."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["N", "major", "f"], ["3", "2", "1"], ["4", "3", "1"], ["5", "3", "2"], ["7", "4", "3"]], "lit": [[2, 2], [3, 2]], "kicker": "4 nodes tolerate no more than 3" } },
+      "math": { "lines": ["majority = ⌊N ÷ 2⌋ + 1", "N = 3: ⌊1.5⌋ + 1 = 2 · f = 3 − 2 = 1", "N = 4: ⌊2⌋ + 1 = 3 · f = 4 − 3 = 1", "N = 5: ⌊2.5⌋ + 1 = 3 · f = 5 − 3 = 2", "N = 7: ⌊3.5⌋ + 1 = 4 · f = 7 − 4 = 3", "two winners in one term would need 2 × 3 = 6 votes of 5: impossible"] }
+    },
+    {
+      "title": "How long a commit and an election take",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A commit waits for the fastest majority, not the slowest node. Take an example 5-node cluster whose four followers answer in 2, 3, 40 and 50 ms.",
+        "The Raft paper suggests random election timeouts, for example between 150 and 300 ms, so one node usually times out first and wins before others start."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "f1", "value": 2 }, { "label": "f2", "value": 3 }, { "label": "f3", "value": 40 }, { "label": "f4", "value": 50 }], "lit": ["f1", "f2"], "kicker": "Follower round trips, ms (example)" } },
+      "math": { "lines": ["N = 5: majority = 3 = leader + 2 followers", "fastest 2 acks: 2 ms and 3 ms", "commit after max(2, 3) = 3 ms, not 50 ms", "election timeout drawn from 150–300 ms: a 150 ms window", "two nodes 20 ms apart: the first wins before the second wakes"] }
+    },
+    {
+      "title": "One leader, one order",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like friends voting for one boss of the shopping list, nodes reach consensus by electing a leader each term with a majority of votes, one vote per node per term. The leader appends entries to a replicated log and commits each once a majority holds it; because any two majorities overlap, two leaders can never both commit in one term. Heartbeats trigger elections, N = 2f + 1 sets the size, and etcd, Consul, ZooKeeper, CockroachDB and Spanner all run on this idea.",
+        "Next: when the network splits the cluster in two, what must a system give up? That is what CAP really says."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "node 1", "col": 0, "row": 1 }, { "id": "n2", "label": "node 2 (leader)", "col": 2, "row": 0 }, { "id": "n3", "label": "node 3", "col": 4, "row": 1 }], "edges": [["n2", "n1", "♥"], ["n2", "n3", "♥"]], "lit": ["n2"], "kicker": "One leader per term" } },
+      "code": { "lines": ["candidate: ask for votes for term t", "a node votes once per term", "majority of votes → leader for term t", "leader appends entries; committed once a majority has them"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

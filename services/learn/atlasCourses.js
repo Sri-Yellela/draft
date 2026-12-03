@@ -10,6 +10,7 @@
 //   code: { lines: [..], lit: [n] } }] }] }] }   — a lesson with steps: [] is listed (a title), not yet walkable.
 import fs from "node:fs";
 import path from "node:path";
+import { withDeep, buildsOnOf } from "./deepLessons.js";   // ⭐ D210 P5: a layered lesson replaces the steps it names
 
 export const COURSES_DIR = path.resolve("content/atlas/courses");
 export const PRIMITIVES = Object.freeze(["slots", "array", "stack", "queue", "tree", "heap", "graph", "grid", "bars"]);
@@ -19,14 +20,15 @@ let cache = null;
 const safe = (fn, dflt) => { try { return fn(); } catch { return dflt; } };
 
 /** Every course on disk: [{ course, approved }]. Cached; tests reset with _resetCourses. */
-export function courseFiles({ dir = COURSES_DIR } = {}) {
-  if (cache && cache.dir === dir) return cache.list;
+// deepDir: where the layered lessons are read from (a test points it at an empty folder to pin the built course's own steps)
+export function courseFiles({ dir = COURSES_DIR, deepDir } = {}) {
+  if (cache && cache.dir === dir && cache.deepDir === deepDir) return cache.list;
   const approvals = safe(() => JSON.parse(fs.readFileSync(path.join(dir, "approvals.json"), "utf8")).approved || {}, {});
   const list = safe(() => fs.readdirSync(dir).filter(f => f.endsWith(".json") && f !== "approvals.json").sort(), [])
     .map(f => safe(() => JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")), null))
     .filter(c => c && ID.test(String(c.id || "")) && Array.isArray(c.sections))
-    .map(course => ({ course, approved: !!approvals[course.id] }));
-  cache = { dir, list };
+    .map(course => ({ course: withDeep(course, deepDir ? { dir: deepDir } : undefined), approved: !!approvals[course.id] }));
+  cache = { dir, deepDir, list };
   return list;
 }
 
@@ -40,7 +42,7 @@ export function libraryGroups({ drafts = false, dir, file = LIBRARY_GROUPS_FILE 
     .filter(g => g.courses.length);
 }
 
-export const visibleCourses = ({ drafts = false, dir } = {}) => courseFiles({ dir }).filter(c => c.approved || drafts);
+export const visibleCourses = ({ drafts = false, dir, deepDir } = {}) => courseFiles({ dir, deepDir }).filter(c => c.approved || drafts);
 export const findCourse = (id, opts) => visibleCourses(opts).find(c => c.course.id === id) || null;
 
 /** The person's progress in one course: { lessonId: { step, done } }. */
@@ -73,7 +75,7 @@ export function courseLesson(db, userId, entry, lessonId) {
   const { s, l } = flat[i], mine = courseProgress(db, userId, c.id)[l.id];
   const near = (x) => x ? { id: x.l.id, title: x.l.title, ready: (x.l.steps || []).length > 0 } : null;
   return { course: { id: c.id, title: c.title, region: c.region || null }, section: { n: s.n, id: s.id, title: s.title },
-    lesson: { ...lessonRow(l, mine), steps: l.steps || [] }, prev: near(flat[i - 1]), next: near(flat[i + 1]), draft: !entry.approved };
+    lesson: { ...lessonRow(l, mine), depth: l.depth || null, builds_on: buildsOnOf(l.builds_on), steps: l.steps || [] }, prev: near(flat[i - 1]), next: near(flat[i + 1]), draft: !entry.approved };
 }
 
 /** A step walked: the furthest step reached only grows; reaching the last step marks the lesson done (idempotent). */

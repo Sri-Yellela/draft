@@ -1,0 +1,142 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "med1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/sc1", "silicon-to-software/fl2"],
+  "steps": [
+    {
+      "title": "A machine that touches a person",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know some computers must never fail, like the one that helps fly a plane. Now the machine is joined to a person's body.",
+        "One tiny box taps the heart to keep its beat steady. Another drips medicine into a vein, drop by drop. A third pushes air into the lungs.",
+        "If the program inside makes a mistake, the person can be hurt. So these machines are built with extra care."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "beat", "label": "heart tapper", "col": 0, "row": 0 }, { "id": "drip", "label": "medicine drip", "col": 0, "row": 1 }, { "id": "air", "label": "breathing machine", "col": 0, "row": 2 }, { "id": "pt", "label": "a person", "col": 3, "row": 1 }], "edges": [["beat", "pt", "taps"], ["drip", "pt", "drops"], ["air", "pt", "air"]], "lit": ["pt"], "kicker": "Three machines, one body" } }
+    },
+    {
+      "title": "Feel, decide, act",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you feel cold, you decide to put on a jumper, and then you do it. These machines work the same way, over and over.",
+        "First they feel: a sticky pad notices the heart's beat. Then a small computer decides what is needed. Then the machine acts on the body.",
+        "A fourth part sends a short report to the doctor, so a person can check how it is going."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "feel", "label": "feel", "col": 0, "row": 1 }, { "id": "dec", "label": "decide", "col": 1, "row": 1 }, { "id": "act", "label": "act", "col": 3, "row": 1 }, { "id": "pt", "label": "person", "col": 4, "row": 1 }, { "id": "rep", "label": "report", "col": 1, "row": 3 }, { "id": "doc", "label": "doctor", "col": 0, "row": 3 }], "edges": [["pt", "feel", "signal"], ["feel", "dec"], ["dec", "act"], ["act", "pt"], ["dec", "rep"], ["rep", "doc"]], "lit": ["feel", "dec", "act", "pt>feel", "feel>dec", "dec>act", "act>pt"], "kicker": "Feel, decide, act, report" } }
+    },
+    {
+      "title": "How bad could a mistake be?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Safety scissors for children need few rules. A sharp kitchen knife needs many more. The more harm something can do, the more care it needs.",
+        "Medical machines are sorted the same way. A step counter that is wrong does no harm. A medicine pump that is wrong could kill.",
+        "So the most dangerous machines must be planned, written down and tested far more carefully than the gentle ones."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no harm", "value": 1 }, { "label": "small harm", "value": 2 }, { "label": "could kill", "value": 3 }], "lit": ["could kill"], "kicker": "More possible harm, more care" } }
+    },
+    {
+      "title": "A helper who can only say stop",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "An electric kettle clicks off when the water boils, whatever you do. That little switch does not care what you wanted. It only says stop.",
+        "Good medical machines have a helper like that. It watches the machine with its own simple rules and its own off switch.",
+        "If the medicine flows too fast, the helper stops the pump, even if the main computer thinks all is fine."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "feel", "label": "feel", "col": 0, "row": 1 }, { "id": "dec", "label": "decide", "col": 1, "row": 1 }, { "id": "act", "label": "act", "col": 3, "row": 1 }, { "id": "pt", "label": "person", "col": 4, "row": 1 }, { "id": "stop", "label": "stop helper", "col": 2, "row": 3 }], "edges": [["pt", "feel"], ["feel", "dec"], ["dec", "act"], ["act", "pt"], ["feel", "stop", "watches"], ["stop", "act", "cut off"]], "lit": ["stop", "feel>stop", "stop>act"], "kicker": "Its own rules, its own off switch" } }
+    },
+    {
+      "title": "Show your work before you sell",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In maths class, the teacher wants your working, not just the answer. A medical machine is checked the same way before anyone may sell it.",
+        "The maker lists every way it could hurt someone, and how each danger is blocked. Then they show the tests that prove it.",
+        "A checker from the government reads all of it. After the machine is sold, the maker keeps watching for problems."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["plan", "list dangers", "block each", "test", "checker reads", "sell", "keep watching"], "lit": [4], "kicker": "The working is checked, not just the box" } }
+    },
+    {
+      "title": "The real names: devices, SaMD and IEC 62304",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The heart tapper is a pacemaker, the drip is an infusion pump and the breathing machine is a ventilator. Software can also be the device itself, such as a watch app that checks heart rhythm; regulators call that Software as a Medical Device (SaMD).",
+        "The feel–decide–act loop is sensing (electrodes, pressure or flow sensors), a controller and a therapy output; the report is telemetry to a clinician. The standard IEC 62304 sorts the software into safety classes: A if a failure can't cause injury, B if it could cause non-serious injury, C if it could cause death or serious injury.",
+        "The higher the class, the more must be written down and proven: detailed design, unit tests, traced requirements. The list of dangers is a risk analysis under ISO 14971: each hazard, such as 'pump delivers ten times the dose', gets a control that prevents it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A: no injury", "B: minor injury", "C: death or serious"], "lit": [2], "kicker": "IEC 62304 software safety classes" } },
+      "code": { "lines": ["1. classify: how badly could a failure hurt someone?", "2. risk analysis (ISO 14971): list hazards, add a control for each", "3. build to IEC 62304: requirements, design, tests, more for higher classes", "4. at run time: sense, decide, deliver therapy", "5. an independent safety monitor can stop the therapy on its own", "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The checker: FDA 510(k) and premarket approval",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "In the US the checker is the Food and Drug Administration (FDA), which sorts devices into Class I, II and III by risk. Most moderate-risk devices reach the market through a 510(k): the maker shows the new device is substantially equivalent to one already legally sold.",
+        "The highest-risk devices, such as many implants, usually need premarket approval (PMA) with clinical evidence. Either way the regulator reviews the risk file and test records, not just the finished product, and after sale the maker must report problems.",
+        "The stop helper is an independent safety monitor: its own simple logic and its own path to cut the output, for example stopping a pump if flow exceeds a hard limit, whatever the main software thinks."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sense", "label": "sensing", "col": 0, "row": 1 }, { "id": "ctrl", "label": "controller", "col": 1, "row": 1 }, { "id": "ther", "label": "therapy output", "col": 3, "row": 1 }, { "id": "mon", "label": "safety monitor", "col": 2, "row": 3 }, { "id": "tel", "label": "telemetry", "col": 1, "row": 3 }, { "id": "pt", "label": "patient", "col": 4, "row": 1 }, { "id": "clin", "label": "clinician", "col": 0, "row": 3 }], "edges": [["pt", "sense", "signal"], ["sense", "ctrl"], ["ctrl", "ther", "dose"], ["ther", "pt"], ["mon", "ther", "cut off"], ["sense", "mon"], ["ctrl", "tel"], ["tel", "clin"]], "lit": ["mon", "sense>mon", "mon>ther", "tel", "ctrl>tel", "tel>clin"], "kicker": "The safety monitor can stop therapy on its own" } },
+      "code": { "lines": ["1. classify: how badly could a failure hurt someone?", "2. risk analysis (ISO 14971): list hazards, add a control for each", "3. build to IEC 62304: requirements, design, tests, more for higher classes", "4. at run time: sense, decide, deliver therapy", "5. an independent safety monitor can stop the therapy on its own", "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "Therac-25: when there was no stop helper",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Between 1985 and 1987 the Therac-25 radiation therapy machine gave at least six patients massive overdoses, several of them fatal. Earlier models had hardware interlocks; this one relied on software alone, partly reused from those earlier machines.",
+        "A race condition (a bug where the result depends on timing) struck when operators edited the settings quickly. Its error messages were cryptic and could be dismissed with a keypress. Nancy Leveson and Clark Turner's 1993 investigation made it the classic case study.",
+        "The lessons became rules: never rely on software alone for safety, test the whole system, make errors clear and report incidents."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sense", "label": "sensing", "col": 0, "row": 1 }, { "id": "ctrl", "label": "controller", "col": 1, "row": 1 }, { "id": "ther", "label": "therapy output", "col": 3, "row": 1 }, { "id": "mon", "label": "safety monitor", "col": 2, "row": 3 }, { "id": "pt", "label": "patient", "col": 4, "row": 1 }], "edges": [["pt", "sense", "signal"], ["sense", "ctrl"], ["ctrl", "ther", "dose"], ["ther", "pt"], ["mon", "ther", "missing"]], "lit": ["ctrl", "ther", "ctrl>ther"], "kicker": "No independent check between decision and dose" } },
+      "callout": { "kicker": "THE CATCH", "text": "Reused code that seemed proven hid a timing bug, and nothing outside the software could stop the beam." }
+    },
+    {
+      "title": "The counter that rolled over",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A second Therac-25 bug was pure counting. A setup check used a one-byte counter that went up by one on each pass, instead of being set to a fixed value.",
+        "One byte holds 2⁸ = 256 patterns, so after 255 it rolled back to 0, and 0 meant 'no check needed'. On one pass in every 256, the position check was skipped."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["253", "254", "255", "0", "1", "2"], "lit": [3], "kicker": "255 + 1 rolls over to 0: the check is skipped" } },
+      "math": { "lines": ["one byte = 8 bits → 2⁸ = 256 values (0 to 255)", "255 + 1 = 256 → stored as 256 − 256 = 0", "check skipped on 1 pass in 256", "chance per press ≈ 1 ÷ 256 ≈ 0.0039 = 0.39%", "fix: set the flag to a fixed non-zero value, never count it up"] }
+    },
+    {
+      "title": "Why two independent guards multiply",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "If two guards fail for unrelated reasons, harm needs both to fail at once, so their failure chances multiply. That is the arithmetic behind the independent safety monitor.",
+        "The word 'independent' does the work: if both guards share the same code or the same power supply, one fault can beat both, and the multiplication no longer holds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "controller alone", "value": 1000 }, { "label": "controller + monitor", "value": 1 }], "lit": ["controller + monitor"], "kicker": "Dangerous failures per million uses" } },
+      "math": { "lines": ["P(both fail) = P(controller fails) × P(monitor fails)", "controller: 1 in 1,000 = 0.001", "monitor:    1 in 1,000 = 0.001", "both: 0.001 × 0.001 = 0.000001 = 1 in 1,000,000", "per million uses: 1,000 dangerous failures → 1"] }
+    },
+    {
+      "title": "A hard limit on an infusion pump",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Dose rate = drug strength × flow rate. A slipped decimal point turns 5.0 mL/h into 50 mL/h: ten times the dose, the very hazard in the risk file.",
+        "A hard limit in the safety monitor catches it: any rate above the drug's maximum is refused, whatever was typed."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ordered 5 mL/h", "value": 5 }, { "label": "limit 10 mL/h", "value": 10 }, { "label": "typed 50 mL/h", "value": 50 }], "lit": ["typed 50 mL/h"], "kicker": "50 > 10: the monitor refuses" } },
+      "math": { "lines": ["dose rate = strength × flow", "ordered: 1 mg/mL × 5 mL/h = 5 mg/h", "slip:    1 mg/mL × 50 mL/h = 50 mg/h", "50 ÷ 5 = 10 × the intended dose", "hard limit 10 mL/h: 50 > 10 → pump stopped, alarm raised"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A medical machine feels, decides and acts on a person: sensing, a controller and a therapy output, with telemetry to the clinician. How badly it could hurt someone sets its IEC 62304 class and how much proof it needs; the risk file (ISO 14971) and tests go to a regulator such as the FDA through a 510(k) or premarket approval. A separate stop helper, the independent safety monitor, guards the output, because the Therac-25 showed that software alone is not enough.",
+        "Next you will see how medical machines look inside the body without cutting: CT, MRI and ultrasound in medical imaging."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cls", "label": "risk class A/B/C", "col": 0, "row": 1 }, { "id": "risk", "label": "ISO 14971 risk file", "col": 1, "row": 0 }, { "id": "mon", "label": "safety monitor", "col": 1, "row": 2 }, { "id": "fda", "label": "510(k) / PMA", "col": 3, "row": 1 }, { "id": "next", "label": "next: medical imaging", "col": 4, "row": 3 }], "edges": [["cls", "risk"], ["cls", "mon"], ["risk", "fda"], ["mon", "fda"], ["fda", "next"]], "lit": ["next"], "kicker": "Classify, control risk, monitor independently" } }
+    }
+  ]
+}

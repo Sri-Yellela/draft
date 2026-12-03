@@ -1,0 +1,136 @@
+{
+  "course": "operational-excellence",
+  "lesson": "running-an-incident",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/slos", "operational-excellence/alerts-that-matter", "operational-excellence/canaries-and-rollbacks"],
+  "steps": [
+    {
+      "title": "Everyone grabs the same broken bike",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an alert wakes someone up when users are really being hurt. Now picture what happens next.",
+        "Think of four friends fixing one broken bike at once. Each one turns a different screw, nobody says what they did, and soon nobody knows what changed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "friend 1: brakes", "col": 0, "row": 0 }, { "id": "b", "label": "friend 2: chain", "col": 4, "row": 0 }, { "id": "bike", "label": "broken bike", "col": 2, "row": 1 }, { "id": "c", "label": "friend 3: seat", "col": 0, "row": 2 }, { "id": "d", "label": "friend 4: tyre", "col": 4, "row": 2 }], "edges": [["a", "bike", "?"], ["b", "bike", "?"], ["c", "bike", "?"], ["d", "bike", "?"]], "lit": ["bike"], "kicker": "Four fixers, no plan, no notes" } }
+    },
+    {
+      "title": "One captain, one job each",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "In a school fire drill, one teacher calls the shots. Another counts the children, and another phones the parents.",
+        "Do the same with a broken website. One captain decides, each helper takes one job and reports back, and one person tells everyone else what is going on.",
+        "The captain does not fix anything with their own hands. Their job is to keep the whole picture in their head."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "alarm", "col": 0, "row": 1 }, { "id": "ic", "label": "captain", "col": 2, "row": 1 }, { "id": "ops", "label": "helpers: one job each", "col": 4, "row": 0 }, { "id": "com", "label": "teller: tells others", "col": 4, "row": 2 }], "edges": [["p", "ic"], ["ic", "ops", "one job each"], ["ic", "com", "news"]], "lit": ["ic"], "kicker": "One person decides, everyone else has one job" } }
+    },
+    {
+      "title": "Shut the tap before you hunt for the crack",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When a pipe bursts under the sink, you turn off the tap first. You find out why the pipe cracked later, once the floor is dry.",
+        "Broken websites work the same way. First undo whatever stops the hurting, even before anyone knows the real cause."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "find the crack first", "value": 90 }, { "label": "shut the tap first", "value": 12 }], "lit": ["shut the tap first"], "kicker": "Minutes of water on the floor (example)" } }
+    },
+    {
+      "title": "Write down every move",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Keep one shared notebook. Every time someone tries something, they write the time and what they did.",
+        "Every half hour, the teller reads out the news to everyone waiting. Then nobody has to guess, and nobody tries the same thing twice."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["3:02 alarm", "3:05 captain picked", "3:09 undo last change", "3:14 working again", "3:30 news sent"], "lit": [2, 3], "kicker": "The notebook: time, then what was done" } }
+    },
+    {
+      "title": "Ask what made the slip easy",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Afterwards, it is tempting to ask who did it. Then people hide what they did, and the same thing breaks again.",
+        "Ask a better question instead: what made the mistake easy to make and hard to spot? A wet floor needs a mat and a sign, not a telling-off."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "Blame stops the learning. The system let it happen, so fix the system." },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "who did it?", "value": 1 }, { "label": "what let it happen?", "value": 5 }], "lit": ["what let it happen?"], "kicker": "Which question gets honest answers" } }
+    },
+    {
+      "title": "The real names: incident, severity and the commander",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The broken bike is an incident: an unplanned event that hurts users, such as logins failing for 30 % of them at 3 a.m. Teams grade it by severity (SEV1 is the worst) so they know how many people to call.",
+        "The captain is the incident commander. The helpers are the operations people, the teller is the communications lead, and the notebook keeper is the scribe. This shape is borrowed from the Incident Command System, which US fire services built in the 1970s after big California wildfires."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "page", "col": 0, "row": 1 }, { "id": "ic", "label": "incident commander", "col": 2, "row": 1 }, { "id": "ops", "label": "operations", "col": 4, "row": 0 }, { "id": "com", "label": "communications", "col": 4, "row": 2 }, { "id": "sc", "label": "scribe", "col": 2, "row": 3 }], "edges": [["p", "ic", "declare"], ["ic", "ops", "one task each"], ["ic", "com", "updates"], ["ic", "sc", "timeline"]], "lit": ["ic>ops", "ic>com"], "kicker": "One lead, clear roles" } },
+      "code": { "lines": ["1. declare: severity, a lead, a channel", "2. stop the bleeding (roll back, fail over)", "3. update every 30 min", "4. fix the cause after", "5. write the review, blameless"], "lit": [1, 3] }
+    },
+    {
+      "title": "Mitigation: roll back, fail over, flag off",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Shutting the tap is called mitigation. The usual moves are rolling back the last deploy, failing over to a healthy copy, or turning off a new feature flag.",
+        "Teams time each phase: time to detect (alarm rings), time to acknowledge (someone answers), time to mitigate (users are fine again) and time to resolve (the real cause is fixed). The cause can wait until people can log in."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "detect", "col": 0, "row": 1 }, { "id": "a", "label": "acknowledge", "col": 1, "row": 1 }, { "id": "m", "label": "mitigate", "col": 2, "row": 1 }, { "id": "r", "label": "resolve", "col": 3, "row": 1 }, { "id": "pm", "label": "postmortem", "col": 4, "row": 1 }], "edges": [["d", "a"], ["a", "m"], ["m", "r", "users fine"], ["r", "pm"]], "lit": ["m"], "kicker": "Users stop hurting at mitigate, not resolve" } },
+      "code": { "lines": ["1. declare: severity, a lead, a channel", "2. stop the bleeding (roll back, fail over)", "3. update every 30 min", "4. fix the cause after", "5. write the review, blameless"], "lit": [2, 4] }
+    },
+    {
+      "title": "The blameless postmortem and the Swiss cheese",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The review afterwards is a postmortem: a written timeline, the causes, and action items with owners. Blameless means it asks how the system allowed the mistake, not who made it; Google's Site Reliability Engineering book (2016) made this practice widely known.",
+        "The safety scientist James Reason described the Swiss cheese model in 1990. Each defence is a slice with holes, and an accident happens only when holes in several slices line up. So the fixes are extra layers, not a person."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "bad change", "col": 0, "row": 1 }, { "id": "t", "label": "tests: hole", "col": 1, "row": 1 }, { "id": "cn", "label": "canary: hole", "col": 2, "row": 1 }, { "id": "al", "label": "alert: hole", "col": 3, "row": 1 }, { "id": "u", "label": "users hurt", "col": 4, "row": 1 }], "edges": [["c", "t"], ["t", "cn"], ["cn", "al"], ["al", "u"]], "lit": ["t", "cn", "al"], "kicker": "Holes in several layers lined up" } },
+      "code": { "lines": ["1. declare: severity, a lead, a channel", "2. stop the bleeding (roll back, fail over)", "3. update every 30 min", "4. fix the cause after", "5. write the review, blameless"], "lit": [5] }
+    },
+    {
+      "title": "Adding up the time to mitigate",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Time to mitigate is just the phases added up. Here is an example incident where the team rolls back first.",
+        "Compare a team that hunts for the cause first: say 20 minutes of confusion, then 70 minutes of digging before anyone fixes anything."
+      ],
+      "math": { "lines": ["Example phases: detect 4 min, acknowledge 5 min, declare 3 min, roll back 8 min", "Mitigate first: 4 + 5 + 3 + 8 = 20 min", "Cause first: 20 min of confusion + 70 min of digging = 90 min", "Difference: 90 − 20 = 70 min more of hurting users", "Ratio: 90 ÷ 20 = 4.5 times as long"] },
+      "scene": { "primitive": "grid", "state": { "rows": [["phase", "min"], ["detect", "4"], ["ack", "5"], ["declar", "3"], ["undo", "8"], ["total", "20"]], "lit": [[5, 0], [5, 1]], "kicker": "Example: 4 + 5 + 3 + 8 = 20 minutes" } }
+    },
+    {
+      "title": "Counting the people hurt",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each minute of an incident hurts people at a steady rate, so the damage is rate × minutes.",
+        "Use an example service that sees 10,000 login attempts a minute, with 30 % of them failing."
+      ],
+      "math": { "lines": ["Failed logins per minute: 10,000 × 0.30 = 3,000 (example traffic)", "Mitigate in 20 min: 3,000 × 20 = 60,000 failed logins", "Mitigate in 90 min: 3,000 × 90 = 270,000 failed logins", "Saved by mitigating first: 270,000 − 60,000 = 210,000 failed logins"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "mitigate in 20 min", "value": 60000 }, { "label": "mitigate in 90 min", "value": 270000 }], "lit": ["mitigate in 20 min"], "kicker": "Failed logins (example traffic)" } }
+    },
+    {
+      "title": "What it costs the error budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "From the lesson on service level objectives: a 99.9 % monthly target allows 0.1 % of the month to be bad. A partial outage spends that budget in proportion to the share of users it hurts.",
+        "So 30 % failing for 20 minutes counts as 6 minutes of total outage."
+      ],
+      "math": { "lines": ["Minutes in 30 days: 30 × 24 × 60 = 43,200", "Budget at 99.9 %: 43,200 × 0.001 = 43.2 min", "Mitigate first: 0.30 × 20 = 6 min spent → 6 ÷ 43.2 ≈ 13.9 % of the budget", "Cause first: 0.30 × 90 = 27 min spent → 27 ÷ 43.2 = 62.5 % of the budget"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "budget (min)", "value": 43.2 }, { "label": "mitigate first", "value": 6 }, { "label": "cause first", "value": 27 }], "lit": ["mitigate first"], "kicker": "One incident, two very different bills" } }
+    },
+    {
+      "title": "Putting it back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Running an incident is the fire drill for a broken service: one incident commander keeps the picture, operations people take one task each, communications updates everyone every 30 minutes, and a scribe keeps the timeline. Mitigate first by rolling back, failing over or flagging off, because every minute multiplies the people hurt and the error budget spent. Then write a blameless postmortem that adds layers to the Swiss cheese instead of blaming a person.",
+        "Someone has to answer that 3 a.m. page, week after week. Next: on call that people can sustain, so the person holding the pager does not burn out."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "page", "col": 0, "row": 1 }, { "id": "ic", "label": "incident commander", "col": 1, "row": 1 }, { "id": "m", "label": "mitigate", "col": 2, "row": 1 }, { "id": "r", "label": "resolve", "col": 3, "row": 1 }, { "id": "pm", "label": "blameless postmortem", "col": 4, "row": 1 }, { "id": "oc", "label": "next: on call", "col": 4, "row": 3 }], "edges": [["p", "ic"], ["ic", "m", "roll back"], ["m", "r"], ["r", "pm"], ["pm", "oc"]], "lit": ["m", "pm"], "kicker": "Lead, mitigate, learn" } }
+    }
+  ]
+}

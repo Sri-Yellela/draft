@@ -68,7 +68,10 @@ test("P2: the client — the graph scene draws, the Courses page fans out by gro
   assert.match(src, /export function GraphScene\(/);
   // ⭐ 47s (ccdca413): the scenes are drawn from one table (SCENES[primitive]) — the graph scene is its `graph` entry
   assert.match(src, /const SCENES = \{[^}]*\bgraph: GraphScene\b/);
-  assert.match(src, /className="co-lib-group" data-group=\{g\.id\} data-kind=\{g\.kind\}/);
+  // ⛔ 47t D210 P5 (moved on purpose, owner 12-02: "the courses are again divided into 2 sections, and the courses section on top bar
+  // is again in plain text lists, fix this"): the page is the catalogue cards (CoursesShelf), opening In order (the A–Z sequence)
+  assert.match(src, /<CoursesShelf kicker="Atlas"[\s\S]*?groupings=\{COURSES_GROUPINGS\}/);
+  assert.ok(!/className="co-lib-row"/.test(src), "no plain-row list of courses");
   assert.ok(!/lessons · region III, algorithms\{/.test(src), "the kicker comes from the course");
   assert.match(src, /c\.kicker \? `/);
 });

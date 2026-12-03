@@ -1,0 +1,126 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "m2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/m1", "silicon-to-software/wav1"],
+  "steps": [
+    {
+      "title": "Too big to send",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a picture is a grid of tiny coloured dots, and that repeats can be packed smaller. Now picture a film.",
+        "A film is a flip book: about thirty pictures every second. Sent as raw dots, one second of film would fill a phone's whole internet pipe hundreds of times over.",
+        "So we need a trick. The trick is to throw away the parts your eyes and ears would never miss."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "raw film", "value": 1500 }, { "label": "what arrives", "value": 5 }], "lit": ["what arrives"], "kicker": "The same film, before and after the trick" } }
+    },
+    {
+      "title": "Smooth parts and busy parts",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Look at a photo of a beach. Most of the sky is one smooth blue, changing slowly. Only a few spots, like the edge of a wave, are busy with tiny detail.",
+        "Cut the photo into small squares. For each square, write down its average colour first, then a few notes about how it changes. Smooth squares need almost no notes."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["sky", "sky", "sky", "sky"], ["sky", "sky", "sky", "sky"], ["sea", "sea", "wave", "sea"], ["sand", "sand", "sand", "sand"]], "lit": [[2, 2]], "kicker": "Smooth squares: few notes · busy square: many notes" } }
+    },
+    {
+      "title": "Round off what eyes skip",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Your eyes notice big shapes and colours well. They barely notice the tiniest wiggles of detail.",
+        "So we round the tiny-wiggle notes down to zero, like rounding 0.3 to 0. Lots of zeros in a row are very easy to pack small."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["40", "-3", "1", "0", "0", "0", "0", "0"], "lit": [0], "kicker": "Big notes kept · tiny notes rounded to 0" } }
+    },
+    {
+      "title": "A loud sound hides a soft one",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "At a party, someone shouting next to you drowns out a whisper. You simply cannot hear the whisper while the shout is going on.",
+        "Very high squeaky notes are hard to hear too. So for music we skip saving the hidden whisper and the faint squeak. Your ear never knew they were there."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "shout", "value": 80 }, { "label": "whisper", "value": 25 }, { "label": "voice", "value": 55 }, { "label": "squeak", "value": 10 }], "lit": ["whisper", "squeak"], "kicker": "Lit: hidden or too faint, so not saved" } }
+    },
+    {
+      "title": "Only send what moved",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In a flip book, the next page is almost the same as this one. Maybe only the ball moved a little.",
+        "So send one full page, then just notes like \"the ball moved four dots left\". Every so often, send a full page again to start fresh."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["full", "moved", "moved", "moved", "moved", "moved", "full", "moved"], "lit": [0, 6], "kicker": "A full page now and then, notes in between" } }
+    },
+    {
+      "title": "Codecs, DCT and quantization",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The trick-doer is a codec (coder-decoder), such as JPEG for photos, MP3 or AAC for sound, and H.264 or AV1 for video. Throwing data away on purpose is called lossy coding.",
+        "JPEG cuts a picture into 8 × 8 blocks and applies the discrete cosine transform (DCT) to each. It turns 64 pixel values into 64 amounts of smooth versus fine pattern: frequencies, like the slow and fast waves you met before. The average colour, the \"first note\", sits in the top-left.",
+        "Quantization is the rounding in step 3: divide each amount by a step size and round. Fine-detail amounts get large steps and become 0. That rounding is where data is lost; a lossless coder then packs what is left."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["39", "-3", "1", "0", "0", "0", "0", "0"], ["-2", "1", "0", "0", "0", "0", "0", "0"], ["1", "0", "0", "0", "0", "0", "0", "0"], ["0", "0", "0", "0", "0", "0", "0", "0"], ["0", "0", "0", "0", "0", "0", "0", "0"], ["0", "0", "0", "0", "0", "0", "0", "0"], ["0", "0", "0", "0", "0", "0", "0", "0"], ["0", "0", "0", "0", "0", "0", "0", "0"]], "lit": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [2, 0]], "kicker": "One block after quantizing: six numbers left, the rest 0" } },
+      "code": { "lines": ["1. split the picture into 8 × 8 blocks of pixels", "2. turn each block into frequencies (the DCT)", "3. quantize: divide and round, so fine detail becomes 0", "4. audio: drop sounds hidden by louder sounds nearby", "5. video: send a full keyframe, then only motion and corrections", "6. pack what is left with lossless coding"], "lit": [1, 2, 3, 6] }
+    },
+    {
+      "title": "Masking in MP3 and AAC",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The shout hiding the whisper is called masking. MP3 and AAC carry a psychoacoustic model, a model of human hearing: a loud sound masks quieter sounds at nearby frequencies, and very high frequencies are hard to hear at all.",
+        "The encoder splits sound into frequency bands and spends bits only where the model says you will notice. That is why a song can shrink about ten times and still sound close to the original."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "500 Hz loud", "value": 80 }, { "label": "600 Hz quiet", "value": 25 }, { "label": "2 kHz", "value": 55 }, { "label": "18 kHz", "value": 10 }], "lit": ["600 Hz quiet", "18 kHz"], "kicker": "Loudness per band · lit: masked or barely heard, dropped" } },
+      "code": { "lines": ["1. split the picture into 8 × 8 blocks of pixels", "2. turn each block into frequencies (the DCT)", "3. quantize: divide and round, so fine detail becomes 0", "4. audio: drop sounds hidden by louder sounds nearby", "5. video: send a full keyframe, then only motion and corrections", "6. pack what is left with lossless coding"], "lit": [4] }
+    },
+    {
+      "title": "Keyframes and motion vectors",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The full page is a keyframe. The note \"this block moved 4 pixels left\" is a motion vector, and the frame between keyframes carries motion vectors plus a small correction for what the move got wrong.",
+        "That is why a still talking head streams cheaply while confetti or fast sport needs far more bits. And if one frame is damaged, every frame built on it goes wrong too, until the next keyframe."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["key", "moved", "broken", "wrong", "wrong", "wrong", "key", "moved"], "lit": [2, 3, 4, 5], "kicker": "A lost frame spoils every frame until the next keyframe" } },
+      "code": { "lines": ["1. split the picture into 8 × 8 blocks of pixels", "2. turn each block into frequencies (the DCT)", "3. quantize: divide and round, so fine detail becomes 0", "4. audio: drop sounds hidden by louder sounds nearby", "5. video: send a full keyframe, then only motion and corrections", "6. pack what is left with lossless coding"], "lit": [5] }
+    },
+    {
+      "title": "How big is raw video?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A 1080p frame is 1920 × 1080 pixels, each with 3 bytes (red, green, blue). Multiply, then multiply by 30 frames a second and by 8 bits per byte.",
+        "A 1080p stream arrives at around 5 megabits per second, so the codec closes a gap of about 300 times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "raw 1080p", "value": 1493 }, { "label": "streamed", "value": 5 }], "lit": ["raw 1080p"], "kicker": "Megabits per second for the same video" } },
+      "math": { "lines": ["pixels per frame = 1920 × 1080 = 2,073,600", "bytes per frame = 2,073,600 × 3 = 6,220,800 ≈ 6.2 MB", "bytes per second = 6,220,800 × 30 = 186,624,000", "bits per second = 186,624,000 × 8 = 1,492,992,000 ≈ 1,500 Mbit/s", "ratio = 1,493 ÷ 5 ≈ 300 × smaller"] }
+    },
+    {
+      "title": "Quantizing one number, and the keyframe gap",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Quantizing is divide, round, and later multiply back. A big smooth amount survives almost unchanged; a small fine amount becomes 0 and is gone for good.",
+        "With a keyframe every 2 seconds at 30 frames a second, one keyframe leads 59 changed frames. A damaged frame can spoil up to 59 frames, about 2 seconds of picture."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["amount", "step", "÷ round", "back"], ["312", "8", "39", "312"], ["-26", "10", "-3", "-30"], ["7", "16", "0", "0"]], "lit": [[3, 2], [3, 3]], "kicker": "Small fine detail rounds to 0 and never comes back" } },
+      "math": { "lines": ["312 ÷ 8 = 39 → kept 39 → decoded 39 × 8 = 312", "-26 ÷ 10 = -2.6 → rounds to -3 → decoded -3 × 10 = -30", "7 ÷ 16 = 0.4375 → rounds to 0 → decoded 0", "frames per keyframe group = 2 s × 30 = 60", "changed frames per group = 60 − 1 = 59"] },
+      "callout": { "kicker": "THE CATCH", "text": "What is thrown away stays gone. Squeeze too hard and you see blocky 8 × 8 squares and smeared edges, and saving a JPEG again and again adds new losses each time. Keep editing masters in a lossless format." }
+    },
+    {
+      "title": "Throw away the unnoticed",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A codec keeps what you notice and drops what you don't. JPEG turns each 8 × 8 block into frequencies with the DCT and quantizes the fine detail to zero, MP3 and AAC drop sounds that are masked or too high to hear, and H.264 or AV1 send keyframes plus motion vectors; a lossless coder then packs what is left, about 300 times smaller than raw.",
+        "Next you will go the other way: instead of squeezing pictures, a computer builds them from scratch, in computer graphics and rendering."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "raw", "label": "raw dots and sound", "col": 0, "row": 1 }, { "id": "jpg", "label": "JPEG: DCT + round", "col": 2, "row": 0 }, { "id": "mp3", "label": "MP3: masking", "col": 2, "row": 1 }, { "id": "vid", "label": "video: motion", "col": 2, "row": 2 }, { "id": "next", "label": "next: rendering", "col": 4, "row": 1 }], "edges": [["raw", "jpg"], ["raw", "mp3"], ["raw", "vid"], ["jpg", "next"], ["vid", "next"]], "lit": ["next"], "kicker": "Keep what you notice, drop the rest" } }
+    }
+  ]
+}

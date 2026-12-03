@@ -1,0 +1,119 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "dev4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em2", "silicon-to-software/em4", "silicon-to-software/dev3"],
+  "steps": [
+    {
+      "title": "Where a phone keeps its push",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know every screen, speaker and chip needs electricity pushing through it. In a phone, that push comes from a battery.",
+        "A battery is like a hill with tiny balls at the top. Let them roll down through your phone, and the rolling does the work."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "top", "label": "top of the hill", "col": 0, "row": 0 }, { "id": "ph", "label": "your phone", "col": 2, "row": 1 }, { "id": "bot", "label": "bottom", "col": 4, "row": 2 }], "edges": [["top", "ph", "roll down"], ["ph", "bot", "work done"]], "lit": ["ph"], "kicker": "Stored push, spent as it rolls" } }
+    },
+    {
+      "title": "Charging carries the balls back up",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Inside the battery are two sides with a wet layer between them. Charging pushes tiny pieces from one side over to the other, uphill.",
+        "Using the phone lets them drift back. On the way, their partners take the long road round through the phone's wires, and that flow runs the phone.",
+        "No carrying is perfect. Some of the effort turns into heat, which is why a phone gets warm while it charges fast."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "side A", "col": 0, "row": 1 }, { "id": "b", "label": "side B", "col": 4, "row": 1 }, { "id": "ph", "label": "your phone", "col": 2, "row": 3 }, { "id": "heat", "label": "a little heat", "col": 2, "row": 0 }], "edges": [["a", "b", "pieces (charging)"], ["b", "ph", "long road round"], ["ph", "a"], ["a", "heat"]], "lit": ["a>b", "heat"], "kicker": "Inside one way, outside the other" } }
+    },
+    {
+      "title": "Why batteries get tired",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Every trip uphill and back, a few pieces get stuck for good. So each charge holds a tiny bit less than the one before.",
+        "Heat makes pieces get stuck faster. So does keeping the battery completely full for hours, like a balloon kept blown up tight.",
+        "That is why some phones offer to stop at 80 %, or finish filling just before you wake up."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "new", "value": 100 }, { "label": "after a while", "value": 90 }, { "label": "well used", "value": 80 }], "lit": ["well used"], "kicker": "How much a battery holds, as it ages" } }
+    },
+    {
+      "title": "A guard and a talking charger",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A small guard chip watches the battery all the time. Too full, too empty, too hot or too fast, and it cuts the power off.",
+        "A charger and a phone also talk before they share power. They start gently, the charger lists what it can do, and the phone picks one.",
+        "A charging pad needs no plug at all. A wire loop in the pad makes an invisible magnetic push that a loop in the phone catches."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["start gently", "charger: I can do…", "phone: this one, please", "charger: OK", "full power"], "lit": [1, 2], "kicker": "Ask first, then deliver" } }
+    },
+    {
+      "title": "The real names: the lithium-ion cell",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The battery is a lithium-ion cell, first sold by Sony in 1991; Goodenough, Whittingham and Yoshino shared the 2019 Nobel Prize in Chemistry for it. The two sides are electrodes, and the wet layer is a liquid electrolyte.",
+        "The moving pieces are lithium ions. Charging pushes them out of the cathode, a metal oxide, and into the gaps in a graphite anode. Discharging lets them flow back while electrons travel the long way round, through your phone.",
+        "Each cycle, small side reactions use up some lithium and thicken a film on the anode. Heat speeds them up, and sitting full, about 4.2 V per cell, stresses it more than sitting near half. A typical phone battery is near 80 % of its capacity after a few hundred to a thousand full cycles."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cat", "label": "cathode (oxide)", "col": 0, "row": 1 }, { "id": "an", "label": "graphite anode", "col": 2, "row": 1 }, { "id": "load", "label": "your phone", "col": 1, "row": 3 }], "edges": [["cat", "an", "ions (charging)"], ["an", "load", "electrons"], ["load", "cat"]], "lit": ["cat>an", "an>load"], "kicker": "Ions inside, electrons outside" } },
+      "code": { "lines": ["charge: lithium ions move from the cathode into the graphite anode", "discharge: ions flow back; electrons flow through your phone", "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current", "USB-C: always start at 5 V; the charger lists its offers", "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W", "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"], "lit": [1, 2] }
+    },
+    {
+      "title": "BMS and PMIC",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The guard is the BMS, the battery management system. It watches each cell's voltage, current and temperature, and opens a switch if anything leaves the safe range.",
+        "It stops overcharge above about 4.2 V (a fire risk), over-discharge below about 3 V (permanent damage), short circuits, and charging when too cold or too hot.",
+        "A separate PMIC, a power management IC, turns the battery's 3 to 4 V into the many voltages the chips need, some below 1 V for the processor cores."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cell", "label": "Li-ion cell", "col": 0, "row": 1 }, { "id": "bms", "label": "BMS", "col": 2, "row": 1 }, { "id": "pmic", "label": "PMIC", "col": 4, "row": 1 }, { "id": "cpu", "label": "CPU < 1 V", "col": 4, "row": 0 }, { "id": "rest", "label": "screen, radio…", "col": 4, "row": 2 }], "edges": [["cell", "bms", "3–4.2 V"], ["bms", "pmic", "battery power"], ["pmic", "cpu"], ["pmic", "rest"]], "lit": ["bms", "pmic"], "kicker": "Protect the cell, then share out the power" } },
+      "code": { "lines": ["charge: lithium ions move from the cathode into the graphite anode", "discharge: ions flow back; electrons flow through your phone", "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current", "USB-C: always start at 5 V; the charger lists its offers", "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W", "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"], "lit": [3] }
+    },
+    {
+      "title": "USB Power Delivery and Qi",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every USB-C connection starts at a safe 5 V. With USB Power Delivery, the charger sends its offers over a separate wire in the cable, the CC line: such as 5, 9, 15 and 20 V, each with a maximum current. The phone requests one, the charger confirms and switches.",
+        "The charging pad is Qi wireless charging. Alternating current in the pad's coil makes a changing magnetic field, which induces a current in the phone's coil: induction, which Michael Faraday discovered in 1831. It is like a transformer with an air gap.",
+        "Contactless cards and RFID tags use the same effect: the reader's field powers the card's chip. Some of the field misses the phone's coil, especially off-centre, so wireless charging is less efficient and warmer than a cable."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pad", "label": "charging coil", "col": 0, "row": 1 }, { "id": "ph", "label": "phone coil", "col": 2, "row": 1 }, { "id": "bat", "label": "battery", "col": 4, "row": 1 }, { "id": "rd", "label": "card reader", "col": 0, "row": 3 }, { "id": "card", "label": "RFID card", "col": 2, "row": 3 }], "edges": [["pad", "ph", "magnetic field"], ["ph", "bat"], ["rd", "card", "same idea"]], "lit": ["pad>ph", "rd>card"], "kicker": "A field across a gap" } },
+      "code": { "lines": ["charge: lithium ions move from the cathode into the graphite anode", "discharge: ions flow back; electrons flow through your phone", "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current", "USB-C: always start at 5 V; the charger lists its offers", "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W", "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "Power, and why the voltage goes up",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Power is voltage times current: P = V × I. A cable's wire heats by I² × R, so for the same power, more voltage means less current and far less heat in the cable.",
+        "Take 27 W through a cable with 0.1 Ω of resistance, once at 5 V and once at 9 V."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "cable loss @5 V (W)", "value": 2.92 }, { "label": "cable loss @9 V (W)", "value": 0.9 }], "lit": ["cable loss @9 V (W)"], "kicker": "Same 27 W, less heat at higher voltage" } },
+      "math": { "lines": ["P = V × I   →   9 V × 3 A = 27 W", "same 27 W at 5 V: I = 27 ÷ 5 = 5.4 A", "cable heat = I² × R", "at 5 V: 5.4² × 0.1 = 29.16 × 0.1 ≈ 2.92 W", "at 9 V: 3² × 0.1 = 9 × 0.1 = 0.9 W", "2.92 ÷ 0.9 ≈ 3.2 × less heat at 9 V"] }
+    },
+    {
+      "title": "How much energy, how long to fill",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A battery's energy is its charge times its voltage. A 4,000 mAh cell at a typical 3.85 V holds about 15.4 watt-hours.",
+        "At 27 W with no losses that would fill in about 34 minutes. Real charging slows near full, and about a tenth of the power becomes heat."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "energy (Wh)", "value": 15.4 }, { "label": "ideal minutes @27 W", "value": 34 }, { "label": "heat W @90 %", "value": 2.7 }], "lit": ["energy (Wh)"], "kicker": "Energy, time and heat for one phone" } },
+      "math": { "lines": ["energy = 4,000 mAh × 3.85 V = 4 Ah × 3.85 V = 15.4 Wh", "ideal time = 15.4 Wh ÷ 27 W ≈ 0.57 h", "0.57 h × 60 ≈ 34 minutes", "at 90 % efficiency: heat = 27 W × 0.10 = 2.7 W", "capacity after wear: 15.4 Wh × 0.80 ≈ 12.3 Wh"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Charging carries lithium ions uphill from the cathode into the graphite anode, and using the phone lets them roll back while electrons do the work. Heat and sitting full make some ions stick, so cells age. The BMS guards the safe range, the PMIC shares out the voltages, a USB-C charger negotiates with USB Power Delivery before raising the voltage, and Qi pads and RFID cards both use induction.",
+        "Next you will open the whole phone: the chips, sensors and radios packed beside this battery, and how they work together."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cell", "label": "Li-ion cell", "col": 0, "row": 1 }, { "id": "bms", "label": "BMS", "col": 1, "row": 0 }, { "id": "pd", "label": "USB PD / Qi", "col": 1, "row": 2 }, { "id": "pmic", "label": "PMIC", "col": 2, "row": 1 }, { "id": "next", "label": "next: inside a phone", "col": 4, "row": 1 }], "edges": [["pd", "cell", "charge"], ["cell", "bms"], ["bms", "pmic"], ["pmic", "next"]], "lit": ["next"], "kicker": "Store, guard, negotiate, share out" } }
+    }
+  ]
+}

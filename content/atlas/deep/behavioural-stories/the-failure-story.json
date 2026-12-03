@@ -1,0 +1,117 @@
+{
+  "course": "behavioural-stories",
+  "lesson": "the-failure-story",
+  "depth": "layered",
+  "builds_on": ["behavioural-stories/building-the-bank", "operational-excellence/running-an-incident", "operational-excellence/canaries-and-rollbacks"],
+  "steps": [
+    {
+      "title": "The question everyone dreads",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already have a bank of true stories. One question tests that bank more than any other: tell me about a time you failed.",
+        "Think of a teacher asking who broke the vase. One child says nobody did. Another blames his sister. A third says, I did, and here is what I did next."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["nobody did", "she did", "I did, and then…"], "lit": [2], "kicker": "Only one answer earns trust" } }
+    },
+    {
+      "title": "The two bad answers",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The first bad answer is a fake failure, like saying I work too hard. It is really a boast wearing a costume.",
+        "The second bad answer blames someone else. Both tell the listener the same thing: this person does not learn from mistakes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["fake", "blame", "real + learned"], "lit": [2], "kicker": "Pick a real one" } },
+      "code": { "lines": ["what went wrong — plainly, your part in it", "what you did when you noticed", "what changed after (a process, a habit)", "evidence it worked"], "lit": [1] }
+    },
+    {
+      "title": "Say your part plainly",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Start with what went wrong and what you did to cause it. Use small, clear words and no excuses.",
+        "Here is a made-up example. I changed a big table of orders without a way to undo it, and it froze for 12 minutes on a Monday morning."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["what happened", "my part"], "lit": [1], "kicker": "Plain and specific" } },
+      "code": { "lines": ["what went wrong — plainly, your part in it", "what you did when you noticed", "what changed after (a process, a habit)", "evidence it worked"], "lit": [1] }
+    },
+    {
+      "title": "Then the fix, then the change",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Next say what you did the moment you noticed. In the example, I got the orders flowing again.",
+        "Then say what you changed so it would not happen again. A new habit is the real point of the story.",
+        "Finish with proof the habit works: since then, every change of that kind has had a tested undo, and the last 30 ran clean."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["what happened", "my part", "what I did", "what changed", "evidence"], "lit": [3, 4], "kicker": "The change is the point" } },
+      "code": { "lines": ["what went wrong — plainly, your part in it", "what you did when you noticed", "what changed after (a process, a habit)", "evidence it worked"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Ownership, learning and the blameless review",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "In the example, the big table change is a database migration, the frozen table is a table lock, and the way to undo it is a rollback plan. The fix-then-write-it-up sequence is an incident followed by a post-incident review.",
+        "Good engineering teams run those reviews blameless: they ask which system or habit let the mistake through, not whose fault it was. Google's Site Reliability Engineering book (2016) gives a whole chapter to this postmortem culture.",
+        "A failure answer is scored on the same things: ownership of your part, what you learned, and a change to a system or habit. Blameless does not mean nameless: you still say 'I'."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mig", "label": "migration, no rollback", "col": 0, "row": 1 }, { "id": "lock", "label": "table lock: 12 min", "col": 1, "row": 1 }, { "id": "fix", "label": "service restored", "col": 2, "row": 1 }, { "id": "rev", "label": "blameless review", "col": 3, "row": 1 }, { "id": "rule", "label": "every migration: rollback", "col": 4, "row": 1 }], "edges": [["mig", "lock"], ["lock", "fix"], ["fix", "rev"], ["rev", "rule", "a habit, not a culprit"]], "lit": ["rev", "rule"], "kicker": "From mistake to lasting fix" } }
+    },
+    {
+      "title": "Why a real failure is the strong answer",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Behavioural interviews rest on one idea: past behaviour is the best available evidence of future behaviour. A failure question asks how you behave when things go wrong, which every job eventually tests.",
+        "Many companies list learning as a stated value; Amazon's Leadership Principles include Ownership and Learn and Be Curious. A blameless, specific answer is direct evidence for both, and a fake one gives the interviewer nothing to score."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["answer", "owns", "learns", "change"], ["fake", "no", "no", "no"], ["blame", "no", "no", "no"], ["real", "yes", "yes", "yes"]], "lit": [[3, 1], [3, 2], [3, 3]], "kicker": "Only the real one scores" } }
+    },
+    {
+      "title": "The size of the damage, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Put a number on the harm, so it is plain and not dramatic. Say (example) the shop takes 50 orders a minute on a Monday morning.",
+        "A 12-minute lock then delays about 600 orders. Saying that number shows you understood what your mistake cost."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "minutes locked", "value": 12 }, { "label": "orders/min", "value": 50 }, { "label": "orders delayed", "value": 600 }], "lit": ["orders delayed"], "kicker": "12 min × 50 a minute = 600" } },
+      "math": { "lines": ["orders delayed = minutes locked × orders per minute", "= 12 × 50 (example rate) = 600 orders", "as hours: 12 ÷ 60 = 0.2 hours of a Monday morning"] }
+    },
+    {
+      "title": "How strong is '30 ran clean'?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Evidence should be honest about what it proves. Suppose (example) migrations used to fail 1 time in 20, which is 5 %.",
+        "If nothing had changed, 30 clean runs in a row would still happen about 21 % of the time. So 30 clean runs is good evidence, not proof, and you can say so."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "30 clean by luck %", "value": 21 }, { "label": "≥1 failure %", "value": 79 }], "lit": ["≥1 failure %"], "kicker": "Old habit: 79 % chance of a failure in 30" } },
+      "math": { "lines": ["old failure rate (example) = 1 ÷ 20 = 0.05", "chance one run is clean = 1 − 0.05 = 0.95", "chance 30 in a row are clean = 0.95³⁰", "ln 0.95 ≈ −0.0513 · × 30 ≈ −1.539 · e^−1.539 ≈ 0.215", "≈ 21 % by luck alone · so ≈ 79 % the old way would have failed at least once"] },
+      "callout": { "kicker": "THE CATCH", "text": "Don't oversell the evidence. 'The last 30 ran clean' is strong; 'it can never happen again' is a claim a follow-up will break." }
+    },
+    {
+      "title": "Where the two minutes go",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Use the two-minute budget from before, shaped for failure. Keep the mistake short; give the most time to what you did and what changed.",
+        "That puts half the story on the change and its proof, which is where the marks are."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "went wrong", "value": 20 }, { "label": "what I did", "value": 30 }, { "label": "what changed", "value": 30 }, { "label": "evidence", "value": 20 }], "lit": ["what changed", "evidence"], "kicker": "Seconds per part, 100 in all" } },
+      "math": { "lines": ["20 s + 30 s + 30 s + 20 s = 100 s", "words at 2.5 a second: 100 × 2.5 = 250 words", "change + evidence = 30 + 20 = 50 s", "share = 50 ÷ 100 = 50 % of the story"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like the child who says 'I broke it, and here is what I did next', a strong failure story is real, owned and changed: what went wrong and your part in it, said plainly; what you did when you noticed; the habit or process you changed after; and honest evidence it worked. It is the blameless post-incident review told in the first person, and it answers failure and 'biggest mistake' questions and the ownership and learning principles behind them.",
+        "Next is the last story in the bank, and the last lesson of the A–Z sequence: the conflict story, how you work with someone who sees it differently."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "own", "label": "owned", "col": 0, "row": 1 }, { "id": "fix", "label": "fixed", "col": 1, "row": 1 }, { "id": "chg", "label": "changed", "col": 2, "row": 1 }, { "id": "prv", "label": "proved", "col": 3, "row": 1 }, { "id": "next", "label": "next: the conflict story", "col": 4, "row": 1 }], "edges": [["own", "fix"], ["fix", "chg"], ["chg", "prv"], ["prv", "next"]], "lit": ["next"], "kicker": "A mistake turned into a habit" } }
+    }
+  ]
+}

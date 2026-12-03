@@ -1,0 +1,131 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s8",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/m3", "silicon-to-software/d0"],
+  "steps": [
+    {
+      "title": "Directions to the treasure",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a game moves a picture by moving each of its points. Now let's look closely at how a single point is told where to go.",
+        "Think of a treasure map that says: 3 steps right, then 2 steps up. Those two numbers are the whole instruction.",
+        "Draw it as an arrow from where you stand to the treasure. Two numbers, one arrow, one place on the map."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["right = 3", "up = 2"], "lit": [0, 1], "kicker": "Two numbers make one arrow: (3, 2)" } }
+    },
+    {
+      "title": "Every arrow is built from two little steps",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Pick two tiny moves: one step right, and one step up. Call them the right-step and the up-step.",
+        "The treasure arrow is just 3 right-steps plus 2 up-steps. Any spot on the map is some number of each.",
+        "So if you know what the two tiny steps do, you know what happens to every arrow."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["right-step", "right-step", "right-step", "up-step", "up-step"], "lit": [0, 1, 2], "kicker": "3 right-steps + 2 up-steps = (3, 2)" } }
+    },
+    {
+      "title": "One rule that moves the whole floor",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Imagine the map is drawn on stretchy rubber. You make a rule that says only where the right-step and the up-step now point.",
+        "Make the right-step twice as long, and the whole map stretches sideways. Turn both steps a quarter turn, and the whole map spins.",
+        "Tip the up-step over to the right, and the map leans like a deck of cards pushed at the top."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["move", "right→", "up→"], ["stretch", "(2,0)", "(0,1)"], ["turn", "(0,1)", "(-1,0)"], ["lean", "(1,0)", "(1,1)"]], "lit": [[1, 1], [2, 1], [2, 2], [3, 2]], "kicker": "Say where the two steps go; the map follows" } }
+    },
+    {
+      "title": "Two moves in a row: the order matters",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "You can do one move and then another, like turning the map and then stretching it.",
+        "But doing them the other way round can land somewhere else. It is like socks then shoes, against shoes then socks.",
+        "So when you chain moves, you must always say which one comes first."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "v", "label": "start arrow", "col": 0, "row": 1 }, { "id": "t1", "label": "turn first", "col": 2, "row": 0 }, { "id": "s1", "label": "stretch first", "col": 2, "row": 2 }, { "id": "a", "label": "lands here", "col": 4, "row": 0 }, { "id": "b", "label": "lands somewhere else", "col": 4, "row": 2 }], "edges": [["v", "t1"], ["t1", "a", "then stretch"], ["v", "s1"], ["s1", "b", "then turn"]], "lit": ["a", "b"], "kicker": "Same two moves, different order, different place" } }
+    },
+    {
+      "title": "Do two arrows agree?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is a quick score for two arrows. Multiply their right numbers, multiply their up numbers, and add the two answers.",
+        "Arrows pointing the same way get a big score. Arrows at a perfect corner score zero. Arrows pointing apart score below zero."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "same way", "value": 5 }, { "label": "at a corner", "value": 0 }, { "label": "partly apart", "value": 1 }], "lit": ["same way"], "kicker": "The agreement score for (3, 2) and a second arrow" } }
+    },
+    {
+      "title": "The real names: vectors and matrices",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The arrow is a vector: a list of numbers, here v = (3, 2). The two tiny steps are the basis vectors (1, 0) and (0, 1). The rubber-sheet rule is a matrix, a grid of numbers whose columns say where (1, 0) and (0, 1) land; every other point follows along. So the stretch has columns (2, 0) and (0, 1), the quarter turn (0, 1) and (−1, 0), and the shear (1, 0) and (1, 1).",
+        "James Joseph Sylvester coined the word matrix in 1850, and Arthur Cayley wrote down the algebra of matrices in 1858. In machine learning almost everything becomes a vector: a pixel image, a word, a user's ratings. A matrix is a way of moving that whole space at once, and everything in deep learning builds on this."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["2", "1"], ["0", "1"]], "lit": [[0, 0], [1, 0]], "kicker": "M: column 1 is where (1, 0) lands" } },
+      "code": { "lines": ["1. a vector is an arrow: v = (x, y)", "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land", "3. M · v = x · (column 1) + y · (column 2)", "4. A · B means: do B first, then A", "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"], "lit": [1, 2] }
+    },
+    {
+      "title": "Multiplication chains moves; the dot product scores agreement",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Multiplying two matrices gives one matrix that does both moves. A · B means do B first, then A, because the matrix nearest the vector acts first. Matrix multiplication is not commutative: A · B and B · A are generally different, just as socks then shoes is not shoes then socks.",
+        "The agreement score is the dot product, a · b = a1·b1 + a2·b2, which also equals |a| |b| cos(angle). It is big and positive when two arrows point the same way, zero when they are at right angles, and negative when they point apart. A neuron's weighted sum is a dot product: it scores how well the input lines up with what the neuron looks for."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "v", "label": "vector", "col": 0, "row": 1 }, { "id": "r", "label": "R: rotate 90°", "col": 2, "row": 0 }, { "id": "s", "label": "S: stretch x by 2", "col": 2, "row": 2 }, { "id": "sr", "label": "S · R result", "col": 4, "row": 0 }, { "id": "rs", "label": "R · S result", "col": 4, "row": 2 }], "edges": [["v", "r", "first"], ["r", "sr", "then S"], ["v", "s", "first"], ["s", "rs", "then R"]], "lit": ["sr", "rs"], "kicker": "A · B: B acts first, then A" } },
+      "code": { "lines": ["1. a vector is an arrow: v = (x, y)", "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land", "3. M · v = x · (column 1) + y · (column 2)", "4. A · B means: do B first, then A", "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"], "lit": [4, 5] }
+    },
+    {
+      "title": "Applying a matrix to a vector",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take M with columns (2, 0) and (1, 1). The vector (3, 2) is 3 of the first basic arrow plus 2 of the second, so it lands on 3·(2, 0) + 2·(1, 1).",
+        "That is all matrix-times-vector is: the same mix of the new columns. Reading it row by row gives the same answer."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["3·(2, 0)", "+", "2·(1, 1)", "=", "(8, 2)"], "lit": [4], "kicker": "M · (3, 2) = (8, 2)" } },
+      "math": { "lines": ["M · v = x · (column 1) + y · (column 2)", "M · (3, 2) = 3·(2, 0) + 2·(1, 1)", "= (6, 0) + (2, 2) = (8, 2)", "row check: top row (2, 1) · (3, 2) = 6 + 2 = 8", "bottom row (0, 1) · (3, 2) = 0 + 2 = 2"] },
+      "code": { "lines": ["1. a vector is an arrow: v = (x, y)", "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land", "3. M · v = x · (column 1) + y · (column 2)", "4. A · B means: do B first, then A", "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"], "lit": [3] }
+    },
+    {
+      "title": "Rotate then stretch, or stretch then rotate",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "R rotates a quarter turn: columns (0, 1) and (−1, 0). S stretches x by 2: columns (2, 0) and (0, 1).",
+        "Follow where (1, 0) and (0, 1) go under each order. Rotate-then-stretch gives columns (0, 1) and (−2, 0); stretch-then-rotate gives (0, 2) and (−1, 0)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "S · R", "R · S"], ["(1,0)→", "(0,1)", "(0,2)"], ["(0,1)→", "(-2,0)", "(-1,0)"]], "lit": [[1, 1], [1, 2], [2, 1], [2, 2]], "kicker": "Different columns: A · B ≠ B · A" } },
+      "math": { "lines": ["S · R (R first): (1, 0) → R → (0, 1) → S → (0, 1)", "S · R: (0, 1) → R → (−1, 0) → S → (−2, 0)", "R · S (S first): (1, 0) → S → (2, 0) → R → (0, 2)", "R · S: (0, 1) → S → (0, 1) → R → (−1, 0)", "columns (0, 1), (−2, 0) ≠ (0, 2), (−1, 0)"] },
+      "callout": { "kicker": "THE CATCH", "text": "Matrix multiplication is not commutative: A · B and B · A are generally different, because the moves happen in a different order." }
+    },
+    {
+      "title": "The dot product and the angle",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The dot product multiplies matching entries and adds them: (3, 2) · (1, 1) = 3 + 2 = 5. Divide by both lengths and you get the cosine of the angle between them.",
+        "At right angles, such as (1, 0) · (0, 1) = 0, the score is zero; pointing apart, (3, 2) · (−1, −1) = −5."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "(1,1): 5", "value": 5 }, { "label": "(1,−1): 1", "value": 1 }, { "label": "(−2,3): 0", "value": 0 }, { "label": "(−1,−1): −5", "value": -5 }], "lit": ["(1,1): 5"], "kicker": "(3, 2) dotted with four other arrows" } },
+      "math": { "lines": ["a · b = a1·b1 + a2·b2", "(3, 2) · (1, 1) = 3·1 + 2·1 = 5", "|a| = √(3² + 2²) = √13 ≈ 3.606;  |b| = √2 ≈ 1.414", "cos(angle) = 5 ÷ (3.606 × 1.414) = 5 ÷ 5.099 ≈ 0.981", "angle ≈ 11.3°: nearly the same direction", "(3, 2) · (−2, 3) = −6 + 6 = 0 → a right angle"] },
+      "code": { "lines": ["1. a vector is an arrow: v = (x, y)", "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land", "3. M · v = x · (column 1) + y · (column 2)", "4. A · B means: do B first, then A", "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"], "lit": [5] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The treasure directions are a vector; the two tiny steps are the basis vectors; the rubber-sheet rule is a matrix whose columns say where those steps land, so it stretches, rotates or shears all of space at once. Chaining moves is matrix multiplication, and the order matters. The agreement score is the dot product, which tells you how aligned two vectors are.",
+        "Next comes calculus: how things change, and how to walk downhill to the bottom of a valley, which is how a model is trained."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "v", "label": "vector: an arrow", "col": 0, "row": 0 }, { "id": "m", "label": "matrix: moves space", "col": 0, "row": 2 }, { "id": "mm", "label": "A · B: chain moves", "col": 2, "row": 2 }, { "id": "dot", "label": "dot: agreement", "col": 2, "row": 0 }, { "id": "next", "label": "next: calculus", "col": 4, "row": 1 }], "edges": [["v", "m"], ["m", "mm"], ["v", "dot"], ["dot", "next"], ["mm", "next"]], "lit": ["next"], "kicker": "A matrix: a way of moving space" } },
+      "code": { "lines": ["1. a vector is an arrow: v = (x, y)", "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land", "3. M · v = x · (column 1) + y · (column 2)", "4. A · B means: do B first, then A", "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "the-dummy-head",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/merging-two-sorted-lists"],
+  "steps": [
+    {
+      "title": "A line of children holding hands",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a chain of boxes, where each box only knows the box after it. Now picture children in a line, each holding the next child's hand.",
+        "The teacher holds the hand of the first child only. That one hand is how the teacher finds the whole line."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "teacher", "col": 0, "row": 1 }, { "id": "a", "label": "child 6", "col": 1, "row": 1 }, { "id": "b", "label": "child 1", "col": 2, "row": 1 }, { "id": "c", "label": "child 6", "col": 3, "row": 1 }, { "id": "d", "label": "child 2", "col": 4, "row": 1 }], "edges": [["t", "a", "holds"], ["a", "b"], ["b", "c"], ["c", "d"]], "lit": ["t"], "kicker": "The teacher holds only the first hand" } }
+    },
+    {
+      "title": "Taking a child out of the middle",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Every child wearing a 6 has to leave. To take out a child in the middle, the child before them lets go and grabs the next hand.",
+        "So you always stand at the child BEFORE the one leaving. The one leaving is skipped, and the line stays joined."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b", "label": "child 1", "col": 0, "row": 1 }, { "id": "c", "label": "child 6: leaving", "col": 2, "row": 0 }, { "id": "d", "label": "child 2", "col": 4, "row": 1 }], "edges": [["b", "d", "new grip"], ["c", "d"]], "lit": ["b", "b>d"], "kicker": "The child before reaches past" } }
+    },
+    {
+      "title": "The awkward first child",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now the first child wears a 6. Nobody stands before them, so no child can reach past.",
+        "Only the teacher can fix it, by grabbing a new first hand. That is a second, different rule just for the front of the line."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [6, 1, 6, 2], "lit": [0], "pointers": {}, "kicker": "The head is a 6: nobody before it" } }
+    },
+    {
+      "title": "A cardboard helper at the front",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is the trick. Stand a cardboard cut-out at the very front, holding the first child's hand. It never leaves.",
+        "Now every real child has someone before them, even the first. One rule works for all: the one before reaches past.",
+        "When you are done, the real line starts at whoever the cut-out is holding."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["·", 6, 1, 6, 2], "lit": [0], "pointers": { "start": 0 }, "kicker": "A placeholder in front of the head" } }
+    },
+    {
+      "title": "Sentinel, head and prev",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The children are nodes, each hand is a next pointer, and the teacher's grip is the head pointer. The cardboard cut-out is a dummy head, also called a sentinel node: an extra node holding no real value.",
+        "The walker is a pointer named prev that always stands one node before the one being checked. Removing a node is one pointer change, prev.next = prev.next.next. With the sentinel, the head is just another prev.next."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["·", 6, 1, 6, 2], "lit": [1], "pointers": { "start": 0, "prev": 0 }, "kicker": "prev sits before the node it checks" } },
+      "code": { "lines": ["removeAll(head, v):", "  start = node(0, next=head)", "  prev = start", "  while prev.next:", "    if prev.next.val == v: prev.next = prev.next.next", "    else: prev = prev.next", "  return start.next"], "lit": [2, 3] }
+    },
+    {
+      "title": "One rule for every node, traced",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Look at prev.next: if it is a 6, skip it; otherwise step on. The first 6 is removed exactly like the second, and prev does not move when it removes, so two 6s in a row are both caught.",
+        "At the end return start.next, not head: the old head may have been removed. The sentinel itself is never part of the answer."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["·", 1, 2], "lit": [0], "pointers": { "prev": 0 }, "kicker": "6 → 1 → 6 → 2 becomes 1 → 2" } },
+      "code": { "lines": ["removeAll(head, v):", "  start = node(0, next=head)", "  prev = start", "  while prev.next:", "    if prev.next.val == v: prev.next = prev.next.next", "    else: prev = prev.next", "  return start.next"], "lit": [4, 5, 6, 7] }
+    },
+    {
+      "title": "Where sentinels are used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The placeholder head simplifies merging two sorted lists, removing nodes, partitioning a list around a value and reversing it in groups of k: build behind the sentinel, then return start.next.",
+        "Real systems use the same idea. The Linux kernel's list_head lists are circular and keep a head node that holds no data, so inserting into an empty list needs no special case."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "sentinel", "col": 0, "row": 1 }, { "id": "m", "label": "merge", "col": 2, "row": 0 }, { "id": "r", "label": "remove", "col": 2, "row": 1 }, { "id": "p", "label": "partition", "col": 2, "row": 2 }, { "id": "k", "label": "reverse k-group", "col": 2, "row": 3 }, { "id": "ans", "label": "return start.next", "col": 4, "row": 1 }], "edges": [["s", "m"], ["s", "r"], ["s", "p"], ["s", "k"], ["m", "ans"], ["r", "ans"], ["p", "ans"], ["k", "ans"]], "lit": ["s", "ans"], "kicker": "One placeholder, many list jobs" } }
+    },
+    {
+      "title": "Counting the steps of the trace",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each time round the loop, prev either removes one node or steps forward one node. Each real node is looked at exactly once, so n nodes cost n checks: O(n) time.",
+        "The sentinel is one extra node, so the extra memory is O(1), whatever the length of the list."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["turn", "prev", "next", "do"], ["1", "·", "6", "skip"], ["2", "·", "1", "step"], ["3", "1", "6", "skip"], ["4", "1", "2", "step"], ["5", "2", "none", "stop"]], "lit": [[1, 3], [3, 3]], "kicker": "4 checks for 4 nodes" } },
+      "math": { "lines": ["list 6 → 1 → 6 → 2, so n = 4", "checks = n = 4 (2 skips + 2 steps)", "removed = 2, kept = 4 − 2 = 2", "extra nodes = 1 (the sentinel) → O(1) space", "time = O(n): a 1,000,000-node list costs 1,000,000 checks"] }
+    },
+    {
+      "title": "What the special case costs",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Without a sentinel, the head needs its own loop: keep moving head forward while it holds a 6, and only then start the prev walk. That is two loops and an empty-list check.",
+        "With a sentinel, the code is a single 3-line loop. The running time is the same O(n); what you save is the places where a bug can hide."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "loops, no sentinel", "value": 2 }, { "label": "loops, sentinel", "value": 1 }], "lit": ["loops, sentinel"], "kicker": "Same speed, fewer special cases" } },
+      "math": { "lines": ["no sentinel: loop 1 removes leading 6s, loop 2 removes the rest", "with sentinel: 1 loop for every node", "time both ways = O(n)", "list of all 6s, n = 3: without, loop 1 runs 3 times and head = none", "with: 3 skips, start.next = none, same answer"] },
+      "callout": { "kicker": "THE CATCH", "text": "Return start.next, never the old head pointer. If the first node was removed, the old head still points at a node that is no longer in the list." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A linked list is a line of children holding hands, and removing one means the child before reaches past. The first child has nobody before them, so we stand a cardboard cut-out, the sentinel or dummy head, at the front. Now one rule, prev.next = prev.next.next, covers every node, the walk is O(n) with O(1) extra space, and the answer is start.next.",
+        "Next you will meet a pile where you only ever touch the top: last in, first out, the stack."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2], "lit": [0, 1], "pointers": {}, "kicker": "Next: the stack" } }
+    }
+  ]
+}

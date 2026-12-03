@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "merging-two-sorted-lists",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/reversing-a-list"],
+  "steps": [
+    {
+      "title": "Two neat piles of cards",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to rewire the notes that link cards in a chain. Now we join two chains into one.",
+        "Picture two piles of numbered cards, face up, smallest on top. One pile is 1, 4, 6. The other pile is 2, 3, 7."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 4, 6, "|", 2, 3, 7], "lit": [0, 4], "pointers": {}, "kicker": "a: 1 4 6 · b: 2 3 7" } }
+    },
+    {
+      "title": "Look only at the two tops",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "We want one pile in order, smallest first. The trick is that you never need to look deep into a pile.",
+        "The smallest card left anywhere is always one of the two top cards. So compare the tops, take the smaller one, and place it on the new pile."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2], "lit": [0], "pointers": {}, "kicker": "1 beats 2, so 1 goes first" } }
+    },
+    {
+      "title": "Again and again",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the tops are 4 and 2. Take 2. Then 4 and 3: take 3. Then 4 and 7: take 4. Then 6 and 7: take 6.",
+        "Each look moves exactly one card. No card is ever picked up twice."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 6], "lit": [4], "pointers": {}, "kicker": "1, 2, 3, 4, 6 …" } }
+    },
+    {
+      "title": "One pile runs out",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the first pile is empty. The other pile still holds 7, and it is already in order.",
+        "So you do not compare any more. You set the whole leftover pile on the end in one move."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 6, 7], "lit": [5], "pointers": {}, "kicker": "… 6, then the rest: 7" } }
+    },
+    {
+      "title": "A start-here card",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Where does the very first card go? Put down a blank start-here card before you begin.",
+        "Now every card, even the first, simply goes after the last card on the new pile. At the end you throw the blank card away."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["start", 1, 2], "lit": [0], "pointers": { "tail": 2 }, "kicker": "A blank card means no special first case" } }
+    },
+    {
+      "title": "The real names: placeholder head, tail, in place",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The piles are two sorted linked lists, a and b. The blank card is a placeholder node (also called a dummy or sentinel head), and tail points at the last node of the result.",
+        "No node is copied: merging only rewrites next pointers, so the result reuses the original nodes. Using ≤ takes from a on a tie, which keeps equal values in their original order; that is called a stable merge."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 4, 6, "|", 2, 3, 7], "lit": [], "pointers": { "a": 0, "b": 4 }, "kicker": "Two sorted chains, one result" } },
+      "code": { "lines": ["merge(a, b):", "  tail = start = placeholder", "  while a and b:", "    if a.val ≤ b.val: tail.next = a; a = a.next", "    else: tail.next = b; b = b.next", "    tail = tail.next", "  tail.next = a or b", "  return start.next"], "lit": [1, 2] }
+    },
+    {
+      "title": "The trace, comparison by comparison",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each loop pass compares the two fronts, hangs the smaller on tail, and moves that list on. After five passes a is empty.",
+        "Line 7 then hangs whatever is left (here just 7) in one step, and start.next is the real first node, 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["pass", "a", "b", "take", "result"], ["1", "1", "2", "1", "1"], ["2", "4", "2", "2", "12"], ["3", "4", "3", "3", "123"], ["4", "4", "7", "4", "1234"], ["5", "6", "7", "6", "12346"], ["rest", "-", "7", "7", "123467"]], "lit": [[6, 4]], "kicker": "Five comparisons, then hang the rest" } },
+      "code": { "lines": ["merge(a, b):", "  tail = start = placeholder", "  while a and b:", "    if a.val ≤ b.val: tail.next = a; a = a.next", "    else: tail.next = b; b = b.next", "    tail = tail.next", "  tail.next = a or b", "  return start.next"], "lit": [3, 4, 5, 6, 7, 8] }
+    },
+    {
+      "title": "Why it is right, and where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Correctness by induction: the result is always sorted and holds the smallest nodes taken so far, because the smallest node left is always one of the two fronts. Each node is taken once.",
+        "This is the merge step of merge sort, which John von Neumann described in 1945. It also merges sorted streams and logs, and a k-way merge uses a heap to pick the smallest of k fronts."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 6, 7], "lit": [0, 1, 2, 3, 4, 5], "pointers": {}, "kicker": "Sorted at every step" } },
+      "code": { "lines": ["merge(a, b):", "  tail = start = placeholder", "  while a and b:", "    if a.val ≤ b.val: tail.next = a; a = a.next", "    else: tail.next = b; b = b.next", "    tail = tail.next", "  tail.next = a or b", "  return start.next"], "lit": [1, 2, 3, 4, 5, 6, 7, 8] }
+    },
+    {
+      "title": "Counting comparisons",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every comparison places one node, and the last list's leftovers need none. So merging lists of lengths m and n takes at most m + n − 1 comparisons: O(m + n) time, O(1) extra space.",
+        "If one list ends early, it takes fewer: as few as the shorter length."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "worst: 3+3−1", "value": 5 }, { "label": "our trace", "value": 5 }, { "label": "best: min", "value": 3 }], "lit": ["our trace"], "kicker": "Comparisons for two lists of 3" } },
+      "math": { "lines": ["worst case = m + n − 1", "m = 3, n = 3: 3 + 3 − 1 = 5 comparisons (our trace used 5)", "best case = min(m, n)", "a = 1 2 3, b = 7 8 9: 3 comparisons, then hang 7 8 9", "m = n = 1,000: at most 1,000 + 1,000 − 1 = 1,999"] }
+    },
+    {
+      "title": "Merge sort and the k-way merge",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Merge sort halves a list until pieces have one node, then merges back up. Each level of merging touches all n nodes, and there are log₂ n levels, so it costs about n × log₂ n.",
+        "With k sorted lists of N nodes in total, scanning all k fronts each time costs N × k; a heap picks the smallest front in about log₂ k steps instead."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "scan k fronts", "value": 8000 }, { "label": "heap", "value": 3000 }], "lit": ["heap"], "kicker": "N = 1,000 nodes in k = 8 lists" } },
+      "math": { "lines": ["merge sort, n = 8: levels = log₂ 8 = 3", "work ≈ 8 nodes × 3 levels = 24 node moves", "k-way, N = 1,000, k = 8, scanning: 1,000 × 8 = 8,000 looks", "k-way with a heap: 1,000 × log₂ 8 = 1,000 × 3 = 3,000 steps"] },
+      "callout": { "kicker": "THE CATCH", "text": "Do not keep comparing after one list runs out: the leftover list is already sorted, so one pointer write (tail.next = a or b) attaches all of it." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Merging is taking the smaller of two top cards, again and again, onto a new pile that starts with a blank card. In real words: compare the fronts of two sorted linked lists, hang the smaller node on tail, and attach the leftover list at the end, all by rewriting next pointers in O(m + n) time.",
+        "Next you will send two pointers down one list at different speeds, fast and slow pointers, to find its middle in a single walk."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "list a: 1 4 6", "col": 0, "row": 0 }, { "id": "b", "label": "list b: 2 3 7", "col": 0, "row": 2 }, { "id": "m", "label": "take the smaller front", "col": 2, "row": 1 }, { "id": "r", "label": "1 2 3 4 6 7", "col": 3, "row": 3 }, { "id": "next", "label": "next: fast and slow", "col": 4, "row": 1 }], "edges": [["a", "m"], ["b", "m"], ["m", "r"], ["m", "next"]], "lit": ["next"], "kicker": "Two sorted chains become one" } }
+    }
+  ]
+}

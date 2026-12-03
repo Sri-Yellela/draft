@@ -1,0 +1,135 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "w4",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/w1", "silicon-to-software/w2", "silicon-to-software/d4"],
+  "steps": [
+    {
+      "title": "Asking a shop for its building booklet",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how a name becomes an address, and how messages travel safely across the internet. Now see what comes back when you visit a website.",
+        "Imagine phoning a toy shop and asking for its front page. The shop does not send a finished picture. It sends a building booklet, like the one in a Lego box."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you ask", "col": 0, "row": 0 }, { "id": "book", "label": "look up address", "col": 2, "row": 0 }, { "id": "call", "label": "phone the shop", "col": 4, "row": 0 }, { "id": "ask", "label": "send front page", "col": 4, "row": 2 }, { "id": "bk", "label": "booklet arrives", "col": 2, "row": 2 }, { "id": "build", "label": "you build it", "col": 0, "row": 2 }], "edges": [["you", "book"], ["book", "call"], ["call", "ask"], ["ask", "bk"], ["bk", "build"]], "lit": ["bk", "build"], "kicker": "You get instructions, not a picture" } }
+    },
+    {
+      "title": "The booklet becomes a model",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You follow the booklet and build a model. The model has big parts, and each part holds smaller parts, like boxes inside boxes.",
+        "A second sheet says the colours and where each part sits. Only then do you see the finished thing in front of you."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["page", "top part", "main part", "name", null, "heading", "list"], "lit": [0, 2], "kicker": "Big parts hold smaller parts" } }
+    },
+    {
+      "title": "A helper who swaps bricks",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The booklet also came with a little helper. The helper can reach into the model and add, remove or change a brick.",
+        "When you press a button, the helper wakes up and does its job. The model changes while you watch, without a new booklet."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["page", "top part", "main part", "name", null, "heading", "list", null, null, null, null, null, null, "new item", "new item"], "lit": [6, 13, 14], "kicker": "The helper added two bricks" } }
+    },
+    {
+      "title": "The dining room and the kitchen",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Think of a restaurant. You sit in the dining room, and the food is made in the kitchen behind a wall.",
+        "You can only order what is on the menu. The waiter brings back a neat slip saying what is in your basket and the total."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "room", "label": "dining room", "col": 0, "row": 1 }, { "id": "menu", "label": "the menu", "col": 2, "row": 1 }, { "id": "kit", "label": "kitchen + pantry", "col": 4, "row": 1 }], "edges": [["room", "menu", "order"], ["menu", "kit"], ["menu", "room", "slip"]], "lit": ["menu"], "kicker": "Order only from the menu" } }
+    },
+    {
+      "title": "The shop forgets your face",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now picture a shop assistant who forgets you the moment you turn away. Every question you ask feels like meeting for the first time.",
+        "So at the door they give you a wristband with a number. You show it every time, and they know who you are. Anyone wearing your wristband looks like you."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kid", "label": "you", "col": 0, "row": 1 }, { "id": "shop", "label": "forgetful shop", "col": 4, "row": 1 }, { "id": "band", "label": "wristband: 4821", "col": 2, "row": 3 }], "edges": [["shop", "kid", "gives band"], ["kid", "shop", "shows band"], ["kid", "band"]], "lit": ["band", "kid>shop"], "kicker": "Show the band every time" } }
+    },
+    {
+      "title": "URL to page: DNS, HTTP, HTML, CSS, layout, paint",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "You type shop.example and press Enter. The browser asks DNS for the server's IP address, opens a secure connection, and sends an HTTP request: GET /. That is the phone book, the call and the request.",
+        "The booklet is HTML, and the sheet of colours and positions is CSS (styling). While reading the HTML, the browser finds the CSS and JavaScript (code) it mentions and fetches those too, then works out where everything goes (layout) and draws it (paint). Tim Berners-Lee invented the web at CERN in 1989."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "url", "label": "you type URL", "col": 0, "row": 0 }, { "id": "dns", "label": "DNS lookup", "col": 2, "row": 0 }, { "id": "tls", "label": "connect + TLS", "col": 4, "row": 0 }, { "id": "get", "label": "GET /", "col": 4, "row": 2 }, { "id": "html", "label": "HTML arrives", "col": 2, "row": 2 }, { "id": "draw", "label": "layout + paint", "col": 0, "row": 2 }], "edges": [["url", "dns"], ["dns", "tls"], ["tls", "get"], ["get", "html"], ["html", "draw"]], "lit": ["url>dns", "dns>tls", "tls>get"], "kicker": "Typing a URL, step by step" } },
+      "code": { "lines": ["1. DNS: name → IP address", "2. connect (TCP + TLS), send GET /", "3. parse the HTML into the DOM tree", "4. fetch CSS and JavaScript; lay out; paint", "5. JS: fetch('/api/cart') → JSON → change the DOM", "6. every request to the site carries its cookies"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "The DOM, and JavaScript changing it",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The built model is the DOM (Document Object Model): the browser turns the HTML text into a tree of objects. html contains head and body, body contains a heading and a list, and so on. What you see on screen is drawn from this tree, not from the original text.",
+        "The helper is JavaScript, created by Brendan Eich at Netscape in 1995. It can find a node and change it: document.querySelector('ul').append(item) adds an item to the list, and the browser redraws only what is affected. Scripts also listen for events, such as a click on a button, and run code in response. That is how a page becomes an app."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["html", "head", "body", "title", null, "h1", "ul", null, null, null, null, null, null, "li", "li"], "lit": [6, 13, 14], "kicker": "A script added items to the list" } },
+      "code": { "lines": ["1. DNS: name → IP address", "2. connect (TCP + TLS), send GET /", "3. parse the HTML into the DOM tree", "4. fetch CSS and JavaScript; lay out; paint", "5. JS: fetch('/api/cart') → JSON → change the DOM", "6. every request to the site carries its cookies"], "lit": [3, 5] }
+    },
+    {
+      "title": "Front end, back end, API, REST and JSON",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The dining room is the front end, the code running in your browser; the kitchen is the back end, running on the server next to the database. The menu is an API: the agreed set of requests the back end answers.",
+        "The page calls fetch('/api/cart'); the server replies with JSON, the neat slip: plain text data like {\"items\": 2, \"total\": 18.5}. In a REST style (named by Roy Fielding in 2000), each URL names a thing and the HTTP method says what to do: GET reads, POST creates, DELETE removes."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "page", "label": "front end (browser)", "col": 0, "row": 1 }, { "id": "api", "label": "back end API", "col": 2, "row": 1 }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["page", "api", "GET /api/cart"], ["api", "db"], ["api", "page", "JSON"]], "lit": ["page>api", "api>page"], "kicker": "JSON over HTTP" } },
+      "code": { "lines": ["1. DNS: name → IP address", "2. connect (TCP + TLS), send GET /", "3. parse the HTML into the DOM tree", "4. fetch CSS and JavaScript; lay out; paint", "5. JS: fetch('/api/cart') → JSON → change the DOM", "6. every request to the site carries its cookies"], "lit": [5] }
+    },
+    {
+      "title": "Cookies: the wristband",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "HTTP is stateless: each request stands alone, and the server does not remember the previous one. To know you are still logged in, the server sets a cookie, a small value the browser then sends with every request to that site.",
+        "Whoever holds that cookie is \"you\" to the server, so sites mark login cookies Secure (HTTPS only) and HttpOnly (hidden from page scripts)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "br", "label": "browser", "col": 0, "row": 1 }, { "id": "srv", "label": "server", "col": 4, "row": 1 }, { "id": "jar", "label": "cookie: session=…", "col": 2, "row": 3, "kind": "store" }], "edges": [["srv", "br", "Set-Cookie"], ["br", "srv", "Cookie: session"], ["br", "jar"]], "lit": ["jar", "br>srv"], "kicker": "A cookie rides on every request" } },
+      "code": { "lines": ["1. DNS: name → IP address", "2. connect (TCP + TLS), send GET /", "3. parse the HTML into the DOM tree", "4. fetch CSS and JavaScript; lay out; paint", "5. JS: fetch('/api/cart') → JSON → change the DOM", "6. every request to the site carries its cookies"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "A stolen session cookie works like a stolen login, which is why cookies are guarded so carefully." }
+    },
+    {
+      "title": "Round trips before the first byte",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each step before the HTML arrives costs at least one round trip: there and back. With TLS 1.3, a fresh visit needs about four: DNS, TCP, TLS and the GET itself.",
+        "Then the CSS and JavaScript the HTML names cost at least one more round trip. This is why a site far away feels slow even on a fast line."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "DNS", "value": 50 }, { "label": "TCP", "value": 50 }, { "label": "TLS 1.3", "value": 50 }, { "label": "GET /", "value": 50 }, { "label": "CSS + JS", "value": 50 }], "lit": ["GET /"], "kicker": "Five round trips of 50 ms" } },
+      "math": { "lines": ["round trip time (RTT) = 50 ms (a nearby server)", "DNS + TCP + TLS 1.3 + GET = 4 × 50 = 200 ms to the HTML", "+ 1 round trip for CSS and JS = 250 ms", "same visit to a server 250 ms away: 5 × 250 = 1,250 ms", "the JSON slip {\"items\": 2, \"total\": 18.5} is just 27 bytes"] }
+    },
+    {
+      "title": "A frame every 16.7 milliseconds",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A screen usually redraws 60 times a second. To feel smooth, a click's JavaScript, the layout and the paint must all fit inside one frame.",
+        "If a script runs for 100 ms, the page misses about six frames, and you feel it stutter."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one frame, ms", "value": 16.7 }, { "label": "slow script, ms", "value": 100 }], "lit": ["one frame, ms"], "kicker": "Fit the work in one frame" } },
+      "math": { "lines": ["frame budget = 1,000 ms ÷ 60 ≈ 16.7 ms", "script 8 ms + layout 4 ms + paint 3 ms = 15 ms ≤ 16.7 ms  → smooth", "a 100 ms script: 100 ÷ 16.7 ≈ 6 frames missed"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Typing a URL is looking up the shop and phoning it: DNS, a secure connection and an HTTP request. The building booklet is HTML, built into the DOM tree, styled by CSS, laid out and painted. JavaScript is the helper that changes the DOM and orders from the kitchen's menu: a back-end API answering in JSON. Cookies are the wristband, because HTTP itself remembers nothing.",
+        "All of this rides on signals: waves of voltage and light. Next you will see how signals are sampled and taken apart into frequencies with the Fourier transform."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "url", "label": "URL → DNS → GET", "col": 0, "row": 1 }, { "id": "dom", "label": "HTML → DOM", "col": 1, "row": 0 }, { "id": "js", "label": "JavaScript", "col": 2, "row": 1 }, { "id": "api", "label": "API → JSON", "col": 3, "row": 0 }, { "id": "ck", "label": "cookies", "col": 3, "row": 2 }, { "id": "next", "label": "next: signals", "col": 4, "row": 1 }], "edges": [["url", "dom"], ["dom", "js"], ["js", "api"], ["js", "ck"], ["api", "next"]], "lit": ["next"], "kicker": "Text in, tree built, pixels out" } }
+    }
+  ]
+}

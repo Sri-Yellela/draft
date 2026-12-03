@@ -1,0 +1,129 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "fl2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/sc1", "silicon-to-software/fl1"],
+  "steps": [
+    {
+      "title": "A stick that sends messages",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a drone's small computer keeps it level, and that three helpers can vote. Now picture a giant airliner flown the same way.",
+        "In old planes, the pilot's stick pulled real cables to the wings and tail, like strings on a puppet.",
+        "In many new planes, the stick only sends a message. Computers read it and decide how far to move each flap."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "stick", "label": "pilot's stick", "col": 0, "row": 1 }, { "id": "pc", "label": "computers decide", "col": 2, "row": 1 }, { "id": "flap", "label": "wing and tail flaps", "col": 4, "row": 1 }], "edges": [["stick", "pc", "message"], ["pc", "flap", "move this far"]], "lit": ["pc"], "kicker": "No cables, just messages" } },
+      "code": { "lines": ["1. the pilot's stick sends its position as electrical signals", "2. several flight computers each compute the control surface commands", "3. outputs are compared; a computer that disagrees is voted out", "4. actuators move the elevators, ailerons and rudder", "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair", "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"], "lit": [1] }
+    },
+    {
+      "title": "A helper who says no",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Because a computer sits in the middle, it can refuse a dangerous request, like a parent holding your bike when you lean too far.",
+        "If the pilot pulls the nose up so high the wings would stop lifting, the computers simply stop at the safe limit."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pilot asks (nose-up °)", "value": 30 }, { "label": "safe limit", "value": 15 }, { "label": "plane does", "value": 15 }], "lit": ["plane does"], "kicker": "Illustrative: the request is capped at the limit" } }
+    },
+    {
+      "title": "Three cooks, three different recipes",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Several computers work out the same answer, and the odd one out is ignored, just like asking three friends the time.",
+        "But three cooks with the same wrong recipe all burn the cake. So planes use cooks taught by different teachers, with different recipes."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "computer 1: +5°", "col": 0, "row": 0 }, { "id": "c2", "label": "computer 2: +5°", "col": 0, "row": 1 }, { "id": "c3", "label": "computer 3: +19°", "col": 0, "row": 2 }, { "id": "vote", "label": "vote: +5°", "col": 3, "row": 1 }], "edges": [["c1", "vote"], ["c2", "vote"], ["c3", "vote", "outvoted"]], "lit": ["c1", "c2", "vote", "c1>vote", "c2>vote"], "kicker": "The odd one out is ignored" } }
+    },
+    {
+      "title": "One speaker, many listeners",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The boxes in a plane share news over wires, like a teacher reading out notices. One box talks, and many boxes listen.",
+        "Each notice begins with a short tag saying what it is about, such as height. Then comes the number, then a check that nothing got garbled."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "src", "label": "height sensor box", "col": 0, "row": 1 }, { "id": "r1", "label": "display", "col": 3, "row": 0 }, { "id": "r2", "label": "autopilot", "col": 3, "row": 1 }, { "id": "r3", "label": "warning box", "col": 3, "row": 2 }], "edges": [["src", "r1"], ["src", "r2"], ["src", "r3"]], "lit": ["src"], "kicker": "One talks, everyone listens" } }
+    },
+    {
+      "title": "Shouting where you are",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Planes also shout their position out loud, about twice a second, so others know where they are. Anyone with a cheap radio can listen.",
+        "Nobody checks who is shouting. Someone on the ground could pretend to be a plane that isn't really there."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "plane", "label": "real plane", "col": 0, "row": 0 }, { "id": "fake", "label": "fake on the ground", "col": 0, "row": 2 }, { "id": "ear", "label": "listener", "col": 3, "row": 1 }], "edges": [["plane", "ear", "I am here"], ["fake", "ear", "I am here too"]], "lit": ["fake", "fake>ear"], "kicker": "Both sound the same" } }
+    },
+    {
+      "title": "Fly-by-wire and envelope protection",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A stick that sends messages is fly-by-wire. In aircraft such as every Airbus since the A320 and many military jets, the sidestick is not linked to the control surfaces by cables; it sends signals to computers, which drive actuators that move the elevators, ailerons and rudder.",
+        "The helper who says no is envelope protection: the computers refuse commands that would, for example, pull the nose so high the wing stalls."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "stick", "label": "sidestick", "col": 0, "row": 1 }, { "id": "c1", "label": "computer 1", "col": 2, "row": 0 }, { "id": "c2", "label": "computer 2", "col": 2, "row": 1 }, { "id": "c3", "label": "computer 3", "col": 2, "row": 2 }, { "id": "vote", "label": "voter", "col": 3, "row": 1 }, { "id": "act", "label": "actuators", "col": 4, "row": 1 }], "edges": [["stick", "c1"], ["stick", "c2"], ["stick", "c3"], ["c1", "vote"], ["c2", "vote"], ["c3", "vote"], ["vote", "act", "2 of 3"]], "lit": ["stick", "vote", "act", "vote>act"], "kicker": "Computers between the pilot and the surfaces" } },
+      "code": { "lines": ["1. the pilot's stick sends its position as electrical signals", "2. several flight computers each compute the control surface commands", "3. outputs are compared; a computer that disagrees is voted out", "4. actuators move the elevators, ailerons and rudder", "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair", "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"], "lit": [1, 2, 4] }
+    },
+    {
+      "title": "Voting and dissimilar redundancy",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "If one computer fails, the plane must not notice. Each computer reads its own sensors and computes the same answer; if two say +5° and one says +19°, the odd one out is ignored and flagged, so two-out-of-three voting survives any single failure.",
+        "Identical computers running identical software share the same bugs, as Ariane 5 showed. So designers use dissimilar redundancy: Airbus pairs two types of flight computer built by separate teams on different processors with separately written software. The Boeing 777's primary flight computers each run three lanes on three different processor types.",
+        "Cost and certification effort go up, but a single design mistake can no longer take out every channel."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "type A: team 1", "col": 0, "row": 0 }, { "id": "b", "label": "type B: team 2", "col": 0, "row": 2 }, { "id": "cmp", "label": "compare", "col": 2, "row": 1 }, { "id": "act", "label": "actuators", "col": 4, "row": 1 }], "edges": [["a", "cmp", "own code"], ["b", "cmp", "own code"], ["cmp", "act"]], "lit": ["a", "b", "cmp"], "kicker": "Different on purpose" } },
+      "code": { "lines": ["1. the pilot's stick sends its position as electrical signals", "2. several flight computers each compute the control surface commands", "3. outputs are compared; a computer that disagrees is voted out", "4. actuators move the elevators, ailerons and rudder", "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair", "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"], "lit": [3] },
+      "callout": { "kicker": "THE CATCH", "text": "Voting beats random breakdowns, but only different designs beat a shared design mistake." }
+    },
+    {
+      "title": "ARINC 429 and ADS-B",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The teacher reading notices is a data bus such as ARINC 429: one transmitter drives a twisted pair of wires that up to 20 receivers listen to, at 12.5 or 100 kilobits per second. Each 32-bit word starts with an 8-bit label saying what it is (say, altitude), then a 2-bit source code (SDI), 19 data bits, a 2-bit status field (SSM) and a parity bit to catch flipped bits.",
+        "The shouting is ADS-B: each aircraft works out its position from GPS and broadcasts it, with its identity, height and speed, about twice a second on 1090 MHz. Controllers and other planes see it, and so can a cheap USB radio on a desk.",
+        "It was designed as an open broadcast with no signatures, so a transmitter on the ground can inject fake planes. Controllers cross-check it with radar and with timing from several receivers."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["label (8)", "SDI (2)", "data (19)", "SSM (2)", "parity (1)"], "lit": [0, 2], "kicker": "One ARINC 429 word, 32 bits" } },
+      "code": { "lines": ["1. the pilot's stick sends its position as electrical signals", "2. several flight computers each compute the control surface commands", "3. outputs are compared; a computer that disagrees is voted out", "4. actuators move the elevators, ailerons and rudder", "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair", "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"], "lit": [5, 6] }
+    },
+    {
+      "title": "Counting the bits in a word",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The five fields of an ARINC 429 word add up to exactly 32 bits. The 8-bit label alone can name 256 different kinds of data.",
+        "At 100 kilobits per second, each word also needs a gap of at least 4 bit-times before the next, so one wire carries about 2,800 words a second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "label", "value": 8 }, { "label": "SDI", "value": 2 }, { "label": "data", "value": 19 }, { "label": "SSM", "value": 2 }, { "label": "parity", "value": 1 }], "lit": ["data"], "kicker": "8 + 2 + 19 + 2 + 1 = 32 bits" } },
+      "math": { "lines": ["word = 8 + 2 + 19 + 2 + 1 = 32 bits", "label values = 2⁸ = 256", "data values = 2¹⁹ = 524,288", "one word + gap = 32 + 4 = 36 bit-times", "100,000 ÷ 36 ≈ 2,778 words per second", "one bit-time at 100 kbit/s = 1 ÷ 100,000 s = 10 µs"] }
+    },
+    {
+      "title": "One ADS-B message, end to end",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An ADS-B extended squitter is 112 bits sent at one bit per microsecond, after an 8-microsecond preamble.",
+        "Only 56 of those bits are the actual report; the rest are the message type, the plane's 24-bit address and 24 bits of error check. None of them is a signature."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["type (5)", "cap (3)", "address (24)", "report (56)", "check (24)"], "lit": [3], "kicker": "112 bits, and no signature field" } },
+      "math": { "lines": ["fields: 5 + 3 + 24 + 56 + 24 = 112 bits", "airtime = 8 µs preamble + 112 × 1 µs = 120 µs", "addresses = 2²⁴ = 16,777,216 aircraft", "two position reports a second = 2 × 120 µs = 240 µs of airtime per second"] }
+    },
+    {
+      "title": "Computers in the middle, checked by each other",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "In fly-by-wire, the stick that sends messages feeds several flight computers; envelope protection is the helper who says no, voting outvotes a broken unit, and dissimilar redundancy (cooks with different recipes) stops one design mistake from taking every channel. ARINC 429 is the one-speaker, many-listener bus with its 32-bit words, and ADS-B is the plane shouting its GPS position on 1090 MHz without proof of who sent it.",
+        "Next you will meet the computers in an ordinary car: dozens of ECUs talking over a CAN bus, updated over the air, and seeing the road with radar, cameras and lidar."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fbw", "label": "fly-by-wire", "col": 0, "row": 0 }, { "id": "vote", "label": "voting + dissimilar", "col": 0, "row": 1 }, { "id": "bus", "label": "ARINC 429 bus", "col": 0, "row": 2 }, { "id": "adsb", "label": "ADS-B broadcast", "col": 0, "row": 3 }, { "id": "plane", "label": "the airliner", "col": 2, "row": 1 }, { "id": "next", "label": "next: cars and CAN", "col": 4, "row": 1 }], "edges": [["fbw", "plane"], ["vote", "plane"], ["bus", "plane"], ["adsb", "plane"], ["plane", "next"]], "lit": ["plane", "next"], "kicker": "Layers of redundancy, open broadcasts" } },
+      "code": { "lines": ["1. the pilot's stick sends its position as electrical signals", "2. several flight computers each compute the control surface commands", "3. outputs are compared; a computer that disagrees is voted out", "4. actuators move the elevators, ailerons and rudder", "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair", "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

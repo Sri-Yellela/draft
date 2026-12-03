@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "things-joined-by-edges",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/roots-children-and-leaves", "data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/walking-a-grid"],
+  "steps": [
+    {
+      "title": "Anything joined to anything",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a family tree, where each child has one parent. You know a chain of cards, where each card points to the next.",
+        "Now picture a map of towns and roads. Any town can have a road to any other town. There is no top and no fixed order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": [], "kicker": "Six towns, seven roads" } }
+    },
+    {
+      "title": "Dots and lines",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A map like this has only two kinds of parts. There are the places, drawn as dots. There are the roads between them, drawn as lines.",
+        "The towns one road away from A are its neighbours. From A you can drive straight to B or to C, and nowhere else."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "b", "c", "a>b", "a>c"], "kicker": "A's neighbours: B and C" } }
+    },
+    {
+      "title": "One way or both ways",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Friendship goes both ways: if Sam is your friend, you are Sam's friend. A one-way street only lets you drive in one direction.",
+        "Following someone online is one way too. They do not have to follow you back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 0 }, { "id": "sam", "label": "Sam", "col": 2, "row": 0 }, { "id": "you2", "label": "you", "col": 0, "row": 2 }, { "id": "star", "label": "a famous singer", "col": 3, "row": 2 }], "edges": [["you", "sam", "friends, both ways"], ["you2", "star", "follows, one way"]], "lit": ["you2>star"], "kicker": "Both ways (top) · one way (bottom)" } }
+    },
+    {
+      "title": "Numbers on the roads",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some roads are long and some are short. We can write a number on each road: how many minutes it takes to drive.",
+        "Now the road with the fewest lines is not always the fastest. From A, going through C to B takes 1 + 2 = 3 minutes, faster than the direct 4."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a>c", "c>b"], "kicker": "Minutes on each road · A to B via C = 3" } }
+    },
+    {
+      "title": "Going round in circles",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "On this map you can leave A, drive to B, then to C, and come back to A. That is a loop.",
+        "A family tree never has a loop: you can never be your own grandparent. A town map often has many loops, so we must remember where we have been."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["b", "c"], ["c", "a"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"]], "lit": ["a>b", "b>c", "c>a", "a", "b", "c"], "kicker": "A → B → C → A: a loop" } }
+    },
+    {
+      "title": "The real names: nodes and edges",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The map is a graph, written G = (V, E). The dots are nodes, also called vertices (V). The lines are edges (E). A node's neighbours are the nodes it shares an edge with, and its degree is how many edges touch it.",
+        "Leonhard Euler started this study in 1736 with the seven bridges of Königsberg. He proved no walk could cross every bridge exactly once."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A · degree 2", "col": 0, "row": 1 }, { "id": "b", "label": "B · degree 3", "col": 1, "row": 0 }, { "id": "c", "label": "C · degree 3", "col": 1, "row": 2 }, { "id": "d", "label": "D · degree 2", "col": 3, "row": 0 }, { "id": "e", "label": "E · degree 2", "col": 3, "row": 2 }, { "id": "f", "label": "F · degree 2", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["b", "c"], "kicker": "V = 6 nodes · E = 7 edges" } },
+      "code": { "lines": ["graph = (nodes, edges)", "edge (u, v): u and v are joined", "neighbours(u): every v with an edge (u, v)"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Directed or not, weighted or not",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "An undirected edge goes both ways, like a friendship. A directed edge has a direction, like a follow or a one-way street; then neighbours(u) means the nodes u points to.",
+        "An edge can also carry a weight: a distance, a price or a time. A road map is a weighted graph, and shortest-path methods read those weights."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "undir", "dir"], ["plain", "friend", "follow"], ["weight", "road", "1-way"]], "lit": [[2, 1]], "kicker": "Two yes-or-no choices, four kinds of graph" } },
+      "code": { "lines": ["graph = (nodes, edges)", "edge (u, v): u and v are joined", "neighbours(u): every v with an edge (u, v)"], "lit": [2, 3] }
+    },
+    {
+      "title": "Trees, lists and grids are graphs too",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "A tree is a graph that is connected and has no cycles. A linked list is a tree where every node has at most one child. A grid is a graph where each cell joins up to 4 neighbours.",
+        "Maps and routing, social networks, the build-dependency graphs that decide what compiles first, the web's pages and links, and recommendation systems are all graphs."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "graph", "col": 2, "row": 0 }, { "id": "t", "label": "tree: no cycles", "col": 0, "row": 2 }, { "id": "l", "label": "list: a thin tree", "col": 2, "row": 2 }, { "id": "gr", "label": "grid: 4 neighbours", "col": 4, "row": 2 }], "edges": [["g", "t", "special case"], ["g", "l"], ["g", "gr"]], "lit": ["g"], "kicker": "The shapes you know are special graphs" } },
+      "callout": { "kicker": "THE CATCH", "text": "No cycles is not enough to make a tree: it must also be connected. Several separate trees with no cycles form a forest." }
+    },
+    {
+      "title": "Counting edges and degrees",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With n nodes, an undirected graph can have at most n(n − 1) ÷ 2 edges: one for each pair. Each edge touches two nodes, so the degrees always add up to 2 × E.",
+        "A connected tree on n nodes has exactly n − 1 edges. Every edge beyond that closes one more independent cycle: E − V + 1 of them."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "possible", "value": 15 }, { "label": "actual", "value": 7 }, { "label": "a tree", "value": 5 }], "lit": ["actual"], "kicker": "Edges among 6 towns" } },
+      "math": { "lines": ["n = 6 towns: possible edges = 6 × 5 ÷ 2 = 15", "our map has 7 of them", "degrees: A 2 + B 3 + C 3 + D 2 + E 2 + F 2 = 14", "14 = 2 × 7 edges ✓", "a tree on 6 nodes: 6 − 1 = 5 edges", "independent cycles: 7 − 6 + 1 = 2 (A-B-C and B-D-F-E-C)"] }
+    },
+    {
+      "title": "Real graphs are sparse",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Big real graphs use only a tiny share of their possible edges. A network of a million people, each with about 200 friends, is a good example.",
+        "That tiny share decides how we should store a graph in memory."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "possible pairs", "value": 499999500000 }, { "label": "friendships", "value": 100000000 }], "lit": ["friendships"], "kicker": "1,000,000 people, 200 friends each" } },
+      "math": { "lines": ["n = 1,000,000 people, degree ≈ 200 each", "edges = 1,000,000 × 200 ÷ 2 = 100,000,000", "(÷ 2 because each friendship is counted by both friends)", "possible = 1,000,000 × 999,999 ÷ 2 = 499,999,500,000", "share used = 100,000,000 ÷ 499,999,500,000 ≈ 0.0002 = 0.02 %"] }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A graph is dots and lines: nodes joined by edges, G = (V, E), with no top and no fixed order. Edges may be one-way (directed) or both ways, plain or weighted, and loops (cycles) are allowed. Trees, lists and grids are all special graphs, and real graphs are sparse.",
+        "Next comes storing a graph: how a program writes down which nodes are neighbours, as an adjacency list or an adjacency matrix."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "b", "c", "d", "e", "f"], "kicker": "G = (V, E): 6 nodes, 7 edges" } },
+      "code": { "lines": ["graph = (nodes, edges)", "edge (u, v): u and v are joined", "neighbours(u): every v with an edge (u, v)"], "lit": [1, 2, 3] }
+    }
+  ]
+}

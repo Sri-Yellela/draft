@@ -1,0 +1,124 @@
+{
+  "course": "system-design",
+  "lesson": "fan-out",
+  "depth": "layered",
+  "builds_on": ["system-design/queues-and-async-work", "system-design/caching"],
+  "steps": [
+    {
+      "title": "One note, a whole class",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a queue lets work wait in line to be done later, and a cache keeps a ready answer close by.",
+        "Now picture a class of 30 where every pupil has a cubby. Mia writes a note, and everyone who follows Mia should see it. How does it reach them?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "Mia's note", "col": 0, "row": 1 }, { "id": "f1", "label": "Sam's cubby", "col": 4, "row": 0, "kind": "store" }, { "id": "f2", "label": "Ava's cubby", "col": 4, "row": 1, "kind": "store" }, { "id": "f3", "label": "Leo's cubby", "col": 4, "row": 2, "kind": "store" }], "edges": [["a", "f1", "?"], ["a", "f2", "?"], ["a", "f3", "?"]], "lit": ["a"], "kicker": "One note, many readers" } }
+    },
+    {
+      "title": "Way one: copy it into every cubby",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Mia photocopies her note once for each follower and drops a copy in every cubby. That is a lot of copying, all at once.",
+        "But reading is easy. Sam just opens his own cubby, and every note from everyone he follows is already there, in order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "Mia's note", "col": 0, "row": 1 }, { "id": "cp", "label": "photocopier", "col": 2, "row": 1 }, { "id": "f1", "label": "Sam's cubby", "col": 4, "row": 0, "kind": "store" }, { "id": "f2", "label": "Ava's cubby", "col": 4, "row": 1, "kind": "store" }, { "id": "f3", "label": "Leo's cubby", "col": 4, "row": 2, "kind": "store" }], "edges": [["a", "cp"], ["cp", "f1", "copy"], ["cp", "f2", "copy"], ["cp", "f3", "copy"]], "lit": ["cp>f1", "cp>f2", "cp>f3"], "kicker": "Hard to send, easy to read" } }
+    },
+    {
+      "title": "Way two: pin it on your own board",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Instead, Mia pins one copy on her own noticeboard. Sending is now instant: one pin, no copying.",
+        "But reading is hard. When Sam wants his news, he must walk to the board of every friend he follows and put the notes in order himself."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b1", "label": "Mia's board", "col": 0, "row": 0, "kind": "store" }, { "id": "b2", "label": "Raj's board", "col": 0, "row": 1, "kind": "store" }, { "id": "b3", "label": "Zoe's board", "col": 0, "row": 2, "kind": "store" }, { "id": "v", "label": "Sam reads", "col": 3, "row": 1 }], "edges": [["v", "b1", "walk"], ["v", "b2", "walk"], ["v", "b3", "walk"]], "lit": ["v"], "kicker": "Easy to send, hard to read" } }
+    },
+    {
+      "title": "The famous pupil",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now imagine a pupil with a million followers. Photocopying a million notes for every message would keep the photocopier busy for ages.",
+        "So mix the two ways. Ordinary pupils copy into cubbies. The famous one just pins on a board, and readers glance at that one board too."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "ordinary pupil", "col": 0, "row": 0 }, { "id": "c", "label": "famous pupil", "col": 0, "row": 2 }, { "id": "cub", "label": "Sam's cubby", "col": 2, "row": 0, "kind": "store" }, { "id": "brd", "label": "famous board", "col": 2, "row": 2, "kind": "store" }, { "id": "v", "label": "Sam reads both", "col": 4, "row": 1 }], "edges": [["n", "cub", "copy"], ["c", "brd", "pin"], ["v", "cub"], ["v", "brd"]], "lit": ["c>brd", "v>brd"], "kicker": "Copy for most, pin for the famous" } }
+    },
+    {
+      "title": "Helpers do the copying later",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Mia should not stand at the photocopier waiting. She drops her note in a tray and walks away.",
+        "A line of helpers takes notes from the tray and fills the cubbies, a few seconds later. Nobody minds a short wait for a new note."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Mia's note", "Raj's note", "Zoe's note"], "lit": [0], "kicker": "The tray: helpers copy from the front" } }
+    },
+    {
+      "title": "The real names: fan-out on write and on read",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Sending one thing to many places is fan-out. Copying into every cubby is fan-out on write, also called push: each post is written into every follower's feed when it is posted.",
+        "Pinning on your own board is fan-out on read, or pull: the feed is built at view time by reading the posts of everyone the viewer follows and merging them by time. The cubby is usually a short list of post ids held in a fast cache such as Redis."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "author", "col": 0, "row": 1 }, { "id": "q", "label": "fan-out queue", "col": 2, "row": 1 }, { "id": "f1", "label": "feed 1", "col": 4, "row": 0, "kind": "store" }, { "id": "f2", "label": "feed 2", "col": 4, "row": 2, "kind": "store" }], "edges": [["a", "q", "post"], ["q", "f1", "push"], ["q", "f2", "push"]], "lit": ["q>f1", "q>f2"], "kicker": "Push: the work happens at write time" } },
+      "code": { "lines": ["on post(author):", "  push: write the post into every follower's feed  (fast reads)", "  pull: followers read the author's posts at view time  (fast writes)", "  hybrid: push for most, pull for accounts with millions of followers"], "lit": [1, 2] }
+    },
+    {
+      "title": "The hybrid, and the queue that absorbs bursts",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "An account with 50 million followers would cause 50 million feed writes per post. Real feeds use a hybrid: push for ordinary accounts, pull for accounts above a follower threshold, merged in when the viewer opens the feed. Twitter described its home timeline this way in public talks around 2013.",
+        "The tray is a message queue: the post is saved at once, and workers do the fan-out writes in the background. That keeps posting fast even when a burst of posts arrives."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "ordinary author", "col": 0, "row": 0 }, { "id": "c", "label": "celebrity", "col": 0, "row": 2 }, { "id": "q", "label": "fan-out queue", "col": 1, "row": 0 }, { "id": "f", "label": "viewer's feed", "col": 2, "row": 0, "kind": "store" }, { "id": "p", "label": "celebrity's posts", "col": 2, "row": 2, "kind": "store" }, { "id": "v", "label": "viewer: merge", "col": 4, "row": 1 }], "edges": [["a", "q"], ["q", "f", "push"], ["c", "p"], ["v", "f", "read"], ["v", "p", "pull at view"]], "lit": ["v>p", "v>f"], "kicker": "Hybrid: push most, pull the giants" } },
+      "code": { "lines": ["on post(author):", "  push: write the post into every follower's feed  (fast reads)", "  pull: followers read the author's posts at view time  (fast writes)", "  hybrid: push for most, pull for accounts with millions of followers"], "lit": [3, 4] }
+    },
+    {
+      "title": "Count the writes for one post",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With push, one post costs one feed write per follower. That is fine for a normal account and enormous for a celebrity.",
+        "The worker speed below is an assumed example, to show the size of the wait."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "200 followers", "value": 200 }, { "label": "50 M followers", "value": 50000000 }], "lit": ["50 M followers"], "kicker": "Feed writes for ONE post" } },
+      "math": { "lines": ["push writes per post = number of followers", "ordinary account: 200 followers → 200 writes", "celebrity: 50,000,000 followers → 50,000,000 writes", "assume workers write 1,000,000 feed entries a second", "celebrity post: 50,000,000 ÷ 1,000,000 = 50 s to reach every feed", "10 posts a day → 10 × 50,000,000 = 500,000,000 writes from one account"] }
+    },
+    {
+      "title": "Push versus pull for a whole day",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Cost moves between write time (posts × followers) and read time (views × followees). Count both for an example site.",
+        "All the inputs are example numbers: 1,000,000 users, each following 200 accounts, posting 2 times and opening the feed 20 times a day."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "push: writes", "value": 400 }, { "label": "push: reads", "value": 20 }, { "label": "pull: writes", "value": 2 }, { "label": "pull: reads", "value": 4000 }], "lit": ["pull: reads"], "kicker": "Millions of operations a day (example)" } },
+      "math": { "lines": ["posts a day = 1,000,000 × 2 = 2,000,000", "feed views a day = 1,000,000 × 20 = 20,000,000", "push writes = 2,000,000 posts × 200 followers = 400,000,000", "push reads = 20,000,000 views × 1 feed = 20,000,000", "pull writes = 2,000,000 (each post saved once)", "pull reads = 20,000,000 views × 200 followees = 4,000,000,000", "reads outnumber posts 10 to 1, so push does 420 M operations against pull's 4,002 M"] }
+    },
+    {
+      "title": "How big the cubbies get",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A pushed feed only needs the newest post ids, so it is capped. Older posts are fetched from the database if anyone scrolls that far.",
+        "The cap and id size are example choices: 800 ids of 8 bytes each."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["item", "value"], ["ids", "800"], ["bytes", "8"], ["per user", "6.4 KB"], ["users", "1 M"], ["total", "6.4 GB"]], "lit": [[5, 1]], "kicker": "All the feeds fit in memory" } },
+      "math": { "lines": ["per feed: 800 ids × 8 bytes = 6,400 bytes = 6.4 KB", "all feeds: 1,000,000 users × 6,400 bytes = 6,400,000,000 bytes", "= 6.4 GB: small enough to hold in a cache cluster's memory"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Fan-out is how one post reaches many feeds. Fan-out on write copies it into every follower's cubby, making posts costly and reads cheap; fan-out on read pins it once and makes every reader collect, so posts are cheap and reads costly. Because reads usually outnumber posts, most systems push through a queue into cached feeds, and pull only the celebrities at view time, bounding both sides.",
+        "Next: pagination. A feed is far too long to send at once, so how do you hand it out page by page without repeats or gaps when new posts keep arriving?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "author", "col": 0, "row": 1 }, { "id": "q", "label": "fan-out queue", "col": 1, "row": 1 }, { "id": "f1", "label": "feed 1", "col": 2, "row": 0, "kind": "store" }, { "id": "f2", "label": "feed 2", "col": 2, "row": 2, "kind": "store" }, { "id": "next", "label": "next: pagination", "col": 4, "row": 1 }], "edges": [["a", "q"], ["q", "f1"], ["q", "f2"], ["f1", "next", "page by page"]], "lit": ["next"], "kicker": "Push for most, pull for the giants" } },
+      "code": { "lines": ["on post(author):", "  push: write the post into every follower's feed  (fast reads)", "  pull: followers read the author's posts at view time  (fast writes)", "  hybrid: push for most, pull for accounts with millions of followers"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "course": "system-design",
+  "lesson": "idempotency-keys",
+  "depth": "layered",
+  "builds_on": ["system-design/queues-and-async-work", "system-design/databases-and-indexes"],
+  "steps": [
+    {
+      "title": "Pressing the button twice",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a message can get lost and be sent again, like a job handed out twice from a queue.",
+        "Press a lift button five times and one lift still comes. Phone a pizza shop twice with the same order and two pizzas come. Some jobs are safe to repeat, and some are not."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lift", "label": "lift button ×5", "col": 0, "row": 0 }, { "id": "one", "label": "1 lift comes", "col": 4, "row": 0 }, { "id": "call", "label": "pizza call ×2", "col": 0, "row": 2 }, { "id": "two", "label": "2 pizzas come", "col": 4, "row": 2 }], "edges": [["lift", "one", "safe"], ["call", "two", "not safe"]], "lit": ["two"], "kicker": "Repeat-safe, and not repeat-safe" } }
+    },
+    {
+      "title": "The reply that got lost",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You tap Pay in an app. The shop takes the money, but the reply saying 'done' gets lost on the way back.",
+        "Your phone waits, hears nothing, and asks again. The shop cannot tell this is the same tap, so it takes the money a second time."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "your phone", "col": 0, "row": 1 }, { "id": "a1", "label": "the shop", "col": 2, "row": 1 }, { "id": "db", "label": "money taken: 2×", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "a1", "pay"], ["u", "a1", "pay again"], ["a1", "db", "charge"]], "lit": ["db"], "kicker": "Two requests, one wish" } }
+    },
+    {
+      "title": "Write a ticket number on it",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Fix it with a number. Before the first try, your phone picks a long random ticket number and writes it on the request.",
+        "If it has to ask again, it sends the very same ticket number. Now both tries say which wish they belong to."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["pay #abc123", "pay #abc123"], "lit": [0, 1], "kicker": "Same wish, same ticket number" } }
+    },
+    {
+      "title": "The shop keeps a notebook",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The shop keeps a notebook of ticket numbers it has finished, and the receipt it gave for each one.",
+        "A new number means do the job, then write down the number and the receipt. A number already in the notebook means hand back the old receipt and do nothing else."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["ticket", "done?", "receipt"], ["abc123", "yes", "paid $30"], ["def456", "yes", "paid $12"], ["abc123", "seen!", "same"]], "lit": [[3, 0], [3, 2]], "kicker": "A repeat gets the first receipt back" } }
+    },
+    {
+      "title": "Two copies at the same moment",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "What if both copies arrive at the very same moment? Both could look in the notebook, find nothing, and both take the money.",
+        "So the shop writes 'working on it' next to the number first, before any work. The second copy sees that note and waits instead."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "copy 1", "col": 0, "row": 0 }, { "id": "c2", "label": "copy 2", "col": 0, "row": 2 }, { "id": "nb", "label": "abc123: working", "col": 2, "row": 1, "kind": "store" }, { "id": "pay", "label": "charge once", "col": 4, "row": 0 }, { "id": "wait", "label": "wait, then reuse", "col": 4, "row": 2 }], "edges": [["c1", "nb", "first: claims it"], ["c2", "nb", "second: sees it"], ["c1", "pay"], ["c2", "wait"]], "lit": ["nb"], "kicker": "Claim the number before doing the job" } }
+    },
+    {
+      "title": "The real names: idempotent and the idempotency key",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A job that gives the same result whether you do it once or many times is idempotent: f(f(x)) = f(x). The lift button is idempotent; the pizza call is not.",
+        "The ticket number is an idempotency key. Stripe's payments API takes it in an Idempotency-Key request header, usually a random UUID, and saves the first result for that key so a retry gets the same response back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "client", "col": 0, "row": 1 }, { "id": "a1", "label": "payment server", "col": 2, "row": 1 }, { "id": "k", "label": "keys seen", "col": 4, "row": 0, "kind": "store" }, { "id": "db", "label": "payments", "col": 4, "row": 2, "kind": "store" }], "edges": [["u", "a1", "Idempotency-Key: abc123"], ["a1", "k", "seen?"], ["a1", "db", "charge if new"]], "lit": ["a1>k"], "kicker": "The ticket number is the idempotency key" } },
+      "code": { "lines": ["POST /payments  (Idempotency-Key: abc123)", "if key seen: return the stored result", "else: charge; store (key → result); return it"], "lit": [1] }
+    },
+    {
+      "title": "Which requests already repeat safely",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "HTTP, the language of web requests, defines GET, PUT and DELETE as idempotent (RFC 9110, 2022). Reading a page twice, or setting a value to 5 twice, leaves the same state.",
+        "POST, which creates something new, is not idempotent: two POSTs can make two payments. That is exactly where an idempotency key is needed."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["method", "does", "safe ×2"], ["GET", "read", "yes"], ["PUT", "set", "yes"], ["DELETE", "remove", "yes"], ["POST", "create", "no"]], "lit": [[4, 0], [4, 2]], "kicker": "POST is the one that needs a key" } }
+    },
+    {
+      "title": "Building it for real",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The notebook is a database table with a unique index on the key. The server inserts the key as 'in progress' first; a second insert of the same key fails, which closes the race from step 5.",
+        "After the charge, it stores the response next to the key. Keys are kept for a while and then deleted (Stripe keeps them at least 24 hours). The same trick protects queue consumers: a message delivered twice is skipped if its id is already recorded."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "request + key", "col": 0, "row": 1 }, { "id": "ins", "label": "insert key: unique", "col": 2, "row": 0 }, { "id": "chg", "label": "charge", "col": 2, "row": 2 }, { "id": "k", "label": "key → response", "col": 4, "row": 1, "kind": "store" }], "edges": [["r", "ins", "1"], ["ins", "chg", "2 if new"], ["chg", "k", "3 save result"]], "lit": ["ins"], "kicker": "Claim, do, record" } },
+      "code": { "lines": ["POST /payments  (Idempotency-Key: abc123)", "if key seen: return the stored result", "else: charge; store (key → result); return it"], "lit": [2, 3] }
+    },
+    {
+      "title": "Count the double charges",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Without a key, every retry of a request that already succeeded is a second charge. Take an example shop and count.",
+        "The rates below are assumed for the example, not measured; the point is that a small percentage of a big number is still a lot of angry customers."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no key", "value": 2000 }, { "label": "with key", "value": 0 }], "lit": ["no key"], "kicker": "Double charges per day (example)" } },
+      "math": { "lines": ["example: 1,000,000 payments a day", "assume 0.5 % time out and are retried: 1,000,000 × 0.005 = 5,000 retries", "assume 40 % of those had already charged: 5,000 × 0.40 = 2,000 double charges", "at $30 each: 2,000 × $30 = $60,000 charged twice, every day", "with a key: each retry finds its key → 0 double charges"] }
+    },
+    {
+      "title": "How big the notebook gets, and why keys don't clash",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Storage is keys a day times bytes per row times days kept. A random version-4 UUID has 122 random bits, so two clients picking the same key by chance is vanishingly unlikely.",
+        "The birthday rule says the chance of any clash among n random keys is about n² ÷ 2ᵇ⁺¹ for b random bits."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 day", "value": 250 }, { "label": "7 days", "value": 1750 }], "lit": ["1 day"], "kicker": "Key table size in MB (example)" } },
+      "math": { "lines": ["assume ≈ 250 bytes a row (36-char key + saved response)", "1,000,000 keys × 250 B = 250,000,000 B = 250 MB per day", "kept 24 hours → ≈ 250 MB; kept 7 days → 7 × 250 = 1,750 MB", "UUID v4: 2¹²² ≈ 5.3 × 10³⁶ possible keys", "clash chance for 10⁹ keys ≈ (10⁹)² ÷ 2¹²³ = 10¹⁸ ÷ 1.06 × 10³⁷ ≈ 9.4 × 10⁻²⁰"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A lost reply makes a client ask again, and a non-idempotent job like POST /payments would then run twice. The client sends an idempotency key, the shop's ticket number; the server claims it with a unique insert, does the job once, saves the response, and hands that same response to every retry. Retries become safe, so clients can retry freely.",
+        "Next: fan-out. When one person posts, how does the post reach a million followers' feeds, and do you do that work when it is written or when it is read?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "client + key", "col": 0, "row": 1 }, { "id": "a1", "label": "server", "col": 1, "row": 1 }, { "id": "k", "label": "keys seen", "col": 2, "row": 0, "kind": "store" }, { "id": "db", "label": "payments", "col": 2, "row": 2, "kind": "store" }, { "id": "next", "label": "next: fan-out", "col": 4, "row": 1 }], "edges": [["u", "a1"], ["a1", "k", "claim"], ["a1", "db", "once"], ["a1", "next"]], "lit": ["next"], "kicker": "Doing it twice equals doing it once" } },
+      "code": { "lines": ["POST /payments  (Idempotency-Key: abc123)", "if key seen: return the stored result", "else: charge; store (key → result); return it"], "lit": [1, 2, 3] }
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "course": "behavioural-stories",
+  "lesson": "two-minute-versions",
+  "depth": "layered",
+  "builds_on": ["behavioural-stories/situation-task-action-result", "operational-excellence/running-an-incident"],
+  "steps": [
+    {
+      "title": "The story that never gets going",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a good story has four parts: where you were, what was yours to do, what you did, and how it ended.",
+        "Now think of a friend telling you about a football match. Five minutes later they are still describing the weather and the car park.",
+        "You stopped listening long ago. The goal, the part you wanted, never arrived."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["weather", "car park", "the queue", "the goal", "the end?"], "lit": [0, 1, 2], "kicker": "Most of the time on the set-up" } }
+    },
+    {
+      "title": "Cut the story into four pieces",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Take any story and cut it into four pieces, like four slices of a pizza.",
+        "Piece one is where you were. Piece two is your job in it. Piece three is what you did. Piece four is how it turned out.",
+        "The slices do not have to be the same size. That is the whole trick of this lesson."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["where", "my job", "what I did", "how it ended"], "lit": [0, 1, 2, 3], "kicker": "Four pieces, any story" } }
+    },
+    {
+      "title": "Give the biggest slice to what you did",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The listener wants to know what you did and why. So that piece gets the most time.",
+        "Say where you were and your job quickly, in a sentence or two each. Then spend most of your time on your choices.",
+        "Use the word I, not we. The listener is trying to learn about you, not your whole team."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["S", "T", "A", "A", "A", "R"], "lit": [2, 3, 4], "kicker": "Weighted to the action" } },
+      "code": { "lines": ["situation: 1–2 sentences", "task: your part, 1 sentence", "action: 3–4 sentences, 'I', the decisions", "result: a number, and what you learned"], "lit": [3] }
+    },
+    {
+      "title": "Finish with a number and a lesson",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A story lands when its ending is clear. A number makes it clear: how much faster, how many fewer mistakes, how many days saved.",
+        "Then add one thing you learned. Now the listener knows what changed and what you would carry into the next job."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["S", "T", "A", "A", "A", "R"], "lit": [5], "kicker": "Result + learning" } },
+      "code": { "lines": ["situation: 1–2 sentences", "task: your part, 1 sentence", "action: 3–4 sentences, 'I', the decisions", "result: a number, and what you learned"], "lit": [4] }
+    },
+    {
+      "title": "Short first, more if they ask",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A two-minute story is not the whole story. It is the short version, with the rest kept ready in your pocket.",
+        "If the listener wants more, they will ask. Then you can open the pocket and give the detail they asked for."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "short", "label": "2-minute version", "col": 0, "row": 1 }, { "id": "q", "label": "their question", "col": 2, "row": 1 }, { "id": "d1", "label": "detail: why", "col": 4, "row": 0 }, { "id": "d2", "label": "detail: how", "col": 4, "row": 2 }], "edges": [["short", "q", "they ask"], ["q", "d1"], ["q", "d2"]], "lit": ["short"], "kicker": "Point first, detail on request" } }
+    },
+    {
+      "title": "STAR, and what the interviewer is scoring",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The four pieces are Situation, Task, Action and Result: the STAR shape. A behavioural question ('Tell me about a time…') asks for past behaviour, because what you actually did is better evidence than what you say you would do.",
+        "In a structured interview every candidate gets the same questions and is scored against the same written criteria. Large reviews of hiring research (for example Schmidt and Hunter, 1998) found structured interviews predict job performance better than unstructured chats.",
+        "The criteria describe behaviour (how you decided, how you handled people, how you checked the result), and only the Action piece holds that evidence. Set-up earns no marks on its own."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["part", "marks?"], ["S", "little"], ["T", "some"], ["A", "most"], ["R", "some"]], "lit": [[3, 0], [3, 1]], "kicker": "The criteria live in the Action" } }
+    },
+    {
+      "title": "Why a fixed shape keeps the listener with you",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Working memory, the part of the mind that holds what you are hearing right now, is small: modern estimates are about four chunks at once. A long set-up fills it before the point arrives.",
+        "A fixed shape helps because the listener knows where they are in it. Concrete details (a number, a named step) are also remembered better than abstract claims, which is why the result ends on a number.",
+        "Leading with the point and giving detail on request is the same habit as a good status update at work, or an incident update: what is happening, what you did, what is next."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "slots in mind", "value": 4 }, { "label": "set-up facts", "value": 7 }], "lit": ["set-up facts"], "kicker": "Seven facts of set-up overflow four slots" } }
+    },
+    {
+      "title": "The word budget for two minutes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "People speak at roughly 150 words a minute in a calm interview voice, which is 2.5 words a second. That turns time into a word budget.",
+        "Aim for about 100 seconds: 20 for situation and task, 60 for action, 20 for result. That leaves 20 seconds of slack inside two minutes."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "S + T", "value": 50 }, { "label": "Action", "value": 150 }, { "label": "Result", "value": 50 }], "lit": ["Action"], "kicker": "250 words, 150 of them on the action" } },
+      "math": { "lines": ["rate ≈ 150 words/min ÷ 60 s = 2.5 words/s", "S + T: 20 s × 2.5 = 50 words", "Action: 60 s × 2.5 = 150 words", "Result: 20 s × 2.5 = 50 words", "total: 50 + 150 + 50 = 250 words in 100 s", "slack: 120 s − 100 s = 20 s for a pause or a breath"] }
+    },
+    {
+      "title": "The share of time on the action",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Compare the ramble with the two-minute version (example timings). The ramble spends 3 of its 5 minutes on context and only 1.5 on what you did.",
+        "The two-minute version is shorter overall, yet it gives the action a bigger share of the time."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ramble: action %", "value": 30 }, { "label": "2-min: action %", "value": 60 }], "lit": ["2-min: action %"], "kicker": "Shorter story, twice the share on action" } },
+      "math": { "lines": ["ramble (example): 3 min context + 1.5 min action + 0.5 min result = 5 min", "action share = 1.5 ÷ 5 = 0.30 = 30 %", "two-minute: 20 s + 60 s + 20 s = 100 s", "action share = 60 ÷ 100 = 0.60 = 60 %", "words on action: ramble 1.5 × 150 = 225 · two-minute 150"] },
+      "callout": { "kicker": "THE CATCH", "text": "Cutting the story does not mean cutting the action: it means cutting the set-up. The action keeps almost as many words, and its share doubles." }
+    },
+    {
+      "title": "One real ending, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A result such as 'checkout errors fell from 4 % to 0.5 %' (example figures) is short, but it carries a real size of change.",
+        "Work the size out before the interview, so you can say it both ways: points fallen and how many times smaller."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "before %", "value": 4 }, { "label": "after %", "value": 0.5 }], "lit": ["after %"], "kicker": "4 % → 0.5 %: eight times fewer" } },
+      "math": { "lines": ["fall = 4 % − 0.5 % = 3.5 percentage points", "ratio = 4 ÷ 0.5 = 8 → eight times fewer errors", "relative drop = 3.5 ÷ 4 = 0.875 = 87.5 %", "on 10,000 checkouts: 400 errors → 50 errors"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A story is four slices, and the slices are not equal: Situation and Task in about 20 seconds, Action in about a minute in the first person, Result in 20 seconds ending on a number and a lesson. At about 150 words a minute that is roughly 250 words, 60 % of them on the Action, which is the only part the interviewer's criteria really score. Keep the detail in your pocket and give it when asked.",
+        "'Checkout errors fell from 4 % to 0.5 %, and I learned to stage risky changes behind a flag.' Next you will build the bank: eight to ten true stories like this, mapped to the themes interviews ask about."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "S + T: 20 s", "col": 0, "row": 1 }, { "id": "a", "label": "Action: 60 s, 'I'", "col": 1, "row": 1 }, { "id": "r", "label": "Result: a number", "col": 2, "row": 1 }, { "id": "p", "label": "detail on request", "col": 2, "row": 3 }, { "id": "next", "label": "next: the story bank", "col": 4, "row": 1 }], "edges": [["s", "a"], ["a", "r"], ["r", "p", "if asked"], ["r", "next"]], "lit": ["next"], "kicker": "One story, two minutes" } }
+    }
+  ]
+}

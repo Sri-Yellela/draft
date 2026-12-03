@@ -1,0 +1,128 @@
+{
+  "course": "behavioural-stories",
+  "lesson": "the-conflict-story",
+  "depth": "layered",
+  "builds_on": ["behavioural-stories/the-failure-story", "behavioural-stories/building-the-bank", "operational-excellence/feature-flags"],
+  "steps": [
+    {
+      "title": "Two people, one problem",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to tell a failure story plainly. The last story in the bank is about disagreeing with someone.",
+        "Think of two friends building one sandcastle. One wants a tall tower. The other wants a wide wall.",
+        "The question is not who was right. It is how the two of them got to a castle together."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["me vs them", "us vs the problem"], "lit": [1], "kicker": "Frame it as a shared problem" } },
+      "code": { "lines": ["the disagreement: about what, with whom (no villains)", "how you understood their view", "how you decided: data, a test, an escalation", "the outcome and the relationship after"], "lit": [1] }
+    },
+    {
+      "title": "No villains in the story",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you tell it, the other person is not the bad guy. They wanted the same castle, just built a different way.",
+        "Say what you disagreed about and who with, in plain words. Then say what you both wanted in the end."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["their view", "my view", "the shared goal"], "lit": [2], "kicker": "Same goal, different routes" } }
+    },
+    {
+      "title": "Ask what they can see",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Before arguing, ask the other person what they are seeing. They often know something you missed.",
+        "Here is a made-up example. A designer wanted to rebuild a whole page. I wanted one small fix first.",
+        "I asked why, and they showed me people giving up at one step. I had missed that."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["their view", "my view", "the shared goal"], "lit": [0, 2], "kicker": "Listen first" } },
+      "code": { "lines": ["the disagreement: about what, with whom (no villains)", "how you understood their view", "how you decided: data, a test, an escalation", "the outcome and the relationship after"], "lit": [2] }
+    },
+    {
+      "title": "Let a fair test decide",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Instead of shouting louder, agree on a fair way to decide. You could try both ideas and see which works better.",
+        "In the example, we showed each version to a small slice of visitors for two weeks. The rebuild helped more people finish."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["their view", "my view", "test", "decision"], "lit": [2, 3], "kicker": "A test settled it" } },
+      "code": { "lines": ["the disagreement: about what, with whom (no villains)", "how you understood their view", "how you decided: data, a test, an escalation", "the outcome and the relationship after"], "lit": [3] }
+    },
+    {
+      "title": "Say they were right, then help",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When the test went their way, we shipped the rebuild, and I said so out loud. Then I helped build it.",
+        "End the story with how you two worked together afterwards. That is what the listener really wants to hear."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["listen", "shared goal", "evidence", "commit"], "lit": [3], "kicker": "Commit to the decision" } },
+      "code": { "lines": ["the disagreement: about what, with whom (no villains)", "how you understood their view", "how you decided: data, a test, an escalation", "the outcome and the relationship after"], "lit": [4] }
+    },
+    {
+      "title": "Principled negotiation",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The sandcastle method has a name. In Getting to Yes (1981), Roger Fisher and William Ury of the Harvard Negotiation Project set out principled negotiation: separate the people from the problem, focus on interests rather than positions, invent options for mutual gain, and insist on objective criteria.",
+        "Mapped back: 'no villains' is separating the people from the problem; 'what they can see' is finding their interest (users dropping off) behind their position (a full redesign); 'a fair test' is an objective criterion both of you accept."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "people ≠ problem", "col": 0, "row": 0 }, { "id": "i", "label": "interests, not positions", "col": 0, "row": 2 }, { "id": "o", "label": "options for both", "col": 2, "row": 0 }, { "id": "c", "label": "objective criteria", "col": 2, "row": 2 }, { "id": "d", "label": "decision both accept", "col": 4, "row": 1 }], "edges": [["p", "o"], ["i", "o"], ["o", "d"], ["c", "d"]], "lit": ["c", "d"], "kicker": "Fisher and Ury's four principles" } }
+    },
+    {
+      "title": "The A/B test and 'disagree and commit'",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Showing two versions to random slices of real traffic is an A/B test, usually switched on with a feature flag. Random assignment is what makes it fair: the two groups differ only in the version they saw.",
+        "Amazon's Leadership Principles include 'Have Backbone; Disagree and Commit': challenge a decision you disagree with, and once it is made, commit to it wholly. Interviewers ask conflict questions to see both halves, and every real cross-team decision needs them.",
+        "Not every conflict has a test. The other fair routes are data you both trust, or an escalation to someone who owns the decision, made together and stated neutrally."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "traffic", "col": 0, "row": 1 }, { "id": "f", "label": "feature flag", "col": 1, "row": 1 }, { "id": "a", "label": "A: small fix", "col": 3, "row": 0 }, { "id": "b", "label": "B: redesign", "col": 3, "row": 2 }, { "id": "m", "label": "completion rate", "col": 4, "row": 1 }], "edges": [["t", "f"], ["f", "a", "5 %"], ["f", "b", "5 %"], ["a", "m"], ["b", "m"]], "lit": ["f"], "kicker": "Random slices make it fair" } }
+    },
+    {
+      "title": "Counting the test",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Work out how big the test was (example figures). Say the page gets 20,000 visitors a day, and the test takes 10 % of them, split evenly between the two versions.",
+        "Over two weeks each version sees 14,000 visitors. If the small fix finishes 58 % and the redesign 62 %, the redesign gets 560 more people through."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "A: small fix", "value": 8120 }, { "label": "B: redesign", "value": 8680 }], "lit": ["B: redesign"], "kicker": "Completions out of 14,000 each" } },
+      "math": { "lines": ["in the test: 20,000 × 10 % = 2,000 visitors a day", "each version: 2,000 ÷ 2 = 1,000 a day × 14 days = 14,000", "A completes: 14,000 × 0.58 = 8,120", "B completes: 14,000 × 0.62 = 8,680", "difference: 8,680 − 8,120 = 560 people · 4 points", "relative gain: 4 ÷ 58 ≈ 0.069 ≈ 6.9 %"] }
+    },
+    {
+      "title": "Is the difference real or luck?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A 4-point gap could be chance, so check it against the noise. The standard error of a difference between two rates is √(p₁(1−p₁)/n + p₂(1−p₂)/n).",
+        "Here the noise is about 0.59 points, and the gap is almost 7 times that. A common rule calls a gap over about 2 standard errors unlikely to be luck."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "noise (pts)", "value": 0.59 }, { "label": "2 × noise", "value": 1.17 }, { "label": "gap (pts)", "value": 4 }], "lit": ["gap (pts)"], "kicker": "The gap is ≈ 6.8 standard errors" } },
+      "math": { "lines": ["A: 0.58 × 0.42 = 0.2436 · ÷ 14,000 ≈ 0.0000174", "B: 0.62 × 0.38 = 0.2356 · ÷ 14,000 ≈ 0.0000168", "sum ≈ 0.0000342 · √ ≈ 0.00585 = 0.585 points", "gap ÷ noise = 4 ÷ 0.585 ≈ 6.8 standard errors", "6.8 > 2 → the redesign's lead is very unlikely to be luck"] },
+      "callout": { "kicker": "THE CATCH", "text": "The test settles the question only if you agreed on the measure (completion) before it ran. Picking the winning metric afterwards is just arguing with numbers." }
+    },
+    {
+      "title": "Where the two minutes go",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Shape the conflict story with the same budget. Keep the disagreement itself short, and give the most time to how you understood them and how you decided."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "disagreement", "value": 15 }, { "label": "their view", "value": 25 }, { "label": "how decided", "value": 40 }, { "label": "outcome + after", "value": 20 }], "lit": ["their view", "how decided"], "kicker": "Seconds per part, 100 in all" } },
+      "math": { "lines": ["15 s + 25 s + 40 s + 20 s = 100 s ≈ 250 words at 2.5 a second", "their view + how decided = 25 + 40 = 65 s", "share = 65 ÷ 100 = 65 % on the actions that show how you work"] }
+    },
+    {
+      "title": "Putting it together, and the whole A–Z",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like two friends who want one sandcastle, a conflict story is us against the problem: what you disagreed about and with whom, with no villain; how you understood their view (their interest behind their position); how you decided on criteria you both accepted (data, an A/B test behind a feature flag, or an escalation); and the outcome and the working relationship after, including disagree and commit when it went their way. That is Fisher and Ury's principled negotiation, told in two minutes.",
+        "This is the last lesson of the A–Z sequence. You began with a light switch, a single bit, and built up through gates, processors, memory and programs; then data structures and algorithms; object-oriented design; system design and distributed systems; operational excellence; and finally the stories that show how you did all of it, with other people. From here, practise: build things, run them, and keep your story bank true."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bit", "label": "a switch, a bit", "col": 0, "row": 0 }, { "id": "code", "label": "programs", "col": 1, "row": 0 }, { "id": "dsa", "label": "algorithms", "col": 2, "row": 0 }, { "id": "ood", "label": "object design", "col": 3, "row": 0 }, { "id": "sys", "label": "system design", "col": 4, "row": 0 }, { "id": "dist", "label": "distributed systems", "col": 4, "row": 2 }, { "id": "ops", "label": "operations", "col": 2, "row": 2 }, { "id": "story", "label": "your stories", "col": 0, "row": 2 }], "edges": [["bit", "code"], ["code", "dsa"], ["dsa", "ood"], ["ood", "sys"], ["sys", "dist"], ["dist", "ops"], ["ops", "story"]], "lit": ["story"], "kicker": "From a light switch to your story: A to Z" } }
+    }
+  ]
+}

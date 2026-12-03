@@ -1,0 +1,135 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "counting-the-ways",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/climbing-one-or-two-at-a-time", "data-structures-and-algorithms/remember-smaller-answers"],
+  "steps": [
+    {
+      "title": "A bike ride across town",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to count ways up the stairs: look at the last move and add. Now the stairs become a map of city blocks.",
+        "A courier starts at the top-left block and must reach the bottom-right one. She only ever rides east, to the right, or south, downwards. How many different routes are there?"
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["S", ".", "."], [".", ".", "."], [".", ".", "E"]], "lit": [[0, 0], [2, 2]], "kicker": "Corner to corner, east or south" } }
+    },
+    {
+      "title": "The edges have only one way",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Look at the top row first. The only way to reach any block there is to keep riding east, so each one gets a 1.",
+        "The left column is the same: keep riding south. Every block on the top edge and the left edge has exactly one route."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "?", "?"], ["1", "?", "?"]], "lit": [[0, 1], [0, 2], [1, 0], [2, 0]], "kicker": "Top row and left column: 1 each" } }
+    },
+    {
+      "title": "Arrive from above or from the left",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Any other block is entered from the block above it or the block to its left. Those are the only two last moves.",
+        "So its number is the number above plus the number to the left. Fill the map row by row: 2, 3, 3, and then 6 at the far corner."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "2", "3"], ["1", "3", "6"]], "lit": [[1, 2], [2, 1], [2, 2]], "kicker": "6 = 3 from above + 3 from the left" } }
+    },
+    {
+      "title": "Roadworks in the middle",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the middle block is closed for roadworks. Nobody can ride through it, so it gets a 0.",
+        "Do the same additions again. The block to its right is 1 + 0 = 1. The block below it is 0 + 1 = 1. The corner is 1 + 1 = 2."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "0", "1"], ["1", "1", "2"]], "lit": [[1, 1], [2, 2]], "kicker": "A closed block counts 0 · 2 routes left" } }
+    },
+    {
+      "title": "How many routes used the middle?",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Before the roadworks there were 6 routes. After, there are 2. So 4 routes went through the middle block.",
+        "You can check that another way. There are 2 ways to reach the middle and 2 ways to leave it, and 2 × 2 = 4."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "2", "3"], ["1", "3", "6"]], "lit": [[1, 1]], "kicker": "2 ways in × 2 ways out = 4 routes" } }
+    },
+    {
+      "title": "Dynamic programming on a grid",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is dynamic programming with two numbers in each subproblem: ways(r, c), the routes to the block in row r and column c. Paths like these on a grid are called lattice paths.",
+        "The recurrence is ways(r, c) = ways(r − 1, c) + ways(r, c − 1). The base cases are the top row and left column, and a closed block is 0. Each block is filled once, so a map of R rows and C columns costs O(R × C)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "2", "3"], ["1", "3", "6"]], "lit": [[1, 1], [1, 2], [2, 1], [2, 2]], "kicker": "Each block: above + left" } },
+      "code": { "lines": ["ways(r, c) = 1 on the top row and the left column", "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)", "a closed block: ways(r, c) = 0", "no closed blocks: ways = C(moves, east moves)"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The same table is Pascal's triangle",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Read the open map along its slanted diagonals: 1, then 1 1, then 1 2 1. Each number is the sum of the two before it, like balls falling left or right through pegs.",
+        "That pattern is Pascal's triangle. Blaise Pascal wrote a treatise on it in 1654, though mathematicians in China, India and Persia knew it centuries earlier. A bigger map's next diagonal is 1 3 3 1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 1], "lit": [1, 2], "kicker": "Row 3: 3 = 1 + 2, from the row above" } },
+      "code": { "lines": ["ways(r, c) = 1 on the top row and the left column", "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)", "a closed block: ways(r, c) = 0", "no closed blocks: ways = C(moves, east moves)"], "lit": [2] }
+    },
+    {
+      "title": "Or count the choices",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "On the open 3 × 3 map every route is exactly 4 moves: 2 east and 2 south. A route is decided by which 2 of the 4 moves are east.",
+        "The number of ways to choose k things from n is the binomial coefficient C(n, k). Pascal's rule, C(n, k) = C(n − 1, k − 1) + C(n − 1, k), is the same above-plus-left addition. But one closed block breaks the formula, while the table still works."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["route", "1", "2", "3", "4"], ["r1", "E", "E", "S", "S"], ["r2", "E", "S", "E", "S"], ["r3", "E", "S", "S", "E"], ["r4", "S", "E", "E", "S"], ["r5", "S", "E", "S", "E"], ["r6", "S", "S", "E", "E"]], "lit": [[1, 1], [1, 2]], "kicker": "6 ways to place 2 E's among 4 moves" } },
+      "code": { "lines": ["ways(r, c) = 1 on the top row and the left column", "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)", "a closed block: ways(r, c) = 0", "no closed blocks: ways = C(moves, east moves)"], "lit": [4] }
+    },
+    {
+      "title": "Filling the map, block by block",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is every block of the open map, row by row, using above + left.",
+        "Then the same map with the middle closed."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "2", "3"], ["1", "3", "6"]], "lit": [[2, 2]], "kicker": "6 routes, open map" } },
+      "math": { "lines": ["top row and left column: 1", "ways(1, 1) = 1 + 1 = 2", "ways(1, 2) = 1 + 2 = 3", "ways(2, 1) = 2 + 1 = 3", "ways(2, 2) = 3 + 3 = 6", "middle closed: ways(1, 1) = 0", "ways(1, 2) = 1 + 0 = 1, ways(2, 1) = 0 + 1 = 1", "ways(2, 2) = 1 + 1 = 2"] }
+    },
+    {
+      "title": "The formula, and why listing fails",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "C(n, k) = n! ÷ (k! × (n − k)!), where n! means n × (n − 1) × … × 1. A map of R rows and C columns needs (R − 1) south moves and (C − 1) east moves.",
+        "The counts grow fast. Listing routes by hand stops working long before the table does."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 × 3", "value": 6 }, { "label": "3 × 7", "value": 28 }, { "label": "5 × 5", "value": 70 }, { "label": "8 × 8", "value": 3432 }], "lit": ["8 × 8"], "kicker": "Routes on bigger maps" } },
+      "math": { "lines": ["3 × 3: 4 moves, 2 east: C(4, 2) = 24 ÷ (2 × 2) = 6", "3 × 7: 2 south + 6 east = 8 moves: C(8, 2) = (8 × 7) ÷ 2 = 28", "5 × 5: 8 moves, 4 east: C(8, 4) = 40,320 ÷ (24 × 24) = 70", "8 × 8: 14 moves, 7 east: C(14, 7) = 3,432", "the table for 8 × 8 fills only 8 × 8 = 64 blocks"] }
+    },
+    {
+      "title": "Counting turns into chance",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "If the courier picks one of the 6 routes at random, each equally likely, the chance she passes the middle is favourable cases over all cases.",
+        "The routes through the middle come from the multiplication rule: ways in times ways out."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "through middle", "value": 4 }, { "label": "avoid middle", "value": 2 }], "lit": ["through middle"], "kicker": "4 of 6 routes pass the middle" } },
+      "math": { "lines": ["ways in to the middle = 2, ways out = 2", "routes through it = 2 × 2 = 4", "routes avoiding it = 6 − 4 = 2 (the roadworks table)", "chance = 4 ÷ 6 = 2 ÷ 3 ≈ 0.667 = 66.7 %"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "To count routes across a map, give each block the routes that reach it: the top edge and left edge get 1, a closed block gets 0, and every other block adds the block above and the block to the left. That is dynamic programming on a grid, the addition rule, in O(rows × columns). On an open map the same table is Pascal's triangle and the binomial coefficient C(moves, east moves); dividing counts gives probabilities, like 4 in 6 for the middle block.",
+        "Next, in 'Take it or leave it', each square of the table stops counting ways and starts choosing the best: what to pack in a backpack that can only hold so much."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "2", "3"], ["1", "3", "6"]], "lit": [[0, 0], [1, 1], [2, 2]], "kicker": "Above + left, all the way across" } },
+      "code": { "lines": ["ways(r, c) = 1 on the top row and the left column", "ways(r, c) = ways(r − 1, c) + ways(r, c − 1)", "a closed block: ways(r, c) = 0", "no closed blocks: ways = C(moves, east moves)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

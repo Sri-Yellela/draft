@@ -1,0 +1,130 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "dev2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/m2", "silicon-to-software/em4"],
+  "steps": [
+    {
+      "title": "A picture made of dots",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a picture can be stored as a grid of numbers, one per dot. Now look at a screen through a magnifying glass.",
+        "You see tiny dots in three colours: red, green and blue. Mix them at different strengths and you get every other colour, even white."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["R", "G", "B", "R", "G", "B", "R", "G", "B"], ["R", "G", "B", "R", "G", "B", "R", "G", "B"], ["R", "G", "B", "R", "G", "B", "R", "G", "B"]], "lit": [[1, 3], [1, 4], [1, 5]], "kicker": "One dot of the picture = a red, a green and a blue light" } }
+    },
+    {
+      "title": "A torch behind shutters",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One way to make the dots: put one big white lamp behind the whole screen. It stays on all the time.",
+        "In front of it, every tiny dot has its own little shutter and a coloured window. Open the shutter wide for bright, close it for dark.",
+        "Another way: make every dot a tiny bulb of its own. Then black is easy, because a dark dot is simply switched off."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lamp", "label": "big white lamp", "col": 0, "row": 0 }, { "id": "sh", "label": "shutter: half open", "col": 2, "row": 0 }, { "id": "eye1", "label": "your eye", "col": 4, "row": 0 }, { "id": "bulb", "label": "tiny bulb per dot", "col": 2, "row": 2 }, { "id": "eye2", "label": "your eye", "col": 4, "row": 2 }], "edges": [["lamp", "sh", "white light"], ["sh", "eye1", "some gets through"], ["bulb", "eye2", "its own light"]], "lit": ["sh", "bulb"], "kicker": "Block a lamp, or let each dot glow" } }
+    },
+    {
+      "title": "How the glass feels your finger",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Under the glass hide very thin, see-through wires. Some run across like rows, and some run down like columns.",
+        "The phone sends a tiny electric nudge along each row and listens on each column. Your finger soaks up a little of that nudge where it touches.",
+        "So the crossings under your finger hear a weaker nudge. The phone looks for the weak spot, and that is where you touched."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "0", "0", "0", "0", "0"], ["0", "0", "1", "1", "0", "0"], ["0", "1", "3", "3", "1", "0"], ["0", "0", "1", "1", "0", "0"]], "lit": [[2, 2], [2, 3]], "kicker": "How much weaker each crossing got: the finger is at the peak" } }
+    },
+    {
+      "title": "A camera is a tray of buckets",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture millions of tiny buckets left out in the rain. Each one fills with however much rain lands on it.",
+        "A camera chip works the same way, but it catches light instead of rain. Each bucket only knows how much light came, not what colour.",
+        "So each bucket gets a tiny coloured window on top: red, green or blue. Now each one measures just one colour."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["R", "G", "R", "G", "R", "G"], ["G", "B", "G", "B", "G", "B"], ["R", "G", "R", "G", "R", "G"], ["G", "B", "G", "B", "G", "B"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1]], "kicker": "Each bucket sees one colour; the 2 × 2 pattern repeats" } }
+    },
+    {
+      "title": "Filling in the missing colours",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A red bucket never saw the green or blue at its spot. So a little helper chip guesses them from the neighbours.",
+        "Then it fixes the colours, cleans up speckles and makes the file smaller. A photo is partly measured and partly worked out."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b", "label": "light buckets", "col": 0, "row": 1 }, { "id": "g", "label": "guess colours", "col": 1, "row": 1 }, { "id": "f", "label": "fix colours", "col": 2, "row": 1 }, { "id": "c", "label": "clean speckles", "col": 3, "row": 1 }, { "id": "p", "label": "photo", "col": 4, "row": 1 }], "edges": [["b", "g", "one colour each"], ["g", "f"], ["f", "c"], ["c", "p"]], "lit": ["g", "b>g"], "kicker": "From buckets to a photo" } }
+    },
+    {
+      "title": "The real names: LCD, OLED, e-ink and refresh rate",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each dot is a pixel, and its red, green and blue parts are subpixels. The lamp-and-shutter screen is an LCD, a liquid crystal display. Light passes a polarizer, then liquid crystal whose twist is set by a voltage, then a colour filter and a second polarizer.",
+        "The tiny-bulb screen is an OLED: each subpixel is an organic LED, and the current sets its brightness. Black is simply off, so blacks are deeper and panels thinner, but subpixels used most can wear unevenly (burn-in).",
+        "E-ink moves charged black and white particles. It holds an image with no power but changes slowly. Every screen redraws the whole picture many times a second, often 60 or 120; that is the refresh rate, measured in hertz."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bl", "label": "backlight", "col": 0, "row": 0 }, { "id": "p1", "label": "polarizer", "col": 1, "row": 0 }, { "id": "lc", "label": "liquid crystal", "col": 2, "row": 0 }, { "id": "cf", "label": "colour filter", "col": 3, "row": 0 }, { "id": "eye1", "label": "you", "col": 4, "row": 0 }, { "id": "oled", "label": "OLED subpixel", "col": 2, "row": 2 }, { "id": "eye2", "label": "you", "col": 4, "row": 2 }], "edges": [["bl", "p1", "white"], ["p1", "lc"], ["lc", "cf", "twisted by volts"], ["cf", "eye1", "2nd polarizer"], ["oled", "eye2", "own light"]], "lit": ["lc", "oled"], "kicker": "LCD shutters a backlight; OLED makes its own light" } },
+      "code": { "lines": ["LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer", "OLED: each subpixel is a tiny LED; the current sets its brightness", "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings", "camera: each photosite counts light under one red, green or blue filter (Bayer)", "ISP: fill in missing colours, white balance, denoise, sharpen, compress"], "lit": [1, 2] }
+    },
+    {
+      "title": "The capacitive touchscreen",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The see-through wires are row and column electrodes, and this is a capacitive touchscreen. Each crossing is a tiny capacitor: charge pulsed on a row couples across into the column.",
+        "A finger conducts, so it draws part of the electric field away and lowers the coupling at the crossings under it. The controller scans the whole grid around a hundred or more times a second.",
+        "Comparing neighbouring crossings locates the finger between the wires, and several separate peaks mean several fingers at once."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "0", "0", "0", "0", "0"], ["0", "0", "1", "1", "0", "0"], ["0", "1", "3", "3", "1", "0"], ["0", "0", "1", "1", "0", "0"]], "lit": [[2, 2], [2, 3], [1, 2], [1, 3]], "kicker": "Change in coupling per crossing" } },
+      "code": { "lines": ["LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer", "OLED: each subpixel is a tiny LED; the current sets its brightness", "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings", "camera: each photosite counts light under one red, green or blue filter (Bayer)", "ISP: fill in missing colours, white balance, denoise, sharpen, compress"], "lit": [3] }
+    },
+    {
+      "title": "Image sensor, Bayer filter and the ISP",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The tray of buckets is the image sensor, and each bucket is a photosite. It collects electric charge in proportion to the light that hits it during the exposure.",
+        "The coloured windows are a Bayer filter, named after Bryce Bayer of Kodak. Its 2 × 2 pattern is half green, a quarter red and a quarter blue, because our eyes are most sensitive to green.",
+        "The helper chip is the image signal processor (ISP). Guessing the two missing colours is demosaicing; then it corrects white balance, reduces noise, sharpens, fixes lens distortion and compresses to JPEG or HEIF."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "image sensor", "col": 0, "row": 1 }, { "id": "dem", "label": "demosaic", "col": 1, "row": 1 }, { "id": "wb", "label": "white balance", "col": 2, "row": 1 }, { "id": "nr", "label": "denoise, sharpen", "col": 3, "row": 1 }, { "id": "jpg", "label": "JPEG / HEIF", "col": 4, "row": 1 }], "edges": [["sen", "dem", "raw"], ["dem", "wb"], ["wb", "nr"], ["nr", "jpg"]], "lit": ["dem", "sen>dem"], "kicker": "From raw photosites to a photo" } },
+      "code": { "lines": ["LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer", "OLED: each subpixel is a tiny LED; the current sets its brightness", "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings", "camera: each photosite counts light under one red, green or blue filter (Bayer)", "ISP: fill in missing colours, white balance, denoise, sharpen, compress"], "lit": [4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "The camera never measured full colour at any pixel. The ISP's guesses are good, but they are guesses: very fine patterns, like a striped shirt, can fool them and show false colours." }
+    },
+    {
+      "title": "Millions of brightnesses, many times a second",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A 1920 × 1080 screen has about 2 million pixels. Each has three subpixels, so about 6 million brightnesses must be set for one picture.",
+        "At a 60 Hz refresh rate each picture lasts about 16.7 milliseconds; at 120 Hz, about 8.3."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels (M)", "value": 2.07 }, { "label": "subpixels (M)", "value": 6.22 }], "lit": ["subpixels (M)"], "kicker": "Millions of values per picture" } },
+      "math": { "lines": ["pixels = 1920 × 1080 = 2,073,600 ≈ 2 million", "subpixels = 2,073,600 × 3 = 6,220,800 ≈ 6 million", "at 60 Hz: 6,220,800 × 60 = 373,248,000 values per second", "one picture at 60 Hz = 1000 ms ÷ 60 ≈ 16.7 ms", "one picture at 120 Hz = 1000 ms ÷ 120 ≈ 8.3 ms"] }
+    },
+    {
+      "title": "Two thirds of every colour is estimated",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A 12-megapixel sensor has 12 million photosites, each measuring one colour. A full-colour photo needs three values per pixel.",
+        "So the ISP measures one value in three and computes the other two: two thirds of the colour data is estimated."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "green", "value": 6 }, { "label": "red", "value": 3 }, { "label": "blue", "value": 3 }, { "label": "estimated", "value": 24 }], "lit": ["estimated"], "kicker": "Millions of values in a 12 MP photo" } },
+      "math": { "lines": ["photosites = 12,000,000, one colour each", "green = 12,000,000 × 1/2 = 6,000,000", "red = blue = 12,000,000 × 1/4 = 3,000,000 each", "full colour needs 12,000,000 × 3 = 36,000,000 values", "estimated = 36,000,000 − 12,000,000 = 24,000,000", "24,000,000 ÷ 36,000,000 = 2/3 ≈ 67 %"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A screen is a grid of pixels, each a red, green and blue subpixel. An LCD shutters one backlight with liquid crystal and polarizers, an OLED lights each subpixel itself, and e-ink moves particles. A capacitive touchscreen finds your finger as the weak spot in a grid of electrodes, and a camera's image sensor counts light under a Bayer filter while the ISP computes the rest of the colour.",
+        "Next you will follow another signal from electricity into the world and back: how speakers, microphones and noise-cancelling earbuds turn current into sound."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "scr", "label": "screen: LCD / OLED", "col": 0, "row": 0 }, { "id": "tch", "label": "touch grid", "col": 0, "row": 2 }, { "id": "cam", "label": "sensor + ISP", "col": 2, "row": 1 }, { "id": "next", "label": "next: speakers, mics", "col": 4, "row": 1 }], "edges": [["scr", "cam"], ["tch", "cam"], ["cam", "next"]], "lit": ["next"], "kicker": "Light out, finger in, light in" } }
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "storing-a-graph",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/things-joined-by-edges", "data-structures-and-algorithms/walking-a-grid", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "A map in a computer's memory",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a graph is dots joined by lines, like towns joined by roads. Here are six towns, A to F, and seven roads.",
+        "A computer cannot see a drawing. It needs the roads written down somehow. The way you write them down decides how fast you can answer questions."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": [], "kicker": "Six towns, seven roads" } }
+    },
+    {
+      "title": "The question you ask most",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When you travel, you keep asking one thing: from this town, where can I go next?",
+        "From A you can reach B and C. From B you can reach A, C and D. A good way of writing the roads answers this question quickly."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "b", "c", "a>b", "a>c"], "kicker": "From A: B and C" } }
+    },
+    {
+      "title": "Way one: a card for every town",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Give every town a card. On A's card, write the towns one road away: B and C.",
+        "To answer \"where next?\", pick up one card and read it. A town with two roads has a short card. Nothing is written for roads that do not exist."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A: B C", "B: A C D", "C: A B E", "D: B F", "E: C F", "F: D E"], "lit": [0], "kicker": "One card per town" } }
+    },
+    {
+      "title": "Way two: a chart of ticks",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now draw a chart with a row for each town and a column for each town. Put a 1 where two towns share a road and a 0 where they do not.",
+        "To ask \"is there a road from A to C?\", look at one square. But the chart has a square for every pair, even the many pairs with no road."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "A", "B", "C", "D", "E", "F"], ["A", "0", "1", "1", "0", "0", "0"], ["B", "1", "0", "1", "1", "0", "0"], ["C", "1", "1", "0", "0", "1", "0"], ["D", "0", "1", "0", "0", "0", "1"], ["E", "0", "0", "1", "0", "0", "1"], ["F", "0", "0", "0", "1", "1", "0"]], "lit": [[1, 2], [1, 3]], "kicker": "Row A: roads to B and C" } }
+    },
+    {
+      "title": "Way three: a pile of road slips",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The simplest way of all: write each road on its own slip of paper, like \"A–B\". Seven roads make seven slips.",
+        "The pile is easy to make and easy to sort. But to find A's neighbours you must look through every slip."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A–B", "A–C", "B–C", "B–D", "C–E", "D–F", "E–F"], "lit": [0, 1], "kicker": "Seven slips · A is on two" } }
+    },
+    {
+      "title": "The real names",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The towns are vertices (or nodes) and the roads are edges. Their counts are written V and E: here V = 6 and E = 7.",
+        "The cards are an adjacency list: nbrs[u] holds u's neighbours. The chart is an adjacency matrix: m[u][v] = 1 if u and v are joined. The slips are an edge list of pairs (u, v)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "the graph", "col": 0, "row": 1 }, { "id": "l", "label": "adjacency list", "col": 3, "row": 0 }, { "id": "m", "label": "adjacency matrix", "col": 3, "row": 1 }, { "id": "e", "label": "edge list", "col": 3, "row": 2 }], "edges": [["g", "l", "cards"], ["g", "m", "chart"], ["g", "e", "slips"]], "lit": ["l"], "kicker": "Three ways to write one graph" } },
+      "code": { "lines": ["adjacency list: nbrs[u] = [v, …]", "adjacency matrix: m[u][v] = 1 if joined", "edge list: [(u, v), …]"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "What each one is fast at",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Listing u's neighbours from an adjacency list costs only as many steps as u has neighbours (its degree). The matrix must scan a whole row of V squares.",
+        "The matrix answers \"are u and v joined?\" in O(1), one look. The list must scan u's neighbours. Memory: the list uses O(V + E), the matrix O(V²)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "list", "matrix", "edges"], ["nbrs", "deg", "V", "E"], ["u–v?", "deg", "1", "E"], ["memory", "V+E", "V²", "E"]], "lit": [[1, 1], [2, 2], [3, 1]], "kicker": "Cost of each question" } },
+      "code": { "lines": ["adjacency list: nbrs[u] = [v, …]", "adjacency matrix: m[u][v] = 1 if joined", "edge list: [(u, v), …]"], "lit": [1, 2] }
+    },
+    {
+      "title": "Sparse and dense",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Most real graphs are sparse: each node joins only a few others. Road maps and friend networks are like this, so they use adjacency lists.",
+        "A dense graph, where most pairs are joined, suits a matrix, as do many maths methods. Edge lists suit sorting edges by cost, as spanning-tree methods do, and storing graphs in files."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "list entries", "value": 14 }, { "label": "matrix cells", "value": 36 }], "lit": ["list entries"], "kicker": "Our six towns: 14 vs 36" } },
+      "code": { "lines": ["adjacency list: nbrs[u] = [v, …]", "adjacency matrix: m[u][v] = 1 if joined", "edge list: [(u, v), …]"], "lit": [3] },
+      "callout": { "kicker": "THE CATCH", "text": "The matrix's O(1) edge check is real, but it pays V² memory for it. For a big sparse graph almost every square is a wasted 0." }
+    },
+    {
+      "title": "Counting the entries",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each road A–B appears on two cards: B on A's card and A on B's card. So an undirected graph's lists hold 2E entries in all.",
+        "The matrix always holds V × V squares, whether or not the roads exist."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "A", "value": 2 }, { "label": "B", "value": 3 }, { "label": "C", "value": 3 }, { "label": "D", "value": 2 }, { "label": "E", "value": 2 }, { "label": "F", "value": 2 }], "lit": ["B", "C"], "kicker": "Card lengths add up to 2E" } },
+      "math": { "lines": ["card lengths: 2 + 3 + 3 + 2 + 2 + 2 = 14", "2E = 2 × 7 = 14  ✓", "list size ≈ V + 2E = 6 + 14 = 20", "matrix size = V² = 6² = 36 squares", "ones in the matrix = 14 · zeros = 36 − 14 = 22"] }
+    },
+    {
+      "title": "A million people",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Scale it up: a network of 1,000,000 people, each with 100 friends. Store each matrix square as a single bit, and each list entry as a 4-byte number.",
+        "The matrix needs about 125 gigabytes. The lists need about 400 megabytes, over 300 times less."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "lists (MB)", "value": 400 }, { "label": "matrix (MB)", "value": 125000 }], "lit": ["lists (MB)"], "kicker": "400 MB vs 125,000 MB" } },
+      "math": { "lines": ["matrix: V² = 1,000,000² = 10¹² squares", "10¹² bits ÷ 8 = 125,000,000,000 bytes = 125 GB", "list entries = 2E = 1,000,000 × 100 = 100,000,000", "100,000,000 × 4 bytes = 400,000,000 bytes = 400 MB", "125,000 MB ÷ 400 MB ≈ 312 × smaller"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A graph is towns (vertices) and roads (edges). Write it as cards (an adjacency list, O(V + E) memory, fast \"where next?\"), as a tick chart (an adjacency matrix, O(V²) memory, O(1) \"are these joined?\") or as slips (an edge list, easy to sort). Choose by density: sparse graphs take lists.",
+        "Next you will use the cards to walk a graph outwards, ring by ring, to find the fewest roads from one town to every other: breadth-first search."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "a>b", "a>c"], "kicker": "Next: walk it ring by ring" } },
+      "code": { "lines": ["adjacency list: nbrs[u] = [v, …]", "adjacency matrix: m[u][v] = 1 if joined", "edge list: [(u, v), …]"], "lit": [1, 2, 3] }
+    }
+  ]
+}

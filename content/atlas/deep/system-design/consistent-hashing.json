@@ -1,0 +1,134 @@
+{
+  "course": "system-design",
+  "lesson": "consistent-hashing",
+  "depth": "layered",
+  "builds_on": ["system-design/sharding", "system-design/caching", "data-structures-and-algorithms/binary-search"],
+  "steps": [
+    {
+      "title": "One new shelf, almost every book moves",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the shelf rule: divide the book number by 3 and keep the remainder. It works well until you buy a fourth shelf.",
+        "Now you divide by 4, and most books get a new answer. Three of every four books must be carried to a different shelf."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["book", "÷ 3", "÷ 4", "moves"], ["1", "1", "1", "no"], ["4", "1", "0", "yes"], ["5", "2", "1", "yes"], ["6", "0", "2", "yes"]], "lit": [[2, 3], [3, 3], [4, 3]], "kicker": "Change 3 to 4 and most answers change" } }
+    },
+    {
+      "title": "Helpers around a clock",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture a big clock face on the floor. Three helpers stand at three of the hours, wherever their name sends them.",
+        "Each toy also gets an hour on the clock. The toy walks clockwise until it meets a helper, and that helper keeps it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "k1", "k2", "B", "k3", "C", "k4"], "lit": [0, 3, 5], "pointers": {}, "kicker": "Walk right to the next helper; k4 wraps round to A" } }
+    },
+    {
+      "title": "A new helper takes one small slice",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A fourth helper, D, steps onto the clock just after toy k3. Toy k3 now meets D before C, so k3 moves to D.",
+        "Every other toy still meets the same helper as before. Only the toys between B and D change hands."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "k1", "k2", "B", "k3", "D", "C", "k4"], "lit": [4, 5], "pointers": {}, "kicker": "Only k3 moves (from C to D)" } }
+    },
+    {
+      "title": "A helper leaves",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now helper B goes home. Toys k1 and k2 walk on past the empty spot and meet the next helper along.",
+        "Only B's toys move. The toys kept by A, C and D never notice anything happened."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "k1", "k2", "—", "k3", "D", "C", "k4"], "lit": [1, 2, 4, 5], "pointers": {}, "kicker": "B leaves: k1 and k2 walk on to D" } }
+    },
+    {
+      "title": "Uneven gaps, and many spots each",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Helpers land wherever their names send them, so one helper may guard a huge stretch of clock and another a tiny one.",
+        "The fix is to give each helper many spots around the clock. Big and small stretches then even out for everyone."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "B", "C", "A", "B", "C", "A", "B", "C"], "lit": [0, 3, 6], "pointers": {}, "kicker": "Each helper stands in several places" } }
+    },
+    {
+      "title": "The real names: the hash ring",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is consistent hashing, published by David Karger and colleagues at MIT in 1997 for spreading web caches. The clock is the hash ring: every hash value from 0 up to the largest, with the end joined to the start.",
+        "A server's position is hash(server name); a key's position is hash(key). The key belongs to the first server clockwise. In the trace, k1 and k2 go to B, k3 to C, and k4 wraps to A."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "k1", "k2", "B", "k3", "C", "k4"], "lit": [1, 2, 3], "pointers": {}, "kicker": "k1, k2 → B · k3 → C · k4 → A" } },
+      "code": { "lines": ["place servers at points on a ring (hash of their names)", "a key goes to the first server clockwise from hash(key)", "add a server: only keys between it and its predecessor move", "virtual nodes: each server at many points, for balance"], "lit": [1, 2] }
+    },
+    {
+      "title": "Adding, removing, and virtual nodes",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Adding server D moves only the keys between D and the server before it (here B to D: just k3). Removing a server hands its keys to the next one. Every other key keeps its server, so a cache keeps most of its hits instead of a stampede of misses.",
+        "Each server's many spots are virtual nodes. They even out the load, and when a server leaves, its keys spread over many servers instead of landing on one neighbour."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "k1", "k2", "B", "k3", "D", "C", "k4"], "lit": [5], "pointers": {}, "kicker": "Only the slice B → D changes owner" } },
+      "code": { "lines": ["place servers at points on a ring (hash of their names)", "a key goes to the first server clockwise from hash(key)", "add a server: only keys between it and its predecessor move", "virtual nodes: each server at many points, for balance"], "lit": [3, 4] }
+    },
+    {
+      "title": "Where it's used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Memcached client libraries such as ketama pick a cache server this way. Amazon's Dynamo paper (2007) partitions data on a ring with virtual nodes, and Cassandra places its nodes on a token ring.",
+        "Load balancers use it for sticky routing, so the same user keeps reaching the same server even as servers come and go."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ring", "label": "hash ring", "col": 2, "row": 1 }, { "id": "mc", "label": "memcached clients", "col": 0, "row": 0 }, { "id": "dy", "label": "Dynamo (2007)", "col": 4, "row": 0 }, { "id": "ca", "label": "Cassandra tokens", "col": 0, "row": 2 }, { "id": "lb", "label": "sticky load balancing", "col": 4, "row": 2 }], "edges": [["ring", "mc"], ["ring", "dy"], ["ring", "ca"], ["ring", "lb"]], "lit": ["ring"], "kicker": "One idea, many systems" } }
+    },
+    {
+      "title": "Count the keys that move",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With mod N, going from N servers to N + 1 keeps only 1 in N + 1 keys where they were. On the ring, the new server takes about 1 / (N + 1) of the keys and nothing else moves.",
+        "Example: 1,000,000 cached keys and 3 servers growing to 4."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "mod N: 3 → 4", "value": 750000 }, { "label": "ring: 3 → 4", "value": 250000 }], "lit": ["ring: 3 → 4"], "kicker": "Keys that move, of 1,000,000" } },
+      "math": { "lines": ["mod N: moved fraction = N ÷ (N + 1)", "3 → 4: 3 ÷ 4 = 0.75 → 1,000,000 × 0.75 = 750,000 keys move", "ring: moved fraction ≈ 1 ÷ (N + 1)", "3 → 4: 1 ÷ 4 = 0.25 → 1,000,000 × 0.25 = 250,000 keys move", "10 → 11: mod N moves 10 ÷ 11 ≈ 90.9 %; the ring ≈ 1 ÷ 11 ≈ 9.1 %"] }
+    },
+    {
+      "title": "A ring of 100 positions, worked",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Example ring with positions 0 to 99. Servers sit at 10, 40 and 90; each owns the positions after the previous server up to and including its own.",
+        "The loads come out 20, 30 and 50: one point per server is lopsided. Adding D at 65 takes 25 positions from the server at 90 and touches nothing else."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "at 10", "value": 20 }, { "label": "at 40", "value": 30 }, { "label": "D at 65", "value": 25 }, { "label": "at 90", "value": 25 }], "lit": ["D at 65"], "kicker": "Positions owned after D joins at 65" } },
+      "math": { "lines": ["server 40 owns 11–40 → 30 positions", "server 90 owns 41–90 → 50 positions", "server 10 owns 91–99 and 0–10 → 9 + 11 = 20", "check: 30 + 50 + 20 = 100", "add D at 65: D owns 41–65 → 25; server 90 keeps 66–90 → 25", "moved = 25 of 100 = 25 %, all from server 90"] },
+      "callout": { "kicker": "THE CATCH", "text": "With one point per server the slices are uneven (here 50 against 20). Virtual nodes, many points per server, are what make the ring fair." }
+    },
+    {
+      "title": "Finding the server is a binary search",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Keep every server point in a sorted list. To place a key, binary-search for the first point at or after hash(key), wrapping to the start if none.",
+        "Example: 10 servers with 100 virtual nodes each give 1,000 points, and about 10 comparisons find the owner."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["10", "40", "65", "90"], "lit": [2], "kicker": "hash(key) = 52 → first point ≥ 52 is 65 → D" } },
+      "math": { "lines": ["points = servers × virtual nodes = 10 × 100 = 1,000", "comparisons ≈ log₂(1,000)", "2⁹ = 512 < 1,000 ≤ 1,024 = 2¹⁰ → about 10 comparisons", "hash(key) = 52: 40 < 52 ≤ 65 → owner is D", "hash(key) = 95: no point ≥ 95 → wrap to 10"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Consistent hashing is the clock of helpers: servers and keys are hashed onto one ring, and each key belongs to the first server clockwise. Adding or removing a server moves only its own slice, about 1 / (N + 1) of the keys instead of nearly all of them, and virtual nodes keep the slices even.",
+        "Once data lives on many servers, with copies, a new question appears: when you read, are you sure to see the latest write? Next comes consistency, what a reader may see."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "key", "label": "hash(key)", "col": 0, "row": 1 }, { "id": "ring", "label": "ring of servers", "col": 1, "row": 1 }, { "id": "own", "label": "first clockwise", "col": 2, "row": 0 }, { "id": "vn", "label": "virtual nodes", "col": 2, "row": 2 }, { "id": "next", "label": "next: consistency", "col": 4, "row": 1 }], "edges": [["key", "ring"], ["ring", "own"], ["ring", "vn"], ["own", "next"], ["vn", "next"]], "lit": ["next"], "kicker": "Small moves when the cluster changes" } }
+    }
+  ]
+}

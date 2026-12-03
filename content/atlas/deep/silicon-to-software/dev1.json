@@ -1,0 +1,139 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "dev1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em4", "silicon-to-software/em1"],
+  "steps": [
+    {
+      "title": "A washing machine follows a recipe",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a small chip can measure, compare and correct. A washing machine has one of those chips inside its white box.",
+        "It follows a recipe card: fill with water, warm it, swish the clothes, empty the water, then spin them dry.",
+        "It is always on exactly one line of the card. Something it notices, or a clock, tells it when to move to the next line."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fill", "label": "fill", "col": 0, "row": 1 }, { "id": "heat", "label": "warm", "col": 1, "row": 1 }, { "id": "wash", "label": "swish", "col": 2, "row": 1 }, { "id": "drain", "label": "empty", "col": 3, "row": 1 }, { "id": "spin", "label": "spin", "col": 4, "row": 1 }], "edges": [["fill", "heat", "full"], ["heat", "wash", "warm"], ["wash", "drain", "20 min"], ["drain", "spin", "empty"]], "lit": ["fill", "fill>heat"], "kicker": "One line of the recipe at a time" } }
+    },
+    {
+      "title": "How the machine feels warmth and depth",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some materials let electricity through more easily as they warm up. The chip checks how easily it flows, and so knows the water's warmth.",
+        "For depth, think of blowing through a straw into a glass. The deeper the water, the harder the air pushes back.",
+        "The machine has a tube from the bottom of the drum. Deeper water squeezes the air in that tube harder, and a sensor feels the squeeze."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "cold", "value": 33 }, { "label": "room", "value": 10 }, { "label": "warm", "value": 3.6 }], "lit": ["warm"], "kicker": "Warmer = electricity gets through more easily" } }
+    },
+    {
+      "title": "A small key opens a big gate",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The chip's pins can only send a trickle of electricity. The heater needs a flood, thousands of times more.",
+        "So the trickle works a switch that controls the flood, like a small key opening a big gate. The motor is guided the same way, gently from tumble to spin."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "chip", "label": "chip: a trickle", "col": 0, "row": 1 }, { "id": "sw", "label": "big switch", "col": 2, "row": 1 }, { "id": "wall", "label": "wall socket", "col": 2, "row": 3 }, { "id": "heat", "label": "heater: a flood", "col": 4, "row": 1 }], "edges": [["chip", "sw", "tiny signal"], ["wall", "sw", "big power"], ["sw", "heat", "big power"]], "lit": ["sw", "sw>heat"], "kicker": "Small signal, big load" } }
+    },
+    {
+      "title": "Safety that doesn't need the brain",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "What if the chip makes a mistake and opens the door mid-spin, or heats an empty drum? Someone could be hurt, or a fire could start.",
+        "So the most important guards are physical, like a seatbelt. A latch that cannot open while the drum turns works even if the chip has frozen."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "chip", "label": "chip (frozen?)", "col": 0, "row": 0 }, { "id": "latch", "label": "door latch", "col": 0, "row": 2 }, { "id": "power", "label": "power", "col": 2, "row": 2 }, { "id": "motor", "label": "drum motor", "col": 4, "row": 2 }], "edges": [["chip", "motor", "asks"], ["power", "latch"], ["latch", "motor", "only if shut"]], "lit": ["latch", "latch>motor"], "kicker": "The guard sits in the power path" } }
+    },
+    {
+      "title": "A state machine on a microcontroller",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The washing machine's control board has a microcontroller that reads buttons and sensors, switches valves, a heater, a pump and a motor, and steps through a program. Fridges, dishwashers and microwaves are the same idea with different sensors and outputs.",
+        "The recipe card is a state machine: a fixed set of states (fill, heat, wash, drain, spin) and rules for moving between them, each triggered by a sensor reading or a timer. Always being in exactly one state makes it easy to check that every state has a safe exit."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fill", "label": "FILL", "col": 0, "row": 1 }, { "id": "heat", "label": "HEAT", "col": 1, "row": 1 }, { "id": "wash", "label": "WASH", "col": 2, "row": 1 }, { "id": "drain", "label": "DRAIN", "col": 3, "row": 1 }, { "id": "spin", "label": "SPIN", "col": 4, "row": 1 }, { "id": "stop", "label": "STOP (safe)", "col": 2, "row": 3 }], "edges": [["fill", "heat", "level ok"], ["heat", "wash", "40 °C"], ["wash", "drain", "20 min"], ["drain", "spin", "empty"], ["wash", "stop", "fault"]], "lit": ["fill", "fill>heat", "wash>stop"], "kicker": "A wash cycle as states" } },
+      "code": { "lines": ["FILL: open the valve until the pressure sensor reads the set level", "HEAT: heater on until the thermistor reads 40 °C", "WASH: turn the drum back and forth for 20 minutes", "DRAIN: pump on until the pressure sensor reads empty", "SPIN: ramp the motor to 1200 rpm, only if the door is locked", "any fault → STOP: valve shut, heater off, pump out the water"], "lit": [1, 2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "Thermistors and pressure sensors",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The warmth-feeling part is a thermistor, a resistor whose resistance changes with temperature. A common 10 kΩ type falls from roughly 33 kΩ at 0 °C to about 3.6 kΩ at 50 °C. The controller reads it with an ADC and looks up the temperature.",
+        "The straw is a pressure sensor at the top of a tube from the drum's bottom. A fridge's thermistors decide when the compressor runs."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 °C", "value": 33 }, { "label": "25 °C", "value": 10 }, { "label": "50 °C", "value": 3.6 }], "lit": ["25 °C"], "kicker": "A 10 kΩ thermistor's resistance, kΩ" } },
+      "code": { "lines": ["FILL: open the valve until the pressure sensor reads the set level", "HEAT: heater on until the thermistor reads 40 °C", "WASH: turn the drum back and forth for 20 minutes", "DRAIN: pump on until the pressure sensor reads empty", "SPIN: ramp the motor to 1200 rpm, only if the door is locked", "any fault → STOP: valve shut, heater off, pump out the water"], "lit": [1, 2] }
+    },
+    {
+      "title": "Relays, triacs and inverter motors",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A microcontroller pin gives a few milliamps at 3.3 V; a heater draws about 2 kW from mains. The big switch is a relay, which uses a small current through a coil to close a big metal contact, or a triac, a semiconductor switch for AC with no moving parts.",
+        "Modern drums use brushless (BLDC) or inverter motors: electronics switch the motor's coils in sequence at a chosen frequency, so speed is precise from a slow tumble to a fast spin, and quieter."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "controller", "col": 2, "row": 1 }, { "id": "door", "label": "door switch", "col": 0, "row": 0 }, { "id": "pres", "label": "pressure sensor", "col": 0, "row": 1 }, { "id": "th", "label": "thermistor", "col": 0, "row": 2 }, { "id": "valve", "label": "water valve", "col": 4, "row": 0 }, { "id": "heat", "label": "heater (triac)", "col": 4, "row": 1 }, { "id": "motor", "label": "inverter motor", "col": 4, "row": 2 }, { "id": "lock", "label": "door lock", "col": 2, "row": 3 }], "edges": [["door", "mcu"], ["pres", "mcu"], ["th", "mcu"], ["mcu", "valve"], ["mcu", "heat"], ["mcu", "motor"], ["lock", "motor", "interlock"]], "lit": ["heat", "motor", "valve", "mcu>heat", "mcu>motor", "mcu>valve"], "kicker": "Small signals switch big loads" } },
+      "code": { "lines": ["FILL: open the valve until the pressure sensor reads the set level", "HEAT: heater on until the thermistor reads 40 °C", "WASH: turn the drum back and forth for 20 minutes", "DRAIN: pump on until the pressure sensor reads empty", "SPIN: ramp the motor to 1200 rpm, only if the door is locked", "any fault → STOP: valve shut, heater off, pump out the water"], "lit": [2, 5] }
+    },
+    {
+      "title": "Interlocks software can't override",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The seatbelt guards are safety interlocks: a door lock that can't release while the drum turns, a thermal fuse that cuts the heater at a fixed temperature, and microwave door switches that break the power circuit directly.",
+        "They work even when the microcontroller has crashed, because they sit in the power path rather than in the code."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "controller", "col": 2, "row": 1 }, { "id": "door", "label": "door switch", "col": 0, "row": 0 }, { "id": "pres", "label": "pressure sensor", "col": 0, "row": 1 }, { "id": "th", "label": "thermistor", "col": 0, "row": 2 }, { "id": "valve", "label": "water valve", "col": 4, "row": 0 }, { "id": "heat", "label": "heater (triac)", "col": 4, "row": 1 }, { "id": "motor", "label": "inverter motor", "col": 4, "row": 2 }, { "id": "lock", "label": "door lock", "col": 2, "row": 3 }], "edges": [["door", "mcu"], ["pres", "mcu"], ["th", "mcu"], ["mcu", "valve"], ["mcu", "heat"], ["mcu", "motor"], ["lock", "motor", "interlock"]], "lit": ["lock", "lock>motor", "door"], "kicker": "The interlock sits in the power path, not in the code" } },
+      "code": { "lines": ["FILL: open the valve until the pressure sensor reads the set level", "HEAT: heater on until the thermistor reads 40 °C", "WASH: turn the drum back and forth for 20 minutes", "DRAIN: pump on until the pressure sensor reads empty", "SPIN: ramp the motor to 1200 rpm, only if the door is locked", "any fault → STOP: valve shut, heater off, pump out the water"], "lit": [5, 6] },
+      "callout": { "kicker": "THE CATCH", "text": "Software decides what should happen; hardware interlocks decide what can't. A safety rule that only exists in code fails when the code does." }
+    },
+    {
+      "title": "Turning a resistance into a temperature",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The thermistor sits in series with a fixed 10 kΩ resistor across 3.3 V, a voltage divider. The voltage across the thermistor falls as it warms.",
+        "A 12-bit ADC turns 0 to 3.3 V into a number from 0 to 4095, which the program looks up in a table."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["temp", "R kΩ", "volts", "ADC"], ["25 °C", "10", "1.65", "2048"], ["50 °C", "3.6", "0.87", "1084"]], "lit": [[2, 3]], "kicker": "Warmer → lower voltage → smaller number" } },
+      "math": { "lines": ["V = 3.3 × R_th ÷ (R_th + 10 kΩ)", "25 °C: 3.3 × 10 ÷ 20 = 1.65 V", "50 °C: 3.3 × 3.6 ÷ 13.6 ≈ 0.874 V", "12-bit ADC: 2¹² = 4096 steps (0 … 4095)", "1.65 ÷ 3.3 × 4095 ≈ 2048", "0.874 ÷ 3.3 × 4095 ≈ 1084"] }
+    },
+    {
+      "title": "How long to heat, how big the switch",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Warming water takes energy: mass × 4186 joules per kilogram per degree × the rise. A watt is one joule per second.",
+        "Heat 10 litres from 15 °C to 40 °C with the 2 kW heater, and compare its current with a chip pin's."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pin, W", "value": 0.033 }, { "label": "heater, kW", "value": 2 }], "lit": ["heater, kW"], "kicker": "About 60,000 × more power" } },
+      "math": { "lines": ["energy = 10 kg × 4186 × (40 − 15) = 1,046,500 J", "time = 1,046,500 J ÷ 2000 W ≈ 523 s ≈ 8.7 min", "heater current at 230 V: 2000 ÷ 230 ≈ 8.7 A", "chip pin: 3.3 V × 0.01 A = 0.033 W", "2000 ÷ 0.033 ≈ 60,600 × more power"] }
+    },
+    {
+      "title": "Why the door must stay locked",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At 1200 rpm, a drum of 25 cm radius pushes the clothes outward with a huge force. The formula is a = ω² × r, with ω in radians per second.",
+        "The result is about 400 times gravity, far too much for a hand reaching in."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "gravity", "value": 1 }, { "label": "spin, × g", "value": 402 }], "lit": ["spin, × g"], "kicker": "1200 rpm ≈ 400 g at the drum wall" } },
+      "math": { "lines": ["1200 rpm ÷ 60 = 20 turns per second", "ω = 2π × 20 ≈ 125.7 rad/s", "ω² ≈ 15,790", "a = 15,790 × 0.25 m ≈ 3,948 m/s²", "3,948 ÷ 9.81 ≈ 402 × gravity"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "An appliance is a small computer following a recipe card: a state machine whose moves are triggered by sensors such as thermistors and pressure sensors. Relays, triacs and inverter motors are the small keys that open big gates, and hardware safety interlocks are the seatbelts that keep it safe even if the software fails.",
+        "Next you will take apart the parts you look at and touch: displays, touchscreens and cameras."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fill", "label": "FILL", "col": 0, "row": 1 }, { "id": "heat", "label": "HEAT", "col": 1, "row": 1 }, { "id": "wash", "label": "WASH", "col": 2, "row": 1 }, { "id": "drain", "label": "DRAIN", "col": 3, "row": 1 }, { "id": "spin", "label": "SPIN", "col": 4, "row": 1 }, { "id": "stop", "label": "STOP (safe)", "col": 2, "row": 3 }, { "id": "nx", "label": "next: displays", "col": 4, "row": 3 }], "edges": [["fill", "heat", "level ok"], ["heat", "wash", "40 °C"], ["wash", "drain", "20 min"], ["drain", "spin", "empty"], ["wash", "stop", "fault"], ["spin", "nx"]], "lit": ["fill", "heat", "wash", "drain", "spin", "stop", "nx"], "kicker": "The whole cycle" } },
+      "code": { "lines": ["FILL: open the valve until the pressure sensor reads the set level", "HEAT: heater on until the thermistor reads 40 °C", "WASH: turn the drum back and forth for 20 minutes", "DRAIN: pump on until the pressure sensor reads empty", "SPIN: ramp the motor to 1200 rpm, only if the door is locked", "any fault → STOP: valve shut, heater off, pump out the water"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

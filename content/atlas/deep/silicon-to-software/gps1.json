@@ -1,0 +1,140 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "gps1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/w3", "silicon-to-software/rf1", "silicon-to-software/wav1"],
+  "steps": [
+    {
+      "title": "Counting after the lightning",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know phones listen to radio waves from towers. Now listen to something higher: radios in space.",
+        "First, a trick you may know. See lightning, then count until the thunder. About three seconds of waiting means the storm is a kilometre away.",
+        "Waiting time tells you distance, because you know how fast the sound travels. Satellite navigation uses exactly this trick, with radio instead of sound."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "flash", "label": "lightning: now!", "col": 0, "row": 1 }, { "id": "wait", "label": "count 1, 2, 3", "col": 2, "row": 1 }, { "id": "you", "label": "storm: 1 km away", "col": 4, "row": 1 }], "edges": [["flash", "wait", "see"], ["wait", "you", "hear"]], "lit": ["wait"], "kicker": "Waiting time × speed = distance" } }
+    },
+    {
+      "title": "Friends who shout the time",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture friends far away, each shouting: I am here, and the time is exactly now. You only listen; you never shout back.",
+        "Hearing one friend tells you how far away you are, but not which way. You could be anywhere on a circle around them.",
+        "Two friends' circles cross at two spots, and a third friend picks one. Three distances pin you to one place on the map."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "friend 1", "col": 0, "row": 0 }, { "id": "b", "label": "friend 2", "col": 4, "row": 0 }, { "id": "c", "label": "friend 3", "col": 2, "row": 3 }, { "id": "you", "label": "you: where circles cross", "col": 2, "row": 1 }], "edges": [["a", "you", "far"], ["b", "you", "far"], ["c", "you", "near"]], "lit": ["you"], "kicker": "Three distances, one spot" } }
+    },
+    {
+      "title": "Your watch is a bit wrong",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "There is a snag. To measure the waiting time, you need your own watch, and a cheap watch is never quite right.",
+        "A watch only a tiny bit off makes every distance wrong by the same amount. So ask a fourth friend: their shout lets you work out your watch's error too.",
+        "Four friends, four things to find: east-west, north-south, up-down, and how wrong your watch is."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["find", "from"], ["east-west", "friend 1"], ["north-south", "friend 2"], ["up-down", "friend 3"], ["my watch", "friend 4"]], "lit": [[4, 0], [4, 1]], "kicker": "Four unknowns need four shouts" } }
+    },
+    {
+      "title": "Clocks that must be perfect",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Radio travels so fast it could circle the Earth about seven times in one second. So a tiny clock mistake becomes a huge distance mistake.",
+        "The friends' clocks must agree almost perfectly. And strangely, clocks high up and moving fast tick at a slightly different speed, so their builders allow for it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sound m per s", "value": 343 }, { "label": "radio m per s", "value": 300000000 }], "lit": ["radio m per s"], "kicker": "Radio is almost a million times faster than sound" } }
+    },
+    {
+      "title": "Helpers, and radios for other jobs",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A friend can hand you a cheat sheet saying where the shouters are, so you start sooner. Another friend at a known spot can tell you how wrong today's shouts are.",
+        "Other radios do other jobs. A whistle carries far but says little; a walkie-talkie carries voices across a lake; a pager in space sends a short SOS from anywhere."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sky", "label": "shouters in space", "col": 2, "row": 0 }, { "id": "you", "label": "you", "col": 1, "row": 2 }, { "id": "known", "label": "friend at a known spot", "col": 3, "row": 2 }, { "id": "sheet", "label": "cheat sheet", "col": 0, "row": 3 }], "edges": [["sky", "you"], ["sky", "known"], ["known", "you", "today's error"], ["sheet", "you", "where they are"]], "lit": ["known>you", "sheet>you"], "kicker": "Help from a second source" } }
+    },
+    {
+      "title": "GPS, GNSS and four unknowns",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The shouting friends are satellites. About 30 GPS satellites orbit roughly 20,000 km up, each broadcasting where it is and the exact moment it sent the message. Your receiver only listens; it never transmits.",
+        "Distance = delay × the speed of light, and the receiver solves for x, y, z and its own clock error with four or more satellites. GNSS is the general name: the US GPS, Europe's Galileo, Russia's GLONASS and China's BeiDou; modern receivers use them all, so more satellites are in view."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "satellite 1", "col": 0, "row": 0 }, { "id": "s2", "label": "satellite 2", "col": 1, "row": 0 }, { "id": "s3", "label": "satellite 3", "col": 3, "row": 0 }, { "id": "s4", "label": "satellite 4", "col": 4, "row": 0 }, { "id": "rx", "label": "x, y, z, clock", "col": 2, "row": 3 }], "edges": [["s1", "rx", "time sent"], ["s2", "rx"], ["s3", "rx"], ["s4", "rx"]], "lit": ["s1>rx", "s2>rx", "s3>rx", "s4>rx", "rx"], "kicker": "Four distances solve four unknowns" } },
+      "code": { "lines": ["1. each satellite broadcasts its position and the exact send time", "2. receiver: delay x speed of light = distance to that satellite", "3. four satellites: solve for x, y, z and the receiver's clock error", "4. atomic clocks, corrected for relativity, keep satellite time exact", "5. helpers: A-GPS starts faster, RTK gets to centimetres", "6. other radios trade range, power and data for their job"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Atomic clocks and relativity",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The perfect clocks are atomic clocks: each satellite carries them, because light goes 300 m in a microsecond and the satellites must agree to within billionths of a second.",
+        "The strange ticking is relativity. Einstein's general relativity says clocks in weaker gravity run faster; special relativity says fast-moving clocks run slower. Together the satellite clocks gain about 38 microseconds a day on ground clocks, so they are deliberately tuned to compensate."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 ns error (m)", "value": 0.3 }, { "label": "1 µs error (m)", "value": 300 }, { "label": "38 µs a day (m)", "value": 11400 }], "lit": ["38 µs a day (m)"], "kicker": "A microsecond is 300 metres" } },
+      "code": { "lines": ["1. each satellite broadcasts its position and the exact send time", "2. receiver: delay x speed of light = distance to that satellite", "3. four satellites: solve for x, y, z and the receiver's clock error", "4. atomic clocks, corrected for relativity, keep satellite time exact", "5. helpers: A-GPS starts faster, RTK gets to centimetres", "6. other radios trade range, power and data for their job"], "lit": [4] },
+      "callout": { "kicker": "THE CATCH", "text": "Positioning is really timekeeping: every nanosecond of clock error is about 30 cm of position error." }
+    },
+    {
+      "title": "A-GPS, RTK and the specialty radios",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The cheat sheet is A-GPS: satellites send their orbit data very slowly (50 bits a second), so a phone downloads it over the internet and gets a first fix in seconds, not minutes. The friend at a known spot is RTK: a base station measures its own error and sends corrections, getting surveyors and farm tractors to within a couple of centimetres.",
+        "The space pager is a satellite messenger, sending short texts and SOS through satellites such as Iridium. The walkie-talkie is marine VHF, boat voice radio reaching tens of kilometres in line of sight, and AIS on the same band broadcasts each ship's position.",
+        "The whistle is LoRa: tiny messages over kilometres on very little power, for sensors that run for years on batteries. Starlink orbits low, about 550 km up, so its delay is tens of milliseconds, not the half second of high satellites."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Bluetooth km", "value": 0.05 }, { "label": "LoRa km", "value": 10 }, { "label": "marine VHF km", "value": 40 }, { "label": "Starlink orbit km", "value": 550 }], "lit": ["LoRa km", "marine VHF km"], "kicker": "Radios for boats, hikers and sensors" } },
+      "code": { "lines": ["1. each satellite broadcasts its position and the exact send time", "2. receiver: delay x speed of light = distance to that satellite", "3. four satellites: solve for x, y, z and the receiver's clock error", "4. atomic clocks, corrected for relativity, keep satellite time exact", "5. helpers: A-GPS starts faster, RTK gets to centimetres", "6. other radios trade range, power and data for their job"], "lit": [5, 6] }
+    },
+    {
+      "title": "Delay into distance",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Light covers about 300,000 km every second, which is 300 km per millisecond and 30 cm per nanosecond.",
+        "A GPS signal takes about 70 milliseconds to arrive. A cheap receiver clock off by one millisecond would put you 300 km out, which is why the clock error is solved for."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "70 ms delay km", "value": 21000 }, { "label": "1 ms error km", "value": 300 }, { "label": "1 µs error km", "value": 0.3 }], "lit": ["70 ms delay km"], "kicker": "distance = delay × c" } },
+      "math": { "lines": ["c ≈ 300,000 km/s", "distance = 0.070 s × 300,000 km/s = 21,000 km", "1 ms clock error: 0.001 s × 300,000 km/s = 300 km", "1 µs clock error: 0.000001 s × 300,000,000 m/s = 300 m", "1 ns clock error: 0.000000001 s × 300,000,000 m/s = 0.3 m"] }
+    },
+    {
+      "title": "Relativity's daily drift",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Gravity's effect makes the satellite clocks run about 45.9 µs a day fast; their speed makes them about 7.2 µs a day slow.",
+        "Left uncorrected, the net gain of about 38 µs a day, at 300 m per microsecond, would grow into kilometres of error every day."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "gravity µs/day", "value": 45.9 }, { "label": "speed µs/day", "value": -7.2 }, { "label": "net µs/day", "value": 38.7 }], "lit": ["net µs/day"], "kicker": "+45.9 − 7.2 ≈ +38 µs a day" } },
+      "math": { "lines": ["net gain = 45.9 µs − 7.2 µs = 38.7 µs per day", "error = 38 µs × 300 m/µs = 11,400 m ≈ 11 km per day", "after one hour: 38.7 ÷ 24 ≈ 1.6 µs → 1.6 × 300 ≈ 480 m"] }
+    },
+    {
+      "title": "Waiting for data, low and high orbits",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "One GPS navigation frame is 1,500 bits sent at 50 bits a second, so a receiver on its own waits half a minute just to hear one frame. A-GPS skips that wait.",
+        "Delay to a satellite is distance ÷ c. A low Starlink satellite is about 550 km up; a geostationary one is about 35,786 km up, 65 times higher."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Starlink up+down ms", "value": 3.7 }, { "label": "geostationary up+down ms", "value": 239 }], "lit": ["Starlink up+down ms"], "kicker": "Low orbit, short trip" } },
+      "math": { "lines": ["one frame: 1,500 bits ÷ 50 bit/s = 30 s", "Starlink up + down: 2 × 550 km = 1,100 km ÷ 300,000 km/s ≈ 3.7 ms", "geostationary up + down: 2 × 35,786 = 71,572 km ÷ 300,000 km/s ≈ 239 ms", "request and reply via geostationary: 2 × 239 ≈ 478 ms ≈ half a second", "height ratio: 35,786 ÷ 550 ≈ 65 ×"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like counting after lightning, a GPS receiver turns each satellite's signal delay into a distance, and four or more GNSS satellites let it solve x, y, z and its own clock error. It only works because the satellites' atomic clocks are corrected for relativity, A-GPS and RTK add a second source for speed and centimetres, and satellite messengers, marine VHF with AIS, LoRa and Starlink each pick their own balance of range, power and data.",
+        "Next you will open up a radio itself: software-defined radio and the RF chain, the parts that turn an antenna's tiny wiggle into numbers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "satellite 1", "col": 0, "row": 0 }, { "id": "s2", "label": "satellite 2", "col": 1, "row": 0 }, { "id": "s3", "label": "satellite 3", "col": 3, "row": 0 }, { "id": "s4", "label": "satellite 4", "col": 4, "row": 0 }, { "id": "rx", "label": "your position", "col": 2, "row": 2 }, { "id": "sdr", "label": "next: inside a radio", "col": 4, "row": 3 }], "edges": [["s1", "rx"], ["s2", "rx"], ["s3", "rx"], ["s4", "rx"], ["rx", "sdr"]], "lit": ["rx", "sdr"], "kicker": "Timing in, position out" } },
+      "code": { "lines": ["1. each satellite broadcasts its position and the exact send time", "2. receiver: delay x speed of light = distance to that satellite", "3. four satellites: solve for x, y, z and the receiver's clock error", "4. atomic clocks, corrected for relativity, keep satellite time exact", "5. helpers: A-GPS starts faster, RTK gets to centimetres", "6. other radios trade range, power and data for their job"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

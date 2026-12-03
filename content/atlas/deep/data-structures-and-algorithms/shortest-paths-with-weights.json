@@ -1,0 +1,134 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "shortest-paths-with-weights",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/breadth-first", "data-structures-and-algorithms/storing-a-graph", "data-structures-and-algorithms/the-top-k"],
+  "steps": [
+    {
+      "title": "Roads that cost money",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know breadth-first: it spreads out in rings and finds the route with the fewest roads. Every road counted the same.",
+        "Now imagine each road has a toll. Some roads are cheap and some are dear. The question changes: which route costs the least money?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "h", "label": "home", "col": 0, "row": 1 }, { "id": "p", "label": "park", "col": 2, "row": 0 }, { "id": "s", "label": "shop", "col": 2, "row": 2 }, { "id": "g", "label": "gran's house", "col": 4, "row": 1 }], "edges": [["h", "p", "£4"], ["h", "s", "£1"], ["s", "p", "£2"], ["p", "g", "£5"]], "lit": ["h"], "kicker": "Every road has a toll" } }
+    },
+    {
+      "title": "Fewer roads is not always cheaper",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Going straight from A to B is one road and costs 4. Going A to C, then C to B, is two roads.",
+        "But those two roads cost 1 and 2, which is only 3. The longer-looking trip is cheaper, so counting roads gives the wrong answer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 2, "row": 0 }, { "id": "c", "label": "C", "col": 2, "row": 2 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"]], "lit": ["a>c", "c>b"], "kicker": "One road costs 4 · two roads cost 3" } }
+    },
+    {
+      "title": "Visit the cheapest place next",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is the trick. Write a price next to every town, starting with 0 at home and 'not known yet' everywhere else.",
+        "Then, again and again, pick the unfinished town with the lowest price written next to it. That town is finished: its price is now fixed for good."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 4", "col": 1, "row": 0 }, { "id": "c", "label": "C: 1", "col": 1, "row": 2 }, { "id": "d", "label": "D: ?", "col": 3, "row": 0 }, { "id": "e", "label": "E: ?", "col": 3, "row": 2 }, { "id": "f", "label": "F: ?", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["c"], "kicker": "C has the lowest price, so C is finished" } }
+    },
+    {
+      "title": "Look for a better deal",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When a town is finished, look along each of its roads. Its price plus the road's toll is a new offer for the town at the other end.",
+        "If the offer beats the price already written there, rub it out and write the cheaper one. From C, B drops from 4 to 1 + 2 = 3."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 3", "col": 1, "row": 0 }, { "id": "c", "label": "C: 1", "col": 1, "row": 2 }, { "id": "d", "label": "D: ?", "col": 3, "row": 0 }, { "id": "e", "label": "E: 9", "col": 3, "row": 2 }, { "id": "f", "label": "F: ?", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["b", "e", "c>b", "c>e"], "kicker": "B improved to 3 · E offered 9" } }
+    },
+    {
+      "title": "Why the cheapest is safe to fix",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Why can we fix the cheapest town for good? Any other way to reach it passes through a town that already costs more.",
+        "Tolls are never below zero, so adding more roads can only add cost. A detour can never come back cheaper. This only works because no road pays you."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "c", "label": "C: 1 (lowest)", "col": 2, "row": 2 }, { "id": "b", "label": "B: 4", "col": 2, "row": 0 }, { "id": "x", "label": "C via B ≥ 4", "col": 4, "row": 1 }], "edges": [["a", "c", "1"], ["a", "b", "4"], ["b", "x", "≥ 0"]], "lit": ["c"], "kicker": "A detour starts dearer and can only grow" } }
+    },
+    {
+      "title": "The real names: Dijkstra's algorithm",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is Dijkstra's algorithm. Edsger Dijkstra worked it out in 1956 and published it in 1959. The tolls are edge weights, the price by each town is its distance, and a finished town is settled.",
+        "The 'lowest price next' pile is a priority queue, usually a min-heap, the same structure that kept the top k for you. Rubbing out a price for a cheaper one is called relaxing the edge."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a"], "kicker": "dist[A] = 0 · pq = [(0, A)]" } },
+      "code": { "lines": ["dijkstra(start):", "  dist = {start: 0}; pq = [(0, start)]", "  while pq:", "    d, u = popSmallest(pq)", "    for (v, w) in nbrs[u]:", "      if d + w < dist[v]: dist[v] = d + w; push(pq, (dist[v], v))"], "lit": [1, 2] }
+    },
+    {
+      "title": "Settle the nearest, relax its edges",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Pop A (0): relax A→B to 4 and A→C to 1. Pop C (1), the smallest: C→B offers 1 + 2 = 3, better than 4, and C→E offers 1 + 8 = 9.",
+        "The old entry (4, B) is still in the heap. When it pops later, its 4 is worse than the settled 3, so it is skipped. That is the usual 'lazy' heap version."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 3", "col": 1, "row": 0 }, { "id": "c", "label": "C: 1", "col": 1, "row": 2 }, { "id": "d", "label": "D: ∞", "col": 3, "row": 0 }, { "id": "e", "label": "E: 9", "col": 3, "row": 2 }, { "id": "f", "label": "F: ∞", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["c", "a>c", "c>b", "c>e"], "kicker": "C settled at 1 · B improved to 3" } },
+      "code": { "lines": ["dijkstra(start):", "  dist = {start: 0}; pq = [(0, start)]", "  while pq:", "    d, u = popSmallest(pq)", "    for (v, w) in nbrs[u]:", "      if d + w < dist[v]: dist[v] = d + w; push(pq, (dist[v], v))"], "lit": [3, 4, 5, 6] }
+    },
+    {
+      "title": "The whole trace",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Pop B (3): D gets 3 + 5 = 8. Pop D (8): F gets 8 + 3 = 11. Pop E (9): F is offered 9 + 1 = 10, better than 11, so F becomes 10.",
+        "Pop F (10) and every town is settled. The cheapest route to F is A → C → E → F for 10, even though A → B → D → F has the same number of roads."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["pop", "A", "B", "C", "D", "E", "F"], ["start", "0", "∞", "∞", "∞", "∞", "∞"], ["A 0", "0", "4", "1", "∞", "∞", "∞"], ["C 1", "0", "3", "1", "∞", "9", "∞"], ["B 3", "0", "3", "1", "8", "9", "∞"], ["D 8", "0", "3", "1", "8", "9", "11"], ["E 9", "0", "3", "1", "8", "9", "10"], ["F 10", "0", "3", "1", "8", "9", "10"]], "lit": [[6, 6], [7, 6]], "kicker": "F drops from 11 to 10 when E is settled" } },
+      "code": { "lines": ["dijkstra(start):", "  dist = {start: 0}; pq = [(0, start)]", "  while pq:", "    d, u = popSmallest(pq)", "    for (v, w) in nbrs[u]:", "      if d + w < dist[v]: dist[v] = d + w; push(pq, (dist[v], v))"], "lit": [1, 2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "Where it is used, and where it breaks",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Satnavs and journey planners, internet routing (OSPF runs Dijkstra on each router's map of links) and game AI all use it, often with extra speed-ups.",
+        "A negative weight breaks the settle step. With A→B 2, A→C 3 and C→B −2, Dijkstra settles B at 2, but A → C → B costs 1. Negative weights need Bellman–Ford instead."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 2 (wrong)", "col": 2, "row": 0 }, { "id": "c", "label": "C: 3", "col": 2, "row": 2 }, { "id": "t", "label": "true B: 1", "col": 4, "row": 0 }], "edges": [["a", "b", "2"], ["a", "c", "3"], ["c", "b", "−2"]], "lit": ["b", "c>b"], "kicker": "A negative edge undoes a settled distance" } },
+      "callout": { "kicker": "THE CATCH", "text": "Dijkstra is only correct when no edge weight is negative. Settling the nearest node relies on detours never getting cheaper." }
+    },
+    {
+      "title": "Adding up a route",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A route's cost is the sum of its edge weights. Here are the three routes from A to F in our map, added up.",
+        "Dijkstra finds the smallest sum without listing every route, which matters because the number of routes can grow exponentially with the size of the map."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "A-C-E-F", "value": 10 }, { "label": "A-C-B-D-F", "value": 11 }, { "label": "A-B-D-F", "value": 12 }], "lit": ["A-C-E-F"], "kicker": "Route cost = sum of weights" } },
+      "math": { "lines": ["A → C → E → F = 1 + 8 + 1 = 10", "A → C → B → D → F = 1 + 2 + 5 + 3 = 11", "A → B → D → F = 4 + 5 + 3 = 12", "smallest = 10, matching dist[F]"] }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each node is settled once and each edge is relaxed at most once per direction. Each heap push or pop costs about log₂ V steps, so the total is O((V + E) log V).",
+        "Without a heap, finding the smallest by scanning all V nodes each time costs O(V²). For a big road map, the heap wins by a factor of thousands."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "heap", "value": 100000000 }, { "label": "scan, V²", "value": 1000000000000 }], "lit": ["heap"], "kicker": "1 million junctions, 4 million roads" } },
+      "math": { "lines": ["V = 1,000,000 junctions, E = 4,000,000 roads", "log₂ 1,000,000 ≈ 20", "heap: (V + E) × log₂ V ≈ 5,000,000 × 20 = 100,000,000", "scan: V² = 1,000,000 × 1,000,000 = 1,000,000,000,000", "1,000,000,000,000 ÷ 100,000,000 = 10,000 times more work"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Write a price by every town, keep the unfinished ones in a min-heap, and always settle the cheapest: that is Dijkstra's algorithm. Relaxing each edge rubs out a price for a better deal, and because no toll is negative, a settled distance is final. It runs in O((V + E) log V).",
+        "Next: what if the traveller allows only a few flights, however cheap a longer trip would be? That needs paths with a step limit, solved by rounds of Bellman–Ford."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 3", "col": 1, "row": 0 }, { "id": "c", "label": "C: 1", "col": 1, "row": 2 }, { "id": "d", "label": "D: 8", "col": 3, "row": 0 }, { "id": "e", "label": "E: 9", "col": 3, "row": 2 }, { "id": "f", "label": "F: 10", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a>c", "c>e", "e>f"], "kicker": "A → C → E → F costs 10" } }
+    }
+  ]
+}

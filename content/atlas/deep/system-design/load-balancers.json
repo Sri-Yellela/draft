@@ -1,0 +1,124 @@
+{
+  "course": "system-design",
+  "lesson": "load-balancers",
+  "depth": "layered",
+  "builds_on": ["system-design/from-one-box-to-many", "system-design/queues-and-async-work"],
+  "steps": [
+    {
+      "title": "One till on a busy day",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that one machine can be swapped for many, and that work waits in a queue. Now picture a shop with only one till.",
+        "On a sale day the line stretches out of the door. Opening a second till only helps if some people actually walk over to it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "shoppers", "col": 0, "row": 1 }, { "id": "a1", "label": "till 1: long line", "col": 2, "row": 0 }, { "id": "a2", "label": "till 2: empty", "col": 2, "row": 2 }], "edges": [["u", "a1", "everyone"]], "lit": ["a1"], "kicker": "A second till nobody uses does not help" } }
+    },
+    {
+      "title": "A helper at the door",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "So the shop puts a helper at the door. Every shopper meets the helper first, and the helper points them to a till.",
+        "The shoppers never choose. They only see one door, and the helper spreads them out behind it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "shoppers", "col": 0, "row": 1 }, { "id": "lb", "label": "helper at the door", "col": 1, "row": 1 }, { "id": "a1", "label": "till 1", "col": 3, "row": 0 }, { "id": "a2", "label": "till 2", "col": 3, "row": 1 }, { "id": "a3", "label": "till 3", "col": 3, "row": 2 }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a2"], ["lb", "a3"]], "lit": ["lb"], "kicker": "One door, many tills" } }
+    },
+    {
+      "title": "Three ways to point",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The simplest helper takes turns: till 1, till 2, till 3, then till 1 again. That is fair if every shopper takes the same time.",
+        "A smarter helper looks for the shortest line. A third helper always sends the same family to the same till, so that cashier remembers them."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["who", "turns", "short", "same"], ["Ann", "till1", "till2", "till3"], ["Bo", "till2", "till2", "till1"], ["Cy", "till3", "till1", "till2"], ["Ann", "till1", "till3", "till3"]], "lit": [[1, 3], [4, 3]], "kicker": "Turns · shortest line · same family, same till" } }
+    },
+    {
+      "title": "A till that closes",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now till 2 breaks. If the helper keeps sending people there, they stand at a dead till and leave angry.",
+        "So the helper glances at every till every few seconds. A till that stops answering gets no more shoppers until it works again."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "shoppers", "col": 0, "row": 1 }, { "id": "lb", "label": "helper at the door", "col": 1, "row": 1 }, { "id": "a1", "label": "till 1", "col": 3, "row": 0 }, { "id": "a2", "label": "till 2: broken", "col": 3, "row": 1 }, { "id": "a3", "label": "till 3", "col": 3, "row": 2 }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a3"]], "lit": ["a2", "lb>a1", "lb>a3"], "kicker": "Check often, skip the broken one" } }
+    },
+    {
+      "title": "The real names",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The helper at the door is a load balancer. The tills are app servers, the shoppers are requests, and the one door is a single address that users connect to.",
+        "Take-turns is round robin. Shortest-line is least connections: the server with the fewest open requests wins. Same-family is hashing: a hash of the user's id always picks the same server, often called sticky sessions."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 2 }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a2"], ["a1", "db"], ["a2", "db"]], "lit": ["lb"], "kicker": "Every request goes through the load balancer" } },
+      "code": { "lines": ["pick(server):", "  round robin: next in turn", "  least connections: fewest open requests", "  hash(user): same user → same server", "health check: drop servers that stop answering"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Health checks and stateless servers",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Glancing at the tills is a health check: the balancer asks each server a tiny question, often an HTTP request to a path like /health, every few seconds. After a few failed answers in a row, that server is taken out of rotation, so users do not see its errors.",
+        "Round robin and least connections only work if any server can take any request. So app servers are kept stateless: the session and the data live in a shared store, not in one server's memory. Sticky sessions are used only when you must."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app 1 ✗", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 2 }, { "id": "db", "label": "database", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "lb"], ["lb", "a2"], ["a2", "db"]], "lit": ["a2", "lb>a2"], "kicker": "app 1 is down: all traffic to app 2" } },
+      "code": { "lines": ["pick(server):", "  round robin: next in turn", "  least connections: fewest open requests", "  hash(user): same user → same server", "health check: drop servers that stop answering"], "lit": [5] }
+    },
+    {
+      "title": "Where load balancers live",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every web service at scale has one. Common ones are nginx, HAProxy and the managed load balancers that every cloud provider sells.",
+        "A layer-4 balancer forwards network connections without reading them. A layer-7 balancer reads each HTTP request, so it can route by path, such as sending /images to one group of servers and /api to another."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "layer-7 balancer", "col": 1, "row": 1 }, { "id": "img", "label": "image servers", "col": 3, "row": 0 }, { "id": "api", "label": "API servers", "col": 3, "row": 2 }], "edges": [["u", "lb"], ["lb", "img", "/images"], ["lb", "api", "/api"]], "lit": ["lb"], "kicker": "Layer 7 reads the request and routes by path" } }
+    },
+    {
+      "title": "How many servers?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Start from daily users and turn them into requests per second. A day has 24 × 60 × 60 = 86,400 seconds. The inputs below are an example.",
+        "Never plan to run servers flat out: keep each one at about 70 % busy, and add one spare so that losing a server does not overload the rest (N + 1)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "average rps", "value": 2315 }, { "label": "peak rps", "value": 6944 }, { "label": "fleet capacity", "value": 7350 }], "lit": ["peak rps"], "kicker": "Size for the peak, not the average" } },
+      "math": { "lines": ["example: 10,000,000 daily users × 20 requests each = 200,000,000 requests a day", "average = 200,000,000 ÷ 86,400 ≈ 2,315 requests per second", "peak ≈ 3 × average = 3 × 2,315 ≈ 6,944 per second (example peak factor)", "one server can do 500 per second; at 70 % busy plan 0.7 × 500 = 350", "servers = 6,944 ÷ 350 ≈ 19.8 → 20, plus 1 spare = 21", "capacity check: 21 × 350 = 7,350 ≥ 6,944 ✓"] }
+    },
+    {
+      "title": "Why 70 % and not 100 %",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "From the queues lesson: a request waits behind the ones ahead of it. In the simplest queue model, the time in the system is the work time divided by the share of time the server is idle.",
+        "So waiting grows slowly at first and then explodes near 100 %. The balancer's real job is to keep every server below that knee."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "50 % busy", "value": 20 }, { "label": "80 % busy", "value": 50 }, { "label": "90 % busy", "value": 100 }, { "label": "95 % busy", "value": 200 }], "lit": ["95 % busy"], "kicker": "Milliseconds per request as a server fills up" } },
+      "math": { "lines": ["time in system = S ÷ (1 − ρ), S = work time, ρ = how busy (simple single-server queue)", "example S = 10 ms", "ρ = 0.5: 10 ÷ 0.5 = 20 ms", "ρ = 0.8: 10 ÷ 0.2 = 50 ms", "ρ = 0.9: 10 ÷ 0.1 = 100 ms", "ρ = 0.95: 10 ÷ 0.05 = 200 ms"] }
+    },
+    {
+      "title": "The cost of a slow health check, and of hashing",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A health check every 5 seconds that needs 3 failures in a row can take 15 seconds to notice a dead server. Every request sent there meanwhile fails or must be retried.",
+        "Hashing by user with \"hash mod N\" has its own cost: change the number of servers and most users land on a different one, losing whatever that server remembered."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["key", "mod 4", "mod 5", "same?"], ["0", "0", "0", "yes"], ["3", "3", "3", "yes"], ["4", "0", "4", "no"], ["7", "3", "2", "no"], ["9", "1", "4", "no"], ["19", "3", "4", "no"]], "lit": [[1, 3], [2, 3]], "kicker": "4 → 5 servers: most keys move" } },
+      "math": { "lines": ["detection time = 5 s × 3 checks = 15 s", "requests per server = 2,315 ÷ 20 ≈ 116 per second (the example above)", "lost or retried ≈ 116 × 15 ≈ 1,740 requests", "hash mod 4 → mod 5: over keys 0–19, only 0, 1, 2, 3 give the same answer", "kept = 4 ÷ 20 = 20 %, moved = 80 %"] },
+      "callout": { "kicker": "THE CATCH", "text": "A balancer only helps if any server can take any request; keep the state somewhere shared." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A load balancer is the helper at the shop door: users see one address, and behind it requests are spread across many app servers by round robin, least connections or a hash of the user. Health checks stop it from sending anyone to a dead till, and stateless servers mean any till can serve anyone. Size the fleet for the peak at about 70 % busy plus a spare, because waiting explodes as a server fills.",
+        "The tills all share one back room: the database. Next comes databases and indexes, and how to find one row among millions without reading them all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "a3", "label": "app 3", "col": 2, "row": 2 }, { "id": "db", "label": "database: next", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a2"], ["lb", "a3"], ["a1", "db"], ["a2", "db"], ["a3", "db"]], "lit": ["lb", "db"], "kicker": "Spread the work; the shared store is next" } }
+    }
+  ]
+}

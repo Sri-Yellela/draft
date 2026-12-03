@@ -1,0 +1,133 @@
+{
+  "course": "operational-excellence",
+  "lesson": "canaries-and-rollbacks",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/dashboards", "operational-excellence/alerts-that-matter"],
+  "steps": [
+    {
+      "title": "A new recipe for the whole class",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a dashboard shows whether people are OK. Most of the time, trouble starts right after somebody changes something.",
+        "Imagine you change the cookie recipe and bake for the whole class party. Thirty children eat them, and all thirty get a tummy ache."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "old recipe: sick", "value": 0 }, { "label": "new recipe: sick", "value": 30 }], "lit": ["new recipe: sick"], "kicker": "Everyone ate the change at once" } }
+    },
+    {
+      "title": "Let one table taste first",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A safer plan: give the new cookies to one small table. Every other table gets the old cookies, at the same time.",
+        "Then watch both. If the new table is as happy as the rest, the recipe is probably fine. If they frown, only one table had a bad snack."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tray", "label": "cookie tray", "col": 0, "row": 1 }, { "id": "old", "label": "old cookies · 29 kids", "col": 3, "row": 0 }, { "id": "new", "label": "new cookies · 1 table", "col": 3, "row": 2 }], "edges": [["tray", "old", "most"], ["tray", "new", "a few"]], "lit": ["new"], "kicker": "Try it on a few first" } }
+    },
+    {
+      "title": "Widen step by step",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If the first table is happy, give the new cookies to three tables. Then half the class. Then everyone.",
+        "At each step you stop and look before going wider. A problem that only shows up in big groups still gets caught early."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1 table", "watch", "3 tables", "watch", "half", "watch", "everyone"], "lit": [0, 1], "kicker": "Each step waits for a look" } }
+    },
+    {
+      "title": "Put the old recipe back first",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If the tasting table frowns, do not stand there working out which ingredient went wrong. Switch back to the old cookies right away.",
+        "You can puzzle out the cause later, while everyone is eating happily. That only works if you kept the old recipe."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "puzzle it out first", "value": 60 }, { "label": "switch back, then puzzle", "value": 5 }], "lit": ["switch back, then puzzle"], "kicker": "Minutes of unhappy children" } }
+    },
+    {
+      "title": "Change one thing at a time",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Suppose you changed fourteen things in the recipe at once: sugar, flour, oven heat and more. The cookies taste odd. Which change did it?",
+        "Change one thing per batch, and the bad change is obvious. Saving up many changes feels careful, but it makes trouble harder to find."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "14 changes", "value": 14 }, { "label": "1 change", "value": 1 }], "lit": ["1 change"], "kicker": "Suspects when something goes wrong" } }
+    },
+    {
+      "title": "The canary release",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The tasting table is a canary release. The name comes from coal miners, who carried canaries underground because the birds sickened from bad air before people did; British mines used them until 1986.",
+        "A load balancer sends about 1 % of traffic to the new version (the canary) and the rest to the old one (the baseline). Both see the same traffic at the same time, so a difference in error rate or latency is the change's own effect: a controlled experiment. Kubernetes rollouts, continuous-delivery pipelines and mobile staged releases all do this; Apple's phased release spreads an app update over seven days."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lb", "label": "load balancer", "col": 0, "row": 1 }, { "id": "old", "label": "old version · 99 %", "col": 3, "row": 0 }, { "id": "new", "label": "new version · 1 %", "col": 3, "row": 2 }], "edges": [["lb", "old", "99 %"], ["lb", "new", "1 %"]], "lit": ["new"], "kicker": "A canary beside its baseline" } },
+      "code": { "lines": ["deploy to 1 % → watch 10 min", "→ 10 % → watch → 50 % → 100 %", "any SLO breach: roll back automatically", "compare canary vs baseline, same time, same traffic"], "lit": [1, 4] }
+    },
+    {
+      "title": "Rollback is the first move",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Switching back to the old cookies is a rollback: redeploying the last good version. When a canary looks wrong, roll back first and investigate after, because restoring service beats finding the cause. Pipelines can do it automatically when the canary breaches an SLO.",
+        "Keeping the old recipe means every change must be undoable. Database migrations add before they remove (the expand-and-contract pattern), so the old code still runs against the new schema. New paths sit behind feature flags."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["migration 1: add new column", "deploy code that writes both", "migration 2: drop old column, later"], "lit": [0, 1], "kicker": "Add before you remove, so rollback still works" } },
+      "code": { "lines": ["migration 1: add the new column (old code ignores it)", "deploy code that writes both", "migration 2: remove the old column — later"], "lit": [1, 2] }
+    },
+    {
+      "title": "Small, frequent deploys",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A release with 14 changes that fails tells you almost nothing about which one did it. Small, frequent deploys make the bad change obvious and the rollback cheap.",
+        "The DORA research, published in the book 'Accelerate' (2018) by Nicole Forsgren, Jez Humble and Gene Kim, found that teams who deploy more often also have lower change-failure rates and recover faster. Batching feels safer and is the opposite."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "big", "label": "1 deploy · 14 changes", "col": 0, "row": 0 }, { "id": "q", "label": "which one broke it?", "col": 3, "row": 0 }, { "id": "small", "label": "14 deploys · 1 each", "col": 0, "row": 2 }, { "id": "a", "label": "the one that broke", "col": 3, "row": 2 }], "edges": [["big", "q"], ["small", "a"]], "lit": ["small", "a"], "kicker": "Deploy often, deploy small" } },
+      "code": { "lines": ["deploy often, deploy small"], "lit": [1] }
+    },
+    {
+      "title": "Blast radius in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take the Friday deploy: checkout errors jump from 0.1 % to 6 %. Count the extra failures if everyone gets it for an hour, against a 1 % canary for ten minutes.",
+        "The shop's traffic is an example figure; the ratio is what matters."
+      ],
+      "math": { "lines": ["Example: 2,000 checkouts a minute", "Extra failure rate: 6 % − 0.1 % = 5.9 %", "Everyone, 60 min: 2,000 × 60 = 120,000 checkouts", "120,000 × 0.059 = 7,080 extra failed checkouts", "Canary 1 %, 10 min: 20 × 10 = 200 checkouts", "200 × 0.059 = 11.8 ≈ 12 extra failed checkouts", "7,080 ÷ 11.8 = 600 times less harm"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "everyone, 1 h", "value": 7080 }, { "label": "1 % canary, 10 min", "value": 12 }], "lit": ["1 % canary, 10 min"], "kicker": "Extra failed checkouts" } }
+    },
+    {
+      "title": "Can a bad build slip past the canary?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A simple model: the canary is caught if it shows at least one extra failure. If each request fails with chance f, the chance that n requests all succeed is (1 − f)ⁿ.",
+        "A loud bug is caught at once. A quiet one that fails 0.5 % of the time needs a bigger sample, so a longer watch."
+      ],
+      "math": { "lines": ["Canary sample: 20 a minute × 10 min = 200 requests", "Loud bug, f = 6 %: 0.94²⁰⁰ ≈ 0.000004 → slips past almost never", "Quiet bug, f = 0.5 %: 0.995²⁰⁰ ≈ 0.367 → slips past 37 % of the time", "To get slip chance ≤ 5 %: 0.995ⁿ ≤ 0.05", "n ≥ ln 0.05 ÷ ln 0.995 = −2.996 ÷ −0.00501 ≈ 598 requests", "At 20 a minute: 598 ÷ 20 ≈ 30 minutes of watching"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "200 req: slip %", "value": 37 }, { "label": "598 req: slip %", "value": 5 }], "lit": ["598 req: slip %"], "kicker": "A quiet 0.5 % bug: bigger sample, smaller slip" } }
+    },
+    {
+      "title": "Roll back first, in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Same example shop, same bad build at full traffic. Compare debugging it live for an hour with rolling back in five minutes and debugging after."
+      ],
+      "math": { "lines": ["Extra failures a minute: 2,000 × 0.059 = 118", "Debug live, 60 min: 118 × 60 = 7,080", "Roll back in 5 min: 118 × 5 = 590", "7,080 ÷ 590 = 12 times less harm", "Roll back the 1 % canary instead: 20 × 0.059 = 1.18 a minute"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "debug live 60 min", "value": 7080 }, { "label": "roll back in 5 min", "value": 590 }], "lit": ["roll back in 5 min"], "kicker": "Extra failed checkouts" } }
+    },
+    {
+      "title": "Canaries and rollbacks, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Most outages start with a change, so treat every change like a new cookie recipe. A canary release gives it to about 1 % of traffic beside a baseline, compares them on the dashboard, and widens 1 % → 10 % → 50 % → 100 %. When the canary looks wrong, roll back first and investigate later, which needs undoable changes: add-before-remove migrations, small and frequent deploys. A bad change then hurts a few people for minutes, not everyone for an hour.",
+        "A canary still needs a new deploy to change who sees what. Next: feature flags, a switch inside the code that turns a change on or off with no deploy at all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "canary 1 %", "col": 0, "row": 1 }, { "id": "w", "label": "watch vs baseline", "col": 1, "row": 1 }, { "id": "r", "label": "widen or roll back", "col": 2, "row": 1 }, { "id": "n", "label": "next: feature flags", "col": 4, "row": 1 }], "edges": [["c", "w"], ["w", "r"], ["r", "n", "no deploy"]], "lit": ["r", "n"], "kicker": "Small blast radius, fast undo" } }
+    }
+  ]
+}

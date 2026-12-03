@@ -1,0 +1,134 @@
+{
+  "course": "operational-excellence",
+  "lesson": "alerts-that-matter",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/slos", "distributed-systems-basics/detecting-failure"],
+  "steps": [
+    {
+      "title": "The alarm that beeps at toast",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a service makes a promise, like 'it works 999 times out of 1,000'. Now we need something that tells us when that promise breaks.",
+        "Think of a smoke alarm that beeps every time someone makes toast. After a week, the family pulls the battery out. Then the real fire comes, and nobody hears it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["toast", "toast", "steam", "toast", "FIRE"], "lit": [4], "kicker": "The real alarm, lost in the noise" } }
+    },
+    {
+      "title": "Ring when someone is hurt",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A good alarm asks one question: is somebody being hurt right now? A warm oven is not a fire. A room full of smoke is.",
+        "For a website, being hurt means people see errors or wait too long. A busy computer inside is only a possible reason, not the harm itself."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "oven", "label": "oven is warm", "col": 0, "row": 0 }, { "id": "busy", "label": "computer is busy", "col": 0, "row": 2 }, { "id": "smoke", "label": "room full of smoke", "col": 2, "row": 1 }, { "id": "ring", "label": "ring the alarm", "col": 4, "row": 1 }], "edges": [["oven", "smoke", "maybe"], ["busy", "smoke", "maybe"], ["smoke", "ring", "yes"]], "lit": ["smoke", "ring"], "kicker": "Ring for the harm, not every possible reason" } }
+    },
+    {
+      "title": "One puff is not a fire",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "One puff of smoke from a candle blows away in a second. Smoke that keeps coming for five minutes is real trouble.",
+        "So a good alarm waits a little. It rings only when the harm is big enough and has lasted long enough."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["puff", "clear", "clear", "smoke", "smoke", "smoke", "smoke", "smoke"], "lit": [3, 4, 5, 6, 7], "kicker": "Five minutes of smoke, then ring" } }
+    },
+    {
+      "title": "How fast the jar is emptying",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a jar of mistakes you are allowed to make this month. Every error takes one marble out of the jar.",
+        "If the jar will be empty by tonight, wake someone up now. If it will last three more weeks, leave a note for the morning."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start of month", "value": 100 }, { "label": "slow drip", "value": 92 }, { "label": "fast drain", "value": 40 }], "lit": ["fast drain"], "kicker": "Marbles left in the jar" } }
+    },
+    {
+      "title": "Every alarm says what to do",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "An alarm that wakes you but gives no clue is only half an alarm. Who should get up, and what should they do first?",
+        "So each alarm comes with a name and a short card of steps. If nobody can do anything about it, it should not wake anyone."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["is someone hurt?", "is it urgent?", "who gets up?", "the step card"], "lit": [0, 1, 2, 3], "kicker": "Four checks before an alarm may wake you" } }
+    },
+    {
+      "title": "Alerting: symptoms, not causes",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The alarm is an alert, and waking a person is a page, sent to the on-call engineer's phone by tools such as PagerDuty. Google's Site Reliability Engineering book (2016) says to page on symptoms users feel: latency, errors, traffic and saturation are its 'four golden signals'.",
+        "'Error rate above 2 % for 5 minutes' is a symptom with a duration, the waiting from step 3; Prometheus alert rules write that wait as a 'for' clause. 'CPU at 85 %' is a cause. It can sit there harmlessly all day, so it belongs on a dashboard, not on a pager."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["error rate 0.3 %", "0.4 %", "5.1 % for 5 min"], "lit": [2], "kicker": "Page on the symptom" } },
+      "code": { "lines": ["alert when users are hurt: error rate > 2 % for 5 min", "not when a cause twitches: CPU 85 %", "burn rate: errors eating the SLO budget too fast", "every page: who acts, and the runbook link"], "lit": [1, 2] }
+    },
+    {
+      "title": "Burn rate: alerting on the error budget",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The jar of marbles is the error budget from the SLO lesson: with a 99.9 % target, 0.1 % of requests may fail in the window. Burn rate is how fast you spend it: the error rate you see divided by the error rate you are allowed. A burn rate of 1 empties the budget exactly at the end of the window.",
+        "Google's SRE Workbook (2018) suggests, for a 30-day window, paging when the burn rate is 14.4 over an hour or 6 over six hours, and opening a ticket when it is 1 over three days. Each long window is paired with a short one, such as 5 minutes beside the hour, so the alert stops soon after the problem does."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 h window", "value": 14.4 }, { "label": "6 h window", "value": 6 }, { "label": "3 d window", "value": 1 }], "lit": ["1 h window", "6 h window"], "kicker": "Burn-rate thresholds: page, page, ticket" } },
+      "code": { "lines": ["alert when users are hurt: error rate > 2 % for 5 min", "not when a cause twitches: CPU 85 %", "burn rate: errors eating the SLO budget too fast", "every page: who acts, and the runbook link"], "lit": [3] }
+    },
+    {
+      "title": "Actionable, urgent, with a runbook",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The step card is a runbook: a short page linked from the alert that says what to check and how to stop the harm. The name on the alarm comes from an escalation policy, which says who is paged first and who is paged next if nobody answers.",
+        "The test is signal-to-noise. A page is worth sending only if it is both actionable and urgent; anything slow or harmless becomes a ticket for working hours. Pages that wake people for nothing teach them to ignore pages, exactly like the family with the smoke alarm."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "alert fires", "col": 0, "row": 1 }, { "id": "q", "label": "actionable + urgent?", "col": 2, "row": 1 }, { "id": "p", "label": "page + runbook", "col": 4, "row": 0 }, { "id": "t", "label": "ticket for morning", "col": 4, "row": 2 }], "edges": [["a", "q"], ["q", "p", "yes"], ["q", "t", "no"]], "lit": ["q>p"], "kicker": "Only actionable, urgent alerts page" } },
+      "code": { "lines": ["alert when users are hurt: error rate > 2 % for 5 min", "not when a cause twitches: CPU 85 %", "burn rate: errors eating the SLO budget too fast", "every page: who acts, and the runbook link"], "lit": [4] }
+    },
+    {
+      "title": "Alert precision: how many pages were real",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Precision counts how often a page was worth it: true pages divided by all pages. Count one month of pages for a team, before and after deleting the cause-based alerts.",
+        "Fewer pages did not mean fewer real problems caught. Every real problem still paged; the noise went away."
+      ],
+      "math": { "lines": ["precision = true pages ÷ all pages", "Example month before: 40 pages, 6 were real problems", "6 ÷ 40 = 0.15 = 15 % (34 pages were noise)", "Example month after: 8 pages, the same 6 real", "6 ÷ 8 = 0.75 = 75 %", "Noise pages: 34 → 2, that is 34 ÷ 2 = 17 times fewer"] },
+      "scene": { "primitive": "grid", "state": { "rows": [["", "pages", "real", "noise", "prec"], ["before", "40", "6", "34", "15 %"], ["after", "8", "6", "2", "75 %"]], "lit": [[2, 4]], "kicker": "Same real problems, far less noise" } }
+    },
+    {
+      "title": "Burn-rate arithmetic",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With a 99.9 % SLO over 30 days, the allowed error rate is 0.1 %. Divide the error rate you see by 0.1 % to get the burn rate, then work out how long the budget lasts.",
+        "That is where the 14.4 comes from: it is the burn rate that spends 2 % of a month's budget in a single hour."
+      ],
+      "math": { "lines": ["burn rate = observed error rate ÷ (1 − SLO) = observed ÷ 0.1 %", "30 days = 30 × 24 = 720 hours", "Error rate 1.44 %: 1.44 ÷ 0.1 = burn rate 14.4", "Budget lasts 720 ÷ 14.4 = 50 hours → page", "In one hour it spends 14.4 ÷ 720 = 0.02 = 2 % of the budget", "Error rate 0.2 %: 0.2 ÷ 0.1 = burn rate 2", "Budget lasts 720 ÷ 2 = 360 hours = 15 days → ticket"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "burn 1", "value": 720 }, { "label": "burn 2", "value": 360 }, { "label": "burn 14.4", "value": 50 }], "lit": ["burn 14.4"], "kicker": "Hours until the 30-day budget is gone" } }
+    },
+    {
+      "title": "Why one error never pages",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count requests to see what the threshold really means. Say the service handles 1,000 requests a minute (an example figure).",
+        "One failed request is a tiny rate. The rule fires only when many requests fail, minute after minute."
+      ],
+      "math": { "lines": ["Example: 1,000 requests a minute", "1 failure in a minute: 1 ÷ 1,000 = 0.1 %, far under 2 %", "Threshold: 2 % of 1,000 = 20 failures every minute", "For 5 minutes: 20 × 5 = 100 failures at least", "The 5.1 % case: 1,000 × 0.051 = 51 a minute", "51 × 5 = 255 failed requests before the page"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one blip", "value": 1 }, { "label": "threshold 5 min", "value": 100 }, { "label": "real outage 5 min", "value": 255 }], "lit": ["real outage 5 min"], "kicker": "Failed requests in five minutes" } }
+    },
+    {
+      "title": "Alerts that matter, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A good alert is a smoke alarm that ignores toast. It pages on symptoms users feel, not causes like CPU, and waits a few minutes so one puff never rings. It ties loudness to the error budget's burn rate: page when the jar empties in hours, ticket when it lasts weeks. Every page is actionable, urgent and carries a runbook, so precision stays high and people keep trusting the pager.",
+        "Once an alert fires, the on-call engineer has to see what is wrong. Next: a dashboard per question, the screen that answers 'are users hurt, and why?'"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "symptom users feel", "col": 0, "row": 1 }, { "id": "b", "label": "fast burn rate", "col": 1, "row": 1 }, { "id": "p", "label": "page + runbook", "col": 2, "row": 1 }, { "id": "d", "label": "next: dashboards", "col": 4, "row": 1 }], "edges": [["s", "b"], ["b", "p"], ["p", "d", "look"]], "lit": ["p", "d"], "kicker": "Few, real, actionable pages" } }
+    }
+  ]
+}

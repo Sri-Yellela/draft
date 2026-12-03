@@ -1,0 +1,113 @@
+{
+  "course": "system-design",
+  "lesson": "databases-and-indexes",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/binary-search", "data-structures-and-algorithms/keeping-a-tree-balanced", "system-design/numbers-worth-knowing"],
+  "steps": [
+    {
+      "title": "A huge book with no index",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a sorted list lets you jump to the middle and halve the search. Now picture a giant cookbook with a thousand pages.",
+        "You want every recipe that uses eggs. With no help, you must turn every single page and look. That takes all afternoon."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["p1 soup", "p2 eggs", "p3 cake", "p4 rice", "…", "p9 eggs", "…"], "lit": [], "kicker": "Turn every page to find the eggs" } }
+    },
+    {
+      "title": "The list at the back",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Most big books have an index at the back. It lists words in alphabet order, and next to each word, the page numbers.",
+        "You flip to E, find eggs, and read off pages 2 and 9. You only open the two pages you need."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["cake → p3", "eggs → p2", "eggs → p9", "rice → p4", "soup → p1"], "lit": [1, 2], "kicker": "Sorted words, each pointing to pages" } }
+    },
+    {
+      "title": "Why alphabet order matters",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Because the index is sorted, you never read it top to bottom. You open it near the middle and see whether eggs comes before or after.",
+        "Each look throws away half of what is left. Even a list of a million words is found in about twenty looks."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["apple", "bread", "cake", "eggs", "milk", "rice", "soup"], "lit": [3], "kicker": "Open the middle: eggs is right here" } }
+    },
+    {
+      "title": "The index costs something",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Every time a new recipe is added, someone must also update the index. That makes adding a recipe slower.",
+        "The index also uses up paper. So a book indexes the words people look up, not every single word on every page."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "new recipe", "col": 0, "row": 1 }, { "id": "pages", "label": "the pages", "col": 2, "row": 0 }, { "id": "idx", "label": "the index", "col": 2, "row": 2 }], "edges": [["new", "pages", "write 1"], ["new", "idx", "write 2"]], "lit": ["idx"], "kicker": "Adding means writing twice" } }
+    },
+    {
+      "title": "The real names: tables, scans and indexes",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The cookbook is a database table, and each recipe is a row. Asking for every row where a column has some value is a query, written in SQL. Reading every row to answer it is a full table scan.",
+        "The index at the back is a database index: a sorted copy of one column, each entry holding the value and a pointer to its row. An orders table of 50 million rows answers \"customer 42's orders\" by scanning in seconds, but by its index in well under a millisecond."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["c7 → o1", "c9 → o3", "c42 → o2", "c42 → o9", "c51 → …"], "lit": [2, 3], "kicker": "Index on customer: sorted, pointing to rows" } },
+      "code": { "lines": ["SELECT * FROM orders WHERE customer = 42", "without an index: read every row", "CREATE INDEX ON orders(customer)", "with it: walk a sorted tree to 42's rows"], "lit": [1, 2] }
+    },
+    {
+      "title": "B-trees: wide, shallow and balanced",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Disks and SSDs are read in fixed blocks called pages: 8 KB in PostgreSQL, 16 KB in MySQL's InnoDB. So the index is not a list but a B-tree, a balanced tree whose every node fills one page and holds hundreds of sorted keys.",
+        "Rudolf Bayer and Edward McCreight described the B-tree in 1970 at Boeing. Because each node has hundreds of children, a tree over millions of rows is only three or four levels deep, and a look-up reads one page per level."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "root: 1 page", "col": 2, "row": 0 }, { "id": "m1", "label": "inner page", "col": 1, "row": 1 }, { "id": "m2", "label": "inner page: 42?", "col": 3, "row": 1 }, { "id": "leaf", "label": "leaf: c42 → o2, o9", "col": 3, "row": 2 }, { "id": "row", "label": "row o2", "col": 3, "row": 3, "kind": "store" }], "edges": [["root", "m1"], ["root", "m2"], ["m2", "leaf"], ["leaf", "row", "pointer"]], "lit": ["root", "m2", "leaf", "root>m2", "m2>leaf"], "kicker": "One page per level, then the row" } },
+      "code": { "lines": ["SELECT * FROM orders WHERE customer = 42", "without an index: read every row", "CREATE INDEX ON orders(customer)", "with it: walk a sorted tree to 42's rows"], "lit": [3, 4] }
+    },
+    {
+      "title": "Other index shapes, and the query plan",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every relational database uses B-trees. Search engines use inverted indexes, which map each word to the list of documents that contain it, just like the cookbook. Many key-value stores use LSM trees, which batch writes in memory and merge sorted files on disk.",
+        "An index is only useful if the database chooses it. Asking for the query plan (EXPLAIN in PostgreSQL and MySQL) shows whether it does an index scan or a full scan."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["shape", "used by", "good at"], ["B-tree", "SQL", "range"], ["invert", "search", "words"], ["LSM", "KV", "writes"]], "lit": [[1, 0]], "kicker": "Three index shapes" } }
+    },
+    {
+      "title": "Scan or index: count the reads",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A scan reads the whole table. A B-tree reads one page per level. The row size, disk speed and keys per page below are example figures.",
+        "With about 500 keys per page, each level multiplies what the tree can hold by 500."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "full scan, ms", "value": 10000 }, { "label": "index, ms", "value": 0.4 }], "lit": ["index, ms"], "kicker": "10 seconds against 0.4 milliseconds" } },
+      "math": { "lines": ["scan: 50,000,000 rows × 100 bytes = 5,000,000,000 bytes = 5 GB", "at 500 MB per second: 5,000 MB ÷ 500 = 10 s", "B-tree levels: 500² = 250,000 < 50,000,000 ≤ 500³ = 125,000,000 → 3 levels", "reads = 3 index pages + 1 row page = 4", "at 0.1 ms per SSD read: 4 × 0.1 = 0.4 ms", "speed-up = 10,000 ms ÷ 0.4 ms = 25,000×", "compare a binary search: log₂ 50,000,000 ≈ 25.6 → 26 steps"] }
+    },
+    {
+      "title": "What the index costs",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "An index takes space and slows every write, because each insert must also update each index. Here the entry size and write rate are examples.",
+        "That is why you index the columns your queries filter and sort by, not everything."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 indexes", "value": 1000 }, { "label": "1 index", "value": 2000 }, { "label": "3 indexes", "value": 4000 }], "lit": ["3 indexes"], "kicker": "Page writes per second for 1,000 inserts per second" } },
+      "math": { "lines": ["space: 50,000,000 entries × 16 bytes = 800,000,000 bytes = 800 MB", "writes per insert = 1 (table) + 3 (indexes) = 4", "at 1,000 inserts per second: 1,000 × 4 = 4,000 writes per second", "with no index: 1,000 × 1 = 1,000 writes per second"] },
+      "callout": { "kicker": "THE CATCH", "text": "Indexes make reads cheap by making writes dearer. Index what you query, not everything." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A database index is the list at the back of the cookbook: a sorted copy of one column, each entry pointing to its row. Stored as a B-tree with hundreds of keys per page, it finds one customer among 50 million rows in about four page reads instead of a ten-second full table scan. The price is space and a slower write for every index you add.",
+        "Some things should not be rows at all: photos, videos and other big files. Next comes object storage and CDNs, which keep those files cheaply and serve them from near the user."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "query: customer 42", "col": 0, "row": 1 }, { "id": "idx", "label": "B-tree index", "col": 2, "row": 1 }, { "id": "t", "label": "orders table", "col": 4, "row": 1, "kind": "store" }, { "id": "f", "label": "photos: next lesson", "col": 4, "row": 3, "kind": "store" }], "edges": [["q", "idx", "3 pages"], ["idx", "t", "1 page"]], "lit": ["idx", "q>idx", "idx>t"], "kicker": "Find it in 4 reads, not 50 million" } }
+    }
+  ]
+}

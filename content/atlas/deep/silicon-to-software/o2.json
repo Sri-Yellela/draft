@@ -1,0 +1,148 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "o2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/o1", "silicon-to-software/s5", "silicon-to-software/d4"],
+  "steps": [
+    {
+      "title": "A cupboard of numbered drawers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the kitchen's shelf forgets everything when the power goes off, but the basement keeps it. Now look closely at the basement.",
+        "It is a giant cupboard of drawers, all the same size, numbered 0, 1, 2 and on. The drawers have no labels and no names.",
+        "Something must remember which drawers hold your drawing of a cat. That is the job of this lesson."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["#", "#", "#", "#", "#", "#", "#", "#", ".", ".", ".", "."], ["#", "#", ".", ".", "#", "#", "#", "#", ".", ".", ".", "."], ["#", ".", ".", ".", ".", ".", ".", ".", "#", "#", ".", "."], [".", ".", ".", ".", ".", ".", ".", ".", ".", ".", ".", "."]], "lit": [[0, 0], [0, 1], [0, 2]], "kicker": "Numbered drawers · # = in use" } }
+    },
+    {
+      "title": "An index card for each story",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "For every story you keep, there is one index card. It says how long the story is, who owns it, who may read it, and when it changed.",
+        "Most important, the card lists the drawers that hold the story's pages, in order: drawer 40, then 41, then 42. Strangely, the card does not hold the story's name."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "card", "label": "card 12", "col": 1, "row": 1 }, { "id": "d40", "label": "drawer 40", "col": 4, "row": 0, "kind": "store" }, { "id": "d41", "label": "drawer 41", "col": 4, "row": 1, "kind": "store" }, { "id": "d42", "label": "drawer 42", "col": 4, "row": 2, "kind": "store" }], "edges": [["card", "d40", "page 1"], ["card", "d41", "page 2"], ["card", "d42", "page 3"]], "lit": ["card"], "kicker": "The card points to the drawers" } }
+    },
+    {
+      "title": "Lists of names, and lists inside lists",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Names live on a separate list: cat drawing, card 12; shopping list, card 30. That list is itself kept in drawers, with its own card.",
+        "A list can name another list, so lists sit inside lists like boxes inside boxes. To find the cat, you open the top list, then home, then ana.",
+        "Two names on two lists can point at the same card. Then one story has two names."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "top list", "col": 0, "row": 1 }, { "id": "home", "label": "home", "col": 1, "row": 1 }, { "id": "ana", "label": "ana", "col": 2, "row": 1 }, { "id": "cat", "label": "card 12", "col": 3, "row": 1 }, { "id": "data", "label": "drawers", "col": 4, "row": 2, "kind": "store" }], "edges": [["root", "home"], ["home", "ana"], ["ana", "cat", "cat drawing"], ["cat", "data"]], "lit": ["root>home", "home>ana", "ana>cat"], "kicker": "One list at a time" } }
+    },
+    {
+      "title": "Write the plan first",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Saving a new story means changing several things: the drawers, the card, the name list and the chart of empty drawers.",
+        "If the lights go out halfway, they disagree. So first you write the whole plan in a notebook, then write DONE under it, and only then make the changes.",
+        "After a blackout, you read the notebook. A plan with DONE gets finished; a plan without DONE is thrown away."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["drawers", "card", "name list", "empty chart", "DONE"], "lit": [4], "kicker": "The notebook · DONE makes it count" } }
+    },
+    {
+      "title": "The outbox tray",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "When you hand the clerk a page to file, she drops it in an outbox tray and says thanks right away. She carries the tray to the cupboard later.",
+        "If the lights go out before that trip, the page in the tray is lost. For something precious, you ask her to wait until it is truly in the drawer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "tray", "label": "outbox tray", "col": 2, "row": 1 }, { "id": "cup", "label": "cupboard", "col": 4, "row": 1, "kind": "store" }], "edges": [["you", "tray", "thanks!"], ["tray", "cup", "later"]], "lit": ["tray"], "kicker": "Accepted is not yet filed" } }
+    },
+    {
+      "title": "Blocks and the file system",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The drawers are blocks. To the hardware, a disk or SSD is millions of numbered blocks, often 4 KB each, with no idea of names or folders. The chart of empty drawers is the free-space map, often a bitmap with one bit per block.",
+        "A file system is the bookkeeping that turns blocks into files and folders, and keeps that bookkeeping correct even if the power dies halfway through a save. Common ones are ext4 on Linux, NTFS on Windows and APFS on Apple devices."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1", "1", "1", "1", "1", "1", "0", "0", "0", "0"], ["1", "1", "0", "0", "1", "1", "1", "1", "0", "0", "0", "0"]], "lit": [[1, 2], [1, 3]], "kicker": "Free-space bitmap · 0 = free block" } }
+    },
+    {
+      "title": "Inodes, directories and paths",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The index card is an inode. In Unix-style file systems (Unix began at Bell Labs around 1969–1971), each file has one: a small record of size, owner, permissions, timestamps and the list of blocks holding its data. The inode does not hold the name.",
+        "A list of names is a directory: a file whose content is name → inode number pairs. Two entries pointing at one inode are hard links. To open /home/ana/cat.jpg the system reads the root directory to find home's inode, reads home to find ana, reads ana to find cat.jpg, then reads that inode to learn which blocks to load. The kernel keeps recent lookups in memory, so repeated paths are fast."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "dir", "label": "dir: ana", "col": 0, "row": 1 }, { "id": "ino", "label": "inode 12", "col": 2, "row": 1 }, { "id": "b40", "label": "block 40", "col": 4, "row": 0, "kind": "store" }, { "id": "b41", "label": "block 41", "col": 4, "row": 1, "kind": "store" }, { "id": "b42", "label": "block 42", "col": 4, "row": 2, "kind": "store" }], "edges": [["dir", "ino", "cat.jpg"], ["ino", "b40"], ["ino", "b41"], ["ino", "b42"]], "lit": ["ino"], "kicker": "A name points to an inode; the inode points to blocks" } },
+      "code": { "lines": ["1. path /home/ana/cat.jpg: start at the root directory", "2. each directory maps a name → an inode number", "3. the inode holds size, owner, permissions, block list"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Journaling",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The plan notebook is a journal. A crash between the separate writes (data, inode, directory, free map) can leave them disagreeing, for example a block marked used that no file owns.",
+        "A journaling file system first writes a note of the whole change to a journal area, then a commit mark (the DONE), then makes the real changes. After a crash it replays committed notes and ignores half-written ones, so the change happens fully or not at all. Linux gained this with ext3 in 2001; ext4's default mode journals the bookkeeping (metadata) and writes file data before the commit."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["data", "inode", "directory", "free map", "commit"], "lit": [4], "kicker": "The journal · the commit mark makes it count" } },
+      "code": { "lines": ["4. journal: write the planned change, then a commit mark", "5. apply the change to the real blocks", "after a crash: replay committed entries, drop the rest"], "lit": [1, 3] }
+    },
+    {
+      "title": "The page cache and fsync",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The outbox tray is the page cache. When a program calls write(), the operating system usually copies the data into memory and returns at once; Linux writes such dirty pages to disk later, typically within about 30 seconds. A power cut in between loses them.",
+        "A program that must not lose data calls fsync(), which waits until the disk confirms the data is stored. Databases do this before telling you a transaction is saved."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "app", "label": "program", "col": 0, "row": 1 }, { "id": "cache", "label": "page cache (RAM)", "col": 2, "row": 1 }, { "id": "disk", "label": "disk", "col": 4, "row": 1, "kind": "store" }], "edges": [["app", "cache", "write()"], ["cache", "disk", "later, or fsync"]], "lit": ["cache"], "kicker": "Fast write, delayed safety" } },
+      "code": { "lines": ["write(fd, data)   // returns once the kernel has it", "fsync(fd)         // returns once the disk has it"], "lit": [2] },
+      "callout": { "kicker": "THE CATCH", "text": "A successful write() only means the kernel has the data. Until it is flushed to disk, a crash can still lose it." }
+    },
+    {
+      "title": "How many blocks does a file use?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A file always takes whole blocks, so divide its size by the block size and round up.",
+        "A 10 MiB photo fills 2,560 blocks exactly. A 5,000-byte note needs 2 blocks, and the second is mostly empty."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "note: bytes used", "value": 5000 }, { "label": "note: bytes taken", "value": 8192 }], "lit": ["note: bytes taken"], "kicker": "Rounded up to whole 4 KB blocks" } },
+      "math": { "lines": ["blocks = ⌈ size ÷ 4,096 ⌉", "10 MiB = 10 × 1,048,576 = 10,485,760 bytes", "10,485,760 ÷ 4,096 = 2,560 blocks", "5,000 ÷ 4,096 ≈ 1.22 → 2 blocks = 8,192 bytes", "unused = 8,192 − 5,000 = 3,192 bytes"] }
+    },
+    {
+      "title": "How far an inode can reach",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The classic ext2 / ext3 inode lists 12 blocks directly. For more, it points to a block that is itself full of block numbers (single indirect), and then to a block of such blocks (double indirect).",
+        "With 4 KB blocks and 4-byte block numbers, one block holds 1,024 numbers. ext4 instead records runs of blocks (extents), which is shorter for big files."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "12 direct (KB)", "value": 48 }, { "label": "single indirect (KB)", "value": 4096 }, { "label": "double indirect (MB)", "value": 4096 }], "lit": ["double indirect (MB)"], "kicker": "Each level multiplies by 1,024" } },
+      "math": { "lines": ["numbers per block = 4,096 ÷ 4 = 1,024", "direct: 12 × 4 KB = 48 KB", "single indirect: 1,024 × 4 KB = 4,096 KB = 4 MB", "double indirect: 1,024 × 1,024 × 4 KB = 4,194,304 KB = 4 GB"] }
+    },
+    {
+      "title": "The free map and the risk window",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "One bit per block keeps the free-space map small, even on a big disk.",
+        "The risk of the outbox tray can be counted too: data written but not yet flushed is what a power cut can take."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "unflushed after 1 s (MB)", "value": 2 }, { "label": "after 10 s (MB)", "value": 20 }, { "label": "after 30 s (MB)", "value": 60 }], "lit": ["after 30 s (MB)"], "kicker": "At 2 MB/s, what a power cut could lose" } },
+      "math": { "lines": ["1 TB disk = 1,000,000,000,000 bytes", "blocks = 10¹² ÷ 4,096 = 244,140,625", "bitmap = 244,140,625 bits ÷ 8 ≈ 30,517,578 bytes ≈ 30.5 MB", "writing 2 MB/s, flushed up to 30 s later:", "at risk ≤ 2 MB/s × 30 s = 60 MB  (0 after fsync)"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A disk is numbered drawers called blocks. Each file has an index card, its inode, listing its size, owner and blocks; directories are lists mapping names to inode numbers, nested from the root, and a path is followed one directory at a time. The plan notebook is the journal, which makes a multi-part change all-or-nothing, and the outbox tray is the page cache: data is only safe once fsync() has flushed it to disk.",
+        "Next you will meet the problem the cook dodged by doing one thing at a time: concurrency, where threads share data at once and need locks to avoid clashing."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "dir", "label": "directory: names", "col": 0, "row": 1 }, { "id": "ino", "label": "inode: the card", "col": 1, "row": 1 }, { "id": "blk", "label": "blocks", "col": 2, "row": 1, "kind": "store" }, { "id": "jr", "label": "journal", "col": 1, "row": 3 }, { "id": "fs", "label": "fsync: really saved", "col": 2, "row": 3 }, { "id": "next", "label": "next: concurrency", "col": 4, "row": 2 }], "edges": [["dir", "ino"], ["ino", "blk"], ["jr", "blk", "protects"], ["fs", "blk", "flushes"], ["blk", "next"]], "lit": ["next"], "kicker": "Names, inodes, blocks" } }
+    }
+  ]
+}

@@ -1,0 +1,123 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "the-outbox",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/idempotent-operations", "system-design/queues-and-async-work", "system-design/databases-and-indexes"],
+  "steps": [
+    {
+      "title": "Two jobs after every sale",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to make a repeated message harmless with a number. Now the opposite problem: a message that is never sent at all.",
+        "A baker sells a cake. She must do two things: write 'paid' in her order book, and phone the delivery van so it comes to collect the cake."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b", "label": "baker", "col": 0, "row": 1 }, { "id": "book", "label": "order book", "col": 2, "row": 0, "kind": "store" }, { "id": "van", "label": "delivery van", "col": 4, "row": 1 }], "edges": [["b", "book", "1. write 'paid'"], ["b", "van", "2. phone the van"]], "lit": ["b"], "kicker": "Two separate jobs" } }
+    },
+    {
+      "title": "Written down, never phoned",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "She writes 'paid' in the book. Then the shop's power cuts out before she can phone.",
+        "The book says the cake is paid for, but the van never hears about it. The customer waits for a cake that nobody is coming to fetch."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b", "label": "baker", "col": 0, "row": 1 }, { "id": "book", "label": "order book: paid", "col": 2, "row": 0, "kind": "store" }, { "id": "van", "label": "delivery van", "col": 4, "row": 1 }], "edges": [["b", "book", "saved"], ["b", "van", "power cut first"]], "lit": ["b>van"], "kicker": "Saved, but never announced" } }
+    },
+    {
+      "title": "The other order breaks too",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "What if she phones first and writes second? Then a power cut after the call leaves a van coming for a cake the book never marked as paid.",
+        "Whichever job goes first, a stop in the middle leaves the two out of step. Two separate jobs cannot be made to happen together."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["first", "crash", "left"], ["book", "→", "no van"], ["phone", "→", "unpaid"]], "lit": [[1, 2], [2, 2]], "kicker": "Either order can break" } }
+    },
+    {
+      "title": "One page, one stroke",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is the fix. On the same page as 'paid', she also writes a line in an 'outgoing calls' column: 'tell the van, cake 7'.",
+        "Both lines go on the page together, or the page is torn out and neither counts. So the book can never say paid without also saying 'call the van'."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["cake", "status", "call", "called"], ["5", "paid", "van", "yes"], ["6", "paid", "van", "yes"], ["7", "paid", "van", "no"]], "lit": [[3, 1], [3, 2]], "kicker": "The sale and the message, on one page" } }
+    },
+    {
+      "title": "A helper makes the calls",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A helper checks the 'outgoing calls' column every few minutes. For each line not yet ticked, he phones the van and then ticks it.",
+        "If he is interrupted after phoning but before ticking, he phones again later. The van sees cake 7 twice and, using the number, ignores the repeat."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "book", "label": "order book", "col": 2, "row": 0, "kind": "store" }, { "id": "h", "label": "helper", "col": 2, "row": 2 }, { "id": "van", "label": "van: skips repeats", "col": 4, "row": 2 }], "edges": [["h", "book", "read unticked"], ["h", "van", "phone"]], "lit": ["h", "h>van"], "kicker": "Phoned at least once, acted on once" } }
+    },
+    {
+      "title": "The real names: dual write and a transaction",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The baker's two jobs are the dual-write problem: a service updates its database and publishes an event to a message broker, two systems with no shared commit.",
+        "The fix is the transactional outbox. The 'outgoing calls' column is an outbox table in the same database, and the event row is inserted in the same transaction as the order update. Atomicity, the A in ACID, means both rows commit or neither does."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "order service", "col": 0, "row": 1 }, { "id": "db", "label": "orders + outbox", "col": 2, "row": 0, "kind": "store" }, { "id": "q", "label": "event bus", "col": 4, "row": 1 }], "edges": [["s", "db", "one transaction"]], "lit": ["db"], "kicker": "Two writes become one commit" } },
+      "code": { "lines": ["BEGIN", "  update order set status = 'paid'", "  insert into outbox (event 'order paid')", "COMMIT", "relay: read outbox → publish → mark sent"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "The relay and its repeats",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The helper is the relay. It either polls the outbox table for unsent rows, or uses change data capture: a tool such as Debezium reads the database's own change log (PostgreSQL's write-ahead log, MySQL's binlog) and publishes each new outbox row.",
+        "A relay crash between publishing and marking sent means the event is published again. Delivery is at-least-once, so consumers de-duplicate by event id, exactly as in the last lesson."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "order service", "col": 0, "row": 1 }, { "id": "db", "label": "orders + outbox", "col": 2, "row": 0, "kind": "store" }, { "id": "r", "label": "relay", "col": 2, "row": 2 }, { "id": "q", "label": "event bus", "col": 4, "row": 1 }, { "id": "c", "label": "shipping: dedup by id", "col": 4, "row": 3 }], "edges": [["r", "db", "read unsent"], ["r", "q", "publish"], ["q", "c"]], "lit": ["r", "r>q"], "kicker": "At-least-once out, once in effect" } },
+      "code": { "lines": ["BEGIN", "  update order set status = 'paid'", "  insert into outbox (event 'order paid')", "COMMIT", "relay: read outbox → publish → mark sent"], "lit": [5] }
+    },
+    {
+      "title": "Why not one commit across both?",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A distributed transaction, two-phase commit, could in principle commit the database and the broker together. But many brokers, Kafka among them, do not take part in it, and a stuck coordinator can leave both sides waiting.",
+        "The outbox swaps that for a single local transaction plus idempotent consumers. Microservices that must update their data and tell others (orders, payments, inventory) use it widely."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tpc", "label": "two-phase commit", "col": 0, "row": 0 }, { "id": "ob", "label": "outbox", "col": 0, "row": 2 }, { "id": "t1", "label": "DB + broker vote", "col": 3, "row": 0 }, { "id": "t2", "label": "one local commit", "col": 3, "row": 2 }], "edges": [["tpc", "t1", "needs both"], ["ob", "t2", "needs one"]], "lit": ["ob", "t2"], "kicker": "A local transaction replaces a distributed one" } }
+    },
+    {
+      "title": "Counting lost events",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count what the dual write costs. Take, as an example, 2,000,000 orders a day and a 1 in 100,000 chance of a crash between the commit and the publish.",
+        "With the outbox, the same crash leaves an unsent row that the relay publishes later. A crash in the relay instead gives a repeat, which consumers skip."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "lost/day: dual write", "value": 20 }, { "label": "lost/day: outbox", "value": 0 }], "lit": ["lost/day: dual write"], "kicker": "The outbox turns losses into repeats" } },
+      "math": { "lines": ["lost per day = 2,000,000 × (1 ÷ 100,000) = 20 events", "lost per year = 20 × 365 = 7,300 events", "with the outbox: lost = 0", "the same crash rate in the relay gives ≈ 20 repeats a day", "repeats are skipped by event id, so their effect = 0"] }
+    },
+    {
+      "title": "How late, how fast",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A polling relay adds a delay and has a ceiling. Take, as an example, a poll every 500 ms that reads at most 100 rows each time.",
+        "An event lands at a random moment between polls, so on average it waits half the gap."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "average need /s", "value": 23 }, { "label": "relay ceiling /s", "value": 200 }], "lit": ["relay ceiling /s"], "kicker": "Plenty of headroom in this example" } },
+      "math": { "lines": ["average wait = 500 ms ÷ 2 = 250 ms; worst case = 500 ms", "polls per second = 1,000 ms ÷ 500 ms = 2", "ceiling = 2 × 100 rows = 200 events per second", "need = 2,000,000 ÷ 86,400 s ≈ 23.1 events per second", "headroom = 200 ÷ 23.1 ≈ 8.7 ×"] }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The baker's two jobs are a dual write, and either order can break. The transactional outbox writes the event into an outbox table in the same database transaction as the change, so both commit or neither does. A relay (polling, or change data capture such as Debezium) publishes unsent rows and marks them sent; its at-least-once delivery is absorbed by consumers that de-duplicate by event id.",
+        "Next: service level objectives, the numbers that say whether a system like this is healthy before a customer tells you."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "order service", "col": 0, "row": 1 }, { "id": "db", "label": "orders + outbox", "col": 2, "row": 0, "kind": "store" }, { "id": "r", "label": "relay", "col": 2, "row": 2 }, { "id": "q", "label": "event bus", "col": 4, "row": 1 }], "edges": [["s", "db", "one transaction"], ["r", "db", "read unsent"], ["r", "q", "publish"]], "lit": ["db", "r"], "kicker": "Save and announce, never one without the other" } },
+      "code": { "lines": ["BEGIN", "  update order set status = 'paid'", "  insert into outbox (event 'order paid')", "COMMIT", "relay: read outbox → publish → mark sent"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

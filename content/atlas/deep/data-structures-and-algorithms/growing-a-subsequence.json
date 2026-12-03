@@ -1,0 +1,127 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "growing-a-subsequence",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/remember-smaller-answers", "data-structures-and-algorithms/binary-search"],
+  "steps": [
+    {
+      "title": "Cards that climb like stairs",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know two tricks: write down small answers so you never redo them, and find a spot in a sorted list by halving it. Now we use both at once.",
+        "Lay eight number cards in a row: 10, 9, 2, 5, 3, 7, 101, 18. Pick some cards, reading left to right, so each picked card is bigger than the last one.",
+        "You may skip cards, but you may not go backwards. What is the most cards you can pick? Think of it as the longest staircase that only goes up."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [10, 9, 2, 5, 3, 7, 101, 18], "lit": [2, 3, 5, 7], "kicker": "One staircase: 2, 5, 7, 18" } }
+    },
+    {
+      "title": "Trying every pick is too slow",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Each card is either picked or skipped. With eight cards that is already hundreds of different picks to test.",
+        "Add a few more cards and the number of picks doubles with every card. We need a smarter way to keep score as we walk along the row."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["cards", "picks"], ["1", "2"], ["2", "4"], ["3", "8"], ["8", "256"]], "lit": [[4, 1]], "kicker": "Every card doubles the picks" } }
+    },
+    {
+      "title": "One pile for each staircase height",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Walk the row once. Keep a little shelf of piles: pile 1 holds the lowest card that can end a one-step staircase, pile 2 a two-step one, and so on.",
+        "10 starts pile 1. Then 9 is lower, so it replaces 10 on top. Then 2 is lower still, so 2 goes on top of pile 1.",
+        "Then 5 is bigger than 2, so it starts pile 2. Then 3 fits under 5, so 3 replaces 5. Then 7 is bigger than everything, so it starts pile 3."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 7], "lit": [2], "kicker": "Piles after 10, 9, 2, 5, 3, 7" } }
+    },
+    {
+      "title": "Why low tops are good",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A lower top card leaves more room to climb later. A staircase ending at 3 can take a 4 next, but one ending at 5 cannot.",
+        "Next comes 101. It beats every top, so it starts pile 4. Last comes 18. It is too small for a new pile, but lower than 101, so it replaces 101.",
+        "We end with four piles, so the longest staircase has four cards. One such staircase is 2, 3, 7, 18."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 7, 18], "lit": [3], "kicker": "18 replaces 101: four piles" } }
+    },
+    {
+      "title": "The real names",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Cards picked in order with skips allowed form a subsequence. The staircase is a strictly increasing subsequence, and the puzzle is the longest increasing subsequence, or LIS.",
+        "The first fix is dynamic programming. For each card i, best[i] is the longest staircase that ends exactly at card i: 1 plus the best of all earlier, smaller cards.",
+        "That fills one box per card, but each box looks back at every earlier card, so it takes O(n²) steps."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["x", "10", "9", "2", "5", "3", "7", "101", "18"], ["best", "1", "1", "1", "2", "2", "3", "4", "4"]], "lit": [[1, 7], [1, 8]], "kicker": "best[i] = longest staircase ending at i" } },
+      "code": { "lines": ["lisSlow(xs):", "  for i in 0..n−1:", "    best[i] = 1 + max(best[j] for j < i if xs[j] < xs[i], else 0)", "  return max(best)"], "lit": [2, 3] }
+    },
+    {
+      "title": "The tails list and halving",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The shelf of piles is a list called tails. tails[k] is the smallest last value of any increasing subsequence of length k + 1 found so far.",
+        "The tails list is always sorted from low to high. So each new value finds its place, the first tail that is ≥ it, by binary search in O(log n) steps.",
+        "This is patience sorting, named after the card game: deal each card onto the leftmost pile whose top is not smaller. The number of piles is the LIS length."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 7, 101], "lit": [2, 3], "kicker": "Placing 18: look at 7, then 101" } },
+      "code": { "lines": ["lis(xs):", "  tails = []", "  for x in xs:", "    i = first position in tails with value ≥ x", "    tails[i] = x (or append)", "  return len(tails)"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "The tails are not the answer itself",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "tails gives the right length, but it is not always a real staircase. For 3, 4, 1 the tails end as [1, 4], yet 1 comes after 4 in the row.",
+        "To print a real longest subsequence, also store, for each card, which card came before it. Then walk those links back from the end."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 4], "lit": [0], "kicker": "tails for 3, 4, 1: length 2 is right, the list is not" } },
+      "callout": { "kicker": "THE CATCH", "text": "tails holds the best possible endings, mixed from different staircases. Its length is the answer; its contents need not be one subsequence." }
+    },
+    {
+      "title": "Tracing the slow table",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is the O(n²) table worked out for the eight scores. Each line looks back only at smaller, earlier values."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["x", "10", "9", "2", "5", "3", "7", "101", "18"], ["best", "1", "1", "1", "2", "2", "3", "4", "4"]], "lit": [[1, 5], [1, 6]], "kicker": "7 builds on 5 or 3" } },
+      "math": { "lines": ["best(10) = 1, best(9) = 1, best(2) = 1   (no smaller value before them)", "best(5) = 1 + best(2) = 2", "best(3) = 1 + best(2) = 2", "best(7) = 1 + max(best(2), best(5), best(3)) = 1 + 2 = 3", "best(101) = 1 + max(1, 1, 1, 2, 2, 3) = 1 + 3 = 4", "best(18) = 1 + max(best(10), best(9), best(2), best(5), best(3), best(7)) = 1 + 3 = 4", "answer = max(best) = 4"] }
+    },
+    {
+      "title": "Placing 18 by halving",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With tails = [2, 3, 7, 101], binary search finds where 18 goes in two looks, because log₂ 4 = 2."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 7, 18], "lit": [3], "kicker": "18 lands at position 3" } },
+      "math": { "lines": ["lo = 0, hi = 4", "mid = (0 + 4) ÷ 2 = 2: tails[2] = 7 < 18, so lo = 3", "mid = (3 + 4) ÷ 2 = 3 (rounded down): tails[3] = 101 ≥ 18, so hi = 3", "lo = hi = 3: tails[3] = 18", "length = 4"] }
+    },
+    {
+      "title": "How the three methods grow",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Trying every pick costs 2ⁿ, the table costs about n² ÷ 2 comparisons, and the tails list costs about n × log₂ n."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2ⁿ (n = 20)", "value": 1048576 }, { "label": "n²÷2 (n = 20)", "value": 200 }, { "label": "n log₂ n (n = 20)", "value": 86 }], "lit": ["n log₂ n (n = 20)"], "kicker": "Steps for 20 cards" } },
+      "math": { "lines": ["n = 8:  2⁸ = 256 picks;  8 × 7 ÷ 2 = 28 pairs;  8 × log₂ 8 = 8 × 3 = 24", "n = 20: 2²⁰ = 1,048,576;  20 × 19 ÷ 2 = 190 pairs;  20 × log₂ 20 ≈ 20 × 4.32 ≈ 86", "n = 1,000,000: n² ÷ 2 = 5 × 10¹¹ pairs", "n = 1,000,000: n × log₂ n ≈ 10⁶ × 20 = 2 × 10⁷ steps", "(5 × 10¹¹) ÷ (2 × 10⁷) = 25,000 times fewer steps"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A staircase of cards is an increasing subsequence. Keeping only the lowest top card for each height is the tails list; it stays sorted, so binary search places each card, and the longest increasing subsequence costs O(n log n).",
+        "It shows up in patience sorting, in diff tools, and in stacking boxes or envelopes inside each other. Next we compare two strings with one table: the longest common subsequence."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 7, 18], "lit": [0, 1, 2, 3], "kicker": "LIS length 4 in O(n log n)" } },
+      "code": { "lines": ["lis(xs):", "  tails = []", "  for x in xs:", "    i = first position in tails with value ≥ x", "    tails[i] = x (or append)", "  return len(tails)"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

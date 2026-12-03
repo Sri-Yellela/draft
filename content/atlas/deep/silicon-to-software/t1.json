@@ -1,0 +1,126 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "t1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s11", "silicon-to-software/ml3", "silicon-to-software/h2"],
+  "steps": [
+    {
+      "title": "From a guesser to a helper",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a transformer looks at all the words and guesses the next one. But a brand-new one guesses at random.",
+        "It becomes helpful in three stages, a bit like a child. First it reads a mountain of books. Then it gets lessons. Then a coach hands out gold stars."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "web", "label": "a mountain of text", "col": 0, "row": 1 }, { "id": "pre", "label": "1: read and guess", "col": 1, "row": 1 }, { "id": "ft", "label": "2: lessons", "col": 2, "row": 1 }, { "id": "rl", "label": "3: gold stars", "col": 3, "row": 1 }, { "id": "ast", "label": "a helper", "col": 4, "row": 1 }], "edges": [["web", "pre"], ["pre", "ft"], ["ft", "rl"], ["rl", "ast"]], "lit": ["ast"], "kicker": "Three stages of growing up" } }
+    },
+    {
+      "title": "Chopping text into bricks",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The model cannot read letters. First, text is chopped into bricks, like Lego. A common word such as \"the\" is one brick.",
+        "A rarer word is built from smaller bricks, so \"strawberry\" might become \"str\", \"aw\" and \"berry\". The model sees brick numbers, never letters. Ask it to count the r's and it struggles."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["str", "aw", "berry", " is", " red"], "lit": [0, 1, 2], "kicker": "One word, several bricks (an illustrative split)" } }
+    },
+    {
+      "title": "The fill-in-the-blank game",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Stage one is a giant game of fill in the blank. Cover the next brick, guess it, then peek. A wrong guess nudges the model a tiny bit.",
+        "Play it billions of times and it soaks up grammar, facts and patterns. But it only learns to carry on text, like finishing a sentence, not to answer you."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Paris", "value": 82 }, { "label": "Lyon", "value": 6 }, { "label": "the", "value": 5 }, { "label": "France", "value": 4 }, { "label": "other", "value": 3 }], "lit": ["Paris"], "kicker": "\"The capital of France is ___\": guesses (percent)" } }
+    },
+    {
+      "title": "Lessons, then gold stars",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Stage two is lessons. The model studies examples of a question followed by a good answer, so it learns to reply instead of ramble on.",
+        "Stage three is a coach. The model writes two answers, a person picks the better one, and it is nudged toward answers that win gold stars."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "a question", "col": 0, "row": 1 }, { "id": "a", "label": "answer A", "col": 1, "row": 0 }, { "id": "b", "label": "answer B", "col": 1, "row": 2 }, { "id": "h", "label": "person picks A", "col": 2, "row": 1 }, { "id": "s", "label": "gold star", "col": 3, "row": 1 }, { "id": "m", "label": "model nudged", "col": 4, "row": 1 }], "edges": [["q", "a"], ["q", "b"], ["a", "h"], ["b", "h"], ["h", "s"], ["s", "m"]], "lit": ["h", "s"], "kicker": "The better answer earns the star" } }
+    },
+    {
+      "title": "Sounding sure is not being right",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "The model learned to sound likely, not to check facts. When it does not know, it can still write a smooth, confident answer that is made up.",
+        "Picking each brick is like rolling a weighted die. You can turn a dial: low means always take the favourite, high means take more risks."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "favourite", "value": 67 }, { "label": "2nd", "value": 24 }, { "label": "3rd", "value": 9 }], "lit": ["2nd", "3rd"], "kicker": "A weighted die for the next brick (percent)" } }
+    },
+    {
+      "title": "Tokens, tokenizers and the context window",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The bricks are tokens and the chopper is a tokenizer. Many LLM tokenizers, GPT's among them, use byte-pair encoding (BPE), a compression trick from Philip Gage (1994) applied to language by Sennrich and colleagues (2016): start from characters and repeatedly merge the most frequent neighbouring pair. In English a token averages roughly three quarters of a word.",
+        "A large language model (LLM) is a transformer with billions of adjustable numbers, trained to predict the next token. It can only look at a fixed number of tokens at once, its context window: 2,048 for GPT-3 (2020), 4,096 for Llama 2 (2023), far more in later models."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "s t r a w …", "col": 0, "row": 1 }, { "id": "m1", "label": "merge: e + r → er", "col": 1, "row": 0 }, { "id": "m2", "label": "merge: b + er → ber", "col": 2, "row": 0 }, { "id": "t", "label": "str · aw · berry", "col": 3, "row": 1 }, { "id": "ids", "label": "token ids", "col": 4, "row": 1 }], "edges": [["c", "m1"], ["m1", "m2"], ["m2", "t"], ["t", "ids", "look up"]], "lit": ["t", "ids"], "kicker": "BPE: merge frequent pairs into tokens" } },
+      "code": { "lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [1] }
+    },
+    {
+      "title": "Pretraining, fine-tuning and RLHF",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The fill-in-the-blank game is pretraining: hundreds of billions to trillions of tokens (about 300 billion for GPT-3, 2 trillion for Llama 2), each wrong guess nudging the weights by gradient descent. The result is a base model, which continues text rather than follows instructions.",
+        "The lessons are fine-tuning on a much smaller set of example conversations. The gold stars are RLHF (reinforcement learning from human feedback): people compare answers, a separate reward model learns to predict their choices, and the LLM is adjusted by reinforcement learning to score higher. In OpenAI's InstructGPT paper (2022), people preferred answers from a 1.3-billion-parameter RLHF model over those of the 175-billion-parameter GPT-3."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "web", "label": "web text", "col": 0, "row": 1 }, { "id": "tok", "label": "tokenizer", "col": 1, "row": 1 }, { "id": "pre", "label": "pretraining", "col": 2, "row": 1 }, { "id": "base", "label": "base model", "col": 3, "row": 1 }, { "id": "ft", "label": "fine-tuning", "col": 3, "row": 3 }, { "id": "rl", "label": "RLHF", "col": 4, "row": 3 }, { "id": "ast", "label": "assistant", "col": 4, "row": 1 }], "edges": [["web", "tok"], ["tok", "pre", "token ids"], ["pre", "base"], ["base", "ft", "examples"], ["ft", "rl", "rankings"], ["rl", "ast"]], "lit": ["pre", "ft", "rl"], "kicker": "Three stages of training" } },
+      "code": { "lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "Hallucination, temperature and prompts",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A fluent, confident answer that is wrong is a hallucination. Nothing in next-token training rewards saying \"I don't know\", so a gap in knowledge can come out as an invention.",
+        "The dial is temperature: scores are divided by the temperature T before softmax, then a token is sampled. Low T almost always takes the top token; high T spreads the chances, giving more variety and more mistakes. How you word the prompt also shifts which continuation is likely, which is what prompt engineering works with."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "T=0.5 top", "value": 86.7 }, { "label": "T=1 top", "value": 66.5 }, { "label": "T=2 top", "value": 50.6 }], "lit": ["T=2 top"], "kicker": "The favourite's chance falls as T rises (percent)" } },
+      "code": { "lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "Plausible is not the same as true: the model is trained to produce likely-sounding text, not to check facts." }
+    },
+    {
+      "title": "Temperature by hand",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say three candidate tokens score 2, 1 and 0. Divide by T, raise e to each, and divide by the total.",
+        "At T = 0.5 the favourite gets 87 %; at T = 2 it gets only 51 %, and the long shot rises from 2 % to 19 %."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["T", "top", "2nd", "3rd"], ["0.5", "86.7%", "11.7%", "1.6%"], ["1", "66.5%", "24.5%", "9.0%"], ["2", "50.6%", "30.7%", "18.6%"]], "lit": [[3, 3]], "kicker": "softmax(scores ÷ T) for scores 2, 1, 0" } },
+      "math": { "lines": ["p_i = e^(s_i ÷ T) ÷ Σ e^(s_j ÷ T),  scores s = 2, 1, 0", "T = 1:   e² = 7.389, e¹ = 2.718, e⁰ = 1 → total 11.107 → 0.665, 0.245, 0.090", "T = 0.5: e⁴ = 54.598, e² = 7.389, e⁰ = 1 → total 62.987 → 0.867, 0.117, 0.016", "T = 2:   e¹ = 2.718, e^0.5 = 1.649, e⁰ = 1 → total 5.367 → 0.506, 0.307, 0.186", "check T = 2: 0.506 + 0.307 + 0.186 ≈ 1.000"] },
+      "code": { "lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [6] }
+    },
+    {
+      "title": "Counting tokens and words",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With about 0.75 words per token, a context window converts to words by multiplying. Llama 2's 4,096 tokens hold about 3,072 words.",
+        "The same rule sizes pretraining: GPT-3's 300 billion tokens are about 225 billion words."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "GPT-3 window", "value": 2048 }, { "label": "Llama 2 window", "value": 4096 }, { "label": "Llama 2, words", "value": 3072 }], "lit": ["Llama 2, words"], "kicker": "Context windows, tokens and words" } },
+      "math": { "lines": ["words ≈ tokens × 0.75", "GPT-3 window: 2,048 × 0.75 = 1,536 words", "Llama 2 window: 4,096 × 0.75 = 3,072 words", "GPT-3 pretraining: 300,000,000,000 × 0.75 = 225,000,000,000 words", "tokens per word ≈ 1 ÷ 0.75 ≈ 1.33"] }
+    },
+    {
+      "title": "Predict, then polish",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Text is chopped into bricks (tokens, by a BPE tokenizer), the fill-in-the-blank game (pretraining) builds a base model at huge scale, and lessons (fine-tuning) plus gold stars (RLHF) shape it into a helpful assistant. Each answer is a roll of a weighted die, token by token, tuned by temperature and steered by the prompt, so it can sound right without being right: a hallucination.",
+        "Next: what it takes to run such a model for real, and why serving it fast is mostly a memory problem."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "web", "label": "web text", "col": 0, "row": 1 }, { "id": "tok", "label": "tokenizer", "col": 1, "row": 1 }, { "id": "pre", "label": "pretraining", "col": 2, "row": 1 }, { "id": "base", "label": "base model", "col": 3, "row": 1 }, { "id": "ft", "label": "fine-tuning", "col": 3, "row": 3 }, { "id": "rl", "label": "RLHF", "col": 4, "row": 3 }, { "id": "ast", "label": "assistant", "col": 4, "row": 1 }, { "id": "z", "label": "next: inference", "col": 1, "row": 3 }], "edges": [["web", "tok"], ["tok", "pre", "token ids"], ["pre", "base"], ["base", "ft", "examples"], ["ft", "rl", "rankings"], ["rl", "ast"]], "lit": ["tok", "pre", "ft", "rl", "z"], "kicker": "Tokenize, pretrain, fine-tune, RLHF" } },
+      "code": { "lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [1, 2, 3, 4, 6] }
+    }
+  ]
+}

@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "h2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/h1", "silicon-to-software/d0"],
+  "steps": [
+    {
+      "title": "Rolling a die",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a computer learns by walking down a valley of mistakes. But even a trained computer is often unsure, so it must think in chances.",
+        "Start with a die. It has six faces, and on a fair die each face is just as likely as the others.",
+        "So each face comes up about one time in six. All six chances together make one whole: something always comes up."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1", "value": 1 }, { "label": "2", "value": 1 }, { "label": "3", "value": 1 }, { "label": "4", "value": 1 }, { "label": "5", "value": 1 }, { "label": "6", "value": 1 }], "lit": [], "kicker": "A fair die: each face 1 in 6" } }
+    },
+    {
+      "title": "The average you expect in the long run",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Roll the die a thousand times and average all the numbers you got. The answer lands very close to three and a half.",
+        "That is strange, because no roll can ever show three and a half. It is a long-run middle, not a roll you will see."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "2", "3", "4", "5", "6", "→ 3.5"], "lit": [6], "kicker": "The long-run middle of a die" } }
+    },
+    {
+      "title": "A test that is usually right",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture 1000 people in a hall. Just 10 of them have a rare illness.",
+        "A test spots 9 of those 10. But it also wrongly beeps for about 89 of the 990 healthy people.",
+        "So 98 people hear a beep, and only 9 of them are really ill. A beep alone is far from sure."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ill, beep", "value": 9 }, { "label": "healthy, beep", "value": 89 }], "lit": ["ill, beep"], "kicker": "Beeps among 1000 people" } }
+    },
+    {
+      "title": "Same middle, different spread",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Two friends score 4, 5 and 6 in three games. Two others score 0, 5 and 10.",
+        "Both groups average 5. But the first group stays close to 5, while the second jumps far away from it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["game", "1", "2", "3", "avg"], ["calm", "4", "5", "6", "5"], ["wild", "0", "5", "10", "5"]], "lit": [[1, 4], [2, 4]], "kicker": "Same average, very different spread" } }
+    },
+    {
+      "title": "A few tries can fool you",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Flip a fair coin 4 times and you may well get 3 heads. That looks like heads wins three times out of four, but it does not.",
+        "Asking the wrong people fools you too. Ask only people at a gym how often they exercise, and everyone seems very fit."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["H", "H", "T", "H"], "lit": [0, 1, 3], "kicker": "4 flips of a fair coin: 3 heads" } }
+    },
+    {
+      "title": "The real names: distribution and expected value",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The list of every outcome with its chance is a probability distribution, and its chances add up to 1: a fair die gives each face 1/6. Probability as a mathematics began in letters between Blaise Pascal and Pierre de Fermat in 1654, about a gambling problem.",
+        "The long-run middle is the expected value: each outcome times its chance, added up. For the die it is 3.5. A model's prediction is often exactly this: a distribution over answers, such as 80 % cat and 20 % dog."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1", "value": 0.167 }, { "label": "2", "value": 0.167 }, { "label": "3", "value": 0.167 }, { "label": "4", "value": 0.167 }, { "label": "5", "value": 0.167 }, { "label": "6", "value": 0.167 }], "lit": ["1", "2", "3", "4", "5", "6"], "kicker": "Probabilities that add up to 1" } },
+      "code": { "lines": ["1. expected value = sum of (outcome × its probability)", "2. count it out: of 1000 people, who is sick, who tests positive", "3. P(sick | positive) = P(positive | sick) · P(sick) / P(positive)", "4. mean = average; variance = average of (value − mean)²", "5. ask how the sample was chosen, and how big it is"], "lit": [1] }
+    },
+    {
+      "title": "Bayes' theorem, mean and variance",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The hall of 1000 is Bayes' theorem, counted out. Thomas Bayes' essay was published in 1763, after his death. Start from the prior (1 % are sick), weigh it by how likely the evidence is if it were true (the test catches 90 % of sick people), and divide by how common the evidence is overall (it also flags 9 % of healthy people). The result, the posterior, is about 9 %: a rare condition stays fairly unlikely even after one positive test, which is why doctors retest.",
+        "The middle of the scores is the mean, the ordinary average; the spread is the variance, the average squared distance from the mean. A sample can mislead in two ways: too small and it is noisy, chosen badly and it is biased, however large."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "prior", "label": "prior: 1 % sick", "col": 0, "row": 1 }, { "id": "ev", "label": "evidence: positive", "col": 2, "row": 0 }, { "id": "like", "label": "90 % sick, 9 % not", "col": 2, "row": 2 }, { "id": "post", "label": "posterior: about 9 %", "col": 4, "row": 1 }], "edges": [["prior", "post"], ["ev", "post", "observed"], ["like", "post", "weighs it"]], "lit": ["post", "prior>post", "like>post"], "kicker": "Prior + evidence gives posterior" } },
+      "code": { "lines": ["1. expected value = sum of (outcome × its probability)", "2. count it out: of 1000 people, who is sick, who tests positive", "3. P(sick | positive) = P(positive | sick) · P(sick) / P(positive)", "4. mean = average; variance = average of (value − mean)²", "5. ask how the sample was chosen, and how big it is"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "The expected value of a die",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Multiply each face by its chance of 1/6 and add them up.",
+        "The answer, 3.5, is the long-run average, even though you can never roll a 3.5."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6", "= 21/6"], "lit": [6], "kicker": "Each face × 1/6, added up" } },
+      "math": { "lines": ["E = sum of (outcome × probability)", "E = 1·(1/6) + 2·(1/6) + 3·(1/6) + 4·(1/6) + 5·(1/6) + 6·(1/6)", "= (1 + 2 + 3 + 4 + 5 + 6) ÷ 6", "= 21 ÷ 6 = 3.5", "check the chances: 6 × (1/6) = 1"] }
+    },
+    {
+      "title": "Bayes with real numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Put the hall's numbers into the formula. The chance of any positive is the sick positives plus the healthy positives.",
+        "The posterior comes out near 0.09, the same 9 of about 98 we counted by hand."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "prior", "value": 1 }, { "label": "posterior", "value": 9.2 }, { "label": "after 2nd test", "value": 50.3 }], "lit": ["posterior"], "kicker": "P(sick) in %, before and after positive tests" } },
+      "math": { "lines": ["P(sick | +) = P(+ | sick) · P(sick) ÷ P(+)", "P(+) = 0.9 × 0.01 + 0.09 × 0.99 = 0.009 + 0.0891 = 0.0981", "P(sick | +) = 0.009 ÷ 0.0981 ≈ 0.092 ≈ 9 %", "counted: 9 sick of 9 + 89 = 98 positives → 9 ÷ 98 ≈ 9 %", "second positive, prior 0.092: 0.9 × 0.092 = 0.0828", "÷ (0.0828 + 0.09 × 0.908 = 0.0828 + 0.0817 = 0.1645) ≈ 0.503"] },
+      "callout": { "kicker": "THE CATCH", "text": "The base rate matters: when a condition is rare, most positives from a good test can still be false alarms." }
+    },
+    {
+      "title": "Variance, and how often 4 flips fool you",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Variance averages the squared distances from the mean. The calm set 4, 5, 6 scores about 0.67; the wild set 0, 5, 10 about 16.7.",
+        "With a fair coin, 3 or more heads in 4 flips happens 5 times in 16, nearly one try in three."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "4, 5, 6", "value": 0.67 }, { "label": "0, 5, 10", "value": 16.67 }], "lit": ["0, 5, 10"], "kicker": "Variance of two sets with mean 5" } },
+      "math": { "lines": ["mean of 4, 5, 6 = 15 ÷ 3 = 5", "variance = ((−1)² + 0² + 1²) ÷ 3 = 2 ÷ 3 ≈ 0.67", "variance of 0, 5, 10 = (25 + 0 + 25) ÷ 3 = 50 ÷ 3 ≈ 16.67", "4 flips: 2⁴ = 16 equally likely sequences", "3 heads: 4 ways; 4 heads: 1 way → 5 ÷ 16 = 31.25 %"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The die's chances are a probability distribution, and its long-run middle, 3.5, is the expected value. The hall of 1000 is Bayes' theorem: a prior and the evidence give an updated belief, the posterior, and a rare illness stays unlikely after one beep. Mean and variance sum up a sample's middle and spread, but only if the sample is big enough and fairly chosen.",
+        "Next comes classical machine learning: models that use these chances, slopes and vectors to learn from examples."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "dist", "label": "distribution", "col": 0, "row": 0 }, { "id": "ev", "label": "expected value", "col": 0, "row": 2 }, { "id": "bayes", "label": "Bayes: update belief", "col": 2, "row": 1 }, { "id": "var", "label": "mean + variance", "col": 2, "row": 3 }, { "id": "next", "label": "next: machine learning", "col": 4, "row": 1 }], "edges": [["dist", "bayes"], ["ev", "bayes"], ["bayes", "next"], ["var", "next"]], "lit": ["next"], "kicker": "Base rates matter" } },
+      "code": { "lines": ["1. expected value = sum of (outcome × its probability)", "2. count it out: of 1000 people, who is sick, who tests positive", "3. P(sick | positive) = P(positive | sick) · P(sick) / P(positive)", "4. mean = average; variance = average of (value − mean)²", "5. ask how the sample was chosen, and how big it is"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "a1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s3", "silicon-to-software/s5", "silicon-to-software/f1"],
+  "steps": [
+    {
+      "title": "A drummer sets the beat",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a chip can follow instructions one at a time, and that it is printed with billions of switches. Now: how does it go so fast?",
+        "Inside the chip a drummer beats a steady rhythm. On every beat, each part takes one small step forward.",
+        "For years makers just drummed faster. Then the chips got too hot, so they found ways to get more work done on each beat."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["beat", "beat", "beat", "beat", "beat", "beat", "beat", "beat"], "lit": [0, 2, 4, 6], "kicker": "One small step per beat" } }
+    },
+    {
+      "title": "Five friends making sandwiches",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Making a sandwich has five steps: get bread, butter, add filling, close, wrap. One person doing all five finishes one sandwich every five beats.",
+        "Now five friends stand in a line, each doing one step. Every beat, each passes a sandwich along and starts the next one.",
+        "Once the line is full, a finished sandwich comes out on every beat. Nobody works faster, yet the line makes five times as many."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["beat", "bread", "butter", "fill", "close", "wrap"], ["1", "S1", "", "", "", ""], ["2", "S2", "S1", "", "", ""], ["3", "S3", "S2", "S1", "", ""], ["4", "S4", "S3", "S2", "S1", ""], ["5", "S5", "S4", "S3", "S2", "S1"]], "lit": [[5, 5]], "kicker": "Full line: one sandwich per beat" } }
+    },
+    {
+      "title": "Your desk and the library",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Doing homework, you keep the books you need on your desk. Walking to the library for every fact would take ages.",
+        "The chip does the same. It keeps a small pile of the things it just used right beside it, and fetches from far away only when it must.",
+        "Usually you need the same book again, or the one next to it. So the desk pile saves most of the trips."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "desk", "value": 1 }, { "label": "shelf in the room", "value": 4 }, { "label": "library", "value": 100 }], "lit": ["desk"], "kicker": "Near is fast, far is slow" } }
+    },
+    {
+      "title": "Guessing at the fork in the road",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Sometimes the next step depends on an answer that is not ready yet, like a fork in the road before the map arrives.",
+        "Waiting would leave the sandwich line standing still. So the chip guesses the way it went last time and keeps walking.",
+        "If the guess was right, no time was lost. If it was wrong, it throws away the half-made sandwiches and goes back."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["fork: not ready", "guess: last time's way", "other way"], "lit": [1], "kicker": "Keep moving on a guess" } }
+    },
+    {
+      "title": "More kitchens, one recipe language",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Another trick is to copy the whole kitchen, line and desk included. Four kitchens can make four different meals at the same time.",
+        "Each kitchen only understands recipes written in its own short list of commands. Different chip families use different lists."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["kit 1", "kit 2"], ["kit 3", "kit 4"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1]], "kicker": "Four kitchens, four meals at once" } }
+    },
+    {
+      "title": "The clock and the pipeline",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The drummer is the clock. A 4 GHz clock ticks 4 billion times a second, so one tick lasts a quarter of a nanosecond, in which light travels only about 7.5 cm. Faster clocks alone stopped scaling in the mid-2000s because of heat.",
+        "The sandwich line is pipelining. Each instruction passes through stages: fetch, decode, execute, memory, write back. Without a pipeline one instruction finishes every five ticks; with one, about one finishes every tick once the line is full. Real cores have deeper pipelines and run several side by side."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["tick", "fetch", "decode", "exec", "mem", "write"], ["1", "I1", "", "", "", ""], ["2", "I2", "I1", "", "", ""], ["3", "I3", "I2", "I1", "", ""], ["4", "I4", "I3", "I2", "I1", ""], ["5", "I5", "I4", "I3", "I2", "I1"], ["6", "I6", "I5", "I4", "I3", "I2"]], "lit": [[5, 5], [6, 5]], "kicker": "Five stages, one result per tick" } },
+      "code": { "lines": ["1. fetch: read the next instruction", "2. decode: work out what it asks for", "3. execute: do the arithmetic or comparison", "4. memory: load or store data, from the cache if it is there", "5. write back: save the result in a register", "6. at a branch: guess the way, keep fetching, undo if wrong"], "lit": [1, 2, 3, 4, 5] }
+    },
+    {
+      "title": "Caches: SRAM beside the core",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The library is main memory, DRAM, which takes roughly 80 to 100 ns to answer: hundreds of clock ticks. The desk is the cache, small and fast SRAM. L1 answers in about 1 ns, L2 in a few, L3 in around 10 to 20.",
+        "Programs tend to reuse the same data (temporal locality) and its neighbours (spatial locality), so most loads hit the cache. A miss that goes all the way to DRAM stalls the work for hundreds of ticks."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "L1 (ns)", "value": 1 }, { "label": "L2 (ns)", "value": 4 }, { "label": "L3 (ns)", "value": 15 }, { "label": "DRAM (ns)", "value": 90 }], "lit": ["L1 (ns)"], "kicker": "The desk, the shelf, the library" } },
+      "code": { "lines": ["1. fetch: read the next instruction", "2. decode: work out what it asks for", "3. execute: do the arithmetic or comparison", "4. memory: load or store data, from the cache if it is there", "5. write back: save the result in a register", "6. at a branch: guess the way, keep fetching, undo if wrong"], "lit": [4] }
+    },
+    {
+      "title": "Branch prediction, speculation, Spectre",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The fork is a branch: an if statement or a loop's end, where the next instruction depends on a result not yet computed. A branch predictor guesses from how that branch went before, and the CPU runs ahead on the guess: speculative execution. Loops repeat, so guesses are right well over 90 % of the time; a wrong guess throws away the work in flight, costing roughly 15 to 20 ticks.",
+        "Thrown-away work can leave traces: data the wrong path loaded can stay in the cache. In 2018 researchers showed Spectre and Meltdown, attacks that trick the CPU into speculatively reading secret memory and then detect it by timing which cache lines load fast. Fixes in software and in new chips closed the worst holes, sometimes at a cost in speed, and this class of bug is still studied."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "br", "label": "branch", "col": 0, "row": 1 }, { "id": "pred", "label": "predictor: taken", "col": 1, "row": 1 }, { "id": "spec", "label": "run ahead", "col": 2, "row": 1 }, { "id": "ok", "label": "right: keep it", "col": 4, "row": 0 }, { "id": "bad", "label": "wrong: discard", "col": 4, "row": 2 }, { "id": "trace", "label": "cache trace stays", "col": 2, "row": 3 }], "edges": [["br", "pred"], ["pred", "spec"], ["spec", "ok"], ["spec", "bad"], ["bad", "trace", "leak"]], "lit": ["bad", "trace", "bad>trace"], "kicker": "Undone work leaves traces" } },
+      "code": { "lines": ["1. fetch: read the next instruction", "2. decode: work out what it asks for", "3. execute: do the arithmetic or comparison", "4. memory: load or store data, from the cache if it is there", "5. write back: save the result in a register", "6. at a branch: guess the way, keep fetching, undo if wrong"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "Speculation is invisible to the program's results but not to its timing. Speed tricks can leak secrets." }
+    },
+    {
+      "title": "Cores and instruction sets",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each kitchen is a core: a full pipeline with its own caches. A phone or laptop has from about 4 to over 16 cores running separate programs at once.",
+        "The recipe language is the instruction set, the list of commands a core's hardware understands. x86 runs Intel and AMD PCs and servers; ARM runs nearly every phone and Apple's Macs; RISC-V, begun at Berkeley in 2010, is open and royalty-free."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["set", "where"], ["x86", "PCs"], ["ARM", "phones"], ["RISC-V", "open"]], "lit": [[1, 0], [2, 0], [3, 0]], "kicker": "Three instruction sets" } }
+    },
+    {
+      "title": "How much the pipeline saves",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With k stages and n instructions, no pipeline takes n × k ticks. A pipeline takes k ticks to fill, then one per instruction: k + n − 1.",
+        "For 1,000 instructions through 5 stages, that is almost exactly a 5-times speed-up. At 4 GHz each tick is 0.25 ns."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no pipeline (ticks)", "value": 5000 }, { "label": "pipeline (ticks)", "value": 1004 }], "lit": ["pipeline (ticks)"], "kicker": "5,000 vs 1,004 ticks" } },
+      "math": { "lines": ["tick at 4 GHz = 1 ÷ 4,000,000,000 s = 0.25 ns", "no pipeline: n × k = 1,000 × 5 = 5,000 ticks", "pipeline: k + n − 1 = 5 + 1,000 − 1 = 1,004 ticks", "speed-up = 5,000 ÷ 1,004 ≈ 4.98 ×", "time: 1,004 × 0.25 ns = 251 ns"] }
+    },
+    {
+      "title": "What a cache miss costs",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Average memory access time = hit time + miss rate × miss penalty. Take an L1 hit of 1 ns, DRAM at 100 ns, and 5 % of loads missing.",
+        "Even 5 % misses make the average six times the hit time. One DRAM trip at 4 GHz is 400 ticks of waiting."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "all hits (ns)", "value": 1 }, { "label": "5 % miss (ns)", "value": 6 }, { "label": "all miss (ns)", "value": 101 }], "lit": ["5 % miss (ns)"], "kicker": "1 + 0.05 × 100 = 6 ns" } },
+      "math": { "lines": ["AMAT = hit time + miss rate × miss penalty", "AMAT = 1 ns + 0.05 × 100 ns = 1 + 5 = 6 ns", "6 ÷ 1 = 6 × the hit time", "one DRAM trip = 100 ns ÷ 0.25 ns = 400 ticks"] }
+    },
+    {
+      "title": "What a wrong guess costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say 20 % of instructions are branches, the predictor is wrong 5 % of the time, and each wrong guess costs 20 ticks.",
+        "That adds 0.2 ticks to every instruction. A pipeline that finished one instruction per tick now averages 1.2 ticks, so it runs at about 83 % of full speed."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ideal ticks/instr", "value": 1 }, { "label": "with misses", "value": 1.2 }], "lit": ["with misses"], "kicker": "0.2 × 0.05 × 20 = 0.2 ticks" } },
+      "math": { "lines": ["extra = branch share × miss rate × penalty", "extra = 0.20 × 0.05 × 20 = 0.2 ticks per instruction", "ticks per instruction = 1 + 0.2 = 1.2", "speed = 1 ÷ 1.2 ≈ 0.83 = 83 % of ideal"] }
+    },
+    {
+      "title": "Doing more on every beat",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The drummer is a GHz clock that stopped getting faster in the mid-2000s, so cores do more per tick. Pipelining is the sandwich line, one instruction per tick. Caches are the desk of SRAM beside the core, sparing hundreds-of-tick trips to DRAM. Branch prediction is guessing at the fork, right over 90 % of the time, though its traces let Spectre and Meltdown leak secrets. Copies of the core run side by side, each speaking an instruction set: x86, ARM or RISC-V.",
+        "The desk was only the start of the story. Next: caches and the memory hierarchy, how L1, L2, L3 and DRAM are organised and why the layout of your data decides your speed."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "clk", "label": "clock: the beat", "col": 0, "row": 1 }, { "id": "pipe", "label": "pipeline", "col": 1, "row": 0 }, { "id": "cache", "label": "caches", "col": 1, "row": 1 }, { "id": "pred", "label": "branch prediction", "col": 1, "row": 2 }, { "id": "core", "label": "a core, copied", "col": 3, "row": 1 }, { "id": "next", "label": "next: memory hierarchy", "col": 4, "row": 2 }], "edges": [["clk", "pipe"], ["clk", "cache"], ["clk", "pred"], ["pipe", "core"], ["cache", "core"], ["pred", "core"], ["core", "next"]], "lit": ["next"], "kicker": "More work per tick" } }
+    }
+  ]
+}

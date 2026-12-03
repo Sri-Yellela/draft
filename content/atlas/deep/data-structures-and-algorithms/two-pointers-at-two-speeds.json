@@ -1,0 +1,131 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "two-pointers-at-two-speeds",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "A row of sticker cards with repeats",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know two fingers that start at opposite ends of a row and walk toward each other. Now both fingers start at the same end.",
+        "Here is a row of sticker cards, already in order: 1, 1, 2, 3, 3, 3, 4. Some stickers appear twice or more.",
+        "The job: keep each sticker once, using only this row on the table. You may not fetch a second, empty row."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 3, 3, 4], "lit": [], "pointers": {}, "kicker": "In order, with repeats" } }
+    },
+    {
+      "title": "One finger reads, one finger writes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Put your right finger on the cards as a reader. It touches every card, one after another, and never skips one.",
+        "Your left finger is the writer. It stays behind and points at the next spot where a card worth keeping should go.",
+        "The first card is always a keeper, so the writer starts on the second spot. Both fingers begin there."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 3, 3, 4], "lit": [0], "pointers": { "write": 1, "read": 1 }, "kicker": "The first card is kept · both fingers start at spot 1" } }
+    },
+    {
+      "title": "Copy only what is new",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The reader looks at its card and at the last card the writer kept. If they match, it is a repeat, so the reader walks on alone.",
+        "If they differ, the card is new. Copy it onto the writer's spot, then the writer takes one step forward.",
+        "Here the reader meets 2, which differs from the kept 1. So 2 is copied into spot 1, and the writer moves to spot 2."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 2, 3, 3, 3, 4], "lit": [0, 1], "pointers": { "write": 2, "read": 2 }, "kicker": "A new card: copy it, writer steps on" } }
+    },
+    {
+      "title": "The front of the row is the answer",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When the reader reaches the end, look left of the writer. Each sticker sits there exactly once: 1, 2, 3, 4.",
+        "The cards to the right of the writer are leftovers. We simply ignore them, because the writer tells us where the answer stops.",
+        "One walk along the row did it all. The reader moved fast, the writer moved slowly, and nothing extra was needed."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 3, 3, 4], "lit": [0, 1, 2, 3], "pointers": { "write": 4 }, "kicker": "Left of the writer: each sticker once" } }
+    },
+    {
+      "title": "The real names: read and write pointers",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The two fingers are two pointers: two index variables into one array. The reader is the read pointer and the writer is the write pointer.",
+        "Changing the array itself, with no second array, is called working in place. The pass only works because the input is sorted, so every repeat sits right next to its twin.",
+        "The rule that keeps it correct is a loop invariant: before every step, sorted[0 … write − 1] holds each value seen so far exactly once, in order."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 3, 3, 4], "lit": [1], "pointers": { "write": 1, "read": 1 }, "kicker": "Two indices into one array" } },
+      "code": { "lines": ["removeDuplicates(sorted):", "  write = 1", "  for read in 1 .. len − 1:", "    if sorted[read] ≠ sorted[write − 1]:", "      sorted[write] = sorted[read]", "      write += 1", "  return write"], "lit": [2, 3] }
+    },
+    {
+      "title": "The whole trace, step by step",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "read = 1: 1 equals the kept 1, skip. read = 2: 2 is new, copy it to slot 1, write = 2. read = 3: 3 is new, copy it to slot 2, write = 3.",
+        "read = 4 and read = 5 are both 3, equal to the kept 3, so they are skipped. read = 6: 4 is new, copy it to slot 3, write = 4.",
+        "The function returns 4, the new length. The array now reads 1, 2, 3, 4, 3, 3, 4, and only the first 4 slots count."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 3, 3, 4], "lit": [0, 1, 2, 3], "pointers": { "write": 4 }, "kicker": "Returns 4: the first 4 slots are the answer" } },
+      "code": { "lines": ["removeDuplicates(sorted):", "  write = 1", "  for read in 1 .. len − 1:", "    if sorted[read] ≠ sorted[write − 1]:", "      sorted[write] = sorted[read]", "      write += 1", "  return write"], "lit": [4, 5, 6, 7] }
+    },
+    {
+      "title": "Fast and slow on a chain: the tortoise and the hare",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The same fast / slow pattern works on a linked list, where each node points to the next. The slow pointer moves one node per step, the fast pointer two.",
+        "When the fast pointer reaches the end, the slow one is at the middle. If the list loops back on itself, the fast one never reaches an end and instead catches the slow one from behind.",
+        "That cycle test is usually credited to Robert Floyd and is called the tortoise and the hare. It needs only two pointers, no record of the nodes visited."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "1", "col": 0, "row": 1 }, { "id": "n2", "label": "2", "col": 1, "row": 1 }, { "id": "n3", "label": "3 · slow", "col": 2, "row": 1 }, { "id": "n4", "label": "4", "col": 3, "row": 0 }, { "id": "n5", "label": "5 · fast", "col": 4, "row": 1 }, { "id": "n6", "label": "6", "col": 3, "row": 2 }], "edges": [["n1", "n2"], ["n2", "n3"], ["n3", "n4"], ["n4", "n5"], ["n5", "n6"], ["n6", "n3", "loops back"]], "lit": ["n3", "n5"], "kicker": "In a loop, fast gains one node per step on slow" } }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The read pointer visits slots 1 to n − 1 once each, so there are n − 1 comparisons. There is one copy for each distinct value after the first.",
+        "That is O(n) time. The extra memory is two numbers, read and write, whatever the size of the list: O(1) space."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "comparisons", "value": 6 }, { "label": "copies", "value": 3 }, { "label": "extra slots", "value": 0 }], "lit": ["comparisons"], "kicker": "n = 7 ids, 4 distinct" } },
+      "math": { "lines": ["n = 7 values, d = 4 distinct values", "comparisons = n − 1 = 7 − 1 = 6", "copies = d − 1 = 4 − 1 = 3", "returned length = write = 1 + 3 = 4", "time O(n) · extra space O(1)"] }
+    },
+    {
+      "title": "Why not just delete the repeats?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Deleting a slot from an array shifts every later value one place left. If almost everything repeats, each delete moves nearly the whole rest of the list.",
+        "For a million values that is about n² ÷ 2 moves, against under a million for the two-pointer pass."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "delete + shift", "value": 500000000000 }, { "label": "two pointers", "value": 999999 }], "lit": ["two pointers"], "kicker": "n = 1,000,000, nearly all repeats" } },
+      "math": { "lines": ["delete-and-shift, worst case ≈ n² ÷ 2 moves", "n = 1,000,000: (1,000,000)² ÷ 2 = 1,000,000,000,000 ÷ 2 = 500,000,000,000", "two pointers: n − 1 = 999,999 comparisons", "500,000,000,000 ÷ 999,999 ≈ 500,000 × less work"] },
+      "callout": { "kicker": "THE CATCH", "text": "The pass needs sorted input. On an unsorted list, two equal ids can sit far apart, and comparing with the last kept value will not see them." }
+    },
+    {
+      "title": "Finding the middle in one walk",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "On a list of 7 nodes, fast jumps 2 per step and slow walks 1. After k steps, slow is at index k and fast at index 2k.",
+        "Fast stops at the last index, 6, when k = 3, and slow is then at index 3: the middle. In a loop of L nodes, the gap shrinks by 1 each step, so they meet within L steps of slow entering it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["n0", "n1", "n2", "n3", "n4", "n5", "n6"], "lit": [3, 6], "pointers": { "slow": 3, "fast": 6 }, "kicker": "fast = 2 × slow" } },
+      "math": { "lines": ["after k steps: slow = k, fast = 2k", "last index of a 7-node list = 7 − 1 = 6", "2k = 6 → k = 3", "slow = 3 = the middle (3 nodes on each side)", "in a loop: gap shrinks 2 − 1 = 1 node per step → meet in ≤ L steps"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Two fingers on one row of cards, one reading everything and one writing only what is new, are a read pointer and a write pointer working in place. Because the list is sorted, one O(n) pass with O(1) extra space keeps each value once, and the loop invariant says the front of the array is always the answer so far. Run the same idea on a chain, one step against two, and you find the middle or catch a loop.",
+        "Next, the two pointers stay a fixed distance apart and move together: a window that slides along the list, adding one value as another leaves."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "row", "label": "one sorted row", "col": 0, "row": 1 }, { "id": "read", "label": "read: every slot", "col": 1, "row": 0 }, { "id": "write", "label": "write: only new", "col": 1, "row": 2 }, { "id": "ans", "label": "front = answer", "col": 2, "row": 1 }, { "id": "chain", "label": "fast/slow on a chain", "col": 3, "row": 2 }, { "id": "next", "label": "next: sliding window", "col": 4, "row": 1 }], "edges": [["row", "read"], ["row", "write"], ["read", "ans"], ["write", "ans"], ["ans", "chain"], ["ans", "next"]], "lit": ["next"], "kicker": "One pass, two speeds" } }
+    }
+  ]
+}

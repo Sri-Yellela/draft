@@ -1,0 +1,137 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s6",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/wav1", "silicon-to-software/s4", "silicon-to-software/e1"],
+  "steps": [
+    {
+      "title": "Shouting gets lost, a torch does not",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a bit can travel as a high or low push on a wire, and that light is a wave. Now the bits must cross a whole ocean.",
+        "A push on a long copper wire fades and picks up noise, like a shout across a windy field. A torch flashing across a dark valley carries much farther.",
+        "So for long trips we send the bits as flashes of light inside a thread of glass about as thin as a hair."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "this city", "col": 0, "row": 1 }, { "id": "cu", "label": "copper: fades, noisy", "col": 2, "row": 0 }, { "id": "gl", "label": "glass: light flashes", "col": 2, "row": 2 }, { "id": "b", "label": "across the ocean", "col": 4, "row": 1 }], "edges": [["a", "cu"], ["cu", "b", "weak"], ["a", "gl"], ["gl", "b", "strong"]], "lit": ["gl", "a>gl", "gl>b"], "kicker": "Long trips go by light" } }
+    },
+    {
+      "title": "A puddle that turns into a mirror",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Look straight down into a still pond and you can see the bottom. Look across it at a low angle and it shines like a mirror.",
+        "Light hitting the edge of a clear material at a shallow angle can bounce back completely. None of it leaks out."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["look", "light"], ["straight down", "goes through"], ["low angle", "all bounces"]], "lit": [[2, 1]], "kicker": "Shallow angle = perfect mirror" } }
+    },
+    {
+      "title": "Two kinds of glass, one trapped beam",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Light moves a little slower in some glass than in others. The fibre has a slow-glass middle wrapped in a slightly faster-glass coat.",
+        "Light in the middle keeps meeting the coat at a shallow angle, so it bounces back in every time. It zigzags along for kilometres, even round gentle bends."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["coat", "coat", "coat", "coat", "coat", "coat"], ["\\", "", "/", "\\", "", "/"], ["", "\\/", "", "", "\\/", ""], ["coat", "coat", "coat", "coat", "coat", "coat"]], "lit": [[1, 0], [2, 1], [1, 2], [1, 3], [2, 4], [1, 5]], "kicker": "Bouncing off the coat, never escaping" } }
+    },
+    {
+      "title": "Flash for 1, dark for 0",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "At the start, a tiny light made from electricity flashes on for 1 and stays dark for 0. It can blink billions of times a second.",
+        "At the far end, a tiny light-catcher turns each flash back into an electric push. The wire's bits are back, just as they left."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["on", "off", "on", "on", "off", "off", "on", "off"], "lit": [0, 2, 3, 6], "kicker": "10110010 as flashes" } }
+    },
+    {
+      "title": "Many colours share one thread",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Beams of different colours pass straight through each other without mixing. So many tiny lights, each its own colour, can share one glass thread.",
+        "At the far end, a prism-like filter sorts them back out by colour. It is like many cars sharing one road, each in its own lane."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["colour 1", "colour 2", "colour 3", "colour 4", "colour 5"], "lit": [2], "kicker": "One lane per colour, one thread" } }
+    },
+    {
+      "title": "Core, cladding and total internal reflection",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "How much light slows in a material is its refractive index, n. The slow-glass middle is the core, with a slightly higher index (about 1.468); the faster-glass coat is the cladding (about 1.463).",
+        "When light in a higher-index material meets a lower-index one beyond the critical angle, none escapes: it all reflects. That is total internal reflection, the pond-mirror effect. A long-distance single-mode fibre has a core about 9 µm across inside cladding 125 µm across, roughly the width of a hair.",
+        "Charles Kao argued in 1966 that purer glass could carry light for kilometres, which won him the 2009 Nobel Prize in Physics. Corning made the first fibre that met his target in 1970."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "clad1", "label": "cladding n ≈ 1.463", "col": 2, "row": 0 }, { "id": "in", "label": "laser in", "col": 0, "row": 1 }, { "id": "core", "label": "core n ≈ 1.468", "col": 2, "row": 1 }, { "id": "out", "label": "far end", "col": 4, "row": 1 }, { "id": "clad2", "label": "cladding n ≈ 1.463", "col": 2, "row": 2 }], "edges": [["in", "core"], ["core", "clad1", "reflects"], ["core", "clad2", "reflects"], ["core", "out"]], "lit": ["core"], "kicker": "Higher index inside, lower outside" } },
+      "code": { "lines": ["1. the laser diode turns current pulses into light pulses: light = 1, dark = 0", "2. light enters the glass core", "3. it hits the core's edge at a shallow angle and reflects totally back in", "4. it zigzags along the core for kilometres", "5. a photodiode at the far end turns light back into current", "6. many lasers of different colours share one fibre"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Laser diode and photodiode",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The tiny light is a laser diode, a semiconductor junction like those in the transistor lesson. Drive current through it and electrons fall into holes, each giving off light of one precise colour set by the material.",
+        "Switch the current and the light switches with it, billions of times a second. The simplest code is on-off keying: light for 1, dark for 0. The light-catcher is a photodiode, where arriving light frees electrons and makes a current again."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bits", "label": "current pulses", "col": 0, "row": 1 }, { "id": "ld", "label": "laser diode", "col": 1, "row": 1 }, { "id": "fib", "label": "fibre", "col": 2, "row": 1 }, { "id": "pd", "label": "photodiode", "col": 3, "row": 1 }, { "id": "out", "label": "current again", "col": 4, "row": 1 }], "edges": [["bits", "ld"], ["ld", "fib", "light"], ["fib", "pd", "light"], ["pd", "out"]], "lit": ["ld", "pd"], "kicker": "Electricity → light → electricity" } },
+      "code": { "lines": ["1. the laser diode turns current pulses into light pulses: light = 1, dark = 0", "2. light enters the glass core", "3. it hits the core's edge at a shallow angle and reflects totally back in", "4. it zigzags along the core for kilometres", "5. a photodiode at the far end turns light back into current", "6. many lasers of different colours share one fibre"], "lit": [1, 5] }
+    },
+    {
+      "title": "Wavelength-division multiplexing, and the limits",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The colours are wavelengths, mostly invisible infrared near 1550 nm, where glass absorbs least. Dozens of lasers a fraction of a nanometre apart share one fibre, and a filter at the far end splits them. This is wavelength-division multiplexing (WDM), and it multiplies a fibre's capacity many times over.",
+        "Even very pure glass absorbs and scatters a little, so after around 80 to 100 km the light needs amplifying. Pulses also spread out as they travel (dispersion), blurring into each other, which limits how fast they can be sent over long spans. A sharp bend breaks the shallow angle and lets light leak out of the core."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "l1", "label": "laser 1550.1 nm", "col": 0, "row": 0 }, { "id": "l2", "label": "laser 1550.9 nm", "col": 0, "row": 1 }, { "id": "l3", "label": "laser 1551.7 nm", "col": 0, "row": 2 }, { "id": "mux", "label": "combine", "col": 1, "row": 1 }, { "id": "fib", "label": "one fibre", "col": 2, "row": 1 }, { "id": "dem", "label": "filter: split", "col": 3, "row": 1 }, { "id": "r", "label": "receivers", "col": 4, "row": 1 }], "edges": [["l1", "mux"], ["l2", "mux"], ["l3", "mux"], ["mux", "fib"], ["fib", "dem"], ["dem", "r"]], "lit": ["fib"], "kicker": "Many wavelengths, one strand" } },
+      "code": { "lines": ["1. the laser diode turns current pulses into light pulses: light = 1, dark = 0", "2. light enters the glass core", "3. it hits the core's edge at a shallow angle and reflects totally back in", "4. it zigzags along the core for kilometres", "5. a photodiode at the far end turns light back into current", "6. many lasers of different colours share one fibre"], "lit": [6] }
+    },
+    {
+      "title": "The critical angle",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Light stays in the core when it meets the boundary at more than the critical angle θc, measured from the line straight across the boundary. Snell's law gives sin θc = n_cladding ÷ n_core.",
+        "With the indices above, θc is about 85°. So only rays running within about 5° of the fibre's own direction stay trapped, which is why light must be launched almost straight in."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "critical angle (°)", "value": 85.3 }, { "label": "allowed tilt (°)", "value": 4.7 }], "lit": ["allowed tilt (°)"], "kicker": "sin θc = 1.463 ÷ 1.468" } },
+      "math": { "lines": ["sin θc = n_cladding ÷ n_core", "sin θc = 1.463 ÷ 1.468 ≈ 0.99659", "θc = arcsin(0.99659) ≈ 85.3°", "allowed tilt from the axis = 90° − 85.3° = 4.7°"] }
+    },
+    {
+      "title": "How much light is left after 100 km",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Fibre loss is quoted in decibels: good fibre at 1550 nm loses about 0.2 dB per km. Every 10 dB divides the light by 10.",
+        "That is about 4.5 % lost each kilometre, and it compounds. After 100 km only 1 % of the light is left, so long cables carry amplifiers along the way."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 km (%)", "value": 100 }, { "label": "50 km (%)", "value": 10 }, { "label": "100 km (%)", "value": 1 }], "lit": ["100 km (%)"], "kicker": "0.2 dB/km × 100 km = 20 dB" } },
+      "math": { "lines": ["fraction left = 10^(−dB ÷ 10)", "1 km: 10^(−0.02) ≈ 0.955 → about 4.5 % lost", "100 km: 0.2 × 100 = 20 dB", "10^(−20 ÷ 10) = 10^(−2) = 0.01 = 1 % left", "50 km: 10 dB → 10^(−1) = 10 % left"] },
+      "callout": { "kicker": "THE CATCH", "text": "Losing about 4.5 % per km compounds: after 100 km only around 1 % of the light is left, so long cables carry amplifiers along the way." }
+    },
+    {
+      "title": "How fast, and how much",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Light in glass travels at c ÷ n, about two-thirds of its speed in a vacuum. London to New York is about 5,570 km along the globe, so a one-way trip takes at least about 28 ms.",
+        "Capacity multiplies with WDM. A system with 80 wavelengths, each carrying 100 gigabits per second, moves 8 terabits per second through one fibre."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 wavelength (Gb/s)", "value": 100 }, { "label": "80 wavelengths (Gb/s)", "value": 8000 }], "lit": ["80 wavelengths (Gb/s)"], "kicker": "80 × 100 Gb/s = 8 Tb/s" } },
+      "math": { "lines": ["speed = 300,000 km/s ÷ 1.468 ≈ 204,000 km/s ≈ 200,000 km/s", "time = 5,570 km ÷ 200,000 km/s = 0.02785 s ≈ 28 ms one way", "round trip ≈ 2 × 28 = 56 ms (before any routing)", "capacity = 80 × 100 Gb/s = 8,000 Gb/s = 8 Tb/s"] }
+    },
+    {
+      "title": "Light in glass",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Bits leave the chip as flashes: a laser diode turns current into light for 1 and dark for 0. The pond-mirror trick, total internal reflection, keeps the light in a high-index core inside lower-index cladding for kilometres. A photodiode turns it back into current, and WDM lets many wavelengths share one strand. Glass still dims the light by about 0.2 dB per km, so amplifiers sit every 80 to 100 km.",
+        "Fibre carries bits between machines; next you will look inside the machine that uses them. Inside a modern CPU: pipelines, caches and branch prediction."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "chip", "label": "chip: bits", "col": 0, "row": 1 }, { "id": "ld", "label": "laser diode", "col": 1, "row": 1 }, { "id": "core", "label": "core + cladding", "col": 2, "row": 1 }, { "id": "pd", "label": "photodiode", "col": 3, "row": 1 }, { "id": "next", "label": "next: inside a CPU", "col": 4, "row": 1 }], "edges": [["chip", "ld"], ["ld", "core", "light"], ["core", "pd", "light"], ["pd", "next"]], "lit": ["next"], "kicker": "Light in glass" } }
+    }
+  ]
+}

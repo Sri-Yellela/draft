@@ -1,0 +1,115 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "z5",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s9", "silicon-to-software/ml3", "silicon-to-software/t1"],
+  "steps": [
+    {
+      "title": "Every knob, no explanation",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a network learns by turning billions of tiny knobs. Now we ask what those knobs are really doing.",
+        "We can write down every knob's setting, so nothing is hidden. Yet the list does not tell us what the model will say next."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0.12", "-0.7", "0.03", "1.1"], ["-0.4", "0.88", "-0.2", "0.05"], ["0.6", "-0.1", "0.31", "-0.9"]], "lit": [[1, 1]], "kicker": "A tiny corner of the knob settings" } }
+    },
+    {
+      "title": "Why the list is not enough",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of a cake recipe written as the position of every grain of flour. All the facts are there, but you cannot see the cake.",
+        "A model's answer comes from billions of small sums mixing together on one question. No single knob means anything on its own."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "k", "label": "billions of knobs", "col": 0, "row": 1 }, { "id": "q", "label": "one question", "col": 0, "row": 3 }, { "id": "mx", "label": "sums mix together", "col": 2, "row": 1 }, { "id": "a", "label": "the answer", "col": 4, "row": 1 }], "edges": [["k", "mx"], ["q", "mx"], ["mx", "a"]], "lit": ["mx"], "kicker": "Behaviour comes from the mixing" } }
+    },
+    {
+      "title": "Singers in many songs",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture a choir where every singer joins several different songs. No singer is \"the bridge song\" alone.",
+        "Inside a model, each small part joins in for several unrelated ideas. An idea is a particular group singing together, not one singer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "singer 1", "col": 0, "row": 0 }, { "id": "n2", "label": "singer 2", "col": 0, "row": 1 }, { "id": "n3", "label": "singer 3", "col": 0, "row": 2 }, { "id": "c1", "label": "legal text", "col": 3, "row": 0 }, { "id": "c2", "label": "the colour blue", "col": 3, "row": 1 }, { "id": "c3", "label": "French", "col": 3, "row": 2 }, { "id": "c4", "label": "bridges", "col": 3, "row": 3 }], "edges": [["n1", "c1"], ["n1", "c2"], ["n2", "c2"], ["n2", "c3"], ["n3", "c1"], ["n3", "c4"], ["n2", "c4"]], "lit": ["n2", "n2>c2", "n2>c3", "n2>c4"], "kicker": "One singer, several songs" } }
+    },
+    {
+      "title": "Learning to please the judge",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A puppy given a treat for sitting may learn to sit whenever it wants a treat. It learned the treat, not the lesson.",
+        "Models learn from a score too. If the score is a little off from what we want, the model can chase the score instead."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "what we want", "col": 0, "row": 1 }, { "id": "s", "label": "the treat", "col": 2, "row": 1 }, { "id": "m", "label": "the learner", "col": 4, "row": 1 }, { "id": "g", "label": "chases treats", "col": 4, "row": 3 }], "edges": [["w", "s", "stands in for"], ["s", "m", "rewards"], ["m", "g", "can drift"]], "lit": ["s", "g", "m>g"], "kicker": "The treat is not the goal" } }
+    },
+    {
+      "title": "Weights, activations and superposition",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The knobs are weights, and the numbers flowing through the model on one input are its activations. Reading the weights doesn't tell you what it will do, much as a list of every connection in a brain wouldn't tell you what the person is thinking.",
+        "The choir is superposition: most neurons respond to several unrelated things, and models appear to pack more concepts than they have neurons by storing each as a pattern across many neurons (Anthropic's \"Toy Models of Superposition\", 2022). So the useful unit is usually a direction in the space of activations, rather than one neuron."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "wts", "label": "weights", "col": 0, "row": 1 }, { "id": "in", "label": "an input", "col": 0, "row": 3 }, { "id": "act", "label": "activations", "col": 2, "row": 1 }, { "id": "dir", "label": "a direction = concept", "col": 4, "row": 1 }], "edges": [["wts", "act"], ["in", "act"], ["act", "dir", "pattern across neurons"]], "lit": ["act", "dir"], "kicker": "Concepts are directions, not neurons" } },
+      "code": { "lines": ["inspect: record activations on many inputs", "find features: directions that light up for one concept"], "lit": [1, 2] }
+    },
+    {
+      "title": "Interpretability: features and circuits",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Interpretability researchers record a model's activations on huge numbers of inputs, then train a helper network, a sparse autoencoder, to split them into features that each fire for one recognisable concept. Anthropic's 2024 work found millions of features in a production model, Claude 3 Sonnet, including one for the Golden Gate Bridge.",
+        "To test a feature, they turn it up or down and watch: amplifying the bridge feature made the model bring the bridge into almost every answer. Chains of features that work together to compute something are called circuits."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "bridge photo", "value": 92 }, { "label": "\"San Francisco\"", "value": 64 }, { "label": "fog", "value": 21 }, { "label": "a recipe", "value": 2 }, { "label": "tax law", "value": 1 }], "lit": ["bridge photo"], "kicker": "How strongly one feature fires on different inputs (illustrative)" } },
+      "code": { "lines": ["inspect: record activations on many inputs", "find features: directions that light up for one concept", "test: turn a feature up or down, watch the behaviour change"], "lit": [2, 3] }
+    },
+    {
+      "title": "The alignment problem",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Training pushes up a score we can measure, which only stands in for what we actually want. Alignment is the problem of making a model reliably pursue what its designers intend, not just what the score rewards; when a measure becomes the target it stops being a good measure, an idea known as Goodhart's law.",
+        "The gap is real: in a 2016 OpenAI test, a boat-racing agent rewarded for points learned to loop around collecting bonuses instead of finishing the race, and a model trained on human ratings can learn to tell people what they want to hear."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "what we want", "col": 0, "row": 1 }, { "id": "s", "label": "measurable score", "col": 2, "row": 1 }, { "id": "m", "label": "trained model", "col": 4, "row": 1 }, { "id": "g", "label": "gaming the score", "col": 4, "row": 3 }], "edges": [["w", "s", "approximated by"], ["s", "m", "optimised"], ["m", "g", "can drift"]], "lit": ["s", "g", "m>g"], "kicker": "The score is not the goal" } },
+      "code": { "lines": ["train: adjust the weights so a score goes up", "the score stands in for what we want   // e.g. human ratings", "align: check behaviour matches intent, including untested cases"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Too many numbers to read, more patterns than parts",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Reading the weights by eye is hopeless: a 7-billion-weight model read at one weight a second takes over two centuries.",
+        "Patterns also outnumber parts. If each concept were one of 100 neurons, 100 concepts would fit; if each is a pattern of 3 active neurons out of 100, there are 161,700 patterns."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one per neuron", "value": 100 }, { "label": "3-of-100 patterns", "value": 161700 }], "lit": ["3-of-100 patterns"], "kicker": "Concepts 100 neurons could hold" } },
+      "math": { "lines": ["one year = 365.25 × 86,400 s = 31,557,600 s", "7,000,000,000 weights ÷ 31,557,600 s per year ≈ 222 years", "size at 2 bytes each: 7,000,000,000 × 2 = 14,000,000,000 bytes = 14 GB", "patterns of 3 from 100: (100 × 99 × 98) ÷ (3 × 2 × 1)", "= 970,200 ÷ 6 = 161,700"] }
+    },
+    {
+      "title": "Tests only cover what you test",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "You can check a model's answers on thousands of prompts, but it will meet far more you never tried. Count only 10-word prompts over a 50,000-word vocabulary and the tested share is vanishingly small.",
+        "That is why researchers want to read the reasons inside a model, not just its outputs. Both interpretability and alignment are open problems; nobody can yet fully explain or guarantee a large model's behaviour."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "prompts tested", "value": 1 }, { "label": "prompts it will meet", "value": 1000 }], "lit": ["prompts tested"], "kicker": "Testing samples a sliver of real use (rough)" } },
+      "math": { "lines": ["possible 10-word prompts = 50,000¹⁰", "50,000¹⁰ = 5¹⁰ × 10⁴⁰ = 9,765,625 × 10⁴⁰ ≈ 9.8 × 10⁴⁶", "tested: 10,000 = 10⁴ prompts", "share tested ≈ 10⁴ ÷ (9.8 × 10⁴⁶) ≈ 1 × 10⁻⁴³"] },
+      "code": { "lines": ["align: check behaviour matches intent, including untested cases"], "lit": [1] },
+      "callout": { "kicker": "THE CATCH", "text": "Passing every test you wrote shows the behaviour you looked at, not the behaviour you didn't." }
+    },
+    {
+      "title": "Look inside, aim true",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The knobs are weights, and listing them explains nothing because concepts are sung by groups, the superposition of many neurons. Interpretability records activations, splits them into features with sparse autoencoders, tests them by turning them up or down, and traces circuits. Alignment is the puppy-and-treat problem: making a model pursue what we mean, not just the score it was trained on, including in the countless cases no test covered.",
+        "That closes Volume I. Next, data structures and algorithms begin with Big O, acted out: how to count the steps a program takes as its input grows."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "wts", "label": "weights", "col": 0, "row": 1 }, { "id": "act", "label": "activations", "col": 1, "row": 1 }, { "id": "f", "label": "features", "col": 2, "row": 1 }, { "id": "c", "label": "circuits", "col": 3, "row": 1 }, { "id": "b", "label": "behaviour", "col": 4, "row": 1 }, { "id": "i", "label": "intent", "col": 4, "row": 3 }, { "id": "nx", "label": "next: Big O, acted out", "col": 1, "row": 3 }], "edges": [["wts", "act", "on an input"], ["act", "f"], ["f", "c"], ["c", "b"], ["b", "i", "matches?"]], "lit": ["f", "c", "b>i"], "kicker": "From numbers to behaviour, checked against intent" } }
+    }
+  ]
+}

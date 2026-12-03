@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "depth-first",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/storing-a-graph", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "steps": [
+    {
+      "title": "Explore a maze",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already walked a tree deep-first, and you just walked a map ring by ring. Now walk the same map the way you explore a maze.",
+        "In a maze you follow one corridor as far as it goes. Only when you hit a dead end do you back up and try the next turning."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a"], "kicker": "Start at A" } }
+    },
+    {
+      "title": "Chalk on the walls",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Carry a piece of chalk. Each time you reach a room, mark it. If a door leads to a marked room, do not go through it.",
+        "The chalk stops you walking in circles, just like the numbers did in the ring-by-ring walk."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A ✓", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a"], "kicker": "A is marked" } }
+    },
+    {
+      "title": "Go deep first",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Read each room's card in order and take the first unmarked door. A's card says B first, so go to B. B's card says A (marked), then C, so go to C.",
+        "From C go to E, from E to F, from F to D. You went as deep as possible without once turning back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "b", "c", "e", "f", "d", "a>b", "b>c", "c>e", "e>f", "d>f"], "kicker": "A → B → C → E → F → D" } }
+    },
+    {
+      "title": "A string to find the way back",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Unroll a ball of string as you go, like the hero in the old Greek maze story. It shows the path you came by.",
+        "At D, both doors lead to marked rooms: a dead end. Wind the string back to F and check its other doors, then E, then C, and so on."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C", "E", "F", "D"], "lit": [5], "kicker": "The string: A to D" } }
+    },
+    {
+      "title": "Back to the start",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Every room on the way back has only marked doors left. B's last door, to D, is marked; A's last door, to C, is marked.",
+        "When the string is wound all the way back to A, every room reachable from A has been visited exactly once."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["A"], "lit": [0], "kicker": "Wound back to A: done" } }
+    },
+    {
+      "title": "The real name: depth-first search",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is depth-first search, or DFS. The chalk is the seen set. The string is the call stack: each recursive call dfs(v) pushes a frame, and each return pops one, which is the backing up.",
+        "A version of it was described in the 19th century by Charles Pierre Trémaux as a way to solve mazes by hand."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["dfs(A)", "dfs(B)", "dfs(C)"], "lit": [2], "kicker": "Call stack, three deep" } },
+      "code": { "lines": ["dfs(u):", "  seen.add(u)", "  for v in nbrs[u]:", "    if v not in seen: dfs(v)"], "lit": [1, 2] }
+    },
+    {
+      "title": "The trace with the real cards",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "With the cards A: B C, B: A C D, C: A B E, D: B F, E: C F, F: D E, the visit order is A, B, C, E, F, D. The stack grows to six frames.",
+        "dfs(D) finds B and F seen and returns. F, E and C have nothing new. Back in dfs(B), D is now seen; back in dfs(A), C is seen. Done."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["dfs(A)", "dfs(B)", "dfs(C)", "dfs(E)", "dfs(F)", "dfs(D)"], "lit": [5], "kicker": "Deepest point: six frames" } },
+      "code": { "lines": ["dfs(u):", "  seen.add(u)", "  for v in nbrs[u]:", "    if v not in seen: dfs(v)"], "lit": [3, 4] }
+    },
+    {
+      "title": "Tree edges and back edges",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "DFS sorts the edges. The ones it walked along are tree edges: A–B, B–C, C–E, E–F, F–D. An edge to an already-seen ancestor is a back edge: A–C and B–D.",
+        "In a directed graph there are also forward and cross edges. A back edge means a cycle, which is how DFS detects cycles. John Hopcroft and Robert Tarjan built many fast DFS algorithms in the early 1970s."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "tree"], ["a", "c", "back"], ["b", "d", "back"], ["c", "e", "tree"], ["d", "f", "tree"], ["e", "f", "tree"], ["b", "c", "tree"]], "lit": ["a>c", "b>d"], "kicker": "Two back edges = cycles" } },
+      "code": { "lines": ["dfs(u):", "  seen.add(u)", "  for v in nbrs[u]:", "    if v not in seen: dfs(v)"], "lit": [4] }
+    },
+    {
+      "title": "Counting the work: O(V + E)",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each node gets one call, because a seen node is never called again. Each call reads its card once, so all the cards together are read once: 2E checks.",
+        "So DFS costs the same as BFS, O(V + E). Only the order differs."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "calls", "value": 6 }, { "label": "checks", "value": 14 }, { "label": "total", "value": 20 }], "lit": ["total"], "kicker": "6 + 14 = 20 steps" } },
+      "math": { "lines": ["calls = V = 6", "neighbour checks = 2 + 3 + 3 + 2 + 2 + 2 = 14 = 2E", "total = 6 + 14 = 20", "tree edges = V − 1 = 5", "back edges = E − 5 = 7 − 5 = 2"] }
+    },
+    {
+      "title": "How deep can the stack get?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "In the worst case the graph is one long chain, and the stack holds every node at once: depth V.",
+        "Python stops recursion at 1,000 calls by default, so a chain of 100,000 nodes crashes a recursive DFS. The fix is your own stack in a loop."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "our graph", "value": 6 }, { "label": "Python limit", "value": 1000 }, { "label": "long chain", "value": 100000 }], "lit": ["long chain"], "kicker": "Stack depth can reach V" } },
+      "math": { "lines": ["worst-case depth = V", "chain of 100,000 nodes → 100,000 frames", "100,000 ÷ 1,000 = 100 × Python's default limit"] },
+      "callout": { "kicker": "THE CATCH", "text": "Recursive DFS is short to write but its depth is the longest path it follows. On big inputs, swap recursion for an explicit stack: push the start, then pop, mark and push unseen neighbours." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Depth-first search is the maze walk: chalk marks (the seen set) stop circles, and the string (the call stack) leads back from each dead end. It visits every reachable node in O(V + E), sorts edges into tree and back edges, and so finds cycles, connected regions, orders of dependencies and puzzle solutions by backtracking.",
+        "Next you will use it on a map of land and water to count islands in a grid."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "seen set: chalk", "col": 0, "row": 0 }, { "id": "k", "label": "call stack: string", "col": 0, "row": 2 }, { "id": "d", "label": "DFS · O(V + E)", "col": 2, "row": 1 }, { "id": "n", "label": "next: islands", "col": 4, "row": 1 }], "edges": [["s", "d"], ["k", "d"], ["d", "n"]], "lit": ["n"], "kicker": "Deep first, then back up" } },
+      "code": { "lines": ["dfs(u):", "  seen.add(u)", "  for v in nbrs[u]:", "    if v not in seen: dfs(v)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

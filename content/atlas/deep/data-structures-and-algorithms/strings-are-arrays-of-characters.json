@@ -1,0 +1,122 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "strings-are-arrays-of-characters",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/bits-and-bytes"],
+  "steps": [
+    {
+      "title": "A word is a row of letter tiles",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an array is a row of same-size seats, numbered from 0. Now put one letter in each seat.",
+        "Think of letter tiles laid out on a table. The word level is five tiles in seats 0 to 4. Anything you can do with a row of seats, you can do with a word."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["l", "e", "v", "e", "l"], "lit": [], "pointers": {}, "kicker": "'level', position by position" } }
+    },
+    {
+      "title": "Every letter is secretly a number",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A computer cannot store a letter shape, only numbers. So everyone agrees on a code: each letter gets its own number.",
+        "In that code, l is 108, e is 101 and v is 118. The word level is really the numbers 108, 101, 118, 101, 108 in a row."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["seat", "0", "1", "2", "3", "4"], ["letter", "l", "e", "v", "e", "l"], ["number", "108", "101", "118", "101", "108"]], "lit": [[2, 1], [2, 2], [2, 3], [2, 4], [2, 5]], "kicker": "The letters are stored as numbers" } }
+    },
+    {
+      "title": "Does it read the same backwards?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Put one finger on the first tile and one on the last. Are they the same letter? For level, both are l.",
+        "If they match, move both fingers one tile inwards and look again. If they ever differ, the word does not read the same backwards."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["l", "e", "v", "e", "l"], "lit": [0, 4], "pointers": { "i": 0, "j": 4 }, "kicker": "First and last: l and l match" } }
+    },
+    {
+      "title": "The fingers meet in the middle",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Next, e and e match too. Now both fingers point at v, the middle tile, and there is nothing left to compare.",
+        "Every pair matched, so level reads the same both ways. A word like that is called a palindrome."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["l", "e", "v", "e", "l"], "lit": [1, 3], "pointers": { "i": 1, "j": 3 }, "kicker": "e and e match; next they meet at v" } }
+    },
+    {
+      "title": "Tiles that are glued down",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "In many languages the tiles of a word are glued to the table. You cannot swap one letter in place.",
+        "To change one letter, you lay out a whole new row of tiles. Doing that over and over for a long word gets very slow."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["l", "e", "v", "e", "l"], "lit": [2], "pointers": { "i=j": 2 }, "kicker": "Changing v means building a new word" } }
+    },
+    {
+      "title": "Characters and encodings",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A string is a sequence of characters over an alphabet, stored as an array of numbers. The agreed code is an encoding. ASCII (1963) gives 128 characters 7-bit codes: A is 65, l is 108.",
+        "ASCII has no é, no Chinese and no emoji, so Unicode numbers every character in every script. Its common encoding, UTF-8 (Ken Thompson and Rob Pike, 1992), uses 1 to 4 bytes per character, and plain ASCII text is already valid UTF-8.",
+        "So s[i] reads one slot in O(1), but when a character takes several bytes, slot i may not be the i-th character."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["char", "A", "l", "é", "😀"], ["code", "65", "108", "233", "128512"], ["UTF-8", "1 B", "1 B", "2 B", "4 B"]], "lit": [[2, 3], [2, 4]], "kicker": "UTF-8: 1 to 4 bytes per character" } }
+    },
+    {
+      "title": "Two indexes walk inwards",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The fingers are two indexes, i from the front and j from the back. While i < j, compare s[i] with s[j]; on a mismatch return false, otherwise move i up and j down.",
+        "Equality and order of strings work the same way, position by position: 'apple' comes before 'apply' because at index 4, e (101) is less than y (121). That is lexicographic order."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["l", "e", "v", "e", "l"], "lit": [2], "pointers": { "i=j": 2 }, "kicker": "i meets j: every pair matched" } },
+      "code": { "lines": ["isPalindrome(s):", "  i, j = 0, len(s) − 1", "  while i < j:", "    if s[i] ≠ s[j]: return false", "    i += 1; j −= 1", "  return true"], "lit": [2, 3, 4, 5] }
+    },
+    {
+      "title": "Immutable strings",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Glued tiles are immutable strings. In Java, Python and JavaScript, 'changing' a string builds a new copy. In C a string is a plain char array you can edit, ended by a 0 byte.",
+        "Building a long string by adding one piece at a time copies everything so far on every step, which can cost O(n²). Collect the pieces in a list and join once (Python's ''.join, Java's StringBuilder)."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["l", "e", "v", "e", "l", "\\0"], "lit": [5], "pointers": {}, "kicker": "A C string ends with a 0 byte" } },
+      "callout": { "kicker": "THE CATCH", "text": "s = s + piece inside a loop looks like O(n), but each + copies the whole string so far. Join once at the end." }
+    },
+    {
+      "title": "Counting the comparisons",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A palindrome check of n characters compares at most ⌊n ÷ 2⌋ pairs: the middle character of an odd-length word needs no partner. That is O(n) time and O(1) extra space."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "level (5)", "value": 2 }, { "label": "racecar (7)", "value": 3 }, { "label": "noon (4)", "value": 2 }], "lit": ["racecar (7)"], "kicker": "Pairs compared: ⌊n ÷ 2⌋" } },
+      "math": { "lines": ["comparisons ≤ ⌊n ÷ 2⌋", "level, n = 5: ⌊5 ÷ 2⌋ = 2 → (l, l), (e, e)", "racecar, n = 7: ⌊7 ÷ 2⌋ = 3", "noon, n = 4: ⌊4 ÷ 2⌋ = 2", "l = 108 = 64 + 32 + 8 + 4 = 01101100"] }
+    },
+    {
+      "title": "The cost of adding one piece at a time",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Build a 1,000-character string one character at a time with an immutable string. Step k copies the k characters built so far into a new string.",
+        "Joining once copies each character once."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "s = s + c", "value": 500500 }, { "label": "join once", "value": 1000 }], "lit": ["join once"], "kicker": "Characters copied for n = 1,000" } },
+      "math": { "lines": ["copies = 1 + 2 + 3 + … + n = n × (n + 1) ÷ 2", "n = 1,000: 1,000 × 1,001 ÷ 2 = 500,500 copies", "join once: 1,000 copies", "500,500 ÷ 1,000 ≈ 500 × more work", "UTF-8 size of 'héllo': 1 + 2 + 1 + 1 + 1 = 6 bytes for 5 characters"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A string is a row of letter tiles: an array of characters, each stored as a number in an encoding such as ASCII or UTF-8. You index it, walk it and compare it position by position, as the palindrome check does with two indexes moving inwards in ⌊n ÷ 2⌋ comparisons. Its own rules are the encoding and, in many languages, immutability, so build long strings by joining once. Validation, search, parsing and every text feature start here.",
+        "Next you will take the two-fingers trick further: two pointers from both ends, which find a pair in a sorted list in one pass."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "arr", "label": "array of slots", "col": 0, "row": 1 }, { "id": "enc", "label": "chars as numbers", "col": 2, "row": 0 }, { "id": "imm", "label": "immutable: join once", "col": 2, "row": 2 }, { "id": "next", "label": "next: two pointers", "col": 4, "row": 1 }], "edges": [["arr", "enc", "encoding"], ["arr", "imm"], ["enc", "next"], ["imm", "next"]], "lit": ["next"], "kicker": "From letter tiles to strings" } }
+    }
+  ]
+}

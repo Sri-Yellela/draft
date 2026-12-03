@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "putting-a-key-away",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/how-a-table-finds-anything", "data-structures-and-algorithms/nodes-and-next-pointers"],
+  "steps": [
+    {
+      "title": "Three words to put away",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a table uses a fixed rule to turn a name into a locker number. Now we look at a rule up close.",
+        "We have eight empty lockers, numbered 0 to 7. We want to put away three words, cat, dog and owl, so we can find them again."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [] } }
+    },
+    {
+      "title": "Turn the letters into a number",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Our rule gives each letter its place in the alphabet: a is 1, b is 2, and so on up to z, which is 26.",
+        "Then it adds them up. In “cat”, c is 3, a is 1 and t is 20, so cat becomes 24. Cat will always give 24."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["c", "a", "t", "sum"], ["3", "1", "20", "24"]], "lit": [[1, 3]], "kicker": "cat → 3 + 1 + 20 = 24" } }
+    },
+    {
+      "title": "Fold it into the row",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "But 24 is bigger than our row of 8 lockers. So we take away eights until less than 8 is left.",
+        "24 is exactly three eights, with 0 left over, so cat goes in locker 0. Dog is 4 + 15 + 7 = 26: three eights and 2 left, so locker 2."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2, "hover": true }], "tag": "dog: 26 → 2 left" } }
+    },
+    {
+      "title": "Two words, one locker",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now owl: 15 + 23 + 12 = 50. Six eights make 48, and 2 is left over. So owl wants locker 2, where dog already lives.",
+        "Nobody did anything wrong. With more words than lockers, sharing is certain. The table just needs a plan for it."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 2, "hover": true }], "tag": "owl: 50 → 2 left" } }
+    },
+    {
+      "title": "Share the locker in a line",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The simple plan: a locker can hold a short line of things. Owl joins dog in locker 2, standing behind it.",
+        "To find owl later, use the same rule to get 2. Go to locker 2 and check dog, then owl. Stop when the name matches."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 2, "chain": 1, "hover": true }] } }
+    },
+    {
+      "title": "The real names: hash, mod, collision, chain",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Adding the letters is a hash function, and its answer (24 for cat) is the hash code. Taking away eights is the remainder, written mod: 24 mod 8 = 0. Any rule works as long as the same key always gives the same number.",
+        "Two different keys landing in one slot is a collision. Letting each slot hold a short linked list of (key, value) pairs, like the nodes and next pointers you have met, is called separate chaining."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 2, "chain": 1 }] } },
+      "code": { "lines": ["put(key, value):", "  n = hash(key)", "  slot = n mod size", "  if table[slot] is empty:", "    table[slot] = (key, value)", "  else:   // a collision", "    chain (key, value) onto table[slot]"], "lit": [2, 3, 6, 7] }
+    },
+    {
+      "title": "Real rules, and the other plan",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Adding letters is a weak rule: “dog” and “god” have the same letters, so both sum to 26 and always collide. Real hash functions mix in each letter’s position; Java’s String hashCode multiplies the running total by 31 before adding each next character.",
+        "Chaining is not the only plan. Open addressing keeps one key per slot and, on a collision, tries other slots in a fixed order (linear probing tries the next one). Python’s dict uses open addressing; Java’s HashMap chains."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "col", "label": "a collision", "col": 2, "row": 0 }, { "id": "chain", "label": "chain: a list per slot", "col": 0, "row": 2 }, { "id": "open", "label": "open addressing", "col": 4, "row": 2 }, { "id": "java", "label": "Java HashMap", "col": 0, "row": 3 }, { "id": "py", "label": "Python dict", "col": 4, "row": 3 }], "edges": [["col", "chain"], ["col", "open"], ["chain", "java"], ["open", "py"]], "lit": ["col"], "kicker": "Two ways to handle a shared slot" } },
+      "code": { "lines": ["get(key):", "  slot = hash(key) mod size", "  for each (k, v) in table[slot]:", "    if k == key: return v", "  return nothing"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The three keys, worked out",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is every step for our three words with the letter-sum rule and 8 slots.",
+        "With Java’s rule the letters’ character codes are used instead (c = 99, a = 97, t = 116), and the numbers get much bigger, which spreads keys out better."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["key", "sum", "mod 8", "slot"], ["cat", "24", "0", "0"], ["dog", "26", "2", "2"], ["owl", "50", "2", "2"]], "lit": [[2, 3], [3, 3]], "kicker": "dog and owl collide in slot 2" } },
+      "math": { "lines": ["cat = 3 + 1 + 20 = 24;   24 = 3 × 8 + 0 → slot 0", "dog = 4 + 15 + 7 = 26;   26 = 3 × 8 + 2 → slot 2", "owl = 15 + 23 + 12 = 50; 50 = 6 × 8 + 2 → slot 2", "Java “cat”: (99 × 31 + 97) × 31 + 116", "  = (3,069 + 97) × 31 + 116 = 3,166 × 31 + 116", "  = 98,146 + 116 = 98,262"] }
+    },
+    {
+      "title": "How soon do keys collide?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Collisions come sooner than you would guess. If each key lands in a random slot of 8, the chance that 4 keys all miss each other is under a half.",
+        "This is the birthday problem: with 365 days, just 23 people give a better-than-even chance that two share a birthday."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2 keys", "value": 12.5 }, { "label": "3 keys", "value": 34.4 }, { "label": "4 keys", "value": 59 }, { "label": "5 keys", "value": 79.5 }], "lit": ["4 keys"], "kicker": "% chance of at least one collision, 8 slots" } },
+      "math": { "lines": ["P(no collision, 4 keys) = 8/8 × 7/8 × 6/8 × 5/8", "  = (8 × 7 × 6 × 5) ÷ 8⁴ = 1,680 ÷ 4,096 ≈ 0.41", "P(at least one collision) ≈ 1 − 0.41 = 0.59", "2 keys: 1 − 7/8 = 0.125;  3 keys: 1 − 336/512 ≈ 0.344", "5 keys: 1 − 6,720/32,768 ≈ 1 − 0.205 = 0.795"] },
+      "callout": { "kicker": "HOW OFTEN", "text": "On 8 slots, by the time 4 keys are in, it is more likely than not (about 59 %) that two of them share a slot." }
+    },
+    {
+      "title": "Load factor, and growing the table",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The load factor is keys ÷ slots, and it is the average chain length. Lookups stay fast while it stays small, so tables grow when they fill up.",
+        "Java’s HashMap starts with 16 slots and a load factor limit of 0.75, and doubles its slots when it passes 12 keys. Growing changes the mod, so every key is re-hashed into a new slot."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 2, "chain": 1 }], "tag": "load 3 ÷ 8 = 0.375" } },
+      "math": { "lines": ["load factor α = keys ÷ slots", "our table: 3 ÷ 8 = 0.375", "Java limit: 16 × 0.75 = 12 keys, then grow to 32 slots", "after the 13th key: 13 ÷ 32 ≈ 0.41", "re-hash into 16 slots: cat 24 mod 16 = 8, dog 26 mod 16 = 10, owl 50 mod 16 = 2", "dog and owl no longer collide"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "To put a key away, the hash function turns it into a number (cat → 24), mod folds that number into a slot (24 mod 8 = 0), and the pair goes in. When two keys collide, the slot holds a short chain, and finding a key runs the same rule and walks that chain. Keeping the load factor low keeps the chains short and lookups O(1) on average.",
+        "Next you will use a table as a memory while walking a list once: finding two numbers that add up to a target in a single pass."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "key", "label": "key: owl", "col": 0, "row": 1 }, { "id": "hash", "label": "hash: 50", "col": 1, "row": 1 }, { "id": "mod", "label": "50 mod 8 = 2", "col": 2, "row": 1 }, { "id": "chain", "label": "slot 2: dog → owl", "col": 3, "row": 1 }, { "id": "next", "label": "next: two sums", "col": 4, "row": 3 }], "edges": [["key", "hash"], ["hash", "mod"], ["mod", "chain"], ["chain", "next"]], "lit": ["next"], "kicker": "Same rule in, same slot out" } }
+    }
+  ]
+}

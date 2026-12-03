@@ -1,0 +1,135 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "queens-that-never-meet",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/every-order", "data-structures-and-algorithms/choose-explore-un-choose"],
+  "steps": [
+    {
+      "title": "Four queens, one small board",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to try every order, picking one thing at a time and taking it back. Now the picks must follow rules.",
+        "Here is a chessboard only four squares wide and four squares tall. You must put four queens on it.",
+        "The rule: no queen may be able to reach another one. Where can they all stand?"
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "lit": [], "kicker": "An empty 4 × 4 board" } }
+    },
+    {
+      "title": "What a queen can reach",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A queen slides as far as she likes in a straight line. She can go across her row, up and down her column, or along either slanted line.",
+        "Every square she can slide to is a square another queen must avoid. One queen near the middle already rules out most of the board."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["x", "x", "x", "."], ["x", "Q", "x", "x"], ["x", "x", "x", "."], [".", "x", ".", "x"]], "lit": [[1, 1]], "kicker": "x = squares this queen reaches" } }
+    },
+    {
+      "title": "One queen in each row",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Two queens in one row would see each other. So each row gets exactly one queen, and you fill the rows from top to bottom.",
+        "Put the first queen in the top-left corner. In the second row, the first two squares are reached, so try the third square."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["Q", ".", ".", "."], ["x", "x", "Q", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "lit": [[0, 0], [1, 2]], "kicker": "Rows 0 and 1 placed" } }
+    },
+    {
+      "title": "Stuck: no safe square",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Look at the third row. The first queen reaches two of its squares, and the second queen reaches the other two.",
+        "There is nowhere to stand. You do not need to look at the last row at all; this path is already broken."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["Q", ".", ".", "."], [".", ".", "Q", "."], ["x", "x", "x", "x"], [".", ".", ".", "."]], "lit": [[2, 0], [2, 1], [2, 2], [2, 3]], "kicker": "Row 2: every square is reached" } }
+    },
+    {
+      "title": "Back up and try the next square",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "So pick up the second queen and move her one square right. Now the third row has a safe square, but the fourth row is stuck.",
+        "The second queen has no squares left, so go back one more row. Move the first queen one square right, and start again from there.",
+        "This time it works: the queens end up in columns 1, 3, 0 and 2, and none of them can reach another."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", "Q", ".", "."], [".", ".", ".", "Q"], ["Q", ".", ".", "."], [".", ".", "Q", "."]], "lit": [[0, 1], [1, 3], [2, 0], [3, 2]], "kicker": "A solution" } }
+    },
+    {
+      "title": "The real names: N-queens and pruning",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is the N-queens puzzle: n queens on an n × n board, no two sharing a row, column or diagonal. The 8 × 8 version was posed by the chess composer Max Bezzel in 1848, and it has 92 solutions.",
+        "The 4 × 4 board has exactly 2: columns (1, 3, 0, 2) and its mirror image (2, 0, 3, 1). Giving up on a path the moment it breaks a rule, as in step 4, is called pruning. It is what makes backtracking faster than listing every order."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", ".", "Q", "."], ["Q", ".", ".", "."], [".", ".", ".", "Q"], [".", "Q", ".", "."]], "lit": [[0, 2], [1, 0], [2, 3], [3, 1]], "kicker": "The other solution: (2, 0, 3, 1)" } },
+      "code": { "lines": ["place(row):", "  if row == n: count += 1; return", "  for col in 0 .. n − 1:", "    if col, diagonals are free:", "      mark; place(row + 1); unmark"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Each check in one step",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Checking every placed queen for each square would be slow. Instead keep three sets of marks: used columns, used down-right diagonals and used down-left diagonals.",
+        "Every square on one down-right diagonal has the same row − col, and every square on one down-left diagonal has the same row + col. So is it safe? is three set lookups, O(1). mark adds the three keys, unmark removes them: that is the un-choose."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "2", "3"], ["1", "2", "3", "4"], ["2", "3", "4", "5"], ["3", "4", "5", "6"]], "lit": [[0, 3], [1, 2], [2, 1], [3, 0]], "kicker": "row + col: one value per diagonal" } },
+      "code": { "lines": ["place(row):", "  if row == n: count += 1; return", "  for col in 0 .. n − 1:", "    if col not in cols and row − col not in d1 and row + col not in d2:", "      add col, row − col, row + col      # mark", "      place(row + 1)", "      remove col, row − col, row + col   # unmark"], "lit": [4, 5, 7] }
+    },
+    {
+      "title": "Where it's used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "N-queens is the classic small example of a constraint satisfaction problem: choose values one at a time, and back up as soon as a rule is broken.",
+        "The same shape solves timetables (no teacher in two rooms at once), sudoku (no digit twice in a row, column or box) and register allocation in compilers (no two live values in one register)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "pick a value", "col": 0, "row": 1 }, { "id": "c", "label": "rule broken?", "col": 2, "row": 1 }, { "id": "n", "label": "next choice", "col": 4, "row": 0 }, { "id": "b", "label": "back up", "col": 4, "row": 2 }], "edges": [["p", "c"], ["c", "n", "no"], ["c", "b", "yes"]], "lit": ["c", "c>b"], "kicker": "Prune the moment a rule breaks" } }
+    },
+    {
+      "title": "Diagonals by arithmetic",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An n × n board has 2n − 1 diagonals in each direction, so each set of marks never holds more than 2n − 1 keys.",
+        "Two queens clash on a diagonal exactly when their row − col values match, or their row + col values match."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["Q", ".", ".", "."], [".", ".", "Q", "."], [".", "x", ".", "."], [".", ".", ".", "."]], "lit": [[1, 2], [2, 1]], "kicker": "(1, 2) and (2, 1): 1 + 2 = 2 + 1" } },
+      "math": { "lines": ["diagonals per direction = 2n − 1", "n = 4: 2 × 4 − 1 = 7;  n = 8: 2 × 8 − 1 = 15", "(1, 2) and (2, 1): row + col = 3 and 3 → clash", "(0, 0) and (2, 2): row − col = 0 and 0 → clash", "(0, 1) and (2, 0): 0 − 1 = −1, 2 − 0 = 2; 0 + 1 = 1, 2 + 0 = 2 → safe"] }
+    },
+    {
+      "title": "How the rules shrink the search",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count the boards a blind search would try on the 8 × 8 board. Each rule you build into the choosing cuts the count.",
+        "Any 8 of the 64 squares is billions of boards. One queen per row leaves 8⁸. One per row and column leaves 8!, the orders from the last lesson."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["rule", "boards"], ["any 8", "4.4 B"], ["per row", "16.8 M"], ["+ col", "40,320"], ["prune", "2,057"]], "lit": [[4, 1]], "kicker": "8 × 8: each rule cuts the search" } },
+      "math": { "lines": ["any 8 of 64 squares: C(64, 8) = 4,426,165,368", "one per row: 8⁸ = 16,777,216", "one per row and column: 8! = 40,320", "backtracking with pruning: 2,057 calls of place", "40,320 ÷ 2,057 ≈ 19.6 times fewer than every order"] }
+    },
+    {
+      "title": "Counting the calls on 4 × 4",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "On the small board, each choice of the first queen's column leads to exactly 4 more calls. The corners die early; the middle columns each reach a solution.",
+        "So the whole search is 17 calls of place, against 4! = 24 complete orders to check without pruning."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "col 0", "value": 4 }, { "label": "col 1", "value": 4 }, { "label": "col 2", "value": 4 }, { "label": "col 3", "value": 4 }], "lit": ["col 1", "col 2"], "kicker": "Calls below each first-row choice" } },
+      "math": { "lines": ["first queen in col 0: place(1), place(2) dead, place(2), place(3) dead = 4 calls", "col 1: place(1), place(2), place(3), place(4) = solution = 4 calls", "col 2 mirrors col 1, col 3 mirrors col 0: 4 + 4", "total = 1 + 4 + 4 + 4 + 4 = 17 calls, 2 solutions"] }
+    },
+    {
+      "title": "Queens that never meet, whole",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "You placed one queen per row, skipped every square another queen could reach, and backed up a row whenever a row had nowhere safe. In the real words: backtracking with pruning on the N-queens constraint problem, with columns and the row − col and row + col diagonals marked so each safety check is O(1). On 8 × 8 that searches 2,057 calls instead of 40,320 orders, and finds all 92 solutions.",
+        "Next: remember smaller answers. Some searches ask the very same smaller question again and again, and dynamic programming answers each one only once."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", "Q", ".", "."], [".", ".", ".", "Q"], ["Q", ".", ".", "."], [".", ".", "Q", "."]], "lit": [[0, 1], [1, 3], [2, 0], [3, 2]], "kicker": "Four queens, none can meet" } }
+    }
+  ]
+}

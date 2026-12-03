@@ -1,0 +1,138 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "divisors-and-primes",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/big-o-acted-out", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "steps": [
+    {
+      "title": "Tiles that fit a floor",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to count the steps a job takes. Now let's count with whole numbers that split evenly.",
+        "A floor is 12 cm by 18 cm. You must cover it with square tiles, all the same size, and you may not cut any tile."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5, 6], "lit": [0, 1, 2, 5], "pointers": {}, "kicker": "Tile sizes that fit both 12 and 18" } }
+    },
+    {
+      "title": "Sharing with nothing left over",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A tile size works only if it fits along each side exactly, with no gap at the end.",
+        "It is like sharing 12 sweets among friends. Groups of 1, 2, 3, 4, 6 or 12 come out even. Groups of 5 leave 2 sweets over.",
+        "Sizes 1, 2, 3 and 6 fit both 12 and 18. The biggest, 6, uses the fewest tiles."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 6, 12], "lit": [0, 1, 2, 4], "pointers": {}, "kicker": "12 splits evenly into these; lit ones also split 18" } }
+    },
+    {
+      "title": "Cut off the biggest square you can",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "There is a quick trick. From the 18 by 12 floor, cut off a 12 by 12 square. A strip 6 by 12 is left.",
+        "Any tile that fits the whole floor must also fit that leftover strip. So keep going on the strip instead.",
+        "The 6 by 12 strip splits into two 6 by 6 squares with nothing left. So 6 is the biggest tile."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["18 by 12", "12 by 6", "6 by 0"], "lit": [2], "pointers": { "done": 2 }, "kicker": "Each cut leaves a smaller floor to solve" } }
+    },
+    {
+      "title": "Numbers that will not split",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some numbers refuse to share. Seven sweets only come out even as one group of 7, or 7 groups of 1.",
+        "Numbers like 2, 3, 5, 7 and 11 are like that. They are the building blocks: every other number is made by multiplying them, like 12 = 2 × 2 × 3."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "splits"], ["6", "1 2 3 6"], ["7", "1 7"], ["8", "1 2 4 8"], ["11", "1 11"]], "lit": [[2, 0], [4, 0]], "kicker": "7 and 11 only split as 1 or themselves" } }
+    },
+    {
+      "title": "Cross out the multiples",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Write the numbers from 2 to 19 in a row. Keep 2, then cross out every second number after it: 4, 6, 8 and so on.",
+        "The next number not crossed is 3. Keep it, and cross out every third number. Whatever is never crossed out cannot be split."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["2", "3", "×", "5", "×", "7", "×", "9", "×"], ["11", "×", "13", "×", "15", "×", "17", "×", "19"]], "lit": [[0, 2], [0, 4], [0, 6], [0, 8], [1, 1], [1, 3], [1, 5], [1, 7]], "kicker": "After 2: every even number above 2 is crossed" } }
+    },
+    {
+      "title": "Divisors, primes and Euclid's algorithm",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A number d that splits n evenly is a divisor of n: the remainder n mod d is 0. A number above 1 whose only divisors are 1 and itself is a prime; any other number above 1 is composite. 1 is neither.",
+        "The biggest tile is the greatest common divisor, gcd(12, 18) = 6. Anything that divides 18 and 12 also divides 18 − 12, and so the remainder 18 mod 12 = 6. Euclid wrote this method down in his Elements, around 300 BC: replace (a, b) with (b, a mod b) until b is 0.",
+        "Every whole number above 1 is a product of primes in exactly one way (ignoring order). That fact is the fundamental theorem of arithmetic."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["(18, 12)", "(12, 6)", "(6, 0)"], "lit": [2], "pointers": { "gcd": 2 }, "kicker": "Euclid: gcd = 6 in two steps" } },
+      "code": { "lines": ["divides(d, n):  n mod d == 0", "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a", "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n", "primes below n: the numbers left unmarked"], "lit": [1, 2] }
+    },
+    {
+      "title": "The sieve of Eratosthenes",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The crossing-out game is the sieve of Eratosthenes, named after a Greek scholar of the 3rd century BC. For each prime p, you start crossing at p × p, because smaller multiples were already crossed by smaller primes.",
+        "With 3, crossing from 3 × 3 = 9 adds only 9 and 15; 12 and 18 were already gone. The next prime, 5, has 5 × 5 = 25, past 20, so you stop.",
+        "Why stopping is safe: every composite number has a prime factor no bigger than its square root. Every composite below 20 has a factor of 2 or 3, so the 8 numbers left are all prime."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["2", "3", "×", "5", "×", "7", "×", "×", "×"], ["11", "×", "13", "×", "×", "×", "17", "×", "19"]], "lit": [[0, 0], [0, 1], [0, 3], [0, 5], [1, 0], [1, 2], [1, 6], [1, 8]], "kicker": "8 primes below 20" } },
+      "code": { "lines": ["divides(d, n):  n mod d == 0", "gcd(a, b):      while b ≠ 0: a, b = b, a mod b — return a", "sieve(n):       for p = 2, 3, … while p·p < n: if p unmarked, mark p·p, p·p + p, … below n", "primes below n: the numbers left unmarked"], "lit": [3, 4] }
+    },
+    {
+      "title": "Divisors decide a game",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "In the divisor game, two players take turns. On your turn you subtract from n one of its divisors that is smaller than n. Whoever cannot move loses.",
+        "An odd number has only odd divisors, so from odd you always hand back an even number. From even, take 1 and hand back odd. Whoever is left on 1 cannot move, and 1 is odd, so the first player wins exactly when n is even."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5, 6], "lit": [1, 3, 5], "pointers": {}, "kicker": "Lit: the first player wins" } },
+      "callout": { "kicker": "THE CATCH", "text": "A whole game can collapse to one divisor fact: odd numbers only have odd divisors. Look for that kind of shortcut before you search every move." }
+    },
+    {
+      "title": "Euclid on a real screen",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The division rule a = q·b + r, with 0 ≤ r < b, gives gcd(a, b) = gcd(b, r). Run it on a 1920 × 1080 screen to find its shape.",
+        "The remainders shrink fast. Lamé showed in 1844 that Euclid never needs more than five times as many steps as the smaller number has digits, so the work is O(log n)."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["(1920, 1080)", "(1080, 840)", "(840, 240)", "(240, 120)", "(120, 0)"], "lit": [4], "pointers": { "gcd": 4 }, "kicker": "gcd(1920, 1080) = 120 in four steps" } },
+      "math": { "lines": ["1920 = 1 × 1080 + 840", "1080 = 1 × 840 + 240", " 840 = 3 × 240 + 120", " 240 = 2 × 120 + 0   → gcd = 120", "1920 ÷ 120 = 16,  1080 ÷ 120 = 9  → the screen is 16 : 9", "tiles for the floor: (12 ÷ 6) × (18 ÷ 6) = 2 × 3 = 6 tiles"] }
+    },
+    {
+      "title": "Testing one number: stop at the square root",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "To test whether 97 is prime, you only try primes up to √97. If 97 had a factor bigger than that, it would also need one smaller.",
+        "So four divisions settle it, not 95."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "÷2 r", "value": 1 }, { "label": "÷3 r", "value": 1 }, { "label": "÷5 r", "value": 2 }, { "label": "÷7 r", "value": 6 }], "lit": ["÷7 r"], "kicker": "No remainder is 0, so 97 is prime" } },
+      "math": { "lines": ["√97 ≈ 9.85, so try the primes 2, 3, 5, 7", "97 = 48 × 2 + 1", "97 = 32 × 3 + 1", "97 = 19 × 5 + 2", "97 = 13 × 7 + 6", "no remainder is 0 → 97 is prime", "trial division costs about √n steps: O(√n)"] }
+    },
+    {
+      "title": "How much work the sieve does",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The sieve crosses out the multiples of each prime p, about n ÷ p of them. Adding those up gives about n × log log n crossings, which is barely more than n.",
+        "Below 20 it found 8 primes; below 100 it finds 25. Primes thin out, roughly n ÷ ln n of them below n."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "below 20", "value": 8 }, { "label": "below 100", "value": 25 }, { "label": "100 ÷ ln 100", "value": 21.7 }], "lit": ["below 100"], "kicker": "Primes counted, and the estimate" } },
+      "math": { "lines": ["primes below 20: 2, 3, 5, 7, 11, 13, 17, 19 → 8", "crossings below 20: by 2 → 4,6,8,10,12,14,16,18 (8); by 3 → 9,12,15,18 (4)", "8 + 4 = 12 crossings, 12 and 18 crossed twice", "primes below 100: 25", "estimate: 100 ÷ ln 100 = 100 ÷ 4.605 ≈ 21.7", "sieve cost: O(n log log n)"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A divisor shares a number with nothing left over (n mod d = 0); a prime is a number above 1 that only 1 and itself divide. The biggest tile that fits a floor is the greatest common divisor, found by Euclid's swap for the remainder in O(log n) steps, and the sieve of Eratosthenes finds every prime below n by crossing out multiples from p × p, stopping at the square root.",
+        "You meet these ideas in fractions in lowest terms, screen shapes like 16 : 9, prime table sizes for hashing, gear and schedule alignment, and the number theory under RSA keys. Next you will see how a list of numbers really sits in memory: an array."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "div", "label": "divisor: n mod d = 0", "col": 0, "row": 1 }, { "id": "gcd", "label": "gcd: Euclid", "col": 2, "row": 0 }, { "id": "sieve", "label": "primes: the sieve", "col": 2, "row": 2 }, { "id": "next", "label": "next: an array", "col": 4, "row": 1 }], "edges": [["div", "gcd"], ["div", "sieve"], ["gcd", "next"], ["sieve", "next"]], "lit": ["next"], "kicker": "From sharing sweets to number theory" } }
+    }
+  ]
+}

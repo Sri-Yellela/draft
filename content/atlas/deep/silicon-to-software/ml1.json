@@ -1,0 +1,147 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "ml1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/h2", "silicon-to-software/h1"],
+  "steps": [
+    {
+      "title": "Learning from examples, not rules",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that an average sums up many numbers, and that rolling downhill finds the lowest point. Now we use both to let a computer learn.",
+        "Think of how you learned to tell apples from pears. Nobody gave you a rulebook. Someone showed you lots of fruit and said the name each time.",
+        "A learning program works the same way. We give it many examples, and it finds the rule by itself."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ex", "label": "many examples", "col": 0, "row": 1 }, { "id": "prog", "label": "learning program", "col": 2, "row": 1 }, { "id": "rule", "label": "a rule it found", "col": 4, "row": 1 }], "edges": [["ex", "prog", "show"], ["prog", "rule", "finds"]], "lit": ["rule"], "kicker": "Examples in, rule out" } }
+    },
+    {
+      "title": "With answers, or without",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Sometimes every example comes with its answer, like fruit with a name tag. Then the program learns to guess the tag for new fruit.",
+        "Sometimes there are no tags at all. Picture a jar of mixed buttons. You can still sort them into piles that look alike, without anyone naming the piles."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lab", "label": "fruit + name tags", "col": 0, "row": 0 }, { "id": "g1", "label": "guess the tag", "col": 4, "row": 0 }, { "id": "raw", "label": "buttons, no tags", "col": 0, "row": 2 }, { "id": "g2", "label": "piles that match", "col": 4, "row": 2 }], "edges": [["lab", "g1", "learn"], ["raw", "g2", "sort"]], "lit": ["lab", "raw"], "kicker": "Two kinds of learning" } }
+    },
+    {
+      "title": "A ruler through the dots",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Put a dot on paper for each flat: across is its size, up is its price. The dots climb roughly in a slanted band.",
+        "Lay a ruler through the middle of the band, as close to every dot as you can. Now you can read off a price for any size, even one never sold."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "50 m²", "value": 170 }, { "label": "65 m²", "value": 215 }, { "label": "80 m²", "value": 260 }, { "label": "95 m²", "value": 305 }], "lit": ["80 m²"], "kicker": "Prices read off the ruler line, £ thousands" } }
+    },
+    {
+      "title": "A game of twenty questions",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In twenty questions you guess an animal by asking yes-or-no questions. A good first question splits the choices into two big halves.",
+        "Each answer sends you down one path to the next question. At the end of a path sits the answer."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["has fur?", "barks?", "has wings?", "dog", "cat", "bird", "fish"], "lit": [0, 1, 3], "kicker": "Each question splits the choices" } }
+    },
+    {
+      "title": "Learning the practice test by heart",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Imagine a pupil who memorises every answer on the practice test. They score full marks on it, but they never understood the subject.",
+        "On a new test they do badly. So a fair teacher keeps some questions hidden and uses them only at the very end."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "practice test", "value": 100 }, { "label": "new test", "value": 55 }], "lit": ["new test"], "kicker": "Memorising is not understanding (marks %)" } }
+    },
+    {
+      "title": "The real names: supervised and unsupervised learning",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Machine learning means a program finds a rule from data instead of a person writing the rule. Arthur Samuel used the phrase in his 1959 paper on a checkers program that improved by playing.",
+        "Examples with tags are labelled data, and learning from them is supervised learning: house sizes with their sale prices, emails marked spam or not. Learning from untagged data is unsupervised learning: the program looks for structure, like groups of similar customers, as with the buttons."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lab", "label": "examples + answers", "col": 0, "row": 0 }, { "id": "sup", "label": "supervised model", "col": 2, "row": 0 }, { "id": "pred", "label": "predict the answer", "col": 4, "row": 0 }, { "id": "raw", "label": "examples only", "col": 0, "row": 2 }, { "id": "uns", "label": "unsupervised model", "col": 2, "row": 2 }, { "id": "grp", "label": "find groups", "col": 4, "row": 2 }], "edges": [["lab", "sup", "learn"], ["sup", "pred"], ["raw", "uns", "learn"], ["uns", "grp"]], "lit": ["sup", "uns"], "kicker": "Labelled vs unlabelled data" } },
+      "code": { "lines": ["1. split the data: train 70 %, validation 15 %, test 15 %", "2. linear regression: choose w, b so (w·x + b − y)² is smallest on average", "3. decision tree: ask the yes/no question that best splits the answers; repeat", "4. k-means: place k centres; assign each point to the nearest; move centres to the mean; repeat", "5. pick the model that does best on validation; report the test score once"], "lit": [] }
+    },
+    {
+      "title": "Regression and decision trees",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The ruler is linear regression: price = w × size + b. It picks the slope w and the start b that make the squared gaps between predictions and real prices smallest on average. That is the method of least squares, published by Legendre in 1805 and by Gauss in 1809.",
+        "The twenty-questions game is a decision tree: a flowchart of yes/no questions learned from data. At each point it picks the question that best separates the answers, then repeats on each side. To guess whether someone will buy, it might ask 'visited before?', then 'cart over £50?', ending at a leaf with the answer. Breiman and colleagues' CART (1984) and Quinlan's ID3 (1986) made trees a standard tool."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["visited?", "cart>50?", "ad click?", "buy", "no", "maybe", "no"], "lit": [0, 1, 3], "kicker": "A learned tree: questions, then a leaf" } },
+      "code": { "lines": ["1. split the data: train 70 %, validation 15 %, test 15 %", "2. linear regression: choose w, b so (w·x + b − y)² is smallest on average", "3. decision tree: ask the yes/no question that best splits the answers; repeat", "4. k-means: place k centres; assign each point to the nearest; move centres to the mean; repeat", "5. pick the model that does best on validation; report the test score once"], "lit": [2, 3] }
+    },
+    {
+      "title": "k-means sorts the buttons",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The button sorting is clustering, and k-means is the classic unsupervised method. Choose k, the number of groups, and drop k centres anywhere. Give every point to its nearest centre, then move each centre to the average of its points.",
+        "Repeat those two moves until nothing changes, and the centres settle in the middle of natural clusters. Stuart Lloyd described the method at Bell Labs in 1957, and James MacQueen named it k-means in 1967."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["a", "a", ".", ".", ".", ".", "."], ["a", "A", ".", ".", ".", ".", "."], ["a", ".", ".", ".", ".", "b", "b"], [".", ".", ".", ".", "b", "B", "b"], [".", ".", ".", ".", ".", "b", "."]], "lit": [[1, 1], [3, 5]], "kicker": "Two clusters; capitals mark the centres" } },
+      "code": { "lines": ["1. split the data: train 70 %, validation 15 %, test 15 %", "2. linear regression: choose w, b so (w·x + b − y)² is smallest on average", "3. decision tree: ask the yes/no question that best splits the answers; repeat", "4. k-means: place k centres; assign each point to the nearest; move centres to the mean; repeat", "5. pick the model that does best on validation; report the test score once"], "lit": [4] }
+    },
+    {
+      "title": "Overfitting and the three sets",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The pupil who memorised the practice test is overfitting: a model that fits its training data so closely that it learns the noise. A very deep tree can score 100 % on its training examples and worse on new ones.",
+        "So you train on one part of the data (the training set), choose settings like tree depth on a separate validation set, and keep a test set untouched until the very end for an honest final score. Generalising, doing well on unseen data, is the whole goal."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "depth 1", "value": 30 }, { "label": "depth 2", "value": 20 }, { "label": "depth 4", "value": 14 }, { "label": "depth 6", "value": 13 }, { "label": "depth 10", "value": 18 }, { "label": "depth 20", "value": 25 }], "lit": ["depth 6"], "kicker": "Validation error (%) by tree depth, illustrative" } },
+      "code": { "lines": ["1. split the data: train 70 %, validation 15 %, test 15 %", "2. linear regression: choose w, b so (w·x + b − y)² is smallest on average", "3. decision tree: ask the yes/no question that best splits the answers; repeat", "4. k-means: place k centres; assign each point to the nearest; move centres to the mean; repeat", "5. pick the model that does best on validation; report the test score once"], "lit": [1, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "Training accuracy says how well a model remembers; only data it has never seen says how well it generalises." }
+    },
+    {
+      "title": "Fitting the best line by hand",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "For one input, least squares has a closed answer: the slope is how x and y move together divided by how much x spreads, and the line passes through the average point.",
+        "Three points, (1, 2), (2, 3) and (3, 7), give slope 2.5 and start −1. The average squared gap left over is 0.5, and no other straight line does better. With the flat example, w = £3,000 per m² and b = £20,000 predict an 80 m² flat at £260,000."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["x", "y", "guess", "gap", "gap²"], ["1", "2", "1.5", "0.5", "0.25"], ["2", "3", "4", "−1", "1"], ["3", "7", "6.5", "0.5", "0.25"]], "lit": [[1, 4], [2, 4], [3, 4]], "kicker": "y = 2.5x − 1, mean gap² = 0.5" } },
+      "math": { "lines": ["x̄ = (1 + 2 + 3) ÷ 3 = 2,   ȳ = (2 + 3 + 7) ÷ 3 = 4", "Σ(x − x̄)(y − ȳ) = (−1)(−2) + 0·(−1) + (1)(3) = 5", "Σ(x − x̄)² = 1 + 0 + 1 = 2", "w = 5 ÷ 2 = 2.5,   b = ȳ − w·x̄ = 4 − 5 = −1", "guesses 1.5, 4, 6.5 → gaps² 0.25, 1, 0.25", "mean squared error = 1.5 ÷ 3 = 0.5", "flat: 3,000 × 80 + 20,000 = £260,000"] }
+    },
+    {
+      "title": "Running k-means on six numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take six points on a line, 1, 2, 3, 10, 11 and 12, with k = 2 and centres starting badly at 2 and 3.",
+        "Assign, average, repeat: after three rounds the centres sit at 2 and 11 and nothing moves, so k-means has stopped."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["point", "1", "2", "3", "10", "11", "12"], ["rnd 1", "c1", "c1", "c2", "c2", "c2", "c2"], ["rnd 2", "c1", "c1", "c1", "c2", "c2", "c2"], ["rnd 3", "c1", "c1", "c1", "c2", "c2", "c2"]], "lit": [[2, 3], [3, 3]], "kicker": "Point 3 switches groups once, then all is still" } },
+      "math": { "lines": ["start: c1 = 2, c2 = 3", "round 1: {1, 2} → c1;  {3, 10, 11, 12} → c2", "  c1 = (1 + 2) ÷ 2 = 1.5;  c2 = 36 ÷ 4 = 9", "round 2: 3 is 1.5 from c1, 6 from c2 → joins c1", "  c1 = (1 + 2 + 3) ÷ 3 = 2;  c2 = 33 ÷ 3 = 11", "round 3: same groups → centres stay 2 and 11, stop"] }
+    },
+    {
+      "title": "Splitting the data and spotting overfitting",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "With 10,000 labelled examples, a 70 / 15 / 15 split gives 7,000 to train on, 1,500 to choose settings with, and 1,500 for the final test.",
+        "The warning sign is the gap. A deep tree scoring 99 % on training but 75 % on validation has a 24-point gap; a shallower tree at 88 % and 86 % generalises far better."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["train 7,000", "validation 1,500", "test 1,500"], "lit": [1], "kicker": "One dataset, three jobs" } },
+      "math": { "lines": ["train = 0.70 × 10,000 = 7,000", "validation = 0.15 × 10,000 = 1,500", "test = 0.15 × 10,000 = 1,500   (7,000 + 1,500 + 1,500 = 10,000)", "deep tree gap = 99 % − 75 % = 24 points", "shallow tree gap = 88 % − 86 % = 2 points", "choose by validation: 86 % > 75 % → the shallow tree"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Machine learning finds a rule from examples. With name tags it is supervised learning: linear regression lays the best ruler through the dots, and a decision tree plays twenty questions with the data. Without tags it is unsupervised learning: k-means sorts the buttons into piles. And because a model can memorise the practice test, overfitting is caught by keeping validation and test data hidden from training.",
+        "Next you will meet neural networks: many tiny weighted adders stacked in layers, trained by rolling downhill on an error score with backpropagation."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "data", "label": "examples", "col": 0, "row": 1 }, { "id": "sup", "label": "supervised", "col": 1, "row": 0 }, { "id": "uns", "label": "unsupervised", "col": 1, "row": 2 }, { "id": "reg", "label": "regression, trees", "col": 2, "row": 0 }, { "id": "km", "label": "k-means", "col": 2, "row": 2 }, { "id": "val", "label": "held-out check", "col": 3, "row": 1 }, { "id": "nn", "label": "next: neural networks", "col": 4, "row": 1 }], "edges": [["data", "sup"], ["data", "uns"], ["sup", "reg"], ["uns", "km"], ["reg", "val"], ["val", "nn"]], "lit": ["nn"], "kicker": "From examples to a rule you can trust" } }
+    }
+  ]
+}

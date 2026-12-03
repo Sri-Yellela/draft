@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "reversing-a-list",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/rotating-and-reversing"],
+  "steps": [
+    {
+      "title": "A treasure hunt of notes",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a list can be a chain: each card holds a song and a note saying which card comes next. Now we turn the chain around.",
+        "Picture four cards for a music queue: song 1, song 2, song 3, song 4. Card 1's note says go to card 2, and so on. Card 4's note says the end."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "card 1", "col": 0, "row": 1 }, { "id": "c2", "label": "card 2", "col": 1, "row": 1 }, { "id": "c3", "label": "card 3", "col": 2, "row": 1 }, { "id": "c4", "label": "card 4", "col": 3, "row": 1 }, { "id": "end", "label": "the end", "col": 4, "row": 1 }], "edges": [["c1", "c2", "next"], ["c2", "c3", "next"], ["c3", "c4", "next"], ["c4", "end", "next"]], "lit": ["c1"], "kicker": "Each note points to the next card" } }
+    },
+    {
+      "title": "What backwards means",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "We want the queue to play 4, 3, 2, 1. We will not write new cards. We only rewrite the notes on the cards we already have.",
+        "When we finish, card 4 is first. Its note points to card 3, card 3 points to card 2, and card 1 says the end."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c4", "label": "card 4", "col": 0, "row": 1 }, { "id": "c3", "label": "card 3", "col": 1, "row": 1 }, { "id": "c2", "label": "card 2", "col": 2, "row": 1 }, { "id": "c1", "label": "card 1", "col": 3, "row": 1 }, { "id": "end", "label": "the end", "col": 4, "row": 1 }], "edges": [["c4", "c3", "next"], ["c3", "c2", "next"], ["c2", "c1", "next"], ["c1", "end", "next"]], "lit": ["c4"], "kicker": "Same cards, every note turned around" } }
+    },
+    {
+      "title": "Do not lose the trail",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Here is the trap. Card 1's note is the only way to find card 2. If you rub it out first, card 2 is lost.",
+        "So before you rewrite a note, read it and keep a finger on the card it names. Then the rest of the trail is still safe."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "card 1: note rubbed", "col": 0, "row": 1 }, { "id": "end", "label": "the end", "col": 0, "row": 3 }, { "id": "c2", "label": "card 2: lost?", "col": 2, "row": 1 }, { "id": "c3", "label": "card 3", "col": 3, "row": 1 }, { "id": "c4", "label": "card 4", "col": 4, "row": 1 }], "edges": [["c1", "end", "new note"], ["c2", "c3", "next"], ["c3", "c4", "next"]], "lit": ["c2"], "kicker": "Read the note before you change it" } }
+    },
+    {
+      "title": "Three fingers",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Use three fingers. The done finger rests on the cards already turned. The now finger rests on the card you are turning.",
+        "The later finger rests on the card after it. Turn the now card's note to point at the done card. Then slide every finger one card along."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "end", "label": "the end", "col": 0, "row": 1 }, { "id": "c1", "label": "card 1 (done)", "col": 1, "row": 1 }, { "id": "c2", "label": "card 2 (now)", "col": 2, "row": 1 }, { "id": "c3", "label": "card 3 (later)", "col": 3, "row": 1 }, { "id": "c4", "label": "card 4", "col": 4, "row": 1 }], "edges": [["c1", "end", "turned"], ["c2", "c1", "turned"], ["c3", "c4", "next"]], "lit": ["c2", "c2>c1"], "kicker": "Turn one note, then slide the fingers" } }
+    },
+    {
+      "title": "Stop when the now finger falls off",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Repeat: read, turn, slide. Each time, one more card faces backwards. After four turns, the now finger slides past card 4 onto nothing.",
+        "That is the signal to stop. The done finger is resting on card 4, which is the new first card."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [4, 3, 2, 1], "lit": [0], "pointers": { "done": 0 }, "kicker": "Done finger on card 4: the new front" } }
+    },
+    {
+      "title": "The real names: head, next, null, prev, cur",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each card is a node; its note is the next pointer; the first node is the head; the end is null. Rewriting the same nodes, with no copy, is reversing in place.",
+        "The three fingers are three pointer variables: prev (done), cur (now) and nxt (later). The loop reads cur.next into nxt first, exactly the trail-saving trick from step 3."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4], "lit": [], "pointers": { "head": 0 }, "kicker": "head → 1 → 2 → 3 → 4 → null" } },
+      "code": { "lines": ["reverse(head):", "  prev, cur = null, head", "  while cur:", "    nxt = cur.next", "    cur.next = prev", "    prev, cur = cur, nxt", "  return prev"], "lit": [1, 2] }
+    },
+    {
+      "title": "The trace, pass by pass",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each pass of the loop turns exactly one arrow. After pass 1, node 1 points back to null; after pass 2, node 2 points back to node 1.",
+        "After pass 4, cur is null and the loop stops. prev is the old tail, node 4, so the function returns it as the new head: 4 → 3 → 2 → 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["pass", "prev", "cur", "nxt", "turned"], ["start", "null", "1", "-", "-"], ["1", "1", "2", "2", "1"], ["2", "2", "3", "3", "21"], ["3", "3", "4", "4", "321"], ["4", "4", "null", "null", "4321"]], "lit": [[5, 1], [5, 4]], "kicker": "One arrow turned per pass" } },
+      "code": { "lines": ["reverse(head):", "  prev, cur = null, head", "  while cur:", "    nxt = cur.next", "    cur.next = prev", "    prev, cur = cur, nxt", "  return prev"], "lit": [3, 4, 5, 6] }
+    },
+    {
+      "title": "Why it is safe, and where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The invariant: everything behind prev is already reversed, and everything from cur on is untouched. It is true before the first pass and stays true after every pass, so at the end the whole list is reversed.",
+        "Reversal is a building block: checking whether a list is a palindrome (reverse the second half and compare), reversing a list in groups of k, and walking an undo history newest-first."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 1, "|", 3, 4], "lit": [0, 1], "pointers": { "prev": 0, "cur": 3 }, "kicker": "Behind prev: reversed · from cur on: untouched" } },
+      "code": { "lines": ["reverse(head):", "  prev, cur = null, head", "  while cur:", "    nxt = cur.next", "    cur.next = prev", "    prev, cur = cur, nxt", "  return prev"], "lit": [1, 2, 3, 4, 5, 6, 7] }
+    },
+    {
+      "title": "Counting the work: O(n) time",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The loop runs once per node, and each pass does a fixed handful of pointer writes. So the work grows in a straight line with the length n: O(n) time.",
+        "For our 4 songs that is 4 passes; for a million songs, a million passes. Nothing is ever visited twice."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 4", "value": 4 }, { "label": "n = 8", "value": 8 }, { "label": "n = 16", "value": 16 }], "lit": ["n = 4"], "kicker": "Passes = n" } },
+      "math": { "lines": ["passes = n (one per node)", "writes per pass = 4 (nxt, cur.next, prev, cur)", "n = 4: 4 passes × 4 writes = 16 writes", "n = 1,000,000: 1,000,000 × 4 = 4,000,000 writes", "time grows like n → O(n)"] }
+    },
+    {
+      "title": "Counting the memory: O(1) extra",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A copy would need a new node for every old one. In place, the only extra memory is the three pointers prev, cur and nxt, whatever the length: O(1) extra space.",
+        "A recursive version is shorter to write but keeps one call on the stack per node, so it uses O(n) memory and can overflow on long lists."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "copy (MB)", "value": 16 }, { "label": "in place (MB)", "value": 0.000024 }], "lit": ["in place (MB)"], "kicker": "A million nodes: copy vs in place" } },
+      "math": { "lines": ["assume 8-byte pointers and an 8-byte value: one node = 16 bytes", "copy of 1,000,000 nodes = 1,000,000 × 16 = 16,000,000 bytes = 16 MB", "in place = 3 pointers × 8 bytes = 24 bytes", "recursion = 1,000,000 stack calls (Python stops at 1,000 by default)"] },
+      "callout": { "kicker": "THE CATCH", "text": "Read cur.next into nxt BEFORE you overwrite it. Swap those two lines and the rest of the list is lost after the first pass." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Reversing a list is turning every note in a treasure hunt to point backwards. The three fingers are the pointers prev, cur and nxt; reading the next pointer before overwriting it keeps the trail safe. One pass turns each arrow once, so it costs O(n) time and O(1) extra space, and prev ends on the new head.",
+        "Next you will rewire next pointers a different way: merging two sorted lists into one sorted list, by always taking the smaller front."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "card", "label": "card = node", "col": 0, "row": 0 }, { "id": "note", "label": "note = next pointer", "col": 0, "row": 2 }, { "id": "fing", "label": "fingers: prev cur nxt", "col": 2, "row": 1 }, { "id": "cost", "label": "O(n) time, O(1) space", "col": 3, "row": 3 }, { "id": "next", "label": "next: merging lists", "col": 4, "row": 1 }], "edges": [["card", "fing"], ["note", "fing"], ["fing", "cost"], ["fing", "next"]], "lit": ["next"], "kicker": "Turn every arrow, lose nothing" } }
+    }
+  ]
+}

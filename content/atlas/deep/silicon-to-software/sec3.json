@@ -1,0 +1,136 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "sec3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/sec1", "silicon-to-software/k1", "silicon-to-software/w2"],
+  "steps": [
+    {
+      "title": "A locked box still has a label",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a secret code can lock a letter so nobody can read it. You also know a locked tunnel just moves who can see you.",
+        "But think about a locked box sent by post. Nobody can open it, yet the label still says who sent it and who gets it.",
+        "This lesson is about that label, and about how to hide it too."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "box", "label": "locked box + label", "col": 2, "row": 1 }, { "id": "to", "label": "the doctor", "col": 4, "row": 1 }], "edges": [["you", "box", "sent 2 a.m."], ["box", "to"]], "lit": ["box"], "kicker": "Inside hidden, label visible" } }
+    },
+    {
+      "title": "The label tells a story",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The postman never opens your boxes. But he sees you send one to a doctor at 2 a.m., then one to a lawyer the next morning.",
+        "He can guess a lot without reading a single word. Who, when, where and how often can be as telling as what you said."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["when", "to", "seen?"], ["2:00", "clinic", "yes"], ["9:10", "lawyer", "yes"], ["words", "—", "no"]], "lit": [[1, 1], [2, 1]], "kicker": "No words read, story still told" } }
+    },
+    {
+      "title": "Stickers that follow you",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Imagine every shop you enter quietly sticks a numbered sticker on your coat. The same sticker company works in hundreds of shops.",
+        "Soon that company knows every shop you visited, in order, even though no shop asked your name."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you: sticker #42", "col": 0, "row": 1 }, { "id": "s1", "label": "toy shop", "col": 2, "row": 0 }, { "id": "s2", "label": "book shop", "col": 2, "row": 2 }, { "id": "co", "label": "sticker company", "col": 4, "row": 1 }], "edges": [["you", "s1"], ["you", "s2"], ["s1", "co", "#42 was here"], ["s2", "co", "#42 was here"]], "lit": ["co"], "kicker": "One sticker, many shops" } }
+    },
+    {
+      "title": "Pass the parcel, three wrappers",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To hide the label, wrap your note in three wrappers, one inside another. Each wrapper says only who to pass it to next.",
+        "The first friend knows it came from you, but not where it ends. The last friend knows where it ends, but not that it came from you.",
+        "The friend in the middle knows neither. No single friend can tell who sent what to whom."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "f1", "label": "friend 1: knows you", "col": 1, "row": 0 }, { "id": "f2", "label": "friend 2: knows nothing", "col": 2, "row": 2 }, { "id": "f3", "label": "friend 3: knows shop", "col": 3, "row": 0 }, { "id": "shop", "label": "shop", "col": 4, "row": 1 }], "edges": [["you", "f1", "3 wrappers"], ["f1", "f2", "2 left"], ["f2", "f3", "1 left"], ["f3", "shop", "note"]], "lit": ["f2"], "kicker": "Each friend peels one wrapper" } }
+    },
+    {
+      "title": "Unlisted rooms and a secret room",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A library catalogue lists the books on the open shelves. But most papers in the building are not listed: letters, records, your own locker.",
+        "That unlisted part is huge and mostly boring. Then there is a secret room you can only reach through a hidden passage, where nobody knows its real address."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "open", "label": "open shelves", "col": 0, "row": 1 }, { "id": "unl", "label": "unlisted papers", "col": 2, "row": 1 }, { "id": "sec", "label": "secret room", "col": 4, "row": 1 }], "edges": [["open", "unl", "need a key"], ["unl", "sec", "hidden passage"]], "lit": ["unl", "sec"], "kicker": "Not listed versus deliberately hidden" } }
+    },
+    {
+      "title": "Metadata and trackers",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The label is metadata: information about a message rather than its contents. Who talked to whom, when, from where and for how long. Even with the padlock of HTTPS, your internet provider sees which sites you visit and when, because the site's address and the timing are not hidden.",
+        "The stickers are cookies set by trackers embedded in many pages, such as ad networks. The same third-party cookie read on site after site lets one company follow you across the web."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "isp", "label": "your provider", "col": 2, "row": 1 }, { "id": "site", "label": "website", "col": 4, "row": 1 }, { "id": "trk", "label": "tracker", "col": 4, "row": 3 }], "edges": [["you", "isp", "sees: site, time"], ["isp", "site"], ["site", "trk", "cookie"]], "lit": ["isp", "trk"], "kicker": "Contents hidden, the pattern visible" } }
+    },
+    {
+      "title": "Tor and onion routing",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Pass the parcel is onion routing, developed at the US Naval Research Laboratory in the 1990s; Tor, released in 2002, is its best-known form. Tor sends your traffic through three volunteer relays chosen from thousands, wrapped in three layers of encryption, one for each relay.",
+        "Each relay removes its own layer with its key, which reveals only the address of the next hop. The entry relay knows who you are but not where you are going; the exit relay knows where it is going but not who you are; the middle knows neither. The website sees the exit relay's address instead of yours."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "r1", "label": "entry relay", "col": 1, "row": 0 }, { "id": "r2", "label": "middle relay", "col": 2, "row": 1 }, { "id": "r3", "label": "exit relay", "col": 3, "row": 0 }, { "id": "site", "label": "website", "col": 4, "row": 1 }], "edges": [["you", "r1"], ["r1", "r2"], ["r2", "r3"], ["r3", "site"]], "lit": ["r1", "r2", "r3"], "kicker": "Three relays, each knowing one hop" } },
+      "code": { "lines": ["1. pick three Tor relays: entry, middle, exit", "2. wrap the message in three layers of encryption", "3. each relay peels one layer and learns only the next hop", "4. the exit relay sends the request on to the site", "5. .onion sites: both sides meet inside Tor"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "The deep web and the dark web",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The unlisted papers are the deep web: everything search engines do not list, such as your inbox, your bank account pages and private documents. It is most of the web, and ordinary.",
+        "The secret room is the dark web: sites reachable only through tools like Tor, with .onion addresses, where the server's location is hidden too, because both sides meet inside Tor. It hosts criminal markets, but also news organisations' secure tip lines and onion versions of mainstream sites."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "surf", "label": "search-listed web", "col": 0, "row": 1 }, { "id": "deep", "label": "deep web", "col": 2, "row": 1 }, { "id": "dark", "label": "dark web (.onion)", "col": 4, "row": 1 }], "edges": [["surf", "deep", "login pages"], ["deep", "dark", "needs Tor"]], "lit": ["deep", "dark"], "kicker": "Not listed versus deliberately hidden" } },
+      "code": { "lines": ["1. pick three Tor relays: entry, middle, exit", "2. wrap the message in three layers of encryption", "3. each relay peels one layer and learns only the next hop", "4. the exit relay sends the request on to the site", "5. .onion sites: both sides meet inside Tor"], "lit": [5] }
+    },
+    {
+      "title": "Where anonymity leaks",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Tor hides the route, not the pattern. Someone watching both your connection and the site's can match the timing and size of the traffic, a correlation attack, and logging in to your own account reveals you to that site whatever route you took.",
+        "This is why metadata matters so much: a phone that calls a clinic at 2 a.m. and then a lawyer tells a story without a single word being heard."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "r1", "label": "entry relay", "col": 1, "row": 0 }, { "id": "r2", "label": "middle relay", "col": 2, "row": 1 }, { "id": "r3", "label": "exit relay", "col": 3, "row": 0 }, { "id": "site", "label": "website", "col": 4, "row": 1 }], "edges": [["you", "r1"], ["r1", "r2"], ["r2", "r3"], ["r3", "site"]], "lit": ["you", "site"], "kicker": "Watching both ends can link them" } },
+      "code": { "lines": ["1. pick three Tor relays: entry, middle, exit", "2. wrap the message in three layers of encryption", "3. each relay peels one layer and learns only the next hop", "4. the exit relay sends the request on to the site", "5. .onion sites: both sides meet inside Tor"], "lit": [1, 4] },
+      "callout": { "kicker": "THE CATCH", "text": "Hiding what you say is easy; hiding that you said it, to whom and when is far harder." }
+    },
+    {
+      "title": "The odds of a watched route",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Suppose an attacker runs 10 % of the entry relays and 10 % of the exit relays. One route is exposed only if both ends are theirs.",
+        "That is 1 in 100 for one route, but routes change often. Over 100 fresh routes the chance at least one is exposed rises to about 63 %, which is why Tor keeps the same entry relay, a guard, for months."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 route %", "value": 1 }, { "label": "10 routes %", "value": 9.6 }, { "label": "100 routes %", "value": 63.4 }], "lit": ["100 routes %"], "kicker": "Chance at least one route is watched" } },
+      "math": { "lines": ["P(both ends watched) = 0.1 × 0.1 = 0.01", "P(safe, one route) = 1 − 0.01 = 0.99", "10 routes: 1 − 0.99¹⁰ = 1 − 0.904 = 0.096", "100 routes: 1 − 0.99¹⁰⁰ = 1 − 0.366 = 0.634", "→ a fixed guard relay stops the odds climbing with every route"] }
+    },
+    {
+      "title": "How few facts pick you out",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Each fact about you cuts the crowd. To single out one person among N you need about log₂ N bits of facts.",
+        "In a 2000 study, Latanya Sweeney found about 87 % of Americans were unique by ZIP code, birth date and sex alone. Count the bits and you can see why."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ZIP bits", "value": 15.4 }, { "label": "birth date bits", "value": 14.8 }, { "label": "sex bits", "value": 1 }, { "label": "needed (US)", "value": 28.3 }], "lit": ["needed (US)"], "kicker": "31.2 bits of facts vs 28.3 needed" } },
+      "math": { "lines": ["bits to pick 1 of N = log₂ N", "US people ≈ 330,000,000 → log₂ ≈ 28.3 bits", "ZIP codes ≈ 42,000 → log₂ ≈ 15.4 bits", "birth dates ≈ 365 × 80 = 29,200 → log₂ ≈ 14.8 bits", "sex → 1 bit", "15.4 + 14.8 + 1 = 31.2 bits > 28.3 → usually unique"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A locked box still carries a label: that label is metadata, and with cookies and trackers it lets companies and providers follow you without reading a word. Onion routing is pass the parcel with three wrappers, so Tor's entry, middle and exit relays each know only one hop; the deep web is just the unlisted papers, while the dark web's .onion sites are the secret room. The limits are in the numbers: watching both ends links you, and a handful of facts can pick you out of millions.",
+        "Next you will switch sides and learn ethical hacking: how defenders attack their own systems, with permission, to find these weaknesses first."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "meta", "label": "metadata", "col": 0, "row": 0 }, { "id": "ck", "label": "cookies", "col": 0, "row": 2 }, { "id": "tor", "label": "Tor: 3 relays", "col": 2, "row": 1 }, { "id": "dark", "label": ".onion dark web", "col": 3, "row": 0 }, { "id": "next", "label": "next: ethical hacking", "col": 4, "row": 2 }], "edges": [["meta", "tor"], ["ck", "tor"], ["tor", "dark"], ["tor", "next"]], "lit": ["next"], "kicker": "Hiding the label, and its limits" } }
+    }
+  ]
+}

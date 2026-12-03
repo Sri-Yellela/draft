@@ -1,0 +1,157 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "spreading-in-waves",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/breadth-first", "data-structures-and-algorithms/islands-in-a-grid"],
+  "steps": [
+    {
+      "title": "Ripples from one stone",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know breadth-first search. Drop one stone in a pond and the ripples spread ring by ring: first the close spots, then the next ring out.",
+        "You have also walked a grid of squares, stepping up, down, left and right. Now we let something spread across a grid, one ring each minute."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["2", "1", "2"], ["1", "0", "1"], ["2", "1", "2"]], "lit": [[1, 1]], "kicker": "One stone in the middle · numbers are rings" } }
+    },
+    {
+      "title": "A crate of fruit",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture a crate of apples in rows. One apple has gone rotten. Every minute, a rotten apple spoils the fresh apples touching it on four sides.",
+        "Some spots in the crate are empty. Rot cannot jump across an empty spot. The question is: how many minutes until every apple has gone bad?"
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["rot", "ok", "ok", "ok"], ["ok", "ok", ".", "ok"], ["ok", "ok", "ok", "rot"]], "lit": [[0, 0], [2, 3]], "kicker": "Minute 0 · rot = bad, ok = fresh, . = empty" } }
+    },
+    {
+      "title": "Two bad apples start together",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "This crate has two rotten apples, in opposite corners. They both start spreading at the same moment.",
+        "So we do not handle one corner and then the other. In minute 1, both corners spoil their neighbours at once. Four more apples go bad."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["rot", "rot", "ok", "ok"], ["rot", "ok", ".", "rot"], ["ok", "ok", "rot", "rot"]], "lit": [[0, 1], [1, 0], [1, 3], [2, 2]], "kicker": "Minute 1 · four new rotten apples" } }
+    },
+    {
+      "title": "Count the waves",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "In minute 2, every newly rotten apple spoils its own fresh neighbours. That is five more apples, and now the whole crate has gone.",
+        "Each minute is one wave. The answer is simply how many waves it took: here, 2 minutes."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["rot", "rot", "rot", "rot"], ["rot", "rot", ".", "rot"], ["rot", "rot", "rot", "rot"]], "lit": [[0, 2], [0, 3], [1, 1], [2, 0], [2, 1]], "kicker": "Minute 2 · all gone" } }
+    },
+    {
+      "title": "The apple nobody reaches",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now imagine an apple boxed in by empty spots on every side. No rot can ever reach it, however long you wait.",
+        "When the waves stop and a fresh apple is still left, the honest answer is never. Programs often write never as −1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["rot", "ok", "."], [".", ".", "."], [".", ".", "ok"]], "lit": [[2, 2]], "kicker": "The bottom-right apple is cut off: answer −1" } }
+    },
+    {
+      "title": "The real name: multi-source BFS",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Spreading from many starting points at once is multi-source breadth-first search. Each rotten apple is a source, and each cell is a node joined to its four neighbours.",
+        "It works exactly like ordinary BFS, with one change: the queue starts holding every source, all at distance 0. A first-in-first-out queue keeps the waves in order."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["(0,0)", "(2,3)"], "lit": [0, 1], "kicker": "Minute 0: both sources in the queue" } },
+      "code": {
+        "lines": [
+          "minutes(grid):",
+          "  q = every rotten cell; t = 0",
+          "  while q has fresh neighbours:",
+          "    rot them all; t += 1",
+          "  return t (or −1 if fresh cells remain)"
+        ],
+        "lit": [1]
+      }
+    },
+    {
+      "title": "One wave per pass of the queue",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "To count minutes, note how many cells are in the queue, then take exactly that many out. Every fresh neighbour they spoil joins the back of the queue for next minute.",
+        "From (0,0) and (2,3) the queue becomes (0,1), (1,0), (1,3), (2,2). That pass is minute 1. The next pass spoils five cells and is minute 2."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["(0,1)", "(1,0)", "(1,3)", "(2,2)"], "lit": [0, 1, 2, 3], "kicker": "Minute 1: the next wave waits in the queue" } },
+      "code": {
+        "lines": [
+          "minutes(grid):",
+          "  q = every rotten cell; t = 0",
+          "  while q has fresh neighbours:",
+          "    rot them all; t += 1",
+          "  return t (or −1 if fresh cells remain)"
+        ],
+        "lit": [2, 3, 4, 5]
+      }
+    },
+    {
+      "title": "One pretend source behind them all",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Here is the foundation: multi-source BFS equals ordinary BFS from one pretend node joined to every real source. The pretend node is at distance −1, so the sources sit at 0.",
+        "The same idea measures fire and flood spread, the distance from each home to its nearest hospital or exit, and how far phone signal reaches from many towers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "pretend source", "col": 0, "row": 1 }, { "id": "a", "label": "rotten (0,0)", "col": 2, "row": 0 }, { "id": "b", "label": "rotten (2,3)", "col": 2, "row": 2 }, { "id": "w", "label": "wave 1", "col": 4, "row": 1 }], "edges": [["s", "a"], ["s", "b"], ["a", "w"], ["b", "w"]], "lit": ["s"], "kicker": "Many sources = one source one step further back" } }
+    },
+    {
+      "title": "The distance map",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each cell's minute is its distance to the NEAREST source, counting steps up, down, left and right around empty spots. The answer is the largest of those distances.",
+        "Work out (0,3): from (0,0) it is 3 steps, from (2,3) it is 2 steps. The nearer wins, so it rots in minute 2."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "2", "2"], ["1", "2", ".", "1"], ["2", "2", "1", "0"]], "lit": [[0, 2], [0, 3], [1, 1], [2, 0], [2, 1]], "kicker": "Minute each apple goes bad · the largest is 2" } },
+      "math": {
+        "lines": [
+          "minute(cell) = min over sources of steps(source, cell)",
+          "(0,3): min(3, 2) = 2",
+          "(1,1): min(2, 3) = 2",
+          "cells at distance 1: 4 · cells at distance 2: 5",
+          "fresh apples: 4 + 5 = 9 ✓",
+          "answer = max distance = 2 minutes"
+        ]
+      }
+    },
+    {
+      "title": "Why all at once is cheap",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each cell joins the queue at most once and checks its 4 neighbours once. So the work grows with the number of cells: O(rows × columns).",
+        "Running a separate BFS from each of k sources and keeping the smallest would cost k times as much. Starting them together costs the same as one."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one BFS each", "value": 50000000 }, { "label": "all at once", "value": 1000000 }], "lit": ["all at once"], "kicker": "1000 × 1000 grid, 50 sources: cell visits" } },
+      "math": {
+        "lines": [
+          "our crate: 3 × 4 = 12 cells, at most 12 × 4 = 48 neighbour checks",
+          "big grid: 1,000 × 1,000 = 1,000,000 cells",
+          "50 separate searches: 50 × 1,000,000 = 50,000,000 visits",
+          "one multi-source search: 1,000,000 visits",
+          "saving: 50,000,000 ÷ 1,000,000 = 50 times less work"
+        ]
+      }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Rot spreading through a crate is multi-source breadth-first search: put every rotten apple in the queue at distance 0, then let each pass of the queue be one minute. The number of waves is the answer, a fresh apple left over means −1, and the whole job costs O(rows × columns), the same as a single BFS.",
+        "So far everything spreads freely in all directions. Next, in Ordering with prerequisites, the arrows have a direction and some things must wait until others are done."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "2", "2"], ["1", "2", ".", "1"], ["2", "2", "1", "0"]], "lit": [[0, 0], [2, 3]], "kicker": "Two sources, two waves, every apple reached" } }
+    }
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "counting-with-a-table",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-sums-in-one-pass", "data-structures-and-algorithms/putting-a-key-away", "data-structures-and-algorithms/strings-are-arrays-of-characters"],
+  "steps": [
+    {
+      "title": "Tally marks on a scoreboard",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a table can remember what you have seen on one walk. Now it will remember how many times.",
+        "How many times does each letter appear in “banana”? Think of a scoreboard where each letter gets its own row of tally marks."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["b", "a", "n", "a", "n", "a"], "lit": [], "kicker": "banana: six letters to count" } }
+    },
+    {
+      "title": "A new letter gets a new row",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Read the word one letter at a time. The first letter is b. There is no row for b yet, so start one with a single mark.",
+        "Next comes a, also new, so it gets a row with one mark. Then n, new again, one mark."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["letter", "marks"], ["b", "1"], ["a", "1"], ["n", "1"]], "lit": [[3, 0], [3, 1]], "kicker": "After b, a, n" } }
+    },
+    {
+      "title": "A letter seen before gets one more mark",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The fourth letter is a again. Its row is already there, so add one mark: a now has 2.",
+        "Then n goes up to 2, and the last a goes up to 3. Every letter is read only once."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["letter", "marks"], ["b", "1"], ["a", "3"], ["n", "2"]], "lit": [[2, 1]], "kicker": "After the whole word" } }
+    },
+    {
+      "title": "Read the scoreboard",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The scoreboard says b 1, a 3, n 2. Add them up and you get 6, the number of letters in banana.",
+        "Scoreboards can compare words too. “listen” and “silent” give exactly the same marks, so one is the other with its letters shuffled."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["word", "l", "i", "s", "t", "e", "n"], ["listen", "1", "1", "1", "1", "1", "1"], ["silent", "1", "1", "1", "1", "1", "1"]], "lit": [[1, 0], [2, 0]], "kicker": "Same marks = same letters" } }
+    },
+    {
+      "title": "The real names: a counting table",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The scoreboard is a hash table whose keys are letters and whose values are counts, often called a frequency table or histogram. Python ships one as collections.Counter.",
+        "Each letter is hashed to a slot like any key: with a = 1, b = 2 … z = 26 and 8 slots, b lands in slot 2, a in slot 1 and n (14) in slot 6. The update is: look the key up (0 if missing), add one, put it back."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "b:1", "slot": 2 }, { "key": "a:3", "slot": 1, "hover": true }, { "key": "n:2", "slot": 6 }] } },
+      "code": { "lines": ["count(word):", "  counts = empty table", "  for ch in word:", "    counts[ch] = counts.get(ch, 0) + 1", "  return counts"], "lit": [3, 4] }
+    },
+    {
+      "title": "Where counting shows up",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Anagrams, the most common item, and “is this a permutation of that” all start with a count: two words are anagrams exactly when their counts match.",
+        "When the keys are only the 26 lowercase letters, a plain array of 26 counters works as the table, indexed by letter − 'a'. Its size is fixed, so the extra space is O(1) whatever the word’s length."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a:3", "b:1", "c:0", "d:0", "…", "n:2", "…", "z:0"], "lit": [0, 1, 5], "kicker": "26 counters, one per letter" } },
+      "code": { "lines": ["isAnagram(s, t):", "  if length(s) ≠ length(t): return false", "  counts = 26 zeros", "  for ch in s: counts[ch − 'a'] += 1", "  for ch in t: counts[ch − 'a'] −= 1", "  return every count == 0"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "The trace, letter by letter",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is the table after each of the six letters. Each step changes exactly one count by one."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["step", "ch", "a", "b", "n"], ["1", "b", "0", "1", "0"], ["2", "a", "1", "1", "0"], ["3", "n", "1", "1", "1"], ["4", "a", "2", "1", "1"], ["5", "n", "2", "1", "2"], ["6", "a", "3", "1", "2"]], "lit": [[6, 2]], "kicker": "counts after each letter of banana" } },
+      "math": { "lines": ["b: 0 + 1 = 1", "a: 0 + 1 = 1", "n: 0 + 1 = 1", "a: 1 + 1 = 2", "n: 1 + 1 = 2", "a: 2 + 1 = 3", "check: 1 + 3 + 2 = 6 = length of banana"] }
+    },
+    {
+      "title": "Why one pass wins",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Without a table you might count each letter by rescanning the whole word: k different letters × n letters of reading. With the table it is one look per letter, n in all, so O(n).",
+        "Shares come straight from the counts: divide each count by the length."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "a", "value": 3 }, { "label": "n", "value": 2 }, { "label": "b", "value": 1 }], "lit": ["a"], "kicker": "Counts in banana: a is the most common" } },
+      "math": { "lines": ["rescanning: k × n reads; one pass: n reads", "banana: k = 3, n = 6 → 3 × 6 = 18 reads vs 6", "a text of 1,000,000 letters, k = 26 → 26,000,000 vs 1,000,000", "shares: a 3 ÷ 6 = 50 %, n 2 ÷ 6 ≈ 33.3 %, b 1 ÷ 6 ≈ 16.7 %", "most common = the largest count = a (3)"] },
+      "callout": { "kicker": "WHERE IT SHOWS UP", "text": "Anagrams, the most common item, and “is this a permutation of that” all start with a count." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A counting table is a scoreboard: a hash table whose values are numbers. Walk the word once; for each letter, look its key up, add one and put it back. For banana that gives b 1, a 3, n 2 in six O(1) steps, O(n) in all, and the same counts answer anagram, permutation and most-common questions.",
+        "Next you will keep only the keys and drop the values: a set, which just answers “have I seen this?”."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ch", "label": "letter", "col": 0, "row": 1 }, { "id": "get", "label": "get (0 if new)", "col": 1, "row": 1 }, { "id": "add", "label": "+ 1", "col": 2, "row": 1 }, { "id": "put", "label": "put back", "col": 3, "row": 1 }, { "id": "next", "label": "next: sets", "col": 4, "row": 3 }], "edges": [["ch", "get"], ["get", "add"], ["add", "put"], ["put", "next"]], "lit": ["next"], "kicker": "Look up, add one, put back" } }
+    }
+  ]
+}

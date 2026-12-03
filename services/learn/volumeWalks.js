@@ -6,6 +6,7 @@
 // (the plan: "the 11 that already exist are linked rather than duplicated"). Read once, cached; a steady boot writes nothing.
 import fs from "node:fs";
 import path from "node:path";
+import { withDeepLesson, buildsOnOf, VOLUME_COURSE_ID } from "./deepLessons.js";   // ⭐ D210 P5: the layered lessons
 
 export const VOLUME_WALKS_DIR = path.resolve("content/atlas/volume");
 const FILE = /^region-[1-8](-[a-z0-9]+)?\.json$/;   // a region may come in parts (region-4-b.json) — smaller files
@@ -31,8 +32,8 @@ export function volumeWalk(id, opts) {
     cache.byId = new Map();
     for (const { course } of docs) for (const s of course.sections) for (const l of s.lessons || []) if (l?.id && Array.isArray(l.steps) && l.steps.length && !cache.byId.has(l.id)) cache.byId.set(l.id, l);
   }
-  const l = cache.byId.get(String(id || ""));
-  return l ? { id: l.id, title: l.title, minutes: l.minutes, teaches: l.teaches || [], playground: l.playground || [], steps: l.steps } : null;
+  const l = withDeepLesson(VOLUME_COURSE_ID, cache.byId.get(String(id || "")));
+  return l ? { id: l.id, title: l.title, minutes: l.minutes, teaches: l.teaches || [], playground: l.playground || [], depth: l.depth || null, builds_on: buildsOnOf(l.builds_on), steps: l.steps } : null;
 }
 
 /** How many Volume lessons have a written walk-through (Admin / the page's own count). */

@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "rotating-and-reversing",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/moving-things-in-place", "data-structures-and-algorithms/divisors-and-primes"],
+  "steps": [
+    {
+      "title": "Turn the line of cards",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to move things around inside one list. Now we turn a whole list, like a carousel of pictures on a homepage.",
+        "Lay seven cards in a row: 1 to 7. Turning it right by 2 means the last two cards jump to the front. We want 6 7 1 2 3 4 5."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "2", "3", "4", "5", "6", "7"], "lit": [5, 6], "pointers": {}, "kicker": "Turn right by 2: 6 and 7 go to the front" } }
+    },
+    {
+      "title": "The slow way",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One way: take the last card, slide all the others one place right, and put it at the front. That moves all seven cards.",
+        "Do it again for the second card, and seven more moves. Two turns of seven cards is fourteen moves, and a big list makes it very slow."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["7", "1", "2", "3", "4", "5", "6"], "lit": [0], "pointers": {}, "kicker": "After one turn: every card moved" } }
+    },
+    {
+      "title": "Flip the whole row",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is a trick. Put one finger on each end card and swap them. Then step both fingers inward and swap again.",
+        "Stop when the fingers meet. The row is now backwards: 7 6 5 4 3 2 1. The two cards we wanted are at the front, but in the wrong order."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["7", "6", "5", "4", "3", "2", "1"], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Swap the ends, step in, repeat" } }
+    },
+    {
+      "title": "Flip each part back",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now flip just the first two cards: 7 6 becomes 6 7. Then flip the other five: 5 4 3 2 1 becomes 1 2 3 4 5.",
+        "The row reads 6 7 1 2 3 4 5. Three flips did the whole turn, and no card ever left the table."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["6", "7", "1", "2", "3", "4", "5"], "lit": [0, 1], "pointers": { "k": 2 }, "kicker": "Flip the first 2, then the last 5" } }
+    },
+    {
+      "title": "Going round more than once",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Turning seven cards by 7 puts every card back where it started. So turning by 9 is the same as turning by 2.",
+        "Before we start, we throw away the full trips around. Only the leftover part of the turn matters."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "2", "3", "4", "5", "6", "7"], "lit": [], "pointers": {}, "kicker": "Turn by 7 = no change · by 9 = by 2" } }
+    },
+    {
+      "title": "The real names: rotation, reversal, modulo",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Turning a list is a rotation, and flipping it is a reversal. A reversal uses two pointers from both ends that swap and step inward until they meet.",
+        "Throwing away full trips is the remainder, written k mod n: rotating 7 items by 9 is rotating by 9 mod 7 = 2. All three reversals work in place, with O(1) extra room."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["7", "6", "5", "4", "3", "2", "1"], "lit": [0, 6], "pointers": { "lo": 0, "hi": 6 }, "kicker": "reverse: swap lo and hi, then lo++ and hi−−" } },
+      "code": { "lines": ["rotateRight(xs, k):", "  k = k mod len", "  reverse(xs, 0, len − 1)", "  reverse(xs, 0, k − 1)", "  reverse(xs, k, len − 1)"], "lit": [2, 3] }
+    },
+    {
+      "title": "Why three flips make a turn",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Call the first n − k items A and the last k items B, so the list is AB and we want BA. Reversing a whole list reverses the order of its parts too: (AB)ᴿ = BᴿAᴿ.",
+        "Reversal is its own inverse, so (Bᴿ)ᴿ = B. Reversing each part of BᴿAᴿ gives BA. The same fact, written the other way, is (AᴿBᴿ)ᴿ = BA."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["step", "[0]", "[1]", "[2]", "[3]", "[4]", "[5]", "[6]"], ["start", "1", "2", "3", "4", "5", "6", "7"], ["all", "7", "6", "5", "4", "3", "2", "1"], ["first", "6", "7", "5", "4", "3", "2", "1"], ["rest", "6", "7", "1", "2", "3", "4", "5"]], "lit": [[3, 1], [3, 2], [4, 3], [4, 4], [4, 5], [4, 6], [4, 7]], "kicker": "AB → BᴿAᴿ → BA" } },
+      "code": { "lines": ["rotateRight(xs, k):", "  k = k mod len", "  reverse(xs, 0, len − 1)", "  reverse(xs, 0, k − 1)", "  reverse(xs, k, len − 1)"], "lit": [4, 5] }
+    },
+    {
+      "title": "Where rotations show up",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A circular buffer treats an array as a ring, so its start can sit anywhere; rotating it puts the oldest item back at index 0. Jon Bentley's book Programming Pearls made the three-reversal trick widely known.",
+        "String matching uses rotation too: t is a rotation of s exactly when both have the same length and t appears inside s + s. For example, \"erbottlewat\" is inside \"waterbottlewaterbottle\"."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rev", "label": "reversal", "col": 0, "row": 1 }, { "id": "rot", "label": "rotation", "col": 2, "row": 1 }, { "id": "ring", "label": "circular buffer", "col": 4, "row": 0 }, { "id": "ss", "label": "rotation inside s + s", "col": 4, "row": 2 }], "edges": [["rev", "rot", "three times"], ["rot", "ring"], ["rot", "ss"]], "lit": ["rot"], "kicker": "One trick, several uses" } }
+    },
+    {
+      "title": "Counting the swaps",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Reversing m items takes ⌊m/2⌋ swaps, since each swap fixes two items. The three reversals cover n, then k, then n − k items, so about n swaps in all: O(n).",
+        "The slow way moves n items for each of the k turns: k × n moves, which is O(k × n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow way", "value": 14 }, { "label": "three flips", "value": 6 }], "lit": ["three flips"], "kicker": "n = 7, k = 2" } },
+      "math": { "lines": ["swaps to reverse m items = ⌊m/2⌋", "n = 7, k = 2", "reverse all 7   → ⌊7/2⌋ = 3 swaps", "reverse first 2 → ⌊2/2⌋ = 1 swap", "reverse last 5  → ⌊5/2⌋ = 2 swaps", "total = 3 + 1 + 2 = 6 swaps", "slow way = k × n = 2 × 7 = 14 moves"] }
+    },
+    {
+      "title": "At a million items",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "First reduce k with mod. Then compare the two ways on a list of a million items turned halfway round.",
+        "The gap is huge: about a million swaps against five hundred billion moves."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow (×10⁹)", "value": 500 }, { "label": "flips (×10⁹)", "value": 0.001 }], "lit": ["flips (×10⁹)"], "kicker": "n = 1,000,000, k = 500,000" } },
+      "math": { "lines": ["k = 9, n = 7 → 9 mod 7 = 9 − 7 = 2", "n = 1,000,000, k = 500,000", "slow way = k × n = 500,000 × 1,000,000 = 500,000,000,000 moves", "flips ≈ n/2 + k/2 + (n − k)/2 = 500,000 + 250,000 + 250,000", "      = 1,000,000 swaps", "500,000,000,000 ÷ 1,000,000 = 500,000 × less work"] },
+      "callout": { "kicker": "THE CATCH", "text": "Always take k mod n first. If k = n the list must not change, and if k > n the reversal of the first k items would run off the end." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Turning a row of cards is a rotation. Instead of sliding every card k times, flip the whole row and then flip each part back: three reversals, each done with two pointers swapping from both ends, about n swaps, O(n) time and O(1) extra room, after reducing k with k mod n.",
+        "Next you will leave the single row behind and walk a grid: rows and columns of cells, where each cell has neighbours up, down, left and right."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["6", "7", "1", "2", "3", "4", "5"], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Next: walking a grid" } },
+      "code": { "lines": ["rotateRight(xs, k):", "  k = k mod len", "  reverse(xs, 0, len − 1)", "  reverse(xs, 0, k − 1)", "  reverse(xs, k, len − 1)"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

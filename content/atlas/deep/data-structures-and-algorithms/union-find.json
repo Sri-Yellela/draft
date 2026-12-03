@@ -1,0 +1,150 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "union-find",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/islands-in-a-grid", "data-structures-and-algorithms/spotting-a-cycle"],
+  "steps": [
+    {
+      "title": "Who's in the same club?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to find an island: walk from one land square to every square joined to it. Now the joins arrive one at a time.",
+        "Friendships come in: A–B, then C–D, then B–C. After each one, someone asks: are these two people now connected?"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 1 }, { "id": "c", "label": "C", "col": 3, "row": 1 }, { "id": "d", "label": "D", "col": 4, "row": 1 }], "edges": [], "lit": [], "kicker": "Four people, no links yet" } }
+    },
+    {
+      "title": "Every club has a captain",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Give each club one captain. Everyone points at someone in their club, and the captain points at themself.",
+        "To find your captain, follow the pointing finger, then that person's finger, until you reach someone pointing at themself."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B: captain", "col": 1, "row": 1 }, { "id": "c", "label": "C", "col": 3, "row": 1 }, { "id": "d", "label": "D: captain", "col": 4, "row": 1 }], "edges": [["a", "b", "points at"], ["c", "d", "points at"]], "lit": ["b", "d"], "kicker": "A → B, C → D" } }
+    },
+    {
+      "title": "Same captain, same club",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Are A and C friends of friends? Find A's captain: B. Find C's captain: D. Different captains, so they are in different clubs.",
+        "You never need the whole friendship map. Two people are connected exactly when they reach the same captain."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["who", "captain"], ["A", "B"], ["B", "B"], ["C", "D"], ["D", "D"]], "lit": [[1, 1], [3, 1]], "kicker": "A reaches B, C reaches D: not connected" } }
+    },
+    {
+      "title": "Merging two clubs",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now B–C arrives. Find B's captain, B, and C's captain, D. Tell captain B to point at captain D.",
+        "That single change merges the clubs. A, B, C and D all now reach D, so they are one club."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 1 }, { "id": "c", "label": "C", "col": 3, "row": 1 }, { "id": "d", "label": "D: captain", "col": 4, "row": 1 }], "edges": [["a", "b"], ["c", "d"], ["b", "d"]], "lit": ["d", "b>d"], "kicker": "One representative: D" } }
+    },
+    {
+      "title": "Two shortcuts",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Chains of fingers can grow long, and long chains are slow to follow. So, after walking a chain, tell everyone on it to point straight at the captain.",
+        "And when two clubs merge, make the smaller club's captain point at the bigger club's captain. That keeps the chains short."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 3, "row": 0 }, { "id": "d", "label": "D: captain", "col": 4, "row": 1 }], "edges": [["a", "d"], ["b", "d"], ["c", "d"]], "lit": ["a", "b", "c", "d"], "kicker": "After path shortening: everyone points at D" } }
+    },
+    {
+      "title": "The real names: disjoint sets",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The clubs are disjoint sets: groups that never share a member. The structure is called union-find, or disjoint-set union. Bernard Galler and Michael Fischer described it in 1964.",
+        "The captain is the representative, or root. Each finger is one entry in a parent array. find(x) follows parents to the root; join, often called union, links two roots."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A→B", "B→B", "C→D", "D→D"], "lit": [1, 3], "kicker": "The parent array after A–B and C–D" } },
+      "code": {
+        "lines": [
+          "find(x): while rep[x] ≠ x: x = rep[x]; return x",
+          "join(a, b): rep[find(a)] = find(b)",
+          "same(a, b): return find(a) == find(b)"
+        ],
+        "lit": [1, 2]
+      }
+    },
+    {
+      "title": "The trace",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Start with everyone their own root. A–B sets rep[A] = B. C–D sets rep[C] = D. B–C finds find(B) = B and find(C) = D, then sets rep[B] = D.",
+        "Now find(A) walks A → B → D: two hops. same(A, C) compares D with D and answers yes. With path shortening, that walk also resets rep[A] = D."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A→B", "B→D", "C→D", "D→D"], "lit": [1], "kicker": "After B–C: one pointer changed" } },
+      "code": {
+        "lines": [
+          "find(x): while rep[x] ≠ x: x = rep[x]; return x",
+          "join(a, b): rep[find(a)] = find(b)",
+          "same(a, b): return find(a) == find(b)"
+        ],
+        "lit": [2, 3]
+      }
+    },
+    {
+      "title": "Where it's used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Union-find answers connectivity as links arrive, de-duplicates records that turn out to be the same person, and splits images into regions. Kruskal's spanning-tree algorithm is built on it.",
+        "It also spots a cycle in an undirected graph: an edge whose two ends already share a root would close a loop."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 2, "row": 0 }, { "id": "c", "label": "C", "col": 2, "row": 2 }], "edges": [["a", "b"], ["b", "c"], ["c", "a", "same root!"]], "lit": ["c>a"], "kicker": "Third edge joins one group: a cycle" } }
+    },
+    {
+      "title": "Why the chains stay short",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With smaller-under-bigger, a person sinks one level deeper only when their club merges into one at least as big. So each time they sink, their club at least doubles.",
+        "A club cannot double more than log₂ n times before it holds everyone. So no chain is longer than log₂ n."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "size 1", "value": 1 }, { "label": "size 2", "value": 2 }, { "label": "size 4", "value": 4 }, { "label": "size 8", "value": 8 }, { "label": "size 16", "value": 16 }], "lit": ["size 16"], "kicker": "Each level deeper, the club at least doubles" } },
+      "math": {
+        "lines": [
+          "depth d needs a club of at least 2ᵈ people",
+          "2ᵈ ≤ n → d ≤ log₂ n",
+          "n = 1,000,000: 2²⁰ = 1,048,576 ≥ 1,000,000",
+          "so every find takes at most 20 hops"
+        ]
+      }
+    },
+    {
+      "title": "Almost O(1)",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Use both shortcuts, path shortening and union by rank, and each operation costs O(α(n)) on average. Robert Tarjan proved this bound in 1975.",
+        "α is the inverse Ackermann function. It grows so slowly that it is at most 4 for any n you could ever store. In practice, each operation is almost O(1)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "plain chain", "value": 1000000 }, { "label": "by size", "value": 20 }, { "label": "both", "value": 4 }], "lit": ["both"], "kicker": "Worst hops per find, n = 1,000,000" } },
+      "math": {
+        "lines": [
+          "n = 1,000,000 people, 2,000,000 operations",
+          "no shortcuts, one long chain: up to 1,000,000 hops each",
+          "union by size: ≤ 20 hops → 2,000,000 × 20 = 40,000,000",
+          "both shortcuts: about 4 → 2,000,000 × 4 = 8,000,000"
+        ]
+      }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Union-find keeps disjoint sets as captains and pointing fingers: a parent array where find walks to the root and union points one root at another. Two people are connected when they share a root. With path shortening and union by rank, each step costs O(α(n)), almost constant, which suits links that arrive one by one, Kruskal's algorithm and undirected cycle checks.",
+        "So far every link has counted the same. Next, in Shortest paths with weights, each edge has a cost, and the best route is the cheapest one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A→D", "B→D", "C→D", "D→D"], "lit": [3], "kicker": "One club, one root: D" } }
+    }
+  ]
+}

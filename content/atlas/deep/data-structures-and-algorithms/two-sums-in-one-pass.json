@@ -1,0 +1,112 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "two-sums-in-one-pass",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/putting-a-key-away", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "A card puzzle",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a table can put a thing away and find it again in one step. Now we use that to solve a puzzle.",
+        "Four cards lie in a row: 4, 11, 7, 2. Pick two cards that add up to 9, and say where they sit in the row."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["4", "11", "7", "2"], "lit": [], "kicker": "Which two add up to 9?" } }
+    },
+    {
+      "title": "The slow way: try every pair",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You could try every pair. 4 with 11, 4 with 7, 4 with 2, then 11 with 7, 11 with 2, and 7 with 2.",
+        "That is six tries for four cards. With a hundred cards it would be thousands of tries."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["pair", "4+11", "4+7", "4+2", "11+7", "11+2", "7+2"], ["sum", "15", "11", "6", "18", "13", "9"]], "lit": [[0, 6], [1, 6]], "kicker": "Six pairs; only 7 + 2 makes 9" } }
+    },
+    {
+      "title": "Know the partner you need",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is a smarter question. If you hold a 4 and want 9, you need exactly one partner: 9 take away 4, which is 5.",
+        "So you never need to guess. Each card tells you the one number it is waiting for."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "card", "label": "card: 4", "col": 0, "row": 1 }, { "id": "goal", "label": "goal: 9", "col": 2, "row": 0 }, { "id": "need", "label": "partner: 5", "col": 4, "row": 1 }], "edges": [["card", "need", "9 − 4"], ["goal", "need"]], "lit": ["need"], "kicker": "Each card names its partner" } }
+    },
+    {
+      "title": "Keep a notebook as you go",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Walk along the cards once, with a notebook. For each card, first ask: is my partner already written down?",
+        "4 needs 5: not there, so write “4 at place 0”. 11 needs −2: not there, so write “11 at place 1”. 7 needs 2: not there yet, so write “7 at place 2”."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "4→0", "slot": 4 }, { "key": "11→1", "slot": 3 }, { "key": "7→2", "slot": 7, "hover": true }] } }
+    },
+    {
+      "title": "The match",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the last card, 2. It needs a 7, and 7 is in the notebook, at place 2.",
+        "So the answer is places 2 and 3. You looked at each card only once."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["4", "11", "7", "2"], "lit": [2, 3], "kicker": "7 + 2 = 9 · places 2 and 3" } }
+    },
+    {
+      "title": "The real names: complement and a seen table",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The puzzle is the classic Two Sum problem, number 1 on LeetCode. The partner you need, target − x, is the complement, and the notebook is a hash table called seen that maps each number to its position.",
+        "Each check “is need in seen?” is one hash lookup, O(1) on average, as in the last lessons. With 8 slots, 4 goes to slot 4 (4 mod 8), 11 to slot 3 and 7 to slot 7."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "4→0", "slot": 4 }, { "key": "11→1", "slot": 3 }, { "key": "7→2", "slot": 7, "hover": true }], "tag": "2 needs 7: found" } },
+      "code": { "lines": ["pairSum(nums, target):", "  seen = empty table", "  for i, x in nums:", "    need = target − x", "    if need in seen: return [seen[need], i]", "    seen[x] = i"], "lit": [4, 5] }
+    },
+    {
+      "title": "Ask before you store",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The order inside the loop matters. If you stored x first, a number could pair with itself: with target 8 and list 4, 1, the 4 would find its own entry.",
+        "Asking first also handles repeats correctly: in 4, 4 with target 8, the second 4 finds the first one. The whole walk is O(n) time and the table costs O(n) extra space."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["4", "4"], "lit": [0, 1], "kicker": "target 8: the second 4 finds the first" } },
+      "code": { "lines": ["for i, x in nums:", "  need = target − x", "  if need in seen: return [seen[need], i]   // ask first", "  seen[x] = i                              // then store"], "lit": [3, 4] },
+      "callout": { "kicker": "THE PATTERN", "text": "“Have I already seen what I need?” A table turns that question into one step, trading O(n) memory for the saved time." }
+    },
+    {
+      "title": "Counting the pairs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Trying every pair of n numbers takes n × (n − 1) ÷ 2 checks, which grows like n², so it is O(n²).",
+        "One pass with a table does at most n lookups and n stores, so it is O(n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pairs, n = 4", "value": 6 }, { "label": "pass, n = 4", "value": 4 }, { "label": "pairs, n = 100", "value": 4950 }, { "label": "pass, n = 100", "value": 100 }], "lit": ["pass, n = 100"], "kicker": "Checks needed" } },
+      "math": { "lines": ["pairs = n × (n − 1) ÷ 2", "n = 4:      4 × 3 ÷ 2 = 6", "n = 100:    100 × 99 ÷ 2 = 4,950", "n = 10,000: 10,000 × 9,999 ÷ 2 = 49,995,000", "one pass at n = 10,000: at most 10,000 lookups", "49,995,000 ÷ 10,000 ≈ 5,000 × fewer checks"] }
+    },
+    {
+      "title": "The walk, number by number",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is the whole trace with target 9. Each row is one card: work out the need, look it up, then store the card."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["i", "x", "need", "found?", "store"], ["0", "4", "5", "no", "4→0"], ["1", "11", "−2", "no", "11→1"], ["2", "7", "2", "no", "7→2"], ["3", "2", "7", "yes", "—"]], "lit": [[4, 2], [4, 3]], "kicker": "Target 9" } },
+      "math": { "lines": ["i = 0: need = 9 − 4 = 5    → not seen, store 4 → 0", "i = 1: need = 9 − 11 = −2  → not seen, store 11 → 1", "i = 2: need = 9 − 7 = 2    → not seen, store 7 → 2", "i = 3: need = 9 − 2 = 7    → seen at 2", "answer [2, 3]; check 7 + 2 = 9", "4 lookups instead of up to 6 pair checks"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Walk the cards once with a notebook. For each number x, work out its complement, target − x, ask the hash table seen whether it is there, and only then put x away with its position. The table is your memory of the walk so far, and it turns an O(n²) search of pairs into an O(n) pass.",
+        "Next you will store a different kind of value in the table: a running count, so you can tally how many times each letter appears."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "number x", "col": 0, "row": 1 }, { "id": "need", "label": "need = target − x", "col": 1, "row": 1 }, { "id": "ask", "label": "in seen?", "col": 2, "row": 1 }, { "id": "store", "label": "store x → i", "col": 3, "row": 1 }, { "id": "next", "label": "next: counting", "col": 4, "row": 3 }], "edges": [["x", "need"], ["need", "ask"], ["ask", "store", "no"], ["store", "next"]], "lit": ["next"], "kicker": "Ask, then store" } }
+    }
+  ]
+}

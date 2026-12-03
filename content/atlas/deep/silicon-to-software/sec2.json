@@ -1,0 +1,150 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "sec2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/sec1", "silicon-to-software/w1"],
+  "steps": [
+    {
+      "title": "Something gets past the door",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a guard at the front door checks every letter. But a guard cannot catch everything, and some bad things slip inside.",
+        "Think of a cold at school. One child brings it in, it jumps to the next, and soon half the class is sniffling.",
+        "Bad programs work a lot like germs. They get in, they copy themselves, and they do harm once they are inside."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "out", "label": "outside", "col": 0, "row": 1 }, { "id": "door", "label": "guard at the door", "col": 2, "row": 1 }, { "id": "pc", "label": "your computer", "col": 4, "row": 1 }], "edges": [["out", "door", "letters"], ["door", "pc", "one slips through"]], "lit": ["door>pc"], "kicker": "The guard misses one" } }
+    },
+    {
+      "title": "Four kinds of bad guest",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One kind is a hitchhiker. It hides inside a file and only spreads when a person opens that file.",
+        "Another walks by itself. It hops from computer to computer down the wires, with nobody clicking anything.",
+        "A third is a wrapped present that looks like a free game but carries something nasty inside. The fourth hides so well it makes the computer lie about it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "hh", "label": "hitchhiker", "col": 0, "row": 0 }, { "id": "wk", "label": "walks by itself", "col": 4, "row": 0 }, { "id": "gift", "label": "fake present", "col": 0, "row": 3 }, { "id": "hide", "label": "master of hiding", "col": 4, "row": 3 }, { "id": "pc", "label": "your computer", "col": 2, "row": 1 }], "edges": [["hh", "pc", "in a file"], ["wk", "pc", "down the wire"], ["gift", "pc", "a trick"], ["hide", "pc", "hides inside"]], "lit": ["pc"], "kicker": "Four ways in, four ways to behave" } }
+    },
+    {
+      "title": "The easiest lock to pick is a person",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Imagine a note that looks like it came from your teacher. It says: tell me your locker code, quickly, or you will be in trouble.",
+        "Most break-ins start with a trick like that, aimed at a person, not a machine. Others use a broken lock nobody knew about yet.",
+        "And some come hidden inside a delivery from a shop you trust, so you carry it in yourself."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["fake note", "unknown broken lock", "poisoned delivery"], "lit": [0], "kicker": "Three ways to get in" } }
+    },
+    {
+      "title": "A break-in happens in steps",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A burglar does not grab the jewels the moment the window opens. First they get in, then they find a way to come back later.",
+        "Next they creep from room to room. Only at the end do they take what they came for.",
+        "That means there are many chances to stop them. Catch them in any one step and the whole plan fails."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["get in", "come back", "room to room", "take it"], "lit": [0], "kicker": "One step after another" } }
+    },
+    {
+      "title": "How the bad guys get paid",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "One trick is to lock all your photos in a box and demand money for the key. Some also threaten to show your private things to everyone.",
+        "Another is to quietly take over thousands of computers, cameras and routers. Then they rent that army out to send junk mail or swamp a website."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "files", "label": "your photos", "col": 0, "row": 1 }, { "id": "box", "label": "locked box", "col": 2, "row": 1 }, { "id": "pay", "label": "pay for the key", "col": 4, "row": 1 }], "edges": [["files", "box", "locked"], ["box", "pay", "ransom note"]], "lit": ["box", "pay"], "kicker": "Lock it, then sell the key" } }
+    },
+    {
+      "title": "The real names: virus, worm, trojan, rootkit",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Bad software in general is malware. The hitchhiker is a virus: it attaches itself to other files and spreads when a person runs them. The one that walks by itself is a worm: it spreads across a network with no clicking needed.",
+        "The fake present is a trojan, named after the wooden horse of Troy: it pretends to be something useful, like a free game or an invoice. The master of hiding is a rootkit: it changes the operating system so that even the task list lies about it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "vir", "label": "virus", "col": 0, "row": 0 }, { "id": "worm", "label": "worm", "col": 4, "row": 0 }, { "id": "troj", "label": "trojan", "col": 0, "row": 3 }, { "id": "root", "label": "rootkit", "col": 4, "row": 3 }, { "id": "pc", "label": "your computer", "col": 2, "row": 1 }], "edges": [["vir", "pc", "via files"], ["worm", "pc", "via network"], ["troj", "pc", "via a trick"], ["root", "pc", "hides inside"]], "lit": ["pc"], "kicker": "The four families of malware" } },
+      "code": { "lines": ["1. initial access: phishing email, stolen password, unpatched bug", "2. execution: the malicious code runs", "3. persistence: survive a reboot", "4. spreading: move to other machines", "5. the goal: steal data, encrypt files, join a botnet"], "lit": [1, 2] }
+    },
+    {
+      "title": "Getting in: phishing, zero-days and supply chains",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The fake teacher's note is phishing: an email that looks like it is from your bank or boss and asks you to log in or open a file. Tricking people rather than machines is called social engineering.",
+        "The unknown broken lock is a zero-day: a bug the maker does not know about yet, so it has had zero days to fix it. The poisoned delivery is a supply-chain attack, malware hidden inside a trusted software update. In the 2020 SolarWinds breach, a tainted update to the Orion network tool reached up to about 18,000 customers."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["access", "run", "persist", "spread", "goal"], "lit": [0], "kicker": "Stage one: initial access" } },
+      "code": { "lines": ["1. initial access: phishing email, stolen password, unpatched bug", "2. execution: the malicious code runs", "3. persistence: survive a reboot", "4. spreading: move to other machines", "5. the goal: steal data, encrypt files, join a botnet"], "lit": [1] }
+    },
+    {
+      "title": "Ransomware and botnets: WannaCry and Mirai",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The locked box is ransomware. In May 2017 the WannaCry worm spread through a flaw in Windows file sharing to more than 200,000 computers in about 150 countries, including NHS hospitals in Britain, encrypting files and demanding Bitcoin. Ransomware gangs now often steal data first and threaten to publish it too.",
+        "The rented army is a botnet: thousands of infected machines under one controller, often cameras and routers left on default passwords. The Mirai botnet of 2016 used such devices to flood sites with traffic, a DDoS attack."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "infected PC", "col": 0, "row": 1 }, { "id": "b", "label": "PC", "col": 2, "row": 0 }, { "id": "c", "label": "PC", "col": 2, "row": 2 }, { "id": "d", "label": "server", "col": 4, "row": 0 }, { "id": "e", "label": "backup", "col": 4, "row": 2 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"]], "lit": ["a", "b", "c", "d", "e", "a>b", "a>c", "b>d", "c>e"], "kicker": "A worm moving machine to machine" } },
+      "code": { "lines": ["1. initial access: phishing email, stolen password, unpatched bug", "2. execution: the malicious code runs", "3. persistence: survive a reboot", "4. spreading: move to other machines", "5. the goal: steal data, encrypt files, join a botnet"], "lit": [4, 5] }
+    },
+    {
+      "title": "The stages, mapped: MITRE ATT&CK",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The burglar's steps are the stages of a real attack: initial access, execution, persistence (surviving a restart), lateral movement (spreading), then the goal. Defenders map them with MITRE ATT&CK, a public catalogue of the techniques seen at each stage.",
+        "Defenders must cover every stage, while an attacker needs only one opening. So defence comes in layers: patch quickly, require a second login factor, give each account only the access it needs, watch for odd behaviour, and keep backups offline, because ransomware that can see your backups encrypts them too."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["access", "run", "persist", "spread", "goal"], "lit": [2, 3], "kicker": "An attack, stage by stage" } },
+      "code": { "lines": ["1. initial access: phishing email, stolen password, unpatched bug", "2. execution: the malicious code runs", "3. persistence: survive a reboot", "4. spreading: move to other machines", "5. the goal: steal data, encrypt files, join a botnet"], "lit": [1, 2, 3, 4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "Breaking any single stage stops the attack, but only if the defence is there before the attacker reaches it." }
+    },
+    {
+      "title": "Why worms explode: doubling",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "If every infected machine infects one more each round, the number doubles every round: 1, 2, 4, 8 … After n rounds there are 2ⁿ.",
+        "Doubling is why a worm goes from one machine to hundreds of thousands in a matter of hours, not weeks."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "round 5", "value": 32 }, { "label": "round 10", "value": 1024 }, { "label": "round 15", "value": 32768 }, { "label": "round 18", "value": 262144 }], "lit": ["round 18"], "kicker": "Infected machines after n doublings" } },
+      "math": { "lines": ["infected after n rounds = 2ⁿ", "2¹⁰ = 1,024", "2¹⁷ = 131,072 (not yet 200,000)", "2¹⁸ = 262,144 (past 200,000)", "→ 18 doublings: at one per 15 minutes, 18 × 15 = 270 min = 4.5 hours"] }
+    },
+    {
+      "title": "Why phishing works: someone always clicks",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say each person has a small chance p of clicking a fake email. The chance that nobody clicks is (1 − p) multiplied once per person.",
+        "With 100 staff and a 3 % chance each, the chance that nobody clicks is under 5 %, so an attacker gets in about 95 times out of 100."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "nobody clicks %", "value": 4.8 }, { "label": "someone clicks %", "value": 95.2 }], "lit": ["someone clicks %"], "kicker": "100 staff, 3 % each" } },
+      "math": { "lines": ["P(nobody clicks) = (1 − p)ᴺ", "p = 0.03, N = 100: 0.97¹⁰⁰", "ln 0.97 ≈ −0.03046; × 100 = −3.046", "e^(−3.046) ≈ 0.048 → 4.8 %", "P(at least one click) = 1 − 0.048 = 0.952 → 95.2 %"] }
+    },
+    {
+      "title": "Why layers win",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Turn the sum around for the defender. If each layer stops 90 % of attacks on its own, an attack must slip past every layer to succeed.",
+        "Four independent layers let through only 1 in 10,000 attacks, even though each one alone misses 1 in 10."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 layer", "value": 1000 }, { "label": "2 layers", "value": 100 }, { "label": "3 layers", "value": 10 }, { "label": "4 layers", "value": 1 }], "lit": ["4 layers"], "kicker": "Attacks through, per 10,000 tried" } },
+      "math": { "lines": ["P(through one layer) = 1 − 0.9 = 0.1", "P(through four) = 0.1 × 0.1 × 0.1 × 0.1 = 0.1⁴", "0.1⁴ = 0.0001 = 1 in 10,000", "10,000 attacks × 0.0001 = 1 gets through"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Malware is the germ that gets past the guard: a virus hitchhikes in files, a worm walks the network, a trojan is the fake present and a rootkit makes the computer lie. Attacks unfold like a burglary, from initial access through persistence and spreading to the goal, often starting with phishing, a zero-day or a supply-chain update; the money comes from ransomware and rented botnets. Doubling makes worms fast, odds make phishing reliable, and layers of defence multiply the attacker's bad luck.",
+        "Next you will look at the broken locks themselves: the web and software vulnerabilities attackers use to get in."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "phishing · zero-day", "col": 0, "row": 1 }, { "id": "mal", "label": "virus · worm · trojan", "col": 1, "row": 0 }, { "id": "rk", "label": "rootkit: persist", "col": 1, "row": 2 }, { "id": "goal", "label": "ransom · botnet", "col": 3, "row": 1 }, { "id": "next", "label": "next: vulnerabilities", "col": 4, "row": 1 }], "edges": [["in", "mal"], ["in", "rk"], ["mal", "goal"], ["rk", "goal"], ["goal", "next"]], "lit": ["next"], "kicker": "From the way in to the payoff" } }
+    }
+  ]
+}

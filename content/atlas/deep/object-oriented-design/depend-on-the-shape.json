@@ -1,0 +1,124 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "depend-on-the-shape",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/one-reason-to-change", "silicon-to-software/l2"],
+  "steps": [
+    {
+      "title": "A lamp wired into the wall",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know to give each job its own piece. But the pieces still need each other, and how they connect matters.",
+        "Picture a lamp whose wire runs straight into the wall, with no plug. To swap it for a fan, someone has to open up the wall."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "wall wiring", "col": 0, "row": 1 }, { "id": "l", "label": "lamp", "col": 3, "row": 1 }], "edges": [["w", "l", "wired in"]], "lit": ["w>l"], "kicker": "No plug: swapping means opening the wall" } }
+    },
+    {
+      "title": "A socket is a promise about shape",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now put a socket in the wall. It promises one thing: two holes of a certain shape, with power behind them.",
+        "Anything with matching prongs fits: a lamp, a fan, a phone charger. The wall never needs to know which one is plugged in."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "wall wiring", "col": 0, "row": 1 }, { "id": "s", "label": "socket shape", "col": 2, "row": 1 }, { "id": "l", "label": "lamp", "col": 4, "row": 0 }, { "id": "f", "label": "fan", "col": 4, "row": 2 }], "edges": [["w", "s"], ["l", "s", "fits"], ["f", "s", "fits"]], "lit": ["s"], "kicker": "Anything with the right prongs" } }
+    },
+    {
+      "title": "Whoever sets up the room picks the plug",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The wall does not choose what goes in it. The person setting up the room chooses: a lamp for reading, a fan for summer.",
+        "To check the socket works, plug in a tiny tester that just lights up and writes down what it got. No real fan spins."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "wall wiring", "col": 0, "row": 1 }, { "id": "s", "label": "socket shape", "col": 2, "row": 1 }, { "id": "t", "label": "tester", "col": 4, "row": 1 }], "edges": [["w", "s"], ["t", "s", "fits"]], "lit": ["t"], "kicker": "During a check" } }
+    },
+    {
+      "title": "Both sides face the socket",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is the clever flip. The house is built to the socket's shape, and the lamp maker builds to the same shape.",
+        "Neither one knows about the other. Both lean on the small shared promise in the middle, so either side can change freely."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "house", "col": 0, "row": 1 }, { "id": "s", "label": "socket shape", "col": 2, "row": 1 }, { "id": "l", "label": "lamp maker", "col": 4, "row": 1 }], "edges": [["w", "s", "built to"], ["l", "s", "built to"]], "lit": ["w>s", "l>s"], "kicker": "Both arrows point at the promise" } }
+    },
+    {
+      "title": "Checkout is welded to email",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "In code, the lamp wired into the wall is a hard-wired dependency. The checkout code creates an EmailSender itself, with new EmailSender().",
+        "Switching to SMS, or testing checkout without sending real emails, now means editing checkout. A detail has become part of the high-level rule."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Checkout", "col": 0, "row": 1 }, { "id": "e", "label": "EmailSender", "col": 3, "row": 1 }], "edges": [["c", "e", "new EmailSender()"]], "lit": ["c>e"], "kicker": "A hard-wired dependency" } },
+      "code": { "lines": ["class Checkout:", "  sender = new EmailSender()", "  pay(user):", "    …sender.send_email(user, 'paid')"], "lit": [2] }
+    },
+    {
+      "title": "The socket is an interface",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The socket shape is an interface: Notifier, anything with send(to, text). Checkout depends on what a thing can do, not on a particular class.",
+        "Robert C. Martin named this the dependency inversion principle in 1996. High-level code and low-level details both depend on an abstraction, and the abstraction does not depend on the details."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Checkout", "col": 0, "row": 1 }, { "id": "n", "label": "Notifier", "col": 2, "row": 1 }, { "id": "e", "label": "Email", "col": 4, "row": 0 }, { "id": "s", "label": "SMS", "col": 4, "row": 2 }], "edges": [["c", "n", "uses"], ["e", "n", "is a"], ["s", "n", "is a"]], "lit": ["n"], "kicker": "Both sides point at the shape" } },
+      "code": { "lines": ["interface Notifier { send(to, text) }", "class Checkout(notifier: Notifier)", "  …notifier.send(user, 'paid')", "prod: Checkout(EmailNotifier()); tests: Checkout(FakeNotifier())"], "lit": [1, 2] }
+    },
+    {
+      "title": "Pass it in: dependency injection",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The person setting up the room is the code that builds checkout. It passes the notifier in: email in production, a fake that records messages in tests. Martin Fowler named this passing-in dependency injection in 2004.",
+        "Frameworks such as Spring for Java and Angular on the web do the wiring for you. Testable services, plug-in systems and swappable payment or storage providers all rest on it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Checkout", "col": 0, "row": 1 }, { "id": "n", "label": "Notifier", "col": 2, "row": 1 }, { "id": "f", "label": "FakeNotifier", "col": 4, "row": 1 }], "edges": [["c", "n", "uses"], ["f", "n", "is a"]], "lit": ["f"], "kicker": "In a test" } },
+      "code": { "lines": ["interface Notifier { send(to, text) }", "class Checkout(notifier: Notifier)", "  …notifier.send(user, 'paid')", "prod: Checkout(EmailNotifier()); tests: Checkout(FakeNotifier())"], "lit": [4] }
+    },
+    {
+      "title": "Not every wire needs a socket",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "A socket costs something: one more thing to read and name. If a piece will only ever have one form, and tests do not need a fake, the plain direct call is fine.",
+        "Put the shape where change or testing really happens: networks, email, payment, clocks, storage. Those are the details most likely to be swapped."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Checkout", "col": 0, "row": 1 }, { "id": "n", "label": "Notifier", "col": 2, "row": 0 }, { "id": "m", "label": "formatMoney()", "col": 2, "row": 2 }], "edges": [["c", "n", "swappable"], ["c", "m", "direct call"]], "lit": ["n"], "kicker": "A shape where it pays" } },
+      "callout": { "kicker": "THE CATCH", "text": "An interface with one implementation and no fake is just an extra layer. Invert the dependencies that really change." }
+    },
+    {
+      "title": "Counting the wires: n × m against n + m",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say three high-level classes (Checkout, Refund, Signup) each need to message users over three channels (Email, SMS, Push). Hard-wired, every class knows every channel.",
+        "With one Notifier shape, each class knows only the shape and each channel only fills it. Adding a fourth channel is one new class and no edits."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "hard-wired 3 × 3", "value": 9 }, { "label": "shape 3 + 3", "value": 6 }, { "label": "hard-wired 10 × 5", "value": 50 }, { "label": "shape 10 + 5", "value": 15 }], "lit": ["shape 3 + 3", "shape 10 + 5"], "kicker": "Links to keep working" } },
+      "math": { "lines": ["hard-wired links = callers × channels = n × m", "3 × 3 = 9 links", "through one interface = n + m = 3 + 3 = 6 links", "add a 4th channel, hard-wired: 3 callers edited, 3 × 4 = 12 links", "add a 4th channel, shaped: 0 edits, 1 new class, 3 + 4 = 7 links", "at 10 callers and 5 channels: 10 × 5 = 50 against 10 + 5 = 15"] }
+    },
+    {
+      "title": "Counting the cost of a real email in tests",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take an illustrative suite of 200 checkout tests. If each one sends a real email that takes about half a second, the suite sends 200 emails to real inboxes.",
+        "Swap in the fake, which only writes the message into a list, at about one millisecond. The same 200 checks run in a fifth of a second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "real email (s)", "value": 100 }, { "label": "fake (s)", "value": 0.2 }], "lit": ["fake (s)"], "kicker": "Seconds for 200 tests" } },
+      "math": { "lines": ["real: 200 tests × 0.5 s = 100 s, and 200 real emails sent", "fake: 200 tests × 0.001 s = 0.2 s, and 0 emails sent", "100 ÷ 0.2 = 500 times faster"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A lamp wired into the wall is a hard-wired dependency; a socket is an interface such as Notifier. The dependency inversion principle has both the high-level checkout and the low-level email sender depend on that shape, and dependency injection lets whoever builds checkout plug in email, SMS or a fake. Nine links become six, and a 100-second test run becomes a fifth of a second.",
+        "Once code depends on a shape, you can add new things that fit it without touching what is already there. Next: open for extension, closed for modification."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Checkout", "col": 0, "row": 1 }, { "id": "n", "label": "Notifier", "col": 2, "row": 1 }, { "id": "e", "label": "Email", "col": 4, "row": 0 }, { "id": "s", "label": "SMS", "col": 4, "row": 1 }, { "id": "f", "label": "FakeNotifier", "col": 4, "row": 2 }], "edges": [["c", "n", "uses"], ["e", "n", "is a"], ["s", "n", "is a"], ["f", "n", "is a"]], "lit": ["n"], "kicker": "Depend on the shape, not the thing" } }
+    }
+  ]
+}

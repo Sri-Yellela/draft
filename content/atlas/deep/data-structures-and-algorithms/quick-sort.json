@@ -1,0 +1,115 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "quick-sort",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/merge-sort", "data-structures-and-algorithms/moving-things-in-place", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "steps": [
+    {
+      "title": "Line up by height around one child",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know merge sort splits a pile in half and does its real work when joining. Quick sort does its work on the way down instead.",
+        "Picture seven children with heights 7, 2, 9, 4, 3, 8, 5. The teacher picks one child, the one at the end, who is 5."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [7, 2, 9, 4, 3, 8, 5], "lit": [6], "pointers": { "pick": 6 }, "kicker": "The chosen child: 5" } }
+    },
+    {
+      "title": "Shorter to the left, taller to the right",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Every other child compares themselves with 5. Anyone shorter goes to the left side. Anyone taller stays on the right side.",
+        "Then 5 steps into the gap between the two groups. Now 5 is standing exactly where it belongs in the final line."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 4, 3, 5, 9, 8, 7], "lit": [3], "pointers": { "pick": 3 }, "kicker": "Shorter · 5 · taller" } }
+    },
+    {
+      "title": "Do it again on each side",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The left group 2, 4, 3 does the same thing with its own chosen child. So does the right group 9, 8, 7.",
+        "Nobody ever crosses the middle again. Everyone on the left is shorter than everyone on the right, so no joining is needed."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 4, 5, 7, 8, 9], "lit": [0, 1, 2, 4, 5, 6], "pointers": {}, "kicker": "Both sides sorted the same way" } }
+    },
+    {
+      "title": "A bad pick",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "What if the chosen child is always the shortest one? Then nobody goes left, and the right group is only one child smaller.",
+        "Each round does almost the whole line again. Picking a child at random makes that bad luck very unlikely."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5, 6, 7], "lit": [0], "pointers": { "pick": 0 }, "kicker": "Smallest picked: one side is empty" } }
+    },
+    {
+      "title": "The real names: pivot and partition",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is quick sort, devised by Tony Hoare in 1959. The chosen child is the pivot. Moving smaller values left and larger right is called partitioning, and afterwards the pivot sits in its final place.",
+        "Like merge sort it is divide and conquer, and each side is sorted by a recursive call. Unlike merge sort, the work happens before the recursion, and there is no combine step."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [7, 2, 9, 4, 3, 8, 5], "lit": [6], "pointers": { "pivot": 6 }, "kicker": "Pivot 5" } },
+      "code": { "lines": ["quickSort(xs, lo, hi):", "  if lo ≥ hi: return", "  p = partition(xs, lo, hi)      # pivot in its final place", "  quickSort(xs, lo, p − 1); quickSort(xs, p + 1, hi)"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Partition in place, traced",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "One way to partition (Lomuto's scheme) keeps a boundary i. Walk j along the list; whenever xs[j] is smaller than the pivot, swap it to position i and move i on.",
+        "On 7, 2, 9, 4, 3, 8 with pivot 5: 2 swaps to the front, then 4, then 3. Finally the pivot swaps into position i = 3, giving 2, 4, 3, 5, 9, 8, 7. No extra array is needed: it is in place."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 4, 3, 5, 9, 8, 7], "lit": [3], "pointers": { "pivot": 3 }, "kicker": "[2, 4, 3, 5, 9, 8, 7]" } },
+      "code": { "lines": ["partition(xs, lo, hi):", "  pivot = xs[hi]; i = lo", "  for j in lo .. hi − 1:", "    if xs[j] < pivot: swap xs[i], xs[j]; i += 1", "  swap xs[i], xs[hi]", "  return i"], "lit": [4, 5] }
+    },
+    {
+      "title": "Fast in practice, and its relatives",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Quick sort is O(n log n) on average, in place, and very fast in practice because it scans memory in order. It is not stable: swaps can reorder equal items.",
+        "A bad pivot (always the smallest) makes it O(n²), and random pivots make that vanishingly unlikely. Quickselect partitions but recurses into one side only, to find the k-th smallest item in O(n) on average."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 4, 5, 7, 8, 9], "lit": [3], "pointers": {}, "kicker": "Each pivot lands in its final place" } },
+      "code": { "lines": ["quickSort(xs, lo, hi):", "  if lo ≥ hi: return", "  p = partition(xs, lo, hi)      # pivot in its final place", "  quickSort(xs, lo, p − 1); quickSort(xs, p + 1, hi)"], "lit": [3, 4] }
+    },
+    {
+      "title": "Counting comparisons in our example",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Partitioning a range of m items compares each of the other m − 1 items with the pivot once. Add those up over every call.",
+        "For our seven children the pivots split well, and the whole sort costs 11 comparisons."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["range", "pivot", "size", "cmp"], ["7 2 9…", "5", "7", "6"], ["2 4 3", "3", "3", "2"], ["9 8 7", "7", "3", "2"], ["8 9", "9", "2", "1"], ["sum", "", "", "11"]], "lit": [[5, 3]], "kicker": "m − 1 comparisons per partition" } },
+      "math": { "lines": ["partition of m items: m − 1 comparisons", "[7 2 9 4 3 8 5], pivot 5: 7 − 1 = 6 → 2 4 3 5 9 8 7", "[2 4 3], pivot 3: 3 − 1 = 2 → 2 3 4", "[9 8 7], pivot 7: 3 − 1 = 2 → 7 8 9", "[8 9], pivot 9: 2 − 1 = 1", "total: 6 + 2 + 2 + 1 = 11"] }
+    },
+    {
+      "title": "Average versus worst case",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "With the smallest item as pivot every time, the ranges shrink by one: n − 1, then n − 2, and so on, for n(n − 1) ÷ 2 comparisons.",
+        "With random pivots the expected count is 2(n + 1)Hₙ − 4n, where Hₙ = 1 + 1/2 + … + 1/n ≈ ln n + 0.577. That grows like 2n ln n ≈ 1.39 n log₂ n."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "worst", "average"], ["7", "21", "≈ 13.5"], ["1e6", "≈5e11", "≈2.5e7"]], "lit": [[2, 1], [2, 2]], "kicker": "A bad pivot costs n² ÷ 2" } },
+      "math": { "lines": ["worst, sorted input [1..7], last item as pivot: 6 + 5 + 4 + 3 + 2 + 1 = 21", "= 7 × 6 ÷ 2 = 21", "n = 1,000,000 worst: 1,000,000 × 999,999 ÷ 2 ≈ 5 × 10¹¹", "average: 2(n + 1)Hₙ − 4n, with Hₙ ≈ ln n + 0.577", "n = 7: H₇ ≈ 2.593, so 2 × 8 × 2.593 − 28 ≈ 13.5 (our run took 11)", "n = 1,000,000: Hₙ ≈ 13.816 + 0.577 = 14.393", "2 × 1,000,001 × 14.393 − 4,000,000 ≈ 24,800,000", "5 × 10¹¹ ÷ 2.48 × 10⁷ ≈ 20,000 times worse"] },
+      "callout": { "kicker": "THE CATCH", "text": "Taking the last item as pivot turns already-sorted input into the worst case. Real libraries pick random or median-of-three pivots, and some switch to heap sort if recursion gets too deep." }
+    },
+    {
+      "title": "Pick, partition, recurse",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Quick sort is the line of children around one chosen child: everyone shorter steps left, everyone taller steps right, and the chosen one, the pivot, lands in its final place. Each side then does the same, with no merging, in place, in O(n log n) on average. A pivot that is always the smallest makes it O(n²), so pivots are picked at random.",
+        "Merge sort and quick sort both compare, so neither can beat n log n. Next: counting sort, which never compares at all and goes faster when the values fall in a small range."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 3, 4, 5, 7, 8, 9], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Sorted, in place" } },
+      "code": { "lines": ["quickSort(xs, lo, hi):", "  if lo ≥ hi: return", "  p = partition(xs, lo, hi)      # pivot in its final place", "  quickSort(xs, lo, p − 1); quickSort(xs, p + 1, hi)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

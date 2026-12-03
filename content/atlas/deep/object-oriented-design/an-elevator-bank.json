@@ -1,0 +1,125 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "an-elevator-bank",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/state-machines-in-objects", "object-oriented-design/strategy", "object-oriented-design/a-cache-with-eviction"],
+  "steps": [
+    {
+      "title": "Three lifts, twelve floors",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an object can act differently in different moods, and that a rule can be swapped out. Now think of a tall building with three lifts.",
+        "People on any floor press up or down. Inside a lift they press a floor number. Somebody has to decide which lift goes where."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "front desk", "col": 0, "row": 1 }, { "id": "e1", "label": "lift A", "col": 3, "row": 0 }, { "id": "e2", "label": "lift B", "col": 3, "row": 1 }, { "id": "e3", "label": "lift C", "col": 3, "row": 2 }], "edges": [["c", "e1"], ["c", "e2"], ["c", "e3"]], "lit": ["c"], "kicker": "One desk, three lifts" } }
+    },
+    {
+      "title": "Keep going one way",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture one lift at floor 3, going up. Buttons are pressed for floors 2, 5, 8 and 11.",
+        "It stops at 5, then 8, then 11, because they are all on the way up. Only then does it turn round and come down for floor 2."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 5, 8, 11], "lit": [1], "pointers": { "next": 1 }, "kicker": "Going up: 5, then 8, then 11, then back to 2" } }
+    },
+    {
+      "title": "Why not the nearest button?",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Going to the nearest button sounds clever. But if people near the middle keep pressing, the lift keeps bouncing around the middle floors.",
+        "The person on the top floor could then wait forever. Sweeping all the way one way, then back, means everyone is reached in time."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "floor 5 wait", "value": 1 }, { "label": "floor 6 wait", "value": 1 }, { "label": "floor 12 wait", "value": 20 }], "lit": ["floor 12 wait"], "kicker": "Nearest-first: the far floor is starved" } },
+      "callout": { "kicker": "THE CATCH", "text": "The closest job first can leave a far job waiting forever." }
+    },
+    {
+      "title": "The closest lift is not always best",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Someone on floor 6 presses up. Lift B is at 7, very close, but it is going down to floor 2 first.",
+        "Lift A is at 3 and going up, so it will pass floor 6 soon. The desk sends lift A, the one that gets there first going the right way."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "front desk", "col": 0, "row": 1 }, { "id": "e1", "label": "A: 3 ↑", "col": 3, "row": 0 }, { "id": "e2", "label": "B: 7 ↓", "col": 3, "row": 1 }, { "id": "e3", "label": "C: 9 ↑", "col": 3, "row": 2 }], "edges": [["c", "e1", "floor 6 ↑"]], "lit": ["e1", "c>e1"], "kicker": "Send the lift that will pass floor 6 going up soonest" } }
+    },
+    {
+      "title": "Each lift minds its own business",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Each lift only knows three things: its floor, which way it is going, and its own list of stops. Every tick it moves one floor.",
+        "The desk never drives a lift. It only hands out new stops. Keeping those two jobs apart makes each one easy to check."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "desk: hands out stops", "col": 0, "row": 1 }, { "id": "a", "label": "lift A", "col": 2, "row": 1 }, { "id": "f", "label": "floor 3", "col": 4, "row": 0 }, { "id": "d", "label": "going up", "col": 4, "row": 1 }, { "id": "s", "label": "stops: 5, 6", "col": 4, "row": 2 }], "edges": [["c", "a", "add stop 6"], ["a", "f"], ["a", "d"], ["a", "s"]], "lit": ["a", "s"], "kicker": "The lift keeps its own state; the desk only decides" } }
+    },
+    {
+      "title": "The real names: classes, calls and states",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The design has an Elevator class (floor, direction, a sorted set of stops), a Controller, often called the dispatcher, and a Request. A press on a landing is a hall call (floor and direction); a press inside the car is a car call (a destination floor).",
+        "Each Elevator is a state machine: idle, moving up, moving down, doors open. step() moves it one floor toward its next stop and opens the doors when it arrives. The Controller holds no movement logic at all, which keeps state (each lift) apart from policy (who answers)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "idle", "label": "idle", "col": 0, "row": 1 }, { "id": "up", "label": "moving up", "col": 2, "row": 0 }, { "id": "down", "label": "moving down", "col": 2, "row": 2 }, { "id": "open", "label": "doors open", "col": 4, "row": 1 }], "edges": [["idle", "up", "stop above"], ["idle", "down", "stop below"], ["up", "open", "at a stop"], ["down", "open", "at a stop"], ["open", "idle", "no stops"]], "lit": ["up"], "kicker": "One Elevator object, four states" } },
+      "code": { "lines": ["class Elevator: floor, direction, stops (sorted set)", "class Controller: elevators", "  request(floor, dir): pick the car that will pass it soonest", "  car.step(): move one floor toward its next stop; open at stops"], "lit": [1, 4] }
+    },
+    {
+      "title": "SCAN, LOOK and the dispatch policy",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Serving every stop in one direction before reversing is the elevator algorithm, also called SCAN; disk drives used it to schedule the read head. Real lifts behave like the LOOK variant: they turn round at the last requested stop instead of running to the end of the shaft.",
+        "Choosing a car is a separate policy: estimate each car's time to pass the call's floor in the call's direction and pick the smallest. Because it is a strategy behind request(), a building can swap it, for example for destination dispatch, where people key in their floor in the lobby and the system groups them. The same split appears in scheduling delivery robots."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Controller.request()", "col": 0, "row": 1 }, { "id": "p", "label": "DispatchPolicy", "col": 2, "row": 1 }, { "id": "t", "label": "soonest to pass", "col": 4, "row": 0 }, { "id": "dd", "label": "destination dispatch", "col": 4, "row": 2 }], "edges": [["c", "p", "asks"], ["p", "t"], ["p", "dd"]], "lit": ["p", "p>t"], "kicker": "Who answers is a swappable rule" } },
+      "code": { "lines": ["class Elevator: floor, direction, stops (sorted set)", "class Controller: elevators", "  request(floor, dir): pick the car that will pass it soonest", "  car.step(): move one floor toward its next stop; open at stops"], "lit": [2, 3] }
+    },
+    {
+      "title": "Scoring each lift for one call",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Cost of a car = floors it must travel to reach the call going the right way × seconds per floor + stops on the way × seconds per stop. Use example figures: 2 s a floor and 10 s a stop.",
+        "Call: floor 6, going up. A is at 3 ↑ with a stop at 5. B is at 7 ↓ with a stop at 2. C is at 9 ↑ with a stop at 11, then nothing."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["lift", "at", "floors", "stops", "secs"], ["A", "3 ↑", "3", "1", "16"], ["B", "7 ↓", "9", "1", "28"], ["C", "9 ↑", "7", "1", "24"]], "lit": [[1, 0], [1, 4]], "kicker": "Lowest cost wins: lift A" } },
+      "math": { "lines": ["A: 3 → 6 = 3 floors; stop at 5 → 3 × 2 + 1 × 10 = 6 + 10 = 16 s", "B: 7 → 2 = 5, then 2 → 6 = 4 → 9 floors; stop at 2 → 9 × 2 + 10 = 28 s", "C: 9 → 11 = 2, then 11 → 6 = 5 → 7 floors; stop at 11 → 7 × 2 + 10 = 24 s", "nearest by distance is B (1 floor away), but B costs 28 s", "best = min(16, 28, 24) = 16 s → send A", "work per call: 3 lifts × 1 score each = 3 scores"] }
+    },
+    {
+      "title": "Sweeping saves floors",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "One lift at floor 5 has stops 2, 8, 3 and 11, pressed in that order. Count the floors travelled two ways.",
+        "First come, first served zigzags. A sweep up then down visits the same four stops with far less travel."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "first come (floors)", "value": 22 }, { "label": "sweep up first (floors)", "value": 15 }], "lit": ["sweep up first (floors)"], "kicker": "Same four stops, less travel" } },
+      "math": { "lines": ["first come: 5→2 = 3, 2→8 = 6, 8→3 = 5, 3→11 = 8", "total = 3 + 6 + 5 + 8 = 22 floors", "sweep up first: 5→8 = 3, 8→11 = 3, 11→3 = 8, 3→2 = 1", "total = 3 + 3 + 8 + 1 = 15 floors", "saved = 22 − 15 = 7 floors ≈ 32 %"] }
+    },
+    {
+      "title": "A bound on the longest wait",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With a sweep, the worst case is a call just behind a lift going the other way. The lift must reach the end, turn and come back: at most about two sweeps.",
+        "Nearest-first has no such bound. A busy middle can push a far call back forever."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one sweep (floors)", "value": 11 }, { "label": "worst case (floors)", "value": 22 }], "lit": ["worst case (floors)"], "kicker": "12 floors: at most ~2 sweeps of travel" } },
+      "math": { "lines": ["floors 1 to 12: one full sweep = 12 − 1 = 11 floors", "worst case ≈ 2 sweeps = 2 × 11 = 22 floors", "at 2 s a floor: 22 × 2 = 44 s of travel, plus stops", "nearest-first: no fixed bound"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The building with three lifts is an elevator bank: each Elevator is a state machine that owns its floor, direction and sorted stops and moves one floor per step(), sweeping one way before turning (SCAN or LOOK) so no call waits forever. The Controller owns only the dispatch policy, a swappable strategy that scores each car's time to pass a hall call going the right way, which is why the near lift heading away loses to the far one coming up.",
+        "That ends the whiteboard classes. Next the view widens from objects in one program to whole services: from one box to many, where one overloaded server becomes several copies behind a load balancer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "Controller", "col": 0, "row": 1 }, { "id": "e1", "label": "lift A", "col": 3, "row": 0 }, { "id": "e2", "label": "lift B", "col": 3, "row": 1 }, { "id": "e3", "label": "lift C", "col": 3, "row": 2 }], "edges": [["c", "e1"], ["c", "e2"], ["c", "e3"]], "lit": ["c", "e1", "e2", "e3"], "kicker": "State in each lift, policy in the controller" } },
+      "code": { "lines": ["class Elevator: floor, direction, stops (sorted set)", "class Controller: elevators", "  request(floor, dir): pick the car that will pass it soonest", "  car.step(): move one floor toward its next stop; open at stops"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "m3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/a2", "silicon-to-software/m2"],
+  "steps": [
+    {
+      "title": "A flip book drawn very fast",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a screen is millions of tiny coloured squares, and that a GPU is a whole school of simple helpers. Now we make it draw a world.",
+        "A game is a flip book that draws a brand new page 60 times every second. Each page is a picture of a pretend world seen through a pretend camera."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["page 1", "page 2", "page 3", "page 4", "page 5", "…", "page 60"], "lit": [6], "kicker": "60 fresh pages every second" } }
+    },
+    {
+      "title": "Build it from flat triangles",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "How do you build a teapot or a dragon? Like a paper model: glue together lots of small flat pieces.",
+        "The easiest flat piece is a triangle. Pin down any three corners and the triangle always lies flat, like a three-legged stool that never wobbles.",
+        "A square is just two triangles sharing one edge. A game hero can be tens of thousands of tiny triangles."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "v0", "label": "corner 0", "col": 1, "row": 0 }, { "id": "v1", "label": "corner 1", "col": 3, "row": 0 }, { "id": "v2", "label": "corner 2", "col": 1, "row": 3 }, { "id": "v3", "label": "corner 3", "col": 3, "row": 3 }], "edges": [["v0", "v1"], ["v1", "v3"], ["v3", "v2"], ["v2", "v0"], ["v1", "v2", "shared edge"]], "lit": ["v0", "v1", "v2", "v0>v1", "v1>v2", "v2>v0"], "kicker": "A square as two triangles: four corners, five edges" } }
+    },
+    {
+      "title": "Colour in the squares under the triangle",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Lay a paper triangle on squared paper. Colour every square whose middle sits inside the triangle. That is how the triangle lands on the screen.",
+        "When two shapes overlap, keep whichever is closer to you. A wall in front hides the room behind it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", ".", ".", ".", ".", ".", ".", ".", ".", "."], [".", ".", ".", ".", "#", ".", ".", ".", ".", "."], [".", ".", ".", "#", "#", "#", ".", ".", ".", "."], [".", ".", ".", "#", "#", "#", "#", ".", ".", "."], [".", ".", "#", "#", "#", "#", "#", "#", ".", "."], [".", "#", "#", "#", "#", "#", "#", "#", "#", "."], [".", ".", ".", ".", ".", ".", ".", ".", ".", "."]], "lit": [[1, 4], [2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [3, 5], [3, 6]], "kicker": "Squares whose middles fall inside the triangle" } }
+    },
+    {
+      "title": "Or follow the light backwards",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Here is another way. Stand at the camera and point a laser through one square of the screen. What does it hit first?",
+        "From that spot, point toward the lamp. If something blocks the way, the spot is in shadow. If the spot is shiny, bounce the laser and look again."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cam", "label": "camera", "col": 0, "row": 1 }, { "id": "px", "label": "one square", "col": 1, "row": 1 }, { "id": "ball", "label": "red ball", "col": 3, "row": 1 }, { "id": "light", "label": "lamp", "col": 4, "row": 0 }], "edges": [["cam", "px", "laser"], ["px", "ball", "hits"], ["ball", "light", "can it see the lamp?"]], "lit": ["px", "ball", "light"], "kicker": "Point, hit, check the lamp" } }
+    },
+    {
+      "title": "Meshes, vertices and the two methods",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The glued-together model is a mesh: a list of corner points, called vertices, joined into triangles. Any three points lie in one plane, so a triangle is always easy to fill.",
+        "Colouring the squares under each triangle is rasterization. Each triangle is projected onto the flat screen and the pixels whose centres fall inside it are found. A depth buffer stores the distance of the nearest surface so far at each pixel; a new pixel is kept only if it is closer.",
+        "Following the laser is ray tracing. For each pixel a ray goes out from the camera, finds the nearest hit, then sends more rays toward the lights and off shiny surfaces. Shadows, reflections and light bouncing between surfaces come out naturally, where a rasterizer has to fake each one with tricks."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cam", "label": "camera", "col": 0, "row": 1 }, { "id": "px", "label": "pixel", "col": 1, "row": 1 }, { "id": "ball", "label": "red ball", "col": 3, "row": 1 }, { "id": "light", "label": "lamp", "col": 4, "row": 0 }, { "id": "floor", "label": "floor", "col": 3, "row": 3 }, { "id": "mirror", "label": "mirror", "col": 1, "row": 3 }], "edges": [["cam", "px", "ray"], ["px", "ball", "hits"], ["ball", "light", "shadow ray"], ["ball", "floor", "bounce"], ["floor", "mirror", "bounce"]], "lit": ["cam", "px", "ball", "light", "cam>px", "px>ball", "ball>light"], "kicker": "Ray tracing: a ray out, a shadow ray, bounces" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [1, 3, 4, 6] }
+    },
+    {
+      "title": "Shaders, the little programs on the GPU",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A shader is a small program the graphics card (GPU) runs for every vertex or every pixel. The vertex shader moves each corner to its screen position; the fragment shader works out each pixel's colour from textures and lights.",
+        "The same short program runs millions of times per frame with different inputs. A GPU has thousands of simple cores built to run it on many pixels at once, where a CPU has a few powerful ones: the school of helpers from before."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mesh", "label": "mesh", "col": 0, "row": 1 }, { "id": "vs", "label": "vertex shader", "col": 1, "row": 1 }, { "id": "rast", "label": "rasterizer", "col": 2, "row": 1 }, { "id": "fs", "label": "fragment shader", "col": 3, "row": 1 }, { "id": "depth", "label": "depth test", "col": 3, "row": 3 }, { "id": "screen", "label": "screen", "col": 4, "row": 1 }, { "id": "tex", "label": "textures, lights", "col": 3, "row": 0 }], "edges": [["mesh", "vs", "vertices"], ["vs", "rast", "screen corners"], ["rast", "fs", "pixels"], ["tex", "fs"], ["fs", "depth"], ["depth", "screen", "nearest wins"]], "lit": ["vs", "fs", "mesh>vs", "rast>fs"], "kicker": "The GPU pipeline · lit: the two programmable shaders" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [2, 5] }
+    },
+    {
+      "title": "The frame budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At 60 frames a second, each frame gets 1000 ÷ 60 milliseconds. A 1920 × 1080 screen has about 2 million pixels to colour in that time.",
+        "Split across one core, that leaves about 8 nanoseconds per pixel. Split across a few thousand GPU cores, each core has thousands of times longer, which is why shaders live on the GPU."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ms per frame", "value": 16.7 }, { "label": "ns per pixel, 1 core", "value": 8 }], "lit": ["ms per frame"], "kicker": "60 frames a second leaves 16.7 ms per frame" } },
+      "math": { "lines": ["time per frame = 1000 ms ÷ 60 ≈ 16.7 ms", "pixels per frame = 1920 × 1080 = 2,073,600", "pixels per second = 2,073,600 × 60 = 124,416,000", "one core: 16.7 ms ÷ 2,073,600 ≈ 0.000008 ms ≈ 8 ns per pixel"] }
+    },
+    {
+      "title": "Which surface wins the pixel?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The depth buffer starts each pixel at \"infinitely far\". Every surface that lands on the pixel compares its distance with the stored one, and the smaller number wins.",
+        "Here a back wall, a ball and a table all cover the same pixel, drawn in that order."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["∞", "wall 9.0", "ball 3.5", "table 6.0"], "lit": [2], "kicker": "The nearest distance stays in the depth buffer" } },
+      "math": { "lines": ["start: stored = ∞", "wall at 9.0: 9.0 < ∞ → keep, stored = 9.0", "ball at 3.5: 3.5 < 9.0 → keep, stored = 3.5", "table at 6.0: 6.0 < 3.5? no → throw away", "the pixel shows the ball"] }
+    },
+    {
+      "title": "Why realism costs time",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Good-looking ray tracing needs many rays per pixel and several bounces each, far too much for 16.7 ms. Animated films can spend hours of computer time on one frame.",
+        "Games mix the two: rasterize most of the picture, trace a few rays for shadows or reflections, and use a denoising filter to clean up the grainy result."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "game frame", "value": 0.017 }, { "label": "film frame", "value": 3600 }], "lit": ["film frame"], "kicker": "Seconds per frame, roughly: a game versus a film" } },
+      "math": { "lines": ["rays per frame = pixels × rays per pixel × bounces", "= 2,073,600 × 4 × 3 = 24,883,200", "rays per second at 60 frames = 24,883,200 × 60 = 1,492,992,000 ≈ 1.5 billion", "a film frame at 1 hour = 3600 s; a game frame ≈ 0.0167 s", "3600 ÷ 0.0167 ≈ 216,000 × longer per frame"] },
+      "callout": { "kicker": "THE CATCH", "text": "Rasterization is fast because it ignores how light really travels. Every realistic effect it shows is a trick added on top." }
+    },
+    {
+      "title": "Two ways to draw a world",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A world is a paper model of flat triangles: a mesh of vertices. Shaders on the GPU move its corners and colour its pixels; rasterization colours the squares under each triangle and the depth buffer keeps the nearest, fast enough for 60 frames a second, while ray tracing follows the laser of light for real shadows and reflections at a much higher cost.",
+        "Next you will leave the big screen and go down to bare metal: the registers, interrupts and timers a small chip uses to run on its own."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mesh", "label": "mesh", "col": 0, "row": 1 }, { "id": "vs", "label": "vertex shader", "col": 1, "row": 1 }, { "id": "rast", "label": "rasterizer", "col": 2, "row": 0 }, { "id": "ray", "label": "ray tracer", "col": 2, "row": 2 }, { "id": "fs", "label": "fragment shader", "col": 3, "row": 1 }, { "id": "next", "label": "next: bare metal", "col": 4, "row": 1 }], "edges": [["mesh", "vs", "vertices"], ["vs", "rast"], ["vs", "ray"], ["rast", "fs", "pixels"], ["ray", "fs", "hits"], ["fs", "next"]], "lit": ["next"], "kicker": "Mesh in, pixels out" } }
+    }
+  ]
+}

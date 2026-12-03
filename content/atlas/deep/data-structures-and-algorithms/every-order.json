@@ -1,0 +1,134 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "every-order",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/every-subset", "data-structures-and-algorithms/choose-explore-un-choose"],
+  "steps": [
+    {
+      "title": "Who plays first?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to find every pizza by asking off or on for each topping. Now the question changes: the order matters.",
+        "Three bands, A, B and C, share one stage, and they play one after another. How many different running orders are there?",
+        "Every band plays, so nobody is left out. Only the order changes: A then B then C is a different show from C then B then A."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "B", "C"], "lit": [], "kicker": "Three bands, one stage" } }
+    },
+    {
+      "title": "Pick the opener",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Start with the first slot only. Any of the three bands can open the show, so there are three ways to begin.",
+        "Each choice is its own path, like three doors out of one room. Pick a door and walk through it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "start", "col": 0, "row": 1 }, { "id": "a", "label": "A first", "col": 2, "row": 0 }, { "id": "b", "label": "B first", "col": 2, "row": 1 }, { "id": "c", "label": "C first", "col": 2, "row": 2 }], "edges": [["s", "a"], ["s", "b"], ["s", "c"]], "lit": ["a", "b", "c"], "kicker": "Three ways to open" } }
+    },
+    {
+      "title": "Then pick from those left",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Say A opens. A cannot play twice, so the second slot has only two bands left: B or C.",
+        "Once the second band is chosen, only one band is left for the last slot. There is no choice there at all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "start", "col": 0, "row": 1 }, { "id": "a", "label": "A", "col": 1, "row": 0 }, { "id": "b", "label": "B", "col": 1, "row": 2 }, { "id": "c", "label": "C", "col": 1, "row": 3 }, { "id": "ab", "label": "A B", "col": 2, "row": 0 }, { "id": "ac", "label": "A C", "col": 2, "row": 1 }, { "id": "abc", "label": "A B C", "col": 4, "row": 0 }, { "id": "acb", "label": "A C B", "col": 4, "row": 1 }], "edges": [["s", "a"], ["s", "b"], ["s", "c"], ["a", "ab"], ["a", "ac"], ["ab", "abc"], ["ac", "acb"]], "lit": ["a", "ab", "ac", "a>ab", "a>ac"], "kicker": "After A: two left, then one" } }
+    },
+    {
+      "title": "Write it down, then take it back",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "When all three slots are full, write the order down: A, B, C. Now take the last band, C, back off the stage.",
+        "That leaves no new choice, so take B back too. Now the second slot can try C, and then B goes last: A, C, B."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["slot 1: A", "slot 2: C", "slot 3: B"], "lit": [1, 2], "kicker": "B and C taken back, swapped" } }
+    },
+    {
+      "title": "Every door, once",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When nothing is left to try after A, take A back too. Now B opens, and the same steps run again.",
+        "Then C opens. Each order is written down exactly once, because every path through the doors is walked exactly once."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"], "lit": [0, 1], "kicker": "Six running orders" } }
+    },
+    {
+      "title": "The real names: permutations",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each running order is a permutation: an arrangement of all the items, where order matters and each item appears once. A subset asked in or out of each item; a permutation asks which item goes next.",
+        "go(pick, left) is the room you stand in: pick is the order so far, left is the bands not yet placed. The for loop tries each door, and not left is the base case, a leaf where one permutation is recorded. Walking it and stepping back is backtracking, as in every subset."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [1, 2], "kicker": "A or B opens (C's branch not drawn)" } },
+      "code": { "lines": ["orders(items):", "  go(pick, left):", "    if not left: out.append(pick); return", "    for x in left: go(pick + [x], left − {x})"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The trace, and taking back by hand",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "With A, B, C taken in order, the leaves come out as ABC, ACB, BAC, BCA, CAB, CBA: alphabetical order, because each loop tries the earlier letter first.",
+        "pick + [x] and left − {x} make new lists, so un-choosing is automatic. The faster version keeps one list and a used flag per item: mark x used, push it, recurse, then pop it and clear the flag. That pop is the take it back of step 4."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A", "C", "B"], "lit": [1, 2], "kicker": "Pop C and B; next order A, C, B" } },
+      "code": { "lines": ["go(pick):", "  if len(pick) == n: out.append(copy(pick)); return", "  for x in items:", "    if used[x]: continue", "    used[x] = true; pick.push(x)      # choose", "    go(pick)                          # explore", "    pick.pop(); used[x] = false       # un-choose"], "lit": [5, 6, 7] }
+    },
+    {
+      "title": "Where it's used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Scheduling by brute force, anagram and password search, and the travelling-salesman baseline all try orders. The travelling salesman visits every city once and wants the shortest tour; each tour is a permutation of the cities.",
+        "The count grows so fast that real programs prune, cutting off a branch as soon as it cannot beat the best answer so far, or switch to dynamic programming."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "city A", "col": 0, "row": 0 }, { "id": "b", "label": "city B", "col": 4, "row": 0 }, { "id": "c", "label": "city C", "col": 4, "row": 3 }, { "id": "d", "label": "city D", "col": 0, "row": 3 }], "edges": [["a", "b"], ["b", "c"], ["c", "d"], ["d", "a"]], "lit": ["a>b", "b>c", "c>d", "d>a"], "kicker": "One tour = one order of the cities" } }
+    },
+    {
+      "title": "Count them: n!",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "n choices for the first slot, then n − 1, then n − 2, down to 1. The choices multiply, and the product is called n factorial, written n!.",
+        "Six letters, as in the word listen, already give 720 orders to check in an anagram search."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "n!"], ["3", "6"], ["4", "24"], ["5", "120"], ["6", "720"], ["10", "3.6 M"]], "lit": [[1, 1], [4, 1]], "kicker": "n! for small n" } },
+      "math": { "lines": ["n! = n × (n − 1) × … × 2 × 1", "3! = 3 × 2 × 1 = 6  (the six running orders)", "6! = 6 × 5 × 4 × 3 × 2 × 1 = 720", "10! = 3,628,800", "20! = 2,432,902,008,176,640,000 ≈ 2.43 × 10¹⁸"] }
+    },
+    {
+      "title": "Faster than doubling",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count every call in the tree: the room at the start, then one per partial order. For three bands that is 16 calls, and 6 of them are leaves.",
+        "Compare with subsets. 2ⁿ doubles each time, but n! multiplies by the new n, so it soon leaves 2ⁿ far behind. Writing each order out costs n, so listing them all is O(n · n!)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2⁸", "value": 256 }, { "label": "8!", "value": 40320 }], "lit": ["8!"], "kicker": "n = 8: 256 subsets, 40,320 orders" } },
+      "math": { "lines": ["calls for n = 3: 1 + 3 + 3×2 + 3×2×1", "= 1 + 3 + 6 + 6 = 16 calls, 6 leaves", "n = 8:  2⁸ = 256,  8! = 40,320", "n = 10: 2¹⁰ = 1,024,  10! = 3,628,800", "3,628,800 ÷ 1,024 ≈ 3,544 times as many"] }
+    },
+    {
+      "title": "Why brute force stops",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Fix the travelling salesman's start city; the other n − 1 cities can come in (n − 1)! orders. Say a computer checks a million tours a second.",
+        "Eleven cities take a few seconds. Twenty-one cities take tens of thousands of years, which is why pruning and dynamic programming exist."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "11 cities: s", "value": 3.6 }, { "label": "21 cities: years", "value": 77094 }], "lit": ["21 cities: years"], "kicker": "At 10⁶ tours per second" } },
+      "math": { "lines": ["11 cities: (11 − 1)! = 10! = 3,628,800 tours", "3,628,800 ÷ 1,000,000 ≈ 3.6 seconds", "21 cities: 20! ≈ 2.43 × 10¹⁸ tours", "2.43 × 10¹⁸ ÷ 10⁶ = 2.43 × 10¹² seconds", "1 year ≈ 3.16 × 10⁷ seconds", "2.43 × 10¹² ÷ 3.16 × 10⁷ ≈ 77,000 years"] }
+    },
+    {
+      "title": "Every order, whole",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "To find every running order you picked an opener, then a band from those left, wrote the show down at the end, and took bands back to try the next door. In the real words: backtracking over a recursion tree whose levels have n, n − 1, … 1 branches, each leaf a permutation, n! of them in all, O(n · n!) work to list.",
+        "Next: queens that never meet. The same choose, explore, un-choose places queens on a chessboard, and it shows the trick that makes backtracking fast: give up on a path the moment it breaks a rule."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"], "lit": [0, 1, 2, 3, 4, 5], "kicker": "3! = 6 permutations" } }
+    }
+  ]
+}

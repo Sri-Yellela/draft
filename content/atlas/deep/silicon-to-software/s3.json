@@ -1,0 +1,135 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1", "silicon-to-software/s2", "silicon-to-software/c2"],
+  "steps": [
+    {
+      "title": "One kind of brick",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know switches make AND, OR and NOT, and that gates can add numbers. Now try a game: build a whole computer from one kind of brick.",
+        "The brick is a door with two buttons. It stays open unless both buttons are pressed. Press both, and only then does it shut."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["btn 1", "btn 2", "door"], ["no", "no", "open"], ["no", "yes", "open"], ["yes", "no", "open"], ["yes", "yes", "shut"]], "lit": [[4, 2]], "kicker": "Shut only when both are pressed" } }
+    },
+    {
+      "title": "Making the other bricks",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Tie both buttons together so one press presses both. Now the door does the opposite of your press: that is NOT.",
+        "Put a flipping door after the first door, and it opens only when both buttons are pressed: that is AND. With flips on both buttons first, you get OR."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "button 1", "col": 0, "row": 0 }, { "id": "b", "label": "button 2", "col": 0, "row": 2 }, { "id": "d1", "label": "the brick", "col": 2, "row": 1 }, { "id": "d2", "label": "brick as a flip", "col": 3, "row": 1 }, { "id": "out", "label": "both pressed?", "col": 4, "row": 1 }], "edges": [["a", "d1"], ["b", "d1"], ["d1", "d2"], ["d2", "out"]], "lit": ["d1", "d2"], "kicker": "Two bricks make AND" } }
+    },
+    {
+      "title": "A loop that remembers",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Whisper a word to yourself, then whisper back what you just heard, again and again. The word stays in your head because it keeps going round.",
+        "Wire doors in a circle and an answer keeps feeding itself, so it stays put. That is one remembered yes-or-no. Put many in a row and give each a house number."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0: 0", "1: 17", "2: 5", "3: 0", "4: 99", "5: 3", "6: 0", "7: 42"], "lit": [5], "kicker": "Rows of loops, each with a number" } }
+    },
+    {
+      "title": "Following recipe cards",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A cook works through a stack of recipe cards. Read the card, work out what it means, do it, then move to the next card.",
+        "A finger on the stack keeps the place. Sometimes a card says jump back to card 2, and the finger moves there instead."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["card 1: get 2", "card 2: keep it", "card 3: get 3", "card 4: add", "card 5: put away"], "lit": [3], "kicker": "Read, understand, do, next" } }
+    },
+    {
+      "title": "Everyone waits for the drum",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Signals take a moment to pass through each door. A long chain of doors is slower than a short one.",
+        "So a drum beats, and everything changes only on the beat. The beat must wait for the slowest chain, or someone stores a half-finished answer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "short chain", "value": 3 }, { "label": "long chain", "value": 9 }, { "label": "drum beat", "value": 10 }], "lit": ["drum beat"], "kicker": "The beat waits for the slowest" } }
+    },
+    {
+      "title": "NAND, the universal gate",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The two-button door is NAND (not-and): it outputs 0 only when both inputs are 1. Nand2Tetris, the course by Noam Nisan and Shimon Schocken, hands you NAND and asks you to build a whole computer from it in a simulator.",
+        "Feed one signal into both inputs and NAND becomes NOT; NOT after NAND is AND; NAND of two inverted inputs is OR. NOT, AND and OR can build any logic, so NAND alone is enough: a universal gate."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["a", "b", "NAND"], ["0", "0", "1"], ["0", "1", "1"], ["1", "0", "1"], ["1", "1", "0"]], "lit": [[4, 2]], "kicker": "NAND's truth table" } },
+      "code": { "lines": ["NOT(a)    = a NAND a", "AND(a, b) = NOT(a NAND b)", "OR(a, b)  = NOT(a) NAND NOT(b)"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Flip-flops, registers and RAM",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The whispering loop is a flip-flop: gates wired so the output feeds back to hold its own value. The data flip-flop (DFF) copies its input to its output at each clock tick and holds it between ticks; the course gives it to you ready-made.",
+        "Add a selector that either loads a new value or keeps the old one and you have a 1-bit register; 16 side by side hold a 16-bit word. RAM is many registers plus address logic that routes a read or write to exactly one of them, and the drum is the clock."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["R0: 0", "R1: 17", "R2: 5", "R3: 0", "R4: 99", "R5: 3", "R6: 0", "R7: 42"], "lit": [5], "kicker": "RAM8: address 101 selects R5", "pointers": { "address 5": 5 } } },
+      "code": { "lines": ["DFF: out at tick t+1 = in at tick t", "Register: if load then store in, else keep the old value"], "lit": [1, 2] }
+    },
+    {
+      "title": "Fetch, decode, execute",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The finger on the cards is the program counter (PC): it says which instruction to fetch from program memory (ROM). The bits are decoded into control signals: which ALU operation, which register to write, whether to jump. Then it executes, and the PC moves on.",
+        "The cards are written in the Hack machine's assembly language; this program adds 2 and 3 into RAM[0]. An assembler turns each line into a 16-bit machine-code word, the 0s and 1s the CPU actually reads."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rom", "label": "ROM[PC]", "col": 0, "row": 1 }, { "id": "dec", "label": "decode", "col": 1, "row": 1 }, { "id": "alu", "label": "ALU", "col": 2, "row": 1 }, { "id": "d", "label": "D register", "col": 3, "row": 0 }, { "id": "aa", "label": "A register", "col": 3, "row": 2 }, { "id": "ram", "label": "RAM[A]", "col": 4, "row": 2 }], "edges": [["rom", "dec", "fetch"], ["dec", "alu", "control"], ["alu", "d", "D=D+A"], ["aa", "ram", "address"]], "lit": ["alu", "alu>d", "d"], "kicker": "Running D=D+A" } },
+      "code": { "lines": ["@2       // A = 2", "D=A      // D = 2", "@3       // A = 3", "D=D+A    // D = 5", "@0       // A = 0", "M=D      // RAM[0] = 5"], "lit": [4] }
+    },
+    {
+      "title": "Counting NANDs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each gate costs a known number of NANDs. NOT takes 1, AND takes 2 (a NAND then a NOT), and OR takes 3 (two NOTs then a NAND).",
+        "A 16-bit AND is just 16 ANDs side by side, so it costs 32 NANDs. Bigger parts are counted the same way, piece by piece."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "NOT", "value": 1 }, { "label": "AND", "value": 2 }, { "label": "OR", "value": 3 }, { "label": "And16", "value": 32 }], "lit": ["And16"], "kicker": "NAND gates per part" } },
+      "math": { "lines": ["NOT = 1 NAND", "AND = NAND + NOT = 1 + 1 = 2 NANDs", "OR  = NOT + NOT + NAND = 1 + 1 + 1 = 3 NANDs", "And16 = 16 × 2 = 32 NANDs", "Or16  = 16 × 3 = 48 NANDs"] }
+    },
+    {
+      "title": "How many address bits",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "To pick one of N registers you need n address bits with 2ⁿ = N. RAM8 needs 3 bits, so address 101 means 4 + 1 = 5.",
+        "Hack's main RAM, RAM16K, holds 16,384 words, so it needs 14 address bits. At 16 bits a word, that is 262,144 flip-flops."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "RAM8", "value": 3 }, { "label": "RAM64", "value": 6 }, { "label": "RAM512", "value": 9 }, { "label": "RAM4K", "value": 12 }, { "label": "RAM16K", "value": 14 }], "lit": ["RAM16K"], "kicker": "Address bits for each RAM" } },
+      "math": { "lines": ["address bits n: 2ⁿ = registers", "RAM8: 2³ = 8 → 3 bits; 101 = 4 + 0 + 1 = 5", "RAM64: 2⁶ = 64 → 6 bits", "RAM16K: 2¹⁴ = 16,384 → 14 bits", "bits stored = 16,384 × 16 = 262,144 flip-flops"] }
+    },
+    {
+      "title": "Reading one instruction, and the speed limit",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "D=A assembles to 1110110000010000. The first three 1s mark a compute instruction; then a = 0, the comp bits 110000 mean take A, the dest bits 010 mean write D, and jump bits 000 mean no jump.",
+        "The clock must wait for the slowest path. If the ALU path takes 9 ns, the clock can tick at most about 111 million times a second; a 10 ns tick gives 100 MHz."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["prefix", "a", "comp", "dest", "jump"], ["111", "0", "110000", "010", "000"], ["C-inst", "use A", "A", "D", "none"]], "lit": [[1, 2], [1, 3]], "kicker": "D=A as 16 bits" } },
+      "math": { "lines": ["111 + 0 + 110000 + 010 + 000 = 3 + 1 + 6 + 3 + 3 = 16 bits", "D=A → 1110110000010000", "max clock = 1 ÷ slowest path = 1 ÷ 9 ns ≈ 111 MHz", "a 10 ns period → 1 ÷ 10 ns = 100 MHz", "the 6-line program: 6 instructions → 6 clock ticks"] },
+      "callout": { "kicker": "THE CATCH", "text": "Without a clock, feedback loops race and memory becomes unpredictable. Timing is part of correctness." }
+    },
+    {
+      "title": "A computer from NAND",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The two-button door is NAND, and it makes every other gate. Gates make adders and an ALU; the whispering loop is a flip-flop, and flip-flops make registers and RAM. The cook with recipe cards is the CPU's clocked fetch-decode-execute loop, reading machine code that an assembler made from assembly language, all keeping time to the drum of the clock.",
+        "Next you climb up the other side: the software stack of Nand2Tetris Part II, from the assembler and a virtual machine to a compiler and an operating system."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "nand", "label": "NAND", "col": 0, "row": 1 }, { "id": "gates", "label": "gates", "col": 1, "row": 1 }, { "id": "alu", "label": "ALU", "col": 2, "row": 0 }, { "id": "mem", "label": "registers, RAM", "col": 2, "row": 2 }, { "id": "cpu", "label": "CPU", "col": 3, "row": 1 }, { "id": "next", "label": "next: software stack", "col": 4, "row": 1 }], "edges": [["nand", "gates"], ["gates", "alu"], ["gates", "mem"], ["alu", "cpu"], ["mem", "cpu"], ["cpu", "next"]], "lit": ["next"], "kicker": "The build order" } }
+    }
+  ]
+}

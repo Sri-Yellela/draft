@@ -1,0 +1,136 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "f1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s4", "silicon-to-software/wav1", "silicon-to-software/s5"],
+  "steps": [
+    {
+      "title": "Switches made from sand",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a chip is billions of tiny switches, and some of them hold your memories. But who builds switches far too small to see?",
+        "They start with sand, the same stuff as on a beach. Sand is mostly a material that can be cleaned into almost perfectly pure silicon.",
+        "The silicon is melted and grown into one huge crystal, then sliced into thin round plates as shiny as a mirror."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sand", "label": "sand", "col": 0, "row": 1 }, { "id": "pure", "label": "pure silicon", "col": 1, "row": 1 }, { "id": "crys", "label": "one big crystal", "col": 2, "row": 1 }, { "id": "plate", "label": "thin shiny plate", "col": 3, "row": 1 }, { "id": "chips", "label": "hundreds of chips", "col": 4, "row": 1 }], "edges": [["sand", "pure", "clean"], ["pure", "crys", "melt, grow"], ["crys", "plate", "slice"], ["plate", "chips", "print"]], "lit": ["plate"], "kicker": "From the beach to a mirror-flat plate" } }
+    },
+    {
+      "title": "A stencil and some paint",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Have you ever used a stencil? You cut a shape out of card, lay it down and paint over it.",
+        "When you lift the card, paint stays only where the holes were. Chip makers do the same thing, but their stencil is made with light."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["card", "hole", "card", "hole", "card"], ["", "paint", "", "paint", ""]], "lit": [[0, 1], [0, 3], [1, 1], [1, 3]], "kicker": "Paint lands only through the holes" } }
+    },
+    {
+      "title": "A projector that shrinks",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of a projector, but run backwards. A big picture of the pattern shines through lenses and lands tiny on the plate.",
+        "The plate is coated with a thin film that changes wherever light touches it. Wash it, and the changed parts rinse away, leaving a stencil."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lamp", "label": "light", "col": 0, "row": 1 }, { "id": "mask", "label": "big pattern", "col": 1, "row": 1 }, { "id": "lens", "label": "lenses shrink it", "col": 2, "row": 1 }, { "id": "film", "label": "film on the plate", "col": 4, "row": 1 }], "edges": [["lamp", "mask"], ["mask", "lens"], ["lens", "film", "tiny picture"]], "lit": ["lens", "film"], "kicker": "A slide projector in reverse" } }
+    },
+    {
+      "title": "Layer on layer, like a cake",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Through each stencil the factory carves into the plate, adds metal, or mixes in a pinch of other atoms.",
+        "Then it cleans off the film and does it all again, dozens of times. The switches go in first, then many layers of tiny wires on top.",
+        "Every layer must sit exactly on the one below, like stacking Lego bricks so the studs line up."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["wires: top layer", "wires", "wires", "wires", "switches", "silicon plate"], "lit": [4], "kicker": "Switches first, wiring stacked above" } }
+    },
+    {
+      "title": "A thin pen for thin lines",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "You cannot draw a hair-thin line with a fat crayon. Light is the same: its wave size sets how small a line it can draw.",
+        "So smaller switches need light with a smaller wave. Making that light, and the machine that aims it, is so hard that only one company can do it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "fat crayon", "value": 10 }, { "label": "thin pen", "value": 1 }], "lit": ["thin pen"], "kicker": "Thinner tool, finer line" } }
+    },
+    {
+      "title": "Wafers and photolithography",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Sand is silicon dioxide. It is refined into silicon so pure that only about one atom in a billion is anything else, melted, and pulled slowly from the melt as a single crystal (the Czochralski process). The crystal is sliced into wafers about 300 mm across and polished mirror-flat; one wafer carries hundreds of chips.",
+        "The projector-and-stencil trick is photolithography. Light shines through a mask holding one layer's pattern, and lenses shrink it onto photoresist, the light-sensitive film. After washing, the factory etches, deposits metal or implants dopants only where the resist is open. Dozens of passes are each lined up with the one below to within a few nanometres."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "coat", "label": "coat: photoresist", "col": 0, "row": 0 }, { "id": "exp", "label": "expose through mask", "col": 2, "row": 0 }, { "id": "dev", "label": "develop: wash", "col": 4, "row": 0 }, { "id": "etch", "label": "etch, metal, dope", "col": 4, "row": 2 }, { "id": "strip", "label": "strip, next layer", "col": 2, "row": 2 }, { "id": "test", "label": "test, cut, package", "col": 0, "row": 2 }], "edges": [["coat", "exp"], ["exp", "dev"], ["dev", "etch"], ["etch", "strip"], ["strip", "coat", "repeat"], ["strip", "test", "done"]], "lit": ["exp"], "kicker": "One loop per layer, dozens of loops" } },
+      "code": { "lines": ["1. coat the wafer with photoresist, a light-sensitive film", "2. shine light through a mask; lenses shrink the pattern onto the resist", "3. wash away the exposed (or unexposed) resist: the pattern appears", "4. etch, deposit metal, or implant dopants where the resist is gone", "5. strip the resist and repeat for the next layer, dozens of times", "6. test each chip, cut the wafer apart, package the good ones"], "lit": [1, 2, 3, 4, 5] }
+    },
+    {
+      "title": "From 193 nm to EUV at 13.5 nm",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The thin pen is short-wavelength light. For years factories used 193 nm deep-ultraviolet light and tricks such as exposing one layer several times to print finer lines.",
+        "EUV (extreme ultraviolet) lithography uses 13.5 nm light, made by blasting droplets of molten tin with a powerful laser. Nothing is clear at that wavelength, so the light is bounced off curved mirrors instead of passing through lenses, inside a vacuum. Only ASML, a Dutch company, makes EUV scanners, and each costs well over 100 million dollars."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "DUV light (nm)", "value": 193 }, { "label": "EUV light (nm)", "value": 13.5 }], "lit": ["EUV light (nm)"], "kicker": "About 14 times shorter wavelength" } }
+    },
+    {
+      "title": "Moore's law, node names and foundries",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Moore's law is Gordon Moore's observation, made in 1965 and revised in 1975, that the number of transistors on a chip doubles about every two years. Finer printing, such as EUV, is how that doubling has continued.",
+        "Each generation of process is called a node. Node names once matched a real size, such as the gate length, but they drifted apart from the late 1990s and stopped matching in the 2000s. Nothing on a \"3 nm\" chip measures 3 nm; the spacing between transistor gates is closer to 50 nm. The name labels a generation that packs transistors more densely, and different companies' \"3 nm\" are not identical.",
+        "A leading-edge fab (chip factory) costs tens of billions of dollars, and only a few companies, such as TSMC, Samsung and Intel, make chips at the newest nodes. A foundry like TSMC builds chips that other companies, such as Apple and Nvidia, design."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "asml", "label": "ASML: EUV scanners", "col": 0, "row": 1 }, { "id": "tsmc", "label": "TSMC", "col": 2, "row": 0 }, { "id": "sam", "label": "Samsung", "col": 2, "row": 1 }, { "id": "intel", "label": "Intel", "col": 2, "row": 2 }, { "id": "apple", "label": "Apple", "col": 4, "row": 0 }, { "id": "nv", "label": "Nvidia", "col": 4, "row": 1 }], "edges": [["asml", "tsmc"], ["asml", "sam"], ["asml", "intel"], ["tsmc", "apple", "builds for"], ["tsmc", "nv", "builds for"]], "lit": ["asml", "tsmc"], "kicker": "One tool maker, a few fabs, many designers" } },
+      "callout": { "kicker": "THE CATCH", "text": "A process node is a marketing label for a generation, not a ruler reading. Compare density and performance, not the number in the name." }
+    },
+    {
+      "title": "How fine a line can light print?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The smallest printable line follows the Rayleigh rule: line = k₁ × λ ÷ NA. Here λ is the wavelength, NA is how widely the optics gather light, and k₁ is a process factor; take 0.3.",
+        "193 nm immersion scanners reach NA 1.35, and today's EUV scanners NA 0.33. EUV prints lines about 3.5 times finer in a single exposure."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "DUV line (nm)", "value": 42.9 }, { "label": "EUV line (nm)", "value": 12.3 }], "lit": ["EUV line (nm)"], "kicker": "line = k₁ × λ ÷ NA" } },
+      "math": { "lines": ["line = k₁ × λ ÷ NA", "DUV: 0.3 × 193 ÷ 1.35 = 57.9 ÷ 1.35 ≈ 42.9 nm", "EUV: 0.3 × 13.5 ÷ 0.33 = 4.05 ÷ 0.33 ≈ 12.3 nm", "ratio: 42.9 ÷ 12.3 ≈ 3.5 × finer"] }
+    },
+    {
+      "title": "Fifty years of doubling",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Intel's 4004 of 1971, the first commercial microprocessor, had about 2,300 transistors. Doubling every two years for 50 years means 25 doublings.",
+        "That predicts about 77 billion transistors around 2021. Apple's M1 Max of that year has 57 billion, the same scale: the law held for half a century."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1971: 4004", "value": 2300 }, { "label": "2021: predicted", "value": 77175193600 }, { "label": "2021: M1 Max", "value": 57000000000 }], "lit": ["2021: predicted", "2021: M1 Max"], "kicker": "2,300 × 2²⁵ ≈ 77 billion" } },
+      "math": { "lines": ["doublings = 50 years ÷ 2 years = 25", "2²⁵ = 33,554,432", "2,300 × 33,554,432 = 77,175,193,600 ≈ 77 billion", "real 2021 chip (M1 Max): 57 billion ≈ 0.74 × the prediction"] }
+    },
+    {
+      "title": "How many chips on one wafer?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A 300 mm wafer is a circle of radius 150 mm. Square chips of 100 mm² do not fit at the round edge, so a standard estimate subtracts an edge loss.",
+        "Not every chip works. If 80 % pass testing, one wafer gives about 512 good chips, which is why tiny defects cost so much money."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "area ÷ chip", "value": 707 }, { "label": "fit (edge loss)", "value": 640 }, { "label": "good at 80 %", "value": 512 }], "lit": ["good at 80 %"], "kicker": "One wafer, about 512 good chips" } },
+      "math": { "lines": ["area = π × 150² = 3.1416 × 22,500 ≈ 70,686 mm²", "area ÷ chip = 70,686 ÷ 100 ≈ 707", "edge loss = π × 300 ÷ √(2 × 100) = 942.5 ÷ 14.14 ≈ 67", "chips that fit ≈ 707 − 67 = 640", "good chips = 640 × 0.80 = 512"] }
+    },
+    {
+      "title": "Sand, light, layers",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A chip is sand cleaned into ultra-pure silicon, grown into a crystal and sliced into wafers. A shrinking projector, photolithography, prints a stencil of photoresist through a mask, and the fab etches, adds metal or dopes through it, layer after layer. A thinner pen means shorter light: 193 nm, then 13.5 nm EUV from ASML's machines. That has kept Moore's law going, and \"3 nm\" names a generation that a few foundries such as TSMC can build.",
+        "Chips talk to each other across rooms and oceans, and over long distances bits travel as light. Next: fiber optics, how bits leave the chip as flashes of light in glass."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sand", "label": "sand", "col": 0, "row": 1 }, { "id": "wafer", "label": "wafer", "col": 1, "row": 1 }, { "id": "litho", "label": "light through a mask", "col": 2, "row": 0 }, { "id": "layers", "label": "dozens of layers", "col": 2, "row": 2 }, { "id": "chip", "label": "a 3 nm chip", "col": 3, "row": 1 }, { "id": "next", "label": "next: fiber optics", "col": 4, "row": 1 }], "edges": [["sand", "wafer"], ["wafer", "litho"], ["litho", "layers"], ["layers", "chip"], ["chip", "next"]], "lit": ["next"], "kicker": "Sand, light, layers" } }
+    }
+  ]
+}

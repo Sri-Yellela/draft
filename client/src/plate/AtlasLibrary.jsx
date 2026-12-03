@@ -228,11 +228,11 @@ export function CourseThumb({ src, title, provider, region }) {
 /** A course's call number: its region's numeral, its place in the group, the provider's first three letters (the Books rule). */
 export const courseCall = (c, i) => `${c.domain?.roman || "—"}.${i + 1} ${String(c.provider || "").replace(/[^A-Za-z]/g, "").slice(0, 3).toUpperCase()}`;
 
-export function CoursesShelf({ groupings = [], by = "provider", onBy, groups = [], onOpen, onGo }) {
+export function CoursesShelf({ groupings = [], by = "provider", onBy, groups = [], onOpen, onGo, kicker = "Library", note = "Atlas’s own courses open here. Outside courses open on their own site." }) {
   const total = groups.reduce((n, g) => n + g.items.length, 0);
   return (
     <div className="pl-at-lview pl-at-lview--cards at-in" data-courses-shelf={by}>
-      <CollectionHead kicker="Library" title="Courses" aside={<span className="pl-at-lhead__note">Atlas’s own courses open here. Outside courses open on their own site.</span>}/>
+      <CollectionHead kicker={kicker} title="Courses" aside={<span className="pl-at-lhead__note">{note}</span>}/>
       <div className="pl-at-lchips" role="group" aria-label="Group the courses">
         {groupings.map((g) => (
           <button key={g.id} type="button" className="pl-at-lchip" aria-pressed={by === g.id} onClick={() => onBy?.(g.id)} data-course-grouping={g.id}>{g.label}</button>

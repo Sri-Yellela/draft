@@ -1,0 +1,124 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "fin2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/fin1", "silicon-to-software/x1", "silicon-to-software/k1"],
+  "steps": [
+    {
+      "title": "Did my order go through?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a card payment is a note passed between banks. Now picture ordering a pizza by phone when the line goes dead mid-call.",
+        "Did they hear you? You ring again and order once more. If they heard you the first time, two pizzas arrive and you pay twice."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "shop", "label": "pizza shop", "col": 3, "row": 1 }, { "id": "two", "label": "two pizzas?", "col": 3, "row": 3 }], "edges": [["you", "shop", "order (again)"], ["shop", "two"]], "lit": ["two"], "kicker": "The reply was lost, so you asked again" } }
+    },
+    {
+      "title": "Give the order a ticket number",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Fix it with a ticket number. Before you ring, you write ticket 81 on your order and say it every time.",
+        "The shop keeps a list of tickets it has already made. If ticket 81 comes again, they say: already cooking, and make nothing new."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["ticket 79", "ticket 80", "ticket 81"], "lit": [2], "kicker": "Seen ticket 81? Then make nothing new" } }
+    },
+    {
+      "title": "Checking who is at the counter",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A library checks your name and address before it gives you a card. Banks must check who you are, too, before you can open an account.",
+        "They also watch for odd habits. Ten small payments in one minute from a new phone, far from home, looks like a thief."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "big amount", "value": 2 }, { "label": "new phone", "value": 4 }, { "label": "far away", "value": 3 }, { "label": "10 in a minute", "value": 6 }], "lit": ["10 in a minute"], "kicker": "Odd habits add up" } }
+    },
+    {
+      "title": "The market stall queue",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "At a busy market, buyers shout the most they will pay and sellers shout the least they will take. When the two prices meet, a deal happens.",
+        "If two buyers offer the same price, whoever shouted first wins. So being even a tiny bit quicker matters."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["buyers", "price", "sellers"], ["", "103p", "3 crates"], ["", "102p", "5 crates"], ["2 crates", "101p", ""], ["4 crates", "100p", ""]], "lit": [[2, 1], [3, 1]], "kicker": "Best buyer and best seller, nearly meeting" } }
+    },
+    {
+      "title": "Idempotency keys",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The ticket number is an idempotency key. An idempotent action gives the same result however many times you repeat it. The app makes up a unique key for each payment attempt and sends it with every retry.",
+        "The server stores each key with its result. If k-81 arrives again, it returns the saved answer instead of charging again. In payments, probably once is not good enough."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "app", "label": "phone app", "col": 0, "row": 1 }, { "id": "api", "label": "payments API", "col": 2, "row": 1 }, { "id": "db", "label": "seen keys", "col": 2, "row": 3 }, { "id": "bank", "label": "card charge", "col": 4, "row": 1 }], "edges": [["app", "api", "key k-81"], ["api", "db"], ["api", "bank"]], "lit": ["api", "db", "api>db"], "kicker": "Same key, same answer" } },
+      "code": { "lines": ["1. client: POST /payments with Idempotency-Key k-81", "2. server: seen k-81 before? return the saved result", "3. otherwise charge once, save the result under k-81", "4. score the payment for fraud; hold it if risky", "5. order book: best price first, then earliest order"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Fraud scoring, KYC and AML",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every payment is scored in milliseconds from signals like the amount, the location, the device and how many payments came just before; a risky one is blocked or held for a check.",
+        "Regulation adds two duties. Know your customer (KYC): check who someone is, with ID, before opening an account. Anti-money-laundering (AML): watch for patterns like many deposits kept just under a reporting limit, such as the US $10,000 cash report; splitting deposits to dodge it is itself a crime, called structuring."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "amount", "value": 2 }, { "label": "new device", "value": 4 }, { "label": "far location", "value": 3 }, { "label": "10 tries/min", "value": 6 }], "lit": ["10 tries/min"], "kicker": "Catching fraud and dirty money" } },
+      "code": { "lines": ["1. client: POST /payments with Idempotency-Key k-81", "2. server: seen k-81 before? return the saved result", "3. otherwise charge once, save the result under k-81", "4. score the payment for fraud; hold it if risky", "5. order book: best price first, then earliest order"], "lit": [4] }
+    },
+    {
+      "title": "Order books and high-frequency trading",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The market is an exchange's order book: buyers' bids and sellers' asks, each sorted by price. When the best bid meets the best ask, the matching engine makes a trade, and at the same price the earlier order goes first (price-time priority).",
+        "Because place in the queue decides who trades, high-frequency trading firms put their servers in the exchange's own building (co-location) and fight over millionths of a second."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["bids", "price", "asks"], ["", "100.03", "300"], ["", "100.02", "500"], ["200", "100.01", ""], ["400", "100.00", ""]], "lit": [[2, 1], [3, 1]], "kicker": "Order book: the best bid and best ask" } },
+      "code": { "lines": ["1. client: POST /payments with Idempotency-Key k-81", "2. server: seen k-81 before? return the saved result", "3. otherwise charge once, save the result under k-81", "4. score the payment for fraud; hold it if risky", "5. order book: best price first, then earliest order"], "lit": [5] }
+    },
+    {
+      "title": "PCI DSS and open banking",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Card numbers carry strict rules, PCI DSS, first published by the card brands in 2004: any system that stores them must pass audits. Most apps avoid this by never touching the number and keeping only a token from their payment processor.",
+        "Open banking rules, such as the EU's PSD2 and the UK's Open Banking from 2018, let you share your bank data with other apps by your choice, through official APIs. The trap is treating compliance as paperwork for later: who sees card data, who is checked at signup and what gets logged shape the design from day one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "app", "label": "phone app", "col": 0, "row": 1 }, { "id": "proc", "label": "processor: card no.", "col": 2, "row": 0 }, { "id": "api", "label": "your API: token only", "col": 2, "row": 2 }, { "id": "bank", "label": "card charge", "col": 4, "row": 1 }], "edges": [["app", "proc", "card no."], ["proc", "api", "token"], ["proc", "bank"]], "lit": ["api"], "kicker": "Keep the card number out of your systems" } },
+      "callout": { "kicker": "THE CATCH", "text": "Storing a card number even once pulls every system it touches into audit scope." }
+    },
+    {
+      "title": "What a missing key costs",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say an app takes a million £20 payments a day, and 1% of replies are lost, so the app retries.",
+        "Without idempotency keys, every one of those retries is a second charge. With keys, the number is zero."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no keys: doubles", "value": 10000 }, { "label": "with keys", "value": 0 }], "lit": ["with keys"], "kicker": "Double charges per day" } },
+      "math": { "lines": ["retries = 1,000,000 × 0.01 = 10,000 a day", "no keys: 10,000 double charges", "money wrongly taken = 10,000 × £20 = £200,000 a day", "with keys: retry finds k-81 saved → 0 double charges"] }
+    },
+    {
+      "title": "Matching a big order, and the microsecond race",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A buy order for 600 shares walks up the asks: 500 at 100.02, then 100 at 100.03. Its average price lands between the two.",
+        "Light in glass fibre travels about 200,000 km a second, so each kilometre costs about 5 microseconds. That is why firms rent racks next to the matching engine."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["asks", "price", "taken"], ["300", "100.03", "100"], ["500", "100.02", "500"]], "lit": [[1, 2], [2, 2]], "kicker": "600 shares: 500 + 100" } },
+      "math": { "lines": ["spread = 100.02 − 100.01 = 0.01", "500 × 100.02 = 50,010", "100 × 100.03 = 10,003", "total = 50,010 + 10,003 = 60,013", "average = 60,013 ÷ 600 ≈ 100.0217", "fibre: 1 km ÷ 200,000 km/s = 0.000005 s = 5 µs", "server 10 km away: 10 × 5 µs = 50 µs behind a co-located rival"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Fintech engineering is the pizza ticket, the library card check and the market queue, done for money at scale. Idempotency keys make retried payments happen exactly once; fraud scoring, KYC and AML check who pays and how; the order book's matching engine trades best price first, then earliest, which is why high-frequency firms race in microseconds; and PCI DSS, tokens and open banking rules shape the design from day one.",
+        "Next: Ethereum, smart contracts and DeFi, where the blockchain from before runs programs, not just payments."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "idem", "label": "exactly once", "col": 0, "row": 0 }, { "id": "kyc", "label": "fraud, KYC, AML", "col": 0, "row": 1 }, { "id": "book", "label": "order book", "col": 0, "row": 2 }, { "id": "pci", "label": "PCI DSS, tokens", "col": 0, "row": 3 }, { "id": "next", "label": "next: smart contracts", "col": 4, "row": 1 }], "edges": [["idem", "next"], ["kyc", "next"], ["book", "next"], ["pci", "next"]], "lit": ["next"], "kicker": "Correct, checked, fast" } }
+    }
+  ]
+}

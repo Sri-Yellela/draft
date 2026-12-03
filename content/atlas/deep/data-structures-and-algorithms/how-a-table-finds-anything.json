@@ -1,0 +1,126 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "how-a-table-finds-anything",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "A row of lockers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an array is a row of boxes you can open by number. You also know we count the steps a job takes.",
+        "Picture eight school lockers in a row, numbered 0 to 7. If someone says “open locker 5”, you walk straight to it. One step, however long the row is."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [] } },
+      "code": { "lines": ["box = table[i]   // one step, whatever i is"], "lit": [1] }
+    },
+    {
+      "title": "Looking without a number",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now someone asks a harder question: which locker holds the owl? Nobody tells you a number.",
+        "So you open locker 0, then 1, then 2, and keep going until you find it. On a long row, that is a long walk."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 5, "hover": true }], "probe": 0 } }
+    },
+    {
+      "title": "Let the name pick the locker",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is a better plan. Make a fixed rule that turns any name into a locker number.",
+        "Say the rule turns “owl” into 2. When you put the owl away, you put it in locker 2. The name itself tells you where it lives."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "owl", "slot": 2, "hover": true }], "tag": "rule: owl → 2" } }
+    },
+    {
+      "title": "Same rule, same locker",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The trick only works if the rule never changes its mind. Owl must give 2 today, tomorrow and every time after.",
+        "A library does something like this. Books by an author called Moss go on the M shelf, so you look on the M shelf to find them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "name", "label": "name: owl", "col": 0, "row": 1 }, { "id": "rule", "label": "the fixed rule", "col": 2, "row": 1 }, { "id": "box", "label": "locker 2", "col": 4, "row": 1 }], "edges": [["name", "rule", "goes in"], ["rule", "box", "always 2"]], "lit": ["rule", "box"], "kicker": "Same name in, same locker out" } }
+    },
+    {
+      "title": "Two steps, whatever the size",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now finding the owl is just two steps. Work out its number, then open that one locker.",
+        "That is two steps with 8 lockers, and still two steps with a million lockers. You never walk the row again."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "owl", "slot": 2, "hover": true }] } }
+    },
+    {
+      "title": "The real names: key, hash, table",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The name you look up is the key, and what you store with it is the value. The fixed rule is a hash function: same key in, same number out, every time.",
+        "The row of lockers is an array, and each locker is a slot (often called a bucket). An array plus a hash function is a hash table. The lesson's big idea, arrays and hashing, is this pairing."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "owl", "slot": 2, "hover": true }], "tag": "hash(owl) mod 8 = 2" } },
+      "code": { "lines": ["get(key):", "slot = hash(key) mod size", "return table[slot]"], "lit": [2] }
+    },
+    {
+      "title": "Searching versus hashing",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Opening lockers one by one is linear search: its work grows with the number of slots, O(n). The hash table does a fixed amount of work per lookup, so on average it is constant time, O(1).",
+        "The idea is old: Hans Peter Luhn described hashing in an IBM memo in 1953. Today Python’s dict, JavaScript’s Map and Java’s HashMap are all hash tables, and many “make this faster” answers start by swapping a search through a list for one look in a table."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lin", "label": "linear search: O(n)", "col": 0, "row": 0 }, { "id": "hash", "label": "hash lookup: O(1)", "col": 0, "row": 2 }, { "id": "walk", "label": "open 0, 1, 2 …", "col": 3, "row": 0 }, { "id": "one", "label": "open one slot", "col": 3, "row": 2 }], "edges": [["lin", "walk"], ["hash", "one"]], "lit": ["hash", "one"], "kicker": "The walk grows; the hash does not" } },
+      "code": { "lines": ["// linear search: O(n)", "for i in 0 … size − 1:", "  if table[i] holds key: return i", "// hash lookup: O(1) on average", "slot = hash(key) mod size", "return table[slot]"], "lit": [5, 6] }
+    },
+    {
+      "title": "Counting the walk",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "If the key is equally likely to be in any of n slots, linear search opens (n + 1) ÷ 2 slots on average and n in the worst case.",
+        "The hash table does two steps, work out the slot and open it, whatever n is."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "search, 8", "value": 4.5 }, { "label": "hash, 8", "value": 2 }, { "label": "search, 1,000", "value": 500.5 }, { "label": "hash, 1,000", "value": 2 }], "lit": ["hash, 1,000"], "kicker": "Average slots opened per lookup" } },
+      "math": { "lines": ["linear search, average = (n + 1) ÷ 2", "n = 8:         (8 + 1) ÷ 2 = 4.5 slots", "n = 1,000:     (1,000 + 1) ÷ 2 = 500.5 slots", "n = 1,000,000: (1,000,000 + 1) ÷ 2 = 500,000.5 slots", "hash lookup:   2 steps for every n", "at n = 1,000,000: 500,000.5 ÷ 2 ≈ 250,000 × less work"] }
+    },
+    {
+      "title": "Why one slot is one step",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Opening slot i is one step because the computer works out its address with one multiply and one add: start + i × slot size.",
+        "The mod folds any number into the table: n mod size is the remainder after dividing, always between 0 and size − 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["slot", "0", "1", "2", "3", "4", "5"], ["addr", "1000", "1008", "1016", "1024", "1032", "1040"]], "lit": [[0, 6], [1, 6]], "kicker": "8-byte slots starting at address 1000" } },
+      "math": { "lines": ["address = start + i × slot size", "slot 5 = 1000 + 5 × 8 = 1000 + 40 = 1040", "50 mod 8: 50 = 6 × 8 + 2, so 50 mod 8 = 2", "any n mod 8 is one of 0, 1, 2, 3, 4, 5, 6, 7"] }
+    },
+    {
+      "title": "Average, not always",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "O(1) is the average, not a promise. If the rule sent every key to the same slot, you would be back to checking keys one by one.",
+        "With 8 keys all in slot 2, finding the last one takes 8 checks: O(n) again. A good hash function spreads keys out so this almost never happens."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "spread out", "value": 1 }, { "label": "all in one slot", "value": 8 }], "lit": ["spread out"], "kicker": "Checks to find the last of 8 keys" } },
+      "math": { "lines": ["8 keys spread over 8 slots: about 8 ÷ 8 = 1 key per slot → 1 check", "8 keys all in slot 2: up to 8 checks", "worst case = O(n), average case = O(1)"] },
+      "callout": { "kicker": "THE CATCH", "text": "A hash table is only as fast as its rule is fair. Two keys wanting one slot is called a collision, and the next lesson shows what the table does about it." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A hash table is a row of lockers plus a fixed rule. The rule, the hash function, turns a key into a slot number, so a lookup opens one slot instead of walking the row: O(1) on average instead of O(n).",
+        "Next you will put keys away by hand: see what a real rule does to a word, and what happens when two keys want the same slot."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "key", "label": "key", "col": 0, "row": 1 }, { "id": "hash", "label": "hash function", "col": 1, "row": 1 }, { "id": "mod", "label": "mod size", "col": 2, "row": 1 }, { "id": "slot", "label": "one slot: O(1)", "col": 3, "row": 1 }, { "id": "next", "label": "next: putting a key away", "col": 4, "row": 3 }], "edges": [["key", "hash"], ["hash", "mod"], ["mod", "slot"], ["slot", "next"]], "lit": ["next"], "kicker": "Boxes plus a rule" } },
+      "code": { "lines": ["slot = hash(key) mod size"], "lit": [1] }
+    }
+  ]
+}

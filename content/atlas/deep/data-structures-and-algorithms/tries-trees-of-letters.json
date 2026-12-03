@@ -1,0 +1,132 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "tries-trees-of-letters",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/roots-children-and-leaves", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/how-a-table-finds-anything"],
+  "steps": [
+    {
+      "title": "Autocomplete as you type",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tree: one root at the top, children below it, leaves at the ends. Now we grow a tree out of letters.",
+        "When you type 'ca' into a search box, it suggests 'car' and 'cat'. Checking every word in the dictionary on every key press would be slow."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 2, "row": 0 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "d", "label": "d", "col": 4, "row": 1 }], "edges": [["root", "c"], ["root", "d"]], "lit": ["root"], "kicker": "The start, then first letters" } }
+    },
+    {
+      "title": "Share the beginnings",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of a forest path that splits. 'car', 'cat' and 'cot' all start with c, so they walk the same first step.",
+        "Then 'car' and 'cat' keep walking together through a, and only split at the last letter. 'cot' turns off at o instead."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 2, "row": 0 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "d", "label": "d", "col": 4, "row": 1 }, { "id": "ca", "label": "a", "col": 0, "row": 2 }, { "id": "co", "label": "o", "col": 2, "row": 2 }, { "id": "do", "label": "o", "col": 4, "row": 2 }, { "id": "car", "label": "r", "col": 0, "row": 3 }, { "id": "cat", "label": "t", "col": 1, "row": 3 }, { "id": "cot", "label": "t", "col": 2, "row": 3 }, { "id": "dog", "label": "g", "col": 4, "row": 3 }], "edges": [["root", "c"], ["root", "d"], ["c", "ca"], ["c", "co"], ["d", "do"], ["ca", "car"], ["ca", "cat"], ["co", "cot"], ["do", "dog"]], "lit": ["c", "ca", "c>ca"], "kicker": "car and cat share c → a" } }
+    },
+    {
+      "title": "A flag where a word ends",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Every word is a path from the start down the tree. We put a little flag on the letter where a real word stops.",
+        "The path c, a exists, but 'ca' is not a word, so a has no flag. The letters r and t under it do have flags."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 2, "row": 0 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "d", "label": "d", "col": 4, "row": 1 }, { "id": "ca", "label": "a (no flag)", "col": 0, "row": 2 }, { "id": "co", "label": "o", "col": 2, "row": 2 }, { "id": "do", "label": "o", "col": 4, "row": 2 }, { "id": "car", "label": "r ⚑ car", "col": 0, "row": 3 }, { "id": "cat", "label": "t ⚑ cat", "col": 1, "row": 3 }, { "id": "cot", "label": "t ⚑ cot", "col": 2, "row": 3 }, { "id": "dog", "label": "g ⚑ dog", "col": 4, "row": 3 }], "edges": [["root", "c"], ["root", "d"], ["c", "ca"], ["c", "co"], ["d", "do"], ["ca", "car"], ["ca", "cat"], ["co", "cot"], ["do", "dog"]], "lit": ["car", "cat", "cot", "dog"], "kicker": "A flag marks the end of a word" } }
+    },
+    {
+      "title": "Looking up a word is a short walk",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Is 'cat' a word? Step to c, then a, then t, and look for the flag. Three letters, three steps.",
+        "It takes three steps whether the tree holds four words or a million. The walk depends on the word, not on the dictionary."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 2, "row": 0 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "d", "label": "d", "col": 4, "row": 1 }, { "id": "ca", "label": "a", "col": 0, "row": 2 }, { "id": "co", "label": "o", "col": 2, "row": 2 }, { "id": "do", "label": "o", "col": 4, "row": 2 }, { "id": "car", "label": "r ⚑", "col": 0, "row": 3 }, { "id": "cat", "label": "t ⚑", "col": 1, "row": 3 }, { "id": "cot", "label": "t ⚑", "col": 2, "row": 3 }, { "id": "dog", "label": "g ⚑", "col": 4, "row": 3 }], "edges": [["root", "c"], ["root", "d"], ["c", "ca"], ["c", "co"], ["d", "do"], ["ca", "car"], ["ca", "cat"], ["co", "cot"], ["do", "dog"]], "lit": ["root>c", "c>ca", "ca>cat", "cat"], "kicker": "c → a → t ⚑: found" } }
+    },
+    {
+      "title": "Suggesting words",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To suggest words for 'ca', walk c then a. Every word below that spot must start with 'ca'.",
+        "Now visit everything underneath and read off each flag: car and cat. Words under d or o are never even looked at."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 2, "row": 0 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "d", "label": "d", "col": 4, "row": 1 }, { "id": "ca", "label": "a", "col": 0, "row": 2 }, { "id": "co", "label": "o", "col": 2, "row": 2 }, { "id": "do", "label": "o", "col": 4, "row": 2 }, { "id": "car", "label": "r ⚑ car", "col": 0, "row": 3 }, { "id": "cat", "label": "t ⚑ cat", "col": 1, "row": 3 }, { "id": "cot", "label": "t ⚑", "col": 2, "row": 3 }, { "id": "dog", "label": "g ⚑", "col": 4, "row": 3 }], "edges": [["root", "c"], ["root", "d"], ["c", "ca"], ["c", "co"], ["d", "do"], ["ca", "car"], ["ca", "cat"], ["co", "cot"], ["do", "dog"]], "lit": ["ca", "car", "cat"], "kicker": "Below 'ca': car, cat" } }
+    },
+    {
+      "title": "The real name: a trie",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The tree of letters is a trie, also called a prefix tree. René de la Briandais described the idea in 1959, and Edward Fredkin named it in 1960, from the word retrieval.",
+        "Each node holds its children keyed by letter, often in a small hash table or an array of 26 slots. The flag is a boolean, end, set on the node where a word stops."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "c", "d", "a", "o", null, null, "r", "t"], "lit": [0], "kicker": "Root, then a child per letter" } },
+      "code": { "lines": ["insert(word):", "  n = root", "  for ch in word: n = n.child(ch) or new", "  n.end = true", "startsWith(p): walk p's letters; true if they all exist"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Search, prefix and suggestions",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "search(word) walks the letters and then checks end; startsWith(p) only checks that the walk never falls off. So 'ca' passes startsWith but fails search.",
+        "Autocomplete is startsWith plus a depth-first walk of the subtree under the prefix node, collecting every node whose end is true."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "c", "d", "a", "o", null, null, "r", "t"], "lit": [1, 3, 7, 8], "kicker": "c → a, then everything below" } },
+      "code": { "lines": ["insert(word):", "  n = root", "  for ch in word: n = n.child(ch) or new", "  n.end = true", "startsWith(p): walk p's letters; true if they all exist"], "lit": [5] }
+    },
+    {
+      "title": "Where tries are used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Autocomplete and spell checkers walk prefixes. Word games on a letter grid prune any path that is not a prefix of some word.",
+        "Internet routers do longest-prefix matching: an address follows the trie of route prefixes bit by bit, and the deepest flagged node it reaches picks the route."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "trie", "label": "trie", "col": 2, "row": 0 }, { "id": "ac", "label": "autocomplete", "col": 0, "row": 2 }, { "id": "sp", "label": "spell checker", "col": 1, "row": 3 }, { "id": "ip", "label": "IP routing", "col": 3, "row": 3 }, { "id": "gm", "label": "letter-grid games", "col": 4, "row": 2 }], "edges": [["trie", "ac", "prefix"], ["trie", "sp", "word?"], ["trie", "ip", "longest prefix"], ["trie", "gm", "prune"]], "lit": ["trie"], "kicker": "One idea, four uses" } }
+    },
+    {
+      "title": "Steps per look-up",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A trie look-up costs O(L), where L is the length of the key. Binary search in a sorted list of n words costs about log₂ n string comparisons, and each comparison can read up to L letters."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sorted list", "value": 17 }, { "label": "trie", "value": 3 }], "lit": ["trie"], "kicker": "Finding 'cat' among 100,000 words" } },
+      "math": { "lines": ["n = 100,000 words, key 'cat', L = 3", "sorted list: log₂ 100,000 ≈ 16.6 → about 17 comparisons", "each comparison reads up to 3 letters → up to 17 × 3 = 51 letter checks", "trie: 1 step per letter → 3 steps", "the trie's 3 steps stay 3 even at n = 1,000,000"] }
+    },
+    {
+      "title": "Counting the nodes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Shared beginnings are stored once. Count letters across the words, then count trie nodes: the difference is what sharing saved."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["word", "letters", "new"], ["car", "3", "3"], ["cat", "3", "1"], ["cot", "3", "2"], ["dog", "3", "3"], ["total", "12", "9"]], "lit": [[5, 1], [5, 2]], "kicker": "12 letters, 9 letter nodes" } },
+      "math": { "lines": ["car: c, a, r all new → 3 nodes", "cat: c, a shared, t new → 1 node", "cot: c shared, o, t new → 2 nodes", "dog: d, o, g all new → 3 nodes", "letter nodes = 3 + 1 + 2 + 3 = 9, plus the root = 10 nodes", "letters typed = 4 × 3 = 12, so sharing saved 12 − 9 = 3 nodes"] }
+    },
+    {
+      "title": "The price: memory",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Speed costs space. If each node keeps an array of 26 child pointers, most slots sit empty."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "plain letters", "value": 12 }, { "label": "26-slot trie", "value": 2080 }], "lit": ["26-slot trie"], "kicker": "Bytes for car, cat, cot, dog" } },
+      "math": { "lines": ["one node: 26 slots × 8 bytes per pointer = 208 bytes", "our trie: 10 nodes × 208 = 2,080 bytes", "the same 12 letters as plain text: 12 × 1 byte = 12 bytes", "used slots: 9 links out of 10 × 26 = 260 slots ≈ 3.5 %"] },
+      "callout": { "kicker": "THE CATCH", "text": "A trie trades memory for speed. A hash table per node, or a compressed trie that merges single-child chains, keeps the empty slots down." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A trie is a tree of letters where words with the same beginning share the same path, and a flag (end) marks where each word stops. Looking up a word or a prefix is a walk of L steps, no matter how many words are stored, and suggestions are a depth-first walk below the prefix node.",
+        "Next, a different tree with a different promise: a heap, where the smallest value always sits on top."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["·", "c", "d", "a", "o", null, null, "r", "t"], "lit": [0, 1, 3, 7, 8], "kicker": "Shared prefixes share paths" } },
+      "code": { "lines": ["insert(word):", "  n = root", "  for ch in word: n = n.child(ch) or new", "  n.end = true", "startsWith(p): walk p's letters; true if they all exist"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

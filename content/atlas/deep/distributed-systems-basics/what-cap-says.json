@@ -1,0 +1,125 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "what-cap-says",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/quorums", "distributed-systems-basics/leaders-and-consensus", "system-design/consistency-models"],
+  "steps": [
+    {
+      "title": "Two copies of one score book",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that data is copied onto several machines, and that the copies must agree. Now see what happens when they cannot talk.",
+        "Two friends each keep a copy of the class score book, one in each room. Every time a score changes, they phone each other so both books match."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "book in room A", "col": 0, "row": 1, "kind": "store" }, { "id": "b", "label": "book in room B", "col": 4, "row": 1, "kind": "store" }], "edges": [["a", "b", "phone: copy it"]], "lit": ["a>b"], "kicker": "Two copies kept in step" } }
+    },
+    {
+      "title": "The phone line breaks",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One day the phone line between the rooms is cut. Children keep coming to both rooms, asking for scores and handing in new ones.",
+        "Neither friend can see what the other has written. Each one has to decide what to do with the child standing in front of them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ka", "label": "child asks", "col": 0, "row": 0 }, { "id": "a", "label": "book in room A", "col": 0, "row": 2, "kind": "store" }, { "id": "x", "label": "line cut ✂", "col": 2, "row": 2 }, { "id": "kb", "label": "child asks", "col": 4, "row": 0 }, { "id": "b", "label": "book in room B", "col": 4, "row": 2, "kind": "store" }], "edges": [["ka", "a"], ["kb", "b"], ["a", "x"], ["x", "b"]], "lit": ["x"], "kicker": "Both rooms still busy, no line between them" } }
+    },
+    {
+      "title": "Choice one: say come back later",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The first choice is to refuse. 'I cannot check with my friend, so I will not answer yet.'",
+        "Every answer that is given is right, because nothing out of date is ever handed out. The price is that some children are turned away."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "k", "label": "child asks", "col": 0, "row": 1 }, { "id": "a", "label": "room A", "col": 2, "row": 1, "kind": "store" }, { "id": "no", "label": "sorry, come back", "col": 4, "row": 1 }], "edges": [["k", "a", "what's my score?"], ["a", "no", "can't check"]], "lit": ["no"], "kicker": "Always right, sometimes no answer" } }
+    },
+    {
+      "title": "Choice two: answer anyway",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The second choice is to answer from your own book and write new scores in it. Nobody is turned away.",
+        "But the answer might be old, and now the two books say different things. When the line is fixed, the friends must sort out the differences."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["child", "room A", "room B"], ["Sam", "12", "15"], ["Ali", "8", "8"], ["Jo", "4", "6"]], "lit": [[1, 1], [1, 2], [3, 1], [3, 2]], "kicker": "Everyone answered, but the books disagree" } }
+    },
+    {
+      "title": "Even a working line costs time",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Most days the line works. Still, if a friend waits for the other to say 'got it' before saying 'done', every change takes longer.",
+        "So there is a choice even on good days: wait and be sure, or answer quickly and copy across a moment later."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "room A", "col": 0, "row": 1, "kind": "store" }, { "id": "b", "label": "room B", "col": 4, "row": 1, "kind": "store" }], "edges": [["a", "b", "copy it"], ["b", "a", "got it"]], "lit": ["a>b", "b>a"], "kicker": "Waiting for 'got it' is the slow part" } }
+    },
+    {
+      "title": "The real names: C, A and P",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The cut phone line is a network partition: machines that are running but cannot reach each other. Refusing in step 3 is choosing consistency, meaning every read sees the latest write as if there were one copy (linearizability).",
+        "Answering anyway in step 4 is choosing availability: every request to a working machine gets a reply. Eric Brewer put this as a conjecture in 2000; Seth Gilbert and Nancy Lynch proved it in 2002 as the CAP theorem.",
+        "Its real claim is narrow: when a partition happens, a system cannot be both linearizable and fully available. Partitions are not optional, so the choice is C or A during one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "e", "label": "Europe", "col": 0, "row": 1, "kind": "store" }, { "id": "x", "label": "✂ partition", "col": 2, "row": 1 }, { "id": "us", "label": "US", "col": 4, "row": 1, "kind": "store" }], "edges": [["e", "x"], ["x", "us"]], "lit": ["x"], "kicker": "A partition forces C or A" } },
+      "code": { "lines": ["partition: the network splits the nodes", "C: refuse requests that can't see the latest data", "A: answer anyway, possibly stale", "no partition: trade latency vs consistency (PACELC)"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Which systems choose which",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Majority-vote systems built on Raft or Paxos, such as etcd and ZooKeeper, choose consistency. The side holding a majority keeps working; the smaller side refuses.",
+        "Amazon's Dynamo paper (2007) chose availability so a shopping cart always accepts items, merging the copies later. Bank ledgers choose consistency; carts and social feeds choose availability. Decide per feature, not per company."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "partition", "col": 2, "row": 0 }, { "id": "cp", "label": "CP: refuse", "col": 0, "row": 2 }, { "id": "ap", "label": "AP: answer, merge later", "col": 4, "row": 2 }, { "id": "bank", "label": "bank ledger", "col": 0, "row": 3 }, { "id": "cart", "label": "shopping cart", "col": 4, "row": 3 }], "edges": [["p", "cp"], ["p", "ap"], ["cp", "bank"], ["ap", "cart"]], "lit": ["cp", "ap"], "kicker": "Pick per feature" } },
+      "code": { "lines": ["partition: the network splits the nodes", "C: refuse requests that can't see the latest data", "A: answer anyway, possibly stale", "no partition: trade latency vs consistency (PACELC)"], "lit": [2, 3] }
+    },
+    {
+      "title": "Most of the time there's no split: PACELC",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The good-day choice in step 5 has a name too. Daniel Abadi's PACELC (2010, published as a paper in 2012) says: if Partition, choose A or C; Else, choose Latency or Consistency.",
+        "Waiting for the far copy before replying makes every write slower. Many systems let you choose per request, for example a quorum write that waits versus a single-copy write that does not."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "e", "label": "Europe", "col": 0, "row": 1, "kind": "store" }, { "id": "us", "label": "US", "col": 4, "row": 1, "kind": "store" }], "edges": [["e", "us", "~80 ms round trip"]], "lit": ["e>us"], "kicker": "No partition: latency versus consistency" } },
+      "code": { "lines": ["partition: the network splits the nodes", "C: refuse requests that can't see the latest data", "A: answer anyway, possibly stale", "no partition: trade latency vs consistency (PACELC)"], "lit": [4] }
+    },
+    {
+      "title": "Counting who may keep working",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A consistent majority-vote system lets a side keep going only if it holds a majority: ⌊n ÷ 2⌋ + 1 of the n copies.",
+        "Count it for three splits. An even split leaves nobody with a majority, which is why clusters use an odd number of machines."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "split", "need", "side 1", "side 2"], ["3", "2 | 1", "2", "serves", "refuse"], ["5", "3 | 2", "3", "serves", "refuse"], ["4", "2 | 2", "3", "refuse", "refuse"]], "lit": [[3, 3], [3, 4]], "kicker": "Only a majority side may answer" } },
+      "math": { "lines": ["majority = ⌊n ÷ 2⌋ + 1", "n = 3: ⌊1.5⌋ + 1 = 2 → the side with 2 serves, the side with 1 refuses", "n = 5: ⌊2.5⌋ + 1 = 3 → the side with 3 serves, the side with 2 refuses", "n = 4: ⌊2⌋ + 1 = 3 → split 2 | 2, neither side has 3, both refuse"] }
+    },
+    {
+      "title": "The price of waiting, in milliseconds",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Put numbers on PACELC's latency side. Take, as an example, a local write of 2 ms and a Europe to US round trip of 80 ms.",
+        "Then put numbers on CAP's availability side: if a partition cuts off a minority side for 1 hour in a 30-day month (an example), that side refuses for that hour."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "local only", "value": 2 }, { "label": "wait for US", "value": 82 }], "lit": ["wait for US"], "kicker": "Consistency across an ocean costs a round trip" } },
+      "math": { "lines": ["local write = 2 ms; waiting for the US copy = 2 + 80 = 82 ms", "82 ÷ 2 = 41 × slower per write", "1,000 writes one after another: 1,000 × 2 ms = 2 s, or 1,000 × 82 ms = 82 s", "30-day month = 30 × 24 × 60 = 43,200 minutes", "minority side refuses 60 minutes: 60 ÷ 43,200 ≈ 0.14 %", "its availability that month ≈ 100 % − 0.14 % = 99.86 %"] }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Two score books that cannot phone each other are replicas split by a network partition. Each side must refuse (consistency, linearizable answers only) or answer from its own copy (availability, merged later). CAP says it cannot have both during the split; PACELC adds that on good days the trade is latency against consistency. A majority-vote cluster is CP: the side with ⌊n ÷ 2⌋ + 1 copies serves, the rest refuse.",
+        "Next: idempotent operations, so that a retried or repeated request does no extra harm."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "e", "label": "Europe", "col": 0, "row": 1, "kind": "store" }, { "id": "us", "label": "US", "col": 4, "row": 1, "kind": "store" }, { "id": "c", "label": "C: refuse", "col": 2, "row": 0 }, { "id": "a", "label": "A: answer, merge", "col": 2, "row": 2 }], "edges": [["e", "c"], ["c", "us"], ["e", "a"], ["a", "us"]], "lit": ["c", "a"], "kicker": "During a split: C or A. Otherwise: L or C" } },
+      "code": { "lines": ["partition: the network splits the nodes", "C: refuse requests that can't see the latest data", "A: answer anyway, possibly stale", "no partition: trade latency vs consistency (PACELC)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

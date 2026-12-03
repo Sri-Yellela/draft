@@ -1,0 +1,127 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "recursion-one-call-at-a-time",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/c4", "data-structures-and-algorithms/memory-and-pointers"],
+  "steps": [
+    {
+      "title": "Dolls inside dolls",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know memory can keep notes about where things are. Now picture a set of nesting dolls on a table.",
+        "Open a doll and there is a smaller doll inside. Open that one, and there is a smaller one again.",
+        "At last you reach the tiniest doll, which does not open. That is where the opening stops."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["big doll", "middle doll", "small doll", "tiny doll"], "lit": [3], "kicker": "The tiniest doll does not open" } }
+    },
+    {
+      "title": "What number am I in the queue?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You stand in a long queue and want to know your place. You cannot see the front, so you tap the person ahead and ask.",
+        "They do not know either, so they ask the person ahead of them. The same question travels forward, one person at a time."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["front", "2nd", "3rd", "you"], "lit": [3], "kicker": "The same question, passed forward" } }
+    },
+    {
+      "title": "Everyone waits, holding their question",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "While the question travels, each person waits. They must remember they owe an answer to the person behind.",
+        "Think of a pile of sticky notes, one for each waiting person. The last note added is the first one answered."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["you: waiting", "3rd: waiting", "2nd: waiting", "front: I am 1"], "lit": [3], "kicker": "A pile of waiting questions" } }
+    },
+    {
+      "title": "The front person stops it",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "The person at the front knows the answer straight away: I am number 1. Nobody else needs asking.",
+        "Now the answers flow back. Each person adds one and tells the person behind: 2, then 3, then you are 4.",
+        "Without someone who simply knows, the asking would never end, like a doll that always has another doll inside."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["you: 3 + 1 = 4", "3rd: 2 + 1 = 3", "2nd: 1 + 1 = 2"], "lit": [2], "kicker": "Answers flow back, adding one each" } }
+    },
+    {
+      "title": "The real names: base case, recursive case, call stack",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A recursive function solves a problem by calling itself on a smaller copy of it. The front person is the base case, answered without another call; asking the next person is the recursive case.",
+        "The pile of sticky notes is the call stack. Each call gets a stack frame in memory holding its own n and where to return; the newest frame is always on top."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["fact(4)"], "lit": [0], "kicker": "The first call" } },
+      "code": { "lines": ["factorial(n):", "  if n ≤ 1: return 1          # the base case", "  return n × factorial(n − 1)  # a smaller copy"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "factorial(4), one call at a time",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "factorial(4) needs factorial(3), which needs factorial(2), which needs factorial(1). Four calls now sit waiting on the call stack.",
+        "factorial(1) answers 1 without calling again. Then each waiting call finishes and is popped: 2 × 1 = 2, 3 × 2 = 6, 4 × 6 = 24."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["fact(4)", "fact(3)", "fact(2)", "fact(1)"], "lit": [3], "kicker": "Four calls waiting; fact(1) returns 1" } },
+      "code": { "lines": ["factorial(n):", "  if n ≤ 1: return 1          # the base case", "  return n × factorial(n − 1)  # a smaller copy"], "lit": [2] }
+    },
+    {
+      "title": "Where it's used, and how it breaks",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Trees, divide-and-conquer sorts such as merge sort, parsing and backtracking are naturally recursive: each part looks like a smaller copy of the whole.",
+        "Every recursion needs a base case and a step that gets smaller, or it never ends. The stack's memory is limited, so running out of it is a stack overflow; CPython stops at a default depth of 1,000 calls with a RecursionError."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["f(5)", "f(5)", "f(5)", "f(5)", "f(5)", "f(5)", "…overflow"], "lit": [6], "kicker": "No smaller step: the stack fills up" } },
+      "callout": { "kicker": "THE CATCH", "text": "A base case that is never reached is as bad as none: factorial(−1) with a test of n = 1 would count down forever. Test n ≤ 1, not n = 1." }
+    },
+    {
+      "title": "Induction: why it always works",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Recursion is mathematical induction run as a program. Prove the base case, then prove that if the answer is right for n − 1 it is right for n, and every case follows.",
+        "For factorial: 1! = 1 is right, and n! = n × (n − 1)! turns each right answer into the next one."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1!", "value": 1 }, { "label": "2!", "value": 2 }, { "label": "3!", "value": 6 }, { "label": "4!", "value": 24 }, { "label": "5!", "value": 120 }], "lit": ["4!"], "kicker": "Each value from the one before" } },
+      "math": { "lines": ["base: 1! = 1", "step: n! = n × (n − 1)!", "2! = 2 × 1 = 2", "3! = 3 × 2 = 6", "4! = 4 × 6 = 24", "5! = 5 × 24 = 120", "10! = 3,628,800"] }
+    },
+    {
+      "title": "Counting the calls",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "factorial(n) makes n calls, one waiting on top of another, so it takes O(n) time and O(n) stack memory.",
+        "A function that calls itself twice can explode. Naive Fibonacci, fib(n) = fib(n − 1) + fib(n − 2), makes 2 × fib(n + 1) − 1 calls."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "fib(2)", "value": 3 }, { "label": "fib(3)", "value": 5 }, { "label": "fib(4)", "value": 9 }, { "label": "fib(5)", "value": 15 }, { "label": "fib(6)", "value": 25 }], "lit": ["fib(6)"], "kicker": "Calls made by naive Fibonacci" } },
+      "math": { "lines": ["calls C(n) = 1 + C(n − 1) + C(n − 2), C(0) = C(1) = 1", "C(2) = 1 + 1 + 1 = 3", "C(3) = 1 + 3 + 1 = 5", "C(4) = 1 + 5 + 3 = 9", "C(5) = 1 + 9 + 5 = 15  = 2 × fib(6) − 1 = 2 × 8 − 1", "C(30) = 2 × fib(31) − 1 = 2 × 1,346,269 − 1 = 2,692,537"] }
+    },
+    {
+      "title": "How deep does the stack go?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The depth is how many calls wait at once. Shrinking n by one each time gives depth n; halving it each time gives depth about log₂ n.",
+        "So factorial(5,000) overflows CPython's default 1,000-frame limit, while a halving search over a million items is only about 20 calls deep."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "halving, n=10⁶", "value": 20 }, { "label": "limit", "value": 1000 }, { "label": "n − 1, n=5,000", "value": 5000 }], "lit": ["n − 1, n=5,000"], "kicker": "Stack depth against the default limit" } },
+      "math": { "lines": ["shrink by 1: depth = n", "factorial(5,000): depth 5,000 > 1,000 → RecursionError", "halve: depth ≈ log₂ n", "n = 1,000,000: 2²⁰ = 1,048,576 ≥ 1,000,000 → depth ≈ 20"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The question passed down the queue is a recursive call; the front person who simply knows is the base case; the pile of waiting sticky notes is the call stack, one frame per call. A base case plus a step that shrinks the problem computes every case, just as induction proves it, and forgetting either one overflows the stack.",
+        "Next you will open up the numbers those calls pass around: bits and bytes, and the tricks that act on every bit at once."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["24"], "lit": [0], "kicker": "fact(4) = 24" } },
+      "code": { "lines": ["factorial(n):", "  if n ≤ 1: return 1          # the base case", "  return n × factorial(n − 1)  # a smaller copy"], "lit": [1, 2, 3] }
+    }
+  ]
+}

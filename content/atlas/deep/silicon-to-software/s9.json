@@ -1,0 +1,139 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s9",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/ml1", "silicon-to-software/h1", "silicon-to-software/s8"],
+  "steps": [
+    {
+      "title": "Clues that count for more or less",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a program can learn a rule from examples, and that rolling downhill finds the lowest point. Now we build a learner from tiny parts.",
+        "Picture deciding whether to play outside. Sunshine counts a lot in favour. Rain counts against. Each clue gets a number saying how much it matters.",
+        "Multiply each clue by its number, add them up, and you have one score."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sun", "label": "sunny: yes = 1", "col": 0, "row": 0 }, { "id": "rain", "label": "rainy: yes = 1", "col": 0, "row": 2 }, { "id": "sum", "label": "add them up", "col": 2, "row": 1 }, { "id": "out", "label": "score", "col": 4, "row": 1 }], "edges": [["sun", "sum", "× 3"], ["rain", "sum", "× −2"], ["sum", "out"]], "lit": ["sun>sum", "rain>sum"], "kicker": "Each clue times how much it counts" } }
+    },
+    {
+      "title": "A head start and a floor",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some people love going out anyway, so add a little head start to the score before deciding. A big head start makes a yes come easily.",
+        "Then add a floor: if the score is below zero, call it zero. A score of zero means this tiny judge stays quiet."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "score −2", "value": 0 }, { "label": "score 0", "value": 0 }, { "label": "score 1", "value": 1 }, { "label": "score 3", "value": 3 }], "lit": ["score 1", "score 3"], "kicker": "Below zero becomes zero; above zero passes" } }
+    },
+    {
+      "title": "How far from the bullseye",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "To learn, the judge needs to know how wrong it was. Think of throwing a dart and measuring how far it landed from the bullseye.",
+        "We square that distance, so near misses cost a little and big misses cost a lot. One number now says how wrong we are."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "miss by 0.5", "value": 0.25 }, { "label": "miss by 1", "value": 1 }, { "label": "miss by 2", "value": 4 }], "lit": ["miss by 2"], "kicker": "Squaring makes big misses cost much more" } }
+    },
+    {
+      "title": "Walking downhill in the fog",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Imagine standing on a foggy hill, wanting the bottom. You cannot see far, but your feet feel which way the ground slopes.",
+        "Take a small step downhill, feel again, step again. Here the hill is the wrongness score, and each step turns the clue numbers a tiny bit."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "step 0", "value": 9 }, { "label": "step 1", "value": 5 }, { "label": "step 2", "value": 2.5 }, { "label": "step 3", "value": 1.2 }, { "label": "step 4", "value": 0.6 }], "lit": ["step 4"], "kicker": "Each small step lowers the wrongness" } }
+    },
+    {
+      "title": "Passing the blame back down the line",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now stack many tiny judges in rows, each feeding the next. When the last one is wrong, who should change, and by how much?",
+        "Pass the blame backwards, row by row. Each judge takes a share based on how much it pushed the answer, then passes the rest further back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "first row", "col": 0, "row": 1 }, { "id": "b", "label": "middle row", "col": 2, "row": 1 }, { "id": "c", "label": "last judge", "col": 3, "row": 1 }, { "id": "w", "label": "wrong by this much", "col": 4, "row": 1 }], "edges": [["w", "c", "blame"], ["c", "b", "share"], ["b", "a", "share"]], "lit": ["w>c", "c>b", "b>a"], "kicker": "Blame flows from the answer back to the start" } }
+    },
+    {
+      "title": "The real names: neuron, weights, bias, ReLU",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The tiny judge is a neuron. Each clue number is a weight: it says how much an input counts and in which direction. The head start is the bias: it shifts how easily the neuron fires. Frank Rosenblatt built a learning neuron, the perceptron, in 1958.",
+        "The floor is an activation function called ReLU, max(0, z): it keeps positives and turns negatives into 0. Neurons in rows make a neural network, and its parameters are all its weights and biases. A small digit reader with layers of 784, 16, 16 and 10 units has 13,002 of them."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x1", "label": "x1 = 2", "col": 0, "row": 0 }, { "id": "x2", "label": "x2 = 1", "col": 0, "row": 2 }, { "id": "b", "label": "bias 0.5", "col": 1, "row": 3 }, { "id": "sum", "label": "z = 0.5", "col": 2, "row": 1 }, { "id": "act", "label": "ReLU → 0.5", "col": 4, "row": 1 }], "edges": [["x1", "sum", "× 0.5"], ["x2", "sum", "× −1"], ["b", "sum", "+"], ["sum", "act"]], "lit": ["x1>sum", "x2>sum", "b>sum", "sum"], "kicker": "One neuron's forward pass" } },
+      "code": { "lines": ["1. z = w1·x1 + w2·x2 + b", "2. a = ReLU(z) = max(0, z)", "3. cost = (a − target)², averaged over examples", "4. backprop: ∂cost/∂w1 = 2(a − target) · ReLU′(z) · x1", "5. each w = w − rate · ∂cost/∂w", "6. repeat over many examples"], "lit": [1, 2] }
+    },
+    {
+      "title": "Cost, gradient descent and backpropagation",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The bullseye distance is the cost function: here the squared gap between output and right answer, averaged over the training examples. Learning means changing the weights to push it down.",
+        "Feeling the slope underfoot is taking the gradient, the slope of the cost for every weight at once, and stepping against it is gradient descent; Augustin-Louis Cauchy described the method in 1847. Passing the blame back is backpropagation: the chain rule from calculus, applied from the cost back to each weight. Rumelhart, Hinton and Williams made it famous for training networks in 1986. One backward pass finds every weight's slope, reusing shared pieces."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["forward", "cost", "backward", "update"], "lit": [1, 2, 3], "kicker": "The training loop" } },
+      "code": { "lines": ["1. z = w1·x1 + w2·x2 + b", "2. a = ReLU(z) = max(0, z)", "3. cost = (a − target)², averaged over examples", "4. backprop: ∂cost/∂w1 = 2(a − target) · ReLU′(z) · x1", "5. each w = w − rate · ∂cost/∂w", "6. repeat over many examples"], "lit": [3, 4, 5, 6] }
+    },
+    {
+      "title": "When the slope is zero, nothing learns",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "If z is negative, ReLU outputs 0 and its slope is 0, so the chain rule multiplies by zero and that neuron's weights get no signal. A neuron stuck there is called dead: the quiet judge never hears any blame.",
+        "One example's step can also fix that example while hurting others, which is why the cost is averaged over many examples and the steps kept small."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["−1 (cost)", "× 0 (ReLU, z < 0)", "× 2 (x1)", "= 0"], "lit": [1, 3], "kicker": "A zero anywhere in the chain stops learning" } },
+      "code": { "lines": ["1. z = w1·x1 + w2·x2 + b", "2. a = ReLU(z) = max(0, z)", "3. cost = (a − target)², averaged over examples", "4. backprop: ∂cost/∂w1 = 2(a − target) · ReLU′(z) · x1", "5. each w = w − rate · ∂cost/∂w", "6. repeat over many examples"], "lit": [2, 4] },
+      "callout": { "kicker": "THE CATCH", "text": "Backpropagation only carries signal where every local slope is non-zero; a dead unit or a vanishing product stalls learning." }
+    },
+    {
+      "title": "One neuron forward, and its cost",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Inputs 2 and 1, weights 0.5 and −1, bias 0.5. The neuron adds up to z = 0.5, and ReLU passes 0.5 through.",
+        "The right answer is 1, so the miss is 0.5 and the cost is 0.25."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "output", "value": 0.5 }, { "label": "target", "value": 1 }, { "label": "cost", "value": 0.25 }], "lit": ["cost"], "kicker": "Squared error for one example" } },
+      "math": { "lines": ["z = w1·x1 + w2·x2 + b", "z = 0.5 × 2 + (−1) × 1 + 0.5 = 1 − 1 + 0.5 = 0.5", "a = ReLU(0.5) = max(0, 0.5) = 0.5", "cost = (a − target)² = (0.5 − 1)² = (−0.5)² = 0.25"] },
+      "code": { "lines": ["1. z = w1·x1 + w2·x2 + b", "2. a = ReLU(z) = max(0, z)", "3. cost = (a − target)², averaged over examples", "4. backprop: ∂cost/∂w1 = 2(a − target) · ReLU′(z) · x1", "5. each w = w − rate · ∂cost/∂w", "6. repeat over many examples"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "The chain rule hands out the blame",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Multiply three local slopes: how the cost changes with the output, how the output changes with z, and how z changes with the weight (its input).",
+        "w1's slope is −2, w2's is −1 and the bias's is −1. The minus signs say raising each one lowers the cost."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w1", "label": "w1: slope −2", "col": 0, "row": 0 }, { "id": "w2", "label": "w2: slope −1", "col": 0, "row": 2 }, { "id": "sum", "label": "z", "col": 2, "row": 1 }, { "id": "act", "label": "a", "col": 3, "row": 1 }, { "id": "cost", "label": "cost 0.25", "col": 4, "row": 1 }], "edges": [["cost", "act", "× −1"], ["act", "sum", "× 1"], ["sum", "w1", "× x1 = 2"], ["sum", "w2", "× x2 = 1"]], "lit": ["cost>act", "act>sum", "sum>w1", "sum>w2"], "kicker": "Slopes flow backward from the cost" } },
+      "math": { "lines": ["∂cost/∂a = 2(a − target) = 2 × (0.5 − 1) = −1", "∂a/∂z = ReLU′(0.5) = 1   (z is positive)", "∂z/∂w1 = x1 = 2,  ∂z/∂w2 = x2 = 1,  ∂z/∂b = 1", "∂cost/∂w1 = −1 × 1 × 2 = −2", "∂cost/∂w2 = −1 × 1 × 1 = −1", "∂cost/∂b  = −1 × 1 × 1 = −1"] },
+      "code": { "lines": ["1. z = w1·x1 + w2·x2 + b", "2. a = ReLU(z) = max(0, z)", "3. cost = (a − target)², averaged over examples", "4. backprop: ∂cost/∂w1 = 2(a − target) · ReLU′(z) · x1", "5. each w = w − rate · ∂cost/∂w", "6. repeat over many examples"], "lit": [4] }
+    },
+    {
+      "title": "One step downhill",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With a learning rate of 0.1, each parameter moves against its slope: w1 from 0.5 to 0.7, w2 from −1 to −0.9, and the bias from 0.5 to 0.6.",
+        "Run the neuron again and the cost falls from 0.25 to 0.01. Training is this loop repeated over millions of examples, for all 13,002 parameters of the digit reader at once."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "cost before", "value": 0.25 }, { "label": "cost after", "value": 0.01 }], "lit": ["cost after"], "kicker": "One gradient-descent step" } },
+      "math": { "lines": ["w1 = 0.5 − 0.1 × (−2) = 0.7", "w2 = −1 − 0.1 × (−1) = −0.9", "b  = 0.5 − 0.1 × (−1) = 0.6", "z = 0.7 × 2 + (−0.9) × 1 + 0.6 = 1.4 − 0.9 + 0.6 = 1.1", "cost = (1.1 − 1)² = 0.01   (was 0.25)", "784×16 + 16 + 16×16 + 16 + 16×10 + 10 = 12,560 + 272 + 170 = 13,002 parameters"] },
+      "code": { "lines": ["1. z = w1·x1 + w2·x2 + b", "2. a = ReLU(z) = max(0, z)", "3. cost = (a − target)², averaged over examples", "4. backprop: ∂cost/∂w1 = 2(a − target) · ReLU′(z) · x1", "5. each w = w − rate · ∂cost/∂w", "6. repeat over many examples"], "lit": [5, 6] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A neuron is the tiny judge: weights say how much each clue counts, the bias is its head start, and ReLU is the floor. Many neurons in rows make a neural network. The cost function measures the miss from the bullseye; backpropagation passes the blame back with the chain rule; and gradient descent steps every weight and bias downhill in the fog, over and over.",
+        "Next comes deep learning in practice: networks that slide small filters over images, why training costs far more than using a model, and the tricks that stop big networks memorising."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "neuron: weights + bias", "col": 0, "row": 1 }, { "id": "net", "label": "layers: a network", "col": 1, "row": 0 }, { "id": "cost", "label": "cost: how wrong", "col": 2, "row": 1 }, { "id": "bp", "label": "backprop: blame", "col": 3, "row": 0 }, { "id": "gd", "label": "step downhill", "col": 3, "row": 2 }, { "id": "next", "label": "next: deep learning", "col": 4, "row": 1 }], "edges": [["n", "net"], ["net", "cost"], ["cost", "bp"], ["bp", "gd"], ["gd", "next"]], "lit": ["next"], "kicker": "From one judge to a learning network" } }
+    }
+  ]
+}

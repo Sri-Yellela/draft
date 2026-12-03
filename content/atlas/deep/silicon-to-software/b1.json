@@ -1,0 +1,115 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "b1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/o2", "silicon-to-software/w1"],
+  "steps": [
+    {
+      "title": "A class register",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that files keep data safe on a disk, and that the internet carries it everywhere. Now: how do we keep lots of facts tidy enough to ask questions?",
+        "Think of a teacher's register. Each line is one child. Each column is one fact about them: name, then town.",
+        "Every child also gets a number nobody else has. Two children can both be called Sam, but only one is number 7."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["no.", "name", "town"], ["1", "Ana", "Lisbon"], ["2", "Ben", "Leeds"], ["3", "Chen", "Austin"]], "lit": [[1, 0], [2, 0], [3, 0]], "kicker": "One line per child, one number each" } }
+    },
+    {
+      "title": "A second list that points back",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now the school shop keeps a list of what was bought. Instead of writing each child's name and town again, it writes only their number.",
+        "If Ana moves town, you fix one line in the register. Every shop line still points to the right child, because the number never changed."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["order", "child", "total"], ["101", "1", "30"], ["102", "2", "12"], ["103", "1", "45"], ["104", "3", "20"]], "lit": [[1, 1], [3, 1]], "kicker": "Shop lines point to a child by number" } }
+    },
+    {
+      "title": "Matching the lists up",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To ask who spent what, you take each shop line and look up its number in the register. Now you know the child's name beside the amount.",
+        "Then you put each child's lines in one pile and add them up. Ana bought 30 and 45, so her pile adds to 75."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["name", "spent"], ["Ana", "75"], ["Chen", "20"], ["Ben", "12"]], "lit": [[1, 0], [1, 1]], "kicker": "Look up, pile up, add up" } }
+    },
+    {
+      "title": "Ask for what, not how",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "You could tell a helper every move: open the register, start at line one, and so on. Or you could just say what answer you want.",
+        "Asking for the answer is easier, and a clever helper can find the quickest route. If the lists grow huge, the same question still works."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you: the question", "col": 0, "row": 1 }, { "id": "help", "label": "clever helper", "col": 2, "row": 1 }, { "id": "fast", "label": "quick route", "col": 4, "row": 0 }, { "id": "slow", "label": "read every line", "col": 4, "row": 2 }], "edges": [["you", "help", "what"], ["help", "fast", "picks"], ["help", "slow"]], "lit": ["help", "help>fast"], "kicker": "You say what; the helper decides how" } }
+    },
+    {
+      "title": "Tables, keys and joins",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The register is a table in a relational database. Each line is a row, each fact a column, and the unique number is the primary key. Edgar F. Codd described this relational model at IBM in 1970.",
+        "The shop's child number is a foreign key: a column holding another table's primary key. Storing each fact in one place only is why changing a name means changing one row.",
+        "Matching rows across tables by key is a join. The language for asking is SQL, first built at IBM in the 1970s by Donald Chamberlin and Raymond Boyce, and still the backbone of business software."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["id", "name", "city"], ["1", "Ana", "Lisbon"], ["2", "Ben", "Leeds"], ["3", "Chen", "Austin"]], "lit": [[1, 0], [2, 0], [3, 0]], "kicker": "customers · id is the primary key" } },
+      "code": { "lines": ["SELECT c.name, SUM(o.total) AS spent", "FROM customers c", "JOIN orders o ON o.customer_id = c.id", "WHERE o.placed >= '2026-01-01'", "GROUP BY c.name", "ORDER BY spent DESC;"], "lit": [2, 3] }
+    },
+    {
+      "title": "Join, filter, group, sort",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The query joins every order to its customer, keeps only this year's orders with WHERE, then GROUP BY gathers the rows per customer so SUM can add their totals. ORDER BY puts the biggest spender first.",
+        "Nothing says which table to read first, whether to use an index (a sorted lookup, like a book's index) or how to match rows. SQL is declarative: the database's query planner picks the cheapest plan, and picks again when data grows or an index is added."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "your SQL", "col": 0, "row": 1 }, { "id": "p", "label": "query planner", "col": 2, "row": 1 }, { "id": "ix", "label": "use index", "col": 4, "row": 0 }, { "id": "sc", "label": "scan the table", "col": 4, "row": 2 }], "edges": [["q", "p", "what"], ["p", "ix", "cheap"], ["p", "sc", "costly"]], "lit": ["p", "p>ix"], "kicker": "You say what; the planner decides how" } },
+      "code": { "lines": ["SELECT c.name, SUM(o.total) AS spent", "FROM customers c", "JOIN orders o ON o.customer_id = c.id", "WHERE o.placed >= '2026-01-01'", "GROUP BY c.name", "ORDER BY spent DESC;"], "lit": [1, 4, 5, 6] }
+    },
+    {
+      "title": "When tables are not the best fit",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Relational databases shine when data is shared and linked and must stay consistent, like money moving between accounts.",
+        "A document store (one kind of NoSQL) keeps each record as one nested blob, handy when records vary in shape and are always read whole. A key-value store just fetches a value by its key, extremely fast, as in a cache or a session store. Those stores usually trade away joins and some consistency guarantees."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rel", "label": "relational", "col": 0, "row": 1 }, { "id": "doc", "label": "document store", "col": 2, "row": 1 }, { "id": "kv", "label": "key-value store", "col": 4, "row": 1 }, { "id": "u1", "label": "orders, accounts", "col": 0, "row": 3 }, { "id": "u2", "label": "varied profiles", "col": 2, "row": 3 }, { "id": "u3", "label": "cache, sessions", "col": 4, "row": 3 }], "edges": [["rel", "u1"], ["doc", "u2"], ["kv", "u3"]], "lit": ["doc", "kv"], "kicker": "Pick the store by how you will ask" } },
+      "callout": { "kicker": "THE CATCH", "text": "Skipping joins makes simple reads fast, but every question that links records then has to be answered in your own code." }
+    },
+    {
+      "title": "Working the query by hand",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Four orders join to three customers. GROUP BY makes one pile per customer, and SUM adds each pile.",
+        "Taking every order as placed this year, the WHERE keeps all four rows."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["order", "cust", "name", "total"], ["101", "1", "Ana", "30"], ["103", "1", "Ana", "45"], ["104", "3", "Chen", "20"], ["102", "2", "Ben", "12"]], "lit": [[1, 3], [2, 3]], "kicker": "Joined rows, grouped by customer" } },
+      "math": { "lines": ["join: 4 orders → 4 rows, each with its customer's name", "Ana:  30 + 45 = 75", "Chen: 20", "Ben:  12", "check: 75 + 20 + 12 = 107 = 30 + 12 + 45 + 20", "ORDER BY spent DESC → Ana 75, Chen 20, Ben 12"] }
+    },
+    {
+      "title": "Why the planner matters",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Say there are 1,000,000 orders and 100,000 customers. Comparing every order with every customer is 100 billion checks.",
+        "With an index on customers.id, each order needs about 17 steps to find its customer, so the planner's choice is roughly 6,000 times less work."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "compare all (millions)", "value": 100000 }, { "label": "index lookup (millions)", "value": 17 }], "lit": ["index lookup (millions)"], "kicker": "Same query, two plans" } },
+      "math": { "lines": ["compare every pair: 1,000,000 × 100,000 = 100,000,000,000", "index lookup: log₂ 100,000 ≈ 16.6 → about 17 steps", "1,000,000 orders × 17 = 17,000,000 steps", "100,000,000,000 ÷ 17,000,000 ≈ 5,900 × less work"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The class register is a table of rows and columns, the unique number is a primary key, the shop list's number is a foreign key, and matching them up is a join. SQL lets you ask for what you want, and the query planner chooses how, perhaps with an index. Pick relational when data is linked and must stay consistent; a document or key-value (NoSQL) store when records are read whole by key.",
+        "Next you will look inside a database: how it stores those rows on disk, builds its indexes and keeps your data safe when the power fails."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["name", "spent"], ["Ana", "75"], ["Chen", "20"], ["Ben", "12"]], "lit": [[1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], "kicker": "Two tables in, one answer out" } }
+    }
+  ]
+}

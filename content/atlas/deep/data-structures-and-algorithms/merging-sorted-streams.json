@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "merging-sorted-streams",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/merging-two-sorted-lists", "data-structures-and-algorithms/the-top-k", "data-structures-and-algorithms/pushing-and-popping"],
+  "steps": [
+    {
+      "title": "Three sorted piles",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to merge two sorted piles: look at both top cards and take the smaller one. You also know a heap that keeps the smallest on top.",
+        "Now there are three piles of numbered cards. Each pile is already in order, smallest on top. We want one single pile, all in order."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A: 1 4 7", "B: 2 5 8", "C: 3 6 9"], "lit": [], "kicker": "Three sorted piles" } }
+    },
+    {
+      "title": "Only the top cards matter",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The very next card in the answer must be one of the three top cards. Every card underneath is bigger than the card above it.",
+        "So you never need to look deep inside a pile. You only ever look at the cards on top."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A top: 1", "B top: 2", "C top: 3"], "lit": [0], "kicker": "The smallest of the tops comes next" } }
+    },
+    {
+      "title": "Take one, show the next",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Take the smallest top card, the 1 from pile A, and put it on the answer pile.",
+        "Pile A now shows its next card, a 4. Again there are three top cards to choose from: 4, 2 and 3. Take the smallest again."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "pile A: 4 7", "col": 0, "row": 0 }, { "id": "b", "label": "pile B: 2 5 8", "col": 0, "row": 1 }, { "id": "c", "label": "pile C: 3 6 9", "col": 0, "row": 2 }, { "id": "o", "label": "answer: 1", "col": 3, "row": 1 }], "edges": [["a", "o", "gave 1"]], "lit": ["a", "o"], "kicker": "A gave its 1 and now shows 4" } }
+    },
+    {
+      "title": "A helper who holds the tops",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "With three piles, comparing three cards is easy. With a hundred piles, comparing a hundred top cards every time is slow.",
+        "So a helper holds one top card from each pile, always with the smallest in front. Taking a card and adding the next one are both quick."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [1, 2, 3], "lit": [0], "kicker": "One top card per pile · the smallest in front" } }
+    },
+    {
+      "title": "The real names: a min-heap of the fronts",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The piles are k sorted streams, such as logs from k servers, each sorted by time. The helper is a min-heap holding one entry per stream: its front.",
+        "Each heap entry is a pair: the value and which stream it came from. Pop the root, which is the smallest front overall, and output it. Then push the next entry from that same stream, if it has one."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": ["1 (A)", "2 (B)", "3 (C)"], "lit": [0], "kicker": "Fronts with their stream names" } },
+      "code": { "lines": ["mergeK(lists):", "  h = [(l[0], which) for each list]", "  while h:", "    v, w = pop(h); output(v)", "    if list w has more: push(h, next of w)"], "lit": [2] }
+    },
+    {
+      "title": "The trace, first six outputs",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each row pops the root and pushes the next entry from the stream it came from. The heap always holds one entry per stream that still has entries left.",
+        "Notice the output column: 1, 2, 3, 4, 5, 6, already in order."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["out", "from", "push", "heap"], ["-", "-", "-", "1 2 3"], ["1", "A", "4", "2 3 4"], ["2", "B", "5", "3 4 5"], ["3", "C", "6", "4 5 6"], ["4", "A", "7", "5 6 7"], ["5", "B", "8", "6 7 8"], ["6", "C", "9", "7 8 9"]], "lit": [[2, 0], [3, 0], [4, 0], [5, 0], [6, 0], [7, 0]], "kicker": "Pop one, push its successor" } },
+      "code": { "lines": ["mergeK(lists):", "  h = [(l[0], which) for each list]", "  while h:", "    v, w = pop(h); output(v)", "    if list w has more: push(h, next of w)"], "lit": [4, 5] }
+    },
+    {
+      "title": "When a stream runs dry",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Popping 7 empties stream A, so nothing is pushed and the heap shrinks to 8 and 9. Then 8 empties B, and 9 empties C.",
+        "When the heap is empty, every stream is used up and the output is 1 to 9 in order. The streams can have different lengths; a stream simply leaves the heap when it ends."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5, 6, 7, 8, 9], "lit": [6, 7, 8], "kicker": "7, 8, 9: each pop empties a stream" } },
+      "code": { "lines": ["mergeK(lists):", "  h = [(l[0], which) for each list]", "  while h:", "    v, w = pop(h); output(v)", "    if list w has more: push(h, next of w)"], "lit": [3, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "Store which stream each value came from. Without it you cannot know whose next entry to push." }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "External sorting of files too big for memory: sort pieces that fit, write them out, then merge them all with one heap. Search engines merge sorted posting lists the same way.",
+        "Combining time series from many sensors, or log lines from many servers, is the same job. The heap never needs more than k entries, however long the streams are."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r1", "label": "sorted run 1", "col": 0, "row": 0 }, { "id": "r2", "label": "sorted run 2", "col": 0, "row": 1 }, { "id": "r3", "label": "sorted run 3", "col": 0, "row": 2 }, { "id": "h", "label": "heap of 3 fronts", "col": 2, "row": 1 }, { "id": "o", "label": "one sorted file", "col": 4, "row": 1 }], "edges": [["r1", "h"], ["r2", "h"], ["r3", "h"], ["h", "o", "pop"]], "lit": ["h"], "kicker": "External sort: the merge pass" } }
+    },
+    {
+      "title": "Counting the steps",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each of the N entries is pushed once and popped once, on a heap of at most k entries. Each push or pop costs about log₂ k steps, so the total is O(N log k).",
+        "Scanning all k fronts for every output costs about N × k instead, and gluing everything together then sorting costs about N × log₂ N."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "scan k fronts", "value": 8000000 }, { "label": "glue + sort", "value": 19930000 }, { "label": "heap", "value": 3000000 }], "lit": ["heap"], "kicker": "N = 1,000,000 · k = 8" } },
+      "math": { "lines": ["k = 8 logs, N = 1,000,000 entries in all", "heap: N × log₂ k = 1,000,000 × 3 = 3,000,000 steps", "scan the fronts: N × k = 1,000,000 × 8 = 8,000,000 steps", "glue and sort: N × log₂ N ≈ 1,000,000 × 19.93 ≈ 19,930,000 steps", "heap vs scan: 8,000,000 ÷ 3,000,000 ≈ 2.7 times fewer"] }
+    },
+    {
+      "title": "An external sort, in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Sort a 100 GB file on a machine with 1 GB of memory. First cut it into 1 GB pieces, sort each piece in memory, and write it back out as a sorted run.",
+        "Then merge all the runs at once with a heap of one front per run, reading each run through a small buffer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "file (GB)", "value": 100 }, { "label": "memory (GB)", "value": 1 }, { "label": "runs", "value": 100 }], "lit": ["runs"], "kicker": "100 runs, one heap of 100" } },
+      "math": { "lines": ["runs: 100 GB ÷ 1 GB = 100 sorted runs", "heap size k = 100 → log₂ 100 ≈ 6.64 steps per entry", "buffer per run: 1 GB ÷ 100 = 10 MB", "each byte is read twice and written twice: 2 passes over the file", "data moved: 2 × (100 GB read + 100 GB written) = 400 GB"] }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "To merge k sorted piles, only the top cards matter, so a helper holds one front per pile with the smallest in front: a min-heap of the k fronts. Pop the root, output it, and push the next entry from its own stream, for O(N log k) time and only k entries in memory.",
+        "Next, two heaps work together, one with the biggest on top and one with the smallest, to keep a running median as numbers stream in."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5, 6, 7, 8, 9], "lit": [0, 1, 2, 3, 4, 5, 6, 7, 8], "kicker": "Three streams, one sorted output" } },
+      "code": { "lines": ["mergeK(lists):", "  h = [(l[0], which) for each list]", "  while h:", "    v, w = pop(h); output(v)", "    if list w has more: push(h, next of w)"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

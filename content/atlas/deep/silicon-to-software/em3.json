@@ -1,0 +1,138 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "em3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em1", "silicon-to-software/em2"],
+  "steps": [
+    {
+      "title": "One cook, many orders",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tiny chip can be tapped on the shoulder by a timer or a button. Now picture that chip as one cook in a busy kitchen.",
+        "Orders keep arriving: toast, soup, a cake. The cook can only do one thing at a time, so someone must decide what comes next."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["toast", "soup", "cake", "tea"], "lit": [0], "kicker": "One cook, a line of jobs" } }
+    },
+    {
+      "title": "Late once is too late",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Some jobs must never be late. A smoke alarm that beeps fast on most days but slowly once a week is a broken alarm.",
+        "Other jobs can slip a little. If a cartoon on a tablet skips one picture, you barely notice and it carries on.",
+        "So for the must-never-be-late jobs, the average time does not matter. What matters is the slowest it could ever be."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "PC average", "value": 1 }, { "label": "PC worst", "value": 50 }, { "label": "RTOS average", "value": 1 }, { "label": "RTOS worst", "value": 2 }], "lit": ["PC worst", "RTOS worst"], "kicker": "Milliseconds: the worst case is what counts" } }
+    },
+    {
+      "title": "The most important job jumps the queue",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Give every job a number for how important it is. The cook always works on the most important job that is ready.",
+        "If a more important order arrives while the cook is icing a cake, the icing waits. The cook switches at once and comes back later."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Display", "Display", "Brake", "Brake", "Display", "Display"], "lit": [2, 3], "kicker": "Timeline: Brake wakes and takes over at once" } }
+    },
+    {
+      "title": "Stuck waiting for the only key",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Three children share one bathroom key. The youngest takes it. Then the oldest urgently needs the bathroom and must wait for the key.",
+        "Meanwhile a middle child keeps the youngest busy with chores. Now the oldest waits behind a chore that has nothing to do with the bathroom.",
+        "The fix: while the youngest holds the key someone urgent needs, the youngest gets the urgent child's importance and hurries back."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Low locks", "High waits", "Medium", "Medium", "Medium", "Low frees"], "lit": [1, 2, 3, 4], "kicker": "High waits behind a task it doesn't even depend on" } }
+    },
+    {
+      "title": "A mailbox, not a shared whiteboard",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If two children write on one whiteboard, one may be pulled away halfway through a word. The other then reads nonsense.",
+        "It is safer to pass notes through a mailbox. One child drops notes in, the other takes them out, and naps while the box is empty."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["21.4", "21.5", "21.5", "21.7"], "lit": [0], "kicker": "Sensor → mailbox → Logger" } }
+    },
+    {
+      "title": "Real-time operating systems, hard and soft",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The kitchen's rule-keeper is a real-time operating system (RTOS), such as FreeRTOS or Zephyr. It is built so the worst-case response time is short and known, not just the average.",
+        "The smoke alarm is hard real time: a missed deadline is a failure, as in airbags, brake-by-wire and pacemakers. An airbag controller must act within a few milliseconds of a crash, every time.",
+        "The cartoon is soft real time: late is worse but not a disaster, like a video call dropping a frame or a game that stutters."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "dl", "label": "deadline missed", "col": 0, "row": 1 }, { "id": "hard", "label": "airbag: failure", "col": 2, "row": 0 }, { "id": "soft", "label": "video: 1 bad frame", "col": 2, "row": 2 }], "edges": [["dl", "hard", "hard"], ["dl", "soft", "soft"]], "lit": ["hard", "dl>hard"], "kicker": "What a missed deadline costs" } }
+    },
+    {
+      "title": "Preemptive priority scheduling",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The cook's jobs are tasks, and the importance number is a priority. The scheduler always runs the highest-priority task that is ready.",
+        "The instant a higher-priority task wakes, the scheduler preempts (takes the CPU from) the lower one, usually from a timer interrupt. So the brake task runs within microseconds of its timer firing, however much redrawing the display has queued."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Display", "Display", "Brake", "Brake", "Display", "Display"], "lit": [2, 3], "kicker": "Brake (priority 3) preempts Display (priority 1)" } },
+      "code": { "lines": ["task Brake    priority 3: every 1 ms read pedal, set pressure", "task Display  priority 1: redraw when nothing else is ready", "scheduler: always run the highest-priority ready task", "Sensor task → queue → Logger task (no shared variable)", "mutex with priority inheritance: the holder borrows the waiter's priority"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Priority inversion on Mars",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The bathroom key is a lock on shared data. A low task holds it, the high task needs it and waits, and a medium task that needs neither preempts the low one. The high task is stuck for as long as medium runs. This is priority inversion.",
+        "It reset NASA's Mars Pathfinder lander repeatedly in 1997. The fix was priority inheritance: while the low task holds a lock the high one wants, it runs at the high priority, finishes and releases. Engineers switched it on from Earth."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Low locks", "High waits", "Low (as High)", "Low frees", "High runs", "Medium"], "lit": [2, 3, 4], "kicker": "With inheritance, Medium can't cut in" } },
+      "code": { "lines": ["task Brake    priority 3: every 1 ms read pedal, set pressure", "task Display  priority 1: redraw when nothing else is ready", "scheduler: always run the highest-priority ready task", "Sensor task → queue → Logger task (no shared variable)", "mutex with priority inheritance: the holder borrows the waiter's priority"], "lit": [5] },
+      "callout": { "kicker": "THE CATCH", "text": "Priorities alone don't guarantee the important task runs: a shared lock can tie it to the least important one." }
+    },
+    {
+      "title": "Queues, semaphores and mutexes",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The mailbox is a queue. Two tasks writing one variable can be preempted halfway, so RTOS tasks pass messages instead: the sensor task puts readings in, and the logger sleeps while the queue is empty.",
+        "A semaphore is a counter tasks can wait on: a 'data ready' signal, or a limit on how many tasks use a resource. A mutex is the single bathroom key: one owner at a time, with priority inheritance built in."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["21.4", "21.5", "21.5", "21.7"], "lit": [0], "kicker": "Sensor task → queue → Logger task" } },
+      "code": { "lines": ["task Brake    priority 3: every 1 ms read pedal, set pressure", "task Display  priority 1: redraw when nothing else is ready", "scheduler: always run the highest-priority ready task", "Sensor task → queue → Logger task (no shared variable)", "mutex with priority inheritance: the holder borrows the waiter's priority"], "lit": [4] }
+    },
+    {
+      "title": "Is the CPU busy enough to miss?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each periodic task uses a share of the CPU: its run time C divided by its period T. Add the shares to get the total load U.",
+        "Liu and Layland proved in 1973 that if shorter-period tasks get higher priority, n tasks always meet their deadlines when U ≤ n(2^(1/n) − 1). For 3 tasks that bound is about 78 %."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Brake", "value": 20 }, { "label": "Sensor", "value": 10 }, { "label": "Display", "value": 20 }, { "label": "total", "value": 50 }, { "label": "bound", "value": 78 }], "lit": ["total", "bound"], "kicker": "CPU load in %: 50 ≤ 78, safe" } },
+      "math": { "lines": ["U = C₁/T₁ + C₂/T₂ + C₃/T₃", "Brake 0.2 ms every 1 ms → 0.2 / 1 = 0.20", "Sensor 1 ms every 10 ms → 1 / 10 = 0.10", "Display 20 ms every 100 ms → 20 / 100 = 0.20", "U = 0.20 + 0.10 + 0.20 = 0.50", "bound for n = 3: 3 × (2^(1/3) − 1) = 3 × 0.2599 ≈ 0.780", "0.50 ≤ 0.78 → every deadline is met"] }
+    },
+    {
+      "title": "The worst-case wait, worked out",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The lowest task's worst response time R is its own run time plus every interruption from higher tasks during R. Repeat the sum until R stops changing.",
+        "Display needs 20 ms, but Brake and Sensor keep cutting in. The answer settles at 28.8 ms, well inside its 100 ms deadline."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "try 1", "value": 20 }, { "label": "try 2", "value": 26 }, { "label": "try 3", "value": 28.2 }, { "label": "try 4", "value": 28.8 }, { "label": "try 5", "value": 28.8 }], "lit": ["try 5"], "kicker": "Display's worst response, ms" } },
+      "math": { "lines": ["R = C + ⌈R / T_brake⌉ × 0.2 + ⌈R / T_sensor⌉ × 1", "start R = 20", "R = 20 + ⌈20/1⌉ × 0.2 + ⌈20/10⌉ × 1 = 20 + 4 + 2 = 26", "R = 20 + ⌈26/1⌉ × 0.2 + ⌈26/10⌉ × 1 = 20 + 5.2 + 3 = 28.2", "R = 20 + ⌈28.2/1⌉ × 0.2 + ⌈28.2/10⌉ × 1 = 20 + 5.8 + 3 = 28.8", "R = 20 + ⌈28.8/1⌉ × 0.2 + ⌈28.8/10⌉ × 1 = 28.8 (no change)", "28.8 ms ≤ 100 ms deadline ✓"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "An RTOS is the strict kitchen rule-keeper: the most important ready task always gets the cook, so the worst case is short and known. Hard real-time deadlines must never be missed, soft ones may slip; priority inheritance stops a shared key causing priority inversion; and tasks talk through queues, semaphores and mutexes instead of one shared whiteboard.",
+        "Next you will meet the opposite choice: devices like routers, TVs and cars that run a full Embedded Linux system, with networking, screens and file systems."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "tasks + priorities", "col": 0, "row": 1 }, { "id": "s", "label": "scheduler: preempt", "col": 1, "row": 0 }, { "id": "m", "label": "mutex + inheritance", "col": 1, "row": 2 }, { "id": "q", "label": "queues, semaphores", "col": 2, "row": 1 }, { "id": "d", "label": "deadlines met", "col": 3, "row": 1 }, { "id": "n", "label": "next: Embedded Linux", "col": 4, "row": 1 }], "edges": [["t", "s"], ["t", "m"], ["s", "q"], ["m", "q"], ["q", "d"], ["d", "n"]], "lit": ["d", "n"], "kicker": "The important task wins, every time" } },
+      "code": { "lines": ["task Brake    priority 3: every 1 ms read pedal, set pressure", "task Display  priority 1: redraw when nothing else is ready", "scheduler: always run the highest-priority ready task", "Sensor task → queue → Logger task (no shared variable)", "mutex with priority inheritance: the holder borrows the waiter's priority"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

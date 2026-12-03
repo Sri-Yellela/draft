@@ -1,0 +1,126 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "binary-search",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "Guess the number",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a sorted list lets you skip work. Now we use that to find things very fast.",
+        "A friend says: I am thinking of a number from 1 to 100. After each guess I will say higher or lower.",
+        "The best first guess is 50. Whatever the answer, half of the numbers are ruled out in one go."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 100 }, { "label": "guess 1", "value": 50 }, { "label": "guess 2", "value": 25 }, { "label": "guess 3", "value": 13 }, { "label": "guess 4", "value": 7 }, { "label": "guess 5", "value": 4 }], "lit": ["guess 1"], "kicker": "Numbers still possible after each guess" } }
+    },
+    {
+      "title": "Opening a dictionary in the middle",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Nobody looks up a word by reading a dictionary from page one. You open it near the middle and peek at a word.",
+        "If your word comes later in the alphabet, you ignore the whole front part. Then you open the back part in its middle.",
+        "This only works because the words are in order. In a jumbled pile, a peek tells you nothing about the rest."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "all", "label": "whole book", "col": 0, "row": 1 }, { "id": "peek", "label": "peek in the middle", "col": 2, "row": 1 }, { "id": "front", "label": "front half: skip", "col": 4, "row": 0 }, { "id": "back", "label": "back half: keep", "col": 4, "row": 2 }], "edges": [["all", "peek"], ["peek", "front", "too early"], ["peek", "back", "word is later"]], "lit": ["peek", "back"], "kicker": "One peek throws away half the book" } }
+    },
+    {
+      "title": "Ten cards in a row: find 23",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Lay ten number cards face up, smallest to biggest. We want the card that says 23.",
+        "Point at the middle card. It says 16, and 16 is smaller than 23.",
+        "Every card to the left of 16 is even smaller, so 23 cannot be there. Half the cards are gone after one look."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], "lit": [4], "pointers": { "lo": 0, "mid": 4, "hi": 9 }, "kicker": "16 < 23: keep the right half" } }
+    },
+    {
+      "title": "Halve again, and again",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now only the cards 23 to 91 are left. Their middle card says 56, which is too big, so keep the left part.",
+        "That leaves just 23 and 38. The middle one is 23. Found it, in 3 looks instead of 6.",
+        "If the card were missing, the group of cards left would shrink to nothing. Then you know it is not there."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], "lit": [5], "pointers": { "lo": 5, "mid": 5, "hi": 6 }, "kicker": "Found 23 on the third look" } }
+    },
+    {
+      "title": "The real name: binary search",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Halving a sorted range is binary search. The cards still in play run from index lo to index hi, and the card you look at is mid = (lo + hi) // 2.",
+        "If sorted[mid] equals the target, you are done. If it is smaller, set lo = mid + 1; if bigger, set hi = mid − 1. When lo passes hi the range is empty and the answer is −1, not found.",
+        "The rule kept true at every step, the invariant, is: if the target is anywhere, it lies in [lo, hi]."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["look", "lo", "hi", "mid", "value", "move"], ["1", "0", "9", "4", "16", "lo=5"], ["2", "5", "9", "7", "56", "hi=6"], ["3", "5", "6", "5", "23", "found"]], "lit": [[3, 4], [3, 5]], "kicker": "The trace for 23" } },
+      "code": { "lines": ["find(sorted, x):", "  lo, hi = 0, len − 1", "  while lo ≤ hi:", "    mid = (lo + hi) // 2", "    if sorted[mid] == x: return mid", "    if sorted[mid] < x: lo = mid + 1 else: hi = mid − 1", "  return −1"], "lit": [2, 3, 4, 5, 6, 7] }
+    },
+    {
+      "title": "Easy to say, easy to get wrong",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The data must be sorted, or the half you throw away may hold the answer. Off-by-one slips are common too: writing lo = mid instead of mid + 1 can loop forever on two items.",
+        "In 2006 Joshua Bloch reported that Java's own library binary search could break: on huge arrays, lo + hi overflowed the largest 32-bit integer and went negative. The safe form is mid = lo + (hi − lo) // 2."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [23, 5, 91, 12, 16, 2, 38, 56, 72, 8], "lit": [4], "pointers": { "mid": 4 }, "kicker": "Unsorted: 16 < 23 says nothing" } },
+      "callout": { "kicker": "THE CATCH", "text": "Binary search on unsorted data gives wrong answers silently. Sort first (O(n log n)) if you will search many times; one search on unsorted data is just a linear scan." }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every sorted look-up: database indexes, dictionaries and spell-checkers, and finding the insertion point that keeps a list sorted (Python's bisect module does exactly this).",
+        "git bisect uses the same halving on history: you mark one commit good and one bad, and it checks out the middle commit until the first bad one is found."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bs", "label": "binary search", "col": 2, "row": 1 }, { "id": "db", "label": "database index", "col": 0, "row": 0 }, { "id": "ins", "label": "insertion point", "col": 4, "row": 0 }, { "id": "git", "label": "git bisect", "col": 0, "row": 2 }, { "id": "dict", "label": "spell-checker", "col": 4, "row": 2 }], "edges": [["bs", "db"], ["bs", "ins"], ["bs", "git"], ["bs", "dict"]], "lit": ["bs"], "kicker": "One idea, many sorted things" } }
+    },
+    {
+      "title": "Counting the halvings",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each look cuts the range roughly in half, so k looks can tell apart up to 2ᵏ − 1 items. The worst case is the smallest k with 2ᵏ ≥ n + 1, that is ⌈log₂(n + 1)⌉ comparisons: O(log n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 10", "value": 4 }, { "label": "n = 100", "value": 7 }, { "label": "n = 1,000,000", "value": 20 }, { "label": "n = 1 billion", "value": 30 }], "lit": ["n = 1 billion"], "kicker": "Worst-case looks" } },
+      "math": { "lines": ["looks = ⌈log₂(n + 1)⌉", "n = 10: 2³ = 8 < 11 ≤ 16 = 2⁴ → 4 looks", "n = 100 (guess the number): 2⁶ = 64 < 101 ≤ 128 = 2⁷ → 7 guesses", "n = 1,000,000: 2²⁰ = 1,048,576 ≥ 1,000,001 → 20 looks", "n = 1,000,000,000: 2³⁰ = 1,073,741,824 ≥ 1,000,000,001 → 30 looks"] }
+    },
+    {
+      "title": "Against reading every card",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A linear scan reads items one by one: n looks in the worst case, about n ÷ 2 on average. Binary search needs about log₂ n.",
+        "At a billion items, the gap is the difference between seconds and a blink."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "linear, worst", "value": 1000000000 }, { "label": "binary, worst", "value": 30 }], "lit": ["binary, worst"], "kicker": "Looks for 1 billion items" } },
+      "math": { "lines": ["linear worst case = n = 1,000,000,000 looks", "binary worst case = 30 looks", "1,000,000,000 ÷ 30 ≈ 33,333,333 × fewer", "at 1 ns a look: 1,000,000,000 ns = 1 s against 30 ns"] }
+    },
+    {
+      "title": "The overflow in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A signed 32-bit integer holds at most 2³¹ − 1. Two big indexes added together can pass that, while their difference never does."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "int max", "value": 2147483647 }, { "label": "lo + hi", "value": 3000000000 }, { "label": "lo + (hi−lo)/2", "value": 1500000000 }], "lit": ["lo + hi"], "kicker": "lo = hi = 1,500,000,000" } },
+      "math": { "lines": ["int max = 2³¹ − 1 = 2,147,483,647", "lo = hi = 1,500,000,000", "lo + hi = 3,000,000,000 > 2,147,483,647 → overflow", "hi − lo = 0, so lo + (hi − lo) // 2 = 1,500,000,000 → safe"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Guessing 50 first, opening a dictionary in the middle and pointing at the middle card are all binary search: keep lo and hi around the only place the target can be, look at mid, and throw away the half that cannot hold it. Because the data is sorted, each look halves the range, so ⌈log₂(n + 1)⌉ looks are enough, about 30 for a billion items.",
+        "Next: what if the sorted list has been turned, starting part-way through? Searching a rotated list."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sorted", "label": "sorted data", "col": 0, "row": 1 }, { "id": "mid", "label": "look at mid", "col": 2, "row": 0 }, { "id": "half", "label": "drop one half", "col": 2, "row": 2 }, { "id": "next", "label": "next: rotated list", "col": 4, "row": 1 }], "edges": [["sorted", "mid"], ["mid", "half", "compare"], ["half", "mid", "repeat"], ["half", "next"]], "lit": ["next"], "kicker": "Halving: O(log n)" } }
+    }
+  ]
+}

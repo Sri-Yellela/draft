@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "moving-things-in-place",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-pointers-at-two-speeds", "data-structures-and-algorithms/an-array-in-memory"],
+  "steps": [
+    {
+      "title": "A shelf with gaps",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know two fingers can walk along a list at different speeds. Now we use that to tidy a list without a second one.",
+        "Picture a shelf of five jars. Some hold sweets and some are empty. We want the full jars on the left, in the same order, and the empty ones on the right."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "1", "0", "3", "12"], "lit": [0, 2], "pointers": {}, "kicker": "0 = empty jar · the rest are full" } }
+    },
+    {
+      "title": "Two fingers, two jobs",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Put a reading finger on the first jar. It will look at every jar once, from left to right.",
+        "Put a writing finger on the first jar too. It marks the next spot where a full jar should go. It only moves when a full jar lands there."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "1", "0", "3", "12"], "lit": [0], "pointers": { "read": 0, "write": 0 }, "kicker": "Both fingers start at the left" } }
+    },
+    {
+      "title": "Copy each full jar forward",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The reading finger skips the empty jar and finds 1. We copy 1 into the writing spot, then move the writing finger one place right.",
+        "It skips the next empty jar, finds 3 and copies it to spot 1. Then it finds 12 and copies it to spot 2."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "3", "12", "3", "12"], "lit": [0, 1, 2], "pointers": { "write": 3 }, "kicker": "The full jars now sit at the front" } }
+    },
+    {
+      "title": "Fill the rest with empties",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The reading finger has reached the end. The spots from the writing finger onward still hold old copies.",
+        "So we set every spot from the writing finger to the end back to empty. The shelf is tidy, and we never used a second shelf."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "3", "12", "0", "0"], "lit": [3, 4], "pointers": { "write": 3 }, "kicker": "From the writing finger on: empty" } }
+    },
+    {
+      "title": "Why the order stays the same",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The writing finger is never ahead of the reading finger. So we never paint over a jar we have not looked at yet.",
+        "And full jars are copied in the order we meet them. One rule stays true the whole time: left of the writing finger, only full jars, in order."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "3", "0", "3", "12"], "lit": [0, 1], "pointers": { "write": 2, "read": 3 }, "kicker": "write ≤ read, always" } }
+    },
+    {
+      "title": "The real names: in place, two pointers, an invariant",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Working inside the original array, with only a few extra variables, is called in place. The two fingers are two pointers, here two indexes named read and write.",
+        "The rule from step 5 is an invariant: before write sit exactly the kept items seen so far, in their original order. Because write ≤ read, no unread item is overwritten."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "1", "0", "3", "12"], "lit": [1], "pointers": { "read": 1, "write": 0 }, "kicker": "read finds a keeper · write is where it goes" } },
+      "code": { "lines": ["zerosToEnd(xs):", "  write = 0", "  for x in xs:", "    if x ≠ 0: xs[write] = x; write += 1", "  for i in write .. len − 1: xs[i] = 0"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The trace, one read at a time",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each row below is one read. xs changes only when a non-zero is found, and write rises by one each time.",
+        "After five reads write = 3, so three keepers are at the front. The fill loop then sets xs[3] and xs[4] to 0, giving 1 3 12 0 0."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["read", "x", "write", "[0]", "[1]", "[2]", "[3]", "[4]"], ["0", "0", "0", "0", "1", "0", "3", "12"], ["1", "1", "1", "1", "1", "0", "3", "12"], ["2", "0", "1", "1", "1", "0", "3", "12"], ["3", "3", "2", "1", "3", "0", "3", "12"], ["4", "12", "3", "1", "3", "12", "3", "12"]], "lit": [[2, 2], [4, 2], [5, 2]], "kicker": "write moves only on keepers" } },
+      "code": { "lines": ["zerosToEnd(xs):", "  write = 0", "  for x in xs:", "    if x ≠ 0: xs[write] = x; write += 1", "  for i in write .. len − 1: xs[i] = 0"], "lit": [4, 5] }
+    },
+    {
+      "title": "Where the same move lives",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Splitting an array into two groups in place is called partitioning. It is the core step of quicksort, which Tony Hoare devised around 1959 and published in 1961.",
+        "Removing items from an array works the same way. C++'s std::remove moves the kept items forward and returns where the leftover tail begins. Memory-tight code on small devices relies on it too."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rw", "label": "read / write pointers", "col": 0, "row": 1 }, { "id": "zero", "label": "zeros to the end", "col": 2, "row": 0 }, { "id": "part", "label": "partition", "col": 2, "row": 2 }, { "id": "qs", "label": "quicksort", "col": 4, "row": 2 }, { "id": "rm", "label": "remove from array", "col": 4, "row": 0 }], "edges": [["rw", "zero"], ["rw", "part"], ["part", "qs", "core step"], ["zero", "rm", "same idea"]], "lit": ["part", "qs"], "kicker": "One pattern, many uses" } }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every item is read once. Each of the k keepers is written once, and each of the n − k leftover spots is filled once, so there are exactly n writes.",
+        "That is O(n) time. The extra room is just two integers, whatever n is: O(1) space."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "reads", "value": 5 }, { "label": "keeper writes", "value": 3 }, { "label": "fill writes", "value": 2 }], "lit": ["reads"], "kicker": "n = 5 · k = 3" } },
+      "math": { "lines": ["reads  = n", "writes = k (keepers) + (n − k) (fills) = n", "example: n = 5, k = 3", "reads  = 5", "writes = 3 + (5 − 3) = 3 + 2 = 5", "total steps = 5 + 5 = 10 → O(n)"] }
+    },
+    {
+      "title": "Why not just delete each zero?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Deleting one item from an array shifts everything after it one place left, which can be up to n moves. Doing that for z zeros costs up to z × n moves.",
+        "Copying into a second list is fast but doubles the memory. The two-pointer way gets both: one pass and no second list."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "delete each", "value": 50000000 }, { "label": "two pointers", "value": 20000 }], "lit": ["two pointers"], "kicker": "n = 10,000 items, 5,000 zeros" } },
+      "math": { "lines": ["delete each zero: up to z × n shifts", "n = 10,000, z = 5,000 → 5,000 × 10,000 = 50,000,000", "two pointers: n reads + n writes = 10,000 + 10,000 = 20,000", "50,000,000 ÷ 20,000 = 2,500 × less work", "second list of 1,000,000 4-byte ints = 4,000,000 bytes ≈ 4 MB", "two pointers: 2 indexes × 8 bytes = 16 bytes"] },
+      "callout": { "kicker": "THE CATCH", "text": "The write pointer must never pass the read pointer. If it did, it would overwrite an item before anyone read it." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A reading finger looks at every jar and a writing finger marks the next free spot at the front: that is the two-pointer, in-place partition. Its invariant, keepers before write in their original order, makes it correct, and it costs O(n) time and O(1) extra space.",
+        "Next you will move a whole array around in place: rotating it and reversing it with the same kind of swaps."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "3", "12", "0", "0"], "lit": [0, 1, 2, 3, 4], "pointers": {}, "kicker": "Next: rotating and reversing" } },
+      "code": { "lines": ["zerosToEnd(xs):", "  write = 0", "  for x in xs:", "    if x ≠ 0: xs[write] = x; write += 1", "  for i in write .. len − 1: xs[i] = 0"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

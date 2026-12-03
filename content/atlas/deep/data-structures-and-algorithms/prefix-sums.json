@@ -1,0 +1,116 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "prefix-sums",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/a-window-that-slides", "data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "The same question, asked all day",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a frame can slide along a row and keep a running total. Now the questions jump around instead of sliding.",
+        "A shop sold 3, 1, 4, 1, 5, 9 cakes on six days. All day long, people ask: how many from this day to that day?",
+        "Adding the days again for every question gets slow when the questions pile up."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 1, 4, 1, 5, 9], "lit": [], "pointers": {}, "kicker": "Cakes sold each day (day 0 to day 5)" } }
+    },
+    {
+      "title": "The car's trip counter",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A car has a counter that shows how far it has driven since the trip began. It never goes back; it only adds.",
+        "To find the distance between two towns, you do not measure the road. You read the counter at each town and subtract."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "home", "label": "home: 0 km", "col": 0, "row": 1 }, { "id": "a", "label": "town A: 12 km", "col": 2, "row": 1 }, { "id": "b", "label": "town B: 30 km", "col": 4, "row": 1 }], "edges": [["home", "a"], ["a", "b", "30 − 12 = 18 km"]], "lit": ["a", "b"], "kicker": "Distance = later reading − earlier reading" } }
+    },
+    {
+      "title": "Write a counter under the cakes",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Do the same with cakes. Start the counter at 0, before any day. Then add each day's cakes as you walk along once.",
+        "0, then 3, then 4, then 8, then 9, then 14, then 23. Each number means all the cakes so far."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 3, 4, 8, 9, 14, 23], "lit": [], "pointers": {}, "kicker": "Cakes so far: one more number than there are days" } }
+    },
+    {
+      "title": "Any question is one subtraction",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "How many cakes from day 2 to day 4? Read the counter just after day 4, which is 14. Read it just before day 2, which is 4.",
+        "14 − 4 = 10, and indeed 4 + 1 + 5 = 10. No adding up the days, however long the stretch is."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 3, 4, 8, 9, 14, 23], "lit": [2, 5], "pointers": { "lo": 2, "hi+1": 5 }, "kicker": "14 − 4 = 10" } }
+    },
+    {
+      "title": "The real name: a prefix-sum array",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The counter row is a prefix-sum array P. P[i] is the sum of the first i values, so P[0] = 0 and P has n + 1 slots.",
+        "Building it takes one pass of O(n). After that, the sum of xs[lo … hi] is P[hi + 1] − P[lo], one subtraction: O(1) per question.",
+        "The extra 0 at the front is deliberate. It means a range starting at day 0 needs no special case."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 3, 4, 8, 9, 14, 23], "lit": [0], "pointers": {}, "kicker": "P: P[0] = 0, P[6] = 23 = all days" } },
+      "code": { "lines": ["build(xs):", "  P = [0]", "  for x in xs: P.append(P[−1] + x)", "rangeSum(lo, hi):", "  return P[hi + 1] − P[lo]"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Where real systems use it",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Analytics dashboards answer range totals this way. A 2-D version, the summed-area table, was described by Frank Crow in 1984 for texture mapping, and Viola and Jones used it in 2001, as an integral image, for fast face detection.",
+        "Prefix sums also count the stretches that hit a target total, by remembering how often each prefix value has appeared. When values change, a Fenwick tree (Peter Fenwick, 1994) keeps both updates and prefix sums at O(log n)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "prefix sums", "col": 2, "row": 1 }, { "id": "dash", "label": "range queries", "col": 0, "row": 0 }, { "id": "img", "label": "integral image", "col": 0, "row": 2 }, { "id": "target", "label": "runs hitting a target", "col": 4, "row": 0 }, { "id": "fen", "label": "Fenwick tree", "col": 4, "row": 2 }], "edges": [["p", "dash"], ["p", "img", "2-D"], ["p", "target"], ["p", "fen", "with updates"]], "lit": ["p"], "kicker": "One table, many uses" } },
+      "code": { "lines": ["build(xs):", "  P = [0]", "  for x in xs: P.append(P[−1] + x)", "rangeSum(lo, hi):", "  return P[hi + 1] − P[lo]"], "lit": [4, 5] }
+    },
+    {
+      "title": "Why the subtraction works",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "P[hi + 1] is everything up to hi. P[lo] is everything before lo. Take the second away from the first, and only lo … hi is left.",
+        "In symbols, P[j] − P[i] = sum(i … j − 1): differences of partial sums, the discrete version of an integral."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 3, 4, 8, 9, 14, 23], "lit": [2, 5], "pointers": { "lo": 2, "hi+1": 5 }, "kicker": "P[5] − P[2] = days 2 … 4" } },
+      "math": { "lines": ["P[i + 1] = P[i] + xs[i]", "P = 0, 0+3 = 3, 3+1 = 4, 4+4 = 8, 8+1 = 9, 9+5 = 14, 14+9 = 23", "P[j] − P[i] = xs[i] + … + xs[j − 1]", "days 2…4: P[5] − P[2] = 14 − 4 = 10", "check: 4 + 1 + 5 = 10 ✓", "days 0…5: P[6] − P[0] = 23 − 0 = 23"] }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With n days and q questions, adding from scratch can cost up to n additions per question: q × n. Prefix sums cost n to build, then 1 per question: n + q.",
+        "For a year of days and ten thousand questions, that is about 350 times less work."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "add each time", "value": 3650000 }, { "label": "prefix sums", "value": 10365 }], "lit": ["prefix sums"], "kicker": "n = 365 days, q = 10,000 questions" } },
+      "math": { "lines": ["from scratch, worst case: q × n", "q = 10,000, n = 365: 10,000 × 365 = 3,650,000 additions", "prefix sums: n + q = 365 + 10,000 = 10,365 operations", "3,650,000 ÷ 10,365 ≈ 352 × less work", "extra memory: n + 1 = 366 slots"] },
+      "callout": { "kicker": "THE CATCH", "text": "The table is a snapshot. If one day's sales change, every later P value changes too, which costs O(n) to rebuild. For data that keeps changing, use a Fenwick tree instead." }
+    },
+    {
+      "title": "The same trick in two dimensions",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "On a grid, S[r][c] is the sum of everything above and to the left. Any rectangle is then four lookups: one big corner, minus two strips, plus the small corner that was taken away twice.",
+        "For the grid 1 2 3 / 4 5 6 / 7 8 9, the bottom-right 2 × 2 block (5, 6, 8, 9) comes out as 28."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "0", "0", "0"], ["0", "1", "3", "6"], ["0", "5", "12", "21"], ["0", "12", "27", "45"]], "lit": [[3, 3], [1, 3], [3, 1], [1, 1]], "kicker": "S with a zero border: 45 − 6 − 12 + 1" } },
+      "math": { "lines": ["S[r][c] = sum of rows 1…r and columns 1…c", "row 1: 1, 1+2 = 3, 3+3 = 6", "row 2: 1+4 = 5, 1+2+4+5 = 12, 1+2+3+4+5+6 = 21", "row 3: 5+7 = 12, 12+7+8 = 27, 1 + 2 + … + 9 = 45", "block rows 2–3, cols 2–3 = S[3][3] − S[1][3] − S[3][1] + S[1][1]", "= 45 − 6 − 12 + 1 = 28", "check: 5 + 6 + 8 + 9 = 28 ✓"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A car's trip counter, read at two towns and subtracted, is a prefix-sum array: P[i] holds the total of the first i values, built once in O(n), and the sum of any range lo … hi is P[hi + 1] − P[lo] in O(1). It is the discrete integral, it stretches to two dimensions as a summed-area table, and when values keep changing a Fenwick tree takes over.",
+        "Next you will change an array itself, without a second copy: moving things in place, such as pushing every zero to the end in one pass."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "odo", "label": "trip counter", "col": 0, "row": 1 }, { "id": "P", "label": "P: totals so far", "col": 1, "row": 1 }, { "id": "build", "label": "build: O(n)", "col": 2, "row": 0 }, { "id": "ask", "label": "ask: O(1)", "col": 2, "row": 2 }, { "id": "next", "label": "next: moving in place", "col": 4, "row": 1 }], "edges": [["odo", "P"], ["P", "build"], ["P", "ask"], ["build", "next"], ["ask", "next"]], "lit": ["next"], "kicker": "Count once, subtract forever" } }
+    }
+  ]
+}

@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "intervals-sort-then-sweep",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/merge-sort", "data-structures-and-algorithms/binary-search"],
+  "steps": [
+    {
+      "title": "Busy blocks on a calendar",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that putting things in order first makes later work easy. Now the things are stretches of time.",
+        "Four friends each say when they are busy: 1 to 3, 8 to 10, 2 to 6 and 15 to 18 o'clock.",
+        "We want one clean list of busy times with no overlaps, so the free time is easy to see."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–3", "8–10", "2–6", "15–18"], "lit": [], "pointers": {}, "kicker": "Busy blocks, jumbled" } }
+    },
+    {
+      "title": "Strips of paper on a ruler",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture each busy time as a paper strip laid on a long ruler. It starts at one mark and ends at another.",
+        "Two strips that cover some of the same marks overlap. Overlapping strips should become one longer strip.",
+        "In the jumbled pile, any strip might overlap any other. Checking every pair would be slow."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["hour", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], ["A", "■", "■", "■", "", "", "", "", "", "", ""], ["B", "", "■", "■", "■", "■", "■", "", "", "", ""], ["C", "", "", "", "", "", "", "", "■", "■", "■"]], "lit": [[1, 2], [1, 3], [2, 2], [2, 3]], "kicker": "A and B share hours 2 to 3" } }
+    },
+    {
+      "title": "Line them up by start",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Slide the strips into order by where they start: 1–3, 2–6, 8–10, 15–18.",
+        "Now a strip can only overlap the group just before it. You never need to look further back."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–3", "2–6", "8–10", "15–18"], "lit": [0, 1], "pointers": {}, "kicker": "Sorted: 1–3 and 2–6 overlap" } }
+    },
+    {
+      "title": "Walk along once and stretch",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Hold the first strip, 1–3. The next starts at 2, before 3, so stretch the held strip to end at 6.",
+        "The next starts at 8, after 6. That is a gap, so put the held strip down and pick up 8–10. Then 15–18 is new too.",
+        "One walk, and the busy times are 1–6, 8–10 and 15–18."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–6", "8–10", "15–18"], "lit": [0], "pointers": {}, "kicker": "Merged" } }
+    },
+    {
+      "title": "The real names: sort, then sweep",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each strip is an interval (s, e). Sorting by start, O(n log n), is the line-up; the single walk is a sweep, O(n), so the whole job is O(n log n).",
+        "The reason one sweep is enough: after sorting, if an interval overlaps any earlier merged block, it overlaps the last one, because every earlier block ends before the last one starts."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["next", "last", "s≤end?", "out"], ["2–6", "1–3", "yes", "1–6"], ["8–10", "1–6", "no", "+8–10"], ["15–18", "8–10", "no", "+15–18"]], "lit": [[1, 2], [1, 3]], "kicker": "The sweep, step by step" } },
+      "code": { "lines": ["merge(intervals):", "  sort by start", "  out = [first]", "  for (s, e) in the rest:", "    if s ≤ out.last.end: out.last.end = max(out.last.end, e)", "    else: out.append((s, e))", "  return out"], "lit": [2, 4, 5, 6] }
+    },
+    {
+      "title": "Why max, and what touching means",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "One interval can sit inside another: 1–10 then 2–3. Setting the end to 3 would lose hours 4 to 10, so the sweep keeps max(last end, e).",
+        "With s ≤ end, intervals that only touch, like 1–3 and 3–5, merge into 1–5. If a meeting ending at 3 frees the room for one starting at 3, use s < end instead."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–10", "2–3"], "lit": [0], "pointers": {}, "kicker": "max(10, 3) = 10" } },
+      "callout": { "kicker": "THE CATCH", "text": "Decide whether your intervals are closed [s, e] or half-open [s, e) before writing the comparison. The two choices differ only when one ends exactly where the next starts." }
+    },
+    {
+      "title": "Sweeping starts and ends: how many rooms",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "To find how many rooms a day of meetings needs, break each interval into two events: a start (+1) and an end (−1). Sort the events by time and sweep, keeping a running count; the highest count is the answer.",
+        "For half-open meetings, process an end before a start at the same time. The same sort-then-sweep idea runs calendars and room booking, merging genome ranges and merging IP address ranges."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1–4", "2–5", "3–6", "5–7"], "lit": [0, 1, 2], "pointers": {}, "kicker": "Meetings: 3 at once at time 3" } },
+      "code": { "lines": ["rooms(meetings):", "  events = [(s, +1) and (e, −1) for each]", "  sort events by time, ends first on ties", "  now = best = 0", "  for (t, d) in events:", "    now += d; best = max(best, now)", "  return best"], "lit": [2, 3, 6] }
+    },
+    {
+      "title": "The rooms trace in numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Meetings 1–4, 2–5, 3–6 and 5–7 give eight events. Sweep them in time order and add each +1 or −1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["t", "1", "2", "3", "4", "5", "6", "7"], ["event", "+1", "+1", "+1", "−1", "−1+1", "−1", "−1"], ["rooms", "1", "2", "3", "2", "2", "1", "0"]], "lit": [[2, 3]], "kicker": "Peak: 3 rooms" } },
+      "math": { "lines": ["t = 1: 0 + 1 = 1", "t = 2: 1 + 1 = 2", "t = 3: 2 + 1 = 3 ← the peak", "t = 4: 3 − 1 = 2", "t = 5: end first 2 − 1 = 1, then start 1 + 1 = 2", "t = 6: 2 − 1 = 1; t = 7: 1 − 1 = 0", "rooms needed = 3"] }
+    },
+    {
+      "title": "Free time, added up",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Once merged, busy and free time are simple sums: each block's length is e − s, and each gap is the next start minus the last end."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1–6", "value": 5 }, { "label": "gap 6–8", "value": 2 }, { "label": "8–10", "value": 2 }, { "label": "gap 10–15", "value": 5 }, { "label": "15–18", "value": 3 }], "lit": ["gap 10–15"], "kicker": "Hours, from 1 to 18" } },
+      "math": { "lines": ["busy: (6 − 1) + (10 − 8) + (18 − 15) = 5 + 2 + 3 = 10 hours", "free gaps: (8 − 6) + (15 − 10) = 2 + 5 = 7 hours", "check: 10 + 7 = 17 = 18 − 1 ✓", "longest free gap: 10 to 15, 5 hours"] }
+    },
+    {
+      "title": "Sort and sweep against every pair",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Comparing every pair of n intervals costs n × (n − 1) ÷ 2 checks. Sorting costs about n log₂ n comparisons, and the sweep adds n more."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "every pair", "value": 499999500000 }, { "label": "sort + sweep", "value": 21000000 }], "lit": ["sort + sweep"], "kicker": "Checks for n = 1,000,000" } },
+      "math": { "lines": ["n = 1,000,000; log₂ 1,000,000 ≈ 19.93 ≈ 20", "sort ≈ 1,000,000 × 20 = 20,000,000; sweep = 1,000,000", "sort + sweep ≈ 21,000,000", "every pair = 1,000,000 × 999,999 ÷ 2 = 499,999,500,000", "499,999,500,000 ÷ 21,000,000 ≈ 23,810 × fewer"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Busy blocks are paper strips, and intervals (s, e) in the real words. Sorting them by start, O(n log n), lines them up so that any overlap is with the block just before, and one O(n) sweep stretches or starts a block. Splitting intervals into +1 starts and −1 ends and sweeping the same way counts how many rooms are needed at once.",
+        "Next: the sweep made the simple choice at each step and never looked back. Making the best step now is the idea of greedy algorithms."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "raw", "label": "jumbled intervals", "col": 0, "row": 1 }, { "id": "sort", "label": "sort by start", "col": 1, "row": 0 }, { "id": "sweep", "label": "one sweep", "col": 3, "row": 0 }, { "id": "rooms", "label": "+1 / −1 events", "col": 2, "row": 2 }, { "id": "next", "label": "next: greedy", "col": 4, "row": 1 }], "edges": [["raw", "sort", "O(n log n)"], ["sort", "sweep", "O(n)"], ["raw", "rooms"], ["sweep", "next"], ["rooms", "next"]], "lit": ["next"], "kicker": "Sort, then sweep" } }
+    }
+  ]
+}

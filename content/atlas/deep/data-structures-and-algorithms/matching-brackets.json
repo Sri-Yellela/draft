@@ -1,0 +1,112 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "matching-brackets",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/strings-are-arrays-of-characters"],
+  "steps": [
+    {
+      "title": "Boxes inside boxes",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a pile where only the top is in reach. Now picture a big box, holding a smaller box, holding a tiny box.",
+        "To pack them away neatly you must shut the tiny box first, then the smaller one, then the big one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["{", "[", "(", ")", "]", "}"], "lit": [2, 3], "pointers": {}, "kicker": "{[()]}: the innermost pair shuts first" } }
+    },
+    {
+      "title": "Brackets are lids",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "In writing and in code, an opening bracket opens a box and a closing bracket shuts it. There are three shapes: round ( ), square [ ] and curly { }.",
+        "A lid only fits its own shape. A round lid cannot shut a square box."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["opens", "shuts"], ["(", ")"], ["[", "]"], ["{", "}"]], "lit": [[1, 0], [1, 1]], "kicker": "Each opener has one closer" } }
+    },
+    {
+      "title": "Keep the open boxes on a pile",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Read the line one mark at a time. Each time a box opens, put a card for it on a pile.",
+        "The card on top is the box opened most recently. It is the only box that is allowed to shut next."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["{", "[", "("], "lit": [2], "kicker": "{ [ ( on the pile" } }
+    },
+    {
+      "title": "Three ways to fail",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "When a lid arrives, take the top card off. If its shape matches, good. If not, the line is wrong.",
+        "It is also wrong if a lid arrives and the pile is empty. And it is wrong if cards are left on the pile at the end."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["(", "[", ")", "]"], "lit": [2], "pointers": {}, "kicker": "([)]: ) meets [ on top, so it fails" } }
+    },
+    {
+      "title": "The algorithm with a stack",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The pile of cards is a stack. Push every opener; at every closer, pop and compare. A mismatch, or a closer with an empty stack, fails at once.",
+        "'{[()]}' is balanced, while '([)]' is not: the brackets cross. A code editor runs this check as you type, to highlight a bracket with no partner."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["{", "[", "("], "lit": [2], "kicker": "{ [ ( pushed" } },
+      "code": { "lines": ["balanced(s):", "  pile = []", "  for ch in s:", "    if ch is an opener: pile.push(ch)", "    elif not pile or pile.pop() ≠ opener(ch): return false", "  return pile is empty"], "lit": [3, 4] }
+    },
+    {
+      "title": "Tracing {[()]}",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "')' pops '(': a match. ']' pops '[', and '}' pops '{'. The stack is empty at the end, so the string is balanced.",
+        "Leftovers fail too: '(()' ends with '(' still on the stack. A single counter could check one bracket shape, but with several shapes you need to remember the order, and that takes a stack."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["read", "do", "stack"], ["{", "push", "{"], ["[", "push", "{ ["], ["(", "push", "{ [ ("], [")", "pop (", "{ ["], ["]", "pop [", "{"], ["}", "pop {", "empty"]], "lit": [[6, 2]], "kicker": "Empty at the end: balanced" } },
+      "code": { "lines": ["balanced(s):", "  pile = []", "  for ch in s:", "    if ch is an opener: pile.push(ch)", "    elif not pile or pile.pop() ≠ opener(ch): return false", "  return pile is empty"], "lit": [5, 6] }
+    },
+    {
+      "title": "Parsers and Dyck languages",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every compiler, linter and JSON or XML reader does this check. In XML the tags are the brackets: <b> must be shut by </b>, not by </i>.",
+        "In the theory of languages, the set of well-nested bracket strings is called a Dyck language, after the mathematician Walther von Dyck. It is context-free, and a machine with one stack can recognise it; a machine with no stack and finite memory cannot."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "src", "label": "source text", "col": 0, "row": 1 }, { "id": "chk", "label": "stack check", "col": 2, "row": 1 }, { "id": "ok", "label": "balanced: parse on", "col": 4, "row": 0 }, { "id": "bad", "label": "error: line, column", "col": 4, "row": 2 }], "edges": [["src", "chk"], ["chk", "ok", "empty"], ["chk", "bad", "mismatch"]], "lit": ["chk"], "kicker": "One stack checks the nesting" } }
+    },
+    {
+      "title": "Cost of the check",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each character is read once, and each is pushed or popped at most once, so a string of n characters takes O(n) time.",
+        "The stack holds at most the deepest nesting, which is at most n ÷ 2 for a string that can still balance, so the space is O(n) in the worst case."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "chars read", "value": 6 }, { "label": "pushes", "value": 3 }, { "label": "pops", "value": 3 }, { "label": "max depth", "value": 3 }], "lit": ["max depth"], "kicker": "{[()]}: n = 6" } },
+      "math": { "lines": ["s = {[()]}, n = 6 characters", "pushes = 3 (the openers), pops = 3 (the closers)", "stack operations = 3 + 3 = 6 = n → O(n) time", "max depth = 3 = n ÷ 2 → O(n) space", "a 10,000-character file: at most 10,000 stack operations"] }
+    },
+    {
+      "title": "How many balanced strings are there?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With one shape and n pairs, the number of balanced strings is the Catalan number Cₙ = (2n)! ÷ ((n + 1)! × n!).",
+        "For 3 pairs that is 5 strings: ((())), (()()), (())(), ()(()) and ()()(). Of all 64 strings of six round brackets, only 5 are balanced."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 1", "value": 1 }, { "label": "n = 2", "value": 2 }, { "label": "n = 3", "value": 5 }, { "label": "n = 4", "value": 14 }], "lit": ["n = 3"], "kicker": "Catalan numbers: 1, 2, 5, 14" } },
+      "math": { "lines": ["Cₙ = (2n)! ÷ ((n + 1)! × n!)", "n = 3: 6! = 720, 4! = 24, 3! = 6", "C₃ = 720 ÷ (24 × 6) = 720 ÷ 144 = 5", "strings of 6 round brackets = 2⁶ = 64", "balanced share = 5 ÷ 64 ≈ 7.8 %"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Brackets are boxes inside boxes: the most recently opened box must shut first. Keep each opener on a stack, pop and compare at each closer, and require an empty stack at the end. It is one O(n) pass, it is how parsers check nesting, and the strings it accepts form the Dyck language.",
+        "Next you will meet the stack's opposite, a line where the first to arrive is the first served: first in, first out, the queue."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": [], "lit": [], "kicker": "Empty: balanced. Next: the queue" } }
+    }
+  ]
+}

@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "counting-sort",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/counting-with-a-table", "data-structures-and-algorithms/prefix-sums"],
+  "steps": [
+    {
+      "title": "Exam marks out of 10",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to keep a tally of how many times each thing appears. Now a tally will sort a pile for us.",
+        "A teacher has a pile of test marks, and every mark is a whole number from 0 to 10. Here are seven of them: 3, 7, 3, 0, 10, 7, 7."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 7, 3, 0, 10, 7, 7], "lit": [], "pointers": {}, "kicker": "Marks, each 0 to 10" } }
+    },
+    {
+      "title": "Eleven boxes in a row",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "There are only eleven possible marks. So put eleven empty boxes in a row, labelled 0, 1, 2, all the way to 10.",
+        "Nobody needs to compare two papers. Each paper simply goes into the box with its own number on it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], ["", "", "", "", "", "", "", "", "", "", ""]], "lit": [], "kicker": "One box for every possible mark" } }
+    },
+    {
+      "title": "Drop each paper in its box",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Walk through the pile once. 3 goes in box 3, 7 in box 7, the next 3 in box 3 again, and so on.",
+        "At the end, count the papers in each box: one 0, two 3s, three 7s and one 10."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], ["1", "0", "0", "2", "0", "0", "0", "3", "0", "0", "1"]], "lit": [[1, 0], [1, 3], [1, 7], [1, 10]], "kicker": "The tally: 1, 2, 3 and 1" } }
+    },
+    {
+      "title": "Empty the boxes from left to right",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now empty the boxes in order, starting at box 0. Write each mark as many times as its box was counted.",
+        "That gives 0, 3, 3, 7, 7, 7, 10. The pile is sorted, and not one paper was compared with another."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 3, 3, 7, 7, 7, 10], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Sorted without a single comparison" } }
+    },
+    {
+      "title": "Too many boxes",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "This only works when there are few possible values. Marks out of 10 need eleven boxes, which is easy.",
+        "Sorting people's phone numbers would need billions of boxes, mostly empty. Then the boxes cost far more than the sorting saves."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "marks 0–10", "value": 11 }, { "label": "bytes 0–255", "value": 256 }, { "label": "ages 0–120", "value": 121 }], "lit": ["marks 0–10"], "kicker": "Boxes needed = number of possible values" } }
+    },
+    {
+      "title": "The real names: counting sort and its count array",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is counting sort. The boxes are a count array with one slot per possible key, from 0 to maxValue. The number of possible keys is called the range, written k.",
+        "It is not a comparison sort: it uses each key as an array index. So the Ω(n log n) bound from 'Why sorting helps' does not apply, and it runs in O(n + k) time with O(k) extra space."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 0, 0, 2, 0, 0, 0, 3, 0, 0, 1], "lit": [0, 3, 7, 10], "pointers": {}, "kicker": "count[0 … 10]" } },
+      "code": { "lines": ["countingSort(xs, maxValue):", "  count = [0] × (maxValue + 1)", "  for x in xs: count[x] += 1", "  for v in 0 .. maxValue: output v, count[v] times"], "lit": [2, 3] }
+    },
+    {
+      "title": "Running totals make it stable",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Writing values straight out works for bare numbers. To sort whole records by a key (papers carrying names), turn the counts into running totals, a prefix sum: total[v] is how many keys are ≤ v.",
+        "Then walk the input from the end and place each record at position total[key] − 1, decreasing that total as you go. Equal keys keep their original order, so this version is stable."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 1, 3, 3, 3, 3, 6, 6, 6, 7], "lit": [3, 6, 7], "pointers": {}, "kicker": "total[v] = how many marks are ≤ v" } },
+      "code": { "lines": ["for v in 1 .. maxValue: count[v] += count[v − 1]", "for x in xs, from the end:", "  count[key(x)] −= 1", "  out[count[key(x)]] = x"], "lit": [1] }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Counting sort suits small-range keys: ages, grades, bytes (256 values), letters. Its count array is also a histogram, and its running totals answer 'how many are below x' in one lookup.",
+        "It is the inner step of radix sort, which sorts big numbers one digit or one byte at a time with a stable counting sort per pass. Harold Seward described both in 1954."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 3, 3, 7, 7, 7, 10], "lit": [3, 4, 5], "pointers": {}, "kicker": "Below 7: total[6] = 3 marks" } },
+      "code": { "lines": ["countingSort(xs, maxValue):", "  count = [0] × (maxValue + 1)", "  for x in xs: count[x] += 1", "  for v in 0 .. maxValue: output v, count[v] times"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "n + k versus n log n",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Counting sort makes one pass over the n items and one pass over the k boxes, so it costs about n + k steps.",
+        "For a school's 10,000 marks out of 10, that is about thirteen times less work than the best comparison sort can manage."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "counting n + k", "value": 10011 }, { "label": "compare n log₂ n", "value": 132877 }], "lit": ["counting n + k"], "kicker": "10,000 marks, 11 possible values" } },
+      "math": { "lines": ["counting sort: n + k steps", "n = 10,000, k = 11: 10,000 + 11 = 10,011", "comparison sort: n log₂ n, log₂ 10,000 ≈ 13.29", "10,000 × 13.29 ≈ 132,900", "132,900 ÷ 10,011 ≈ 13 times fewer steps"] }
+    },
+    {
+      "title": "When the range is too big",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "The count array needs one slot per possible key. For any 32-bit number, k is 2³², and at 4 bytes a slot the array alone is 16 GiB.",
+        "Radix sort dodges that: four passes of counting sort on one byte each, with only 256 boxes per pass."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["plan", "boxes", "passes"], ["direct", "4.3e9", "1"], ["radix", "256", "4"]], "lit": [[2, 1], [2, 2]], "kicker": "One huge count array versus four small ones" } },
+      "math": { "lines": ["k = 2³² = 4,294,967,296 possible 32-bit keys", "4,294,967,296 slots × 4 bytes = 17,179,869,184 bytes = 16 GiB", "radix: 32 bits ÷ 8 bits per pass = 4 passes, k = 2⁸ = 256", "n = 1,000,000: 4 × (1,000,000 + 256) = 4,001,024 steps", "comparison sort: 1,000,000 × 20 ≈ 20,000,000 steps"] },
+      "callout": { "kicker": "THE CATCH", "text": "Counting sort is O(n + k), and k is the part people forget. It wins only when k is not much bigger than n." }
+    },
+    {
+      "title": "Count, then write out",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Counting sort is the row of numbered boxes: drop each mark in its own box, count the boxes, then empty them from 0 upward. That count array turns keys into indexes, so it never compares and runs in O(n + k), beating the comparison bound when the range k is small. Running totals (a prefix sum) make it stable, and stable counting passes are the heart of radix sort.",
+        "Once a list is sorted, by any of these sorts, finding something in it becomes fast. Next: binary search, which halves a sorted range on every look."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 3, 3, 7, 7, 7, 10], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "O(n + k), no comparisons" } },
+      "code": { "lines": ["countingSort(xs, maxValue):", "  count = [0] × (maxValue + 1)", "  for x in xs: count[x] += 1", "  for v in 0 .. maxValue: output v, count[v] times"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

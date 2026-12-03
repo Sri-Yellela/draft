@@ -1,0 +1,129 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "h1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s8"],
+  "steps": [
+    {
+      "title": "Lost on a hill in the fog",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know an arrow is a list of how far to go in each direction. Now we use arrows to find our way downhill.",
+        "Imagine standing on a hillside in thick fog. You want the lowest point of the valley, but you cannot see it.",
+        "Teaching a computer works the same way. Its mistakes are the height, and it wants to get as low as it can."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": 9 }, { "label": "x=1", "value": 4 }, { "label": "x=2", "value": 1 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 1 }, { "label": "x=5", "value": 4 }], "lit": ["x=3"], "kicker": "A valley of mistakes: the bottom is at 3" } }
+    },
+    {
+      "title": "Feel the ground under your feet",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You cannot see far, but you can feel the slope right where you stand. Take one tiny step and notice how much lower you got.",
+        "Steep ground changes a lot for a tiny step. Flat ground hardly changes at all.",
+        "It is like a car's speed: how many metres it moves for each second that passes."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": 9 }, { "label": "x=1", "value": 4 }, { "label": "x=2", "value": 1 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 1 }, { "label": "x=5", "value": 4 }], "lit": ["x=0", "x=1"], "kicker": "Steep here: 5 lower in one step" } }
+    },
+    {
+      "title": "Step the way that goes down",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If the ground tilts down to your right, step right. If it tilts down to your left, step left.",
+        "Keep feeling and stepping. The ground gets flatter as you get near the bottom.",
+        "When the ground is perfectly flat, you have arrived. You stop stepping."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["x = 0", "x = 1.2", "x = 1.92", "x = 2.35", "… x = 3"], "lit": [4], "kicker": "Small steps downhill, slowing near the flat bottom" } }
+    },
+    {
+      "title": "Gears in a row",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Picture three gears in a row. Turn the first once, and the second turns 3 times.",
+        "Each turn of the second makes the third turn 2 times. So one turn of the first makes the third turn 3 × 2 = 6 times.",
+        "Along a chain, you just multiply the turns at each link."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g1", "label": "gear 1: 1 turn", "col": 0, "row": 1 }, { "id": "g2", "label": "gear 2: 3 turns", "col": 2, "row": 1 }, { "id": "g3", "label": "gear 3: 6 turns", "col": 4, "row": 1 }], "edges": [["g1", "g2", "× 3"], ["g2", "g3", "× 2"]], "lit": ["g3", "g1>g2", "g2>g3"], "kicker": "Multiply along the chain: 3 × 2 = 6" } }
+    },
+    {
+      "title": "Giant leaps miss the bottom",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Take huge leaps and you jump right over the bottom to the other side. Then you jump back again, over and over.",
+        "And your feet only feel the ground right here. A small dip can feel like the bottom even when a deeper valley is nearby."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": 9 }, { "label": "x=1", "value": 4 }, { "label": "x=2", "value": 1 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 1 }, { "label": "x=5", "value": 4 }], "lit": ["x=0", "x=5"], "kicker": "Leaps too big: bouncing across the valley" } }
+    },
+    {
+      "title": "The real names: error and derivative",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The height is the error, or loss: training a model means finding settings that make an error score as small as possible. Our valley is f(x) = (x − 3)²: at x = 0 it is 9, at x = 2 it is 1, and its bottom is 0 at x = 3.",
+        "The slope you feel is the derivative: how fast something changes as its input changes. Isaac Newton and Gottfried Leibniz each invented calculus in the late 1600s. For f(x) = (x − 3)² the derivative is f′(x) = 2(x − 3): at x = 0 the slope is −6 (downhill to the right), at x = 5 it is +4, and at the bottom it is 0."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": -6 }, { "label": "x=1", "value": -4 }, { "label": "x=2", "value": -2 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 2 }, { "label": "x=5", "value": 4 }], "lit": ["x=3"], "kicker": "Slope 2(x − 3): zero at the bottom" } },
+      "code": { "lines": ["1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h", "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)", "3. gradient: the list of slopes, one per input", "4. repeat: x = x − rate · gradient", "5. stop when the slope is near zero"], "lit": [1] }
+    },
+    {
+      "title": "Chain rule, gradient and gradient descent",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The gears are the chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x), the local slopes multiplied. A neural network is a long chain of such steps, and backpropagation, made famous by Rumelhart, Hinton and Williams in 1986, is the chain rule run backwards from the error, multiplying the local slopes and reusing them for every weight.",
+        "With many inputs, the gradient is the list of slopes, one per input, and together they form a vector pointing in the steepest uphill direction. Gradient descent steps against it: x = x − rate · gradient. Augustin-Louis Cauchy described the method in 1847. The rate, called the learning rate, sets the step size."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "x", "col": 0, "row": 1 }, { "id": "u", "label": "u = 3x + 1", "col": 2, "row": 1 }, { "id": "y", "label": "y = u²", "col": 4, "row": 1 }], "edges": [["x", "u", "slope 3"], ["u", "y", "slope 2u"]], "lit": ["x>u", "u>y"], "kicker": "dy/dx = 2u · 3" } },
+      "code": { "lines": ["1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h", "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)", "3. gradient: the list of slopes, one per input", "4. repeat: x = x − rate · gradient", "5. stop when the slope is near zero"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "Measuring a slope with a tiny step",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The derivative is the change in height divided by a tiny step h. Try it on f(x) = (x − 3)² at x = 0 with h = 0.01.",
+        "The answer comes out at −5.99, and as h shrinks it closes in on the exact slope 2(0 − 3) = −6."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "h = 1", "value": -5 }, { "label": "h = 0.1", "value": -5.9 }, { "label": "h = 0.01", "value": -5.99 }, { "label": "exact", "value": -6 }], "lit": ["exact"], "kicker": "Smaller steps close in on −6" } },
+      "math": { "lines": ["slope ≈ (f(x + h) − f(x)) ÷ h", "f(0) = (0 − 3)² = 9", "f(0.01) = (−2.99)² = 8.9401", "(8.9401 − 9) ÷ 0.01 = −0.0599 ÷ 0.01 = −5.99", "h = 1: (f(1) − f(0)) ÷ 1 = 4 − 9 = −5", "exact: f′(0) = 2(0 − 3) = −6"] }
+    },
+    {
+      "title": "The chain rule with numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take y = (3x + 1)² and call the inside u = 3x + 1. At x = 1, u = 4, so the slopes are 3 and 2u = 8.",
+        "Multiply them like gears: 8 × 3 = 24. A tiny step confirms it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "x = 1", "col": 0, "row": 1 }, { "id": "u", "label": "u = 4", "col": 2, "row": 1 }, { "id": "y", "label": "y = 16", "col": 4, "row": 1 }], "edges": [["x", "u", "× 3"], ["u", "y", "× 8"]], "lit": ["y"], "kicker": "dy/dx = 8 × 3 = 24" } },
+      "math": { "lines": ["u = 3x + 1 → du/dx = 3;  y = u² → dy/du = 2u", "at x = 1: u = 4, y = 16, dy/du = 8", "dy/dx = dy/du · du/dx = 8 × 3 = 24", "check, x = 1.01: u = 4.03, y = 4.03² = 16.2409", "(16.2409 − 16) ÷ 0.01 = 24.09 ≈ 24 ✓"] }
+    },
+    {
+      "title": "Walking down a bowl, and overshooting",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "For f(a, b) = a² + b² at (3, 4) the gradient is (2a, 2b) = (6, 8). Stepping against it with rate 0.1 moves to (2.4, 3.2), and the error drops from 25 to 16.",
+        "Each step here shrinks the point to 0.8 of itself, so the error falls to 0.64 of itself. But on (x − 3)² from x = 0, a rate of 1.0 jumps to x = 6, then back to 0, forever."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 25 }, { "label": "step 1", "value": 16 }, { "label": "step 2", "value": 10.24 }, { "label": "step 3", "value": 6.55 }], "lit": ["step 1"], "kicker": "Error after each step against the gradient" } },
+      "math": { "lines": ["start (3, 4): error 3² + 4² = 9 + 16 = 25, gradient (6, 8)", "step 1: (3 − 0.6, 4 − 0.8) = (2.4, 3.2) → 5.76 + 10.24 = 16", "step 2: (1.92, 2.56) → 3.6864 + 6.5536 = 10.24", "step 3: (1.536, 2.048) → 2.3593 + 4.1943 ≈ 6.55", "rate 1.0 on (x − 3)²: x = 0 − 1.0 × (−6) = 6", "then x = 6 − 1.0 × (+6) = 0: bouncing forever"] },
+      "callout": { "kicker": "THE CATCH", "text": "Gradient descent needs a sensible step size, and it finds a low point, not always the lowest one." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The foggy hill is the error, and the slope under your feet is the derivative, a rate of change. Gears in a row are the chain rule, and backpropagation is that rule run backwards through a network. With many settings the slopes form the gradient, a vector pointing uphill, so training steps against it a little at a time, with a sensible learning rate, until the slope is near zero.",
+        "Next comes probability and statistics: how a model reasons when it is not sure, and how we tell whether its predictions are any good."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "derivative: slope", "col": 0, "row": 0 }, { "id": "c", "label": "chain rule: multiply", "col": 0, "row": 2 }, { "id": "g", "label": "gradient: uphill", "col": 2, "row": 1 }, { "id": "gd", "label": "step against it", "col": 3, "row": 3 }, { "id": "next", "label": "next: probability", "col": 4, "row": 1 }], "edges": [["d", "g"], ["c", "g"], ["g", "gd"], ["gd", "next"]], "lit": ["next"], "kicker": "The bottom: slope zero" } },
+      "code": { "lines": ["1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h", "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)", "3. gradient: the list of slopes, one per input", "4. repeat: x = x − rate · gradient", "5. stop when the slope is near zero"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

@@ -1,0 +1,113 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "level-by-level",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/first-in-first-out", "data-structures-and-algorithms/depth-first-walks"],
+  "steps": [
+    {
+      "title": "A family photo, row by row",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already walked a tree down one branch at a time. Now try a different way: across.",
+        "Think of a big family photo. Grandparents stand in the back row, their children in front, and the grandchildren in the front row."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["A", "B", "C", "D", "E", "F", "G"], "lit": [0], "kicker": "Row 0: just the top" } }
+    },
+    {
+      "title": "Name one whole row first",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "To name everyone, you finish one row before you start the next. First A, the top.",
+        "Then A's children, B and C. Nobody from the front row is named until this row is done."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["A", "B", "C", "D", "E", "F", "G"], "lit": [1, 2], "kicker": "Row 1: B and C" } }
+    },
+    {
+      "title": "A waiting line keeps the order",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Use a waiting line, like the line at a shop. New people join at the back, and you serve from the front.",
+        "Serve A, and send A's children B and C to the back. Now the line is B, C."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["B", "C"], "lit": [0, 1], "kicker": "After serving A" } }
+    },
+    {
+      "title": "Children join behind",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Serve B, and its children D and E join the back. The line is C, D, E.",
+        "C is still ahead of D and E. So the whole of row 1 is served before row 2 begins."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["C", "D", "E"], "lit": [0], "kicker": "C is still first in line" } }
+    },
+    {
+      "title": "Until the line is empty",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Serve C, and F and G join: the line is D, E, F, G. That is the whole front row.",
+        "They have no children, so serving them adds nobody. When the line is empty, everyone has been named."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["A", "B", "C", "D", "E", "F", "G"], "lit": [3, 4, 5, 6], "kicker": "Row 2: D, E, F, G" } }
+    },
+    {
+      "title": "Breadth-first search",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is breadth-first search, BFS, also called a level-order traversal. The rows are levels: every node at depth d is visited before any node at depth d + 1.",
+        "The waiting line is a queue, first in first out. A depth-first walk uses a stack, so it dives; swapping the stack for a queue is what makes the walk spread out level by level."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["A", "B", "C", "D", "E", "F", "G"], "lit": [0, 1, 2, 3, 4, 5, 6], "kicker": "A | B C | D E F G" } },
+      "code": { "lines": ["levels(root):", "  q = [root]", "  while q:", "    row = all of q; q = their children", "    output(row)"], "lit": [1, 2, 3, 4, 5] }
+    },
+    {
+      "title": "Why the shallowest comes first",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Because levels come out in order, BFS meets the shallowest match first. That gives the minimum depth of a tree, the nearest match, a right-side view (the last node of each level), or how many hops a broadcast needs.",
+        "Edward F. Moore published breadth-first search in 1959 to find the shortest path through a maze."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["A", "B", "C", "D", "E", "F", "G"], "lit": [0, 2, 6], "kicker": "Right-side view: A, C, G" } },
+      "code": { "lines": ["levels(root):", "  q = [root]", "  while q:", "    row = all of q; q = their children", "    output(row)"], "lit": [4, 5] }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each node joins the queue once and leaves once, so BFS on n nodes is O(n) time.",
+        "In a full binary tree, level d holds 2ᵈ nodes."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "level 0", "value": 1 }, { "label": "level 1", "value": 2 }, { "label": "level 2", "value": 4 }], "lit": ["level 2"], "kicker": "Each level doubles" } },
+      "math": { "lines": ["level 0: 2⁰ = 1 (A)", "level 1: 2¹ = 2 (B, C)", "level 2: 2² = 4 (D, E, F, G)", "total: 1 + 2 + 4 = 7 = 2³ − 1", "queue moves: 7 joins + 7 leaves = 14"] }
+    },
+    {
+      "title": "Queue width versus stack depth",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The queue can hold a whole level at once. In a full tree, the bottom level is about half of all the nodes.",
+        "A depth-first walk's stack only holds one path, about the height. For wide trees, BFS costs far more memory."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "BFS queue", "value": 524288 }, { "label": "DFS stack", "value": 20 }], "lit": ["DFS stack"], "kicker": "A full tree of 1,048,575 nodes" } },
+      "math": { "lines": ["full tree with 20 levels (0 to 19): 2²⁰ − 1 = 1,048,575 nodes", "bottom level: 2¹⁹ = 524,288 nodes in the queue at once", "524,288 ÷ 1,048,575 ≈ 0.5, about half", "DFS stack: at most 20 nodes, one per level"] }
+    },
+    {
+      "title": "The photo, put back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Level-by-level is the family photo named row by row: breadth-first search uses a queue so every node at depth d comes out before any at depth d + 1. It costs O(n) time, finds the shallowest node first, and can hold a whole level in memory at once.",
+        "Counting those levels is exactly the next question: how deep is a tree?"
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["A", "B", "C", "D", "E", "F", "G"], "lit": [0, 1, 2, 3, 4, 5, 6], "kicker": "Every level, left to right" } },
+      "code": { "lines": ["levels(root):", "  q = [root]", "  while q:", "    row = all of q; q = their children", "    output(row)"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

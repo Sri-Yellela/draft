@@ -1,0 +1,135 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "climbing-one-or-two-at-a-time",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/remember-smaller-answers", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "steps": [
+    {
+      "title": "A staircase with a choice",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a big question can lean on smaller answers you wrote down earlier. Here is a puzzle that does exactly that.",
+        "A staircase has 5 steps. Each move, you either take one small step or jump up two. How many different ways can you reach the top?"
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["ground", "step 1", "step 2", "step 3", "step 4", "step 5"], "lit": [0, 5], "kicker": "From the ground to step 5, one or two at a time" } }
+    },
+    {
+      "title": "Count the tiny staircases by hand",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Start very small. To reach step 1 there is only one way: one small step.",
+        "To reach step 2 there are two ways: small, small, or one jump. To reach step 3 there are three ways: 1+1+1, 1+2 and 2+1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["top", "ways", "moves"], ["1", "1", "1"], ["2", "2", "1+1"], ["2", "", "2"], ["3", "3", "1+1+1"], ["3", "", "1+2"], ["3", "", "2+1"]], "lit": [[4, 1]], "kicker": "Step 3 can be reached three ways" } }
+    },
+    {
+      "title": "Look at the very last move",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Every climb to step 3 ends with one last move. Either it was a small step from step 2, or it was a jump from step 1.",
+        "So the ways to step 3 are the ways to step 2 plus the ways to step 1. That is 2 + 1 = 3, without listing anything."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "step 1: 1 way", "col": 0, "row": 2 }, { "id": "s2", "label": "step 2: 2 ways", "col": 2, "row": 1 }, { "id": "s3", "label": "step 3: 3 ways", "col": 4, "row": 0 }], "edges": [["s2", "s3", "small step"], ["s1", "s3", "jump"]], "lit": ["s3"], "kicker": "Ways in = ways from below added" } }
+    },
+    {
+      "title": "Sticky notes up the stairs",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Put a sticky note on each step with its number of ways. The ground gets 1, because standing still is one way to be there.",
+        "Each new note is the two notes below it added: 1, 1, 2, 3, 5, 8. So there are 8 ways to climb five steps."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 5, 8], "lit": [3, 4, 5], "kicker": "ways[5] = 5 + 3 = 8" } }
+    },
+    {
+      "title": "Only two notes are needed",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Look closely: each new note only reads the two notes just below it. Older notes are never read again.",
+        "So you can hold just two numbers, one in each hand. Add them, drop the older one, and step up."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 5, 8], "lit": [4, 5], "kicker": "Keep the last two, forget the rest" } },
+      "callout": { "kicker": "THE CATCH", "text": "Counting each staircase from scratch repeats the same small counts again and again. Writing each answer down once is what makes it fast." }
+    },
+    {
+      "title": "The real name: dynamic programming",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Solving a problem by writing down answers to smaller versions and reusing them is dynamic programming. Richard Bellman named it in the 1950s.",
+        "Each sticky note is a subproblem, ways(i). The last-move rule is the recurrence, ways(n) = ways(n − 1) + ways(n − 2). The ground and step 1 are the base cases, both 1."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, "?", "?", "?"], "lit": [0, 1, 2], "kicker": "ways[2] = ways[1] + ways[0] = 1 + 1" } },
+      "code": { "lines": ["ways(n):", "  a, b = 1, 1          # ways to stand on step 0 and 1", "  repeat n − 1 times: a, b = b, a + b", "  return b"], "lit": [2] }
+    },
+    {
+      "title": "The two hands in the code",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "In the code, a and b are the two hands: the ways to the step two below and the step one below. Each pass slides them up one step.",
+        "For n = 5 the loop runs 4 times. Filling answers from the bottom up like this is called tabulation; the two-variable version needs only O(1) memory."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["pass", "a", "b"], ["start", "1", "1"], ["1", "1", "2"], ["2", "2", "3"], ["3", "3", "5"], ["4", "5", "8"]], "lit": [[5, 2]], "kicker": "After 4 passes, b = 8" } },
+      "code": { "lines": ["ways(n):", "  a, b = 1, 1          # ways to stand on step 0 and 1", "  repeat n − 1 times: a, b = b, a + b", "  return b"], "lit": [3, 4] }
+    },
+    {
+      "title": "These are the Fibonacci numbers",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The numbers 1, 1, 2, 3, 5, 8, 13 are the Fibonacci numbers. Leonardo of Pisa, called Fibonacci, used them in his book Liber Abaci in 1202, counting pairs of rabbits.",
+        "With F(1) = F(2) = 1, the ways to climb n steps is F(n + 1). Five steps gives F(6) = 8. The same last-move thinking builds most dynamic-programming recurrences."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "F(2)", "value": 1 }, { "label": "F(3)", "value": 2 }, { "label": "F(4)", "value": 3 }, { "label": "F(5)", "value": 5 }, { "label": "F(6)", "value": 8 }, { "label": "F(7)", "value": 13 }], "lit": ["F(6)"], "kicker": "Five steps: F(6) = 8 ways" } }
+    },
+    {
+      "title": "Filling the table, line by line",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is every note for five steps, using ways(n) = ways(n − 1) + ways(n − 2) with ways(0) = ways(1) = 1.",
+        "Each line reads only the two lines above it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 5, 8], "lit": [5], "kicker": "ways[0 … 5]" } },
+      "math": { "lines": ["ways(0) = 1, ways(1) = 1", "ways(2) = 1 + 1 = 2", "ways(3) = 2 + 1 = 3", "ways(4) = 3 + 2 = 5", "ways(5) = 5 + 3 = 8", "additions used: n − 1 = 4"] }
+    },
+    {
+      "title": "What remembering saves",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Plain recursion with no notes calls ways(n − 1) and ways(n − 2), and each of those calls two more. The same small answers get recomputed many times.",
+        "Its number of calls is C(n) = C(n − 1) + C(n − 2) + 1, which works out to 2·F(n + 1) − 1. The table needs only n − 1 additions."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "calls, n = 5", "value": 15 }, { "label": "adds, n = 5", "value": 4 }], "lit": ["adds, n = 5"], "kicker": "15 calls without notes, 4 additions with them" } },
+      "math": { "lines": ["C(0) = C(1) = 1 call", "C(2) = 1 + 1 + 1 = 3", "C(3) = 3 + 1 + 1 = 5", "C(4) = 5 + 3 + 1 = 9", "C(5) = 9 + 5 + 1 = 15 = 2 × 8 − 1", "n = 30: ways = F(31) = 1,346,269", "plain recursion: 2 × 1,346,269 − 1 = 2,692,537 calls", "table: 30 − 1 = 29 additions"] }
+    },
+    {
+      "title": "How fast the ways grow",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each count is roughly 1.6 times the one before. The ratio settles on the golden ratio, φ = (1 + √5) ÷ 2 ≈ 1.618.",
+        "So the answer grows exponentially, while the work to find it with a table grows only in a straight line: O(n) time."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 ÷ 2", "value": 1.5 }, { "label": "5 ÷ 3", "value": 1.667 }, { "label": "8 ÷ 5", "value": 1.6 }, { "label": "13 ÷ 8", "value": 1.625 }, { "label": "21 ÷ 13", "value": 1.615 }], "lit": ["21 ÷ 13"], "kicker": "The ratio closes in on 1.618" } },
+      "math": { "lines": ["3 ÷ 2 = 1.5", "5 ÷ 3 ≈ 1.667", "8 ÷ 5 = 1.6", "13 ÷ 8 = 1.625", "21 ÷ 13 ≈ 1.615", "φ = (1 + 2.236) ÷ 2 ≈ 1.618"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "To count the ways up a staircase, look at the last move: a small step from one below or a jump from two below. Write each step's count on a sticky note, add the two notes below, and climb: 1, 1, 2, 3, 5, 8. That is dynamic programming: subproblems, a recurrence and base cases, filled bottom-up in O(n) time, and here the answers are the Fibonacci numbers.",
+        "Next, in 'Counting the ways', the same adding trick spreads from a line of stairs to a whole grid of city blocks."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 5, 8], "lit": [0, 1, 2, 3, 4, 5], "kicker": "Last move, add, climb" } },
+      "code": { "lines": ["ways(n):", "  a, b = 1, 1          # ways to stand on step 0 and 1", "  repeat n − 1 times: a, b = b, a + b", "  return b"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

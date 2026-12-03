@@ -1,0 +1,134 @@
+{
+  "course": "operational-excellence",
+  "lesson": "dashboards",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/alerts-that-matter", "operational-excellence/slos"],
+  "steps": [
+    {
+      "title": "The alarm rang. Now look.",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a good alarm rings only when people are hurt. The next question is simple: what is wrong, and where?",
+        "Think of a car. The driver sees speed, fuel and a few warning lights. One glance says whether the trip is going fine."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "alarm rings", "col": 0, "row": 1 }, { "id": "d", "label": "look at the screen", "col": 2, "row": 1 }, { "id": "q", "label": "what is wrong?", "col": 4, "row": 1 }], "edges": [["a", "d"], ["d", "q", "one glance"]], "lit": ["d"], "kicker": "After the alarm comes the look" } }
+    },
+    {
+      "title": "Forty dials and no answer",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now imagine a car with forty dials: engine heat, tyre air, seat warmth, radio volume and more. Something is wrong, but which dial matters?",
+        "More dials do not give more answers. Each dial should answer one question you would really ask."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["cpu", "mem", "gc", "threads", "disk", "…40"], "lit": [], "kicker": "Everything at once, no answer" } }
+    },
+    {
+      "title": "First ask: are the customers happy?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a sandwich shop. Three numbers tell you if customers are fine: how many come in, how many leave unhappy, and how long they wait.",
+        "Put those three at the top, where your eyes land first. If they look good, customers are fine, whatever else is happening."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["arriving 20/min", "unhappy 1", "wait 2 min"], "lit": [0, 1, 2], "kicker": "Top row: what customers feel" } }
+    },
+    {
+      "title": "Then ask: why?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If customers are waiting too long, look behind the counter. How busy is the cook? How long is the line of orders? Is any machine broken?",
+        "Those numbers go lower down. They do not tell you whether there is trouble; they help you find where it comes from."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "top", "label": "customers wait long", "col": 2, "row": 0 }, { "id": "cook", "label": "cook busy 95 %", "col": 0, "row": 2 }, { "id": "line", "label": "12 orders waiting", "col": 2, "row": 2 }, { "id": "mach", "label": "toaster broken", "col": 4, "row": 2 }], "edges": [["top", "cook", "why?"], ["top", "line", "why?"], ["top", "mach", "why?"]], "lit": ["cook", "line"], "kicker": "Below: the reasons" } }
+    },
+    {
+      "title": "The average hides the slow ones",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Ten children queue for lunch. Nine get their food in 1 minute, but one waits 30 minutes because their order was lost.",
+        "Add the waits and share them out: 39 minutes over 10 children is about 4 minutes each. That sounds fine, yet one child waited half an hour."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "most children", "value": 1 }, { "label": "average", "value": 3.9 }, { "label": "slowest child", "value": 30 }], "lit": ["slowest child"], "kicker": "Minutes waited for lunch" } }
+    },
+    {
+      "title": "Observability, and the RED method",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Observability is how well you can answer questions about a system from what it gives off: metrics (numbers over time), logs (records of events) and traces (one request followed across services). The word comes from control theory, where Rudolf Kálmán defined it in 1960.",
+        "The sandwich shop's top row is the RED method, named by Tom Wilkie: for every service, Rate (requests per second), Errors (the share that fail) and Duration (how long they take). Google's SRE book (2016) has a similar list, the four golden signals: latency, traffic, errors and saturation."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["rate 1.2k/s", "errors 0.4 %", "p99 280 ms"], "lit": [0, 1, 2], "kicker": "RED: what users feel" } },
+      "code": { "lines": ["for each service: Rate, Errors, Duration (RED)", "for each resource: Utilisation, Saturation, Errors (USE)", "top row: what users feel; below: why", "percentiles (p50, p99), never just averages"], "lit": [1, 3] }
+    },
+    {
+      "title": "The USE method, and one dashboard per question",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Behind the counter is the USE method, from Brendan Gregg (2012): for every resource, Utilisation (how busy it is), Saturation (how much work is queued) and Errors. The database's CPU, the queue's depth and the cache's hit rate all go here.",
+        "So a service dashboard in a tool such as Grafana or Datadog has RED on top and USE below. Each dashboard answers one question, like 'is checkout healthy?'. Status pages and incident war rooms use the same idea: a few charts that answer, not forty that decorate."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["db CPU 92 %", "queue depth 4k", "cache hit 61 %"], "lit": [0, 1], "kicker": "USE: why" } },
+      "code": { "lines": ["for each service: Rate, Errors, Duration (RED)", "for each resource: Utilisation, Saturation, Errors (USE)", "top row: what users feel; below: why", "percentiles (p50, p99), never just averages"], "lit": [2, 3] }
+    },
+    {
+      "title": "Percentiles: p50 and p99",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The lunch queue's trick has a name: a percentile. The p50, or median, is the wait half of requests beat. The p99 is the wait that 99 out of 100 requests beat, so it shows the slow tail.",
+        "A dashboard shows p50 and p99 latency, never just the average. The average blends the lost lunch order in with everyone else and hides it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "p50", "value": 100 }, { "label": "average", "value": 292 }, { "label": "p99", "value": 1900 }], "lit": ["p99"], "kicker": "Milliseconds: the tail is what hurts" } },
+      "code": { "lines": ["for each service: Rate, Errors, Duration (RED)", "for each resource: Utilisation, Saturation, Errors (USE)", "top row: what users feel; below: why", "percentiles (p50, p99), never just averages"], "lit": [4] }
+    },
+    {
+      "title": "Percentiles from a sorted list",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take ten example request times and sort them. With the nearest-rank method, the p-th percentile of n values is the value at position ⌈p × n⌉ in the sorted list.",
+        "With only ten values, p90 and p99 both land near the end. Real dashboards compute them over thousands of requests per minute."
+      ],
+      "math": { "lines": ["Example times (ms), sorted: 80 85 90 95 100 110 120 140 200 1,900", "Sum: 80+85+90+95+100+110+120+140+200+1,900 = 2,920", "Average: 2,920 ÷ 10 = 292 ms", "p50: position ⌈0.5 × 10⌉ = 5 → 100 ms", "p90: position ⌈0.9 × 10⌉ = 9 → 200 ms", "p99: position ⌈0.99 × 10⌉ = ⌈9.9⌉ = 10 → 1,900 ms", "The average (292) is nearly 3 times the median and describes no real request"] },
+      "scene": { "primitive": "array", "state": { "items": ["80", "85", "90", "95", "100", "110", "120", "140", "200", "1900"], "lit": [4, 9], "kicker": "p50 = 5th, p99 = 10th" } }
+    },
+    {
+      "title": "Why the tail reaches everyone",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "One page often needs many requests behind the scenes. If each request has a 1 % chance of being slower than p99, the page is slow if ANY of them is.",
+        "Jeff Dean and Luiz Barroso made this point in 'The Tail at Scale' (2013): the more calls a page fans out to, the more the p99 becomes everyone's experience."
+      ],
+      "math": { "lines": ["P(one call is fast) = 0.99", "P(all n calls fast) = 0.99ⁿ", "n = 1: 1 − 0.99 = 1 % of pages hit the tail", "n = 20: 0.99²⁰ ≈ 0.818 → 1 − 0.818 ≈ 18 % of pages", "n = 100: 0.99¹⁰⁰ ≈ 0.366 → 1 − 0.366 ≈ 63 % of pages"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 call", "value": 1 }, { "label": "20 calls", "value": 18 }, { "label": "100 calls", "value": 63 }], "lit": ["100 calls"], "kicker": "% of page loads that hit a p99-slow call" } }
+    },
+    {
+      "title": "Reading the top row as numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Turn the RED row into counts of people. Take the example top row: 1,200 requests a second with 0.4 % errors.",
+        "Then compare it with the SLO from earlier. A 99.9 % target allows 0.1 % errors, so this row is burning the budget four times too fast."
+      ],
+      "math": { "lines": ["Example: rate 1,200 requests/s, errors 0.4 %", "Failures: 1,200 × 0.004 = 4.8 a second", "Per minute: 4.8 × 60 = 288 failed requests", "SLO 99.9 % allows 0.1 %: 1,200 × 0.001 = 1.2 a second", "Burn rate: 0.4 % ÷ 0.1 % = 4", "30-day budget lasts 30 ÷ 4 = 7.5 days"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "allowed per s", "value": 1.2 }, { "label": "failing per s", "value": 4.8 }], "lit": ["failing per s"], "kicker": "Four times the allowed errors" } }
+    },
+    {
+      "title": "A dashboard per question, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A good dashboard is a car's few dials, not forty. Its top row is RED, what users feel: rate, errors and duration, shown as p50 and p99 because the average hides the slow tail. Below sits USE for each resource, which tells you why. That is observability in practice: every chart answers a question you would really ask during an incident.",
+        "Dashboards tell you that something broke. Most of the time, something broke because something changed. Next: canaries and rollbacks, trying a change on a few first."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "red", "label": "RED: users feel", "col": 0, "row": 0 }, { "id": "use", "label": "USE: why", "col": 0, "row": 2 }, { "id": "pct", "label": "p50 + p99", "col": 2, "row": 1 }, { "id": "next", "label": "next: canaries", "col": 4, "row": 1 }], "edges": [["red", "pct"], ["use", "pct"], ["pct", "next", "what changed?"]], "lit": ["red", "next"], "kicker": "One question per dashboard" } }
+    }
+  ]
+}

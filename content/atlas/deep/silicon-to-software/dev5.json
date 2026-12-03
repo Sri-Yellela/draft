@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "dev5",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em3", "silicon-to-software/em4", "silicon-to-software/dev4"],
+  "steps": [
+    {
+      "title": "A tiny city on one board",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know about screens, speakers and batteries. Now open the whole phone and look at the flat green board in the middle.",
+        "It is crowded with chips on both sides, sometimes stacked on top of each other. Each chip has one job, like the shops in a small town."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["RAM", "brain", "radio", "aerial"], ["store", "brain", "radio", "aerial"], ["power", "tilt", "keys", "buzz"]], "lit": [[0, 1], [1, 1]], "kicker": "One board, many chips, each with its own job" } }
+    },
+    {
+      "title": "Who does what",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The biggest chip is the brain: it runs your apps and draws the screen. Right beside it sits quick memory, and nearby sits the store for photos and files.",
+        "A radio chip turns messages into invisible waves and back. A power chip shares out the battery, and a locked safe chip keeps your payment secrets."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "brain", "label": "brain chip", "col": 2, "row": 1 }, { "id": "mem", "label": "quick memory", "col": 2, "row": 0 }, { "id": "store", "label": "file store", "col": 0, "row": 0 }, { "id": "radio", "label": "radio chip", "col": 4, "row": 1 }, { "id": "pow", "label": "power chip", "col": 0, "row": 2 }, { "id": "safe", "label": "locked safe", "col": 2, "row": 3 }], "edges": [["brain", "mem"], ["store", "brain"], ["brain", "radio", "messages"], ["pow", "brain", "power"], ["brain", "safe"]], "lit": ["brain"], "kicker": "Each chip has one job" } }
+    },
+    {
+      "title": "A ball on springs knows which way is down",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Hang a small weight from a spring and tip the box it is in. The weight sags towards the ground, and you can see which way is down.",
+        "A phone has a weight like that, far smaller than a grain of sand, held by tiny springs. When you turn the phone, the weight shifts, and the phone turns the picture."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "side to side", "value": 0 }, { "label": "top to bottom", "value": 9.8 }, { "label": "front to back", "value": 0 }], "lit": ["top to bottom"], "kicker": "Held upright: all the pull is top to bottom" } }
+    },
+    {
+      "title": "Feeling a turn, and tapping back",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Another tiny weight is kept shaking back and forth. When the phone spins, the shaking weight gets nudged sideways, and a faster spin nudges it harder.",
+        "The phone can also tap you back. A little weight on a spring, shaken by a magnet coil, makes the crisp clicks you feel under your thumb."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "shake", "label": "shaking weight", "col": 0, "row": 1 }, { "id": "spin", "label": "phone spins", "col": 2, "row": 0 }, { "id": "nudge", "label": "nudged sideways", "col": 2, "row": 2 }, { "id": "tap", "label": "tap back to you", "col": 4, "row": 1 }], "edges": [["shake", "nudge"], ["spin", "nudge", "harder if faster"], ["nudge", "tap"]], "lit": ["nudge"], "kicker": "Motion in, taps out" } }
+    },
+    {
+      "title": "A second computer that talks to towers",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "The radio chip is really a whole little computer of its own. It has its own rules and programs, apart from the apps you see.",
+        "Phone towers expect answers at exact moments, so it cannot wait for your games. It also hears from any transmitter nearby, so it is kept behind a wall."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "apps", "label": "your apps", "col": 0, "row": 1 }, { "id": "wall", "label": "a wall", "col": 2, "row": 1 }, { "id": "radio", "label": "radio computer", "col": 3, "row": 1 }, { "id": "tower", "label": "phone tower", "col": 4, "row": 0 }], "edges": [["apps", "wall"], ["wall", "radio", "only messages"], ["radio", "tower", "on time"]], "lit": ["radio", "wall"], "kicker": "Two computers in one phone" } }
+    },
+    {
+      "title": "The real names on the board",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The brain chip is the SoC, a system on a chip: CPU cores, a GPU, the camera's image processor and often a neural (AI) accelerator. RAM sits on top of it or beside it, with flash storage nearby. They talk over buses like a microcontroller's, only much faster.",
+        "The radio chip is the modem, and the RF front end filters, amplifies and routes its signals to the right antenna for each frequency band, following the cellular standards.",
+        "The power chip is the PMIC from the last lesson. The locked safe is a secure element, a separate tamper-resistant chip that holds payment-card keys."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "soc", "label": "SoC", "col": 2, "row": 1 }, { "id": "ram", "label": "RAM", "col": 2, "row": 0 }, { "id": "fl", "label": "flash storage", "col": 1, "row": 0 }, { "id": "modem", "label": "modem", "col": 3, "row": 1 }, { "id": "rf", "label": "RF front end", "col": 4, "row": 1 }, { "id": "ant", "label": "antennas", "col": 4, "row": 0 }, { "id": "pmic", "label": "PMIC", "col": 0, "row": 1 }, { "id": "se", "label": "secure element", "col": 2, "row": 3 }, { "id": "imu", "label": "accel + gyro", "col": 1, "row": 2 }, { "id": "hap", "label": "haptic motor", "col": 3, "row": 3 }], "edges": [["soc", "ram"], ["fl", "soc"], ["soc", "modem"], ["modem", "rf"], ["rf", "ant"], ["pmic", "soc", "power"], ["soc", "se"], ["imu", "soc"], ["soc", "hap"]], "lit": ["soc", "modem", "rf", "pmic", "se"], "kicker": "A phone's main board" } },
+      "code": { "lines": ["SoC: CPU cores, GPU, image and neural processors in one chip", "RAM stacked on or beside the SoC; flash storage for files", "modem + RF front end: filters, amplifiers and switches for each band", "PMIC: battery → many voltages; secure element: payment keys", "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes", "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "MEMS: accelerometer, gyroscope and haptics",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The weight on springs is MEMS, micro-electro-mechanical systems: moving parts etched into silicon, a fraction of a millimetre across. In an accelerometer the mass sits between comb-like fingers; when the phone accelerates, or gravity pulls, the gaps change, and so does a measurable capacitance.",
+        "There is one per axis. Held upright and still, the phone reads about 9.8 m/s² along its long axis and nearly zero on the others, so it shows the screen in portrait.",
+        "The shaking weight is a MEMS gyroscope: when the phone rotates, the Coriolis effect pushes the mass sideways in proportion to the turning speed. The gyroscope gives turning speed, the accelerometer gives down, and combined they give orientation. The tapper is the haptic motor, which replaced the old buzzing spinning weight."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "x", "value": 0 }, { "label": "y", "value": 9.8 }, { "label": "z", "value": 0 }], "lit": ["y"], "kicker": "Accelerometer at rest, upright: 9.8 m/s² on y" } },
+      "code": { "lines": ["SoC: CPU cores, GPU, image and neural processors in one chip", "RAM stacked on or beside the SoC; flash storage for files", "modem + RF front end: filters, amplifiers and switches for each band", "PMIC: battery → many voltages; secure element: payment keys", "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes", "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"], "lit": [5, 6] }
+    },
+    {
+      "title": "The baseband processor",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The modem's computer is the baseband processor. It runs its own real-time operating system and firmware, apart from Android or iOS.",
+        "Three reasons: cellular protocols have strict timing, the radio software must be certified by regulators, and the network must be able to rely on how it behaves.",
+        "It is largely closed and handles radio messages from anyone with a transmitter, so its bugs are a serious attack surface. Phones wall it off from the main processor's memory."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "soc", "label": "SoC: Android / iOS", "col": 0, "row": 1 }, { "id": "bb", "label": "baseband: RTOS", "col": 2, "row": 1 }, { "id": "rf", "label": "RF front end", "col": 3, "row": 1 }, { "id": "ant", "label": "antennas", "col": 4, "row": 0 }], "edges": [["soc", "bb", "walled link"], ["bb", "rf"], ["rf", "ant"]], "lit": ["bb", "bb>rf", "rf>ant"], "kicker": "A computer of its own, facing the air" } },
+      "code": { "lines": ["SoC: CPU cores, GPU, image and neural processors in one chip", "RAM stacked on or beside the SoC; flash storage for files", "modem + RF front end: filters, amplifiers and switches for each band", "PMIC: battery → many voltages; secure element: payment keys", "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes", "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"], "lit": [3] },
+      "callout": { "kicker": "THE CATCH", "text": "Your phone runs at least two operating systems; you only see one of them." }
+    },
+    {
+      "title": "Reading the tilt from three numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At rest the accelerometer feels only gravity, 9.8 m/s², split between its axes. Tilt the phone by an angle θ and the side axis reads 9.8 × sin θ while the long axis reads 9.8 × cos θ.",
+        "So the phone works the angle back from the two readings."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "x", "value": 4.9 }, { "label": "y", "value": 8.49 }, { "label": "z", "value": 0 }], "lit": ["x", "y"], "kicker": "Tilted 30°: gravity split between x and y" } },
+      "math": { "lines": ["tilt θ = 30°: x = 9.8 × sin 30° = 9.8 × 0.5 = 4.9 m/s²", "y = 9.8 × cos 30° = 9.8 × 0.866 ≈ 8.49 m/s²", "check: √(4.9² + 8.49²) = √(24.01 + 72.08) = √96.09 ≈ 9.80", "back again: θ = arctan(4.9 ÷ 8.49) = arctan(0.577) ≈ 30°"] }
+    },
+    {
+      "title": "Turning speed, and tight timing",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A gyroscope reports turning speed, so the phone adds it up over time to get the angle turned. A tiny steady error adds up too, which is why the accelerometer keeps correcting it.",
+        "The modem's clock is stricter still: an LTE radio frame lasts 10 ms and is cut into ten 1 ms subframes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms"], "lit": [0], "kicker": "One 10 ms LTE frame = ten 1 ms subframes" } },
+      "math": { "lines": ["angle = turning speed × time", "90°/s for 0.5 s → 90 × 0.5 = 45°", "an example error of 0.01°/s for 1 hour → 0.01 × 3,600 = 36°", "LTE frame = 10 ms = 10 subframes × 1 ms", "subframes per second = 1,000 ms ÷ 1 ms = 1,000"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The phone's board is a tiny city: the SoC is the brain, with RAM and flash beside it; the modem and RF front end are the radio; the PMIC shares out power; and the secure element is the locked safe. MEMS accelerometers and gyroscopes are weights on silicon springs that sense down and turning, haptics tap back, and the baseband processor is a second, certified, walled-off computer that keeps the towers' timing.",
+        "Next you will meet the software that runs on all of this: iOS and Android, and how they share the hardware between apps."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "soc", "label": "SoC + memory", "col": 0, "row": 1 }, { "id": "bb", "label": "modem + baseband", "col": 1, "row": 0 }, { "id": "mems", "label": "MEMS sensors", "col": 1, "row": 2 }, { "id": "pmic", "label": "PMIC + secure el.", "col": 2, "row": 1 }, { "id": "next", "label": "next: iOS and Android", "col": 4, "row": 1 }], "edges": [["bb", "soc"], ["mems", "soc"], ["pmic", "soc"], ["soc", "next"]], "lit": ["next"], "kicker": "Many computers in one case" } }
+    }
+  ]
+}

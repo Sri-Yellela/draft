@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "searching-a-rotated-list",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/binary-search", "data-structures-and-algorithms/rotating-and-reversing"],
+  "steps": [
+    {
+      "title": "A sorted list, turned",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to find a card by looking in the middle and throwing half away. That needed the cards in order.",
+        "Now someone copied a train timetable but started part-way down. The hours read 14, 18, 22, then 2, 6, 10.",
+        "It is not fully in order any more. But it is not a jumble either: it is two ordered pieces stuck end to end."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [14, 18, 22, 2, 6, 10], "lit": [], "pointers": {}, "kicker": "Two ordered runs" } }
+    },
+    {
+      "title": "One drop, like a clock",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Walk along the list and the numbers climb, then fall once, then climb again. A clock does this too: 11, 12, then back to 1.",
+        "There is exactly one fall, from 22 down to 2. Just after the fall sits the smallest number.",
+        "If we can find that fall quickly, we know where the list really begins."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "14", "value": 14 }, { "label": "18", "value": 18 }, { "label": "22", "value": 22 }, { "label": "2", "value": 2 }, { "label": "6", "value": 6 }, { "label": "10", "value": 10 }], "lit": ["2"], "kicker": "Climb, fall once, climb" } }
+    },
+    {
+      "title": "Compare the middle with the last card",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Look at the middle card, 22, and the last card, 10. The middle is bigger than the end.",
+        "In an ordered stretch the end is always biggest. So a fall must hide between the middle and the end: look right.",
+        "When the middle is smaller than the end, that stretch is in order, so the smallest is at the middle or to its left."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [14, 18, 22, 2, 6, 10], "lit": [2, 5], "pointers": { "mid": 2, "hi": 5 }, "kicker": "22 > 10: the fall is to the right" } }
+    },
+    {
+      "title": "Looking for one number",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now find the hour 18. Split at the middle card, 22. One of the two sides is always fully in order.",
+        "The left side 14, 18, 22 climbs without a fall. 18 fits between 14 and 22, so it must be on that side.",
+        "If the number did not fit the ordered side, it would be on the other side. Either way, half is gone."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [14, 18, 22, 2, 6, 10], "lit": [0, 1, 2], "pointers": { "lo": 0, "mid": 2 }, "kicker": "Left side in order, 18 fits" } }
+    },
+    {
+      "title": "The real names: a rotated sorted array",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The turned list is a rotated sorted array, and the fall is the rotation point, or pivot. The smallest value sits at the pivot's index.",
+        "To find it, compare xs[mid] with xs[hi]. If xs[mid] > xs[hi], the drop is right of mid, so lo = mid + 1. Otherwise mid itself may be the smallest, so hi = mid, not mid − 1. The loop runs while lo < hi and ends with lo on the smallest."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["lo", "hi", "mid", "mid v", "hi v", "move"], ["0", "5", "2", "22", "10", "lo=3"], ["3", "5", "4", "6", "10", "hi=4"], ["3", "4", "3", "2", "6", "hi=3"], ["3", "3", "-", "-", "-", "min 2"]], "lit": [[4, 5]], "kicker": "Trace of smallest on 14 18 22 2 6 10" } },
+      "code": { "lines": ["smallest(xs):", "  lo, hi = 0, len − 1", "  while lo < hi:", "    mid = (lo + hi) // 2", "    if xs[mid] > xs[hi]: lo = mid + 1   # the drop is to the right", "    else: hi = mid", "  return xs[lo]"], "lit": [3, 4, 5, 6, 7] }
+    },
+    {
+      "title": "Searching for any value",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "For any target there is a one-pass version. If xs[lo] ≤ xs[mid], the left half is sorted; otherwise the right half is. Check whether the target lies inside the sorted half's range, and keep that half or the other one.",
+        "Searching for 18: mid = 2 holds 22, the left half 14…22 is sorted and 14 ≤ 18 < 22, so hi = 1. Then mid = 0 holds 14, 18 is not below 14, so lo = 1. Then mid = 1: found, in 3 looks. Still O(log n)."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [14, 18, 22, 2, 6, 10], "lit": [1], "pointers": { "lo": 1, "mid": 1, "hi": 1 }, "kicker": "18 found at index 1" } },
+      "code": { "lines": ["search(xs, x):", "  lo, hi = 0, len − 1", "  while lo ≤ hi:", "    mid = (lo + hi) // 2", "    if xs[mid] == x: return mid", "    if xs[lo] ≤ xs[mid]:            # left half sorted", "      if xs[lo] ≤ x < xs[mid]: hi = mid − 1 else: lo = mid + 1", "    else:                           # right half sorted", "      if xs[mid] < x ≤ xs[hi]: lo = mid + 1 else: hi = mid − 1", "  return −1"], "lit": [6, 7, 8, 9] }
+    },
+    {
+      "title": "Where it is used, and the catch",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Rotated sorted data turns up in circular buffers and logs that wrap around, and in schedules that start part-way through a day.",
+        "The trick needs distinct values. With repeats, as in 1, 1, 1, 0, 1, xs[mid] can equal xs[hi] and tell you nothing, so the worst case falls back to O(n)."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 1, 0, 1], "lit": [2, 4], "pointers": { "mid": 2, "hi": 4 }, "kicker": "1 = 1: which side?" } },
+      "callout": { "kicker": "THE CATCH", "text": "With duplicates, when xs[mid] == xs[hi] the safe move is hi = hi − 1, one step at a time; that is why the worst case becomes linear." }
+    },
+    {
+      "title": "Counting the looks",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each loop of smallest() keeps at most about half of the range, so it runs at most ⌈log₂ n⌉ times. The one-pass search needs at most ⌈log₂(n + 1)⌉ looks, like plain binary search."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 6", "value": 3 }, { "label": "n = 1,000", "value": 10 }, { "label": "n = 1,000,000", "value": 20 }], "lit": ["n = 6"], "kicker": "Loops to find the smallest" } },
+      "math": { "lines": ["loops ≤ ⌈log₂ n⌉", "n = 6: 2² = 4 < 6 ≤ 8 = 2³ → 3 loops (the trace: lo=3, hi=4, hi=3)", "n = 1,000: 2⁹ = 512 < 1,000 ≤ 1,024 = 2¹⁰ → 10 loops", "n = 1,000,000: 2¹⁹ = 524,288 < 1,000,000 ≤ 1,048,576 = 2²⁰ → 20 loops", "a linear scan for the drop: up to n − 1 = 999,999 comparisons"] }
+    },
+    {
+      "title": "From the turned list back to the sorted one",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Once the smallest is at index k, the list was turned by k, and every position maps back to the sorted list with a remainder."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["j", "0", "1", "2", "3", "4", "5"], ["xs[j]", "14", "18", "22", "2", "6", "10"], ["(j+3)%6", "3", "4", "5", "0", "1", "2"]], "lit": [[1, 4], [2, 4]], "kicker": "k = 3" } },
+      "math": { "lines": ["sorted = 2, 6, 10, 14, 18, 22; smallest found at k = 3", "xs[j] = sorted[(j + k) mod n]", "j = 0: (0 + 3) mod 6 = 3 → sorted[3] = 14 ✓", "j = 3: (3 + 3) mod 6 = 0 → sorted[0] = 2 ✓", "j = 5: (5 + 3) mod 6 = 2 → sorted[2] = 10 ✓"] }
+    },
+    {
+      "title": "Two searches or one",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "You can also find the pivot first, then binary-search the one run that can hold the target. That costs two searches, still O(log n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pivot + search", "value": 40 }, { "label": "one pass", "value": 20 }, { "label": "linear scan", "value": 1000000 }], "lit": ["one pass"], "kicker": "Worst-case looks, n = 1,000,000" } },
+      "math": { "lines": ["pivot: ≤ 20 loops; then search one run of ≤ 1,000,000: ≤ 20 looks", "two-step total ≤ 20 + 20 = 40", "one pass ≤ ⌈log₂ 1,000,001⌉ = 20", "linear scan: up to 1,000,000 looks", "1,000,000 ÷ 40 = 25,000 × fewer even for the two-step way"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A timetable pasted part-way down is a rotated sorted array: two sorted runs with one drop, the pivot. Comparing the middle with the end tells you which side holds the drop, and because one half of a rotated sorted list is always sorted, you can also tell which half holds any target. Either way half is thrown away each look, so the search stays O(log n), unless repeated values hide the drop.",
+        "Next, halving moves off the data entirely: binary search on the answer, where the candidates are possible answers, not items in a list."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rot", "label": "rotated sorted array", "col": 0, "row": 1 }, { "id": "piv", "label": "mid vs end: pivot", "col": 2, "row": 0 }, { "id": "half", "label": "one half sorted", "col": 2, "row": 2 }, { "id": "next", "label": "next: search the answer", "col": 4, "row": 1 }], "edges": [["rot", "piv"], ["rot", "half"], ["piv", "next", "O(log n)"], ["half", "next"]], "lit": ["next"], "kicker": "Still halving" } }
+    }
+  ]
+}

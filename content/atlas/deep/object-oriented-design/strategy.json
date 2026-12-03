@@ -1,0 +1,114 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "strategy",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/open-for-extension", "object-oriented-design/depend-on-the-shape"],
+  "steps": [
+    {
+      "title": "A clerk who remembers every country",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a new deal can be a new card. This time only one card applies at a time, picked for each parcel.",
+        "Picture a post office clerk. Country A charges by weight, country B charges a flat fee, and country C is free for big orders."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "clerk", "label": "clerk", "col": 2, "row": 1 }, { "id": "a", "label": "A: by weight", "col": 0, "row": 3 }, { "id": "b", "label": "B: flat fee", "col": 2, "row": 3 }, { "id": "c", "label": "C: free if big", "col": 4, "row": 3 }], "edges": [["clerk", "a"], ["clerk", "b"], ["clerk", "c"]], "lit": ["clerk"], "kicker": "Every rule in one head" } }
+    },
+    {
+      "title": "Every new country crowds the clerk",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The clerk keeps all three rules in their head. When country D opens, the clerk must learn it and might mix it up with A.",
+        "Each new country makes the clerk's job bigger and riskier, though the clerk's real job never changed: weigh, price, stamp."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["if A", "if B", "if C", "if D?"], "lit": [3], "kicker": "One head, every rule" } }
+    },
+    {
+      "title": "Many rules, one question",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Look closely: every country's rule answers the same question. How much does it cost to send this parcel?",
+        "So write each rule on its own price card. Every card has the same blank to fill: put the parcel in, get a price out."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "how much to send?", "col": 2, "row": 1 }, { "id": "a", "label": "card A", "col": 0, "row": 3 }, { "id": "b", "label": "card B", "col": 2, "row": 3 }, { "id": "c", "label": "card C", "col": 4, "row": 3 }], "edges": [["a", "q", "answers"], ["b", "q", "answers"], ["c", "q", "answers"]], "lit": ["q"], "kicker": "Same question on every card" } }
+    },
+    {
+      "title": "Hold one card, swap it any time",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the clerk holds just the card for this parcel and reads it. For the next parcel, the clerk swaps cards in a second.",
+        "A customer can even pick: the fast card or the cheap card. The clerk's own steps stay exactly the same either way."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "clerk", "label": "clerk", "col": 0, "row": 1 }, { "id": "q", "label": "how much to send?", "col": 2, "row": 1 }, { "id": "b", "label": "card B (held)", "col": 4, "row": 1 }], "edges": [["clerk", "q", "asks"], ["b", "q", "answers"]], "lit": ["b"], "kicker": "One card held, swappable" } }
+    },
+    {
+      "title": "Shipping prices as an if-chain",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "In code, the crowded clerk is one shipping function full of if country == …: by weight in one country, a flat fee in another, free over 50 in a third.",
+        "Every new country edits it and risks breaking the others."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "co", "label": "checkout", "col": 1, "row": 1 }, { "id": "ship", "label": "shippingCost()", "col": 3, "row": 1 }], "edges": [["co", "ship"]], "lit": ["ship"], "kicker": "One function, every rule" } },
+      "code": { "lines": ["shipping(order):", "  if country == 'A': return weight × 2", "  if country == 'B': return 5", "  if country == 'C': return 0 if total > 50 else 4"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The strategy pattern",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each price card is a strategy: a small object with the same method, cost(order). Checkout is the context; it holds whichever strategy applies and calls it.",
+        "The pattern is one of the 23 in Design Patterns (1994) by Gamma, Helm, Johnson and Vlissides, the 'Gang of Four', listed among the behavioural patterns. A new country is a new class; checkout never changes."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "co", "label": "checkout", "col": 0, "row": 1 }, { "id": "i", "label": "ShippingRule", "col": 2, "row": 1 }, { "id": "w", "label": "ByWeight", "col": 4, "row": 0 }, { "id": "f", "label": "Flat", "col": 4, "row": 1 }, { "id": "fr", "label": "FreeOver", "col": 4, "row": 2 }], "edges": [["co", "i", "uses"], ["w", "i", "is a"], ["f", "i", "is a"], ["fr", "i", "is a"]], "lit": ["i"], "kicker": "The strategy pattern" } },
+      "code": { "lines": ["interface ShippingRule: cost(order)", "class ByWeight:  cost = weight × 2", "class Flat:      cost = 5", "class FreeOver:  cost = 0 if total > 50 else 4", "checkout(order, rule): … rule.cost(order)"], "lit": [1, 5] }
+    },
+    {
+      "title": "Where strategies hide in plain sight",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Sorting with a comparator is a strategy: Java's Collections.sort(list, comparator) and Python's sorted(items, key=len) take the ordering rule as an argument. In languages with first-class functions, a strategy is often just a function.",
+        "Payment providers, pricing rules and retry policies are the same: anything with 'one of several ways'. Underneath is polymorphism: code written against an interface works with every implementation, including ones written later."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "sort", "col": 0, "row": 1 }, { "id": "k", "label": "key rule", "col": 2, "row": 1 }, { "id": "l", "label": "by length", "col": 4, "row": 0 }, { "id": "a", "label": "by name", "col": 4, "row": 2 }], "edges": [["s", "k", "uses"], ["l", "k", "is a"], ["a", "k", "is a"]], "lit": ["k"], "kicker": "sorted(items, key=len)" } },
+      "code": { "lines": ["sorted(['b', 'aaa', 'cc'])            # ['aaa', 'b', 'cc'] by letter", "sorted(['b', 'aaa', 'cc'], key=len)   # ['b', 'cc', 'aaa'] by length"], "lit": [2] },
+      "callout": { "kicker": "THE CATCH", "text": "Two rules that will never grow are fine as an if. Reach for a strategy when the rules multiply or must be chosen at run time." }
+    },
+    {
+      "title": "Running one order through each card",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Take an order that weighs 3 kg and totals 60. Each strategy answers cost(order) by its own rule.",
+        "Then a smaller order of 40 through FreeOver shows its other branch. Checkout's code is the same line, rule.cost(order), every time."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ByWeight", "value": 6 }, { "label": "Flat", "value": 5 }, { "label": "FreeOver (60)", "value": 0 }, { "label": "FreeOver (40)", "value": 4 }], "lit": ["FreeOver (60)"], "kicker": "Shipping cost per strategy" } },
+      "math": { "lines": ["ByWeight: 3 kg × 2 = 6", "Flat: 5", "FreeOver, total 60: 60 > 50 → 0", "FreeOver, total 40: 40 > 50 is false → 4", "checkout: 1 call, rule.cost(order), for all four"] }
+    },
+    {
+      "title": "Counting combinations: n × m against n + m",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Suppose checkout also varies by payment, in 4 ways. Building a subclass of checkout for every pair of shipping rule and payment way multiplies the classes.",
+        "Holding two strategies, one for shipping and one for payment, only adds them. The gap grows fast as either list grows."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["ship", "pay", "pairs", "strat"], ["3", "4", "12", "7"], ["5", "5", "25", "10"], ["10", "10", "100", "20"]], "lit": [[3, 3]], "kicker": "Subclasses for every pair vs strategies" } },
+      "math": { "lines": ["a subclass per pair = n × m; two strategies = n + m", "3 shipping × 4 payment = 12 classes; 3 + 4 = 7", "5 × 5 = 25 classes; 5 + 5 = 10", "10 × 10 = 100 classes; 10 + 10 = 20", "a new country with strategies: +1 class, 0 edits to checkout"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The clerk with a price card is checkout holding a strategy. ShippingRule is the shared question, ByWeight, Flat and FreeOver are the cards, and checkout calls rule.cost(order) without knowing which card it holds. The Gang of Four named it in 1994; polymorphism makes it work. A new country is one class, and two strategies need 3 + 4 = 7 classes where every pair would need 12.",
+        "A strategy is a rule someone picks and hands in. Sometimes one object instead needs to tell many others that something happened. Next: tell everyone who's listening, the observer pattern."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "co", "label": "checkout", "col": 0, "row": 1 }, { "id": "i", "label": "ShippingRule", "col": 2, "row": 1 }, { "id": "w", "label": "ByWeight", "col": 4, "row": 0 }, { "id": "f", "label": "Flat", "col": 4, "row": 1 }, { "id": "fr", "label": "FreeOver", "col": 4, "row": 2 }], "edges": [["co", "i", "holds one"], ["w", "i", "is a"], ["f", "i", "is a"], ["fr", "i", "is a"]], "lit": ["co>i"], "kicker": "Swap the rule, keep the code" } }
+    }
+  ]
+}

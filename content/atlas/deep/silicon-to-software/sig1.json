@@ -1,0 +1,143 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "sig1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/wav1", "silicon-to-software/g2"],
+  "steps": [
+    {
+      "title": "A sound is air that wiggles",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a wave is a wiggle that repeats, and that some waves shake slowly while others shake fast.",
+        "A sound is exactly that: air pushed back and forth. A microphone feels the push and turns it into a wire that rises and falls in step with it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "voice", "label": "voice: air wiggles", "col": 0, "row": 1 }, { "id": "mic", "label": "microphone", "col": 2, "row": 1 }, { "id": "wire", "label": "wire: up and down", "col": 4, "row": 1 }], "edges": [["voice", "mic", "push"], ["mic", "wire", "copy"]], "lit": ["mic", "wire"], "kicker": "The wiggle moves from the air to a wire" } }
+    },
+    {
+      "title": "Snapshots of a swing",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A computer can only keep numbers, not a smooth wiggle. So it does what a flipbook does: it takes snapshots at steady ticks.",
+        "Picture a friend on a swing. Every tick you write down how high they are. Eight ticks might give 0, 7, 10, 7, 0, -7, -10, -7.",
+        "Read the numbers back in order and you can redraw the swing's path. The smooth movement has become a list of numbers."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 7, 10, 7, 0, -7, -10, -7], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "Eight snapshots of one full swing" } }
+    },
+    {
+      "title": "Too few snapshots tell a lie",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now take only every fourth snapshot. You get 0, 0, 0, 0, and the swing looks like it never moved.",
+        "You may have seen this in a video, where a car's wheels seem to spin slowly backwards. The camera snapped too rarely to follow them.",
+        "The rule of thumb: catch each swing at least twice, once near the top and once near the bottom. Fewer than that, and fast wiggles fool you."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 10, 0, -10, 0, 10, 0, -10], "lit": [0, 4], "kicker": "Keep only every 4th snapshot: it looks flat" } }
+    },
+    {
+      "title": "A chord is notes added together",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Strum a guitar and several strings ring at once. Each string wiggles at its own speed, and the air adds all the wiggles into one messy shape.",
+        "Your ear can still pick out the separate notes, like tasting a smoothie and naming the fruits in it.",
+        "Imagine a machine that does the same: give it the messy wiggle, and it tells you which notes are inside and how loud each one is."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "low note", "value": 9 }, { "label": "middle note", "value": 6 }, { "label": "higher note", "value": 7 }, { "label": "top note", "value": 3 }, { "label": "hiss", "value": 1 }], "lit": ["low note", "middle note", "higher note"], "kicker": "The smoothie's recipe: which notes, how loud" } }
+    },
+    {
+      "title": "Turning some notes down",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Once you know the recipe, you can change it. Think of a row of volume knobs, one knob for each note.",
+        "Turn the hiss knob to nearly zero and leave the music knobs alone. Add what is left back together and the sound comes out clean.",
+        "A sieve works the same way. It lets the small things through and holds back the rest."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "low note", "value": 9 }, { "label": "middle note", "value": 6 }, { "label": "higher note", "value": 7 }, { "label": "top note", "value": 3 }, { "label": "hiss", "value": 0.1 }], "lit": ["hiss"], "kicker": "One knob turned down: the hiss is gone" } }
+    },
+    {
+      "title": "Sampling, the Nyquist rule and aliasing",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each snapshot is a sample, and how many you take each second is the sampling rate, in hertz (Hz). Harry Nyquist (1928) and Claude Shannon (1949) showed the rule: sample faster than twice the highest frequency, and the samples hold the whole wave.",
+        "People hear up to about 20,000 Hz (20 kHz), so CD audio takes 44,100 samples a second. The lying swing is aliasing: a frequency above half the sampling rate folds down and pretends to be a lower one.",
+        "Aliasing cannot be undone afterwards, so recorders put a low-pass filter in front of the sampler to remove anything above half the rate before sampling."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "highest heard kHz", "value": 20 }, { "label": "Nyquist minimum kHz", "value": 40 }, { "label": "CD rate kHz", "value": 44.1 }], "lit": ["Nyquist minimum kHz", "CD rate kHz"], "kicker": "The Nyquist rule" } },
+      "code": { "lines": ["1. measure the signal's height at fixed moments (sampling)", "2. sample more than twice as fast as the highest frequency (Nyquist)", "3. compare the samples with sine waves of each frequency", "4. how strongly each frequency matches is the spectrum", "5. a filter turns some frequencies down and keeps others", "6. turn the kept frequencies back into a signal"], "lit": [1, 2] },
+      "callout": { "kicker": "THE CATCH", "text": "A frequency above half the sampling rate does not vanish; it folds down and pretends to be a lower one." }
+    },
+    {
+      "title": "The Fourier transform and the spectrum",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The pure wiggle of one note is a sine wave. Joseph Fourier, studying heat (published 1822), argued that any signal can be built by adding sine waves of different frequencies and strengths.",
+        "The smoothie machine is the Fourier transform. It compares the samples with a sine wave at each frequency and reports how strongly each is present; that list of strengths is the spectrum.",
+        "A guitar chord shows a few tall bars at its notes. The fast Fourier transform (FFT), published by Cooley and Tukey in 1965, splits the job in halves again and again, divide and conquer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "110 Hz", "value": 9 }, { "label": "165 Hz", "value": 6 }, { "label": "220 Hz", "value": 7 }, { "label": "330 Hz", "value": 3 }, { "label": "2 kHz hiss", "value": 1 }], "lit": ["110 Hz", "165 Hz", "220 Hz"], "kicker": "The Fourier transform finds the notes" } },
+      "code": { "lines": ["1. measure the signal's height at fixed moments (sampling)", "2. sample more than twice as fast as the highest frequency (Nyquist)", "3. compare the samples with sine waves of each frequency", "4. how strongly each frequency matches is the spectrum", "5. a filter turns some frequencies down and keeps others", "6. turn the kept frequencies back into a signal"], "lit": [3, 4] }
+    },
+    {
+      "title": "Filters live in the frequency domain",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The row of volume knobs is a filter. Seen as frequencies it is simple: it multiplies each bar of the spectrum by a number between 0 and 1.",
+        "A low-pass filter keeps the low bars and shrinks the high ones, which removes hiss. A radio tuner is a narrow band-pass filter that keeps one station's frequencies.",
+        "Adding the kept sine waves back together is the inverse transform, and it gives the cleaned signal. Audio, radio, JPEG images and MRI scanners all work with frequencies this way."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "110 Hz", "value": 9 }, { "label": "165 Hz", "value": 6 }, { "label": "220 Hz", "value": 7 }, { "label": "330 Hz", "value": 3 }, { "label": "2 kHz hiss", "value": 0.1 }], "lit": ["2 kHz hiss"], "kicker": "A filter edits the spectrum" } },
+      "code": { "lines": ["1. measure the signal's height at fixed moments (sampling)", "2. sample more than twice as fast as the highest frequency (Nyquist)", "3. compare the samples with sine waves of each frequency", "4. how strongly each frequency matches is the spectrum", "5. a filter turns some frequencies down and keeps others", "6. turn the kept frequencies back into a signal"], "lit": [5, 6] }
+    },
+    {
+      "title": "Is 44.1 kHz enough, and how much data?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The Nyquist rule is one inequality: the sampling rate fₛ must be more than 2 × f_max.",
+        "CD audio stores each sample as a 16-bit number, for two channels (left and right). Multiply to get the bits every second."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2 × 20 kHz", "value": 40000 }, { "label": "CD rate", "value": 44100 }], "lit": ["CD rate"], "kicker": "44,100 > 40,000: the rule holds" } },
+      "math": { "lines": ["rule: fₛ > 2 × f_max", "f_max = 20,000 Hz → 2 × 20,000 = 40,000 Hz", "CD: fₛ = 44,100 Hz > 40,000 Hz ✓", "data = 44,100 samples/s × 16 bits × 2 channels", "     = 1,411,200 bits/s ≈ 1.41 Mbit/s", "one minute = 1,411,200 × 60 = 84,672,000 bits ≈ 10.6 MB"] }
+    },
+    {
+      "title": "Where an aliased tone lands",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A tone above fₛ ÷ 2 folds back. Its false frequency is how far it sits from the nearest whole multiple of the sampling rate.",
+        "So a 30 kHz whistle sampled at 44.1 kHz, with no filter in front, is heard as a 14.1 kHz tone that was never played."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "real tone kHz", "value": 30 }, { "label": "half the rate kHz", "value": 22.05 }, { "label": "alias heard kHz", "value": 14.1 }], "lit": ["alias heard kHz"], "kicker": "30 kHz folds down to 14.1 kHz" } },
+      "math": { "lines": ["alias = | f − k × fₛ |, k = the nearest whole number to f ÷ fₛ", "half the rate: 44,100 ÷ 2 = 22,050 Hz < 30,000 Hz → it will fold", "k: 30,000 ÷ 44,100 ≈ 0.68 → k = 1", "alias = | 30,000 − 44,100 | = 14,100 Hz = 14.1 kHz"] }
+    },
+    {
+      "title": "Why the fast Fourier transform matters",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Comparing n samples directly with n frequencies takes about n × n = n² steps. The FFT halves the problem log₂ n times, so it needs about n × log₂ n steps.",
+        "With 1,024 samples the bars sit 44,100 ÷ 1,024 ≈ 43 Hz apart, and the FFT does the job about 100 times faster."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "direct n²", "value": 1048576 }, { "label": "FFT n log₂ n", "value": 10240 }], "lit": ["FFT n log₂ n"], "kicker": "1,024 samples: about 100 × less work" } },
+      "math": { "lines": ["n = 1,024 = 2¹⁰ → log₂ n = 10", "direct: n² = 1,024 × 1,024 = 1,048,576 steps", "FFT: n × log₂ n = 1,024 × 10 = 10,240 steps", "speed-up: 1,048,576 ÷ 10,240 = 102.4 ×", "bar spacing: 44,100 Hz ÷ 1,024 ≈ 43.07 Hz"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A sound is a wiggle; sampling takes snapshots of it, and the Nyquist rule says to take more than two per cycle of the highest frequency, or aliasing makes fast wiggles lie. The Fourier transform is the smoothie machine that turns samples into a spectrum of frequencies, the FFT does it in n log n steps, and a filter is a row of volume knobs on that spectrum.",
+        "Next you will use this idea on radio: how a wave at one frequency is shaped to carry bits through the air."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mic", "label": "signal", "col": 0, "row": 1 }, { "id": "s", "label": "samples", "col": 1, "row": 1 }, { "id": "f", "label": "spectrum", "col": 2, "row": 1 }, { "id": "flt", "label": "filter", "col": 3, "row": 1 }, { "id": "out", "label": "clean signal", "col": 4, "row": 1 }, { "id": "rf", "label": "next: radio carries data", "col": 4, "row": 3 }], "edges": [["mic", "s", "sample"], ["s", "f", "FFT"], ["f", "flt"], ["flt", "out", "inverse"], ["out", "rf"]], "lit": ["rf"], "kicker": "From wiggle to numbers to frequencies and back" } },
+      "code": { "lines": ["1. measure the signal's height at fixed moments (sampling)", "2. sample more than twice as fast as the highest frequency (Nyquist)", "3. compare the samples with sine waves of each frequency", "4. how strongly each frequency matches is the spectrum", "5. a filter turns some frequencies down and keeps others", "6. turn the kept frequencies back into a signal"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

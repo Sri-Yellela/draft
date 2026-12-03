@@ -1,0 +1,123 @@
+{
+  "course": "system-design",
+  "lesson": "requirements-first",
+  "depth": "layered",
+  "builds_on": ["system-design/from-one-box-to-many", "system-design/numbers-worth-knowing"],
+  "steps": [
+    {
+      "title": "Ask before you build",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know one computer can grow into many, and roughly how fast each part is. Now, before building anything, we ask questions.",
+        "Imagine someone says: build me a coat check. Do you build a cupboard or a warehouse? You cannot know until you ask what they need."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "the person asking", "col": 0, "row": 1 }, { "id": "q", "label": "your questions", "col": 2, "row": 1 }, { "id": "b", "label": "what you build", "col": 4, "row": 1 }], "edges": [["u", "q", "answers"], ["q", "b", "decides"]], "lit": ["q"], "kicker": "Questions come before building" } }
+    },
+    {
+      "title": "What jobs must it do?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A coat check has two jobs. You hand over a coat and get a small ticket. Later you hand over the ticket and get your coat back.",
+        "A link shortener is the same. You give it a long web address and get a short one. Anyone who opens the short one lands on the long one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "long address", "col": 0, "row": 0 }, { "id": "t", "label": "short ticket", "col": 2, "row": 0 }, { "id": "t2", "label": "short ticket", "col": 2, "row": 2 }, { "id": "c2", "label": "long address", "col": 4, "row": 2 }], "edges": [["c", "t", "hand in"], ["t2", "c2", "get it back"]], "lit": ["t", "t2"], "kicker": "Two jobs: shorten, and send back" } }
+    },
+    {
+      "title": "How well must it do them?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Doing the jobs is not enough. Nobody should wait long for their coat. The counter should almost never be shut. A coat should never get lost.",
+        "These are wishes about how well, not new jobs. Quick, always open and never losing things are three different wishes, and each one costs effort."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["wish", "means"], ["quick", "fast"], ["open", "no shut"], ["safe", "no loss"]], "lit": [[1, 0], [2, 0], [3, 0]], "kicker": "How well: three separate wishes" } }
+    },
+    {
+      "title": "How many people?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A coat check for a birthday party is one rail and one helper. A coat check for a football stadium needs rooms, many helpers and a system.",
+        "The jobs are the same, but the size changes everything. So you ask: how many people come, how many at once, and how many coats stay?"
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "party", "value": 30 }, { "label": "school hall", "value": 400 }, { "label": "stadium", "value": 60000 }], "lit": ["stadium"], "kicker": "Same jobs, very different sizes" } }
+    },
+    {
+      "title": "Say what you will not do",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Our coat check will not clean coats or sell umbrellas. Saying that out loud stops people expecting it later.",
+        "Now we have four lists: the jobs, how well, how many, and what is left out. Only then do we start drawing."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["jobs", "how well", "how many", "left out"], "lit": [3], "kicker": "Four lists before any drawing" } }
+    },
+    {
+      "title": "The real names",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The jobs are functional requirements: create a short link, redirect to the long one, and maybe custom names and expiry. Agree on the few that matter.",
+        "How well is non-functional requirements: latency (redirect in under 50 ms), availability (up 99.9 % of the time) and durability (never lose a link). How many is scale; what is left out is scope."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "f", "label": "shorten · redirect", "col": 2, "row": 0 }, { "id": "n", "label": "50 ms · 99.9 %", "col": 2, "row": 2 }, { "id": "s", "label": "10k/s · 100 M links", "col": 4, "row": 1 }], "edges": [["u", "f", "what"], ["u", "n", "how well"], ["f", "s", "how many"], ["n", "s"]], "lit": ["f", "n", "s"], "kicker": "Functional, non-functional, scale" } },
+      "code": { "lines": ["functional: what it does (shorten, redirect)", "non-functional: how well (latency, availability)", "scale: users, requests / s, data size", "out of scope: say it out loud"], "lit": [1, 2] }
+    },
+    {
+      "title": "The numbers pick the design",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Say the example numbers are 100 M links and 10 k redirects a second. Redirects far outnumber new links, so this is a read-heavy system: reads are what you optimise.",
+        "Every design review and interview starts here. Requirements turn 'build something' into choices you can justify, and the stated scope says what you are not building."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "users", "col": 0, "row": 1 }, { "id": "q", "label": "requirements", "col": 2, "row": 1 }, { "id": "n", "label": "design", "col": 4, "row": 1 }], "edges": [["u", "q"], ["q", "n", "justifies"]], "lit": ["q", "n"], "kicker": "Numbers in, choices out" } },
+      "code": { "lines": ["functional: what it does (shorten, redirect)", "non-functional: how well (latency, availability)", "scale: users, requests / s, data size", "out of scope: say it out loud"], "lit": [3, 4] }
+    },
+    {
+      "title": "Counting the traffic and the bytes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Back-of-the-envelope sizing turns the requirements into a feel for the machines. Multiply the rate by the time, and the count by the size.",
+        "The answer here: storage is small, so the hard part is answering reads quickly."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "links GB", "value": 50 }, { "label": "one disk GB", "value": 4000 }], "lit": ["links GB"], "kicker": "All the links fit on one disk" } },
+      "math": { "lines": ["Example input: 10,000 redirects a second", "One day = 24 × 60 × 60 = 86,400 seconds", "At that rate all day: 10,000 × 86,400 = 864,000,000 redirects", "Example input: 100,000,000 links at about 500 bytes each", "Storage = 100,000,000 × 500 = 50,000,000,000 bytes = 50 GB", "Example disk: 4 TB = 4,000 GB, so 50 ÷ 4,000 = 1.25 % of one disk"] }
+    },
+    {
+      "title": "What 99.9 % really allows",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An availability target is a downtime budget. Subtract it from 100 % and multiply by the length of the period.",
+        "Each extra nine cuts the budget by ten, and usually makes the design much harder."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "99 %", "value": 87.6 }, { "label": "99.9 %", "value": 8.76 }, { "label": "99.99 %", "value": 0.876 }], "lit": ["99.9 %"], "kicker": "Hours of downtime allowed per year" } },
+      "math": { "lines": ["One year = 365 × 24 = 8,760 hours", "99.9 % up → 100 % − 99.9 % = 0.1 % = 0.001 down", "0.001 × 8,760 = 8.76 hours down per year", "One 30-day month = 30 × 24 = 720 hours", "0.001 × 720 = 0.72 hours = 0.72 × 60 = 43.2 minutes per month", "99.99 %: 0.0001 × 8,760 = 0.876 hours ≈ 52.6 minutes per year"] }
+    },
+    {
+      "title": "Little's law: how much is in flight",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Little's law says the work in flight equals the arrival rate times the time each piece takes. It turns rate and latency into a count of busy slots.",
+        "Divide by what one server can hold at once, then leave headroom for spikes and failures."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "10,000 / s arrive", "col": 0, "row": 1 }, { "id": "f", "label": "500 in flight", "col": 2, "row": 1 }, { "id": "s", "label": "10 servers", "col": 4, "row": 1 }], "edges": [["r", "f", "× 0.05 s"], ["f", "s", "÷ 100, × 2"]], "lit": ["f"], "kicker": "Rate × latency = work in flight" } },
+      "math": { "lines": ["L = λ × W (in flight = arrival rate × time in system)", "λ = 10,000 redirects / s, W = 50 ms = 0.05 s", "L = 10,000 × 0.05 = 500 redirects in flight", "Example: one server handles 100 at once → 500 ÷ 100 = 5 servers", "Double for headroom: 5 × 2 = 10 servers"] }
+    },
+    {
+      "title": "Requirements first, put together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Like the coat check, a system starts with four lists: functional requirements (shorten, redirect), non-functional requirements (latency, availability, durability), scale (requests a second, data size) and scope (what you leave out). The numbers then pick the design: 50 GB fits one disk, 99.9 % allows 8.76 hours down a year, and Little's law gives 500 requests in flight.",
+        "Next: the shape of a design answer, the order in which you lay out the API, the data, the boxes and the hard part once the requirements are clear."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["functional", "non-functional", "scale", "scope", "design"], "lit": [4], "kicker": "Requirements, then the design" } }
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "rf2",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/rf1", "silicon-to-software/sig1", "silicon-to-software/w3"],
+  "steps": [
+    {
+      "title": "A whisper across a field",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a radio wave is a ripple that carries bits. You also know a wiggle can be measured often and turned into numbers.",
+        "Now picture a friend whispering to you from the far side of a big field. By the time the sound reaches you, it is very faint and mixed with wind noise.",
+        "A radio receiver has the same problem. This lesson follows the whisper from the air, through a few helpers, all the way into numbers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tx", "label": "friend: whisper", "col": 0, "row": 1 }, { "id": "air", "label": "big field: wind", "col": 2, "row": 1 }, { "id": "you", "label": "you: faint sound", "col": 4, "row": 1 }], "edges": [["tx", "air", "fades"], ["air", "you", "noisy"]], "lit": ["you"], "kicker": "A faint message in a noisy world" } }
+    },
+    {
+      "title": "The right-sized catcher",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Push a child on a swing at just the right moment and the swing goes higher. Push at the wrong moment and nothing much happens.",
+        "A metal rod that catches radio waves works the same way. If the rod is the right length for the wave, the push from each ripple arrives in step.",
+        "Long, slow ripples need a long rod. Short, quick ripples need only a short one, short enough to hide inside a laptop lid."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow ripple: long rod", "value": 75 }, { "label": "quick ripple: short rod", "value": 3 }], "lit": ["quick ripple: short rod"], "kicker": "Rod length matches ripple length" } }
+    },
+    {
+      "title": "Helpers in a line",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Once the rod catches the ripple, it passes through a line of helpers, like buckets passed down a row of people.",
+        "The first helper is a sieve that keeps only the one station you want. The second is a megaphone that makes the faint signal louder without adding much hiss.",
+        "The third slows the wiggle way down, so a measuring machine can keep up. The machine writes down numbers, and after that a computer program does everything."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rod", "label": "rod", "col": 0, "row": 1 }, { "id": "sieve", "label": "sieve", "col": 1, "row": 1 }, { "id": "loud", "label": "megaphone", "col": 2, "row": 1 }, { "id": "slow", "label": "slow it down", "col": 3, "row": 1 }, { "id": "num", "label": "write numbers", "col": 4, "row": 1 }, { "id": "prog", "label": "program", "col": 4, "row": 3 }], "edges": [["rod", "sieve"], ["sieve", "loud"], ["loud", "slow"], ["slow", "num"], ["num", "prog"]], "lit": ["num", "prog"], "kicker": "Catch, sieve, boost, slow, measure" } }
+    },
+    {
+      "title": "Counting with tens",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Radio signals can be a million million times weaker at the far end than at the start. Numbers like that are awkward to write.",
+        "So engineers count how many times the signal was multiplied or divided by ten. Ten times stronger is one step, a hundred times is two steps.",
+        "Now every gain and every loss on the trip is just a number you add or take away, like points in a game."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["×10", "×10", "×10", "÷10", "÷10"], "lit": [0, 1, 2], "kicker": "Three steps up, two down: one step up overall" } }
+    },
+    {
+      "title": "Many speakers at once",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Imagine two friends talking at the same time, and you have two ears. Each voice reaches each ear a little differently, so your brain can pull them apart.",
+        "Radios with several rods do this too, to send several messages at once on the same station.",
+        "They can also all hum together with tiny delays, so their ripples pile up in one direction, like aiming a torch beam at one person."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "friend A", "col": 0, "row": 0 }, { "id": "b", "label": "friend B", "col": 0, "row": 2 }, { "id": "l", "label": "left ear", "col": 4, "row": 0 }, { "id": "r", "label": "right ear", "col": 4, "row": 2 }], "edges": [["a", "l"], ["a", "r"], ["b", "l"], ["b", "r"]], "lit": ["a>l", "b>r"], "kicker": "Two voices, two ears, both understood" } }
+    },
+    {
+      "title": "The RF chain and software-defined radio",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The rod is the antenna. The line of helpers is the RF (radio-frequency) chain: a band-pass filter (the sieve), a low-noise amplifier or LNA (the megaphone), and a mixer.",
+        "The mixer multiplies the signal by a tone from a local oscillator, shifting it down to a low frequency. An analog-to-digital converter (ADC) then samples it, as in the sampling lesson.",
+        "In a software-defined radio (SDR) everything after the ADC is code, so one cheap USB stick can be an FM radio, an aircraft tracker or a weather-satellite receiver. Licensed amateur (ham) radio operators build and experiment with exactly this."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ant", "label": "antenna", "col": 0, "row": 1 }, { "id": "flt", "label": "filter", "col": 1, "row": 1 }, { "id": "lna", "label": "low-noise amp", "col": 2, "row": 1 }, { "id": "mix", "label": "mixer", "col": 3, "row": 1 }, { "id": "adc", "label": "ADC", "col": 4, "row": 1 }, { "id": "sw", "label": "software", "col": 4, "row": 3 }, { "id": "lo", "label": "oscillator", "col": 3, "row": 3 }], "edges": [["ant", "flt"], ["flt", "lna"], ["lna", "mix"], ["lo", "mix"], ["mix", "adc"], ["adc", "sw", "samples"]], "lit": ["adc", "sw", "adc>sw"], "kicker": "The receive chain; in an SDR the rest is code" } },
+      "code": { "lines": ["1. antenna: a conductor sized to the wave (about half or a quarter wavelength)", "2. filter, low-noise amplifier, mixer down to a low frequency", "3. the ADC samples it; software does the rest (SDR)", "4. link budget in dB: transmit power + antenna gains - losses", "5. the result must sit above the receiver's noise floor, with margin", "6. MIMO: several antennas, several streams; beamforming aims them"], "lit": [2, 3] }
+    },
+    {
+      "title": "Decibels, MIMO and beamforming",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Counting in tens is the decibel (dB): 10 dB is ten times the power, 20 dB a hundred times, and +3 dB is about double. dBm means relative to one milliwatt, so 20 dBm is 100 mW.",
+        "Adding up every gain and loss on the path is a link budget. The result must sit above the receiver's noise floor, with some margin to spare.",
+        "Several antennas sending different streams on one frequency is MIMO (multiple in, multiple out); the receiver uses the slightly different paths to separate them, so 4 antennas can carry up to 4 streams. Sending one signal with tiny timing offsets so waves add in one direction is beamforming."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t1", "label": "antenna 1", "col": 0, "row": 0 }, { "id": "t2", "label": "antenna 2", "col": 0, "row": 2 }, { "id": "r1", "label": "phone antenna 1", "col": 4, "row": 0 }, { "id": "r2", "label": "phone antenna 2", "col": 4, "row": 2 }, { "id": "wall", "label": "reflection", "col": 2, "row": 3 }], "edges": [["t1", "r1", "stream A"], ["t2", "r2", "stream B"], ["t1", "wall"], ["wall", "r2"]], "lit": ["t1>r1", "t2>r2"], "kicker": "2 × 2 MIMO: two streams on one frequency" } },
+      "code": { "lines": ["1. antenna: a conductor sized to the wave (about half or a quarter wavelength)", "2. filter, low-noise amplifier, mixer down to a low frequency", "3. the ADC samples it; software does the rest (SDR)", "4. link budget in dB: transmit power + antenna gains - losses", "5. the result must sit above the receiver's noise floor, with margin", "6. MIMO: several antennas, several streams; beamforming aims them"], "lit": [4, 5, 6] }
+    },
+    {
+      "title": "Millimetre waves don't go far",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Millimetre-wave 5G (around 24 to 40 GHz) has huge bandwidth, so it can be very fast. But walls, leaves, rain and even your hand block it, and it reaches only a few hundred metres.",
+        "Its tiny wavelength helps here: dozens of antennas fit in a small panel, and beamforming focuses them to win back the loss. It still needs many small cells close together."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "low band 700 MHz km", "value": 10 }, { "label": "mid band 3.5 GHz km", "value": 2 }, { "label": "mmWave 28 GHz km", "value": 0.3 }], "lit": ["mmWave 28 GHz km"], "kicker": "Typical cell reach by band" } },
+      "callout": { "kicker": "THE CATCH", "text": "Higher frequency buys bandwidth and loses range; the cell distances here are typical, not exact." }
+    },
+    {
+      "title": "Wavelength sets antenna size",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Wavelength λ is the speed of light c (about 300,000,000 m/s) divided by frequency f. An antenna works best near half or a quarter of λ.",
+        "FM radio at 100 MHz has a 3 m wavelength, so a 75 cm quarter-wave whip. Wi-Fi at 2.4 GHz has a 12.5 cm wavelength."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "FM 100 MHz cm", "value": 300 }, { "label": "phone 900 MHz cm", "value": 33 }, { "label": "Wi-Fi 2.4 GHz cm", "value": 12.5 }, { "label": "mmWave 28 GHz cm", "value": 1.1 }], "lit": ["FM 100 MHz cm", "Wi-Fi 2.4 GHz cm"], "kicker": "Wavelength in cm" } },
+      "math": { "lines": ["λ = c ÷ f,  c ≈ 3 × 10⁸ m/s", "FM: 3 × 10⁸ ÷ 1 × 10⁸ = 3 m → quarter-wave = 3 ÷ 4 = 0.75 m", "phone: 3 × 10⁸ ÷ 9 × 10⁸ ≈ 0.333 m = 33.3 cm", "Wi-Fi: 3 × 10⁸ ÷ 2.4 × 10⁹ = 0.125 m = 12.5 cm", "mmWave: 3 × 10⁸ ÷ 2.8 × 10¹⁰ ≈ 0.0107 m ≈ 1.1 cm"] }
+    },
+    {
+      "title": "A Wi-Fi link budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Decibels turn multiplying into adding: dB = 10 × log₁₀(power ratio). In free space, a 2.4 GHz signal loses about 80 dB over 100 m.",
+        "Start at 20 dBm, add 4 dB of antenna gain, take away 80 dB of path and 10 dB for a wall. It arrives at −66 dBm; a receiver needing about −90 dBm has 24 dB to spare."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "transmit 20 dBm", "value": 20 }, { "label": "antenna gain 4 dB", "value": 4 }, { "label": "path loss 80 dB", "value": 80 }, { "label": "wall 10 dB", "value": 10 }, { "label": "margin 24 dB", "value": 24 }], "lit": ["path loss 80 dB", "margin 24 dB"], "kicker": "Decibels and the link budget" } },
+      "math": { "lines": ["20 dBm = 10 × log₁₀(100 mW ÷ 1 mW) = 10 × 2 = 20", "free-space loss = 20 log₁₀(d km) + 20 log₁₀(f MHz) + 32.44", "d = 0.1 km, f = 2400 MHz: −20 + 67.6 + 32.44 ≈ 80 dB", "received = 20 + 4 − 80 − 10 = −66 dBm", "margin = −66 − (−90) = 24 dB → the link works"] }
+    },
+    {
+      "title": "What decibels hide",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each 10 dB is a factor of ten, so 80 dB of path loss means the power is divided by 100,000,000. The 24 dB margin means the signal is about 250 times stronger than needed.",
+        "Ideal MIMO multiplies capacity by the number of streams: 4 × 4 MIMO can carry up to four times one stream's rate on the same channel."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 stream", "value": 1 }, { "label": "2 × 2 MIMO", "value": 2 }, { "label": "4 × 4 MIMO", "value": 4 }], "lit": ["4 × 4 MIMO"], "kicker": "Up to one stream per antenna pair" } },
+      "math": { "lines": ["80 dB → 10^(80 ÷ 10) = 10⁸ = 100,000,000 × weaker", "24 dB → 10^2.4 ≈ 251 × stronger than needed", "3 dB → 10^0.3 ≈ 2.0 × (double)", "streams ≤ min(transmit antennas, receive antennas)", "4 × 4: up to 4 streams → up to 4 × one stream's rate"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The right-sized catcher is an antenna, about half or a quarter of a wavelength long. The line of helpers is the RF chain of filter, low-noise amplifier and mixer, and after the ADC an SDR does the rest in code. Counting in tens is the decibel, which makes a link budget simple addition, and many speakers at once are MIMO and beamforming, which millimetre-wave 5G leans on to win back range.",
+        "Radio fades fast through air and walls. Next you will see how optical networks send light down glass fibre, carrying the internet across oceans with far less loss."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ant", "label": "antenna: λ/2 or λ/4", "col": 0, "row": 1 }, { "id": "chain", "label": "RF chain", "col": 1, "row": 1 }, { "id": "sdr", "label": "ADC + SDR code", "col": 2, "row": 1 }, { "id": "db", "label": "link budget in dB", "col": 2, "row": 3 }, { "id": "mimo", "label": "MIMO + beamforming", "col": 2, "row": 0 }, { "id": "next", "label": "next: optical fibre", "col": 4, "row": 1 }], "edges": [["ant", "chain"], ["chain", "sdr"], ["db", "sdr"], ["mimo", "sdr"], ["sdr", "next"]], "lit": ["next"], "kicker": "From antenna to numbers" } }
+    }
+  ]
+}

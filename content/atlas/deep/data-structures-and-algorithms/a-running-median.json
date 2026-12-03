@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "a-running-median",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/the-smallest-on-top", "data-structures-and-algorithms/pushing-and-popping", "data-structures-and-algorithms/the-top-k"],
+  "steps": [
+    {
+      "title": "The typical delivery time",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a heap that keeps the smallest on top, and you used one to keep the best few scores. Now we need the middle of a list.",
+        "A delivery app shows a typical delivery time. Times arrive one by one: 5 minutes, 15, 1, 3. The answer must update after every new time."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [5, 15, 1, 3], "lit": [], "kicker": "Delivery times so far, in minutes" } }
+    },
+    {
+      "title": "Why the middle, not the average",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Line the times up from smallest to largest and pick the one in the middle. That middle value is a fair picture of a normal delivery.",
+        "Now one van gets stuck for 120 minutes. The average jumps up a lot. The middle value barely moves, because one odd van is just one place in the line."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 5, 15, 120], "lit": [2], "kicker": "In order: the middle is 5, even with a 120" } }
+    },
+    {
+      "title": "Two teams, short and tall",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of children sorting into two teams by height. The shorter half stands on the left, the taller half on the right.",
+        "On the short team, the tallest child stands at the front. On the tall team, the shortest child stands at the front. The middle is right between those two fronts."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "short team: 1, 3", "col": 0, "row": 1 }, { "id": "sf", "label": "front: 3 (tallest)", "col": 1, "row": 0 }, { "id": "tf", "label": "front: 5 (shortest)", "col": 3, "row": 0 }, { "id": "t", "label": "tall team: 5, 15", "col": 4, "row": 1 }, { "id": "m", "label": "middle: by 3 and 5", "col": 2, "row": 2 }], "edges": [["s", "sf"], ["t", "tf"], ["sf", "m"], ["tf", "m"]], "lit": ["sf", "tf", "m"], "kicker": "The middle sits between the two fronts" } }
+    },
+    {
+      "title": "Keep the teams the same size",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A new child arrives. If they are no taller than the short team's front, they join the short team. Otherwise they join the tall team.",
+        "If one team gets two bigger than the other, its front child walks over to the other team. Now the fronts still show the middle."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "short: 1, 3, 5", "col": 0, "row": 1 }, { "id": "t", "label": "tall: 15", "col": 4, "row": 1 }, { "id": "mv", "label": "5 walks over", "col": 2, "row": 0 }], "edges": [["s", "mv", "too big"], ["mv", "t", "joins"]], "lit": ["mv"], "kicker": "3 against 1 is uneven, so 5 moves" } }
+    },
+    {
+      "title": "The real names: two heaps",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The middle value is the median. The short team is a max-heap called low, with its largest on top. The tall team is a min-heap called high, with its smallest on top.",
+        "Two rules always hold: every value in low is ≤ every value in high, and their sizes differ by at most 1. Then the median is the top of the bigger heap, or the mean of both tops when they are equal in size."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [3, 1], "lit": [0], "kicker": "low, a max-heap: 3 on top" } },
+      "code": { "lines": ["add(x):", "  if low empty or x ≤ max(low): push x into low (max-heap)", "  else: push x into high (min-heap)", "  rebalance so sizes differ by ≤ 1", "median(): top of the bigger half, or mean of both tops"], "lit": [2, 3] }
+    },
+    {
+      "title": "The trace, time by time",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Add 5, 15, 1, 3, then 8. When 3 arrives, low holds 5, 1, 3 and high holds only 15, so 5 moves across to high.",
+        "With 1, 3 | 5, 15 the median is (3 + 5) ÷ 2 = 4. After 8 joins high, high is bigger, and its top 5 is the median."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["add", "low", "high", "median"], ["5", "5", "-", "5"], ["15", "5", "15", "10"], ["1", "5 1", "15", "5"], ["3", "3 1", "5 15", "4"], ["8", "3 1", "5 15 8", "5"]], "lit": [[4, 3], [5, 3]], "kicker": "low and high after each add (heap order)" } },
+      "code": { "lines": ["add(x):", "  if low empty or x ≤ max(low): push x into low (max-heap)", "  else: push x into high (min-heap)", "  rebalance so sizes differ by ≤ 1", "median(): top of the bigger half, or mean of both tops"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The rebalance, up close",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Rebalancing pops the top of the bigger heap and pushes it into the other. Moving the top is safe: it is the value nearest the boundary, so the rule low ≤ high still holds.",
+        "Moving any other value would break that rule. This is also why each heap only ever needs its own top."
+      ],
+      "scene": { "primitive": "heap", "state": { "nodes": [5, 15, 8], "lit": [0], "kicker": "high, a min-heap: 5 on top" } },
+      "code": { "lines": ["add(x):", "  if low empty or x ≤ max(low): push x into low (max-heap)", "  else: push x into high (min-heap)", "  rebalance so sizes differ by ≤ 1", "median(): top of the bigger half, or mean of both tops"], "lit": [4, 5] },
+      "callout": { "kicker": "THE CATCH", "text": "Only a top ever moves between the heaps. Move anything else and some low value ends up above a high one." }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A live p50 latency (the median response time), median prices, and robust sensor statistics all use two heaps.",
+        "A median shrugs off a few wild readings, which is why dashboards often show p50 beside the average."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "new value", "col": 0, "row": 1 }, { "id": "lo", "label": "low: max-heap", "col": 2, "row": 0 }, { "id": "hi", "label": "high: min-heap", "col": 2, "row": 2 }, { "id": "med", "label": "median (p50)", "col": 4, "row": 1 }], "edges": [["in", "lo", "x ≤ max(low)"], ["in", "hi", "else"], ["lo", "med", "top"], ["hi", "med", "top"]], "lit": ["med"], "kicker": "Two heaps feed one median" } }
+    },
+    {
+      "title": "Mean against median",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "For an odd count n, the median is the value at place (n + 1) ÷ 2 in sorted order. For an even count, it is the mean of the two middle values.",
+        "Here is how far one stuck van moves each measure."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "mean", "value": 28.8 }, { "label": "median", "value": 5 }], "lit": ["median"], "kicker": "Times 1, 3, 5, 15, 120" } },
+      "math": { "lines": ["times: 5, 15, 1, 3, 120 → sorted 1, 3, 5, 15, 120", "n = 5, median place = (5 + 1) ÷ 2 = 3rd → 5 minutes", "mean = (1 + 3 + 5 + 15 + 120) ÷ 5 = 144 ÷ 5 = 28.8 minutes", "without the 120: 1, 3, 5, 15 → median = (3 + 5) ÷ 2 = 4", "mean without it = 24 ÷ 4 = 6, so the van moved the mean 6 → 28.8, the median 4 → 5"] }
+    },
+    {
+      "title": "Counting the steps",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each add does at most three heap operations: one push, and for a rebalance one pop and one push. Each costs O(log n). Reading the median just looks at the tops: O(1).",
+        "Keeping one sorted list instead means shifting about half the list on every insert, which is O(n) per add."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sorted list", "value": 250000000000 }, { "label": "two heaps", "value": 60000000 }], "lit": ["two heaps"], "kicker": "1,000,000 values streamed in" } },
+      "math": { "lines": ["n = 1,000,000 values; each heap holds about 500,000", "log₂ 500,000 ≈ 18.9, so at most 20 levels per heap operation", "two heaps: ≤ 3 operations × 20 = 60 steps per add", "total: 1,000,000 × 60 = 60,000,000 steps", "sorted list: about n² ÷ 4 shifts = 1,000,000² ÷ 4 = 250,000,000,000", "250,000,000,000 ÷ 60,000,000 ≈ 4,167 times more work"] }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A running median splits the values into two teams: the lower half in a max-heap whose top is its largest, the upper half in a min-heap whose top is its smallest. Keep every low ≤ every high and the sizes within one, and the median sits at the tops, at O(log n) per add.",
+        "That ends heaps. Next come graphs: things joined by edges, where any item may connect to any other, in no fixed shape."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 3, 5, 15], "lit": [1, 2], "kicker": "median = (3 + 5) ÷ 2 = 4" } },
+      "code": { "lines": ["add(x):", "  if low empty or x ≤ max(low): push x into low (max-heap)", "  else: push x into high (min-heap)", "  rebalance so sizes differ by ≤ 1", "median(): top of the bigger half, or mean of both tops"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

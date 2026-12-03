@@ -1,0 +1,122 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "a-ring-buffer",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/first-in-first-out", "data-structures-and-algorithms/rotating-and-reversing"],
+  "steps": [
+    {
+      "title": "A line with only five spots",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a fair line: the first to join is the first to leave. Now picture a line with only five spots painted on the floor.",
+        "People keep arriving and people keep leaving, all day long. Five spots must somehow serve an endless stream of people."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["Ana", "Ben", "Cy"], "lit": [0], "kicker": "Five painted spots, three people waiting" } }
+    },
+    {
+      "title": "Shuffling forward is slow",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "When the person at the front leaves, everyone else steps forward one spot. With five people that is four steps.",
+        "With a thousand people in line, one person leaving makes 999 people shuffle. That is a lot of work just to let one person go."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["", "Ben", "Cy", "Dee", "Eli"], "lit": [1, 2, 3, 4], "kicker": "Ana left: four people must step forward" } }
+    },
+    {
+      "title": "Bend the line into a circle",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Instead, bend the five spots into a ring, like the seats on a merry-go-round. Nobody ever moves seat.",
+        "You just keep a finger pointing at whoever is first. When that person leaves, the finger moves to the next seat. Nobody else lifts a foot."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s0", "label": "seat 0: empty", "col": 2, "row": 0 }, { "id": "s1", "label": "seat 1: Ben ← first", "col": 4, "row": 1 }, { "id": "s2", "label": "seat 2: Cy", "col": 3, "row": 3 }, { "id": "s3", "label": "seat 3: Dee", "col": 1, "row": 3 }, { "id": "s4", "label": "seat 4: Eli", "col": 0, "row": 1 }], "edges": [["s0", "s1"], ["s1", "s2"], ["s2", "s3"], ["s3", "s4"], ["s4", "s0", "back round"]], "lit": ["s1"], "kicker": "Five seats in a ring; a finger marks the first" } }
+    },
+    {
+      "title": "Two notes and a wrap",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Keep two notes: which seat holds the oldest person, and how many people are seated. A newcomer sits that many seats after the oldest.",
+        "If counting runs past the last seat, you carry on from seat 0. It works like a clock: one hour after 12 comes 1 again."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Fay", "Ben", "Cy", "Dee", "Eli"], "lit": [0], "pointers": { "first": 1 }, "kicker": "Fay wrapped round into seat 0" } }
+    },
+    {
+      "title": "Full and empty",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "When all five seats are taken, a newcomer must be told there is no room. Some machines instead push out the oldest one.",
+        "A car's dashboard camera does that: when its card is full, the newest video replaces the oldest. When nobody is seated, there is nobody to call."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Fay", "Ben", "Cy", "Dee", "Eli"], "lit": [0, 1, 2, 3, 4], "pointers": { "first": 1 }, "kicker": "All five seats taken: full" } }
+    },
+    {
+      "title": "The real names: ring buffer, head and count",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The ring of seats is a ring buffer (also called a circular buffer): a fixed-size array whose end is treated as joined to its start. The finger is the head index, the number seated is the count, and the number of seats is the size (capacity).",
+        "The clock-style carry-on is the modulo operation: the next free slot is (head + count) mod size, and popping moves head to (head + 1) mod size. Both push and pop do a fixed amount of work, so each is O(1); nothing is ever shifted."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [7, 8, 9, "", ""], "lit": [2], "pointers": { "head": 0 }, "kicker": "head = 0, count = 3: next slot is (0 + 3) mod 5 = 3" } },
+      "code": { "lines": ["push(x):", "  if count == size: return false", "  buf[(head + count) mod size] = x; count += 1", "pop():", "  if count == 0: return none", "  x = buf[head]; head = (head + 1) mod size; count −= 1", "  return x"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Read from the front, write past the end",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Trace it on five slots. Push 7, 8, 9, 4, 5 and the buffer is full. pop returns buf[0] = 7 and moves head to 1. Push 10: it goes to (1 + 4) mod 5 = 0, wrapping round to slot 0.",
+        "Keeping a count is what tells full from empty. If you keep only a head and a tail index, they look the same when the buffer is full and when it is empty, so such designs either keep a count or leave one slot always unused."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [10, 8, 9, 4, 5], "lit": [0], "pointers": { "head": 1 }, "kicker": "7 popped, 10 wrapped into slot 0" } },
+      "code": { "lines": ["push(x):", "  if count == size: return false", "  buf[(head + count) mod size] = x; count += 1", "pop():", "  if count == 0: return none", "  x = buf[head]; head = (head + 1) mod size; count −= 1", "  return x"], "lit": [4, 5, 6, 7] }
+    },
+    {
+      "title": "Where ring buffers live",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Sound cards and network cards pass data through ring buffers: one side writes samples or packets in, the other reads them out, and the memory never grows. Small embedded devices keep their recent logs in one, overwriting the oldest lines.",
+        "Between two threads, a ring buffer with one writer and one reader can be built lock-free, because the writer only moves the write position and the reader only moves the head. Keeping the last n lines of a stream, as tail -n does, is the same idea."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mic", "label": "writer: microphone", "col": 0, "row": 1 }, { "id": "ring", "label": "ring buffer", "col": 2, "row": 1 }, { "id": "spk", "label": "reader: encoder", "col": 4, "row": 1 }], "edges": [["mic", "ring", "push at the back"], ["ring", "spk", "pop at head"]], "lit": ["ring"], "kicker": "One fixed array between a writer and a reader" } }
+    },
+    {
+      "title": "Counting round the ring",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "x mod n is the remainder after dividing x by n, so it is always between 0 and n − 1: always a real slot.",
+        "When the size is a power of two, the remainder can be taken with a bit mask instead of a division, a common speed trick."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["a", "b", "", "c", "d"], "lit": [2], "pointers": { "head": 3 }, "kicker": "head = 3, count = 4 → next slot 2" } },
+      "math": { "lines": ["size = 5, head = 3, count = 4", "next slot = (3 + 4) mod 5 = 7 mod 5 = 2", "after a pop: head = (3 + 1) mod 5 = 4", "after the next pop: head = (4 + 1) mod 5 = 0   (wrapped)", "size 8 = 2³, so i mod 8 = i AND 7", "13 = 1101₂, 7 = 0111₂ → 1101 AND 0111 = 0101₂ = 5", "check: 13 = 1 × 8 + 5 → 13 mod 8 = 5"] }
+    },
+    {
+      "title": "What the ring saves",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Emptying a full shifting line of n people costs (n − 1) + (n − 2) + … + 0 moves, which is n(n − 1) ÷ 2. The ring costs zero moves.",
+        "And the ring's memory is fixed. For sound at 48,000 samples a second, a 10-millisecond buffer of 16-bit samples is under a kilobyte, forever."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "shifting array", "value": 499500 }, { "label": "ring buffer", "value": 0 }], "lit": ["ring buffer"], "kicker": "Moves to empty 1,000 items one by one" } },
+      "math": { "lines": ["shifting: n = 1,000 → 999 + 998 + … + 0 = 1,000 × 999 ÷ 2 = 499,500 moves", "ring: 0 moves; each push and pop is O(1)", "audio: 48,000 samples/s × 0.010 s = 480 samples", "480 samples × 2 bytes = 960 bytes (mono, 16-bit)"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A line with five painted spots, bent into a merry-go-round, is a ring buffer: a fixed array whose head index points at the oldest item and whose count says how many are stored. New items go to (head + count) mod size, pops move head to (head + 1) mod size, nothing ever shuffles, and a full or empty ring is told apart by the count.",
+        "Next you will build a first-in-first-out line from something that looks like its opposite: two last-in-first-out piles, a queue from two stacks."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "line", "label": "a line of 5 spots", "col": 0, "row": 1 }, { "id": "ring", "label": "bent into a ring", "col": 1, "row": 1 }, { "id": "head", "label": "head + count", "col": 2, "row": 0 }, { "id": "mod", "label": "wrap with mod", "col": 2, "row": 2 }, { "id": "next", "label": "next: queue from 2 stacks", "col": 4, "row": 1 }], "edges": [["line", "ring"], ["ring", "head"], ["ring", "mod"], ["head", "next"], ["mod", "next"]], "lit": ["next"], "kicker": "Fixed memory, endless stream" } }
+    }
+  ]
+}

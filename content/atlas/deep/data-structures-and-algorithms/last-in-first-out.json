@@ -1,0 +1,113 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "last-in-first-out",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/nodes-and-next-pointers"],
+  "steps": [
+    {
+      "title": "A pile of plates",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a row of boxes and a chain of nodes. Now think of a pile of clean plates in a kitchen cupboard.",
+        "You put a plate on top of the pile, and you take a plate off the top. You never pull one out from the middle."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C"], "lit": [], "kicker": "A, B, C put on in that order" } }
+    },
+    {
+      "title": "The last one on is the first one off",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Put on plate A, then B, then C. Which plate comes off first? C, the last one you put on.",
+        "Then B, then A. The plates come off in the opposite order to the way they went on."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C"], "lit": [2], "kicker": "C went on last, so C comes off first" } }
+    },
+    {
+      "title": "Only the top is in reach",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "There are just three things you can do. Put a plate on top. Take the top plate off. Or look at the top plate without moving it.",
+        "Each one takes the same tiny effort, whether the pile has 3 plates or 300. You only ever touch the top."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C", "D"], "lit": [3], "kicker": "D goes on top" } }
+    },
+    {
+      "title": "Undo is taking a plate off",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When you draw on a computer, every change you make goes on a pile. Pressing undo takes the newest change off and reverses it.",
+        "Press undo again and the change before that comes off. That is why undo always rewinds the most recent thing first."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C"], "lit": [2], "kicker": "D taken off: undone" } }
+    },
+    {
+      "title": "Push, pop and peek",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The pile is a stack, and its rule is LIFO: last in, first out. Putting a plate on is push, taking the top one off is pop, and looking without moving is peek (or top).",
+        "A stack is an abstract data type: it is defined by those operations, not by how it is stored. Push and pop are both O(1), because each touches only the top. Popping an empty stack is an error you must check for."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C", "D"], "lit": [3], "kicker": "push D" } },
+      "code": { "lines": ["push(x): items.append(x)", "pop(): return items.removeLast()", "peek(): return items.last()"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Two ways to build one",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "On an array, the top is the last used slot: push appends, pop removes the last item, and nothing else shifts. On a linked list, the top is the head node: push adds a new head, pop moves head to head.next.",
+        "Friedrich Bauer and Klaus Samelson filed a patent on the stack principle (the Kellerprinzip, or cellar principle) in 1957, for translating formulas in a computer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "arr", "label": "array: top = last slot", "col": 0, "row": 0 }, { "id": "ll", "label": "list: top = head", "col": 0, "row": 2 }, { "id": "push", "label": "push O(1)", "col": 3, "row": 0 }, { "id": "pop", "label": "pop O(1)", "col": 3, "row": 2 }], "edges": [["arr", "push"], ["arr", "pop"], ["ll", "push"], ["ll", "pop"]], "lit": ["push", "pop"], "kicker": "Either storage gives O(1) at the top" } }
+    },
+    {
+      "title": "The call stack runs every function",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Every time a function is called, the computer pushes a frame holding its local variables and where to return to. When the function returns, its frame is popped and the caller carries on.",
+        "That is why recursion unwinds in reverse order. Too many frames overflow the space set aside for the stack: a stack overflow. Python stops at a default recursion limit of 1,000 frames.",
+        "Stacks also power undo, the browser's back button, matching brackets and evaluating expressions."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["main()", "f(3)", "f(2)", "f(1)"], "lit": [3], "kicker": "f(1) returns first" } }
+    },
+    {
+      "title": "Counting a trace",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Push A, B, C, then pop twice, then push D. Each operation is one step, so six operations cost six steps, however tall the stack is.",
+        "The output order is the reverse of the input order: what went in A, B, C comes out C, B."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["op", "stack", "out"], ["push A", "A", ""], ["push B", "A B", ""], ["push C", "A B C", ""], ["pop", "A B", "C"], ["pop", "A", "B"], ["push D", "A D", ""]], "lit": [[4, 2], [5, 2]], "kicker": "6 operations, 6 steps" } },
+      "math": { "lines": ["operations = 3 pushes + 2 pops + 1 push = 6", "cost = 6 × O(1) = 6 steps", "size after = 3 − 2 + 1 = 2  (A, D)", "popped order: C then B (reverse of push order)"] }
+    },
+    {
+      "title": "Why array push is O(1) on average",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A growing array sometimes runs out of room. It then copies everything into an array twice as big, which costs one copy per item.",
+        "Those copies are rare. Doubling from 1 slot, 8 pushes trigger copies of 1, 2 and 4 items: 7 copies plus 8 writes is 15 steps, under 2 per push. This is called amortised O(1)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "writes", "value": 8 }, { "label": "copies", "value": 7 }, { "label": "total", "value": 15 }], "lit": ["total"], "kicker": "8 pushes, 15 steps" } },
+      "math": { "lines": ["capacity grows 1 → 2 → 4 → 8", "copies when full: 1 + 2 + 4 = 7", "writes: 8 (one per push)", "total = 8 + 7 = 15 steps", "per push = 15 ÷ 8 ≈ 1.9  (always under 2 for n a power of two)"] },
+      "callout": { "kicker": "THE CATCH", "text": "A single push can be slow (the one that copies), but averaged over many pushes each costs under 2 steps. If you need every push fast, use a linked list instead." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A stack is a pile of plates: you push onto the top, pop off the top and peek at the top, so the last in is the first out (LIFO). Push and pop are O(1) on an array or a linked list, and the same rule runs undo, the back button and the call stack behind every function.",
+        "Next you will use a stack to check that every bracket in a line of code is closed in the right order: matching brackets."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["{", "[", "("], "lit": [2], "kicker": "Next: matching brackets" } }
+    }
+  ]
+}

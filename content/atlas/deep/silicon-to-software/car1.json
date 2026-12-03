@@ -1,0 +1,127 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "car1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/sc1", "silicon-to-software/fl2"],
+  "steps": [
+    {
+      "title": "A car full of small brains",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a plane's boxes share news over wires, one talking and many listening. A car does this too, with even more boxes.",
+        "A modern car has dozens of small computers. Each one has one job: the engine, the brakes, the airbags, even the windows.",
+        "Builders from many companies make these boxes, so they all agree on one shared way of building their programs."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "eng", "label": "engine box", "col": 0, "row": 0 }, { "id": "brk", "label": "brake box", "col": 2, "row": 0 }, { "id": "bag", "label": "airbag box", "col": 4, "row": 0 }, { "id": "win", "label": "window box", "col": 0, "row": 2 }, { "id": "door", "label": "door box", "col": 2, "row": 2 }, { "id": "seat", "label": "seat box", "col": 4, "row": 2 }], "edges": [], "lit": ["eng", "brk", "bag"], "kicker": "One small computer per job" } },
+      "code": { "lines": ["1. each ECU reads its own sensors and runs its own control loop", "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes", "3. every ECU hears every frame; the lowest ID wins if two talk at once", "4. a tool on the OBD-II port asks for live data and fault codes", "5. OTA: download, check the maker's signature, install to a spare slot, switch", "6. ADAS fuses radar, camera and lidar into one picture of the road"], "lit": [1] }
+    },
+    {
+      "title": "One shared party line",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "All the boxes clip onto one pair of wires, like a group chat. Every message goes to everyone, and nobody's name is on it.",
+        "Instead, each message carries a number saying what it is about, like wheel speed. Boxes that care read it, and the rest ignore it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "whl", "label": "wheel box sends", "col": 0, "row": 0 }, { "id": "bus", "label": "shared wires", "col": 2, "row": 1 }, { "id": "brk", "label": "brakes: reads it", "col": 4, "row": 0 }, { "id": "dash", "label": "dashboard: reads it", "col": 4, "row": 1 }, { "id": "win", "label": "windows: ignore", "col": 4, "row": 2 }], "edges": [["whl", "bus", "#wheel speed"], ["bus", "brk"], ["bus", "dash"], ["bus", "win"]], "lit": ["bus", "brk", "dash"], "kicker": "Everyone hears, only some care" } }
+    },
+    {
+      "title": "When two talk at once",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If two boxes start talking together, they compare their numbers one digit at a time. The smaller number keeps talking, and the other waits.",
+        "So the most urgent messages, like brakes, are given the smallest numbers. They always get through first."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["box", "b1", "b2", "b3", "b4"], ["brake", "0", "0", "0", "0"], ["radio", "0", "0", "1", "–"]], "lit": [[2, 3]], "kicker": "The radio sends a 1 where brakes send 0, so it stops" } }
+    },
+    {
+      "title": "New instructions by phone signal",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Some cars get new programs through the air, like a phone app updating. But a stranger must not slip in a bad program.",
+        "So each update carries a seal only the carmaker can make. The car also keeps its old program in a spare drawer, in case the new one fails."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "maker", "label": "carmaker seals it", "col": 0, "row": 1 }, { "id": "car", "label": "car checks the seal", "col": 2, "row": 1 }, { "id": "a", "label": "drawer A: old", "col": 4, "row": 0 }, { "id": "b", "label": "drawer B: new", "col": 4, "row": 2 }], "edges": [["maker", "car", "download"], ["car", "b", "install"]], "lit": ["car", "b"], "kicker": "Check the seal, keep a spare" } }
+    },
+    {
+      "title": "Three kinds of eyes",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To help the driver, a car watches the road in three ways. One bounces radio waves off things to tell how far and how fast.",
+        "One is a camera that reads lane lines and signs. One sends flashes of laser light and times their echoes to build a 3D picture."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["radio echo: distance + speed", "camera: lines + signs", "light echo: 3D shape"], "lit": [0, 1, 2], "kicker": "Each sees what the others miss" } }
+    },
+    {
+      "title": "ECUs, AUTOSAR and the CAN bus",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Each small brain is an ECU (electronic control unit): fuel injection, the brakes' anti-lock system, airbags, windows. A modern car has dozens, often more than 70. Much of their software follows AUTOSAR, a shared standard architecture started in 2003, so parts from different suppliers can be combined.",
+        "The party line is CAN (controller area network), developed by Bosch and introduced in 1986, first in a production car in 1991. It is a pair of wires, usually run at 500 kilobits per second. A frame has no sender or receiver address, just an ID saying what it carries and up to 8 bytes of data.",
+        "If two ECUs start at once they compare IDs bit by bit; a 0 is dominant and overrides a 1, so the lower ID wins without losing a bit. The OBD-II port under the dashboard, required on US cars from the 1996 model year, lets a mechanic's tool join and ask for live data and fault codes."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["ID 0x0C4", "len 8", "byte 0", "byte 1", "…", "byte 7", "CRC"], "lit": [0, 2, 3], "kicker": "One CAN frame: what it is, then the data" } },
+      "code": { "lines": ["1. each ECU reads its own sensors and runs its own control loop", "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes", "3. every ECU hears every frame; the lowest ID wins if two talk at once", "4. a tool on the OBD-II port asks for live data and fault codes", "5. OTA: download, check the maker's signature, install to a spare slot, switch", "6. ADAS fuses radar, camera and lidar into one picture of the road"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "No one checks who is talking",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "CAN was designed in the 1980s for a closed network, so it has no authentication: any ECU, or anything plugged into the OBD-II port, can send a frame with any ID and the others will believe it.",
+        "In 2015 researchers showed they could reach a Jeep's CAN bus over the cellular network and control its brakes, which led to a recall of 1.4 million vehicles. Cars now put gateways between buses and add message authentication codes to critical frames."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "eng", "label": "engine ECU", "col": 0, "row": 0 }, { "id": "abs", "label": "brake ECU", "col": 1, "row": 0 }, { "id": "bag", "label": "airbag ECU", "col": 2, "row": 0 }, { "id": "can", "label": "CAN bus", "col": 1, "row": 1 }, { "id": "gw", "label": "gateway", "col": 2, "row": 2 }, { "id": "obd", "label": "OBD-II port", "col": 0, "row": 2 }, { "id": "tcu", "label": "telematics (cellular)", "col": 4, "row": 2 }], "edges": [["eng", "can"], ["abs", "can"], ["bag", "can"], ["obd", "can"], ["gw", "can"], ["tcu", "gw", "internet"]], "lit": ["tcu", "gw", "obd", "tcu>gw"], "kicker": "The doors in from outside" } },
+      "callout": { "kicker": "THE CATCH", "text": "Every frame on a CAN bus is trusted, so the gateways and the internet-connected ECUs are where safety is won or lost." }
+    },
+    {
+      "title": "Over-the-air updates and ADAS sensors",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "An over-the-air (OTA) update arrives through the telematics unit's cellular link. The ECU checks a digital signature made with the maker's private key; only the maker can produce one, so a tampered file is rejected. Good designs install into a spare copy (an A/B slot) and switch only after it checks out, so a failed update rolls back.",
+        "Driver assistance (ADAS: automatic braking, lane keeping, adaptive cruise) fuses the three eyes. Radar measures distance and closing speed directly and works in rain and fog, but sees little detail. Cameras read lanes, signs and colours but struggle in glare and darkness; lidar fires laser pulses for a precise 3D map but costs more and is weakened by heavy fog."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "radar", "label": "radar", "col": 0, "row": 0 }, { "id": "cam", "label": "camera", "col": 0, "row": 1 }, { "id": "lidar", "label": "lidar", "col": 0, "row": 2 }, { "id": "adas", "label": "ADAS ECU: fusion", "col": 2, "row": 1 }, { "id": "brake", "label": "brake / steer", "col": 4, "row": 1 }], "edges": [["radar", "adas", "range + speed"], ["cam", "adas", "lanes + signs"], ["lidar", "adas", "3D shape"], ["adas", "brake"]], "lit": ["adas", "radar>adas", "cam>adas", "lidar>adas"], "kicker": "One picture of the road from three sensors" } },
+      "code": { "lines": ["1. each ECU reads its own sensors and runs its own control loop", "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes", "3. every ECU hears every frame; the lowest ID wins if two talk at once", "4. a tool on the OBD-II port asks for live data and fault codes", "5. OTA: download, check the maker's signature, install to a spare slot, switch", "6. ADAS fuses radar, camera and lidar into one picture of the road"], "lit": [5, 6] }
+    },
+    {
+      "title": "How busy can a CAN bus get?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A classic CAN frame with an 11-bit ID and 8 data bytes is 108 bits, plus a 3-bit gap before the next frame.",
+        "At 500 kilobits per second each bit lasts 2 microseconds, so the bus carries about 4,500 full frames a second (a little fewer once stuffing bits are added). Arbitration compares IDs from the left."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["ID", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11"], ["0x0C4", "0", "0", "0", "1", "1", "0", "0", "0", "1", "0", "0"], ["0x1A0", "0", "0", "1", "1", "0", "1", "0", "0", "0", "0", "0"]], "lit": [[1, 3], [2, 3]], "kicker": "Bit 3: 0 beats 1, so 0x0C4 wins" } },
+      "math": { "lines": ["frame = 1 + 11 + 1 + 1 + 1 + 4 + 64 + 15 + 1 + 2 + 7 = 108 bits", "with the 3-bit gap: 108 + 3 = 111 bits", "bit time at 500 kbit/s = 1 ÷ 500,000 s = 2 µs", "one frame = 111 × 2 µs = 222 µs", "1,000,000 µs ÷ 222 µs ≈ 4,505 frames per second", "0x0C4 = 000 1100 0100 · 0x1A0 = 001 1010 0000 → first difference at bit 3"] }
+    },
+    {
+      "title": "Echo timing and time to collision",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Lidar and radar both time an echo. The signal goes out and back at the speed of light, so distance is half the round trip.",
+        "Automatic braking then asks how long until impact: the gap divided by the closing speed."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "gap (m)", "value": 50 }, { "label": "closing speed (m/s)", "value": 27.8 }, { "label": "seconds left", "value": 1.8 }], "lit": ["seconds left"], "kicker": "50 m at 100 km/h closing: 1.8 s" } },
+      "math": { "lines": ["distance = c × t ÷ 2, with c = 300,000,000 m/s", "object at 150 m: t = 2 × 150 ÷ 300,000,000 = 0.000001 s = 1 µs", "100 km/h = 100,000 m ÷ 3,600 s ≈ 27.8 m/s", "time to collision = 50 m ÷ 27.8 m/s ≈ 1.8 s"] }
+    },
+    {
+      "title": "A network on wheels",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A car's small brains are ECUs, built to AUTOSAR, sharing one party line: the CAN bus, where every frame reaches everyone, the lowest ID wins arbitration, and nothing proves who sent it, so gateways and signed over-the-air updates with an A/B slot guard the doors. The OBD-II port lets a mechanic listen in, and ADAS fuses radar, camera and lidar, each timing echoes or reading the road where another is blind.",
+        "Next you will see the same safety thinking in medicine: medical device engineering, where a fault can harm a patient directly."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ecu", "label": "ECUs + AUTOSAR", "col": 0, "row": 0 }, { "id": "can", "label": "CAN bus", "col": 0, "row": 1 }, { "id": "ota", "label": "signed OTA, A/B", "col": 0, "row": 2 }, { "id": "adas", "label": "ADAS fusion", "col": 0, "row": 3 }, { "id": "car", "label": "the car", "col": 2, "row": 1 }, { "id": "next", "label": "next: medical devices", "col": 4, "row": 1 }], "edges": [["ecu", "car"], ["can", "car"], ["ota", "car"], ["adas", "car"], ["car", "next"]], "lit": ["car", "next"], "kicker": "Dozens of computers, one network" } },
+      "code": { "lines": ["1. each ECU reads its own sensors and runs its own control loop", "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes", "3. every ECU hears every frame; the lowest ID wins if two talk at once", "4. a tool on the OBD-II port asks for live data and fault codes", "5. OTA: download, check the maker's signature, install to a spare slot, switch", "6. ADAS fuses radar, camera and lidar into one picture of the road"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

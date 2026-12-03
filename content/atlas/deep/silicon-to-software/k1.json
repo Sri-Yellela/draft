@@ -1,0 +1,125 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "k1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/w2", "silicon-to-software/w1"],
+  "steps": [
+    {
+      "title": "Notes passed through the class",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that messages cross the internet hop by hop, through machines you do not own. Anyone on the way could read them.",
+        "It is like passing a note to a friend across the classroom. Every child it passes through can unfold it and peek.",
+        "You want two things: nobody else can read the note, and your friend can be sure it really came from you."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "k1", "label": "child 1", "col": 1, "row": 1 }, { "id": "k2", "label": "child 2", "col": 2, "row": 1 }, { "id": "fr", "label": "your friend", "col": 4, "row": 1 }, { "id": "peek", "label": "a peeker", "col": 1, "row": 3, "kind": "store" }], "edges": [["you", "k1"], ["k1", "k2"], ["k2", "fr"], ["k1", "peek", "reads"]], "lit": ["peek", "k1>peek"], "kicker": "Every hop can peek" } }
+    },
+    {
+      "title": "A box with one key",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Put the note in a little box with a lock. You and your friend each have a copy of the same key.",
+        "Locking and unlocking is quick. But first you must get a key to your friend, and you cannot pass it through the class!"
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you: key copy", "col": 0, "row": 1 }, { "id": "box", "label": "locked box", "col": 2, "row": 1 }, { "id": "fr", "label": "friend: key copy", "col": 4, "row": 1 }], "edges": [["you", "box", "lock"], ["box", "fr", "unlock"]], "lit": ["box"], "kicker": "Same key both ends: fast, but how to share it?" } }
+    },
+    {
+      "title": "Open padlocks for everyone",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is a trick. Your friend hands out open padlocks to anyone, but keeps the only key that opens them.",
+        "You snap one of those padlocks shut on your box. Now even you cannot open it, and only your friend can.",
+        "This is slower, so you use it once, to send a fresh shared key. After that you both use the quick one-key box."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fr", "label": "friend: hands out locks", "col": 0, "row": 0 }, { "id": "you", "label": "you: snap one shut", "col": 2, "row": 0 }, { "id": "box", "label": "box with new key", "col": 2, "row": 2 }, { "id": "back", "label": "only friend opens", "col": 4, "row": 2 }], "edges": [["fr", "you", "open lock"], ["you", "box"], ["box", "back"]], "lit": ["box", "back"], "kicker": "Anyone can lock; only one can unlock" } }
+    },
+    {
+      "title": "A fingerprint you cannot undo",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Throw fruit in a blender and you get a smoothie. Change one strawberry and the smoothie tastes different, but you can never un-blend it.",
+        "A computer can blend any message into a short code like this. The same message always gives the same code, and one changed letter gives a totally new one."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["hello", "→", "2c", "f2", "4d", "ba", "…"], "lit": [2, 3, 4, 5], "kicker": "Same message in, same short code out" } }
+    },
+    {
+      "title": "A seal only you own",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To prove a note is yours, you press a special seal onto its fingerprint code. Only you own that seal.",
+        "Everyone has a checker that tells whether a mark came from your seal. If someone changes a word, the fingerprint changes and the check fails."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "note", "label": "note", "col": 0, "row": 1 }, { "id": "fp", "label": "fingerprint", "col": 1, "row": 1 }, { "id": "seal", "label": "your seal", "col": 2, "row": 0 }, { "id": "mark", "label": "seal mark", "col": 3, "row": 1 }, { "id": "chk", "label": "anyone's checker", "col": 3, "row": 3 }, { "id": "ok", "label": "really yours?", "col": 4, "row": 2 }], "edges": [["note", "fp"], ["fp", "mark"], ["seal", "mark", "presses"], ["mark", "ok"], ["chk", "ok", "checks"]], "lit": ["seal", "mark", "ok"], "kicker": "Only you can seal; anyone can check" } }
+    },
+    {
+      "title": "Symmetric, public-key and TLS",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The one-key box is symmetric encryption; AES is the standard cipher, and it is very fast. The open padlocks are public-key (asymmetric) encryption: a public key anyone may have and a private key that never leaves its owner. RSA and elliptic-curve cryptography are the two main families.",
+        "Public-key math is far slower, so TLS, the lock icon in your browser, uses both: public-key math to agree a fresh shared key, then fast AES for all the actual data."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your laptop", "col": 0, "row": 1 }, { "id": "pub", "label": "public-key step", "col": 2, "row": 0 }, { "id": "aes", "label": "AES session", "col": 2, "row": 2 }, { "id": "bank", "label": "bank.com", "col": 4, "row": 1 }], "edges": [["you", "pub", "agree key"], ["pub", "bank"], ["you", "aes", "data"], ["aes", "bank"]], "lit": ["pub", "aes"], "kicker": "TLS: agree a key, then encrypt fast" } },
+      "code": { "lines": ["1. agree a fresh secret key using public-key math", "2. encrypt the data with that shared key (AES)", "3. hash the message: SHA-256 gives a 32-byte fingerprint", "4. sign: transform the hash with the private key", "5. verify: check the signature with the public key"], "lit": [1, 2] }
+    },
+    {
+      "title": "Hashes and digital signatures",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The blender is a cryptographic hash such as SHA-256: any input becomes 256 bits. 'hello' starts 2c f2 4d ba; 'Hello' starts 18 5f 8d b3. You cannot run it backwards: endless inputs share each output, and the mixing has no known shortcut.",
+        "The seal is a digital signature. Alice hashes her message and transforms the hash with her private key; anyone checks it with her public key against the hash of what they received. Change one comma and the check fails."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "msg", "label": "message", "col": 0, "row": 1 }, { "id": "hash", "label": "SHA-256 hash", "col": 1, "row": 1 }, { "id": "priv", "label": "Alice's private", "col": 2, "row": 0 }, { "id": "sig", "label": "signature", "col": 3, "row": 1 }, { "id": "pubk", "label": "Alice's public", "col": 3, "row": 3 }, { "id": "ok", "label": "valid?", "col": 4, "row": 2 }], "edges": [["msg", "hash"], ["hash", "sig"], ["priv", "sig", "signs"], ["sig", "ok"], ["pubk", "ok", "checks"]], "lit": ["priv", "sig", "pubk", "ok"], "kicker": "Sign with the private key, check with the public one" } },
+      "code": { "lines": ["1. agree a fresh secret key using public-key math", "2. encrypt the data with that shared key (AES)", "3. hash the message: SHA-256 gives a 32-byte fingerprint", "4. sign: transform the hash with the private key", "5. verify: check the signature with the public key"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Whose key is it really?",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "A signature only proves 'the holder of this key'. An attacker in the middle could hand you their own public key and claim to be the bank.",
+        "The web fixes this with certificates: a certificate authority your browser already trusts signs a statement that this key belongs to bank.com. Messaging apps with end-to-end encryption keep the keys on the two phones only, so the relaying server cannot read anything, and let you compare safety codes to check the keys."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your laptop", "col": 0, "row": 1 }, { "id": "mitm", "label": "attacker", "col": 2, "row": 1, "kind": "store" }, { "id": "bank", "label": "bank.com", "col": 4, "row": 1 }, { "id": "ca", "label": "cert authority", "col": 2, "row": 3 }], "edges": [["you", "mitm", "fake key?"], ["mitm", "bank"], ["ca", "bank", "signs cert"]], "lit": ["mitm", "ca"], "kicker": "A key needs proof of who owns it" } },
+      "callout": { "kicker": "THE CATCH", "text": "Encryption with the wrong person's key is perfectly private, with the attacker. Always check who a public key belongs to." }
+    },
+    {
+      "title": "Toy RSA with tiny numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "RSA picks two primes, here 3 and 11, multiplies them to get n = 33, and finds a public exponent e = 3 and a private exponent d = 7 with 3 × 7 leaving remainder 1 when divided by 20.",
+        "Locking 4 gives 31; unlocking 31 gives 4 back. Signing a hash of 5 with d gives 14, and anyone raising 14 to e gets 5 again. Real RSA uses primes hundreds of digits long."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["m = 4", "→ 4³ mod 33", "= 31", "→ 31⁷ mod 33", "= 4"], "lit": [2, 4], "kicker": "Lock with e = 3, unlock with d = 7" } },
+      "math": { "lines": ["n = 3 × 11 = 33,  (3 − 1) × (11 − 1) = 20", "e = 3, d = 7:  3 × 7 = 21 = 20 + 1 ✓", "lock m = 4: 4³ = 64,  64 − 33 = 31", "unlock: 31 ≡ −2, (−2)⁷ = −128,  −128 + 4 × 33 = 4 ✓", "sign hash 5: 5⁷ = 78,125,  78,125 − 2,367 × 33 = 14", "verify: 14³ = 2,744,  2,744 − 83 × 33 = 5 ✓"] }
+    },
+    {
+      "title": "Why guessing is hopeless",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An AES-128 key is one of 2¹²⁸ possibilities. Even at a trillion guesses a second, trying them all takes about 10¹⁹ years.",
+        "The universe is about 1.4 × 10¹⁰ years old, so that is about 800 million times its age. SHA-256 has 2²⁵⁶ outputs, about 10⁷⁷, more than there are atoms in the Earth."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "universe age (log₁₀ yr)", "value": 10.1 }, { "label": "AES-128 search (log₁₀ yr)", "value": 19 }], "lit": ["AES-128 search (log₁₀ yr)"], "kicker": "Each bar step is ten times more" } },
+      "math": { "lines": ["2¹²⁸ ≈ 3.4 × 10³⁸ keys", "at 10¹² guesses/s: 3.4 × 10³⁸ ÷ 10¹² = 3.4 × 10²⁶ s", "one year ≈ 3.15 × 10⁷ s", "3.4 × 10²⁶ ÷ 3.15 × 10⁷ ≈ 1.1 × 10¹⁹ years", "1.1 × 10¹⁹ ÷ 1.4 × 10¹⁰ ≈ 7.9 × 10⁸ ≈ 800 million × the universe's age", "2²⁵⁶ ≈ 1.2 × 10⁷⁷"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The one-key box is symmetric encryption (AES), the open padlocks are public-key cryptography (RSA or elliptic curves), and TLS uses the padlocks once to send a fresh key for the fast box. The un-blendable smoothie is a SHA-256 hash, the seal is a digital signature, certificates prove whose padlock is whose, and end-to-end encryption keeps the keys on the two phones alone.",
+        "Cryptography protects one conversation. Next you will see how whole networks are defended, with IP addresses, firewalls and VPNs."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sym", "label": "AES: one key", "col": 0, "row": 0 }, { "id": "pk", "label": "public key pair", "col": 0, "row": 2 }, { "id": "tls", "label": "TLS uses both", "col": 1, "row": 1 }, { "id": "hash", "label": "SHA-256 hash", "col": 2, "row": 0 }, { "id": "sig", "label": "signature + cert", "col": 2, "row": 2 }, { "id": "next", "label": "next: network security", "col": 4, "row": 1 }], "edges": [["sym", "tls"], ["pk", "tls"], ["hash", "sig"], ["pk", "sig"], ["tls", "next"], ["sig", "next"]], "lit": ["next"], "kicker": "Private and proven, over a public wire" } }
+    }
+  ]
+}

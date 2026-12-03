@@ -1,0 +1,135 @@
+{
+  "course": "system-design",
+  "lesson": "rate-limiting",
+  "depth": "layered",
+  "builds_on": ["system-design/load-balancers", "system-design/numbers-worth-knowing", "system-design/consistency-models"],
+  "steps": [
+    {
+      "title": "One child grabs all the sweets",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a load balancer spreads requests across many servers. But one greedy caller can still swamp them all.",
+        "Picture a party with one bowl of sweets. One child grabs handful after handful, and the queue behind them barely moves."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "greedy child", "value": 30 }, { "label": "everyone else", "value": 2 }], "lit": ["greedy child"], "kicker": "Sweets taken per minute" } }
+    },
+    {
+      "title": "A ticket for each sweet",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "New rule: every child has a little box of tickets. One sweet costs one ticket.",
+        "When your box is empty, you cannot take a sweet. The greedy child runs out, and everyone else gets a turn."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kid", "label": "child", "col": 0, "row": 1 }, { "id": "box", "label": "ticket box", "col": 2, "row": 1 }, { "id": "bowl", "label": "sweet bowl", "col": 4, "row": 1 }], "edges": [["kid", "box", "spend 1"], ["box", "bowl", "one sweet"]], "lit": ["box"], "kicker": "No ticket, no sweet" } }
+    },
+    {
+      "title": "The box refills, but only so full",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A grown-up drops one new ticket into each box every few seconds. So everyone keeps getting sweets, just at a steady pace.",
+        "The box only holds ten tickets. If you wait, you can save up for a quick burst, but never more than ten at once."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "box holds", "value": 10 }, { "label": "added per minute", "value": 6 }], "lit": ["box holds"], "kicker": "Save up a burst, keep a steady pace" } }
+    },
+    {
+      "title": "Say when to come back",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "If an empty-handed child is just told no, they ask again at once, and again, and again. The noise makes things worse.",
+        "Better: tell them come back in two minutes. If they still find nothing, they wait a bit longer each time."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ask again at once", "value": 8 }, { "label": "wait, then ask", "value": 1 }], "lit": ["wait, then ask"], "kicker": "Asks per minute from one child" } }
+    },
+    {
+      "title": "Many doors, one box",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now the sweet table has three doors, each with its own grown-up. If each door keeps its own box, a child can use all three.",
+        "So the doors must share one box, or each door gives out only a third of the tickets."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kid", "label": "child", "col": 0, "row": 1 }, { "id": "d1", "label": "door 1", "col": 2, "row": 0 }, { "id": "d2", "label": "door 2", "col": 2, "row": 1 }, { "id": "d3", "label": "door 3", "col": 2, "row": 2 }, { "id": "box", "label": "one shared box", "col": 4, "row": 1 }], "edges": [["kid", "d1"], ["kid", "d2"], ["kid", "d3"], ["d1", "box"], ["d2", "box"], ["d3", "box"]], "lit": ["box"], "kicker": "Three doors, one box" } }
+    },
+    {
+      "title": "The real names: the token bucket",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Holding each client to a fair share is rate limiting, and the ticket box is a token bucket. It has a capacity (the box size) and a refill rate (tickets per second); each request spends one token.",
+        "Example: a client's script calls your API 3,000 times a second. Give it a bucket of capacity 200 refilled at 100 a second: bursts of up to 200 pass at once, and the long-run rate cannot exceed 100 a second. The refill is computed from the elapsed time when a request arrives, so nothing ticks in the background."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "capacity", "value": 200 }, { "label": "refill / s", "value": 100 }], "lit": ["capacity"], "kicker": "Bucket: capacity 200, refill 100 / s" } },
+      "code": { "lines": ["bucket: capacity 200, refill 100 / s", "on request: refill by elapsed time", "  if tokens ≥ 1: tokens −= 1, allow", "  else: reject with 429, Retry-After"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Many servers, one limit",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The doors are API servers behind a load balancer. With ten servers each counting alone, a client gets through ten times over. Keep the bucket in a shared store such as Redis, with one atomic check-and-spend per request, or give each server a tenth of the rate.",
+        "Other counting rules exist: a fixed-window counter (simple, but allows a double burst at a window edge), a sliding-window log or counter, and the leaky bucket, which drains requests at a steady rate."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lb", "label": "load balancer", "col": 1, "row": 1 }, { "id": "a1", "label": "app 1", "col": 2, "row": 0 }, { "id": "a2", "label": "app 2", "col": 2, "row": 1 }, { "id": "a3", "label": "app 3", "col": 2, "row": 2 }, { "id": "rl", "label": "shared counter", "col": 4, "row": 1, "kind": "store" }], "edges": [["lb", "a1"], ["lb", "a2"], ["lb", "a3"], ["a1", "rl"], ["a2", "rl"], ["a3", "rl"]], "lit": ["rl"], "kicker": "One limit across servers" } },
+      "code": { "lines": ["atomic: tokens = min(cap, tokens + rate × dt)", "if tokens ≥ 1: tokens −= 1, allow", "else: reject"], "lit": [1] }
+    },
+    {
+      "title": "Rejecting kindly, and where it's used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Come back in two minutes is HTTP status 429 Too Many Requests (defined in RFC 6585, 2012) with a Retry-After header. Clients back off exponentially with jitter, a random stretch, so their retries do not all arrive together.",
+        "Every public API limits rates: GitHub's REST API allows 5,000 requests an hour to a signed-in user. Login forms limit password guesses, and network routers shape traffic with token buckets."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "retry at once", "value": 8 }, { "label": "back off + jitter", "value": 1 }], "lit": ["back off + jitter"], "kicker": "Retries landing in the same second" } },
+      "code": { "lines": ["HTTP 429 Too Many Requests", "Retry-After: 2", "client: wait 2^attempt × random(0.5, 1.5) s"], "lit": [1, 2] }
+    },
+    {
+      "title": "Refill arithmetic, step by step",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "tokens = min(capacity, tokens + rate × elapsed). Follow one bucket with capacity 200 and rate 100 a second.",
+        "It starts full, a burst of 200 empties it, half a second refills 50, and after 3 more quiet seconds it is full again, not 270."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["time", "event", "tokens"], ["0 s", "start", "200"], ["0 s", "200 req", "0"], ["0.5 s", "refill", "50"], ["0.5 s", "30 req", "20"], ["3.5 s", "refill", "200"]], "lit": [[5, 2]], "kicker": "The cap stops the saving at 200" } },
+      "math": { "lines": ["t = 0: full → 200; 200 requests → 200 − 200 = 0", "t = 0.5 s: min(200, 0 + 100 × 0.5) = 50", "30 requests → 50 − 30 = 20", "t = 3.5 s: min(200, 20 + 100 × 3) = min(200, 320) = 200"] }
+    },
+    {
+      "title": "The guarantee you can state",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "In any window of t seconds a token bucket lets through at most capacity + rate × t requests. That bound is a promise you can test.",
+        "The noisy client from the example sends 3,000 in one second: at most 300 pass, and the rest are rejected."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "sent in 1 s", "value": 3000 }, { "label": "allowed", "value": 300 }, { "label": "rejected", "value": 2700 }], "lit": ["allowed"], "kicker": "200 + 100 × 1 = 300 of 3,000" } },
+      "math": { "lines": ["max in t seconds = capacity + rate × t", "t = 1: 200 + 100 × 1 = 300 → rejected 3,000 − 300 = 2,700", "t = 10: 200 + 100 × 10 = 1,200 → 120 / s on average", "ten servers counting alone: 10 × 100 = 1,000 / s let through", "per-server share instead: 100 ÷ 10 = 10 / s each", "GitHub: 5,000 per hour ÷ 3,600 s ≈ 1.39 / s"] },
+      "callout": { "kicker": "THE CATCH", "text": "A limit counted separately on each server is multiplied by the number of servers. Share the bucket, or split the rate." }
+    },
+    {
+      "title": "Backoff with jitter, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With wait = 2^attempt × random(0.5, 1.5) seconds, each failed try doubles the base wait and the random factor spreads clients apart.",
+        "Five tries wait 1, 2, 4, 8 and 16 seconds at base, 31 seconds in all; on try 3, a client waits anywhere from 4 to 12 seconds."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "try 0", "value": 1 }, { "label": "try 1", "value": 2 }, { "label": "try 2", "value": 4 }, { "label": "try 3", "value": 8 }, { "label": "try 4", "value": 16 }], "lit": ["try 3"], "kicker": "Base wait in seconds doubles each try" } },
+      "math": { "lines": ["base wait = 2^attempt: 2⁰ = 1, 2¹ = 2, 2² = 4, 2³ = 8, 2⁴ = 16", "total base = 1 + 2 + 4 + 8 + 16 = 31 s", "try 3 with jitter: 8 × 0.5 = 4 s up to 8 × 1.5 = 12 s"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Rate limiting is the ticket box at the party: a token bucket with a capacity and a refill rate lets each client burst up to the capacity but never beyond capacity + rate × t in t seconds. Share the bucket across servers, answer 429 with Retry-After, and have clients back off with jitter.",
+        "Rejected clients retry, and a retry can repeat a payment or an order that already went through. Next, idempotency keys make a request safe to retry."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "req", "label": "request", "col": 0, "row": 1 }, { "id": "bk", "label": "token bucket", "col": 1, "row": 1 }, { "id": "ok", "label": "allow: spend 1", "col": 2, "row": 0 }, { "id": "no", "label": "429 + Retry-After", "col": 2, "row": 2 }, { "id": "next", "label": "next: safe retries", "col": 4, "row": 2 }], "edges": [["req", "bk"], ["bk", "ok", "token"], ["bk", "no", "empty"], ["no", "next", "client retries"]], "lit": ["next"], "kicker": "A fair share for everyone" } }
+    }
+  ]
+}

@@ -1,0 +1,117 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "two-strings-one-table",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/growing-a-subsequence", "data-structures-and-algorithms/remember-smaller-answers"],
+  "steps": [
+    {
+      "title": "Two copies of one story",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to find the longest rising run inside one row of cards. Now there are two rows, and we look for what they share.",
+        "Two friends copy the same short code word, and each makes mistakes. One writes ABCBD. The other writes BDCAB.",
+        "Which letters did both keep, in the same order? You may skip letters in either word, but never swap their order."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["A", "B", "C", "B", "D"], ["B", "D", "C", "A", "B"]], "lit": [[0, 1], [0, 2], [0, 3], [1, 0], [1, 2], [1, 4]], "kicker": "Both keep B, C, B in order" } }
+    },
+    {
+      "title": "Start with tiny pieces",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The whole question is hard, so ask small ones first. How much do just the first letter of one and the first letter of the other share?",
+        "Make a chart. Each row is how much of the first word we use, and each column is how much of the second word we use.",
+        "The top row and left column mean an empty word. An empty word shares nothing, so they are all 0."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", ".", ".", ".", ".", "."], ["B", "0", ".", ".", ".", ".", "."], ["C", "0", ".", ".", ".", ".", "."], ["B", "0", ".", ".", ".", ".", "."], ["D", "0", ".", ".", ".", ".", "."]], "lit": [[1, 1]], "kicker": "ABCBD down, BDCAB across, a 0 row and column first" } }
+    },
+    {
+      "title": "When the last letters match",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Look at one box. If the last letter of both pieces is the same, both friends kept it.",
+        "So the answer is one more than the box up and to the left, where both pieces are one letter shorter.",
+        "Take AB against B. The last letters are both B. Up and left is A against nothing, which is 0, so this box is 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", "0", "0", "0", "1", "1"], ["B", "0", "1", ".", ".", ".", "."], ["C", "0", ".", ".", ".", ".", "."], ["B", "0", ".", ".", ".", ".", "."], ["D", "0", ".", ".", ".", ".", "."]], "lit": [[3, 2], [2, 1]], "kicker": "Match: 1 + the diagonal" } }
+    },
+    {
+      "title": "When they do not match",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If the last letters differ, at least one of them is not shared. So drop the last letter of one word, or of the other.",
+        "Those two answers sit in the box above and the box to the left. Copy whichever is bigger.",
+        "Fill the chart row by row this way. Every box needs only boxes already filled."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", "0", "0", "0", "1", "1"], ["B", "0", "1", "1", "1", "1", "2"], ["C", "0", "1", "1", "2", "2", "2"], ["B", "0", ".", ".", ".", ".", "."], ["D", "0", ".", ".", ".", ".", "."]], "lit": [[4, 4], [3, 4], [4, 3]], "kicker": "No match: the bigger of up and left" } }
+    },
+    {
+      "title": "Read the corner",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "When the last box is filled, it holds the answer for both whole words. Here it is 3.",
+        "So the friends agree on three letters in order, for example B, C, B. Everything else is where one of them made a change."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", "0", "0", "0", "1", "1"], ["B", "0", "1", "1", "1", "1", "2"], ["C", "0", "1", "1", "2", "2", "2"], ["B", "0", "1", "1", "2", "2", "3"], ["D", "0", "1", "2", "2", "2", "3"]], "lit": [[6, 6]], "kicker": "Bottom-right: 3 (e.g. BCB)" } }
+    },
+    {
+      "title": "The real names: LCS and prefixes",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The shared letters in order are a common subsequence, and the puzzle is the longest common subsequence, or LCS. A subsequence may skip letters; a substring may not.",
+        "The pieces we used are prefixes: a[:i] is the first i letters. Cell t[i][j] is the LCS length of a[:i] and b[:j], so a table of (m + 1) × (n + 1) cells covers every pair.",
+        "The match-or-skip rule is the recurrence. It is dynamic programming because each cell reuses smaller answers instead of recomputing them."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", "0", "0", "0", "1", "1"], ["B", "0", "1", "1", "1", "1", "2"], ["C", "0", "1", "1", "2", "2", "2"], ["B", "0", "1", "1", "2", "2", "3"], ["D", "0", "1", "2", "2", "2", "3"]], "lit": [[4, 4], [3, 3]], "kicker": "t[3][3]: ABC vs BDC = 2" } },
+      "code": { "lines": ["lcs(a, b):", "  t[i][j] = longest common subsequence of a[:i], b[:j]", "  if a[i−1] == b[j−1]: t[i][j] = t[i−1][j−1] + 1", "  else: t[i][j] = max(t[i−1][j], t[i][j−1])"], "lit": [1, 2] }
+    },
+    {
+      "title": "Why the rule is safe, and where it runs",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "If the last letters match, some longest answer uses that match, so taking the diagonal plus one loses nothing. If they differ, one of the two letters is unused, so one skip covers it.",
+        "Diff tools are built on this question: the lines both files share are the lines that did not change. Hunt and McIlroy's 1976 Unix diff was an LCS method.",
+        "The same table idea aligns DNA, checks essays for copying, and helps merge two edited files."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cell", "label": "t[i][j]", "col": 2, "row": 2 }, { "id": "diag", "label": "t[i−1][j−1]", "col": 0, "row": 0 }, { "id": "up", "label": "t[i−1][j]", "col": 2, "row": 0 }, { "id": "left", "label": "t[i][j−1]", "col": 0, "row": 2 }], "edges": [["diag", "cell", "+1 if match"], ["up", "cell", "skip a's letter"], ["left", "cell", "skip b's letter"]], "lit": ["cell", "diag"], "kicker": "Three neighbours feed each cell" } },
+      "code": { "lines": ["lcs(a, b):", "  t[i][j] = longest common subsequence of a[:i], b[:j]", "  if a[i−1] == b[j−1]: t[i][j] = t[i−1][j−1] + 1", "  else: t[i][j] = max(t[i−1][j], t[i][j−1])"], "lit": [3, 4] }
+    },
+    {
+      "title": "Filling the C row by hand",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is row i = 3 (the prefix ABC), using row 2 (AB = 0 1 1 1 1 2) above it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["B", "0", "1", "1", "1", "1", "2"], ["C", "0", "1", "1", "2", "2", "2"]], "lit": [[2, 2], [2, 3], [2, 4], [2, 5], [2, 6]], "kicker": "Row AB above, row ABC being filled" } },
+      "math": { "lines": ["j = 1 (B): C ≠ B → max(up 1, left 0) = 1", "j = 2 (D): C ≠ D → max(up 1, left 1) = 1", "j = 3 (C): C = C → diagonal t[2][2] + 1 = 1 + 1 = 2", "j = 4 (A): C ≠ A → max(up 1, left 2) = 2", "j = 5 (B): C ≠ B → max(up 2, left 2) = 2", "row ABC = 0 1 1 2 2 2"] }
+    },
+    {
+      "title": "How big the table is",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each cell costs one comparison and a max, so the time is O(m × n). Checking every subsequence instead grows as 2ᵐ."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "2⁵ subsequences", "value": 32 }, { "label": "5 × 5 cells", "value": 25 }, { "label": "2 rows kept", "value": 12 }], "lit": ["5 × 5 cells"], "kicker": "Work for ABCBD vs BDCAB" } },
+      "math": { "lines": ["cells filled = m × n = 5 × 5 = 25 (plus the 0 row and column: 6 × 6 = 36)", "brute force: ABCBD has 2⁵ = 32 subsequences, each checked against BDCAB", "two 1,000-line files: 1,000 × 1,000 = 1,000,000 cells", "brute force there: 2¹⁰⁰⁰ ≈ 10³⁰¹ subsequences", "the length alone needs only two rows: 2 × (n + 1) = 2 × 6 = 12 numbers"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Two copies of a word are compared through a chart of tiny pieces: each cell is the LCS of two prefixes, a match extends the diagonal by one, and otherwise the better skip wins. The corner holds the answer in O(m × n) time.",
+        "Next we change the question from what two words share to how many single-letter edits turn one word into the other: edit distance."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", "0", "0", "0", "1", "1"], ["B", "0", "1", "1", "1", "1", "2"], ["C", "0", "1", "1", "2", "2", "2"], ["B", "0", "1", "1", "2", "2", "3"], ["D", "0", "1", "2", "2", "2", "3"]], "lit": [[6, 6]], "kicker": "LCS = 3" } },
+      "code": { "lines": ["lcs(a, b):", "  t[i][j] = longest common subsequence of a[:i], b[:j]", "  if a[i−1] == b[j−1]: t[i][j] = t[i−1][j−1] + 1", "  else: t[i][j] = max(t[i−1][j], t[i][j−1])"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

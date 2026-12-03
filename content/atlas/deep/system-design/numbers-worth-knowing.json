@@ -1,0 +1,136 @@
+{
+  "course": "system-design",
+  "lesson": "numbers-worth-knowing",
+  "depth": "layered",
+  "builds_on": ["system-design/from-one-box-to-many", "silicon-to-software/a3", "silicon-to-software/w1"],
+  "steps": [
+    {
+      "title": "Count before you build",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know one stall can become many, and that the desk is quicker than the library. Now, before opening anything, count.",
+        "Planning a party works the same way. Twenty guests eating three slices each is sixty slices, so about eight pizzas. One sum decides the order."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "guests", "value": 20 }, { "label": "slices each", "value": 3 }, { "label": "slices", "value": 60 }, { "label": "pizzas (8 slices)", "value": 8 }], "lit": ["pizzas (8 slices)"], "kicker": "20 × 3 = 60 slices ≈ 8 pizzas" } }
+    },
+    {
+      "title": "Round on purpose",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A day has 86,400 seconds. For a quick sum, call it 100,000; the answer comes out a little low, but in the right size.",
+        "What matters is the size: one van or ten, one computer or a hundred. Whether it is 39 or 40 changes nothing."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "seconds / day (×10k)", "value": 8.64 }, { "label": "rounded (×10k)", "value": 10 }], "lit": ["rounded (×10k)"], "kicker": "86,400 ≈ 100,000" } }
+    },
+    {
+      "title": "How far away is the thing?",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Pretend reaching into the computer's memory took one second. Then reading its fast storage drive would take about seventeen minutes.",
+        "Asking a computer on another continent and hearing back would take about eleven days. Distance, not cleverness, makes most things slow."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["place", "real", "if 1 s"], ["memory", "100ns", "1 s"], ["drive", "100µs", "17 min"], ["nearby", "0.5ms", "83 min"], ["far", "100ms", "11.6 d"]], "lit": [[4, 2]], "kicker": "The same waits, stretched so memory = 1 second" } }
+    },
+    {
+      "title": "Plan for the busy hour",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A shop is quiet at three in the morning and packed at six in the evening. A launch or a holiday can be busier still.",
+        "Build for the busiest hour you expect, and leave spare room. A shop that is exactly full has no space for one extra surprise."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "average", "value": 1 }, { "label": "evening peak", "value": 3 }, { "label": "launch", "value": 8 }], "lit": ["launch"], "kicker": "The average hides the hour that breaks you" } },
+      "callout": { "kicker": "THE CATCH", "text": "An average hides the hour that breaks you." }
+    },
+    {
+      "title": "How many are inside at once?",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Three people walk into a café every minute, and each stays five minutes. How many are inside at any moment?",
+        "Three a minute times five minutes is fifteen people. Arrivals times time spent tells you how many seats you need."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "3 arrive / minute", "col": 0, "row": 1 }, { "id": "cafe", "label": "inside: 15", "col": 2, "row": 1 }, { "id": "out", "label": "leave after 5 min", "col": 4, "row": 1 }], "edges": [["in", "cafe"], ["cafe", "out"]], "lit": ["cafe"], "kicker": "3 × 5 = 15 inside" } }
+    },
+    {
+      "title": "The real names: estimates, latency, throughput",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The party sum is a back-of-the-envelope estimate, and capacity planning is doing it for storage, bandwidth and servers. The wait for one answer is latency; how many answers flow per second is throughput; how many bytes per second a link carries is bandwidth.",
+        "The rounding uses powers of ten: a day ≈ 10⁵ seconds (really 86,400) and a year ≈ 3 × 10⁷ (really about 31.5 million). Sizes count in thousands too: 1 KB ≈ 10³ bytes, MB ≈ 10⁶, GB ≈ 10⁹, TB ≈ 10¹², PB ≈ 10¹⁵; 2¹⁰ = 1,024 is close enough to 1,000 for estimates."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["unit", "bytes"], ["KB", "10³"], ["MB", "10⁶"], ["GB", "10⁹"], ["TB", "10¹²"], ["PB", "10¹⁵"]], "lit": [[4, 0], [4, 1]], "kicker": "Each unit is a thousand of the one before" } },
+      "code": { "lines": ["10,000,000 users × 2 photos × 2 MB", "= 40 TB a day", "uploads: 20,000,000 / 86,400 s ≈ 230 / s", "peak ≈ 3 × average ≈ 700 / s"], "lit": [1, 2] }
+    },
+    {
+      "title": "Latency numbers and why they are what they are",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Reading main memory takes about 100 nanoseconds; a solid-state drive (SSD) read about 100 microseconds; a round trip inside one datacentre about 0.5 milliseconds; a round trip across a continent about 100 milliseconds. Memory to SSD to a continent is roughly a thousand times each step. Peter Norvig and Jeff Dean made tables like this famous among programmers.",
+        "The far trip is set by physics: light in optical fibre travels about 200,000 km a second, two-thirds of its speed in a vacuum, so no software can beat the distance. That is why caches keep data close and services put servers near their users."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "memory", "value": 2 }, { "label": "SSD read", "value": 5 }, { "label": "same datacentre", "value": 5.7 }, { "label": "across a continent", "value": 8 }], "lit": ["across a continent"], "kicker": "log₁₀ of nanoseconds: each step up is ×10" } },
+      "code": { "lines": ["memory ≈ 100 ns", "SSD read ≈ 100 µs", "round trip, same datacentre ≈ 0.5 ms", "round trip, across a continent ≈ 100 ms"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "Peak, headroom and Little's law",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Traffic is not flat: evenings, launches and holidays run several times the daily average, so capacity is sized for the expected peak plus headroom. A system at 100 % has no room for a slow disk or a retry storm, and queues grow without limit as use nears 100 %.",
+        "The café sum is Little's law, proved by John Little in 1961: the average number in a system L = arrival rate λ × average time each spends W. It links throughput, latency and how many workers, threads or connections are busy at once."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "l", "label": "λ: arrivals / s", "col": 0, "row": 1 }, { "id": "sys", "label": "L = λ × W", "col": 2, "row": 1 }, { "id": "w", "label": "W: seconds each", "col": 4, "row": 1 }], "edges": [["l", "sys"], ["w", "sys"]], "lit": ["sys"], "kicker": "Little's law" } },
+      "code": { "lines": ["in flight = rate × time", "700 / s × 0.2 s = 140 uploads at once", "→ about 140 workers busy at peak"], "lit": [1] }
+    },
+    {
+      "title": "Will it fit? Storage and upload rate",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A photo app expects 10 million daily users, each uploading 2 photos of 2 MB. These inputs are an example.",
+        "Work out the storage a day and a year, then the uploads a second, on average and at a peak of about three times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "average uploads / s", "value": 231 }, { "label": "peak uploads / s", "value": 694 }], "lit": ["peak uploads / s"], "kicker": "Size for the peak" } },
+      "math": { "lines": ["10,000,000 users × 2 photos × 2 MB = 40,000,000 MB = 40 TB a day", "a year: 40 TB × 365 = 14,600 TB ≈ 14.6 PB", "uploads: 10,000,000 × 2 = 20,000,000 a day", "average: 20,000,000 ÷ 86,400 s ≈ 231 / s   (rough: ÷ 100,000 = 200 / s)", "peak ≈ 3 × 231 ≈ 694 ≈ 700 / s"] }
+    },
+    {
+      "title": "Bandwidth and uploads in flight",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "At the peak, each upload brings 2 MB, so the incoming link must carry the rate times the size. Network links are quoted in bits, and a byte is 8 bits.",
+        "Little's law then says how many uploads are in progress at once, if each takes 0.2 s on the server (an example figure)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "arrivals / s", "value": 700 }, { "label": "uploads in flight", "value": 140 }], "lit": ["uploads in flight"], "kicker": "L = 700 × 0.2 = 140" } },
+      "math": { "lines": ["bandwidth = 700 / s × 2 MB = 1,400 MB / s", "1,400 MB / s × 8 bits = 11,200 Mbit / s ≈ 11.2 Gbit / s", "in flight L = λ × W = 700 / s × 0.2 s = 140 uploads at once", "→ about 140 workers busy at peak, before headroom"] }
+    },
+    {
+      "title": "A latency budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Waits that happen one after another add up. Take an example page that makes three calls inside the datacentre, two SSD reads, and one call to another continent.",
+        "The single far call is nearly the whole bill, and physics sets a floor under it. For an example 4,000 km of fibre, light alone needs 40 ms there and back."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 datacentre calls (ms)", "value": 1.5 }, { "label": "2 SSD reads (ms)", "value": 0.2 }, { "label": "1 far call (ms)", "value": 100 }], "lit": ["1 far call (ms)"], "kicker": "Total ≈ 101.7 ms; distance dominates" } },
+      "math": { "lines": ["3 × 0.5 ms = 1.5 ms", "2 × 0.1 ms = 0.2 ms", "1 × 100 ms = 100 ms", "total = 1.5 + 0.2 + 100 = 101.7 ms", "fibre floor: 4,000 km ÷ 200,000 km/s = 0.02 s = 20 ms one way", "round trip ≥ 2 × 20 = 40 ms, whatever the code does"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Counting pizzas before the party is a back-of-the-envelope estimate: round to powers of ten (a day ≈ 10⁵ s), size for the peak plus headroom, and use Little's law (L = λ × W) for how many are inside at once. The stretched clock is the latency ladder, memory ≈ 100 ns, SSD ≈ 100 µs, a datacentre round trip ≈ 0.5 ms, a continent ≈ 100 ms, set by the distance light must travel. Together they turn 10 million users into 40 TB a day, about 700 uploads a second and 11 Gbit/s before a single box is drawn.",
+        "The inputs to those sums come from asking the right questions first. Next: requirements first, what the system must do, who uses it and how much."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "TB / day", "value": 40 }, { "label": "peak uploads / s", "value": 700 }, { "label": "in flight", "value": 140 }], "lit": ["peak uploads / s"], "kicker": "Three numbers before the first box" } },
+      "code": { "lines": ["10,000,000 users × 2 photos × 2 MB", "= 40 TB a day", "uploads: 20,000,000 / 86,400 s ≈ 230 / s", "peak ≈ 3 × average ≈ 700 / s"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

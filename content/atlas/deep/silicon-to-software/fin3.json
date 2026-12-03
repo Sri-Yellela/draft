@@ -1,0 +1,147 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "fin3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/k3", "silicon-to-software/fin1"],
+  "steps": [
+    {
+      "title": "A notebook that can follow rules",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a blockchain is a shared notebook that thousands of computers copy and agree on. It records who owns which coins.",
+        "Now imagine the notebook can also hold little sets of instructions. Every computer reads them, follows them, and writes down the same answer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "nb", "label": "shared notebook", "col": 0, "row": 1 }, { "id": "rule", "label": "a rule written in it", "col": 2, "row": 1 }, { "id": "c1", "label": "computer 1", "col": 4, "row": 0 }, { "id": "c2", "label": "computer 2", "col": 4, "row": 1 }, { "id": "c3", "label": "computer 3", "col": 4, "row": 2 }], "edges": [["nb", "rule", "holds"], ["rule", "c1", "follows"], ["rule", "c2", "follows"], ["rule", "c3", "follows"]], "lit": ["rule"], "kicker": "Everyone runs the same rule" } }
+    },
+    {
+      "title": "A vending machine made of instructions",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of a vending machine. Put in the right coins, press a button, and out drops a snack. No shopkeeper decides anything.",
+        "These notebook instructions work the same way. They can hold money and hand it out by their own rules, with no bank or company in the middle."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "coin", "label": "put in coins", "col": 1, "row": 1 }, { "id": "vm", "label": "machine's rule", "col": 3, "row": 1 }, { "id": "out", "label": "out comes the snack", "col": 4, "row": 2 }], "edges": [["you", "coin"], ["coin", "vm", "press button"], ["vm", "out", "pays out"]], "lit": ["vm"], "kicker": "Rules, not people, decide" } }
+    },
+    {
+      "title": "Written in pen, not pencil",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Once the instructions go into the notebook, nobody can rub them out. That is the good part: no one can change the rules on you.",
+        "It is also the scary part. If the instructions have a mistake, the mistake stays, and anyone can use it to take the money."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["write the rules", "rules fixed in pen", "money goes inside", "a mistake stays too"], "lit": [1, 3], "kicker": "Can't change it, can't fix it" } }
+    },
+    {
+      "title": "Tokens to pay for the work",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Every computer must do the work of following your instructions. So you pay a small fee, like feeding tokens into an arcade game.",
+        "Easy steps cost a few tokens. Writing something new in the notebook costs many. If you run out of tokens, the game stops, and the tokens are spent."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "add two numbers", "value": 3 }, { "label": "read the notebook", "value": 2100 }, { "label": "write the notebook", "value": 20000 }], "lit": ["write the notebook"], "kicker": "Writing costs the most tokens" } }
+    },
+    {
+      "title": "Building a bank out of rule boxes",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "With rule boxes you can build bank pieces. One box swaps two kinds of coins. Another lends you coins if you leave something worth more as a promise.",
+        "Another box makes a coin that always tries to be worth one dollar. Snap the boxes together like Lego, and you get a bank with no building."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "swap", "label": "swap box", "col": 2, "row": 0 }, { "id": "lend", "label": "lending box", "col": 2, "row": 2 }, { "id": "usd", "label": "one-dollar coin", "col": 4, "row": 1 }], "edges": [["you", "swap", "trade"], ["you", "lend", "leave a promise"], ["swap", "usd"], ["lend", "usd", "loan"]], "lit": ["swap", "lend"], "kicker": "Bank pieces as rule boxes" } }
+    },
+    {
+      "title": "Ethereum, smart contracts and gas",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The notebook that runs programs is Ethereum, proposed by Vitalik Buterin in 2013 and launched in July 2015. Its rule boxes are smart contracts, a term Nick Szabo coined in the 1990s with the same vending-machine picture.",
+        "Every node runs each contract call in the Ethereum Virtual Machine and agrees on the result. The arcade tokens are gas: each operation has a fixed gas cost, and you pay gas used × a gas price set by demand, so fees rise when the network is busy."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "tx", "label": "transaction", "col": 1, "row": 1 }, { "id": "c", "label": "smart contract", "col": 3, "row": 1 }, { "id": "n1", "label": "node (EVM)", "col": 4, "row": 0 }, { "id": "n2", "label": "node (EVM)", "col": 4, "row": 2 }], "edges": [["you", "tx", "pays gas"], ["tx", "c", "call"], ["c", "n1", "runs on"], ["c", "n2", "runs on"]], "lit": ["c"], "kicker": "One program, run by every node" } },
+      "code": { "lines": ["1. deploy: the contract's code is stored on the chain", "2. call: a transaction runs the code on every node", "3. each step costs gas; you pay gas used × gas price", "4. the code holds and moves tokens by its own rules", "5. a bug is live for everyone, and the code can't be edited"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Why gas also stops endless programs",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each call carries a gas limit. A program stuck in a loop forever simply runs out of gas and is stopped, and you still pay for the work done, so no one can freeze every node with an endless loop.",
+        "Deployed code cannot be edited, which is the point and the danger. Teams add upgrade switches so a bug can be patched, but that brings back someone in control."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["deploy", "fixed code", "live money", "gas limit per call", "upgrade switch?"], "lit": [1, 4], "kicker": "Deployed code stays as written" } },
+      "code": { "lines": ["1. deploy: the contract's code is stored on the chain", "2. call: a transaction runs the code on every node", "3. each step costs gas; you pay gas used × gas price", "4. the code holds and moves tokens by its own rules", "5. a bug is live for everyone, and the code can't be edited"], "lit": [3, 5] }
+    },
+    {
+      "title": "DeFi: stablecoins, exchanges and loans",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Decentralised finance (DeFi) is the bank built from rule boxes. A stablecoin tracks the dollar: USDC is backed by dollars and bonds held by a company, while DAI is backed by locked-up crypto.",
+        "A decentralised exchange such as Uniswap holds a pool of two tokens and sets the price from their ratio. A lending protocol lets you borrow only if you lock up more collateral than you take, and sells it off automatically if its value falls.",
+        "Central bank digital currencies (CBDCs) are a different idea: digital cash issued by a country's central bank, such as the Bahamas' Sand Dollar (2020)."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "user", "label": "you", "col": 0, "row": 1 }, { "id": "pool", "label": "exchange pool", "col": 2, "row": 0 }, { "id": "lend", "label": "lending pool", "col": 2, "row": 2 }, { "id": "usd", "label": "stablecoin", "col": 4, "row": 1 }, { "id": "cbdc", "label": "CBDC: central bank", "col": 4, "row": 3 }], "edges": [["user", "pool", "swap"], ["user", "lend", "collateral"], ["pool", "usd"], ["lend", "usd", "loan"]], "lit": ["pool", "lend"], "kicker": "Banking pieces as contracts" } },
+      "code": { "lines": ["1. deploy: the contract's code is stored on the chain", "2. call: a transaction runs the code on every node", "3. each step costs gas; you pay gas used × gas price", "4. the code holds and moves tokens by its own rules", "5. a bug is live for everyone, and the code can't be edited"], "lit": [4] }
+    },
+    {
+      "title": "Billions lost to bugs",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Anyone can call a contract and its code is public, so every flaw is visible to attackers. In 2016 a bug in The DAO let an attacker drain ether worth about $60 million, which led Ethereum to split in two.",
+        "Bridges, which move tokens between chains, have been worse: in 2022 the Ronin bridge lost roughly $600 million when attackers took over the keys of its validators."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "attacker", "col": 0, "row": 1 }, { "id": "c", "label": "contract", "col": 2, "row": 1 }, { "id": "vault", "label": "locked funds", "col": 4, "row": 1 }], "edges": [["a", "c", "calls"], ["c", "vault", "pays out"]], "lit": ["a", "c>vault"], "kicker": "Public code, public money" } },
+      "code": { "lines": ["1. deploy: the contract's code is stored on the chain", "2. call: a transaction runs the code on every node", "3. each step costs gas; you pay gas used × gas price", "4. the code holds and moves tokens by its own rules", "5. a bug is live for everyone, and the code can't be edited"], "lit": [5] },
+      "callout": { "kicker": "THE CATCH", "text": "The rules being unchangeable means the bugs are unchangeable too, until someone empties the contract." }
+    },
+    {
+      "title": "What a transfer costs in gas",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A plain ether transfer uses 21,000 gas. Gas price is quoted in gwei, and one gwei is a billionth of an ether.",
+        "Say the gas price is 20 gwei and one ether is worth $3,000. Writing one new storage slot (20,000 gas) costs about as much as a whole transfer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "ADD", "value": 3 }, { "label": "read storage", "value": 2100 }, { "label": "write storage", "value": 20000 }, { "label": "transfer", "value": 21000 }], "lit": ["transfer"], "kicker": "Gas used per operation" } },
+      "math": { "lines": ["fee = gas used × gas price", "1 gwei = 0.000000001 ETH", "transfer: 21,000 × 20 gwei = 420,000 gwei", "420,000 gwei = 0.00042 ETH", "at $3,000 per ETH: 0.00042 × 3,000 = $1.26", "one storage write: 20,000 × 20 = 400,000 gwei = 0.0004 ETH = $1.20"] }
+    },
+    {
+      "title": "How a pool sets the price: x × y = k",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Uniswap-style pools keep the product of their two balances constant: x × y = k. Take a pool of 100 ETH and 300,000 USDC, so one ETH starts at 3,000 USDC.",
+        "Sell 1 ETH into it (ignoring the small fee). The pool must still multiply to k, so it pays out a little less than 3,000: the price moves against a trade, called slippage."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "ETH", "USDC", "k"], ["before", "100", "300000", "30M"], ["after", "101", "297030", "30M"]], "lit": [[2, 2]], "kicker": "The product never changes" } },
+      "math": { "lines": ["k = 100 × 300,000 = 30,000,000", "after the swap: x = 100 + 1 = 101", "y = 30,000,000 ÷ 101 ≈ 297,029.70", "you get 300,000 − 297,029.70 = 2,970.30 USDC", "slippage: (3,000 − 2,970.30) ÷ 3,000 ≈ 0.99 %"] }
+    },
+    {
+      "title": "When a loan gets sold off",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Lending protocols demand overcollateral. Suppose you lock $150 of ETH to borrow $100 of a stablecoin, and the example rule says the debt may be at most 80 % of the collateral's value.",
+        "The contract checks that line on every price update, with no human. Falling past it, the collateral is sold to repay the loan."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "collateral now", "value": 150 }, { "label": "sell-off line", "value": 125 }, { "label": "debt", "value": 100 }], "lit": ["sell-off line"], "kicker": "Below $125, the collateral is sold" } },
+      "math": { "lines": ["collateral ratio = 150 ÷ 100 = 150 %", "rule: debt ≤ 80 % of collateral", "sell-off line = 100 ÷ 0.8 = $125", "drop allowed = 150 − 125 = $25", "25 ÷ 150 ≈ 16.7 % fall in ETH triggers it"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The shared notebook that runs rule boxes is Ethereum, and the vending-machine rule boxes are smart contracts. Every node runs them in the EVM, gas is the arcade token that pays for the work and stops endless loops, and the code is written in pen, so a bug stays live until someone finds it and empties the contract. DeFi snaps contracts together into stablecoins, x × y = k exchanges and overcollateralised loans; CBDCs are the central bank's own digital cash.",
+        "Next you will look under every one of these programs and see how code you write becomes a program a computer actually runs."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "gas", "label": "gas: pays the work", "col": 0, "row": 1 }, { "id": "c", "label": "smart contract", "col": 2, "row": 1 }, { "id": "defi", "label": "DeFi", "col": 3, "row": 0 }, { "id": "bug", "label": "bugs stay", "col": 3, "row": 2 }, { "id": "next", "label": "next: code to program", "col": 4, "row": 1 }], "edges": [["gas", "c", "pays for"], ["c", "defi", "builds"], ["c", "bug", "fixed code"], ["c", "next"]], "lit": ["next"], "kicker": "Contracts, gas and DeFi" } }
+    }
+  ]
+}

@@ -1,0 +1,145 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s1b",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s1"],
+  "steps": [
+    {
+      "title": "Before any electric switch",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a switch is a yes-or-no answer, and switches can be wired into simple rules. Now go back almost 200 years, before any of that existed.",
+        "Back then, sailors found their way using thick books full of number tables. People worked those numbers out by hand, and many of them were wrong."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "clerk", "label": "people adding by hand", "col": 0, "row": 1 }, { "id": "book", "label": "book of tables", "col": 2, "row": 1 }, { "id": "ship", "label": "ship at sea", "col": 4, "row": 1 }], "edges": [["clerk", "book", "copy out"], ["book", "ship", "steer by"]], "lit": ["clerk"], "kicker": "Hand-made numbers, hand-made mistakes" } }
+    },
+    {
+      "title": "A machine shaped like a kitchen",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think of a kitchen. A cook does the mixing, shelves hold the ingredients, and a recipe card says what to do next.",
+        "A man named Charles Babbage designed a machine built the same way. One part did the sums, one part kept the numbers, and cards with holes gave the orders."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "card", "label": "recipe cards", "col": 0, "row": 1 }, { "id": "cook", "label": "cook: does sums", "col": 2, "row": 1 }, { "id": "shelf", "label": "shelves: keep numbers", "col": 2, "row": 3 }, { "id": "plate", "label": "finished dish", "col": 4, "row": 1 }], "edges": [["card", "cook", "orders"], ["cook", "shelf", "put back"], ["shelf", "cook", "fetch"], ["cook", "plate", "result"]], "lit": ["card", "cook", "shelf"], "kicker": "Cards give orders, the cook works, shelves remember" } }
+    },
+    {
+      "title": "A recipe that can choose",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A good recipe can say: if the dough is still sticky, add flour and check again. The cook repeats a step until the answer changes.",
+        "Babbage's machine could do the same. A result could pick which card came next, so the machine could repeat steps or take a different path."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mix", "label": "add flour", "col": 0, "row": 1 }, { "id": "test", "label": "still sticky?", "col": 2, "row": 1 }, { "id": "bake", "label": "bake it", "col": 4, "row": 1 }], "edges": [["mix", "test"], ["test", "mix", "yes: again"], ["test", "bake", "no: go on"]], "lit": ["test", "test>mix"], "kicker": "Repeat, or take another path" } }
+    },
+    {
+      "title": "A list of steps, and a bigger idea",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Ada Lovelace wrote out a long list of cards for this machine, one step after another, to work out a hard row of numbers. That list was a program.",
+        "She saw something bigger too. Numbers can stand for anything, like music notes or letters, so the machine could work on those as well."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["card 1: multiply", "card 2: divide", "card 3: subtract", "card 4: repeat", "card 5: store"], "lit": [0, 1, 2, 3, 4], "kicker": "A program is a list of cards" } }
+    },
+    {
+      "title": "A strip of paper and a pencil",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture a very long strip of paper split into boxes, and a pencil that looks at just one box at a time.",
+        "A small rule card says: if you see this mark, write that mark and step one box left or right. Then turn to the page it names."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["_", "1", "0", "1", "1", "_"], [".", ".", ".", ".", "^", "."]], "lit": [[0, 4], [1, 4]], "kicker": "Look at one box, write, step, turn the page" } }
+    },
+    {
+      "title": "Babbage's Analytical Engine",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The kitchen machine is Charles Babbage's Analytical Engine, designed from 1837 but never finished. The cook is the mill, which did arithmetic, and the shelves are the store, its memory, designed to hold 1,000 numbers of 40 decimal digits each.",
+        "The recipe cards are punched cards, borrowed from the Jacquard weaving loom. A result could choose the next card, which today we call branches and loops: the mill and store are the ancestors of a processor and its memory."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cards", "label": "punched cards", "col": 0, "row": 1 }, { "id": "mill", "label": "mill (arithmetic)", "col": 2, "row": 1 }, { "id": "store", "label": "store (memory)", "col": 2, "row": 3 }, { "id": "out", "label": "printer", "col": 4, "row": 1 }], "edges": [["cards", "mill", "instructions"], ["mill", "store", "save"], ["store", "mill", "load"], ["mill", "out", "results"]], "lit": ["cards", "mill", "store"], "kicker": "The Analytical Engine's design" } },
+      "code": { "lines": ["1. Babbage: the mill does arithmetic, the store remembers numbers", "2. punched cards say which operation to do and on which numbers", "3. a result can choose the next card: branches and loops"], "lit": [1, 2] }
+    },
+    {
+      "title": "Lovelace's notes and Note G",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "In 1843 Ada Lovelace translated an Italian engineer's article about the engine and added her own notes, about three times longer than the article. Note G laid out, operation by operation, how the engine would compute the Bernoulli numbers, and it is usually called the first published computer program.",
+        "She also argued the engine was not limited to numbers: if numbers stood for other things, such as musical notes, it could work on those by the same rules. That leap, from calculating to manipulating symbols, is the idea behind all software."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "num", "label": "numbers", "col": 0, "row": 1 }, { "id": "eng", "label": "engine's rules", "col": 2, "row": 1 }, { "id": "mus", "label": "music notes", "col": 4, "row": 0 }, { "id": "let", "label": "letters", "col": 4, "row": 2 }], "edges": [["num", "eng", "worked on"], ["eng", "mus", "same rules"], ["eng", "let", "same rules"]], "lit": ["eng", "eng>mus", "eng>let"], "kicker": "From calculating to symbols" } },
+      "code": { "lines": ["3. Lovelace: a sequence of cards is a program", "4. and the numbers can stand for any symbols"], "lit": [1, 2] }
+    },
+    {
+      "title": "Turing's machine and the universal machine",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "In 1936 Alan Turing asked what it means for something to be computable at all. The paper strip is the Turing machine's endless tape, the pencil is its head, and the pages of the rule card are its states.",
+        "Turing also showed a universal machine could read another machine's rule table from its own tape and act it out: the stored-program idea. Your laptop does the same basic thing, billions of times faster but with fixed memory. Anything it computes, a Turing machine can too, given enough time and tape, and a system with that power is called Turing complete."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "prog", "label": "rules of machine M", "col": 0, "row": 1 }, { "id": "tape", "label": "tape", "col": 2, "row": 1 }, { "id": "u", "label": "universal machine", "col": 4, "row": 1 }, { "id": "lap", "label": "your laptop", "col": 4, "row": 3 }], "edges": [["prog", "tape", "written onto"], ["tape", "u", "read by"], ["u", "lap", "same power"]], "lit": ["u", "tape>u"], "kicker": "One machine that runs any other" } },
+      "code": { "lines": ["4. Turing: a tape of cells and a head that reads one symbol at a time", "5. a rule table: in state S reading X -> write Y, move left or right, go to state T", "6. repeat until the machine reaches its halt state"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Some questions no machine can answer",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Turing also proved a limit. No program can look at every possible program and its input and always say correctly whether it will stop or run forever. This is the halting problem.",
+        "So computable has an edge: some well-defined questions have no algorithm at all, no matter how fast the machine."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "0", "1", "1", "0", "1"], [".", ".", ".", ".", ".", "^"]], "lit": [[0, 5], [1, 5]], "kicker": "Will it ever halt? No general test can say" } },
+      "callout": { "kicker": "THE CATCH", "text": "Faster hardware never helps here. The halting problem is a limit of logic, not of speed." }
+    },
+    {
+      "title": "Adding 1 on the tape, step by step",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A Turing machine that adds 1 to a binary number needs only one working state, carry, and two rules. Start the head on the rightmost cell of 1011.",
+        "Each 1 becomes 0 and the carry moves left; the first 0 (or blank) becomes 1 and the machine halts. With n ones in a row it takes n + 1 steps."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["start", "1", "0", "1", "1"], ["step1", "1", "0", "1", "0"], ["step2", "1", "0", "0", "0"], ["step3", "1", "1", "0", "0"]], "lit": [[1, 4], [2, 3], [3, 2]], "kicker": "1011 + 1 = 1100 in three steps" } },
+      "math": { "lines": ["rule A: state carry, read 1 → write 0, move left, stay in carry", "rule B: state carry, read 0 or blank → write 1, halt", "1011 = 8 + 2 + 1 = 11", "step 1: last cell 1 → 0 (rule A)", "step 2: next cell 1 → 0 (rule A)", "step 3: next cell 0 → 1, halt (rule B) → 1100", "1100 = 8 + 4 = 12 = 11 + 1 ✓", "n ones: n flips + 1 write = n + 1 steps, so 1111 → 10000 takes 5"] }
+    },
+    {
+      "title": "What Note G was computing",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Bernoulli numbers turn up in the formulas for adding up powers. The sum 1² + 2² + … + n² has a neat formula, and its last coefficient, 1/6, is the Bernoulli number B₂.",
+        "Note G aimed at a later one, B₈ = −1/30 in today's numbering (Lovelace labelled it B₇). Working such numbers out by hand is exactly the error-prone work Babbage wanted machines to do."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "n=1", "value": 1 }, { "label": "n=2", "value": 5 }, { "label": "n=4", "value": 30 }, { "label": "n=6", "value": 91 }, { "label": "n=8", "value": 204 }, { "label": "n=10", "value": 385 }], "lit": ["n=10"], "kicker": "1² + 2² + … + n²" } },
+      "math": { "lines": ["1 + 2 + … + n = n²/2 + n/2", "n = 10: 100/2 + 10/2 = 50 + 5 = 55", "1² + 2² + … + n² = n³/3 + n²/2 + n/6", "n = 10: 1000/3 + 100/2 + 10/6 = 1000/3 + 5/3 + 50 = 335 + 50 = 385", "check: 1 + 4 + 9 + 16 + 25 + 36 + 49 + 64 + 81 + 100 = 385 ✓", "the last coefficient 1/6 is B₂; Note G's target was B₈ = −1/30"] }
+    },
+    {
+      "title": "How big was the store?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The store was designed for 1,000 numbers of 40 digits. One decimal digit carries about 3.32 bits, because 2³·³² ≈ 10.",
+        "That is roughly 16.6 kilobytes, about a millionth of a 16 GB laptop. A Turing machine's tape has no end at all, which is why it can stand for any computer."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "engine store, kB", "value": 16.6 }, { "label": "1 MB in kB", "value": 1000 }], "lit": ["engine store, kB"], "kicker": "The whole store ≈ 16.6 kB" } },
+      "math": { "lines": ["store: 1,000 numbers × 40 digits = 40,000 digits", "one decimal digit ≈ log₂10 ≈ 3.32 bits", "40,000 × 3.32 = 132,800 bits", "132,800 ÷ 8 = 16,600 bytes ≈ 16.6 kB", "laptop: 16 GB = 16,000,000,000 bytes", "16,000,000,000 ÷ 16,600 ≈ 964,000 × bigger"] }
+    },
+    {
+      "title": "Three ideas that came before chips",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Babbage's kitchen machine, the Analytical Engine, had a mill to do sums, a store to remember and punched cards that could repeat and choose. Lovelace's list of cards, Note G, was the first published program, and she saw that numbers can stand for any symbols. Turing's paper strip and rule card, the Turing machine, defined what computable means, showed one universal machine can run any other, and found a hard edge in the halting problem.",
+        "Next you will build the mill for real: wiring the gates you already know into a circuit that adds numbers, the arithmetic brain of a processor."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bab", "label": "Babbage · 1837", "col": 0, "row": 0 }, { "id": "lov", "label": "Lovelace · 1843", "col": 0, "row": 2 }, { "id": "tur", "label": "Turing · 1936", "col": 2, "row": 1 }, { "id": "next", "label": "next: an adder circuit", "col": 4, "row": 1 }], "edges": [["bab", "tur", "a machine"], ["lov", "tur", "a program"], ["tur", "next", "built in gates"]], "lit": ["next"], "kicker": "Software was imagined before chips" } }
+    }
+  ]
+}

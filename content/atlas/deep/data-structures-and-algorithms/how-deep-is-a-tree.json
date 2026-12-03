@@ -1,0 +1,114 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "how-deep-is-a-tree",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/roots-children-and-leaves"],
+  "steps": [
+    {
+      "title": "How many floors does the chart need?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to walk a tree, going all the way down one branch before the next. Now we ask a question about its shape.",
+        "Picture a family tree drawn on paper. Grandma on top, her children below, their children below them. How many rows tall is the drawing?"
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [3, 9, 20, null, null, 15, 7], "lit": [], "kicker": "How many rows tall?" } }
+    },
+    {
+      "title": "Count the longest chain",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Start at the top and walk down, one person at a time, until nobody is below you. Count the people you passed.",
+        "Different chains give different counts. The drawing needs as many rows as the longest chain. Here 3, 20, 15 is three people long."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [3, 9, 20, null, null, 15, 7], "lit": [0, 2, 5], "kicker": "3 → 20 → 15: three people" } }
+    },
+    {
+      "title": "Don't count it all yourself: ask",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Counting every chain by hand gets tiring in a big family. So the person on top asks each child one question: how tall is your part?",
+        "Each child asks their own children the same thing. The question travels down the tree until it reaches people with no children."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [3, 9, 20, null, null, 15, 7], "lit": [1, 2], "kicker": "3 asks 9 and 20" } }
+    },
+    {
+      "title": "The answers come back up",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Someone with no children is one row tall: just themselves. So 9, 15 and 7 each answer 1.",
+        "20 hears 1 and 1, takes the bigger one and adds itself: 2. Then 3 hears 1 from 9 and 2 from 20. It takes 2, adds itself, and gets 3."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [3, 9, 20, null, null, 15, 7], "lit": [0], "kicker": "1 + bigger of (1, 2) = 3" } }
+    },
+    {
+      "title": "Nobody there means zero",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "What if you ask a spot where nobody stands? An empty spot is zero rows tall. That one rule stops the questions from going on forever.",
+        "With it, a person with no children is simply one plus the bigger of zero and zero, which is one."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [3, 9, 20, null, null, 15, 7], "lit": [1], "kicker": "9's empty spots each say 0" } },
+      "callout": { "kicker": "THE CATCH", "text": "Without the 'empty spot is zero' rule the questions never stop. Every recursive answer needs a smallest case it can answer without asking anyone." }
+    },
+    {
+      "title": "Depth, height and the base case",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The number of rows is the tree's maximum depth, also called its height: the number of nodes on the longest path from the root down to a leaf. Some books count edges instead of nodes, which gives one less.",
+        "The rule 'an empty tree has depth 0' is the base case. The rule 'a tree's depth is one more than its deeper child's depth' is the recursive case. Together they define height by structural induction: every tree is built from smaller trees."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [3, 9, 20, null, null, 15, 7], "lit": [0, 2, 6], "kicker": "Height 3 (counting nodes)" } },
+      "code": { "lines": ["depth(n):", "  if not n: return 0", "  return 1 + max(depth(n.left), depth(n.right))"], "lit": [1, 2] }
+    },
+    {
+      "title": "A postorder walk in disguise",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The code answers for each child first and combines on the way up, so it is a postorder depth-first walk. Each call waits on the call stack until both children return.",
+        "The same pattern, answer for each child then combine, is behind checking balance, a tree's diameter, path sums and sizing a layout. It also shows why very deep trees are risky: Python's default recursion limit is 1,000 calls."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["depth(3)", "depth(20)", "depth(15)"], "lit": [2], "kicker": "Deepest moment: three calls waiting" } },
+      "code": { "lines": ["depth(n):", "  if not n: return 0", "  return 1 + max(depth(n.left), depth(n.right))"], "lit": [3] }
+    },
+    {
+      "title": "Tracing every call",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is the whole computation for our tree, bottom up. Every node is visited once, so the time is O(n); the stack holds at most height + 1 calls (counting one empty-child call on top).",
+        "Our tree has 5 nodes, so the code makes 5 node calls plus 5 + 1 = 6 empty calls: 11 in all."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["node", "left", "right", "depth"], ["9", "0", "0", "1"], ["15", "0", "0", "1"], ["7", "0", "0", "1"], ["20", "1", "1", "2"], ["3", "1", "2", "3"]], "lit": [[5, 3]], "kicker": "Answers combine upward" } },
+      "math": { "lines": ["depth(9) = 1 + max(0, 0) = 1", "depth(15) = 1 + max(0, 0) = 1, depth(7) = 1 + max(0, 0) = 1", "depth(20) = 1 + max(1, 1) = 2", "depth(3) = 1 + max(1, 2) = 3", "calls: 5 nodes + 6 empty = 11 = 2 × 5 + 1"] }
+    },
+    {
+      "title": "How deep can n nodes be?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A full binary tree of depth d holds 1 + 2 + 4 + … + 2ᵈ⁻¹ = 2ᵈ − 1 nodes, so n nodes need a depth of at least ⌈log₂(n + 1)⌉. At worst, every node has one child and the depth is n.",
+        "For a million nodes that is the difference between 20 rows and a million rows, and between a safe recursion and a crashed one."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "best, n = 7", "value": 3 }, { "label": "worst, n = 7", "value": 7 }], "lit": ["best, n = 7"], "kicker": "Same 7 nodes, two shapes" } },
+      "math": { "lines": ["full tree, depth 3: 1 + 2 + 4 = 7 = 2³ − 1", "n = 7: best depth ⌈log₂ 8⌉ = 3, worst depth 7", "n = 1,000,000: 2¹⁹ = 524,288 < 1,000,001 ≤ 2²⁰ = 1,048,576", "so best depth = 20, worst depth = 1,000,000", "1,000,000 > 1,000: a chain that deep overflows Python's default recursion limit"] }
+    },
+    {
+      "title": "Ask the children, add one",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The family-tree drawing needs as many rows as its longest chain, and you find it by asking each child how tall its part is: an empty spot says 0, everyone else says 1 + max(left, right). That is height by structural induction, a postorder walk in O(n), and it ranges from about log₂ n for a bushy tree to n for a chain.",
+        "Next, binary search trees: trees whose values are kept in order, where that height decides how fast a search can be."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [3, 9, 20, null, null, 15, 7], "lit": [0, 1, 2, 5, 6], "kicker": "Depth 3, every node visited once" } },
+      "code": { "lines": ["depth(n):", "  if not n: return 0", "  return 1 + max(depth(n.left), depth(n.right))"], "lit": [1, 2, 3] }
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s5",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/s4", "silicon-to-software/s3", "silicon-to-software/e1"],
+  "steps": [
+    {
+      "title": "Two friends who never let go",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tiny switch can hold a yes or a no, and one switch can flip another. Now we need the chip to remember that answer.",
+        "Picture two friends facing each other. The rule is simple: each one always does the opposite of the other.",
+        "If Ann holds her hand up, Ben keeps his down. Seeing Ben's hand down, Ann keeps hers up. They stay like that until they fall asleep."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ann", "label": "Ann: hand up", "col": 1, "row": 1 }, { "id": "ben", "label": "Ben: hand down", "col": 3, "row": 1 }], "edges": [["ann", "ben", "do the opposite"], ["ben", "ann", "do the opposite"]], "lit": ["ann", "ann>ben", "ben>ann"], "kicker": "Each keeps the other in place" } }
+    },
+    {
+      "title": "A bucket with a tiny hole",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is a cheaper way to remember. Use a small bucket: full means yes, empty means no. A tap fills or empties it.",
+        "The bucket has a tiny hole, so a full one slowly drains. Someone must walk along the row and top up every full bucket, again and again.",
+        "One bucket and one tap is much less stuff than two friends, so you can fit far more of them in the same space."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["full", "empty", "full", "full", "empty", "full"], ["top up", "", "top up", "top up", "", "top up"]], "lit": [[1, 0], [1, 2], [1, 3], [1, 5]], "kicker": "Leaky buckets need topping up" } }
+    },
+    {
+      "title": "Specks locked in a sealed box",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The friends fall asleep and the buckets drain when the power goes off. So both of them forget everything.",
+        "Now picture a tiny box with thick walls. A very hard shove pushes electric specks through the wall, and then they cannot get back out.",
+        "Specks inside means one answer, no specks means the other. The specks stay locked in for years, even with no battery at all."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "shove", "label": "a very hard shove", "col": 0, "row": 1 }, { "id": "wall", "label": "thick wall", "col": 2, "row": 1 }, { "id": "box", "label": "box: specks inside", "col": 4, "row": 1 }], "edges": [["shove", "wall", "specks pushed"], ["wall", "box", "trapped"]], "lit": ["box"], "kicker": "No power needed to stay locked in" } }
+    },
+    {
+      "title": "Every shove wears the wall",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Each hard shove scratches the box's wall a little, like bending a paper clip back and forth. After enough shoves the wall stops holding.",
+        "So a clever helper spreads the work out. It never uses the same box over and over, just as you might swap between two pairs of shoes.",
+        "The boxes also get emptied in big groups, not one at a time, which is another reason the helper plans where things go."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "box A shoves", "value": 900 }, { "label": "box B shoves", "value": 880 }, { "label": "box C shoves", "value": 910 }, { "label": "box D shoves", "value": 895 }], "lit": ["box A shoves", "box B shoves", "box C shoves", "box D shoves"], "kicker": "Share the wear so no box dies early" } }
+    },
+    {
+      "title": "SRAM: two inverters in a loop",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The two friends are two NOT gates, also called inverters, wired in a circle. If one outputs 1, the other outputs 0, which feeds back and keeps the first at 1. The loop is stable either way round, so it holds one bit while power flows.",
+        "Each CMOS inverter is two transistors, and two more access transistors connect the loop to the bit lines when the word line selects that row: six transistors per bit. This is SRAM, static RAM. It is very fast, so it is used for registers and the CPU's caches, but it is too big and costly for gigabytes."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n1", "label": "NOT gate: out 1", "col": 1, "row": 1 }, { "id": "n2", "label": "NOT gate: out 0", "col": 3, "row": 1 }, { "id": "bl", "label": "bit line", "col": 1, "row": 3 }, { "id": "wl", "label": "word line", "col": 2, "row": 0 }], "edges": [["n1", "n2", "1"], ["n2", "n1", "0"], ["wl", "n1", "select"], ["n1", "bl", "read"]], "lit": ["n1", "n2", "n1>n2", "n2>n1"], "kicker": "Ann and Ben are two inverters" } },
+      "code": { "lines": ["1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)", "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0", "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)", "4. flash: a gate wrapped in insulator traps electrons; trapped = stored", "5. read flash: trapped charge changes whether the cell switches on", "6. flash wears out: each erase damages the insulator a little"], "lit": [1] }
+    },
+    {
+      "title": "DRAM: a capacitor that leaks",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The bucket is a capacitor, a tiny store of electric charge, and the tap is one transistor acting as a door. Robert Dennard at IBM invented this one-transistor cell; his patent was granted in 1968. One transistor and one capacitor per bit is why a stick of DRAM holds many gigabytes cheaply.",
+        "The charge leaks away in milliseconds, so the chip reads every row and writes it back, typically all rows within 64 ms. Reading also drains the capacitor, so every read is followed by a rewrite. That constant top-up is the refresh, and the D in DRAM stands for dynamic. It is the computer's main memory."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["1", "0", "1", "1", "0", "0", "1", "0"], ["0", "1", "1", "0", "1", "1", "0", "0"], ["1", "1", "1", "0", "0", "0", "0", "1"], ["0", "0", "0", "1", "1", "1", "1", "0"]], "lit": [[1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [1, 5], [1, 6], [1, 7]], "kicker": "Refreshing one row at a time" } },
+      "code": { "lines": ["1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)", "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0", "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)", "4. flash: a gate wrapped in insulator traps electrons; trapped = stored", "5. read flash: trapped charge changes whether the cell switches on", "6. flash wears out: each erase damages the insulator a little"], "lit": [2, 3] }
+    },
+    {
+      "title": "Flash: electrons tunnel into a trap",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The sealed box is a floating gate, or a charge-trapping layer, wrapped in insulator inside a transistor. Fujio Masuoka's team at Toshiba invented flash memory and presented it in 1984. A strong voltage pushes electrons through the insulator by quantum tunnelling, and once the voltage is gone they cannot get back out.",
+        "Trapped electrons make the transistor harder to switch on, so reading means testing whether it turns on at a normal voltage. Nothing needs power to stay trapped, so flash is non-volatile, while SRAM and DRAM are volatile. That is why a USB stick or SSD keeps your files when unplugged.",
+        "Tunnelling damages the insulator a little each time, so a cell survives a limited number of erase cycles, from hundreds to many thousands depending on the type. Flash erases in large blocks, so an SSD's controller spreads writes evenly (wear levelling) and keeps spare blocks to replace worn ones."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cg", "label": "control gate", "col": 2, "row": 0 }, { "id": "fg", "label": "trap: electrons", "col": 2, "row": 1 }, { "id": "src", "label": "source", "col": 0, "row": 3 }, { "id": "ch", "label": "channel", "col": 2, "row": 3 }, { "id": "drn", "label": "drain", "col": 4, "row": 3 }], "edges": [["cg", "fg", "insulator"], ["fg", "ch", "insulator"], ["src", "ch"], ["ch", "drn"]], "lit": ["fg", "fg>ch"], "kicker": "The sealed box is a floating gate" } },
+      "code": { "lines": ["1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)", "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0", "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)", "4. flash: a gate wrapped in insulator traps electrons; trapped = stored", "5. read flash: trapped charge changes whether the cell switches on", "6. flash wears out: each erase damages the insulator a little"], "lit": [4, 5, 6] },
+      "callout": { "kicker": "THE CATCH", "text": "Flash remembers without power but not forever and not for unlimited writes; wear levelling keeps the blocks ageing evenly." }
+    },
+    {
+      "title": "Six transistors or one: the cost of a cache",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count the transistors in a 32 MB SRAM cache, a size found on many desktop CPUs. One megabyte is 2²⁰ = 1,048,576 bytes, and each byte is 8 bits.",
+        "At six transistors per bit the cache needs about 1.6 billion transistors. The same bits in DRAM need one transistor each, six times fewer, plus a capacitor."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "SRAM: transistors/bit", "value": 6 }, { "label": "DRAM: transistors/bit", "value": 1 }, { "label": "flash: transistors/bit", "value": 1 }], "lit": ["SRAM: transistors/bit"], "kicker": "6 per bit vs 1 per bit" } },
+      "math": { "lines": ["32 MB = 32 × 1,048,576 = 33,554,432 bytes", "bits  = 33,554,432 × 8 = 268,435,456", "SRAM  = 268,435,456 × 6 = 1,610,612,736 transistors ≈ 1.6 billion", "DRAM  = 268,435,456 × 1 = 268,435,456 transistors (+ capacitors)", "ratio = 1,610,612,736 ÷ 268,435,456 = 6"] }
+    },
+    {
+      "title": "How often the buckets get topped up",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "DDR4 memory refreshes all its rows within 64 ms, spread over 8,192 refresh commands. So the memory controller sends one refresh about every 7.8 microseconds.",
+        "Over one second that is about 128,000 refresh commands, every second the computer is on, just so the buckets never run dry."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "refresh window (µs)", "value": 64000 }, { "label": "between commands (µs)", "value": 7.8 }], "lit": ["between commands (µs)"], "kicker": "64 ms ÷ 8,192 ≈ 7.8 µs" } },
+      "math": { "lines": ["refresh window = 64 ms = 64,000 µs", "commands per window = 8,192", "gap = 64,000 ÷ 8,192 = 7.8125 µs ≈ 7.8 µs", "windows per second = 1,000 ms ÷ 64 ms = 15.625", "commands per second = 15.625 × 8,192 = 128,000"] }
+    },
+    {
+      "title": "More bits per cell, and how long a drive lasts",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "A flash cell can hold more than one bit by trapping different amounts of charge. To store n bits it must tell 2ⁿ levels apart: 2 for SLC, 4 for MLC, 8 for TLC, 16 for QLC. More levels pack more data but wear out sooner.",
+        "Wear levelling turns a cell's limit into a drive's lifetime. Take an ideal 1 TB drive whose cells survive 1,000 erase cycles, written at 50 GB a day."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "SLC: 1 bit", "value": 2 }, { "label": "MLC: 2 bits", "value": 4 }, { "label": "TLC: 3 bits", "value": 8 }, { "label": "QLC: 4 bits", "value": 16 }], "lit": ["TLC: 3 bits"], "kicker": "Charge levels per cell = 2ⁿ" } },
+      "math": { "lines": ["levels = 2ⁿ: 2¹ = 2, 2² = 4, 2³ = 8, 2⁴ = 16", "total writes = 1 TB × 1,000 cycles = 1,000 TB = 1,000,000 GB", "days = 1,000,000 GB ÷ 50 GB/day = 20,000 days", "years = 20,000 ÷ 365 ≈ 54.8 years (ideal, even wear)", "no levelling: one busy block takes every write and dies after 1,000"] }
+    },
+    {
+      "title": "Three ways to keep a bit",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The two friends who do the opposite are SRAM: two inverters in a loop, six transistors, fast, used for caches, forgetting at power-off. The leaky bucket is DRAM: one transistor and one capacitor, dense and cheap, refreshed every 64 ms, the main memory. The sealed box is flash: electrons tunnelled into a floating gate, kept for years with no power, worn by each erase and spread out by wear levelling in SSDs.",
+        "All three are patterns printed on silicon a few nanometres across. Next you will see how chips are made, from sand to a 3-nanometer chip, and why so few companies can do it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sram", "label": "SRAM: a loop", "col": 0, "row": 0 }, { "id": "dram", "label": "DRAM: leaky charge", "col": 0, "row": 1 }, { "id": "flash", "label": "flash: trapped charge", "col": 0, "row": 2 }, { "id": "cache", "label": "caches", "col": 2, "row": 0 }, { "id": "main", "label": "main memory", "col": 2, "row": 1 }, { "id": "ssd", "label": "SSD, USB stick", "col": 2, "row": 2 }, { "id": "next", "label": "next: how chips are made", "col": 4, "row": 1 }], "edges": [["sram", "cache"], ["dram", "main"], ["flash", "ssd"], ["main", "next"]], "lit": ["next"], "kicker": "Volatile, volatile, non-volatile" } }
+    }
+  ]
+}

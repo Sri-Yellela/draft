@@ -1,0 +1,115 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "checking-a-search-tree",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/binary-search-trees", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "steps": [
+    {
+      "title": "Is this tree telling the truth?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the signpost rule: smaller numbers to the left, bigger numbers to the right. Now someone hands you a tree and asks if it obeys.",
+        "If one signpost lies, a search can walk the wrong way and miss a number that is really there."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [5, 1, 6, null, null, 4, 7], "lit": [], "kicker": "Does every signpost hold?" } }
+    },
+    {
+      "title": "Checking only your parent",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A quick idea: look at each parent and its children. 1 is left of 5 and smaller. 6 is right of 5 and bigger. 4 is left of 6 and smaller. 7 is right of 6 and bigger.",
+        "Every pair looks fine. So the tree must be fine, right?"
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [5, 1, 6, null, null, 4, 7], "lit": [2, 5], "kicker": "4 < 6: the pair looks fine" } }
+    },
+    {
+      "title": "Grandparents count too",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Look again at 4. To reach it you turned right at 5. Turning right promised that everything down there is bigger than 5.",
+        "But 4 is smaller than 5. Search for 4 and you would go left at 5 and never find it. The tree is broken."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [5, 1, 6, null, null, 4, 7], "lit": [0, 5], "kicker": "4 sits in 5's right side" } },
+      "callout": { "kicker": "THE CATCH", "text": "Checking only parent and child is not enough. Every turn on the way down makes a promise, and a node must keep the promises of all its ancestors." }
+    },
+    {
+      "title": "Carry a fence down with you",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "So walk down carrying a fence: the smallest and biggest numbers allowed here. At the top, anything goes.",
+        "Turn left and the fence's top moves down to the parent. Turn right and the fence's bottom moves up to the parent. Every number must fit inside its fence."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "5: any", "col": 2, "row": 0 }, { "id": "a", "label": "1: below 5", "col": 0, "row": 1 }, { "id": "b", "label": "6: above 5", "col": 4, "row": 1 }, { "id": "c", "label": "4: between 5 and 6", "col": 3, "row": 2 }], "edges": [["r", "a", "left"], ["r", "b", "right"], ["b", "c", "left"]], "lit": ["c"], "kicker": "Each turn tightens the fence" } }
+    },
+    {
+      "title": "Bounds that every ancestor sets",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The fence is an open interval (lo, hi). The BST invariant is global, not local: every ancestor sets a bound, so the check carries the interval down. Going left lowers the upper bound to the parent's value; going right raises the lower bound.",
+        "4 is 6's left child inside 5's right subtree, so it must lie in (5, 6). It does not, and the check returns false. Line 3 catches it."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [5, 1, 6, null, null, 4, 7], "lit": [5], "kicker": "4 must be in (5, 6)" } },
+      "code": { "lines": ["valid(n, lo, hi):", "  if not n: return true", "  if not (lo < n.val < hi): return false", "  return valid(n.left, lo, n.val) and valid(n.right, n.val, hi)"], "lit": [3, 4] }
+    },
+    {
+      "title": "The same test, read in order",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A second way: an inorder walk of a valid BST lists its keys in strictly increasing order, and a tree whose inorder walk is strictly increasing is a valid BST. So walk inorder and check each key is bigger than the one before.",
+        "Here the inorder walk gives 1, 5, 4, 6, 7, and 4 comes after 5. Checks like this are used for integrity checks after a crash, validating imported indexes, and fuzz tests."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "5", "4", "6", "7"], "lit": [1, 2], "kicker": "5 then 4: not increasing" } },
+      "code": { "lines": ["prev = −∞", "inorder(n):", "  if not n: return true", "  if not inorder(n.left): return false", "  if n.val ≤ prev: return false", "  prev = n.val", "  return inorder(n.right)"], "lit": [5] }
+    },
+    {
+      "title": "Edges of the fence: infinity and ties",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The top call starts with lo = −∞ and hi = +∞, meaning no bound yet. In real code, use 'no bound' (null) rather than the smallest integer: a tree holding Java's Integer.MIN_VALUE as a key would wrongly fail a check that starts lo there.",
+        "The strict < also decides what to do with equal keys. As written, a duplicate key is invalid; a tree that allows duplicates must say which side they go on and loosen one bound to ≤."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["call", "lo", "hi"], ["root", "none", "none"], ["left", "none", "root"], ["right", "root", "none"]], "lit": [[1, 1], [1, 2]], "kicker": "Start with no bounds" } },
+      "code": { "lines": ["valid(n, lo, hi):", "  if not n: return true", "  if not (lo < n.val < hi): return false", "  return valid(n.left, lo, n.val) and valid(n.right, n.val, hi)"], "lit": [3] }
+    },
+    {
+      "title": "Tracing the fences",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is every call the bounds check makes, in order. It stops the moment a node falls outside its fence.",
+        "Each node is checked once, with two comparisons, so the cost is O(n) time and O(height) stack."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["node", "lo", "hi", "fits?"], ["5", "−∞", "+∞", "yes"], ["1", "−∞", "5", "yes"], ["6", "5", "+∞", "yes"], ["4", "5", "6", "no"]], "lit": [[4, 3]], "kicker": "Stops at 4" } },
+      "math": { "lines": ["5 in (−∞, +∞): −∞ < 5 < +∞ ✓", "1 in (−∞, 5): 1 < 5 ✓", "6 in (5, +∞): 5 < 6 ✓", "4 in (5, 6): 5 < 4 is false ✗ → invalid", "7 is never checked: the 'and' stops at the first false"] }
+    },
+    {
+      "title": "Why not compare every pair?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A brute-force check could compare every node with every ancestor or every other node. The number of pairs grows as n², while the fence check grows as n.",
+        "For a million keys the difference is enormous."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "fence, n = 5", "value": 5 }, { "label": "all pairs, n = 5", "value": 10 }], "lit": ["fence, n = 5"], "kicker": "Node checks versus pair checks" } },
+      "math": { "lines": ["pairs among n nodes: n(n − 1) ÷ 2", "n = 5: 5 × 4 ÷ 2 = 10 pairs, against 5 node checks", "n = 1,000,000: 1,000,000 × 999,999 ÷ 2 = 499,999,500,000 pairs", "fence check: 1,000,000 node checks, 2 comparisons each = 2,000,000 comparisons"] }
+    },
+    {
+      "title": "Every promise, all the way down",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Checking a search tree means checking every promise made on the way down, not just parent against child. Carry a fence, the interval (lo, hi), tighten it at each left or right turn, and test each node once: O(n) time, O(height) space. An inorder walk that is strictly increasing is the same test.",
+        "A valid tree can still be slow if it is lopsided. Next: keeping a tree balanced."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [5, 1, 6, null, null, 4, 7], "lit": [0, 1, 2, 5, 6], "kicker": "Every node inside its fence" } },
+      "code": { "lines": ["valid(n, lo, hi):", "  if not n: return true", "  if not (lo < n.val < hi): return false", "  return valid(n.left, lo, n.val) and valid(n.right, n.val, hi)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

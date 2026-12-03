@@ -1,0 +1,124 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "take-it-or-leave-it",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/counting-the-ways", "data-structures-and-algorithms/when-greedy-fails", "data-structures-and-algorithms/every-subset"],
+  "steps": [
+    {
+      "title": "Packing for a hike",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to fill a table of small answers, one square at a time. Now each square will hold the best choice, not a count.",
+        "A hiker's backpack can carry 5 kg. There is a tent (3 kg, worth 4 points), a stove (2 kg, worth 3) and a camera (4 kg, worth 5). What is the most value that fits?"
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["tent 3/4", "stove 2/3", "camera 4/5"], "lit": [], "kicker": "weight in kg / value · bag holds 5 kg" } }
+    },
+    {
+      "title": "Whole things only",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You cannot pack half a tent. Each thing is either in the bag or out of it: take it or leave it.",
+        "Three things, each in or out, make 2 × 2 × 2 = 8 possible bundles. Four of them are too heavy, and the best one that fits is the tent with the stove."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["none", "0 kg", "0"], ["T", "3 kg", "4"], ["S", "2 kg", "3"], ["C", "4 kg", "5"], ["T+S", "5 kg", "7"], ["T+C", "7 kg", "heavy"], ["S+C", "6 kg", "heavy"], ["T+S+C", "9 kg", "heavy"]], "lit": [[4, 0], [4, 2]], "kicker": "8 bundles · tent + stove = 7 is best" } }
+    },
+    {
+      "title": "A row of smaller backpacks",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Listing bundles doubles with every new thing. Instead, imagine six backpacks that hold 0, 1, 2, 3, 4 and 5 kg.",
+        "Write the best value each bag can hold on a note. Start with nothing packed, so every note says 0. Then add the tent: bags of 3 kg or more can hold it, worth 4."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 0, 4, 4, 4], "lit": [3, 4, 5], "kicker": "After the tent: best for bags 0 … 5 kg" } }
+    },
+    {
+      "title": "The stove: take it or leave it",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now the stove. For the 5 kg bag, leaving it keeps 4. Taking it gives 3, plus the best for the 3 kg still free, which is 4.",
+        "So taking it gives 3 + 4 = 7, which beats 4. The 2 kg bag also gains the stove: 3 beats 0."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 3, 4, 4, 7], "lit": [2, 5], "kicker": "After the stove: the 5 kg bag holds 7" } }
+    },
+    {
+      "title": "The camera does not win",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Last, the camera. For the 5 kg bag, taking it gives 5 plus the best for 1 kg, which is 0. That is 5, less than 7, so leave it.",
+        "For the 4 kg bag, the camera alone is worth 5, more than 4. The final notes read 0, 0, 3, 4, 5, 7."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 3, 4, 5, 7], "lit": [4, 5], "kicker": "Final: the 5 kg bag is worth 7" } }
+    },
+    {
+      "title": "The real name: the 0/1 knapsack",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "This is the 0/1 knapsack problem: each item is taken once (1) or not at all (0). Knapsack is an old word for backpack.",
+        "The full table has a row per item: best(i, w) = max(best(i − 1, w), best(i − 1, w − wᵢ) + vᵢ). The first choice leaves item i; the second takes it and uses the best for the weight left. In 1972 Richard Karp listed knapsack among 21 NP-complete problems, so no fast method is known for every case."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["item", "0", "1", "2", "3", "4", "5"], ["none", "0", "0", "0", "0", "0", "0"], ["tent", "0", "0", "0", "4", "4", "4"], ["stove", "0", "0", "3", "4", "4", "7"], ["camera", "0", "0", "3", "4", "5", "7"]], "lit": [[3, 5], [4, 5]], "kicker": "best(item, capacity): one row per item" } },
+      "code": { "lines": ["best[w] = most value with capacity w", "for item (weight, value):", "  for w from cap down to weight:", "    best[w] = max(best[w], best[w − weight] + value)"], "lit": [1, 4] }
+    },
+    {
+      "title": "One row, walked downwards",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Each row only reads the row above it, so the code keeps one row and overwrites it in place. The trick is the direction: capacities go from high to low.",
+        "Going down, best[w − weight] has not been changed yet for this item, so each item is used at most once. Going up would read a square this item already changed, and pack it twice."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 3, 4, 4, 7], "lit": [5], "kicker": "Stove, walked down: best[5] = 7" } },
+      "code": { "lines": ["best[w] = most value with capacity w", "for item (weight, value):", "  for w from cap down to weight:", "    best[w] = max(best[w], best[w − weight] + value)"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "The wrong direction packs two stoves",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Walk the stove upwards from the tent's row [0, 0, 0, 4, 4, 4]. best[2] becomes 3 first; then best[4] reads it and becomes 3 + 3 = 6.",
+        "That 6 is two stoves, and there is only one. Upward order is right only when every item can be used again and again, which is the next lesson's coin problem."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 3, 4, 6, 7], "lit": [4], "kicker": "Upward: best[4] = 6 uses the stove twice" } },
+      "callout": { "kicker": "THE CATCH", "text": "In the one-row knapsack, the loop's direction decides the rule: downwards means each item once, upwards means each item as often as you like." }
+    },
+    {
+      "title": "Every update, line by line",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Here is every square the code changes after the tent, starting from [0, 0, 0, 4, 4, 4], with max(leave, take).",
+        "The camera's row needs only capacities 5 and 4, since it weighs 4 kg."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 3, 4, 5, 7], "lit": [5], "kicker": "best[0 … 5] at the end" } },
+      "math": { "lines": ["stove, w = 5: max(4, best[3] + 3) = max(4, 7) = 7", "stove, w = 4: max(4, best[2] + 3) = max(4, 3) = 4", "stove, w = 3: max(4, best[1] + 3) = max(4, 3) = 4", "stove, w = 2: max(0, best[0] + 3) = 3", "camera, w = 5: max(7, best[1] + 5) = max(7, 5) = 7", "camera, w = 4: max(4, best[0] + 5) = 5", "answer: best[5] = 7 (tent + stove, 5 kg)"] }
+    },
+    {
+      "title": "Table versus trying every bundle",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Trying every bundle costs 2ⁿ for n items. The table costs n × (W + 1) squares for capacity W, so its time is O(n · W).",
+        "That is called pseudo-polynomial: it is small when W is a modest number, but grows with W's size, not with how many digits W has."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "bundles, 30 items", "value": 1073741824 }, { "label": "squares, W = 1,000", "value": 30030 }], "lit": ["squares, W = 1,000"], "kicker": "2³⁰ bundles vs 30,030 squares" } },
+      "math": { "lines": ["hike: 2³ = 8 bundles; table 3 × (5 + 1) = 18 squares", "30 items: 2³⁰ = 1,073,741,824 bundles", "30 items, W = 1,000: 30 × 1,001 = 30,030 squares", "1,073,741,824 ÷ 30,030 ≈ 35,756 times less work", "memory: one row of W + 1 = 1,001 numbers"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Packing a backpack with whole things is the 0/1 knapsack: for each item and each smaller bag, take it or leave it, and keep the better of best without it and its value plus the best for the weight left. A row of notes for bags 0 to 5 kg, walked downwards so each item is packed once, finds 7 for the tent and stove in O(n · W) time instead of 2ⁿ bundles. It is used for budget allocation, cargo loading and picking features under a size limit.",
+        "Next, in 'Making change', the items never run out: you may use each coin as often as you like, and the loop turns upwards."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 0, 3, 4, 5, 7], "lit": [5], "kicker": "Take it or leave it, for every bag" } },
+      "code": { "lines": ["best[w] = most value with capacity w", "for item (weight, value):", "  for w from cap down to weight:", "    best[w] = max(best[w], best[w − weight] + value)"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

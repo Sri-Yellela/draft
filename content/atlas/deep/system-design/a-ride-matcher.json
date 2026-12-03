@@ -1,0 +1,134 @@
+{
+  "course": "system-design",
+  "lesson": "a-ride-matcher",
+  "depth": "layered",
+  "builds_on": ["system-design/databases-and-indexes", "system-design/sharding", "system-design/a-chat-service"],
+  "steps": [
+    {
+      "title": "Who is closest?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a chat, where people stay put and messages move. Now the people move, and the question is who is near whom.",
+        "Picture a big park full of children on bikes. A girl at the gate wants a ride, and the teacher must find the closest free bike, fast."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "girl at the gate", "col": 0, "row": 1 }, { "id": "t", "label": "teacher", "col": 2, "row": 1 }, { "id": "b1", "label": "bike: far", "col": 4, "row": 0 }, { "id": "b2", "label": "bike: close", "col": 4, "row": 1 }, { "id": "b3", "label": "bike: busy", "col": 4, "row": 2 }], "edges": [["r", "t", "a ride?"], ["t", "b2", "you!"]], "lit": ["b2", "t>b2"], "kicker": "Closest free bike, within a second or two" } }
+    },
+    {
+      "title": "Asking every bike is too slow",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The teacher could shout to every bike and measure each distance. With five bikes that is fine.",
+        "With thousands of bikes, all moving, that is far too slow. Every new request would mean checking the whole park again."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "5 bikes", "value": 5 }, { "label": "10,000 bikes", "value": 10000 }], "lit": ["10,000 bikes"], "kicker": "Distance checks per request" } }
+    },
+    {
+      "title": "Chalk squares on the ground",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "So the teacher chalks the park into squares, like a chessboard. Every few seconds each bike calls out which square it is in.",
+        "The teacher keeps one list per square. Now finding nearby bikes means reading a few lists, not the whole park."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "A", "B", "C"], ["1", "2", "0", "1"], ["2", "1", "girl", "3"], ["3", "0", "2", "1"]], "lit": [[2, 2]], "kicker": "Bikes counted per square" } }
+    },
+    {
+      "title": "Look next door too",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A bike can be just over the chalk line, one step away but in the next square. So the teacher reads the girl's square and the eight around it.",
+        "That is nine little lists. She picks the closest free bike from them."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["2", "0", "1"], ["1", "girl", "3"], ["0", "2", "1"]], "lit": [[0, 0], [0, 1], [0, 2], [1, 0], [1, 1], [1, 2], [2, 0], [2, 1], [2, 2]], "kicker": "Her square plus its eight neighbours" } }
+    },
+    {
+      "title": "Ask one, hold their hand",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The teacher asks the closest rider and holds their hand, so nobody else can ask them at the same time.",
+        "If they do not answer within ten seconds, she lets go and asks the next closest. One at a time, until someone says yes."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["bike 1: no reply", "bike 2: asked", "bike 3", "bike 4"], "lit": [1], "kicker": "Ask in order of distance" } }
+    },
+    {
+      "title": "The real names: location index and geohash",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The bikes are drivers and the teacher is the matcher. Driver apps report their location every few seconds (every 4 s in this design) into a location index keyed by grid cell, usually held in memory and sharded by area.",
+        "A common cell key is a geohash, published by Gustavo Niemeyer in 2008. It interleaves bits of longitude and latitude and writes them in base 32, 5 bits per character. Points that share a longer prefix usually sit closer together, and a 6-character cell is about 1.2 km by 0.6 km at the equator."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "rider", "col": 0, "row": 1 }, { "id": "m", "label": "matcher", "col": 2, "row": 1 }, { "id": "i", "label": "location index", "col": 4, "row": 0, "kind": "store" }, { "id": "d", "label": "driver", "col": 4, "row": 2 }], "edges": [["d", "i", "every 4 s"], ["m", "i", "nearby?"]], "lit": ["i"], "kicker": "Index drivers by where they are" } },
+      "code": { "lines": ["drivers send location every 4 s → location index (by grid cell)", "request(rider): drivers in nearby cells, nearest first", "offer to one driver; on timeout, the next", "lock the driver while an offer is open"], "lit": [1, 2] }
+    },
+    {
+      "title": "Offer, lock, move on",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The matcher reads the rider's cell and its 8 neighbours, because a prefix match alone misses a driver just across a cell edge. It sorts the free drivers by distance and offers the nearest.",
+        "While the offer is open the driver is locked, so no other rider is offered them. If they don't accept in 10 s, the lock is released and the next driver gets the offer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "rider", "col": 0, "row": 1 }, { "id": "m", "label": "matcher", "col": 2, "row": 1 }, { "id": "i", "label": "location index", "col": 4, "row": 0, "kind": "store" }, { "id": "d", "label": "driver: locked", "col": 4, "row": 2 }], "edges": [["r", "m"], ["m", "i", "9 cells"], ["m", "d", "offer"]], "lit": ["m>d", "d"], "kicker": "One open offer per driver" } },
+      "code": { "lines": ["drivers send location every 4 s → location index (by grid cell)", "request(rider): drivers in nearby cells, nearest first", "offer to one driver; on timeout, the next", "lock the driver while an offer is open"], "lit": [3, 4] }
+    },
+    {
+      "title": "Nearest is not always best",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The nearest driver may be heading the wrong way, while one about to finish a trip may be the better pick. Real matchers score by estimated pickup time, not straight-line distance.",
+        "Batching requests for a moment improves matches overall: with several riders and drivers at once, it becomes bipartite matching, pairing the two sides for the lowest total wait. Spatial indexes such as geohash cells and quadtrees answer what is near without a scan."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r1", "label": "rider 1", "col": 0, "row": 0 }, { "id": "r2", "label": "rider 2", "col": 0, "row": 2 }, { "id": "d1", "label": "driver A", "col": 4, "row": 0 }, { "id": "d2", "label": "driver B", "col": 4, "row": 2 }], "edges": [["r1", "d2", "3 min"], ["r1", "d1", "2 min"], ["r2", "d2", "4 min"], ["r2", "d1", "9 min"]], "lit": ["r1>d1", "r2>d2"], "kicker": "Pair both sides for the lowest total wait" } }
+    },
+    {
+      "title": "Scan against cells, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Without an index, each request checks every driver. With cells, it checks only the drivers in 9 cells.",
+        "Example numbers: a 20 km × 20 km city cut into 1 km × 1 km cells, with 10,000 drivers spread evenly."
+      ],
+      "math": { "lines": ["cells = 20 × 20 = 400", "drivers per cell = 10,000 ÷ 400 = 25", "checks with cells = 9 × 25 = 225", "checks with a scan = 10,000", "10,000 ÷ 225 ≈ 44 times fewer checks"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "scan", "value": 10000 }, { "label": "9 cells", "value": 225 }], "lit": ["9 cells"], "kicker": "Distance checks per request" } }
+    },
+    {
+      "title": "Location writes and geohash sizes",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Every driver writes once per report interval, so writes per second = drivers ÷ interval. Each geohash character adds 5 bits, so it multiplies the number of cells by 2⁵ = 32.",
+        "Example numbers: the 10,000 drivers above, and 1,000,000 drivers worldwide, each reporting every 4 s."
+      ],
+      "math": { "lines": ["city: 10,000 ÷ 4 = 2,500 writes/s", "world: 1,000,000 ÷ 4 = 250,000 writes/s", "6 characters = 6 × 5 = 30 bits", "cells = 2³⁰ = 1,073,741,824 ≈ 1.07 billion", "7 characters: 2³⁵ = 32 × 2³⁰ ≈ 34.4 billion cells"] },
+      "scene": { "primitive": "grid", "state": { "rows": [["chars", "bits", "cells"], ["5", "25", "33.6M"], ["6", "30", "1.07B"], ["7", "35", "34.4B"]], "lit": [[2, 2]], "kicker": "Each character: × 32 cells" } }
+    },
+    {
+      "title": "The cost of a timeout",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each offer that goes unanswered costs the full 10 s before the next driver is asked. So a rider's worst wait grows with every silent driver.",
+        "Example: the first 2 drivers never answer and the third accepts after 3 s."
+      ],
+      "math": { "lines": ["wait = 10 s + 10 s + 3 s = 23 s", "with a 5 s offer window: 5 + 5 + 3 = 13 s", "but a shorter window gives each driver less time to accept"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "driver 1", "value": 10 }, { "label": "driver 2", "value": 10 }, { "label": "driver 3", "value": 3 }], "lit": ["driver 3"], "kicker": "Seconds spent on each offer" } }
+    },
+    {
+      "title": "The whole matcher",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A ride matcher is the teacher with chalk squares. Drivers report every 4 s into a location index keyed by geohash cell; a request reads the rider's cell and its 8 neighbours, offers the nearest free driver, and locks them until a yes or a 10 s timeout. Batching turns it into bipartite matching for a better total.",
+        "That 10 s offer window is a timeout: silence from a driver could mean slow, gone or a lost reply. Next, timeouts and retries, and why waiting and trying again is harder than it looks."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r", "label": "rider", "col": 0, "row": 1 }, { "id": "m", "label": "matcher", "col": 2, "row": 1 }, { "id": "i", "label": "location index", "col": 4, "row": 0, "kind": "store" }, { "id": "d", "label": "driver", "col": 4, "row": 2 }], "edges": [["r", "m"], ["m", "i"], ["m", "d"], ["d", "i", "every 4 s"]], "lit": [], "kicker": "Report, look nearby, offer, lock" } },
+      "code": { "lines": ["drivers send location every 4 s → location index (by grid cell)", "request(rider): drivers in nearby cells, nearest first", "offer to one driver; on timeout, the next", "lock the driver while an offer is open"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

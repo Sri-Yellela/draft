@@ -1,0 +1,130 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "fl1",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/em4", "silicon-to-software/sc1"],
+  "steps": [
+    {
+      "title": "Balancing a broom on your hand",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a loop that measures, compares and corrects, like a thermostat. Now try balancing a broom upright on your palm.",
+        "The broom starts to tip, your eyes see it, and your hand slides under it. You make tiny fixes all the time, or it falls.",
+        "A four-propeller drone is like that broom. It has no wings to glide on, so a gust tips it, and it falls within a second unless something fixes it."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tip", "label": "broom tips", "col": 0, "row": 1 }, { "id": "see", "label": "eyes see it", "col": 2, "row": 0 }, { "id": "hand", "label": "hand moves", "col": 4, "row": 1 }, { "id": "up", "label": "broom upright", "col": 2, "row": 2 }], "edges": [["tip", "see"], ["see", "hand"], ["hand", "up"], ["up", "tip", "again"]], "lit": ["see", "hand"], "kicker": "Sense, correct, over and over" } },
+      "code": { "lines": ["1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second", "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle", "3. error = target angle − measured angle (for roll, pitch and yaw)", "4. correction = P × error + I × sum of past error + D × rate of change", "5. mix roll, pitch, yaw and thrust into four motor speeds", "6. autopilot: steer toward the next waypoint by setting target angles", "7. MAVLink: send telemetry down, take commands and missions up"], "lit": [] }
+    },
+    {
+      "title": "Two helpers who each get it a bit wrong",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The drone has a spin-feeler that says how fast it is turning. Adding up those turns tells the tilt, but small mistakes pile up over time.",
+        "It also has a down-feeler that senses which way gravity pulls. It never piles up mistakes, but the motors' shaking makes it jumpy.",
+        "So the drone listens mostly to the spin-feeler for quick changes, and lets the down-feeler gently pull the answer back to true."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "spin", "label": "spin-feeler: drifts", "col": 0, "row": 0 }, { "id": "down", "label": "down-feeler: jumpy", "col": 0, "row": 2 }, { "id": "mix", "label": "blend: 98% + 2%", "col": 2, "row": 1 }, { "id": "tilt", "label": "best tilt guess", "col": 4, "row": 1 }], "edges": [["spin", "mix", "fast"], ["down", "mix", "slow pull"], ["mix", "tilt"]], "lit": ["mix", "tilt"], "kicker": "Two imperfect helpers, one good answer" } }
+    },
+    {
+      "title": "Push back, but not too hard",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If the drone leans left, it speeds up the left motors to push that side back up. A big lean gets a big push.",
+        "If a breeze keeps leaning it a little, it adds a bit more push over time. As it nears level, it eases off so it doesn't swing past."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "left motors", "value": 60 }, { "label": "right motors", "value": 40 }], "lit": ["left motors"], "kicker": "Leaning left: lift the left side" } }
+    },
+    {
+      "title": "Four motors, four jobs",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Changing motor speeds steers it. All four faster means go up. Back pair faster tips the nose down, so it flies forward.",
+        "Two propellers spin one way and two the other. Speed up one pair and slow the other, and the body twists around like a turning top."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["move", "FL", "FR", "BL", "BR"], ["up", "+", "+", "+", "+"], ["fwd", "−", "−", "+", "+"], ["right", "+", "−", "+", "−"]], "lit": [[2, 3], [2, 4]], "kicker": "Each move is a pattern of faster and slower" } }
+    },
+    {
+      "title": "A list of places to visit",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Above the balancing, a slower helper reads a list of places, like stops on a bus route. It flies to one, then the next.",
+        "Meanwhile the drone radios home: where it is, which way it faces, how much battery is left. Home can send new orders back."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["take off", "stop 1", "stop 2", "stop 3", "land"], "lit": [1], "kicker": "Fly to each stop in turn" } }
+    },
+    {
+      "title": "IMU, sensor fusion and the Kalman filter",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The flight controller is a small computer with a ring of sensors that corrects the four motor speeds hundreds or thousands of times a second. The two helpers sit in its IMU (inertial measurement unit): a gyroscope, which measures turn rate, and an accelerometer, which feels gravity.",
+        "Blending them is sensor fusion; the 98%-and-2% blend is called a complementary filter. A Kalman filter, published by Rudolf Kálmán in 1960, does the blend with weights computed from how noisy each sensor is, and adds the barometer, GPS and compass for height, position and heading."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "imu", "label": "IMU (gyro + accel)", "col": 0, "row": 0 }, { "id": "baro", "label": "barometer", "col": 0, "row": 1 }, { "id": "gps", "label": "GPS + compass", "col": 0, "row": 2 }, { "id": "fc", "label": "flight controller", "col": 2, "row": 1 }, { "id": "esc", "label": "motor drivers", "col": 4, "row": 1 }, { "id": "ap", "label": "autopilot mission", "col": 2, "row": 3 }, { "id": "gcs", "label": "ground station", "col": 4, "row": 3 }], "edges": [["imu", "fc", "1000×/s"], ["baro", "fc", "height"], ["gps", "fc", "position"], ["fc", "esc", "4 speeds"], ["ap", "fc", "targets"], ["gcs", "ap", "MAVLink"], ["fc", "gcs", "telemetry"]], "lit": ["imu", "baro", "gps", "fc", "imu>fc", "baro>fc", "gps>fc"], "kicker": "Sensor fusion: many noisy readings, one best guess" } },
+      "code": { "lines": ["1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second", "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle", "3. error = target angle − measured angle (for roll, pitch and yaw)", "4. correction = P × error + I × sum of past error + D × rate of change", "5. mix roll, pitch, yaw and thrust into four motor speeds", "6. autopilot: steer toward the next waypoint by setting target angles", "7. MAVLink: send telemetry down, take commands and missions up"], "lit": [1, 2] }
+    },
+    {
+      "title": "A PID loop per axis, then the mixer",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Roll, pitch, yaw and thrust each get their own PID loop. The P term pushes back in proportion to the error, the I term removes a small steady lean that P leaves behind, and the D term brakes the motion so it doesn't overshoot.",
+        "The mixer turns the four outputs into motor speeds: to pitch forward the rear motors speed up; to yaw, the pair spinning one way speeds up and the other pair slows, and the body turns the opposite way from their spin.",
+        "Gains set too high make the drone shake or oscillate; too low and it wallows in the wind. If the I term keeps adding up while a motor is maxed out (integrator windup), it can overshoot hard when it recovers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "err", "label": "error", "col": 0, "row": 1 }, { "id": "p", "label": "P: push now", "col": 1, "row": 0 }, { "id": "i", "label": "I: steady lean", "col": 1, "row": 1 }, { "id": "d", "label": "D: brake", "col": 1, "row": 2 }, { "id": "sum", "label": "correction", "col": 2, "row": 1 }, { "id": "mix", "label": "mixer", "col": 3, "row": 1 }, { "id": "m", "label": "4 motor speeds", "col": 4, "row": 1 }], "edges": [["err", "p"], ["err", "i"], ["err", "d"], ["p", "sum"], ["i", "sum"], ["d", "sum"], ["sum", "mix"], ["mix", "m"]], "lit": ["sum", "mix", "m"], "kicker": "Four loops, mixed into four motor speeds" } },
+      "code": { "lines": ["1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second", "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle", "3. error = target angle − measured angle (for roll, pitch and yaw)", "4. correction = P × error + I × sum of past error + D × rate of change", "5. mix roll, pitch, yaw and thrust into four motor speeds", "6. autopilot: steer toward the next waypoint by setting target angles", "7. MAVLink: send telemetry down, take commands and missions up"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "The autopilot and MAVLink",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "An autopilot runs slower loops above the stabiliser: given a list of waypoints (latitude, longitude, height), it compares GPS position with the next one and sets the tilt and thrust that carry it there, then moves on to the next.",
+        "MAVLink is the small binary message format most hobby and research drones use to talk to a ground station over a radio link: heartbeats, attitude, position and battery go down; commands, parameters and mission waypoints go up.",
+        "Every layer trusts its sensors: GPS can drop out under bridges or be jammed, a compass is fooled by nearby steel, and MAVLink is often sent without its optional signing (added in MAVLink 2), so anyone on the radio channel could send commands."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "imu", "label": "IMU (gyro + accel)", "col": 0, "row": 0 }, { "id": "baro", "label": "barometer", "col": 0, "row": 1 }, { "id": "gps", "label": "GPS + compass", "col": 0, "row": 2 }, { "id": "fc", "label": "flight controller", "col": 2, "row": 1 }, { "id": "esc", "label": "motor drivers", "col": 4, "row": 1 }, { "id": "ap", "label": "autopilot mission", "col": 2, "row": 3 }, { "id": "gcs", "label": "ground station", "col": 4, "row": 3 }], "edges": [["imu", "fc", "1000×/s"], ["baro", "fc", "height"], ["gps", "fc", "position"], ["fc", "esc", "4 speeds"], ["ap", "fc", "targets"], ["gcs", "ap", "MAVLink"], ["fc", "gcs", "telemetry"]], "lit": ["ap", "gcs", "gcs>ap", "ap>fc", "fc>gcs"], "kicker": "Autopilot and ground station, talking MAVLink" } },
+      "code": { "lines": ["1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second", "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle", "3. error = target angle − measured angle (for roll, pitch and yaw)", "4. correction = P × error + I × sum of past error + D × rate of change", "5. mix roll, pitch, yaw and thrust into four motor speeds", "6. autopilot: steer toward the next waypoint by setting target angles", "7. MAVLink: send telemetry down, take commands and missions up"], "lit": [6, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "A stabiliser is only as good as its sensor estimate, and an unsigned command link accepts orders from anyone in range." }
+    },
+    {
+      "title": "Drift, and one step of the blend",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A gyro with a tiny bias of 0.1 degrees per second looks harmless, but adding it up for a minute leaves the tilt 6 degrees wrong.",
+        "The complementary filter fixes that. One step at 1,000 loops a second: the old angle is 10°, the gyro says 20°/s, and the accelerometer says 9°."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "gyro alone after 60 s", "value": 6 }, { "label": "fused after 60 s", "value": 0.1 }], "lit": ["fused after 60 s"], "kicker": "Degrees of error (fused value illustrative)" } },
+      "math": { "lines": ["drift = bias × time = 0.1 °/s × 60 s = 6°", "dt = 1 ÷ 1000 s = 0.001 s", "gyro guess = 10 + 20 × 0.001 = 10.02°", "fused = 0.98 × 10.02 + 0.02 × 9", "      = 9.8196 + 0.18 = 9.9996°", "each step nudges the angle 2% of the way toward the accelerometer"] }
+    },
+    {
+      "title": "PID numbers and the radio budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With P = 2 and the drone leaning 5° from level, P asks for 10 units of correction. The mixer adds it on the low side and takes it off the high side.",
+        "A common telemetry radio runs at 57,600 bits per second. A MAVLink 2 ATTITUDE message is a 28-byte payload plus 12 bytes of framing."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "radio bytes/s", "value": 5760 }, { "label": "attitude at 10 Hz", "value": 400 }], "lit": ["attitude at 10 Hz"], "kicker": "Attitude reports use about 7% of the link" } },
+      "math": { "lines": ["P term = P × error = 2 × 5° = 10", "low side: 50 + 10 = 60 · high side: 50 − 10 = 40", "radio: 57,600 bit/s ÷ 10 bits per byte = 5,760 bytes/s", "ATTITUDE frame = 28 + 12 = 40 bytes", "at 10 per second: 40 × 10 = 400 bytes/s", "400 ÷ 5,760 ≈ 0.069 ≈ 7% of the link"] }
+    },
+    {
+      "title": "Fast loop inside, mission loop outside",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A drone is the broom on your palm. Its flight controller reads the IMU's gyroscope and accelerometer about a thousand times a second, blends them by sensor fusion (a complementary or Kalman filter), runs a PID loop per axis, and the mixer turns that into four motor speeds. Above it, the autopilot flies a list of waypoints, and MAVLink carries telemetry down and commands up, signed only if someone turns signing on.",
+        "Next, the same ideas at airliner scale: avionics and fly-by-wire, where several flight computers vote and buses carry data around the aircraft."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "imu", "label": "IMU (gyro + accel)", "col": 0, "row": 0 }, { "id": "baro", "label": "barometer", "col": 0, "row": 1 }, { "id": "gps", "label": "GPS + compass", "col": 0, "row": 2 }, { "id": "fc", "label": "flight controller", "col": 2, "row": 1 }, { "id": "esc", "label": "motor drivers", "col": 4, "row": 1 }, { "id": "ap", "label": "autopilot mission", "col": 2, "row": 3 }, { "id": "gcs", "label": "ground station", "col": 4, "row": 3 }, { "id": "next", "label": "next: fly-by-wire", "col": 4, "row": 0 }], "edges": [["imu", "fc", "1000×/s"], ["baro", "fc", "height"], ["gps", "fc", "position"], ["fc", "esc", "4 speeds"], ["ap", "fc", "targets"], ["gcs", "ap", "MAVLink"], ["fc", "gcs", "telemetry"]], "lit": ["imu>fc", "fc>esc", "ap>fc", "gcs>ap", "next"], "kicker": "Fast loop inside, mission loop outside" } },
+      "code": { "lines": ["1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second", "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle", "3. error = target angle − measured angle (for roll, pitch and yaw)", "4. correction = P × error + I × sum of past error + D × rate of change", "5. mix roll, pitch, yaw and thrust into four motor speeds", "6. autopilot: steer toward the next waypoint by setting target angles", "7. MAVLink: send telemetry down, take commands and missions up"], "lit": [1, 2, 3, 4, 5, 6, 7] }
+    }
+  ]
+}

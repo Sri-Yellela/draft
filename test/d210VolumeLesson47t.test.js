@@ -62,6 +62,9 @@ test("47t · d210CoursesInBar — Courses is a bar item with its own menu; the L
   const nav = read("client/src/pages/atlas/AtlasVolume.jsx");
   assert.match(nav, /\{ id: "courses", label: "Courses", href: `\$\{base\}\/courses`, icon: "courses",/);
   assert.match(nav, /export function coursesMenuSections\(/);
-  assert.match(nav, /courseShelf\(\{ outside: items\.filter\(\(x\) => x\.collection === "courses"\), atlas: \[\],/);
+  // ⛔ D210 P5 (moved on purpose, owner 12-02: "the courses are again divided into 2 sections"): the Library no longer draws a
+  // courses shelf of its own — its Courses opens the one Courses page
+  assert.match(nav, /if \(id === "courses"\) \{ go\(`\$\{base\}\/courses`\); return; \}/);
+  assert.ok(!/courseShelf\(/.test(nav), "one courses shelf, on the Courses page");
   assert.match(read("client/src/plate/icons.jsx"), /courses: "M2\.5 9\.5/);
 });

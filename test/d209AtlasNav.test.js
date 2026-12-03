@@ -153,7 +153,10 @@ test("D209 · the Library's dropdown lists its own collections, each with a pane
   const sections = libraryMenuSections({ base, vol, items, atlasCourses });
   assert.deepEqual(sections.map((s) => s.id), COLLECTIONS.map((c) => c.id), "the Library's collections, in its order");
   const courses = sections.find((s) => s.id === "courses");
-  assert.deepEqual(courses.panel.cards.map((c) => c.href), COURSE_GROUPINGS.map((g) => `${base}/library?c=courses&by=${g.id}`));
+  // ⛔ 47t D210 P5 (moved on purpose, owner 12-02: "the courses are again divided into 2 sections … fix this"): ONE Courses page —
+  // the Library's Courses (and each grouping card) open the bar's Courses page
+  assert.equal(courses.href, `${base}/courses`);
+  assert.deepEqual(courses.panel.cards.map((c) => c.href), COURSE_GROUPINGS.map((g) => `${base}/courses?by=${g.id}`));
   // ⛔ 47t D210 P1 (moved on purpose, owner 12-02: "courses should be part of the top bar since it has many subsections and that way
   // we can have another subset menu dock like the one we have inside library" · "shouldn't the lessons be a part of the courses?") — the Library's Courses are the outside ones; Atlas's own are the bar's Courses menu
   assert.deepEqual(courses.panel.rows, []);

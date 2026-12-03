@@ -1,0 +1,133 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "s1",
+  "depth": "layered",
+  "builds_on": [],
+  "steps": [
+    {
+      "title": "A question with two answers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "Think of the light switch in your room. It can only be up or down, so the light can only be on or off.",
+        "That is a question with exactly two answers: is the light on? Yes or no. A computer is built out of billions of tiny questions like this one."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bat", "label": "battery", "col": 0, "row": 1 }, { "id": "sw", "label": "switch: up", "col": 2, "row": 1 }, { "id": "bulb", "label": "bulb: on", "col": 4, "row": 1 }], "edges": [["bat", "sw", "push"], ["sw", "bulb", "flow"]], "lit": ["sw", "bulb"], "kicker": "One switch, one yes-or-no answer" } }
+    },
+    {
+      "title": "What is really moving in the wire",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A metal wire is packed with tiny specks called electrons, far too small to see. A battery pushes them along, like a pump pushing water through a pipe.",
+        "A closed switch is a bridge, so the specks can flow and the bulb glows. An open switch is a gap, so the flow stops and the bulb goes dark."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "bat", "label": "battery: the pump", "col": 0, "row": 1 }, { "id": "sw", "label": "switch: a gap", "col": 2, "row": 1 }, { "id": "bulb", "label": "bulb: dark", "col": 4, "row": 1 }], "edges": [["bat", "sw", "push"], ["sw", "bulb", "no flow"]], "lit": ["sw"], "kicker": "Bridge = flow · gap = no flow" } }
+    },
+    {
+      "title": "Agree on what it means",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A light does not mean anything until two people agree on a rule. Say on means 1 and off means 0.",
+        "With two lights you can make four different patterns: off-off, off-on, on-off and on-on. Each extra light doubles the number of patterns you can send."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["L1", "L2", "#"], ["0", "0", "1"], ["0", "1", "2"], ["1", "0", "3"], ["1", "1", "4"]], "lit": [[4, 0], [4, 1]], "kicker": "Two lights, four patterns" } }
+    },
+    {
+      "title": "A switch that flips another switch",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Wrap wire around a nail and send electricity through it, and the nail becomes a magnet. That magnet can pull a small metal arm.",
+        "If the arm is itself a switch in a second circuit, the first circuit now turns the second one on. No hand is needed: electricity flips electricity."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "first switch", "col": 0, "row": 0 }, { "id": "coil", "label": "wire coil: magnet", "col": 2, "row": 0 }, { "id": "arm", "label": "metal arm", "col": 2, "row": 2 }, { "id": "lamp", "label": "second lamp", "col": 4, "row": 2 }], "edges": [["in", "coil", "current"], ["coil", "arm", "pulls"], ["arm", "lamp", "current"]], "lit": ["coil", "arm"], "kicker": "One circuit controls another" } }
+    },
+    {
+      "title": "Two doors in a row, two doors side by side",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Picture two doors one after the other. You only get through if the first AND the second are open.",
+        "Now picture two doors side by side. You get through if the first OR the second is open. A switch wired to do the opposite of its input gives NOT."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["A", "B", "AND", "OR"], ["0", "0", "0", "0"], ["0", "1", "0", "1"], ["1", "0", "0", "1"], ["1", "1", "1", "1"]], "lit": [[4, 2], [2, 3], [3, 3], [4, 3]], "kicker": "In a row = AND · side by side = OR" } }
+    },
+    {
+      "title": "The real names: bit, current and voltage",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "One yes-or-no answer is a bit, short for binary digit; Claude Shannon put the word in print in 1948. The flow of electrons is current, measured in amperes, and the push behind it is voltage, measured in volts.",
+        "Inside a modern chip, 1 is simply a voltage near the supply (around 1 volt) and 0 is a voltage near zero. The chip never sees a number, only high or low."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "0", "value": 0.05 }, { "label": "1", "value": 1 }], "lit": ["1"], "kicker": "Volts on a wire: low = 0, high = 1" } }
+    },
+    {
+      "title": "Relays, then tubes, then transistors",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The magnet-and-arm switch is a relay. Konrad Zuse's Z3 (1941) used about 2,600 of them, and each click took milliseconds because a metal arm had to move.",
+        "Vacuum tubes switched with no moving parts; ENIAC (1945) had 17,468 of them. The transistor (Bell Labs, 1947) does the same job in solid material, and a phone chip now holds billions."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "relay", "label": "relay · 1941", "col": 0, "row": 1 }, { "id": "tube", "label": "vacuum tube · 1945", "col": 2, "row": 1 }, { "id": "tr", "label": "transistor · 1947", "col": 4, "row": 1 }], "edges": [["relay", "tube", "no moving parts"], ["tube", "tr", "smaller, cooler"]], "lit": ["tr"], "kicker": "The same switch, built three ways" } }
+    },
+    {
+      "title": "Gates and Boolean logic",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Switches wired in a row, side by side, or inverted are called logic gates: AND, OR and NOT. George Boole wrote down the algebra of true and false in 1854.",
+        "In 1937 Claude Shannon showed that any rule written in Boole's algebra can be built from relay circuits. That idea is why hardware can carry out logic at all."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["A", "B", "AND", "OR", "NOT A"], ["0", "0", "0", "0", "1"], ["0", "1", "0", "1", "1"], ["1", "0", "0", "1", "0"], ["1", "1", "1", "1", "0"]], "lit": [[1, 4], [2, 4]], "kicker": "The three gates' truth table" } },
+      "code": { "lines": ["AND(a, b) = 1 only when a = 1 and b = 1   // switches in series", "OR(a, b)  = 1 when a = 1 or b = 1         // switches in parallel", "NOT(a)    = 1 - a                         // the inverting relay"], "lit": [3] }
+    },
+    {
+      "title": "How many patterns? Two to the n",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each bit doubles the patterns, so n bits give 2 × 2 × … × 2 (n times) patterns, written 2ⁿ.",
+        "Eight bits, called a byte, give 256 patterns: enough for every letter, digit and symbol on a keyboard."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 bit", "value": 2 }, { "label": "2 bits", "value": 4 }, { "label": "3 bits", "value": 8 }, { "label": "4 bits", "value": 16 }, { "label": "8 bits", "value": 256 }], "lit": ["8 bits"], "kicker": "Patterns for n bits" } },
+      "math": { "lines": ["patterns = 2ⁿ", "1 bit  → 2¹ = 2", "2 bits → 2² = 4", "3 bits → 2³ = 8", "8 bits → 2⁸ = 256   (one byte)"] }
+    },
+    {
+      "title": "The letter A as eight bits",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each place in a byte is worth double the place to its right: 128, 64, 32, 16, 8, 4, 2, 1.",
+        "In the ASCII table the letter A is 65, and 65 = 64 + 1, so A is stored as 01000001."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0", "1", "0", "0", "0", "0", "0", "1"], "lit": [1, 7], "kicker": "01000001 = 64 + 1 = 65 = A" } },
+      "math": { "lines": ["place values: 128  64  32  16   8   4   2   1", "A = 65    :   0   1   0   0   0   0   0   1", "check     : 64 + 1 = 65"] }
+    },
+    {
+      "title": "How many bits do you need?",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "To tell N things apart you need the smallest n with 2ⁿ ≥ N. For 100 students, 6 bits give only 64 patterns, so you need 7 bits (128).",
+        "Speed is the reason switches changed: a relay takes about 10 milliseconds to click, while a 3 GHz chip ticks every third of a nanosecond, about 30 million times faster."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "6 bits", "value": 64 }, { "label": "100 students", "value": 100 }, { "label": "7 bits", "value": 128 }], "lit": ["7 bits"], "kicker": "2⁶ = 64 < 100 ≤ 128 = 2⁷" } },
+      "math": { "lines": ["n = smallest whole number with 2ⁿ ≥ N", "N = 100: 2⁶ = 64 (too few), 2⁷ = 128 → n = 7", "one tick at 3 GHz = 1 / 3,000,000,000 s ≈ 0.33 ns", "relay ≈ 10 ms = 0.01 s", "0.01 / 0.00000000033 ≈ 30,000,000 × faster"] },
+      "callout": { "kicker": "THE CATCH", "text": "Faster switches did not change the logic at all: AND, OR and NOT work the same in relays, tubes and transistors. Only speed, size and power changed." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A switch is a yes-or-no answer; electrons flowing or not is that answer on a wire; we call it a bit. Bits in groups make patterns (2ⁿ of them), patterns stand for letters and numbers, and switches wired in a row, side by side or inverted make the gates AND, OR and NOT.",
+        "Next you will meet the people who imagined programs before any of this hardware existed, and then you will wire gates together into a circuit that adds numbers."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sw", "label": "switch", "col": 0, "row": 1 }, { "id": "bit", "label": "bit: 0 or 1", "col": 1, "row": 1 }, { "id": "byte", "label": "byte: 2⁸ patterns", "col": 2, "row": 0 }, { "id": "gate", "label": "gates: AND OR NOT", "col": 2, "row": 2 }, { "id": "cpu", "label": "next: a circuit that adds", "col": 4, "row": 1 }], "edges": [["sw", "bit"], ["bit", "byte"], ["bit", "gate"], ["gate", "cpu"], ["byte", "cpu"]], "lit": ["cpu"], "kicker": "From a light to logic" } }
+    }
+  ]
+}

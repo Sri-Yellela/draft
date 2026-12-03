@@ -1,0 +1,125 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "binary-search-on-the-answer",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/binary-search", "data-structures-and-algorithms/searching-a-rotated-list"],
+  "steps": [
+    {
+      "title": "Search the answers, not the list",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to halve a sorted list to find a card. Now there is no list at all, only a question.",
+        "Four piles of crates wait to be packed: 3, 6, 7 and 11 crates. The truck leaves in 8 hours.",
+        "What is the slowest packing speed, in crates per hour, that still gets every crate done before the truck leaves?"
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pile A", "value": 3 }, { "label": "pile B", "value": 6 }, { "label": "pile C", "value": 7 }, { "label": "pile D", "value": 11 }], "lit": [], "kicker": "Crates per pile · 8 hours" } }
+    },
+    {
+      "title": "Trying one speed",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The packer works on one pile at a time. A pile that is not finished still uses up a whole hour.",
+        "Try 4 crates an hour. The piles take 1, 2, 2 and 3 hours. That is 8 hours: just in time.",
+        "Try 3 crates an hour. Now they take 1, 2, 3 and 4 hours, which is 10. Too slow, the truck has gone."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["speed", "A", "B", "C", "D", "total"], ["3", "1", "2", "3", "4", "10"], ["4", "1", "2", "2", "3", "8"]], "lit": [[2, 5]], "kicker": "Hours per pile" } }
+    },
+    {
+      "title": "Too slow, too slow, then fine forever",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "If a speed is fast enough, any faster speed is fast enough too. Packing faster never takes longer.",
+        "So line up the speeds 1 to 11. They read fail, fail, fail, then works, works, works all the way to the end.",
+        "The answer is the first works. Finding that one switch-over point is just like finding a card."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["✗", "✗", "✗", "✓", "✓", "✓", "✓", "✓", "✓", "✓", "✓"], "lit": [3], "pointers": {}, "kicker": "Speeds 1 … 11: the switch-over" } }
+    },
+    {
+      "title": "Halve the speeds",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Speed 11 is surely enough, since the biggest pile is 11. So the answer is somewhere from 1 to 11.",
+        "Try the middle, 6: it works, so the answer is 6 or less. Try 3: it fails, so the answer is 4, 5 or 6.",
+        "Try 5: works. Try 4: works. Nothing between 3 and 4 is left, so 4 is the answer, after four tries."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11], "lit": [3], "pointers": { "lo": 3, "hi": 3 }, "kicker": "Slowest speed that works: 4" } }
+    },
+    {
+      "title": "The real names: a monotone predicate",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The yes-or-no test works(speed) is a predicate. Because a yes never turns back into a no as the speed grows, it is monotone: false … false, true … true.",
+        "A monotone predicate over an ordered range has exactly one boundary, and binary search finds it. When works(mid) is true, mid may be the answer, so hi = mid; when false, lo = mid + 1. The loop ends when lo = hi."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["lo", "hi", "mid", "hours", "ok?", "move"], ["1", "11", "6", "6", "yes", "hi=6"], ["1", "6", "3", "10", "no", "lo=4"], ["4", "6", "5", "8", "yes", "hi=5"], ["4", "5", "4", "8", "yes", "hi=4"], ["4", "4", "-", "-", "-", "ans 4"]], "lit": [[5, 5]], "kicker": "Trace on piles 3, 6, 7, 11, 8 hours" } },
+      "code": { "lines": ["smallestThatWorks(lo, hi):", "  while lo < hi:", "    mid = (lo + hi) // 2", "    if works(mid): hi = mid", "    else: lo = mid + 1", "  return lo"], "lit": [2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "Writing the test itself",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "works(r) adds up ⌈pile ÷ r⌉ hours for each pile and checks the total against the deadline. In integers, ⌈p ÷ r⌉ is (p + r − 1) // r.",
+        "The search never stores the candidate speeds. They are just the numbers between lo and hi, and each one is tested only if the halving lands on it."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [3, 6, 7, 11], "lit": [3], "pointers": {}, "kicker": "r = 4: 1 + 2 + 2 + 3 = 8 ≤ 8" } },
+      "code": { "lines": ["works(r):", "  hours = 0", "  for p in piles:", "    hours += (p + r − 1) // r   # ⌈p ÷ r⌉", "  return hours ≤ deadline"], "lit": [4, 5] }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "Capacity planning (the fewest servers, the smallest batch size), the smallest ship capacity that delivers everything within d days, splitting work evenly so the biggest share is as small as possible, and integer square roots.",
+        "The pattern applies whenever checking 'does this answer work?' is easy and the answers are monotone. Finding the best answer directly may be hard; checking one is cheap."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "monotone works(x)", "col": 2, "row": 1 }, { "id": "srv", "label": "fewest servers", "col": 0, "row": 0 }, { "id": "ship", "label": "ship within d days", "col": 4, "row": 0 }, { "id": "split", "label": "split work evenly", "col": 0, "row": 2 }, { "id": "sqrt", "label": "integer square root", "col": 4, "row": 2 }], "edges": [["p", "srv"], ["p", "ship"], ["p", "split"], ["p", "sqrt"]], "lit": ["p"], "kicker": "Easy to check, monotone: halve it" } },
+      "callout": { "kicker": "THE CATCH", "text": "If works() is not monotone, say a speed that fails sits between two that work, halving can skip the true answer. Prove the yes-stays-yes rule before you search." }
+    },
+    {
+      "title": "The cost: tests × the price of one test",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Halving a range of R candidates needs about ⌈log₂ R⌉ tests, and each test here reads all n piles. So the cost is O(n log R), against O(n × R) for trying every speed."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "every speed", "value": 100000000000000 }, { "label": "halving", "value": 3000000 }], "lit": ["halving"], "kicker": "Pile reads: n = 100,000, R = 10⁹" } },
+      "math": { "lines": ["our example: R = 11, ⌈log₂ 11⌉ = 4 tests (2³ = 8 < 11 ≤ 16), × 4 piles = 16 pile reads", "trying every speed: 11 × 4 = 44 pile reads", "big case: n = 100,000 piles, speeds up to 10⁹", "⌈log₂ 10⁹⌉ = 30 (2³⁰ = 1,073,741,824), so 30 × 100,000 = 3,000,000 reads", "every speed: 10⁹ × 100,000 = 10¹⁴ reads"] }
+    },
+    {
+      "title": "An integer square root",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The largest x with x² ≤ N is the same search turned around: x² ≤ N is true, true, then false forever. Search 0 … N for the boundary."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1413²", "value": 1996569 }, { "label": "1414²", "value": 1999396 }, { "label": "N", "value": 2000000 }, { "label": "1415²", "value": 2002225 }], "lit": ["1414²"], "kicker": "⌊√2,000,000⌋ = 1414" } },
+      "math": { "lines": ["N = 2,000,000; candidates 0 … 2,000,000", "2²⁰ = 1,048,576 < 2,000,001 ≤ 2,097,152 = 2²¹ → at most 21 tests", "1414² = 1,999,396 ≤ 2,000,000 ✓", "1415² = 2,002,225 > 2,000,000 ✗", "answer: 1414 (√2,000,000 ≈ 1414.21)"] }
+    },
+    {
+      "title": "Answers that are not whole numbers",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "If the answer is a real number, halve until the range is narrower than the precision you need, ε. Each halving divides the width by 2."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 100 }, { "label": "after 1", "value": 50 }, { "label": "after 2", "value": 25 }, { "label": "after 3", "value": 12.5 }, { "label": "after 4", "value": 6.25 }], "lit": ["start"], "kicker": "Width of the range" } },
+      "math": { "lines": ["halvings k = ⌈log₂(width ÷ ε)⌉", "width = 100, ε = 0.001: 100 ÷ 0.001 = 100,000", "2¹⁶ = 65,536 < 100,000 ≤ 131,072 = 2¹⁷", "k = 17 halvings: 100 ÷ 131,072 ≈ 0.00076 < 0.001 ✓"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The packing speeds are never written down as a list, yet they line up like cards: too slow, too slow, then fast enough forever. That yes-stays-yes test is a monotone predicate, and binary search on the answer halves the candidate range to find its one boundary in about log₂ R tests, each as costly as one call of works(), so O(n log R) here.",
+        "Next, sorting pays off in a new way: intervals, where you sort by start time and then sweep once to merge overlapping blocks."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "range", "label": "range of answers", "col": 0, "row": 1 }, { "id": "test", "label": "works(mid)?", "col": 2, "row": 0 }, { "id": "bound", "label": "the one boundary", "col": 2, "row": 2 }, { "id": "next", "label": "next: intervals", "col": 4, "row": 1 }], "edges": [["range", "test"], ["test", "bound", "halve"], ["bound", "next"]], "lit": ["next"], "kicker": "Halving answers, not data" } }
+    }
+  ]
+}

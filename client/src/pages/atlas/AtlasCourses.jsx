@@ -10,7 +10,7 @@
 // a short video (LessonReel, the D198 explainer's clock).
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import { timeline, frameAt, wordsOf } from "../../plate/explainer/explainerModel.js";   // ⭐ 47s: the lesson reel's clock
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import PlateRoot from "../../plate/PlateRoot.jsx";
 import { GzSquares } from "../../plate/Gazetteer.jsx";
 import { ErrorLine, Skeleton, Drawer } from "../../plate/PlateState.jsx";
@@ -19,7 +19,9 @@ import CourseGlyph from "./CourseGlyphs.jsx";   // ⭐ 47q D204: the AtlasCourse
 import "../../plate/coursePlate.css";
 import { BuildLink } from "./LearnChecks.jsx";   // ⭐ D210 P1: the lesson's build link (the one implementation)
 import { useVolume } from "./AtlasVolume.jsx";   // ⭐ D210 P1: Volume I's course, circle and marks (one shared read)
-import { volumeLessonOf, VOLUME } from "./volumeModel.js";
+import { volumeLessonOf, VOLUME, volumeOf, libraryOf, courseShelf, groupCourses, COURSE_GROUPINGS } from "./volumeModel.js";
+import { CoursesShelf } from "../../plate/AtlasLibrary.jsx";   // ⭐ D210 P5: the one Courses page draws the catalogue cards
+import { useLearnThumbs } from "../../components/ResourceTile.jsx";
 
 const two = (n) => String(n).padStart(2, "0");
 export { coursesOf } from "./atlasPanels.js";   // ⭐ D208 L1: the pure address reader lives in atlasPanels.js (AtlasPage reads it before this chunk loads)
@@ -161,6 +163,8 @@ export function GraphScene({ state }) {
 // small state: array / stack / queue { items, lit: [index], pointers?: { name: index } } · tree / heap { nodes: [value | null]
 // in level order (a heap: its array), lit: [index] } · grid { rows: [string | [cell]], lit: [[row, col]] }. ─────
 const cellText = (v) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
+// the width a grid label needs at the 11px mono label (≈ 7px a character + padding); scripts/atlas/checkCourses.mjs uses the same sum
+export const GRID_CELL_PX = (chars) => chars * 7 + 8;
 function Cells({ items, lit, x0, y0, w, h, vertical = false, pointers = {}, kicker, label }) {
   const on = new Set(lit || []);
   const at = (i) => (vertical ? [x0, y0 - (i + 1) * h] : [x0 + i * w, y0]);
@@ -232,15 +236,17 @@ export function TreeScene({ state, heap = false }) {
 export function GridScene({ state }) {
   const rows = (state?.rows || []).slice(0, 8).map((r) => (typeof r === "string" ? [...r] : r || []).slice(0, 12));
   const R = rows.length, C = Math.max(1, ...rows.map((r) => r.length)), s = Math.min(48, Math.floor(300 / Math.max(R, 1)), Math.floor(560 / C));
-  const on = new Set((state?.lit || []).map(([r, c]) => `${r},${c}`)), x0 = (640 - C * s) / 2, y0 = 60 + (320 - R * s) / 2;
+  // ⭐ D210 P5: a cell widens to its label when the row has room (a 2-column table of words), never past its share of the width
+  const w = Math.max(s, Math.min(Math.floor(560 / C), GRID_CELL_PX(Math.max(0, ...rows.flat().map((v) => String(v ?? "").length)))));
+  const on = new Set((state?.lit || []).map(([r, c]) => `${r},${c}`)), x0 = (640 - C * w) / 2, y0 = 60 + (320 - R * s) / 2;
   const kicker = state?.kicker || "The grid";
   return (
     <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene="grid" aria-label={`${kicker}: ${R} rows by ${C} columns${on.size ? `, ${on.size} cells this step` : ""}.`}>
       <rect width="640" height="400" className="co-scene-ground"/>
       {rows.flatMap((row, r) => row.map((v, c) => (
         <g key={`${r},${c}`} data-cell={`${r},${c}`} data-lit={on.has(`${r},${c}`) ? "" : undefined}>
-          <rect className={on.has(`${r},${c}`) ? "co-g-node co-g-node--lit" : "co-g-node"} data-kind={v === "#" ? "store" : undefined} x={x0 + c * s} y={y0 + r * s} width={s - 3} height={s - 3} rx="4"/>
-          {v !== "." && v !== "" ? <text className="co-g-label" x={x0 + c * s + (s - 3) / 2} y={y0 + r * s + (s - 3) / 2 + 4}>{cellText(v)}</text> : null}
+          <rect className={on.has(`${r},${c}`) ? "co-g-node co-g-node--lit" : "co-g-node"} data-kind={v === "#" ? "store" : undefined} x={x0 + c * w} y={y0 + r * s} width={w - 3} height={s - 3} rx="4"/>
+          {v !== "." && v !== "" ? <text className="co-g-label" x={x0 + c * w + (w - 3) / 2} y={y0 + r * s + (s - 3) / 2 + 4}>{cellText(v)}</text> : null}
         </g>
       )))}
       <text className="co-scene-kicker" x="20" y="30">{kicker}</text>
@@ -256,38 +262,48 @@ const Scene = ({ scene }) => {
 };
 
 // ── /atlas/courses — every course ─────────────────────────────────────────────────────────────────────────────────
-export function CoursesPage({ base }) {
+// ⭐ D210 P5 (47t, owner 12-02: "the courses are again divided into 2 sections, and the courses section on top bar is again in
+// plain text lists, fix this"): ONE Courses page, the catalogue cards the Library's Courses had (CoursesShelf) — Volume I, Atlas's
+// six courses and the outside courses the lessons link to, together. It opens IN ORDER (the A–Z sequence: Volume I, then the
+// courses as services/learn/deepLessons.js COURSE_ORDER takes them); By provider · domain · level · format regroup it. The
+// Library's Courses collection now opens this page (one place, not two). Each course appears once in a grouping.
+export const COURSE_SEQUENCE = Object.freeze(["data-structures-and-algorithms", "object-oriented-design", "system-design",
+  "distributed-systems-basics", "operational-excellence", "behavioural-stories"]);   // = deepLessons.js COURSE_ORDER
+export const COURSES_GROUPINGS = Object.freeze([{ id: "order", label: "In order" }, ...COURSE_GROUPINGS]);
+/** The Courses page's groups for one grouping. "order": Volume I first, then the courses in sequence, then the outside ones. */
+export function coursesPageGroups({ items = [], by = "order" }) {
+  if (by !== "order") return groupCourses(items, by);
+  const rank = (x) => { if (x.id === `atlas:${VOLUME.course}`) return -1; const k = COURSE_SEQUENCE.indexOf(x.id.replace(/^atlas:/, "")); return k < 0 ? 999 : k; };
+  const own = items.filter((x) => x.own).sort((a, b) => rank(a) - rank(b));
+  return [{ id: "a-to-z", title: "From A to Z — take them in this order", items: own },
+    { id: "outside", title: "Outside courses, alongside the lessons", items: items.filter((x) => !x.own) }].filter((g) => g.items.length);
+}
+export function CoursesPage({ base, signedIn = true }) {
   const { data, err, retry } = useApi("/api/atlas/courses");
+  const v = useVolume(signedIn);
+  const thumbs = useLearnThumbs();
+  const navigate = useNavigate(), location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const by = COURSES_GROUPINGS.some((g) => g.id === params.get("by")) ? params.get("by") : "order";
+  const setBy = (id) => { const q = new URLSearchParams(location.search); q.set("by", id); navigate(`${location.pathname}?${q}`, { replace: true }); };
+  const vol = useMemo(() => (v.course ? volumeOf(v.course, v.marks) : null), [v.course, v.marks]);
+  const items = useMemo(() => {
+    if (!data) return [];
+    const regions = vol?.regions || [];
+    const outside = v.course && vol ? libraryOf(v.course, v.marks, vol).filter((x) => x.collection === "courses") : [];
+    const volume = { id: `atlas:${VOLUME.course}`, title: VOLUME.title, line: `Volume ${VOLUME.roman} — how a computer works, from one switch to the software on top. Start here.`,
+      provider: "Atlas", domain: regions[0] || null, level: "Start", format: "Interactive", href: base, own: true, lessons: vol?.lessons || 0 };
+    const shelf = courseShelf({ outside, atlas: data.courses, regions, course: v.course, base });
+    return [volume, ...shelf].map((c) => ({ ...c, thumb: c.own ? "" : thumbs[c.href]?.src || "" }));
+  }, [data, v.course, v.marks, vol, base, thumbs]);
   if (err) return <PlateRoot className="co-page"><ErrorLine text={err} onRetry={retry}/></PlateRoot>;
   if (!data) return <PlateRoot className="co-page"><Skeleton label="Loading the courses" lines={5}/></PlateRoot>;
-  // ⭐ 47s P2 (owner 12-01: "the fan out kinda library for grouped courses like system design etc and … everything an amazon
-  // ic 4 would know"): the library fans out by GROUP — a tier (SDE II / IC4, the FAAMG superset — never "asked at") and the
-  // tracks — each listing its courses as plain rows; a course in no group is listed after them. Minimal: no card per course.
-  const byId = Object.fromEntries(data.courses.map((c) => [c.id, c]));
-  const groups = (data.groups || []).map((g) => ({ ...g, list: g.courses.map((id) => byId[id]).filter(Boolean) })).filter((g) => g.list.length);
-  const grouped = new Set(groups.flatMap((g) => g.courses)), rest = data.courses.filter((c) => !grouped.has(c.id));
-  const row = (c) => (
-    <li key={c.id} className="co-lib-row" data-course={c.id}>
-      <Link className="co-course-link" to={`${base}/courses/${c.id}`}>{c.title}</Link>
-      <span className="co-k co-k--tight">{c.total} lessons · {c.ready ?? c.total} ready{c.done ? ` · ${c.done} done` : ""}{c.draft ? " · draft" : ""}</span>
-      <span className="co-line">{c.line}</span>
-    </li>
-  );
   return (
-    <PlateRoot className="co-page" data-plate-page="courses">
-      <header className="co-head"><span className="co-k">Atlas · start any lesson, nothing is locked</span><h1 className="co-title">Courses</h1></header>
-      {data.courses.length ? (
-        <div className="co-lib">
-          {groups.map((g) => (
-            <section key={g.id} className="co-lib-group" data-group={g.id} data-kind={g.kind} aria-label={g.title}>
-              <h2 className="co-lib-group__title">{g.title}</h2>
-              <p className="co-line">{g.line}{g.path ? <> · <Link to={`/app/playground?view=paths&path=${g.path}`}>Practise it in the Playground →</Link></> : null}</p>
-              <ul className="co-lib-rows">{g.list.map(row)}</ul>
-            </section>
-          ))}
-          {rest.length ? <section className="co-lib-group" aria-label="More courses"><h2 className="co-lib-group__title">More courses</h2><ul className="co-lib-rows">{rest.map(row)}</ul></section> : null}
-        </div>
-      ) : <Drawer kicker="Coming soon" title="The first course is almost ready." text="Data structures and algorithms — 12 sections, 82 lessons, each walked through one step at a time."/>}
+    <PlateRoot region="I" className="pl-at-page" data-plate-page="courses">
+      <main className="pl-at-lmain" data-courses-page="">
+        <CoursesShelf kicker="Atlas" note="Start any lesson, nothing is locked. Atlas’s own courses open here; outside courses open on their own site."
+          groupings={COURSES_GROUPINGS} by={by} onBy={setBy} groups={coursesPageGroups({ items, by })} onGo={(href) => navigate(href)}/>
+      </main>
     </PlateRoot>
   );
 }
@@ -544,9 +560,11 @@ const sayWords = (t) => String(t).split(/(\*\*[^*]+\*\*)/).map((x, k) => (x.star
 /** The lesson, stateless — LessonPage feeds it; the F5 fixture (plate/courseFixtures.jsx) draws it with the board's data. */
 /** ⭐ D210 P4 (47t) · THE STEP PLAYER — the scene, the step strip, the step's words and its pseudocode: a D204 lesson's middle,
  *  shared by the course lesson (LessonView) and the Volume I lesson's walk-through (VolumeWalk). \`last\` is the last step's button. */
+// ⭐ D210 P5 · a layered lesson's four layers (services/learn/deepLessons.js), named where the step's tag would be
+export const LAYER_WORD = Object.freeze({ plain: "In plain words", science: "The science", math: "The math", whole: "Putting it together" });
 export function StepPlayer({ steps, i, onStep, onBack, last }) {
   const st = steps[i], isLast = i === steps.length - 1;
-  const maxLit = Math.max(0, ...st.code.lit);
+  const maxLit = Math.max(0, ...(st.code?.lit || []));
   return (
     <>
         <section className="co-scene-card" aria-label="The scene"><Scene scene={st.scene}/></section>
@@ -559,7 +577,7 @@ export function StepPlayer({ steps, i, onStep, onBack, last }) {
           ))}
         </nav>
         <section className="co-step" aria-label={`Step ${i + 1} of ${steps.length}`} aria-live="polite">
-          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">Step {i + 1} of {steps.length}</span><span className="co-step__tag">{st.tag}</span></div>
+          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">Step {i + 1} of {steps.length}</span><span className="co-step__tag" data-layer={st.layer || undefined}>{LAYER_WORD[st.layer] || st.tag}</span></div>
           <h2 className="co-step__title">{st.title}</h2>
           {st.say.map((t) => <p key={t} className="co-step__say">{sayWords(t)}</p>)}
           {st.callout ? <div className="co-callout"><span aria-hidden="true" className="co-callout__mark">!</span><span className="co-callout__body"><span className="co-k">{st.callout.kicker}</span><span className="co-callout__text">{st.callout.text}</span></span></div> : null}
@@ -569,7 +587,13 @@ export function StepPlayer({ steps, i, onStep, onBack, last }) {
               : <button type="button" className="co-next" onClick={() => onStep(i + 1)}>Next: {steps[i + 1].title} <span aria-hidden="true">→</span></button>}
           </div>
         </section>
-        <div className="co-pair">
+        {st.math?.lines?.length ? (
+          <section className="co-panel co-code co-math" aria-label="The math">
+            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">The math</span><span className="co-k">Worked through with real numbers</span></div>
+            <pre className="co-code__pre">{st.math.lines.map((line, k) => <span key={k} className="co-code__line"><span className="co-code__n">{k + 1}</span>{line}</span>)}</pre>
+          </section>
+        ) : null}
+        {st.code?.lines?.length ? <div className="co-pair">
           <section className="co-panel co-code" aria-label="Pseudocode">
             <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Pseudocode</span><span className="co-k">This step’s lines are highlighted</span></div>
             <pre className="co-code__pre">{st.code.lines.map((line, k) => {
@@ -579,8 +603,19 @@ export function StepPlayer({ steps, i, onStep, onBack, last }) {
             })}</pre>
           </section>
           {st.scene?.primitive === "slots" ? <TableSoFar state={st.scene.state}/> : null}
-        </div>
+        </div> : null}
     </>
+  );
+}
+
+/** ⭐ D210 P5 · "Builds on": the earlier lessons in the A–Z sequence this one stands on ([{ key: "<course>/<lesson>", title }]). */
+export function BuildsOn({ base, items = [] }) {
+  if (!items?.length) return null;
+  return (
+    <p className="co-line co-builds-on" data-builds-on="">
+      <span className="co-k">Builds on</span>{" "}
+      {items.map((x, n) => <span key={x.key}>{n ? " · " : ""}<Link className="co-dotted" to={`${base}/courses/${x.key}`}>{x.title}</Link></span>)}
+    </p>
   );
 }
 
@@ -608,6 +643,7 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
             {next ? <Link className="pl-btn co-btn" to={lessonHref(next)}>Lesson {nth + 1} →</Link> : null}
           </div>
         </header>
+        <BuildsOn base={base} items={l.builds_on}/>
         <StepPlayer steps={steps} i={i} onStep={onStep} onBack={onBack}
           last={<button type="button" className="co-next" onClick={onNextLesson}>{next ? `Next lesson: ${next.title}` : "Done · the contents"} <span aria-hidden="true">→</span></button>}/>
         <section className="co-onward" aria-label="Onward">
@@ -761,13 +797,14 @@ function useWalkFor(slugs) {
 
 /** ⭐ D210 P4 (47t) · A VOLUME LESSON'S OWN WALK-THROUGH — the D204 player (StepPlayer) over the lesson's written steps
  *  (content/atlas/volume/region-<n>.json); ← / → walk it, the last step hands on to the next lesson. */
-export function VolumeWalk({ walk, next = null }) {
+export function VolumeWalk({ walk, next = null, base = "/atlas" }) {
   const [i, setI] = useState(0);
   const steps = walk.steps;
   useEffect(() => { setI(0); }, [walk.id]);
   return (
     <section className="co-vl-walkthrough" aria-label="Walk through it" data-volume-walk={walk.id}>
       <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">Walk through it · step by step</span><span className="co-vl-steps__count">{steps.length} steps · about {walk.minutes} min</span></div>
+      <BuildsOn base={base} items={walk.builds_on}/>
       <StepPlayer steps={steps} i={i} onStep={setI} onBack={() => setI(Math.max(0, i - 1))}
         last={next ? <Link className="co-next" to={next.href}>Next lesson: {next.title} <span aria-hidden="true">→</span></Link>
           : <span className="co-next" aria-disabled="true">The end of Volume I</span>}/>
@@ -801,7 +838,7 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, own = null
             <div className="co-lhead__facts">
               <span className="pl-gz-plate" data-region={r.roman}>PL. {r.roman}</span>
               {v.teaches.length ? <span>teaches {v.teaches.map((t, k) => <span key={t.name}>{k ? ", " : ""}{t.slug ? <Link className="co-dotted" to={`${base}/${encodeURIComponent(t.slug)}`}>{t.name.toLowerCase()}</Link> : t.name.toLowerCase()}</span>)}</span> : null}
-              <span className="co-sep">·</span><span>{v.steps.length} step{v.steps.length === 1 ? "" : "s"}{v.build ? " · a build" : ""}</span>
+              <span className="co-sep">·</span><span>{own?.steps?.length ? `${own.steps.length}-step walk-through · ` : ""}{v.steps.length} to read and watch{v.build ? " · a build" : ""}</span>
             </div>
           </div>
           <div className="co-lhead__nav">
@@ -822,7 +859,7 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, own = null
             {v.opens.length ? <div className="co-vl-sits__col co-vl-sits__col--wide"><span className="co-k">Opens · it leads to</span><div className="co-vl-sits__row">{v.opens.map((x) => <LessonCardLink key={x.id} x={x}/>)}</div></div> : null}
           </section>
         ) : null}
-        {own?.steps?.length ? <VolumeWalk walk={own} next={v.next}/> : null}
+        {own?.steps?.length ? <VolumeWalk walk={own} next={v.next} base={base}/> : null}
         <section className="co-vl-steps" aria-label={own?.steps?.length ? "Read and watch" : "The lesson"}>
           <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">{own?.steps?.length ? "Read and watch · in order" : "The lesson · in order"}</span>{v.steps.length ? <span className="co-vl-steps__count">{v.opened} of {v.steps.length} opened</span> : null}</div>
           <ol className="co-vl-steps__list">

@@ -1,0 +1,127 @@
+{
+  "course": "behavioural-stories",
+  "lesson": "situation-task-action-result",
+  "depth": "layered",
+  "builds_on": ["operational-excellence/running-an-incident", "operational-excellence/runbooks"],
+  "steps": [
+    {
+      "title": "\"Tell me about a time…\"",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know how to lead a 3 a.m. fix and write a runbook afterwards. Now someone asks you to tell them about it.",
+        "Asked about a hard deadline, most people talk about their team for three minutes. They never say what they did themselves.",
+        "The listener is waiting for one thing: what you did, and what happened because of it."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "context", "value": 70 }, { "label": "your actions", "value": 10 }, { "label": "result", "value": 20 }], "lit": ["context"], "kicker": "A rambling answer: mostly background" } }
+    },
+    {
+      "title": "Telling a friend about your goal",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Think about telling a friend how you scored a goal. You say where it was, what your job was, what you did, and how it ended.",
+        "\"Last match, we were losing. My job was to defend. I saw a gap, ran forward and shot. We drew, two all.\"",
+        "That is four small parts. Each one answers a different question your friend might ask."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["where?", "my job?", "what I did", "how it ended"], "lit": [2], "kicker": "Four small questions, four parts" } }
+    },
+    {
+      "title": "Spend most of the time on what you did",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "The where and the job only need a sentence or two each. Your friend just needs enough to follow.",
+        "Spend most of the time on what you did, step by step, and why. Then say how it ended."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "where + my job", "value": 15 }, { "label": "what I did", "value": 60 }, { "label": "how it ended", "value": 25 }], "lit": ["what I did"], "kicker": "Most of the time on the doing" } }
+    },
+    {
+      "title": "Say I, and give a number",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Say \"I\" for the parts you did yourself. \"We fixed it\" hides you inside the team.",
+        "\"It went well\" is easy to forget. \"We finished two days early\" sticks, because it is a real thing someone can picture.",
+        "If there is no number, say what changed for someone."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "it went well", "value": 1 }, { "label": "two days early", "value": 5 }], "lit": ["two days early"], "kicker": "Specific endings are remembered" } }
+    },
+    {
+      "title": "Leave room for what you learned",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "A story where everything went perfectly sounds practised and teaches nothing.",
+        "End with what you learned, or what you would do differently next time. It shows you can think about your own work."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "The reflection is often what's actually scored: it shows judgement, the thing being tested." },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "perfect story", "value": 2 }, { "label": "with a lesson", "value": 5 }], "lit": ["with a lesson"], "kicker": "A lesson makes it believable" } }
+    },
+    {
+      "title": "The real name: the STAR method",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The four parts are the STAR method: Situation (the where), Task (what was yours to do), Action (what you did, in order, and why) and Result (what changed, with a number if there is one). Add one line on what you would do differently.",
+        "An incident story fits it well. Situation: logins failing for 30 % of users. Task: I was incident commander. Action: I rolled back, assigned roles and wrote the runbook. Result: mitigated in 20 minutes; the next time, mitigation took 15."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Situation", "Task", "Action", "Result", "Lesson"], "lit": [2], "kicker": "STAR, plus what you'd change" } },
+      "code": { "lines": ["Situation: one or two sentences of context", "Task: what was yours to do", "Action: what YOU did, in order", "Result: what changed, with a number", "What you'd do differently"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "How the answers are scored",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A behavioural question asks about a real past event, not a hypothetical, because past behaviour in similar situations is among the better predictors of future behaviour.",
+        "In a structured interview, every candidate gets the same questions and the interviewer scores each answer against a written rating guide. Structured behavioural interviews at most large companies score exactly these parts, and performance reviews and promotion cases use the same shape.",
+        "Schmidt and Hunter's 1998 review of 85 years of hiring research found structured interviews predicted job performance better than unstructured ones (validity about 0.51 against 0.38)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "unstructured", "value": 0.38 }, { "label": "structured", "value": 0.51 }], "lit": ["structured"], "kicker": "Validity for job performance (Schmidt & Hunter, 1998)" } }
+    },
+    {
+      "title": "A two-minute time budget",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "People speak at roughly 150 words a minute, so a word count is a time budget. A two-minute answer is about 300 words.",
+        "Split it 15 % situation and task, 60 % action, 25 % result."
+      ],
+      "math": { "lines": ["Total words: 150 × 2 = 300", "Situation + task: 300 × 0.15 = 45 words → 45 ÷ 150 × 60 = 18 s", "Action: 300 × 0.60 = 180 words → 180 ÷ 150 × 60 = 72 s", "Result + lesson: 300 × 0.25 = 75 words → 75 ÷ 150 × 60 = 30 s", "Check: 18 + 72 + 30 = 120 s = 2 min"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "S + T (s)", "value": 18 }, { "label": "Action (s)", "value": 72 }, { "label": "Result (s)", "value": 30 }], "lit": ["Action (s)"], "kicker": "Seconds per part in a 2-minute answer" } }
+    },
+    {
+      "title": "The rambling answer, counted",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Now count the rambling answer from the first step: three minutes, 70 % background, 10 % actions, 20 % result.",
+        "It is longer, yet it says far less about you."
+      ],
+      "math": { "lines": ["Length: 3 min × 60 = 180 s", "Background: 180 × 0.70 = 126 s", "Your actions: 180 × 0.10 = 18 s", "STAR answer's actions: 72 s", "72 ÷ 18 = 4 times as much time on what you did, in 60 s less"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "rambling: actions (s)", "value": 18 }, { "label": "STAR: actions (s)", "value": 72 }], "lit": ["STAR: actions (s)"], "kicker": "Seconds spent on your own actions" } }
+    },
+    {
+      "title": "Putting a number in the result",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A result lands harder as a measured change. Work it out before the interview, from before and after figures.",
+        "Example: support tickets went from 300 a week to 200 a week after your fix."
+      ],
+      "math": { "lines": ["Change: 300 − 200 = 100 tickets a week", "As a share: 100 ÷ 300 ≈ 0.333 = a third", "Over a year: 100 × 52 = 5,200 fewer tickets", "Say it: \"support tickets fell by a third, about 5,000 a year\""] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "before", "value": 300 }, { "label": "after", "value": 200 }], "lit": ["after"], "kicker": "Tickets a week (example)" } }
+    },
+    {
+      "title": "Putting it back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A STAR answer is the story of your goal told in four parts: a short Situation and Task, a long Action said with \"I\", step by step, and a Result with a number, then what you would do differently. Interviewers score these parts against a rating guide, so at about 150 words a minute a two-minute answer gives the action roughly 72 of its 120 seconds.",
+        "Next: the two-minute version, cutting a real story down to fit that budget without losing the action."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "Situation", "col": 0, "row": 1 }, { "id": "t", "label": "Task", "col": 1, "row": 1 }, { "id": "a", "label": "Action: I …", "col": 2, "row": 1 }, { "id": "r", "label": "Result: a number", "col": 3, "row": 1 }, { "id": "l", "label": "lesson", "col": 4, "row": 1 }, { "id": "n", "label": "next: two minutes", "col": 4, "row": 3 }], "edges": [["s", "t"], ["t", "a"], ["a", "r"], ["r", "l"], ["l", "n"]], "lit": ["a"], "kicker": "Short setup, long action, measured result" } }
+    }
+  ]
+}

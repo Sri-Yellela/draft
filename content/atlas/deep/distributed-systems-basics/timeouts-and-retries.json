@@ -1,0 +1,136 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "timeouts-and-retries",
+  "depth": "layered",
+  "builds_on": ["system-design/idempotency-keys", "system-design/a-ride-matcher", "system-design/rate-limiting"],
+  "steps": [
+    {
+      "title": "A shout over the fence",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the ride offer that gives up after 10 seconds of silence. Now we ask what silence really means.",
+        "You shout a question over the garden fence to a friend, and hear nothing back. Maybe they never heard you, maybe they are still thinking, or maybe the wind ate their answer."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "f", "label": "the fence", "col": 2, "row": 1 }, { "id": "fr", "label": "your friend", "col": 4, "row": 1 }], "edges": [["you", "f", "question"], ["f", "fr", "?"]], "lit": ["f"], "kicker": "Silence could mean three things" } }
+    },
+    {
+      "title": "Decide how long to wait",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You cannot wait forever, so you pick a time. Your friend usually answers in two seconds, so you count to three.",
+        "When you reach three, you still do not know what happened. You only know you have stopped waiting."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "usual answer", "value": 2 }, { "label": "you stop at", "value": 3 }], "lit": ["you stop at"], "kicker": "Wait a little longer than usual" } }
+    },
+    {
+      "title": "Ask again, safely",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "So you ask again. But suppose you asked: please put one sticker on my chart. If they heard you the first time, now you get two.",
+        "So you say: sticker order number 7. Your friend does order 7 once, and just says done if you ask about it again."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["ask", "order", "done?"], ["1st", "#7", "yes"], ["2nd", "#7", "same"]], "lit": [[2, 2]], "kicker": "Same order number, done once" } }
+    },
+    {
+      "title": "Don't all shout at once",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Now picture a whole class shouting at one tired teacher. If everyone shouts again at the same moment, the teacher is swamped again.",
+        "So each child waits 1 second, then 2, then 4, doubling each time. Each also adds a small random pause, so the shouts spread out."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "wait 1", "value": 1 }, { "label": "wait 2", "value": 2 }, { "label": "wait 3", "value": 4 }], "lit": ["wait 3"], "kicker": "Each wait doubles" } }
+    },
+    {
+      "title": "Asking again can pile up",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now picture a chain: you ask Mo, Mo asks Kai, Kai asks Lu. Each of them will try up to three times before giving up.",
+        "If Lu is stuck, Kai asks Lu three times for every one of Mo's tries. Lu ends up hearing the same question 27 times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "Mo hears", "value": 3 }, { "label": "Kai hears", "value": 9 }, { "label": "Lu hears", "value": 27 }], "lit": ["Lu hears"], "kicker": "3 × 3 × 3 = 27" } }
+    },
+    {
+      "title": "The real names: timeout and unknown outcome",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Your service calls a payment API and hears nothing. Did the payment fail, succeed, or never arrive? From outside, a slow server, a dead one and a lost reply look exactly the same.",
+        "Counting to three is a timeout: it turns waiting forever into a decision. Set it from the callee's real latency, a little above its slowest normal reply (its 99th-percentile time, p99), not a round number. When it fires, the outcome is unknown, so a retry must be safe to repeat."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "p50 0.2 s", "value": 0.2 }, { "label": "p99 1.6 s", "value": 1.6 }, { "label": "timeout 2 s", "value": 2 }], "lit": ["timeout 2 s"], "kicker": "Timeout just above p99" } },
+      "code": { "lines": ["result = call(payments, timeout=2 s)", "on timeout: the outcome is UNKNOWN", "retry with the same idempotency key"], "lit": [1, 2] }
+    },
+    {
+      "title": "Retry with backoff and jitter",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A retry is trying again. The sticker order number is an idempotency key: the server does the work once and answers every repeat with the first result.",
+        "Retrying at once, from every client, hits a struggling server with a second wave just as it tries to recover. So back off exponentially (1 s, 2 s, 4 s), add random jitter, cap the attempts, and give up loudly with a reported failure."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "client", "col": 0, "row": 1 }, { "id": "s", "label": "server", "col": 4, "row": 1 }, { "id": "k", "label": "key #7: done once", "col": 4, "row": 3, "kind": "store" }], "edges": [["c", "s", "same key, again"], ["s", "k", "look up"]], "lit": ["c>s"], "kicker": "Safe to repeat" } },
+      "code": { "lines": ["for attempt in 1..4:", "  if call(payments, timeout=2 s, key=k) succeeds: return", "  if attempt < 4: sleep(2^(attempt−1) s × random(0.5, 1.5))", "give up: report the failure"], "lit": [3] }
+    },
+    {
+      "title": "Retries multiply, so budget them",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Three layers that each make up to 3 attempts turn one failing call into 27 at the bottom. Every retry is extra load on the thing that is already failing.",
+        "So retry at one layer only, and use a retry budget (say, retries ≤ 10 % of requests) so a bad day cannot multiply itself. Every HTTP client, database driver and cloud SDK has these knobs, and cascading outages often have them set wrong. Underneath it all: in an asynchronous network you cannot tell a slow process from a crashed one, the fact behind the FLP impossibility result (Fischer, Lynch and Paterson, 1985)."
+      ],
+      "callout": { "kicker": "THE CATCH", "text": "Every retry is extra load on the thing that's already failing." },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 layer", "value": 3 }, { "label": "2 layers", "value": 9 }, { "label": "3 layers", "value": 27 }], "lit": ["3 layers"], "kicker": "Attempts reaching the bottom" } },
+      "code": { "lines": ["retry budget: retries ≤ 10 % of calls"], "lit": [1] }
+    },
+    {
+      "title": "Add up the backoff",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The waits double: 1, 2, 4 … 2ⁿ⁻¹. Their sum is always one less than the next power of two: 1 + 2 + … + 2ⁿ⁻¹ = 2ⁿ − 1.",
+        "Example: the loop above, 4 attempts each timing out at 2 s, so 3 waits between them."
+      ],
+      "math": { "lines": ["waits = 1 + 2 + 4 = 7 s = 2³ − 1", "worst case = 4 attempts × 2 s + 7 s = 8 + 7 = 15 s", "jitter × 0.5: 0.5 + 1 + 2 = 3.5 s of waiting", "jitter × 1.5: 1.5 + 3 + 6 = 10.5 s of waiting", "so the worst case lands between 11.5 s and 18.5 s"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "try 1", "value": 2 }, { "label": "wait 1", "value": 1 }, { "label": "try 2", "value": 2 }, { "label": "wait 2", "value": 2 }, { "label": "try 3", "value": 2 }, { "label": "wait 3", "value": 4 }], "lit": ["wait 3"], "kicker": "Seconds, before the 4th try" } }
+    },
+    {
+      "title": "What jitter buys",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Without jitter, every client that failed together retries together. With jitter, the retries spread across a window.",
+        "Example: 1,000 clients fail at the same moment and wait 1 s × random(0.5, 1.5), a window 1 s wide. Count arrivals per 100 ms slice."
+      ],
+      "math": { "lines": ["no jitter: all 1,000 arrive in the same instant", "window = 1.5 − 0.5 = 1 s = 10 slices of 100 ms", "with jitter ≈ 1,000 ÷ 10 = 100 per slice", "peak drops ≈ 1,000 ÷ 100 = 10 times"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no jitter", "value": 1000 }, { "label": "with jitter", "value": 100 }], "lit": ["with jitter"], "kicker": "Retries arriving in the busiest 100 ms" } }
+    },
+    {
+      "title": "Multiplying, and the budget that stops it",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "With a attempts per layer and L layers, one failing call becomes aᴸ calls at the bottom. A retry budget caps the extra load at a fixed share.",
+        "Example numbers: 3 attempts, 3 layers, and a service taking 1,000 requests a second while its dependency is down."
+      ],
+      "math": { "lines": ["calls at the bottom = 3³ = 3 × 3 × 3 = 27 per request", "one layer, 3 attempts: up to 1,000 × 3 = 3,000 calls/s", "budget 10 %: retries ≤ 1,000 × 0.10 = 100/s", "load with the budget ≤ 1,000 + 100 = 1,100 calls/s"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 layers, per call", "value": 27 }, { "label": "no budget /s", "value": 3000 }, { "label": "10 % budget /s", "value": 1100 }], "lit": ["10 % budget /s"], "kicker": "A budget caps the pile-up" } }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Silence over the fence is a call with no reply: slow, dead or lost look the same. A timeout set just above p99 turns waiting into a decision; a retry with the same idempotency key is safe to repeat; exponential backoff with jitter spreads the retries; and a cap, one retrying layer and a retry budget stop them multiplying.",
+        "Timeouts lean on clocks to measure how long we waited. Next: clocks lie, and how machines order events without trusting time."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "client", "col": 0, "row": 1 }, { "id": "t", "label": "timeout 2 s", "col": 2, "row": 0 }, { "id": "b", "label": "backoff + jitter", "col": 2, "row": 2 }, { "id": "s", "label": "server: key #7", "col": 4, "row": 1 }], "edges": [["c", "t"], ["t", "b", "unknown"], ["b", "s", "same key"]], "lit": [], "kicker": "Wait, back off, repeat safely" } },
+      "code": { "lines": ["idempotency key: the server does it once, answers every repeat"], "lit": [1] }
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "course": "system-design",
+  "lesson": "pagination",
+  "depth": "layered",
+  "builds_on": ["system-design/databases-and-indexes", "system-design/fan-out"],
+  "steps": [
+    {
+      "title": "A book too long for one night",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a feed can hold thousands of posts. Nobody can look at them all at once, so they come a page at a time.",
+        "Think of a joke book with 10,000 jokes. You read 20 a night. Each night you need to find where you stopped."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["night 1", "night 2", "night 3", "…", "night 500"], "lit": [0], "kicker": "20 jokes a night, 500 nights" } }
+    },
+    {
+      "title": "Counting from the front every night",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "One way: each night, count jokes from the very first one. On night 201 you count past 4,000 jokes before you read a single new one.",
+        "The further you get, the longer the counting takes. All that counting is wasted work."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["joke 1", "joke 2", "joke 3", "…", "joke 4000", "joke 4001"], "lit": [5], "pointers": { "count from": 0 }, "kicker": "Skip 4,000 to reach joke 4,001" } }
+    },
+    {
+      "title": "New jokes push everything along",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now someone glues 3 new jokes onto the front of the book. Every old joke moves 3 places further back.",
+        "Counting 20 from the front now lands you 3 jokes too early. You read the last 3 jokes from last night all over again."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["new", "new", "new", "joke 1", "…", "joke 18", "joke 19", "joke 20"], "lit": [5, 6, 7], "kicker": "Three jokes you already read, again" } }
+    },
+    {
+      "title": "A bookmark instead",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Better: every joke has its own number printed on it, and you remember the number of the last one you read.",
+        "Tomorrow you open straight to the joke after that number. New jokes at the front do not move it, so nothing repeats and nothing is skipped."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["new", "new", "new", "joke 1", "…", "joke 20", "joke 21", "joke 22"], "lit": [6, 7], "pointers": { "bookmark": 5 }, "kicker": "Start right after the bookmark" } }
+    },
+    {
+      "title": "The real names: offset pagination",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Counting from the front is offset pagination: LIMIT 20 OFFSET 4000 asks the database for 20 rows after skipping 4,000. The database must walk past every skipped row, so one page costs O(offset + page).",
+        "Rows inserted at the top between requests shift every offset, so a user scrolling a live feed sees repeats; rows deleted above cause gaps instead."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["p1", "p2", "p3", "…", "p4000", "p4001"], "lit": [4], "kicker": "Read and thrown away: 4,000 rows" } },
+      "code": { "lines": ["offset: SELECT … ORDER BY id DESC LIMIT 20 OFFSET 4000   # slow, shifts", "cursor: SELECT … WHERE id < :last ORDER BY id DESC LIMIT 20", "return next_cursor = last id on the page"], "lit": [1] }
+    },
+    {
+      "title": "Watch the drift happen",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Trace it with newest-first ids. Page 1 shows posts 100 down to 81. Then posts 101, 102 and 103 arrive.",
+        "Page 2 with OFFSET 20 now starts at the 21st row, which is post 83: 83, 82 and 81 appear twice. A cursor asks for id < 81 instead and gets 80 down to 61, exactly the next 20."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["103", "102", "101", "100", "…", "84", "83", "82", "81", "80"], "lit": [6, 7, 8], "pointers": { "offset 20": 6, "id < 81": 9 }, "kicker": "Offset lands on 83; the cursor lands on 80" } },
+      "code": { "lines": ["offset: SELECT … ORDER BY id DESC LIMIT 20 OFFSET 4000   # slow, shifts", "cursor: SELECT … WHERE id < :last ORDER BY id DESC LIMIT 20", "return next_cursor = last id on the page"], "lit": [1, 2] }
+    },
+    {
+      "title": "Cursor pagination, done properly",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The bookmark is a cursor; using a sort key's value this way is called keyset or cursor pagination. The server returns next_cursor with each page, and the index on id jumps straight to it: an index range scan, O(page) rows read each time.",
+        "If the sort key can tie, such as created_at, the cursor carries a tie-breaker too: (created_at, id). Servers often encode it as an opaque string. Stripe's list endpoints take starting_after with an object's id, and GitHub's GraphQL API uses opaque cursors. The catch: you cannot jump straight to page 50."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["p1", "p2", "p3", "…", "p4000", "p4001"], "lit": [5], "pointers": { "after": 4 }, "kicker": "The index jumps to the bookmark" } },
+      "code": { "lines": ["offset: SELECT … ORDER BY id DESC LIMIT 20 OFFSET 4000   # slow, shifts", "cursor: SELECT … WHERE id < :last ORDER BY id DESC LIMIT 20", "return next_cursor = last id on the page"], "lit": [2, 3] }
+    },
+    {
+      "title": "Count the rows offset throws away",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Page k with 20 per page skips 20 × (k − 1) rows, then reads 20, so it touches 20 × k rows. Scroll from page 1 to page n and the total grows like n².",
+        "The cursor touches only the 20 rows it returns on every page."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "offset: 201 pages", "value": 406020 }, { "label": "cursor: 201 pages", "value": 4020 }], "lit": ["offset: 201 pages"], "kicker": "Rows touched scrolling to page 201" } },
+      "math": { "lines": ["page k touches 20 × k rows (skip 20 × (k − 1), read 20)", "page 201: skip 20 × 200 = 4,000, read 20 → 4,020 rows", "pages 1 to n: 20 × (1 + 2 + … + n) = 20 × n(n + 1) ÷ 2", "n = 201: 20 × 201 × 202 ÷ 2 = 20 × 20,301 = 406,020 rows", "cursor: 201 pages × 20 rows = 4,020 rows", "406,020 ÷ 4,020 = 101 times more work for offset"] }
+    },
+    {
+      "title": "Why the cursor's jump is cheap",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "An index is a sorted tree, so finding where id < :last begins takes about log₂ of the row count in comparisons. Then it reads 20 rows in order.",
+        "Example table: 1,000,000 posts, deep in the list at offset 500,000."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "offset 500,000", "value": 500020 }, { "label": "cursor", "value": 40 }], "lit": ["cursor"], "kicker": "Steps to fetch one deep page (example)" } },
+      "math": { "lines": ["log₂(1,000,000) ≈ 19.9 → about 20 comparisons to find the bookmark", "cursor page ≈ 20 comparisons + 20 rows = 40 steps, on any page", "offset page at 500,000 = 500,000 skipped + 20 read = 500,020 rows", "500,020 ÷ 40 ≈ 12,500 times more work"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Offset pagination counts from the front every time: it reads and throws away every skipped row, O(offset + page), and it drifts when new rows arrive. Cursor pagination is the bookmark: the server hands back the last id (with a tie-breaker if needed), and the next request uses the index to start right after it, O(page) rows, stable under new data. Use it for infinite scroll, API list endpoints and exporting huge tables in chunks.",
+        "Next: a link shortener, the first whole design, where short codes, a counter, a cache and an index all work together."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "client", "col": 0, "row": 1 }, { "id": "api", "label": "list endpoint", "col": 1, "row": 1 }, { "id": "idx", "label": "index on id", "col": 2, "row": 0, "kind": "store" }, { "id": "pg", "label": "20 rows + cursor", "col": 2, "row": 2 }, { "id": "next", "label": "next: link shortener", "col": 4, "row": 1 }], "edges": [["c", "api", "after = cursor"], ["api", "idx", "seek"], ["api", "pg"], ["api", "next"]], "lit": ["next"], "kicker": "A bookmark, not a count" } },
+      "code": { "lines": ["offset: SELECT … ORDER BY id DESC LIMIT 20 OFFSET 4000   # slow, shifts", "cursor: SELECT … WHERE id < :last ORDER BY id DESC LIMIT 20", "return next_cursor = last id on the page"], "lit": [1, 2, 3] }
+    }
+  ]
+}

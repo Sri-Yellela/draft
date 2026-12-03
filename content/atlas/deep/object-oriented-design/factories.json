@@ -1,0 +1,113 @@
+{
+  "course": "object-oriented-design",
+  "lesson": "factories",
+  "depth": "layered",
+  "builds_on": ["object-oriented-design/depend-on-the-shape", "object-oriented-design/strategy", "object-oriented-design/one-reason-to-change"],
+  "steps": [
+    {
+      "title": "Everyone builds their own",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know code can depend on a shape, like any storage box, instead of one exact thing. But somebody still has to build the exact thing.",
+        "Picture a party where every child builds their own Lego car from the same long instruction sheet. Ten children, ten copies of the same building job."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["child 1 builds", "child 2 builds", "child 3 builds", "child 4 builds", "child 5 builds"], "lit": [0, 1, 2, 3, 4], "kicker": "The same building job, everywhere" } }
+    },
+    {
+      "title": "The instructions change",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now the parent says: today we use the small wheels, not the big ones. Every child must be found and told, one by one.",
+        "Miss one child and their car is built the old way. The more places the building happens, the more places can be wrong."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["told ✓", "told ✓", "missed ✗", "told ✓", "told ✓"], "lit": [2], "kicker": "One change, five places to find" } }
+    },
+    {
+      "title": "One counter that hands out cars",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Better: one grown-up sits at a counter and builds the cars. A child just asks for a car and plays with whatever comes back.",
+        "The children never read the instructions. Only the counter knows how a car is put together."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "child asks", "col": 0, "row": 0 }, { "id": "c2", "label": "child asks", "col": 0, "row": 1 }, { "id": "c3", "label": "child asks", "col": 0, "row": 2 }, { "id": "f", "label": "the counter", "col": 2, "row": 1 }, { "id": "car", "label": "a car", "col": 4, "row": 1 }], "edges": [["c1", "f"], ["c2", "f"], ["c3", "f"], ["f", "car", "builds"]], "lit": ["f"], "kicker": "One place that builds" } }
+    },
+    {
+      "title": "A note on the wall decides",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "A note on the wall says which wheels to use today. The counter reads the note before building each car.",
+        "Change the note and every car changes, and no child was told anything. The choice lives in one place."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "note: small wheels", "col": 0, "row": 1 }, { "id": "f", "label": "the counter", "col": 2, "row": 1 }, { "id": "b", "label": "big-wheel car", "col": 4, "row": 0 }, { "id": "s", "label": "small-wheel car", "col": 4, "row": 2 }], "edges": [["n", "f", "reads"], ["f", "s", "builds"]], "lit": ["n", "s"], "kicker": "Change the note, not the children" } }
+    },
+    {
+      "title": "The real names: factory, configuration, concrete class",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "In code, the children are call sites all over the app doing new S3Storage(bucket, region, retries…). S3 is Amazon's Simple Storage Service, launched in 2006.",
+        "The counter is a factory: a function that builds and returns an object. The note is the configuration. Each exact class it can build, S3Storage or DiskStorage, is a concrete class behind the Storage interface."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["new S3Storage(…)", "new S3Storage(…)", "new S3Storage(…)"], "lit": [0, 1, 2], "kicker": "The same construction, everywhere" } },
+      "code": { "lines": ["createStorage(config):", "  if config.kind == 's3': return S3Storage(config.bucket)", "  if config.kind == 'disk': return DiskStorage(config.path)", "app = App(createStorage(load('config')))"], "lit": [1] }
+    },
+    {
+      "title": "Swap by configuration",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "createStorage reads config.kind and returns the right Storage. Callers ask for a storage and never name the class.",
+        "Development sets kind = disk, so files go to the local disk; production sets kind = s3. No code changes between them: the decision lives in one place. Tests can set a third kind that returns a fake, a test double."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cfg", "label": "config: disk", "col": 0, "row": 1 }, { "id": "f", "label": "createStorage", "col": 2, "row": 1 }, { "id": "s3", "label": "S3Storage", "col": 4, "row": 0 }, { "id": "dk", "label": "DiskStorage", "col": 4, "row": 2 }], "edges": [["cfg", "f", "kind"], ["f", "s3"], ["f", "dk", "returns"]], "lit": ["dk", "f>dk"], "kicker": "kind = disk → DiskStorage" } },
+      "code": { "lines": ["createStorage(config):", "  if config.kind == 's3': return S3Storage(config.bucket)", "  if config.kind == 'disk': return DiskStorage(config.path)", "app = App(createStorage(load('config')))"], "lit": [1, 2, 3, 4] }
+    },
+    {
+      "title": "The named factory patterns",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "A plain function like createStorage is often called a simple factory. The 1994 Gang of Four book names two related patterns: Factory Method, where a subclass decides which class to build, and Abstract Factory, an object that builds a whole family of matching parts.",
+        "All of them separate creation from use: callers depend on an interface, and one factory owns the choice of concrete class. You meet them in database drivers, cloud SDK clients, test doubles and plug-ins chosen at start-up."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "app", "label": "App", "col": 0, "row": 1 }, { "id": "i", "label": "Storage (interface)", "col": 2, "row": 0 }, { "id": "f", "label": "factory", "col": 2, "row": 2 }, { "id": "s3", "label": "S3Storage", "col": 4, "row": 0 }, { "id": "dk", "label": "DiskStorage", "col": 4, "row": 2 }], "edges": [["app", "i", "uses"], ["f", "s3", "builds"], ["f", "dk", "builds"], ["s3", "i", "is a"], ["dk", "i", "is a"]], "lit": ["i", "f"], "kicker": "Use depends on the shape; creation in one place" } }
+    },
+    {
+      "title": "Counting the edits",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Count the places to change when the storage moves. Without a factory, every call site names the class, so every one is an edit.",
+        "With a factory, the call sites never change; one line of configuration does."
+      ],
+      "math": { "lines": ["say the app has 40 call sites doing new S3Storage(…)", "move to disk for development, no factory: 40 edits", "with a factory: 1 config line (kind = disk)", "add a retries argument, no factory: 40 edits", "with a factory: 1 edit inside createStorage", "two changes: 40 + 40 = 80 edits vs 1 + 1 = 2"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "no factory", "value": 80 }, { "label": "factory", "value": 2 }], "lit": ["factory"], "kicker": "Edits for two changes, 40 call sites" } }
+    },
+    {
+      "title": "Combinations avoided",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "If each call site picked the class itself, each would need its own if for every kind. That is call sites times kinds.",
+        "One factory needs one branch per kind, and the call sites need none: kinds plus call sites, not kinds times call sites."
+      ],
+      "math": { "lines": ["kinds: s3, disk, fake = 3 · call sites: 40", "choice at each site: 40 × 3 = 120 branches", "one factory: 3 branches + 40 plain calls", "branches to keep right: 120 vs 3", "add a 4th kind: 40 × 1 = 40 new branches vs 1"] },
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "at each site: 120", "value": 120 }, { "label": "one factory: 3", "value": 3 }], "lit": ["one factory: 3"], "kicker": "n × m branches vs n" } }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The counter at the party is a factory: one place that reads the configuration and builds the right concrete class, S3Storage in production or DiskStorage in development. Callers depend only on the Storage interface, so swapping the class is a configuration change, not 40 edits. Creation is separated from use.",
+        "Next, put the patterns together on a whole design: a parking garage, with floors, spaces, tickets and a fee rule that will change."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cfg", "label": "config", "col": 0, "row": 1 }, { "id": "f", "label": "factory", "col": 2, "row": 1 }, { "id": "s3", "label": "S3Storage", "col": 4, "row": 0 }, { "id": "dk", "label": "DiskStorage", "col": 4, "row": 2 }], "edges": [["cfg", "f"], ["f", "s3"], ["f", "dk"]], "lit": [], "kicker": "One place decides what to build" } },
+      "code": { "lines": ["createStorage(config):", "  if config.kind == 's3': return S3Storage(config.bucket)", "  if config.kind == 'disk': return DiskStorage(config.path)", "app = App(createStorage(load('config')))"], "lit": [1, 2, 3, 4] }
+    }
+  ]
+}

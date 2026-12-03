@@ -1,0 +1,123 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "walking-a-grid",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/rotating-and-reversing"],
+  "steps": [
+    {
+      "title": "From a row to a board",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a list is a row of numbered boxes, and you have turned and flipped that row. Now stack several rows on top of each other.",
+        "That makes a board, like a chessboard, a game map or a spreadsheet. Each square is a cell. Here the map has 3 rows, 4 columns and one wall."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", ".", ".", "."], [".", "#", ".", "."], [".", ".", ".", "."]], "lit": [[1, 1]], "kicker": "A 3 × 4 map · # is a wall" } }
+    },
+    {
+      "title": "Every cell has an address",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "To name a cell, say its row first, then its column. We count both from 0, starting at the top-left corner.",
+        "So (1, 2) means row 1, column 2: second row down, third column across. The wall sits at (1, 1)."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["0,0", "0,1", "0,2", "0,3"], ["1,0", "#", "1,2", "1,3"], ["2,0", "2,1", "2,2", "2,3"]], "lit": [[1, 2]], "kicker": "Row first, then column" } }
+    },
+    {
+      "title": "Four ways to step",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Stand on (1, 2). You can step up, down, left or right, like a rook moving one square. That gives four cells next to you.",
+        "Up takes one off the row. Down adds one to the row. Left takes one off the column. Right adds one to the column."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", ".", "up", "."], [".", "left", "you", "right"], [".", ".", "down", "."]], "lit": [[0, 2], [2, 2], [1, 1], [1, 3]], "kicker": "Up (0,2) · down (2,2) · left (1,1) · right (1,3)" } }
+    },
+    {
+      "title": "Don't step off the edge",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now stand in the top-left corner, (0, 0). Up would be row −1 and left would be column −1. Those squares are not on the board.",
+        "So before you step, check that the new row and column are still on the map. From a corner only two steps are left: down and right."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["you", "right", ".", "."], ["down", "#", ".", "."], [".", ".", ".", "."]], "lit": [[1, 0], [0, 1]], "kicker": "From the corner, only two" } }
+    },
+    {
+      "title": "Walls are a different question",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Back on (1, 2), the left neighbour (1, 1) is on the map, but it is a wall. Being on the map and being allowed in are two separate checks.",
+        "The neighbour step only answers where you could go. The game decides what a wall means: blocked, or something to count."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", ".", "up", "."], [".", "#", "you", "right"], [".", ".", "down", "."]], "lit": [[0, 2], [2, 2], [1, 3]], "kicker": "Three open neighbours, one wall" } }
+    },
+    {
+      "title": "The real names: a 2-D array and direction vectors",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A board of cells is a two-dimensional array, or matrix, read as grid[r][c]. The four steps are direction vectors (dr, dc): (1, 0) down, (−1, 0) up, (0, 1) right and (0, −1) left.",
+        "Checking 0 ≤ nr < rows and 0 ≤ nc < cols is a bounds check. Without it, a program reads outside the array and either crashes or gets garbage."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["dir", "dr", "dc"], ["down", "1", "0"], ["up", "−1", "0"], ["right", "0", "1"], ["left", "0", "−1"]], "lit": [[1, 1], [2, 1], [3, 2], [4, 2]], "kicker": "Four direction vectors" } },
+      "code": { "lines": ["neighbours(r, c):", "  for dr, dc in [(1,0), (−1,0), (0,1), (0,−1)]:", "    nr, nc = r + dr, c + dc", "    if 0 ≤ nr < rows and 0 ≤ nc < cols:", "      yield (nr, nc)"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "How a grid sits in memory",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Memory is one long row, so the board is laid down one row after another. This is row-major order, which C uses; Fortran stores column after column instead.",
+        "In row-major order, cell (r, c) lives at index r × cols + c. On our 4-column map, (1, 2) is index 1 × 4 + 2 = 6."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["0,0", "0,1", "0,2", "0,3", "1,0", "1,1", "1,2", "1,3", "2,0", "2,1"], "lit": [6], "pointers": { "(1,2)": 6 }, "kicker": "Row 0, then row 1, then row 2…" } }
+    },
+    {
+      "title": "A grid is a graph",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Treat each cell as a node and join each pair of 4-neighbours with an edge, and the grid becomes a graph. Allowing diagonals too gives 8 neighbours, like a king in chess.",
+        "Flood fill, counting islands, shortest paths on maps, reading a matrix in a spiral and image filters all start with this same neighbour loop."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "(0,1)", "col": 2, "row": 0 }, { "id": "b", "label": "(1,0)", "col": 0, "row": 1 }, { "id": "c", "label": "(1,1)", "col": 2, "row": 1 }, { "id": "d", "label": "(1,2)", "col": 4, "row": 1 }, { "id": "e", "label": "(2,1)", "col": 2, "row": 2 }], "edges": [["c", "a"], ["c", "b"], ["c", "d"], ["c", "e"]], "lit": ["c"], "kicker": "Cells are nodes · 4-neighbours are edges" } }
+    },
+    {
+      "title": "Counting neighbours and edges",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "In an R × C grid, an inside cell has 4 neighbours, an edge cell has 3 and a corner has 2. Each row has C − 1 sideways links and each column has R − 1 up-down links.",
+        "So the grid has R(C − 1) + C(R − 1) edges. Adding every cell's neighbour count counts each edge twice, which gives a check."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["2", "3", "3", "2"], ["3", "4", "4", "3"], ["3", "4", "4", "3"], ["2", "3", "3", "2"]], "lit": [[1, 1], [1, 2], [2, 1], [2, 2]], "kicker": "Neighbour counts in a 4 × 4 grid" } },
+      "math": { "lines": ["edges = R(C − 1) + C(R − 1)", "R = 3, C = 4: 3 × 3 + 4 × 2 = 9 + 8 = 17 edges", "check: 4 corners × 2 = 8", "6 edge cells × 3 = 18   (2 × (4 − 2) + 2 × (3 − 2) = 4 + 2 = 6)", "2 inside cells × 4 = 8   ((3 − 2) × (4 − 2) = 2)", "8 + 18 + 8 = 34 = 2 × 17 ✓"] }
+    },
+    {
+      "title": "Walking a whole image",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Visiting every cell and trying its four neighbours costs at most 4 checks per cell, so 4 × R × C checks: O(R × C).",
+        "A full-HD image is a grid of 1920 × 1080 pixels. Here is the work for one pass, and the memory index of one pixel."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels (M)", "value": 2.07 }, { "label": "checks (M)", "value": 8.29 }], "lit": ["checks (M)"], "kicker": "1920 × 1080, one neighbour pass" } },
+      "math": { "lines": ["cells = 1920 × 1080 = 2,073,600", "neighbour checks ≤ 4 × 2,073,600 = 8,294,400", "index of (r, c) = r × cols + c", "pixel (500, 1000): 500 × 1920 + 1000", "= 960,000 + 1,000 = 961,000"] },
+      "callout": { "kicker": "THE CATCH", "text": "Check the bounds before you read the cell, not after. Reading grid[−1][c] first is exactly the mistake the check exists to stop." }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A board is rows stacked on rows: a two-dimensional array stored row-major at index r × cols + c. From any cell you step with four direction vectors, keep only the steps that pass the bounds check, and let the walker decide about walls. Seen this way a grid is a graph, and one neighbour pass costs O(R × C).",
+        "Next you will meet a list that is not laid out in a row at all: nodes scattered in memory, each holding a next pointer to the one after it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [[".", ".", ".", "."], [".", "#", "you", "."], [".", ".", ".", "."]], "lit": [[1, 2]], "kicker": "Next: nodes and next pointers" } },
+      "code": { "lines": ["neighbours(r, c):", "  for dr, dc in [(1,0), (−1,0), (0,1), (0,−1)]:", "    nr, nc = r + dr, c + dc", "    if 0 ≤ nr < rows and 0 ≤ nc < cols:", "      yield (nr, nc)"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

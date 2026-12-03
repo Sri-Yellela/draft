@@ -1,0 +1,114 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "binary-search-trees",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/how-deep-is-a-tree", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/roots-children-and-leaves"],
+  "steps": [
+    {
+      "title": "Higher or lower?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a tree has a root on top and children below. Now we put numbers in it in a careful order.",
+        "Think of the game where a friend picks a number and you guess. Each time they say higher or lower, half the numbers are ruled out."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14], "lit": [0], "kicker": "Start at the top: 8" } }
+    },
+    {
+      "title": "A signpost at every fork",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now put a signpost at every fork in the tree. Smaller numbers go left. Bigger numbers go right.",
+        "So everything under 8's left side is smaller than 8: that is 3, 1 and 6. Everything under its right side is bigger: 10 and 14."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14], "lit": [1, 3, 4], "kicker": "Left of 8: all smaller" } }
+    },
+    {
+      "title": "Looking for 6",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Is 6 here? Start at 8. Six is smaller, so go left to 3. Six is bigger than 3, so go right. There it is.",
+        "Each turn throws away a whole side of the tree without looking at it. You checked three numbers, not all six."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14], "lit": [0, 1, 4], "kicker": "8 → 3 → 6, found" } }
+    },
+    {
+      "title": "Adding a new number",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "To add 7, walk exactly as if you were looking for it. Smaller than 8, go left. Bigger than 3, go right. Bigger than 6, go right.",
+        "That spot is empty, so 7 moves in there. The signposts still all tell the truth."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14, null, null, null, 7], "lit": [10], "kicker": "7 lands right of 6" } }
+    },
+    {
+      "title": "When the tree grows crooked",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now start empty and add 1, then 2, then 3. Each one is bigger than all before it, so each goes to the right.",
+        "The tree becomes one long line, like a queue of people. Finding the last one means walking past everyone."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [1, null, 2, null, null, null, 3], "lit": [0, 2, 6], "kicker": "Added in order: a chain" } },
+      "callout": { "kicker": "THE CATCH", "text": "The signposts only save time when the tree is bushy. Numbers added in sorted order build a chain, and a search then visits every node." }
+    },
+    {
+      "title": "The binary search tree and its rule",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "A tree with the signpost rule is a binary search tree, BST. Its invariant: every key in a node's left subtree is smaller than the node, every key in its right subtree is larger.",
+        "Search compares and steps down one level each time, so it costs O(height). Insert walks the same path and hangs the new key on the empty spot it reaches. Like a phone book split in half again and again, each step throws away a whole subtree."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14], "lit": [0, 1, 4], "kicker": "Search 6: three comparisons" } },
+      "code": { "lines": ["find(n, x):", "  while n:", "    if x == n.val: return n", "    n = n.left if x < n.val else n.right", "  return none"], "lit": [2, 3, 4] }
+    },
+    {
+      "title": "An inorder walk reads it sorted",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "An inorder walk visits left subtree, node, right subtree. In a BST that means smaller keys, the key, then larger keys, so it lists every key in sorted order: 1, 3, 6, 8, 10, 14.",
+        "That is why sorted maps and sets are built on balanced search trees: Java's TreeMap is a red-black tree, and C++'s std::map is usually one too. They also answer range queries such as 'every key from 3 to 10'. Database indexes use B-trees, a many-way cousin of the same idea."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["1", "3", "6", "8", "10", "14"], "lit": [3], "kicker": "Inorder: left, node, right" } },
+      "code": { "lines": ["insert(n, x):", "  if not n: return node(x)", "  if x < n.val: n.left = insert(n.left, x)", "  else: n.right = insert(n.right, x)", "  return n"], "lit": [1, 2] }
+    },
+    {
+      "title": "Counting comparisons",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each level costs one comparison, so a search costs at most the tree's height. A miss costs the same: you walk until you fall off into an empty spot.",
+        "Here are a hit and a miss in our six-key tree, whose height is 3."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14], "lit": [0, 1, 4], "kicker": "Height 3: at most 3 comparisons" } },
+      "math": { "lines": ["find 6: 6 < 8 → left; 6 > 3 → right; 6 = 6 → found (3 comparisons)", "find 7: 7 < 8 → left; 7 > 3 → right; 7 > 6 → right is empty → not found (3 comparisons)", "a linear scan of 6 keys needs up to 6 comparisons", "most comparisons in any search = height = 3"] }
+    },
+    {
+      "title": "Bushy versus chain, a million keys",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A full tree of height h holds 2ʰ − 1 keys, so a bushy tree of a million keys is only about 20 levels tall. A chain of a million keys is a million levels tall.",
+        "That is O(log n) against O(n), and it is the whole reason the next lessons care about balance."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "bushy", "value": 20 }, { "label": "chain", "value": 1000000 }], "lit": ["bushy"], "kicker": "Worst-case comparisons, n = 1,000,000" } },
+      "math": { "lines": ["full tree, height 20: 2²⁰ − 1 = 1,048,576 − 1 = 1,048,575 keys", "1,000,000 ≤ 1,048,575, so a bushy tree needs at most 20 comparisons", "height 19 holds 2¹⁹ − 1 = 524,287 keys: too few, so 20 is the minimum", "chain of 1,000,000 keys: up to 1,000,000 comparisons", "1,000,000 ÷ 20 = 50,000 times more work"] }
+    },
+    {
+      "title": "Signposts, put back together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A binary search tree is the higher-or-lower game built into a tree: a signpost at every node sends smaller keys left and larger keys right. Search and insert walk one path, so they cost O(height), about log₂ n when the tree is bushy and n when it is a chain; an inorder walk reads every key in sorted order.",
+        "But the tree only works if that signpost rule holds everywhere, not just between a parent and its child. Next: checking a search tree."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14], "lit": [0, 1, 2, 3, 4, 6], "kicker": "left < node < right, everywhere" } },
+      "code": { "lines": ["find(n, x):", "  while n:", "    if x == n.val: return n", "    n = n.left if x < n.val else n.right", "  return none"], "lit": [1, 2, 3, 4, 5] }
+    }
+  ]
+}

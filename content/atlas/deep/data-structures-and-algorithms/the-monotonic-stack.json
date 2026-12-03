@@ -1,0 +1,122 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "the-monotonic-stack",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/big-o-acted-out"],
+  "steps": [
+    {
+      "title": "How long until it is warmer?",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a pile: the last thing put on is the first thing taken off. Now look at a week of temperatures.",
+        "For each day we ask one question: how many days until a warmer day comes? If no warmer day ever comes, the answer is 0."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [73, 74, 75, 71, 69, 72, 76], "lit": [], "pointers": {}, "kicker": "Seven days of temperatures, day 0 to day 6" } }
+    },
+    {
+      "title": "The slow way: look ahead from every day",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The simple way is to stand on each day and look ahead, one day at a time, until you find a warmer one.",
+        "That is a lot of looking. If every day were colder than the one before, each day would look all the way to the end."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [73, 74, 75, 71, 69, 72, 76], "lit": [3, 4, 5, 6], "pointers": { "from": 2 }, "kicker": "From day 2 (75) you look at 4 days before 76" } }
+    },
+    {
+      "title": "A pile of sticky notes",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Here is a smarter way. Walk through the days once. Each day gets a sticky note that says: tell me when it gets warmer.",
+        "Notes for days still waiting go on a pile. After day 4 the pile holds three notes: 75, then 71, then 69 on top."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["day 2: 75", "day 3: 71", "day 4: 69"], "lit": [2], "kicker": "Three days still waiting for warmth" } }
+    },
+    {
+      "title": "One warm day answers many",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Day 5 is 72. It is warmer than the top note, 69, so peel that note off: day 4 waited 1 day.",
+        "Now 71 is on top, and 72 beats it too. Peel it off: day 3 waited 2 days. The 75 note stays, because 72 is not warmer."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["day 2: 75", "day 5: 72"], "lit": [1], "kicker": "After day 5: two notes answered, day 5 added" } }
+    },
+    {
+      "title": "Why we only check the top",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Look at the pile from bottom to top: the temperatures only ever go down. A warmer note can never sit on a cooler one.",
+        "So if today cannot beat the top note, it cannot beat any note below it either. We stop looking straight away."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["75", "71", "69"], "lit": [0, 1, 2], "kicker": "Bottom to top: 75 ≥ 71 ≥ 69" } }
+    },
+    {
+      "title": "The real name: a monotonic stack",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The pile of notes is a stack, and because its values stay in one direction (here non-increasing from bottom to top) it is called a monotonic stack. Monotonic means always moving one way.",
+        "The stack holds indexes, not temperatures, so that when day j is popped by day i its answer is simply i − j. Popping only while t[top] < x keeps equal temperatures waiting, since an equal day is not warmer."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["2", "3", "4"], "lit": [2], "kicker": "indexes 2, 3, 4 waiting (75, 71, 69)" } },
+      "code": { "lines": ["daysUntilWarmer(t):", "  ans = [0] × len; waiting = []", "  for i, x in t:", "    while waiting and t[waiting.top] < x:", "      j = waiting.pop(); ans[j] = i − j", "    waiting.push(i)", "  return ans"], "lit": [2, 3, 6] }
+    },
+    {
+      "title": "The full trace",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Day 1 (74) pops day 0: ans[0] = 1. Day 2 (75) pops day 1: ans[1] = 1. Days 3 and 4 (71, 69) are cooler, so they are only pushed. Day 5 (72) pops days 4 and 3: ans[4] = 1, ans[3] = 2.",
+        "Day 6 (76) pops day 5 and then day 2: ans[5] = 1, ans[2] = 6 − 2 = 4. Day 6 is left on the stack with no warmer day, so it keeps its 0. The answers are 1, 1, 4, 2, 1, 1, 0."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [1, 1, 4, 2, 1, 1, 0], "lit": [2], "pointers": {}, "kicker": "Answers: days until warmer" } },
+      "code": { "lines": ["daysUntilWarmer(t):", "  ans = [0] × len; waiting = []", "  for i, x in t:", "    while waiting and t[waiting.top] < x:", "      j = waiting.pop(); ans[j] = i − j", "    waiting.push(i)", "  return ans"], "lit": [4, 5, 7] }
+    },
+    {
+      "title": "Where it is used",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The same pattern answers next greater and next smaller element, stock spans (how many days in a row a price was at or below today's), the largest rectangle in a histogram, and trapping rain water.",
+        "Each one keeps a stack in sorted order and lets a new item pop every item it settles. Each index is pushed once and popped at most once, so the whole pass is O(n)."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["day 6: 76"], "lit": [0], "kicker": "After day 6: only 76 still waiting" } }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The slow way's worst case is a week that only gets colder: day 0 looks at n − 1 days, day 1 at n − 2, and so on. That adds up to n(n − 1) ÷ 2, which is O(n²).",
+        "The stack does at most n pushes and n pops, so at most 2n operations: O(n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "look ahead, n = 7", "value": 21 }, { "label": "stack, n = 7", "value": 14 }], "lit": ["stack, n = 7"], "kicker": "Worst-case steps for 7 days" } },
+      "math": { "lines": ["look ahead (worst): (n − 1) + (n − 2) + … + 0 = n(n − 1) ÷ 2", "n = 7: 7 × 6 ÷ 2 = 21 checks", "n = 100,000: 100,000 × 99,999 ÷ 2 = 4,999,950,000 checks", "stack: ≤ n pushes + n pops = 2n", "n = 100,000: 2 × 100,000 = 200,000 operations", "4,999,950,000 ÷ 200,000 ≈ 25,000 × less work"] }
+    },
+    {
+      "title": "The week, counted exactly",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "On our week, count every push and pop. Every day is pushed once; the pops happen on days 1, 2, 5 and 6.",
+        "The total is under the 2n bound, as it must be, and each answer is just the popping day minus the waiting day."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["day", "0", "1", "2", "3", "4", "5", "6"], ["temp", "73", "74", "75", "71", "69", "72", "76"], ["pops", "0", "1", "1", "0", "0", "2", "2"], ["ans", "1", "1", "4", "2", "1", "1", "0"]], "lit": [[2, 6], [2, 7]], "kicker": "Pops per day and the answers" } },
+      "math": { "lines": ["pushes = 7 (one per day)", "pops = 1 + 1 + 2 + 2 = 6", "total = 7 + 6 = 13 ≤ 2 × 7 = 14", "ans[3] = 5 − 3 = 2   (popped by day 5)", "ans[2] = 6 − 2 = 4   (popped by day 6)"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A pile of sticky notes for the days still waiting, kept so the temperatures only fall from bottom to top, is a monotonic stack. Each new day pops every cooler index on top, writes their waits as i − j, and pushes itself; every index goes on and comes off at most once, so the pass is O(n) instead of the O(n²) look-ahead.",
+        "Next you will use the same stack walking the other way, from the right end, to find each item's next greater element."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "notes", "label": "sticky notes", "col": 0, "row": 1 }, { "id": "sorted", "label": "falling bottom→top", "col": 1, "row": 0 }, { "id": "pop", "label": "pop what today beats", "col": 1, "row": 2 }, { "id": "on", "label": "O(n), not O(n²)", "col": 3, "row": 1 }, { "id": "next", "label": "next: next greater", "col": 4, "row": 2 }], "edges": [["notes", "sorted"], ["notes", "pop"], ["sorted", "on"], ["pop", "on"], ["on", "next"]], "lit": ["next"], "kicker": "One warm day answers many" } }
+    }
+  ]
+}

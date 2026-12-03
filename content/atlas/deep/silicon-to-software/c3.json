@@ -1,0 +1,125 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "c3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/c1", "silicon-to-software/c2"],
+  "steps": [
+    {
+      "title": "Same jobs, less fuss",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know memory is a street of numbered houses, and that C makes you hand back every locker yourself. Now meet a language that does the chores for you.",
+        "Think of adding up a shopping basket: an apple, a pear and a plum. You want to say just that, and let the computer handle the houses."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["apple", "pear", "plum"], "lit": [], "kicker": "The basket" } }
+    },
+    {
+      "title": "A shopping list with spare lines",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "A list on paper names things; it does not hold the fruit. Each line just says where to find one item.",
+        "Leave a few empty lines at the bottom, and adding an item is quick. You can still jump straight to line three without reading lines one and two."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["→ apple", "→ pear", "→ plum", "(spare)", "(spare)"], "lit": [3, 4], "kicker": "Names of things, plus spare lines" } }
+    },
+    {
+      "title": "Look it up by name",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "In the phone's contacts you type a name and get a number. You do not read every contact from the top.",
+        "Imagine a wall of numbered pigeonholes. A fixed rule turns the word pear into hole 5, so you walk straight to hole 5 and read its price."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "apple", "slot": 2 }, { "key": "pear", "slot": 5, "hover": true }], "tag": "rule(\"pear\") → hole 5" } }
+    },
+    {
+      "title": "Borrow a kit, read the note",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Nobody carves their own Lego bricks. You open a kit someone else made and build with it. Programmers borrow ready-made code the same way.",
+        "When something breaks, a good teacher's note says what went wrong at the bottom, and where it happened just above. Read the note from the bottom up."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your build", "col": 0, "row": 1 }, { "id": "kit", "label": "ready-made kit", "col": 2, "row": 1 }, { "id": "shop", "label": "the shop", "col": 4, "row": 1 }], "edges": [["shop", "kit", "fetch"], ["kit", "you", "use"]], "lit": ["kit", "kit>you"], "kicker": "Use what someone else built" } }
+    },
+    {
+      "title": "Python, its interpreter and its types",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Python was created by Guido van Rossum and first released in 1991. It is run by an interpreter, a program that reads your code and carries it out, so there is no separate compile step to manage.",
+        "You do not declare types either: a value knows its own type. And Python frees memory for you; when nothing refers to an object any more, its memory is reclaimed. That is the locker returned without asking."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["\"apple\"", "\"pear\"", "\"plum\""], "lit": [0, 1, 2], "kicker": "basket" } },
+      "code": { "lines": ["prices = {\"apple\": 0.50, \"pear\": 0.75}", "basket = [\"apple\", \"pear\", \"plum\"]", "total = 0", "for item in basket:", "    total += prices[item]", "print(round(total, 2))"], "lit": [1, 2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "Lists and dictionaries, really",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The paper list is a Python list. A C array holds a fixed number of same-sized values side by side; a Python list holds references (addresses) to objects, so it can mix types, and it grows when you append. Underneath it is still an array of those references with spare room at the end, so basket[2] is instant.",
+        "The pigeonholes are a dictionary, which maps keys to values like \"pear\" to 0.75. It is a hash table: the key is turned into a number, its hash, that says which slot to look in."
+      ],
+      "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "apple", "slot": 2 }, { "key": "pear", "slot": 5, "hover": true }], "tag": "hash(\"pear\") → slot 5" } },
+      "code": { "lines": ["prices = {\"apple\": 0.50, \"pear\": 0.75}", "basket = [\"apple\", \"pear\", \"plum\"]", "total = 0", "for item in basket:", "    total += prices[item]", "print(round(total, 2))"], "lit": [1, 2] }
+    },
+    {
+      "title": "Libraries and tracebacks",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The Lego kit is a library, a package of ready-made code; a framework is a larger kit that sets the shape of your program and calls your code. Python's standard library comes built in, and hundreds of thousands more packages live on the Python Package Index (PyPI). Run pip install requests, write import requests, and requests.get(url) fetches a web page in one line.",
+        "The teacher's note is a traceback, the trail of calls that led to an error. This program crashes because there is no price for \"plum\". The last line says what went wrong, KeyError: 'plum'; the line above says where, File \"shop.py\", line 5."
+      ],
+      "scene": { "primitive": "stack", "state": { "items": ["File \"shop.py\", line 5", "total += prices[item]", "KeyError: 'plum'"], "lit": [2], "kicker": "Read from the bottom up" } },
+      "code": { "lines": ["prices = {\"apple\": 0.50, \"pear\": 0.75}", "basket = [\"apple\", \"pear\", \"plum\"]", "total = 0", "for item in basket:", "    total += prices[item]", "print(round(total, 2))"], "lit": [5] },
+      "callout": { "kicker": "THE CATCH", "text": "The error usually shows up where the bad value was used, not where it came from. Here the bug is the missing price, not line 5 itself." }
+    },
+    {
+      "title": "Why appending is usually cheap",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "When the spare room runs out, the list gets a bigger array and copies the references across. If it doubled each time, 8 appends from size 1 would copy only 1 + 2 + 4 = 7 references in all.",
+        "So the total copying stays under one copy per item: on average each append is a constant amount of work. CPython grows by about an eighth rather than doubling, but the idea is the same."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "size 1", "value": 1 }, { "label": "size 2", "value": 2 }, { "label": "size 4", "value": 4 }, { "label": "size 8", "value": 8 }], "lit": ["size 8"], "kicker": "Grow, copy, then append freely" } },
+      "math": { "lines": ["grow when full: 1 → 2 → 4 → 8", "copies made: 1 + 2 + 4 = 7", "appends done: 8", "copies per append = 7 ÷ 8 < 1", "in general: n appends copy fewer than n references"] }
+    },
+    {
+      "title": "Hashing against scanning",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Searching a list of 2 million names from the top checks a million of them on average. A dictionary computes one hash and checks about one slot, whether it holds 2 items or 2 million.",
+        "To stay fast, CPython's dictionary grows when it is about two-thirds full, so an 8-slot table holds at most 5 keys."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "list scan", "value": 1000000 }, { "label": "dict lookup", "value": 1 }], "lit": ["dict lookup"], "kicker": "Average checks among 2,000,000 items" } },
+      "math": { "lines": ["scan: average checks = n ÷ 2", "n = 2,000,000 → 2,000,000 ÷ 2 = 1,000,000 checks", "dict: 1 hash + about 1 slot check", "8 slots × 2/3 ≈ 5.3 → at most 5 keys before growing"] }
+    },
+    {
+      "title": "The basket, added up",
+      "tag": "catch",
+      "layer": "math",
+      "say": [
+        "Before the crash, the loop adds the apple and the pear: 0.50 + 0.75 = 1.25. Then it asks for the plum's price and finds no key.",
+        "Add \"plum\": 0.40 to prices and the program prints 1.65."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["apple 0.50", "pear 0.75", "plum ?"], "lit": [2], "kicker": "total = 1.25, then KeyError" } },
+      "math": { "lines": ["after apple: 0 + 0.50 = 0.50", "after pear:  0.50 + 0.75 = 1.25", "plum: prices[\"plum\"] → KeyError", "with plum = 0.40: 1.25 + 0.40 = 1.65"] }
+    },
+    {
+      "title": "Python in four ideas",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "A Python list is the paper list with spare lines: references that grow cheaply. A dictionary is the pigeonhole wall: a hash takes the key straight to its slot. Libraries are the borrowed kits, installed with pip and used with import, and a traceback is the teacher's note, read from the bottom up.",
+        "Next comes recursion: a function that solves a problem by calling itself on a smaller piece, and the abstraction that lets you stop thinking about the pieces underneath."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "list", "label": "list: references", "col": 0, "row": 0 }, { "id": "dict", "label": "dict: hash slots", "col": 0, "row": 2 }, { "id": "lib", "label": "library: pip, import", "col": 2, "row": 0 }, { "id": "tb", "label": "traceback: bottom up", "col": 2, "row": 2 }, { "id": "next", "label": "next: recursion", "col": 4, "row": 1 }], "edges": [["list", "lib"], ["dict", "tb"], ["lib", "next"], ["tb", "next"]], "lit": ["next"], "kicker": "Python in four ideas" } }
+    }
+  ]
+}

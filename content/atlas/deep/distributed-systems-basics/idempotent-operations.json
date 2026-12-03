@@ -1,0 +1,124 @@
+{
+  "course": "distributed-systems-basics",
+  "lesson": "idempotent-operations",
+  "depth": "layered",
+  "builds_on": ["distributed-systems-basics/timeouts-and-retries", "system-design/idempotency-keys", "system-design/queues-and-async-work"],
+  "steps": [
+    {
+      "title": "The note that came twice",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know that a sender who hears nothing back tries again. Now look at what that does to the one receiving.",
+        "A messenger brings Sam a note: 'add 10 stickers to the jar'. Sam does it and signs the slip, but the signed slip blows away on the way back."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "po", "label": "post office", "col": 0, "row": 1 }, { "id": "sam", "label": "Sam's jar", "col": 4, "row": 1, "kind": "store" }, { "id": "slip", "label": "signed slip: lost", "col": 2, "row": 3 }], "edges": [["po", "sam", "add 10 stickers"], ["sam", "slip", "signed"]], "lit": ["slip"], "kicker": "The job is done, but the 'done' is lost" } }
+    },
+    {
+      "title": "Twenty stickers instead of ten",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The post office never got the slip, so it sends the same note again. Sam reads 'add 10 stickers' and adds ten more.",
+        "The jar started with 100. It should hold 110, but it holds 120. Nobody did anything silly; the note simply arrived twice."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["note 41: +10", "note 41: +10"], "lit": [0, 1], "kicker": "Same note delivered twice: 100 → 110 → 120" } }
+    },
+    {
+      "title": "Some notes don't care",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Now picture a different note: 'make the jar hold exactly 100 stickers'. Do it once and the jar holds 100.",
+        "Do it a second time and it still holds 100. A light switch marked ON works the same way: pressing ON twice leaves it on."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["set to 100", "set to 100"], "lit": [0, 1], "kicker": "Twice = once" } }
+    },
+    {
+      "title": "Number the notes, keep a list",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Most notes are the 'add' kind, so make them safe too. Every note gets a number, and Sam keeps a list of numbers already done.",
+        "A new number: do the job, then write the number on the list. A number already on the list: sign a new slip and do nothing else."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["note", "seen?", "action"], ["41", "no", "add 10"], ["42", "no", "add 5"], ["41", "yes", "skip"]], "lit": [[3, 1], [3, 2]], "kicker": "The repeat is recognised and skipped" } }
+    },
+    {
+      "title": "Write it down in the same breath",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Suppose Sam adds the stickers, then gets called away before writing the number down. The repeat comes, the number is not on the list, and he adds again.",
+        "So adding the stickers and writing the number must happen together, as one action. Either both happen or neither does."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "add", "label": "add 10 stickers", "col": 0, "row": 1 }, { "id": "gap", "label": "called away!", "col": 2, "row": 1 }, { "id": "rec", "label": "write 41 on list", "col": 4, "row": 1 }], "edges": [["add", "gap"], ["gap", "rec", "never happens"]], "lit": ["gap"], "kicker": "Do the job and record it together" } }
+    },
+    {
+      "title": "The real word: idempotent",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "An operation is idempotent when doing it twice gives the same result as doing it once: f(f(x)) = f(x). 'Set the balance to 100' is idempotent; 'add 10 to the balance' is not.",
+        "HTTP writes this into its rules. RFC 9110 defines PUT and DELETE as idempotent, along with the safe methods such as GET; POST is not, which is why payment APIs ask for an idempotency key."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["call", "once", "twice", "idem?"], ["= 100", "100", "100", "yes"], ["+ 10", "110", "120", "no"], ["PUT", "same", "same", "yes"], ["POST", "1 new", "2 new", "no"]], "lit": [[1, 3], [3, 3]], "kicker": "Twice = once means idempotent" } },
+      "code": { "lines": ["set balance = 100        # idempotent", "add 10 to balance        # not idempotent", "apply(msg): if msg.id in done: skip; else do it, record msg.id"], "lit": [1, 2] }
+    },
+    {
+      "title": "At-least-once delivery",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The lost slip is a lost acknowledgement. A queue that redelivers until it hears an acknowledgement gives at-least-once delivery: nothing is lost, but anything may arrive twice. Amazon SQS standard queues promise exactly this.",
+        "A Kafka consumer that crashes before committing its offset re-reads the messages after that offset. Either way the consumer, not the queue, must make repeats harmless."
+      ],
+      "scene": { "primitive": "queue", "state": { "items": ["msg 41: +10", "ack lost", "msg 41: +10"], "lit": [1, 2], "kicker": "No ack, so the queue delivers again" } },
+      "code": { "lines": ["set balance = 100        # idempotent", "add 10 to balance        # not idempotent", "apply(msg): if msg.id in done: skip; else do it, record msg.id"], "lit": [2] }
+    },
+    {
+      "title": "De-duplication by id, in one transaction",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Sam's list is a processed-messages table keyed by message id. The consumer inserts the id and applies the change in the same database transaction; a unique constraint makes a repeat's insert fail, so the repeat is skipped.",
+        "That turns at-least-once delivery into effectively-once processing. It is how 'exactly once' is built in practice: queue consumers, payment APIs, and retries anywhere."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["msg 41: +10 ✓", "msg 42: +5 ✓", "msg 41: skip"], "lit": [2], "kicker": "The second copy is skipped" } },
+      "code": { "lines": ["BEGIN", "  insert into processed (msg_id) values (41)   -- unique: a repeat fails here", "  update account set balance = balance + 10", "COMMIT"], "lit": [2] }
+    },
+    {
+      "title": "Counting the damage of one repeat",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Check the rule f(f(x)) = f(x) with numbers, starting from a balance of 100.",
+        "Then count how often repeats happen. Take, as an example, a 1 % chance that each acknowledgement is lost, with the queue redelivering until one gets through."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "set 100, twice", "value": 100 }, { "label": "add 10, once", "value": 110 }, { "label": "add 10, twice", "value": 120 }], "lit": ["add 10, twice"], "kicker": "Only the 'add' changes when repeated" } },
+      "math": { "lines": ["set(100): 100 → 100 → 100, so f(f(x)) = f(x) ✓", "add(10): 100 → 110 → 120, so f(f(x)) ≠ f(x) ✗", "expected deliveries per message = 1 ÷ (1 − p) = 1 ÷ 0.99 ≈ 1.0101", "extra deliveries per message ≈ 1.0101 − 1 = 0.0101", "per 1,000,000 messages ≈ 0.0101 × 1,000,000 ≈ 10,101 repeats", "each repeat charges £10 again: 10,101 × £10 = £101,010 overcharged"] }
+    },
+    {
+      "title": "How big is the list?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The list of done ids costs space, so keep ids only as long as a repeat can still arrive. A random 128-bit id (a UUID) takes 16 bytes.",
+        "Take, as an example, 1,000,000 messages a day, kept for 7 days."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 day", "value": 16 }, { "label": "7 days", "value": 112 }], "lit": ["7 days"], "kicker": "Megabytes of ids, before index overhead" } },
+      "math": { "lines": ["128 bits ÷ 8 = 16 bytes per id", "ids kept = 1,000,000 × 7 = 7,000,000", "7,000,000 × 16 bytes = 112,000,000 bytes ≈ 112 MB", "one day alone: 1,000,000 × 16 = 16,000,000 bytes = 16 MB"] }
+    },
+    {
+      "title": "The whole picture",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Sam's note arrived twice because the signed slip was lost: an acknowledgement lost under at-least-once delivery. 'Set to 100' is idempotent, f(f(x)) = f(x); 'add 10' is not. To make the rest safe, number every message and keep a processed-ids list, writing the id in the same transaction as the change. Repeats are then skipped, and at-least-once delivery becomes effectively-once processing.",
+        "Next: the outbox, which saves a database change and the message announcing it together, so neither is lost."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["msg 41 ✓", "msg 42 ✓", "msg 41 skip"], "lit": [0, 1], "kicker": "Each message takes effect once" } },
+      "code": { "lines": ["set balance = 100        # idempotent", "add 10 to balance        # not idempotent", "apply(msg): if msg.id in done: skip; else do it, record msg.id"], "lit": [1, 2, 3] }
+    }
+  ]
+}

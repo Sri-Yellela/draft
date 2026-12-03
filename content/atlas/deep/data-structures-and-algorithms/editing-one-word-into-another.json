@@ -1,0 +1,115 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "editing-one-word-into-another",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/two-strings-one-table", "data-structures-and-algorithms/remember-smaller-answers"],
+  "steps": [
+    {
+      "title": "Fixing a word with letter tiles",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a chart that compares two words, piece by piece. Now we ask a new question with the same kind of chart.",
+        "Spell horse with letter tiles. You want to end up with ros. What is the smallest number of tile moves that gets you there?",
+        "A search box asks this all the time. If you type a word it does not know, it looks for a known word only a few moves away."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["h", "o", "r", "s", "e"], ["r", "o", "s", "", ""]], "lit": [[0, 0], [1, 0]], "kicker": "horse on top, ros below" } }
+    },
+    {
+      "title": "Three moves, one point each",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "You may take a tile away, put a new tile in, or swap one tile for a different letter. Each move costs one point.",
+        "Leaving a tile that already matches costs nothing. We want the fewest points."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["move", "cost"], ["remove", "1"], ["add", "1"], ["swap", "1"], ["keep", "0"]], "lit": [[4, 1]], "kicker": "Matching tiles are free" } }
+    },
+    {
+      "title": "The edges of the chart",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Make a chart with horse going down and ros going across, plus an empty start row and column.",
+        "Turning nothing into r, ro or ros means putting in 1, 2 or 3 tiles. Turning h, ho, hor and so on into nothing means taking them all away.",
+        "So the top row counts 0, 1, 2, 3, and the left column counts 0 up to 5."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "r", "o", "s"], ["·", "0", "1", "2", "3"], ["h", "1", ".", ".", "."], ["o", "2", ".", ".", "."], ["r", "3", ".", ".", "."], ["s", "4", ".", ".", "."], ["e", "5", ".", ".", "."]], "lit": [[1, 4], [6, 1]], "kicker": "All put-ins across, all take-aways down" } }
+    },
+    {
+      "title": "Three ways into each box",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Each box can be reached three ways. From the box above, you took a tile away. From the box on the left, you put a tile in.",
+        "From the box up and to the left, you swapped the tile, or kept it free if the letters match. Write down the cheapest of the three.",
+        "The first box is h against r. They differ, so swapping costs 1 plus the 0 diagonally above. That is the cheapest, so it holds 1."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "r", "o", "s"], ["·", "0", "1", "2", "3"], ["h", "1", "1", "2", "3"], ["o", "2", ".", ".", "."], ["r", "3", ".", ".", "."], ["s", "4", ".", ".", "."], ["e", "5", ".", ".", "."]], "lit": [[2, 2], [1, 1]], "kicker": "h → r: swap" } }
+    },
+    {
+      "title": "The corner says three",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Fill every box row by row. The bottom-right box answers the whole question, and it says 3.",
+        "Three moves that work: swap h for r to get rorse. Take away the second r to get rose. Then take away the e to get ros."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "r", "o", "s"], ["·", "0", "1", "2", "3"], ["h", "1", "1", "2", "3"], ["o", "2", "2", "1", "2"], ["r", "3", "2", "2", "2"], ["s", "4", "3", "3", "2"], ["e", "5", "4", "4", "3"]], "lit": [[6, 4]], "kicker": "3 edits: horse → rorse → rose → ros" } }
+    },
+    {
+      "title": "The real names: edit distance",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The three moves are deletion, insertion and substitution. The fewest moves is the edit distance, also called Levenshtein distance after Vladimir Levenshtein, who described it in 1965.",
+        "Cell d[i][j] is the distance from the first i letters of a to the first j letters of b. Filling the table row by row is the Wagner–Fischer algorithm, published in 1974.",
+        "Delete comes from above, insert from the left, and substitute or keep from the diagonal."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cell", "label": "d[i][j]", "col": 2, "row": 2 }, { "id": "diag", "label": "d[i−1][j−1]", "col": 0, "row": 0 }, { "id": "up", "label": "d[i−1][j]", "col": 2, "row": 0 }, { "id": "left", "label": "d[i][j−1]", "col": 0, "row": 2 }], "edges": [["up", "cell", "delete +1"], ["left", "cell", "insert +1"], ["diag", "cell", "replace +1 / keep +0"]], "lit": ["cell"], "kicker": "The cheapest of three" } },
+      "code": { "lines": ["edit(a, b):", "  d[i][0] = i; d[0][j] = j", "  same = a[i−1] == b[j−1]", "  d[i][j] = min(d[i−1][j] + 1,            # delete", "                d[i][j−1] + 1,            # insert", "                d[i−1][j−1] + (0 if same else 1))  # replace"], "lit": [2, 3, 4, 5, 6] }
+    },
+    {
+      "title": "Where it is used, and its cousin",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Spell checkers and search suggestions rank words by edit distance. DNA comparison and fuzzy matching of names and addresses use the same table, often with different costs per move.",
+        "It is a cousin of the longest common subsequence. If only insert and delete are allowed, the distance is m + n − 2 × LCS."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["word", "dist"], ["ros", "0"], ["rose", "1"], ["horse", "3"]], "lit": [[2, 0]], "kicker": "Closest words first" } },
+      "callout": { "kicker": "THE CATCH", "text": "Swapping two neighbouring letters, as in teh → the, costs 2 here. Fred Damerau's 1964 variant counts that swap as a single edit." }
+    },
+    {
+      "title": "Four cells worked out",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each cell is the minimum of three numbers. Here are four cells from the horse → ros table."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "r", "o", "s"], ["·", "0", "1", "2", "3"], ["h", "1", "1", "2", "3"], ["o", "2", "2", "1", "2"], ["r", "3", "2", "2", "2"], ["s", "4", "3", "3", "2"], ["e", "5", "4", "4", "3"]], "lit": [[2, 2], [3, 3], [4, 4], [6, 4]], "kicker": "d[1][1], d[2][2], d[3][3], d[5][3]" } },
+      "math": { "lines": ["d[1][1] h vs r: min(d[0][1] + 1, d[1][0] + 1, d[0][0] + 1) = min(2, 2, 1) = 1", "d[2][2] o = o: min(d[1][2] + 1, d[2][1] + 1, d[1][1] + 0) = min(3, 3, 1) = 1", "d[3][3] r vs s: min(d[2][3] + 1, d[3][2] + 1, d[2][2] + 1) = min(3, 3, 2) = 2", "d[5][3] e vs s: min(d[4][3] + 1, d[5][2] + 1, d[4][2] + 1) = min(3, 5, 4) = 3"] }
+    },
+    {
+      "title": "Counting the work",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "There is one cell per pair of prefixes and three looks per cell, so the time is O(m × n)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "horse/ros", "value": 15 }, { "label": "kitten/sitting", "value": 42 }], "lit": ["kitten/sitting"], "kicker": "Cells to fill" } },
+      "math": { "lines": ["horse → ros: 5 × 3 = 15 cells, 15 × 3 = 45 looks", "kitten → sitting: 6 × 7 = 42 cells, distance 3 (k→s, e→i, insert g)", "insert and delete only, horse → ros: LCS = os, length 2", "5 + 3 − 2 × 2 = 8 − 4 = 4 edits", "checking 100,000 dictionary words of 8 letters against an 8-letter typo: 100,000 × 64 = 6,400,000 cells"] }
+    },
+    {
+      "title": "The whole idea",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Turning horse into ros with letter tiles is edit distance: every box of the chart is the cheapest of a deletion from above, an insertion from the left, or a substitution or free keep from the diagonal. The corner gives Levenshtein distance 3 in O(m × n) time.",
+        "But the corner gives only a number. Next we read a DP table backwards, to recover the actual moves that produced it."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["", "·", "r", "o", "s"], ["·", "0", "1", "2", "3"], ["h", "1", "1", "2", "3"], ["o", "2", "2", "1", "2"], ["r", "3", "2", "2", "2"], ["s", "4", "3", "3", "2"], ["e", "5", "4", "4", "3"]], "lit": [[6, 4], [5, 4], [4, 3], [3, 3], [2, 2], [1, 1]], "kicker": "One cheapest path through the table" } },
+      "code": { "lines": ["edit(a, b):", "  d[i][0] = i; d[0][j] = j", "  same = a[i−1] == b[j−1]", "  d[i][j] = min(d[i−1][j] + 1,            # delete", "                d[i][j−1] + 1,            # insert", "                d[i−1][j−1] + (0 if same else 1))  # replace"], "lit": [1, 2, 3, 4, 5, 6] }
+    }
+  ]
+}

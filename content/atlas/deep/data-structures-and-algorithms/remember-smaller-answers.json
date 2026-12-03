@@ -1,0 +1,135 @@
+{
+  "course": "data-structures-and-algorithms",
+  "lesson": "remember-smaller-answers",
+  "depth": "layered",
+  "builds_on": ["data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/every-subset", "data-structures-and-algorithms/how-a-table-finds-anything"],
+  "steps": [
+    {
+      "title": "A chain of numbers",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know a search can split a big question into smaller ones. Now watch what happens when the smaller questions repeat.",
+        "Here is a chain of numbers: 0, 1, 1, 2, 3, 5, 8. Each number is the two numbers before it added together.",
+        "So 3 + 5 makes 8, and 2 + 3 makes 5. The first two, 0 and 1, are simply given."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 3, 5, 8], "lit": [4, 5, 6], "kicker": "3 + 5 = 8" } }
+    },
+    {
+      "title": "Ask a friend, who asks two more",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "Say you want the number in place 5 of the chain. You do not know it, so you ask for places 4 and 3 and add them.",
+        "Whoever works out place 4 must ask for places 3 and 2. Every question splits into two smaller questions, down to places 1 and 0."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["f5", "f4", "f3"], "lit": [1, 2], "kicker": "Place 5 asks for places 4 and 3" } }
+    },
+    {
+      "title": "The same question, again and again",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Draw all the questions and look closely. Place 3 is worked out twice, from scratch, by two different people.",
+        "Place 2 is worked out three times. Nobody remembers anything, so the same work is done over and over."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["f5", "f4", "f3", "f3", "f2", "f2", "f1", "f2", "f1", "f1", "f0", "f1", "f0", null, null], "lit": [2, 3, 4, 5, 7], "kicker": "f3 twice, f2 three times (last level cut)" } }
+    },
+    {
+      "title": "Write each answer on a notepad",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Keep a notepad with one line per place. The first time you work out a place, write the answer on its line.",
+        "Next time anyone asks for that place, read the notepad instead of working it out again. Each place is worked out only once."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 3, 5], "lit": [5], "kicker": "The notepad: places 0 to 5" } }
+    },
+    {
+      "title": "Or start from the bottom",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "There is an even simpler way. Write 0 and 1 first, then add the last two to make the next one.",
+        "Keep going up the chain until you reach the place you want. Nobody asks anybody anything, and nothing is worked out twice."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 3, 5], "lit": [3, 4, 5], "kicker": "Each from the two before" } }
+    },
+    {
+      "title": "The real names: Fibonacci and overlapping sub-problems",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "The chain is the Fibonacci sequence, named after Leonardo of Pisa, who used it in his book Liber Abaci (1202) to count breeding rabbits. Its rule is fib(n) = fib(n − 1) + fib(n − 2), with fib(0) = 0 and fib(1) = 1 as base cases.",
+        "Asking friends is plain recursion, and the drawing is its recursion tree. The repeated questions are overlapping sub-problems: the tree has far more calls than there are different questions, so the work explodes exponentially."
+      ],
+      "scene": { "primitive": "tree", "state": { "nodes": ["f5", "f4", "f3", "f3", "f2", "f2", "f1"], "lit": [2, 3], "kicker": "fib(3) twice" } },
+      "code": { "lines": ["fib(n):", "  if n ≤ 1: return n", "  return fib(n − 1) + fib(n − 2)"], "lit": [2, 3] }
+    },
+    {
+      "title": "The notepad is a memo",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Keeping answers on a notepad is memoisation, a word the British researcher Donald Michie coined in 1968. The memo is a table, often a hash table, from n to fib(n).",
+        "Trace fib(5): it calls fib(4), which calls fib(3), then fib(2), then fib(1) and fib(0). Coming back up, each answer is stored. When fib(5) then asks for fib(3), line 3 finds it in the memo and returns at once. Each fib(k) is computed once."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 3, 5], "lit": [3], "kicker": "memo[3] = 2, read, not recomputed" } },
+      "code": { "lines": ["fib(n):", "  if n ≤ 1: return n", "  if n in memo: return memo[n]", "  memo[n] = fib(n − 1) + fib(n − 2)", "  return memo[n]"], "lit": [3, 4, 5] }
+    },
+    {
+      "title": "Bottom-up, and the name dynamic programming",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "Starting from the bottom is tabulation: fill the table from fib(0) upwards, with no recursion at all. Same answers, O(n) time, and only the last two values are needed, so it can run in O(1) extra space.",
+        "Richard Bellman named the method dynamic programming in the 1950s. It needs overlapping sub-problems plus optimal substructure, meaning the big answer is built from the smaller answers. Compute each state once. Caching results in an API or a web cache is the same idea."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 3, 5], "lit": [0, 1, 2, 3, 4, 5], "kicker": "t[0 … 5], filled left to right" } },
+      "code": { "lines": ["fibTable(n):", "  t = [0, 1]", "  for i in 2 .. n:", "    t[i] = t[i − 1] + t[i − 2]", "  return t[n]"], "lit": [3, 4] }
+    },
+    {
+      "title": "Count the naive calls",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Let C(n) be the number of calls plain recursion makes for fib(n). One call for itself, plus all the calls of its two halves.",
+        "For fib(5) the count is 15 calls, though there are only 6 different questions, fib(0) to fib(5)."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "fib(5)", "value": 1 }, { "label": "fib(4)", "value": 1 }, { "label": "fib(3)", "value": 2 }, { "label": "fib(2)", "value": 3 }, { "label": "fib(1)", "value": 5 }, { "label": "fib(0)", "value": 3 }], "lit": ["fib(3)", "fib(2)"], "kicker": "Times each is computed for fib(5)" } },
+      "math": { "lines": ["C(n) = C(n − 1) + C(n − 2) + 1,  C(0) = C(1) = 1", "C(2) = 1 + 1 + 1 = 3", "C(3) = 3 + 1 + 1 = 5", "C(4) = 5 + 3 + 1 = 9", "C(5) = 9 + 5 + 1 = 15", "check: 1 + 1 + 2 + 3 + 5 + 3 = 15"] }
+    },
+    {
+      "title": "Exponential against linear",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "The counts follow a pattern: C(n) = 2 × fib(n + 1) − 1. Fibonacci numbers grow about 1.618 times per step, so the calls do too.",
+        "With the memo, each fib(k) for k ≥ 2 is computed once and makes two calls, one of which is a quick lookup. That is 2n − 1 calls in all."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "naive, n = 30", "value": 2692537 }, { "label": "memo, n = 30", "value": 59 }], "lit": ["memo, n = 30"], "kicker": "Calls to compute fib(30)" } },
+      "math": { "lines": ["naive: C(n) = 2 × fib(n + 1) − 1", "n = 5:  2 × fib(6) − 1 = 2 × 8 − 1 = 15 ✓", "n = 30: 2 × fib(31) − 1 = 2 × 1,346,269 − 1 = 2,692,537 calls", "memo:  2n − 1 = 2 × 30 − 1 = 59 calls", "2,692,537 ÷ 59 ≈ 45,636 times fewer", "answer: fib(30) = 832,040"] }
+    },
+    {
+      "title": "The table for fib(40)",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Bottom-up does one addition per new slot. fib(40) needs slots 2 to 40 filled, which is 39 additions.",
+        "Plain recursion for fib(40) makes over 331 million calls for the same answer."
+      ],
+      "scene": { "primitive": "grid", "state": { "rows": [["n", "fib", "naive"], ["5", "5", "15"], ["10", "55", "177"], ["20", "6,765", "21,891"], ["30", "832K", "2.69M"], ["40", "102M", "331M"]], "lit": [[5, 1], [5, 2]], "kicker": "fib(n) and naive calls" } },
+      "math": { "lines": ["additions = n − 1 = 40 − 1 = 39", "naive: 2 × fib(41) − 1 = 2 × 165,580,141 − 1 = 331,160,281 calls", "fib(40) = 102,334,155", "331,160,281 ÷ 39 ≈ 8.5 million times the work"] }
+    },
+    {
+      "title": "Remember smaller answers, whole",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "The chain asked the same smaller places again and again, so you wrote each answer on a notepad, or built the chain from the bottom. In the real words: dynamic programming, for problems with overlapping sub-problems and optimal substructure. Memoisation stores each answer top-down; tabulation fills a table bottom-up. Either way each state is computed once, and fib(n) drops from exponential calls to O(n).",
+        "Next: climbing one or two at a time. A staircase you climb one or two steps at a stride has a number of ways that follows this same rule."
+      ],
+      "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 3, 5, 8, 13], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "Each state computed once" } }
+    }
+  ]
+}

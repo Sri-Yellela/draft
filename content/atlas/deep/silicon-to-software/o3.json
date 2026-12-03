@@ -1,0 +1,149 @@
+{
+  "course": "silicon-to-software",
+  "lesson": "o3",
+  "depth": "layered",
+  "builds_on": ["silicon-to-software/o1", "silicon-to-software/d5"],
+  "steps": [
+    {
+      "title": "Two helpers, one scoreboard",
+      "tag": "setup",
+      "layer": "plain",
+      "say": [
+        "You already know the cook can be stopped at any moment by the timer, and another order runs. Now give her two helpers who share one thing.",
+        "Ana and Ben drop marbles into a jar. After each marble, they update a number on a whiteboard.",
+        "Updating takes three moves: read the number, add 1 in your head, then write the new number."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["read", "add 1", "write"], "lit": [0, 1, 2], "kicker": "One update is really three moves" } }
+    },
+    {
+      "title": "A marble goes missing",
+      "tag": "idea",
+      "layer": "plain",
+      "say": [
+        "The board says 5. Ana reads 5. Before she writes, Ben also reads 5.",
+        "Ana writes 6. Ben writes 6 too. Two marbles went in, but the board went up by only one.",
+        "Ben's write wiped out Ana's. It only happens when their moves overlap, so it can hide for a long time."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Ana: read 5", "Ben: read 5", "Ana: write 6", "Ben: write 6"], "lit": [1, 3], "kicker": "Ben read too early, and his write erases Ana's" } }
+    },
+    {
+      "title": "One key for the whiteboard",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "Fix it with a key on a hook. Only the helper holding the key may touch the board.",
+        "Ana takes the key, reads, adds and writes, then hangs it back. Ben must wait for the key, so he reads 6 and writes 7. Every marble counts."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["Ana: key", "Ana: read 5", "Ana: write 6", "Ana: hang up", "Ben: key", "Ben: read 6", "Ben: write 7", "Ben: hang up"], "lit": [4], "kicker": "With a key: Ben waits his turn" } }
+    },
+    {
+      "title": "Stuck forever",
+      "tag": "catch",
+      "layer": "plain",
+      "say": [
+        "Now there are two keys: one for the marker and one for the eraser. Ana grabs the marker key and waits for the eraser key.",
+        "Ben grabbed the eraser key and waits for the marker key. Each waits for the other, and neither lets go, so both wait forever.",
+        "The cure is a rule: everyone takes the marker key first."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "Ana", "col": 0, "row": 1 }, { "id": "m", "label": "marker key", "col": 2, "row": 0 }, { "id": "e", "label": "eraser key", "col": 2, "row": 2 }, { "id": "b", "label": "Ben", "col": 4, "row": 1 }], "edges": [["m", "a", "held by"], ["a", "e", "wants"], ["e", "b", "held by"], ["b", "m", "wants"]], "lit": ["a>e", "b>m"], "kicker": "A circle of waiting" } }
+    },
+    {
+      "title": "Juggling, sharing and not waiting around",
+      "tag": "step",
+      "layer": "plain",
+      "say": [
+        "One cook with three pans keeps all three dishes going by switching between them. Three cooks with three pans really cook at the same time.",
+        "And while the water takes ten minutes to boil, a smart cook chops vegetables instead of staring at the pot."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "wait for each pot (min)", "value": 30 }, { "label": "chop while pots heat (min)", "value": 10 }], "lit": ["chop while pots heat (min)"], "kicker": "Three 10-minute pots" } }
+    },
+    {
+      "title": "Race conditions",
+      "tag": "idea",
+      "layer": "science",
+      "say": [
+        "Ana and Ben are threads, and the whiteboard is a shared variable. Two threads each add 1 to a shared counter 1,000 times; you expect 2,000, but runs may give 1,800, then 1,950. The line counter = counter + 1 is really three machine steps: read, add, write, and the scheduler or another core can slip in between them.",
+        "A race condition is any bug where the result depends on the exact timing of threads. It may show up once in a thousand runs, which is what makes it so hard to find."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A: read 5", "B: read 5", "A: write 6", "B: write 6"], "lit": [1, 3], "kicker": "A lost update" } },
+      "code": { "lines": ["counter = counter + 1      // really: read, add, write"], "lit": [1] }
+    },
+    {
+      "title": "The mutex",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "The key on the hook is a mutex (mutual exclusion lock): a flag only one thread can hold. Each thread locks it before the read-add-write and unlocks it after; a thread that tries to lock a held mutex waits until it is free. Edsger Dijkstra posed and solved this mutual exclusion problem in 1965.",
+        "The code between lock and unlock is a critical section. Its three steps now happen as one indivisible block, so every addition counts."
+      ],
+      "scene": { "primitive": "array", "state": { "items": ["A: lock", "A: read 5", "A: write 6", "A: unlock", "B: lock", "B: read 6", "B: write 7", "B: unlock"], "lit": [0, 3, 4, 7], "kicker": "With a lock: B waits its turn" } },
+      "code": { "lines": ["lock(m)", "counter = counter + 1      // one thread at a time here", "unlock(m)"], "lit": [1, 2, 3] }
+    },
+    {
+      "title": "Deadlock",
+      "tag": "catch",
+      "layer": "science",
+      "say": [
+        "The two stuck helpers are a deadlock. Thread 1 holds lock A and waits for lock B; thread 2 holds lock B and waits for lock A. Drawn as a graph of who waits for whom, a deadlock is a cycle.",
+        "Coffman and colleagues (1971) listed four conditions that must all hold: locks held exclusively, holding one while waiting for another, no forced taking-away, and a circular wait. The common cure breaks the circle: every thread takes locks in the same fixed order."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t1", "label": "thread 1", "col": 0, "row": 1 }, { "id": "la", "label": "lock A", "col": 2, "row": 0 }, { "id": "lb", "label": "lock B", "col": 2, "row": 2 }, { "id": "t2", "label": "thread 2", "col": 4, "row": 1 }], "edges": [["la", "t1", "held by"], ["t1", "lb", "wants"], ["lb", "t2", "held by"], ["t2", "la", "wants"]], "lit": ["t1>lb", "t2>la"], "kicker": "A cycle of waiting" } },
+      "code": { "lines": ["always take locks in one fixed order: A, then B"], "lit": [1] },
+      "callout": { "kicker": "THE CATCH", "text": "Locks fix races but can create deadlocks. Hold them briefly and always in one agreed order." }
+    },
+    {
+      "title": "Concurrency, parallelism and async",
+      "tag": "step",
+      "layer": "science",
+      "say": [
+        "One cook juggling three pans is concurrency: several tasks in progress at once, possibly by taking turns. Three cooks is parallelism: tasks really running at the same instant, on several cores.",
+        "Chopping while the water boils is async code: concurrency for waiting. While one task waits for the network, the same thread runs others, and await marks the pause point. C# added async/await in 2012 and JavaScript in 2017. Three 1-second downloads take about 1 second together instead of 3."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 downloads, one by one (s)", "value": 3 }, { "label": "3 downloads with await (s)", "value": 1 }], "lit": ["3 downloads with await (s)"], "kicker": "Waiting overlapped, not added" } },
+      "code": { "lines": ["page = await fetch(url)    // pause here; others run"], "lit": [1] }
+    },
+    {
+      "title": "How many orders lose a marble?",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Each thread does read, add, write: three steps. Mixing two lists of three steps, keeping each list's own order, gives 6 choose 3 ways.",
+        "The update is safe only if one thread writes before the other reads. Just 2 of the 20 possible orders do that."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "safe orders", "value": 2 }, { "label": "lost-update orders", "value": 18 }], "lit": ["lost-update orders"], "kicker": "20 interleavings of read-add-write" } },
+      "math": { "lines": ["orders = C(6, 3) = 6! ÷ (3! × 3!) = 720 ÷ 36 = 20", "safe: A's 3 steps all before B's read → AAABBB (1)", "safe: B's 3 steps all before A's read → BBBAAA (1)", "lost updates = 20 − 2 = 18 of 20", "expected 2,000, got 1,800 → 200 lost = 10 %"] }
+    },
+    {
+      "title": "What a lock costs in speed",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "Code inside a lock runs one thread at a time, so it cannot speed up with more cores. Gene Amdahl's 1967 argument gives the limit.",
+        "If 10 % of the work sits in a lock, 8 cores give under 5 times the speed, and no number of cores can beat 10 times."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 core", "value": 1 }, { "label": "2 cores", "value": 1.82 }, { "label": "8 cores", "value": 4.71 }, { "label": "∞ cores", "value": 10 }], "lit": ["8 cores"], "kicker": "Speed-up with 10 % under a lock" } },
+      "math": { "lines": ["speed-up = 1 ÷ (s + (1 − s) ÷ n),  s = share under the lock", "s = 0.1, n = 2: 1 ÷ (0.1 + 0.45) = 1 ÷ 0.55 ≈ 1.82", "s = 0.1, n = 8: 1 ÷ (0.1 + 0.1125) = 1 ÷ 0.2125 ≈ 4.71", "n → ∞: 1 ÷ 0.1 = 10 × at most"] }
+    },
+    {
+      "title": "What async saves",
+      "tag": "step",
+      "layer": "math",
+      "say": [
+        "A web server handles 100 requests. Each needs 1 ms of real work and then 200 ms of waiting for a database.",
+        "One by one, the waits add up. With async, the 100 waits overlap and only the work adds up."
+      ],
+      "scene": { "primitive": "bars", "state": { "items": [{ "label": "one by one (ms)", "value": 20100 }, { "label": "async (ms)", "value": 300 }], "lit": ["async (ms)"], "kicker": "100 requests, 200 ms wait each" } },
+      "math": { "lines": ["one by one: 100 × (1 ms + 200 ms) = 20,100 ms ≈ 20 s", "async: work 100 × 1 ms = 100 ms, waits overlap ≈ 200 ms", "async total ≈ 100 + 200 = 300 ms", "20,100 ÷ 300 = 67 × faster, on one thread"] }
+    },
+    {
+      "title": "Putting it together",
+      "tag": "recap",
+      "layer": "whole",
+      "say": [
+        "Ana and Ben losing a marble is a race condition: a result that depends on timing, because read-add-write can be split. The key on the hook is a mutex, which makes a critical section run one thread at a time, and the two helpers stuck holding each other's keys are a deadlock, a cycle of waiting that a fixed lock order prevents. Juggling pans is concurrency, extra cooks are parallelism, and chopping while the water boils is async code with await.",
+        "Next you will see threads, processes, files and the kernel working together inside one real operating system: Linux in depth."
+      ],
+      "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "race", "label": "race condition", "col": 0, "row": 0 }, { "id": "mutex", "label": "mutex", "col": 2, "row": 0 }, { "id": "dead", "label": "deadlock", "col": 4, "row": 0 }, { "id": "conc", "label": "concurrency", "col": 0, "row": 2 }, { "id": "par", "label": "parallelism", "col": 1, "row": 2 }, { "id": "async", "label": "async / await", "col": 2, "row": 2 }, { "id": "next", "label": "next: Linux in depth", "col": 4, "row": 3 }], "edges": [["race", "mutex", "fixed by"], ["mutex", "dead", "risks"], ["dead", "next"], ["async", "next"]], "lit": ["next"], "kicker": "Shared data, taken in turns" } }
+    }
+  ]
+}
