@@ -171,7 +171,7 @@ test("D167 · d167GlossaryOneSourceWithPopups — every published term, and each
     assert.equal(r.json.total, r.json.terms.length + r.json.concepts.length);
     assert.equal(r.json.terms.length, 4);
     assert.ok(r.json.concepts.length > 300, "the course's concepts");
-    assert.match(r.headers.get("cache-control"), /^public, max-age=60$/);
+    assert.match(r.headers.get("cache-control"), /^public, max-age=60, stale-while-revalidate=600$/   /* ⛔ D208 L6 (47t, changed on purpose) */);
     assert.deepEqual(r.json.terms.map(({ learn, ...t }) => t), JSON.parse(JSON.stringify(terms)));
     setStatus(db, slugs.z, "draft");
     assert.equal((await s.get("/api/atlas/glossary")).json.terms.length, 3, "an unpublished term leaves the glossary at once");

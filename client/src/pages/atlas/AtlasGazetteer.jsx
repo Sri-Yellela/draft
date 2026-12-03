@@ -202,7 +202,8 @@ export function GazetteerIndexPage({ base, signedIn }) {
               if (r?.go) go(`${base}/${encodeURIComponent(r.go)}`); else set("q", t);
             }}/>
           <ShowBrowse show={show} shows={SHOW} counts={counts} onShow={(id) => set("show", id === "all" ? null : id)} browse={browse} browses={BROWSE}
-            onBrowse={(id) => { set("by", id === "az" ? null : id); setTimeout(() => document.getElementById(id === "az" ? "az" : `by-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }}/>
+            onBrowse={(id) => { const p = new URLSearchParams(location.search); ["region", "stage", "iv"].forEach((k) => p.delete(k)); if (id === "az") p.delete("by"); else p.set("by", id);
+              navigate(`${location.pathname}${p.toString() ? `?${p}` : ""}`, { replace: true }); }}/>
         </header>
         <div className="pl-gz-cols">
           <div className="pl-gz-main">
@@ -213,25 +214,35 @@ export function GazetteerIndexPage({ base, signedIn }) {
               </GzCard>
             ) : null}
             {pick ? <p className="pl-gz-empty">Showing {regionTitle}. <button type="button" className="pl-btn" onClick={() => { const p = new URLSearchParams(location.search); ["region", "stage", "iv"].forEach((k) => p.delete(k)); navigate(`${location.pathname}?${p}`, { replace: true }); }}>Show every entry</button></p> : null}
+            {/* ⭐ owner 12-02 ("when i click on a section in a tab, lets say look by region in gazateer … the user lands at that
+                section … add these as utility buttons to expand panels to show on demand"): ONE section at a time, right under the
+                header — the Browse-by buttons swap it in place (A–Z · Region · Role · Stage · Interview); a pick inside one
+                (a region, a stage, an interview round) shows its A–Z. Nothing waits further down the page. */}
+            {(pick || browse === "az") ? (
             <AzPage letter={letter} letters={LETTERS} have={have} onLetter={(L) => set("letter", L)} range={range}
               cols={[[<AzLetter key="L" letter={letter} count={page.length}/>, ...page.slice(0, half).map(row)], page.slice(half).map(row)]}
               empty={page.length ? null : show === "due" ? "Nothing is due for review today." : "Nothing here yet."}
               prev={li > 0 ? { letter: sorted[li - 1], onClick: () => set("letter", sorted[li - 1]) } : null}
               next={li >= 0 && li < sorted.length - 1 ? { letter: sorted[li + 1], onClick: () => set("letter", sorted[li + 1]) } : null}/>
+            ) : browse === "region" ? (
             <GzCard title="Browse by region" right="Tap a region to see its entries" id="by-region">
-              <PlateCards regions={regionCounts(entries)} onPick={(r) => { set("region", r.roman); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}/>
+              <PlateCards regions={regionCounts(entries)} onPick={(r) => set("region", r.roman)}/>
             </GzCard>
+            ) : browse === "role" ? (
             <GzCard title="Browse by job role" right="What jobs ask for, and what’s on your résumé" id="by-role">
               <RoleRows rows={roles} onGo={go} signedIn={signedIn} roleHref={(r) => `${base}/${encodeURIComponent(r.slug)}`} surveyHref={() => `${base}/your-map`}/>
               <p className="pl-gz-foot">The counts come from this week’s job postings; the % is how much of what a role asks for is on your résumé.</p>
             </GzCard>
+            ) : browse === "stage" ? (
             <GzCard title="Browse by stage" right="From first steps to expert" id="by-stage">
-              <StageBands stages={stageCounts(entries)} onPick={(s) => { set("stage", s.id); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}/>
+              <StageBands stages={stageCounts(entries)} onPick={(s) => set("stage", s.id)}/>
             </GzCard>
+            ) : (
             <GzCard title="Browse by interview" split id="by-interview">
-              <InterviewRows rows={interviewRows(entries, d.questions?.questions, entries.filter((e) => e.pattern))} onPick={(r) => { set("iv", r.id); document.getElementById("az")?.scrollIntoView({ behavior: "smooth" }); }}
+              <InterviewRows rows={interviewRows(entries, d.questions?.questions, entries.filter((e) => e.pattern))} onPick={(r) => set("iv", r.id)}
                 empty={signedIn ? "Log an interview round in Interview → Debrief and the terms it asked about show here." : "Sign in to see the terms from interview rounds you log in Interview."}/>
             </GzCard>
+            )}
           </div>
           <IndexRail>
             {/* ⛔ owner 12-02 (practice is not a part of Atlas): no Due-for-review rail — it is the Playground's Due again */}

@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";   // ⭐ owner 12-02: the tab selector lives in the top bar
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../lib/api.js";
 import { companyRows, matchCompany } from "../../../shared/companyIdentity.js";
@@ -31,7 +32,6 @@ import {
   trackerRows, trackerView, filterCounts, homeSummary, sortRows, stageActions, readyToSend, sendAllConfirmText, TRACKER_PERIODS,
 } from "../lib/trackerRows.js";
 import { DatabasePanel } from "./DatabasePanel.jsx";
-import LiveCheck from "../components/LiveCheck.jsx";   // A186-CAPTCHA (1)
 import { ImportPanel } from "../components/ApplicationHistory.jsx";
 import { saveText, csvName, downloadExcel } from "../lib/tableExport.js";
 import { historyToCsv } from "../../../shared/applicationCsv.js";
@@ -642,6 +642,9 @@ export function AutoApplyPanel({ user = null } = {}) {
   const [bulkMsg, setBulkMsg] = useState("");
   const slots = applySlots;
   const [bannerGone, setBannerGone] = useState(false);
+  // ⭐ owner 12-02: Home's tab selector sits in the top bar's slot (App's LedgerAreaNav); with no slot (the phone) it stays here
+  const [homeTabsSlot, setHomeTabsSlot] = useState(null);
+  useEffect(() => { setHomeTabsSlot(document.querySelector('[data-area-slot="home-tabs"]')); }, []);
   const heldRerunnableFrom = (ns) => (ns || []).filter(n => n && n.kind === "held" && n.jobId != null && !n.ref?.postingGone)
     .map(n => ({ jobId: n.jobId, company: n.company, title: n.title, runJobId: (n.ref?.primary?.row || n.ref)?.id }));
   // ⭐ 46f · A181 (5c) "Re-run selected": the bulk acts on the ones ticked in its own list (Choose which), all by default.
@@ -913,13 +916,9 @@ export function AutoApplyPanel({ user = null } = {}) {
         ];
       }
       case "gated": {
-        // ⭐ A186-CAPTCHA (1b): a held CHECK (not a sign-in) — Solve it here re-runs it from what was made and shows the
-        // check live (components/LiveCheck.jsx starts it; one way to start a re-run). No deadline.
-        if (solvableHere(r)) return [
-          { id: "solve", label: "Solve it here", kind: "primary",
-            title: "Opens the form again with your saved answers and the same résumé, presses Submit, and shows you the check — no new draft is used.",
-            onClick: () => window.dispatchEvent(new CustomEvent("draft:solve-check", { detail: { runJobId: r.id } })) },
-          ...yourself(r)];
+        // ⛔ owner 12-02 ("we dont stream and solve anymore"): a held CHECK is the person's to finish on the employer's site —
+        // no in-draft solving; the row offers opening it and applying yourself.
+        if (solvableHere(r)) { const [first, ...more] = yourself(r); return first ? [{ ...first, kind: "primary" }, ...more] : []; }
         const portal = portalFor(node);
         if (needsEmployerPortal(r) && !portal && r.applyUrl && !r.postingGone) {
           const [portalAction] = yourself(r);
@@ -1497,14 +1496,7 @@ export function AutoApplyPanel({ user = null } = {}) {
             )}
           </>);
         })()}
-        {/* ⭐ A181 (5c): once after an update — the drafts held before it, offered a free re-run with the fixes. */}
-        {applySlots?.heldBeforeUpdate > 0 && heldRerunnableFrom(nodes).length > 0 && !bannerGone && (
-          <p className="dh-fold__quiet" data-held-before-update="">
-            {applySlots.heldBeforeUpdate} draft{applySlots.heldBeforeUpdate === 1 ? " was" : "s were"} stopped before draft's latest update — try {applySlots.heldBeforeUpdate === 1 ? "it" : "them"} again with the fixes (free).{" "}
-            <button type="button" className="dht-step__link" onClick={() => { rerunHeld(heldRerunnableFrom(nodes)); setBannerGone(true); }}>Try again</button>{" · "}
-            <button type="button" className="dht-step__link" onClick={() => setBannerGone(true)}>Not now</button>
-          </p>
-        )}
+        {/* ⛔ owner 12-02: no "held before the update" re-run line (the row's own Re-run stays) */}
         {/* ⭐ A181 (5d): the limit, where it bites. */}
         {slotLine && <p className="dh-fold__quiet" data-draft-slots-line="">{slotLine}</p>}
         {bulkMsg && <p className="dh-fold__quiet" role="status" data-bulk-msg="">{bulkMsg}</p>}
@@ -1656,7 +1648,7 @@ export function AutoApplyPanel({ user = null } = {}) {
     else if (window.confirm(`Cancel ${list.length} waiting draft${list.length === 1 ? "" : "s"}? They stay in Cleared for 7 days.`)) clearRunJobs({ runJobIds: list.map(h => h.runJobId).filter(Boolean) });
   };
   const lgSorts = [["status:asc", "Sort · status"], ["when:desc", "Sort · newest"], ["when:asc", "Sort · oldest"], ["position:asc", "Sort · company"], ["resume:desc", "Sort · résumé"], ["answers:desc", "Sort · answers"]];
-  const lgHeldAll = heldRerunnableFrom(nodes);
+  const lgHeldAll = heldRerunnableFrom(nodes);   // eslint-disable-line no-unused-vars
   // ⭐ owner 12-02 · HOME, FLIPPED: the key line on top; the tabs (the stat box — each cell a tab) with the search and Run (65 %)
   // beside the apply worker (35 %, folds open into its controls and the timeline); the applications under them. Gone: the page's
   // heading and header, the Needs-you section (its answers box now opens inside each row), the live-check stream and its solve
@@ -1707,20 +1699,15 @@ export function AutoApplyPanel({ user = null } = {}) {
         {/* ⛔ 47s fix: the Home flip (a7a85e33) dropped these two with the old header — the owner's rule was "utility unchanged".
             ⭐ A186-CAPTCHA (1): a run waiting on a visible check — solve it here, live; ⭐ D146: a broken connection is one
             banner line with its fix */}
-        <LiveCheck />
+        {/* ⛔ owner 12-02 ("all of them are to be removed, especially the captcha ones since we dont stream and solve anymore"):
+            no live-check panel, no identity-check rows, no "held by a problem we've fixed" banner on Home */}
         {brokenConnections.map(c => (
           <div key={c.key} className="dh-banner" data-connection-banner={c.key} data-connection={c.key} role="status">
             <b>{c.title}</b>{c.sub && <span>{c.sub}</span>}
             <button type="button" className="dh-btn" onClick={() => fixConnection(c)}>{c.fixLabel || "Fix it"}</button>
           </div>
         ))}
-        {/* ⛔ 47s fix: the register's re-run banner, dropped with the old register (lgRegister) by the Home flip */}
-        {applySlots?.heldBeforeUpdate > 0 && lgHeldAll.length > 0 && !bannerGone ? (
-          <LedgerBanner action={<button type="button" className="pl-btn pl-btn--ink" onClick={() => { rerunHeld(lgHeldAll); setBannerGone(true); }}>Re-run all {lgHeldAll.length}</button>}>
-            <b>{applySlots.heldBeforeUpdate} draft{applySlots.heldBeforeUpdate === 1 ? " was" : "s were"} held by a problem we’ve fixed.</b> Re-run {applySlots.heldBeforeUpdate === 1 ? "it" : "them"} with the fix, free.{" "}
-            <button type="button" className="pl-q-link pl-lg-notnow" onClick={() => setBannerGone(true)}>Not now</button></LedgerBanner>
-        ) : null}
-        <LedgerTabs label="Show" cells={lgTabCells}/>
+        {homeTabsSlot ? createPortal(<LedgerTabs label="Show" cells={lgTabCells}/>, homeTabsSlot) : <LedgerTabs label="Show" cells={lgTabCells}/>}
         <div className="pl-lg-tools" data-home-tools="">
           {/* ⭐ owner 12-02 ("shrink the sort and search with symbols so that the tab menu above and the utility options below fit in
               the same width"): search and sort are symbols (the search opens into its field), then When and the date; ⚙ last */}

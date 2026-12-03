@@ -27,7 +27,7 @@ circle and the navigator's extras were never unreachable, which is the thing D17
 | `/atlas/learn` | Learn: four views (below) | **Retired** → the course in the Library, circle view, same piece | ✅ → `/atlas/library/silicon-to-software?view=circle` (45j) |
 | `/atlas/learn#step-<id>` | a piece, opened in the circle | → the course's circle view with that piece selected | ✅ the hash carried (45j) |
 | `/atlas/how-it-works` | How it works (A154, 45o — the D172 sketch: each idea as one flow) | new — Grow | — |
-| `/atlas/todays-question` | Today's question (not built, D154) | stays — Grow | — |
+| `/atlas/todays-question` (`todays-question` alias) | Today's question (D154) | **Removed in 47t** (owner 12-02, D209 (b): "remove all prove it and today's questions") | ✅ → Your map (the address stays reserved) |
 | `/atlas/the-audit` | the audit (D150) | stays — Grow | — |
 | `/atlas/roles-and-skills` | roles and skills + search | stays — Explore | — |
 | `/atlas/<node slug>` | a skill / role page — one card (D172 (1)) | stays | — |

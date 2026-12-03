@@ -127,7 +127,7 @@ button.appnav-item { border: 0; background: transparent; font-family: inherit; }
 /* ⭐ owner 12-02 ("the dock position on the left its leaving a leather bg behind it, blend everything everywhere"): a plate page's
    shell takes the page's own ground (the plate's --pl-paper is var(--c-canvas) in the app's themes), so the dock's gutter — left,
    right or the top band — is the page, not the leather substrate showing through. Classic glass pages keep the leather. */
-[data-app-shell]:has(.plate) { background: var(--c-canvas); }
+[data-app-shell] { background: var(--c-canvas); }   /* ⭐ owner 12-02 (later): "for the bg to be uniform was for the whole site not just atlas" — every page, not only plate ones */
 :root[data-dock-place="side"][data-dock-side="right"] [data-app-shell] { padding-left: 0; padding-right: 78px; }
 :root[data-dock-place="phone"] [data-app-shell] { padding-bottom: calc(74px + env(safe-area-inset-bottom, 0px)); }
 /* the area nav across the top of the content column (App mounts ShellAreaNav first in the shell) */

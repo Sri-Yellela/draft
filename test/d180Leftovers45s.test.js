@@ -56,7 +56,7 @@ test("Unread digest: OFF by default; once a day after the hour; counts only — 
   assert.equal(dueDigests(db, box, AT + DAY).length, 1, "the next day again, while unread");
   setSetting(db, "network_enabled", false);
   assert.deepEqual(dueDigests(db, box, AT + DAY), [], "network off → nothing");
-  assert.match(read("routes/notify.js"), /filter\(\(\[, e\]\) => !e\.network \|\| networkEnabled\(db\)\)/, "not even listed while off");
+  assert.match(read("routes/notify.js"), /filter\(\(\[, e\]\) => !e\.retired && \(!e\.network \|\| networkEnabled\(db\)\)\)/   /* ⛔ D209 (b) (47t, changed on purpose): a retired event is not listed */, "not even listed while off");
   assert.match(read("server.js"), /NETWORK_DIGEST !== "off"[\s\S]{0,120}runUnreadDigests\(db, SECRET_BOX/);
 });
 

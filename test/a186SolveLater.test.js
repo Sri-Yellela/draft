@@ -195,24 +195,21 @@ test("a186HeldRowOffersSolveItHere: the held row says what happened, offers Solv
   const nodes = buildNodes({ gatedJobs: [{ id: 41, jobId: "gh::x", company: "Acme", title: "Engineer", reasonCode: "captcha_required", fill: { filled: 2, discovered: 2 }, createdAt: 1 },
     { id: 42, jobId: "gh::y", company: "Beta", title: "Engineer", reasonCode: "login_required", createdAt: 1 }] });
   const chk = nodes.find(n => n.jobId === "gh::x"), login = nodes.find(n => n.jobId === "gh::y");
-  assert.match(chk.say, /quick check.*Solve it here/);
+  assert.match(chk.say, /CAPTCHA\. Open it and finish it yourself/);   // ⛔ owner 12-02 (47t, changed on purpose)
   assert.doesNotMatch(chk.say, /signed in|minute|deadline/i);
   assert.match(login.say, /signed in/);
-  // the panel's held row: Solve it here for a check, one way to start it (LiveCheck owns the POST)
+  // ⛔ owner 12-02 (47t, changed on purpose: "we dont stream and solve anymore"): the held row for a check offers opening it and
+  // applying yourself — no Solve it here, no live view (components/LiveCheck.jsx is deleted)
   const panel = read("client/src/panels/AutoApplyPanel.jsx");
   const gated = panel.slice(at(panel, 'case "gated": {'), at(panel, 'case "inflight":'));
-  assert.match(gated, /solvableHere\(r\)[\s\S]*label: "Solve it here", kind: "primary"[\s\S]*draft:solve-check/);
+  assert.match(gated, /if \(solvableHere\(r\)\) \{ const \[first, \.\.\.more\] = yourself\(r\); return first \? \[\{ \.\.\.first, kind: "primary" \}, \.\.\.more\] : \[\]; \}/);
+  assert.doesNotMatch(gated, /draft:solve-check|Solve it here/);
+  assert.ok(!fs.existsSync("client/src/components/LiveCheck.jsx"), "the live-check panel is gone");
   assert.equal(solvableHere({ status: "held_gate", reasonCode: "captcha_required" }), true);
   assert.equal(solvableHere({ status: "held_gate", reasonCode: "login_required" }), false);
   assert.equal(solvableHere({ status: "held_review", reasonCode: "captcha_required" }), false, "a sign-in-style hold is not this");
   assert.equal(solvableHere({ status: "held_gate", reasonCode: "captcha_required", fill: null }), false, "a check BEFORE the form (no answers made) is not re-run");
   assert.equal(solvableHere({ status: "held_gate", reasonCode: "captcha_required", fill: { filled: 3, discovered: 3 } }), true);
-  const live = read("client/src/components/LiveCheck.jsx");
-  assert.match(live, /addEventListener\("draft:solve-check"/);
-  assert.match(live, /\/api\/apply\/run-jobs\/\$\{encodeURIComponent\(runJobId\)\}\/solve-check/);
-  assert.match(live, /\/api\/apply\/solve-checks/, "the batch queue");
-  assert.match(live, /get\("check"\)/, "the nudge's link points at its row");
-  assert.doesNotMatch(live.slice(at(live, "export default function LiveCheck")), /expires in|hurry|before it's gone/i, "no deadline on a held check");
   // the nudge: push / email "An application needs a quick check", linking the held row
   assert.equal(eventText("quick_check").body, "An application needs a quick check.");
   assert.deepEqual(NOTIFY_EVENTS.quick_check.defaults, { push: true, email: true });
@@ -331,9 +328,7 @@ test("a186RerunToCheckUnder30s: real Chrome — click Solve it here → the live
 
 // 46j: the combined suite's boardSecondLoadParity found LiveCheck holding a second EventSource open (the app may own one).
 test("a186LiveViewPollsFrames: the viewer polls /frame (no EventSource); the route answers the owner's newest frame, 204 when nothing newer, 404 once gone", async () => {
-  const live = read("client/src/components/LiveCheck.jsx");
-  assert.doesNotMatch(live.replace(/^\s*\/\/.*$/gm, ""), /new\s+EventSource\s*\(/);
-  assert.match(live, /\/frame\?after=\$\{after\}/);
+  // ⛔ owner 12-02 (47t): the client viewer (LiveCheck) is deleted; the route's own rules stay pinned
   const src = read("routes/apply.js");
   const route = src.slice(at(src, 'app.get("/api/apply/live/:runJobId/frame", requireAuth'), at(src, 'app.post("/api/apply/live/:runJobId/input"'));
   assert.match(route, /liveSessionFor\(req\.params\.runJobId, req\.user\.id\)/, "owner only");

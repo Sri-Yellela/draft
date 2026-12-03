@@ -19,6 +19,8 @@ import { NOTIFY_EVENTS } from "../services/notify.js";
 
 const ROOT = path.resolve(".");
 const read = (p) => fs.readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+/** A carve's anchor — throws when it is missing (sourceAnchorGuard: a bare indexOf reads -1 as "from the end"). */
+const at = (src, anchor, from = 0) => { const i = src.indexOf(anchor, from); if (i < 0) throw new Error(`anchor not found: ${anchor}`); return i; };
 const doc = JSON.parse(read("content/learn/silicon-to-software.json"));
 const course = courseOf(doc, { sources: [] });
 const vol = volumeOf(course, {});
@@ -58,8 +60,8 @@ const atlasCourses = [{ id: "data-structures-and-algorithms", title: "Data struc
 
 test("d209GazetteerOwnBarItem · the bar is Your map · Library ▾ · Gazetteer ▾ — no VOL. I pill, no Courses, the Gazetteer its own item", () => {
   const nav = read("client/src/pages/atlas/AtlasVolume.jsx");
-  const body = nav.slice(nav.indexOf("export function useAtlasAreaNav("), nav.indexOf("// ── /atlas/region/<n>"));
-  const ids = [...body.slice(body.indexOf("const views = ["), body.indexOf("const folded")).matchAll(/\{ id: "([a-z-]+)", label: "([^"]+)"/g)].map((m) => [m[1], m[2]]);
+  const body = nav.slice(at(nav, "export function useAtlasAreaNav("), at(nav, "// ── /atlas/region/<n>"));
+  const ids = [...body.slice(at(body, "const views = ["), at(body, "const folded")).matchAll(/\{ id: "([a-z-]+)", label: "([^"]+)"/g)].map((m) => [m[1], m[2]]);
   assert.deepEqual(ids, [["map", "Your map"], ["library", "Library"], ["gazetteer", "Gazetteer"]]);
   assert.match(body, /id: "library"[\s\S]*?drop: <LibraryMenu/, "Library drops its menu of collections");
   assert.match(body, /id: "gazetteer"[\s\S]*?drop: <BarPanel/, "the Gazetteer drops its own panel (not a Library section)");
@@ -119,8 +121,8 @@ test("d209CoursesGroupBy · provider · domain · level · format — Atlas firs
 
 test("d209HoverOpensClickNavigates · a view with a drop opens on hover / focus; its link keeps its href and navigates on click", async () => {
   const shell = read("client/src/plate/Shell.jsx");
-  assert.match(shell, /onPointerEnter=\{\(\) => setOpen\(`view:\$\{v\.id\}`\)\}/, "hover opens the drop");
-  assert.match(shell, /onFocus=\{!phone && v\.drop \? \(\) => setOpen\(`view:\$\{v\.id\}`\)/, "focus opens the drop (keyboard)");
+  assert.match(shell, /onPointerEnter=\{\(\) => \{ setOpen\(`view:\$\{v\.id\}`\); v\.prefetch\?\.start\(\); \}\}/, "hover opens the drop (and prefetches its page, D208 L1)");
+  assert.match(shell, /onFocus=\{!phone && v\.drop \? \(\) => \{ setOpen\(`view:\$\{v\.id\}`\);/, "focus opens the drop (keyboard)");
   assert.match(shell, /onClick=\{\(e\) => go\(e, v\)\}/, "a click goes to the view's page (not a toggle)");
   const { render, AreaNav, React } = await load();
   const html = render(AreaNav, { area: "Atlas", views: [
@@ -155,7 +157,9 @@ test("D209 · the Library's dropdown lists its own collections, each with a pane
   assert.equal(subjects.panel.cards[0].href, base, "VOL. I opens Atlas home");
   const html = render(LibraryMenu, { sections });
   assert.match(html, /data-library-menu=""/);
-  assert.match(html, /class="pl-at-vols"[^>]*data-library-panel="notes"/, "the first collection's panel shows beside the menu");
+  assert.match(html, /class="pl-at-vols pl-at-vols--bar"[^>]*data-library-panel="notes"/, "the first collection's panel shows beside the menu");
+  assert.ok(!/aria-current="true"[^>]*class="pl-at-vols__vol"|class="pl-at-vols__vol"[^>]*aria-current="true"/.test(html), "owner 12-02: no card lit by default — clay marks the hovered one");
+  assert.ok(!sections.find((s) => s.id === "notes").panel.cards.length, "owner 12-02: no card repeating the collection's name");
   const gz = render(BarPanel, gazetteerPanel({ base, vol }));
   assert.match(gz, /data-bar-panel="gazetteer"/);
   assert.equal((gz.match(/class="pl-at-vols__row"/g) || []).length, 8);

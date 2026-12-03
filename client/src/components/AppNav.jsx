@@ -107,7 +107,7 @@ export function useShellPhone() {
   }, []);
   return phone;
 }
-export function ShellAreaNav({ area, views = [], current, onGo, pill, more = [], chip, placeholder = "Search people, companies, jobs", homeHref = "/app/jobs", onHome }) {
+export function ShellAreaNav({ area, views = [], current, onGo, pill, more = [], chip, placeholder = "Search people, companies, jobs", homeHref = "/app/jobs", onHome, slot = null }) {
   const phone = useShellPhone();
   const go = (id, href) => { onGo?.(id, href); };
   const home = { id: "home", href: homeHref, label: "draft — the market" };
@@ -119,7 +119,7 @@ export function ShellAreaNav({ area, views = [], current, onGo, pill, more = [],
       {/* ⭐ 47j (A245, D200 Rule 1): the phone's top bar draws no More, so a More item marked `phone` joins the view
           scroller there (the market's Import a job was unreachable at 390) */}
       <AreaNav area={area} views={phone ? [...views, ...more.filter((m) => m.phone)] : views} current={current} onGo={(id, href) => (id === "home" ? onHome?.() : go(id, href))} pill={pill} more={more}
-        chip={phone ? null : chip} search={search} phone={phone} home={home} />
+        chip={phone ? null : chip} search={search} phone={phone} home={home} slot={phone ? null : slot} />
     </PlateRoot>
   );
 }

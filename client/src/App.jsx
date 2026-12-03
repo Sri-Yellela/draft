@@ -9,12 +9,50 @@ import { useTheme }              from "./styles/theme.jsx";
 import { useInactivityLogout }   from "./hooks/useInactivityLogout.js";
 import { useSyncEvents }         from "./hooks/useSyncEvents.js";
 import AuthScreen                from "./components/AuthScreen.jsx";
-import AdminLayout               from "./components/AdminLayout.jsx";
-import AdminLoginPage, { AdminSetPasswordPage } from "./pages/AdminLoginPage.jsx";
-import DBInspector               from "./pages/admin/DBInspector.jsx";
 // ⭐ D196 F4: the plate system's gallery (/dev/plate, Admin only) — its own chunk, so the plate library adds nothing to the
 // app's first load (R3) until a plate page ships.
 const PlateGallery = lazy(() => import("./pages/dev/PlateGallery.jsx"));
+// ⭐ D208 (47t, the owner's measurement 12-02: the first load was ONE 867 KB gzipped script) · ROUTE-LEVEL CHUNKS: every area that
+// is not the market or Home loads when it is opened — admin, Atlas, the Playground, Profile, Setting out, a company, Network,
+// the audit, the tools and every public page. Each area keeps its AreaErrorBoundary (47k: a missing chunk never blanks the
+// shell); one Suspense around the tab panels and one around the routes draw the plate skeleton while a chunk arrives.
+const AdminLayout = lazy(() => import("./components/AdminLayout.jsx"));
+const DBInspector = lazy(() => import("./pages/admin/DBInspector.jsx"));
+const ProfilePage = lazy(() => import("./pages/profile/ProfilePage.jsx"));
+const SettingOutPage = lazy(() => import("./pages/settingout/SettingOutPage.jsx"));
+const PlaygroundPage = lazy(() => import("./pages/playground/PlaygroundPage.jsx"));
+const CompanyPage = lazy(() => import("./pages/companies/CompanyPage.jsx"));
+const NetworkPage = lazy(() => import("./pages/network/NetworkPage.jsx"));
+const FeedPage = lazy(() => import("./pages/network/FeedPage.jsx"));
+const MessagesPage = lazy(() => import("./pages/network/MessagesPage.jsx"));
+const PublicBoardPage = lazy(() => import("./pages/jobs/PublicBoardPage.jsx"));
+const AuditPage = lazy(() => import("./pages/audit/AuditPage.jsx"));
+const LandingPage = lazy(() => import("./pages/LandingPage.jsx"));
+const BlogPage = lazy(() => import("./pages/BlogPage.jsx"));
+const AtlasPage = lazy(() => import("./pages/atlas/AtlasPage.jsx"));
+const SurveyPublicPage = lazy(() => import("./pages/SurveyPublicPage.jsx"));
+const JobWorkspacePanel = lazy(() => import("./panels/JobWorkspacePanel.jsx").then((m) => ({ default: m.JobWorkspacePanel })));
+const AutoApplyPanel = lazy(() => import("./panels/AutoApplyPanel.jsx").then((m) => ({ default: m.AutoApplyPanel })));
+const JobProfilesPanel = lazy(() => import("./panels/JobProfilesPanel.jsx").then((m) => ({ default: m.JobProfilesPanel })));
+const RecruiterPanel = lazy(() => import("./panels/RecruiterPanel.jsx").then((m) => ({ default: m.RecruiterPanel })));
+const ATSToolPage = lazy(() => import("./pages/tools/ATSToolPage.jsx").then((m) => ({ default: m.ATSToolPage })));
+const GenerateToolPage = lazy(() => import("./pages/tools/GenerateToolPage.jsx").then((m) => ({ default: m.GenerateToolPage })));
+const ApplyToolPage = lazy(() => import("./pages/tools/ApplyToolPage.jsx").then((m) => ({ default: m.ApplyToolPage })));
+const HonestyToolPage = lazy(() => import("./pages/tools/HonestyToolPage.jsx").then((m) => ({ default: m.HonestyToolPage })));
+const FeaturesPage = lazy(() => import("./pages/marketing/FeaturesPage.jsx").then((m) => ({ default: m.FeaturesPage })));
+const HowItWorksPage = lazy(() => import("./pages/marketing/HowItWorksPage.jsx").then((m) => ({ default: m.HowItWorksPage })));
+const ExtensionPage = lazy(() => import("./pages/marketing/ExtensionPage.jsx").then((m) => ({ default: m.ExtensionPage })));
+const PricingPage = lazy(() => import("./pages/marketing/PricingPage.jsx").then((m) => ({ default: m.PricingPage })));
+const AboutPage = lazy(() => import("./pages/marketing/AboutPage.jsx").then((m) => ({ default: m.AboutPage })));
+const ContactPage = lazy(() => import("./pages/marketing/ContactPage.jsx").then((m) => ({ default: m.ContactPage })));
+const FAQPage = lazy(() => import("./pages/marketing/FAQPage.jsx").then((m) => ({ default: m.FAQPage })));
+const PrivacyPage = lazy(() => import("./pages/marketing/PrivacyPage.jsx").then((m) => ({ default: m.PrivacyPage })));
+const TermsPage = lazy(() => import("./pages/marketing/TermsPage.jsx").then((m) => ({ default: m.TermsPage })));
+const ConnectorDocsPage = lazy(() => import("./pages/marketing/ConnectorDocsPage.jsx").then((m) => ({ default: m.ConnectorDocsPage })));
+const AdminLoginPage = lazy(() => import("./pages/AdminLoginPage.jsx"));
+const AdminSetPasswordPage = lazy(() => import("./pages/AdminLoginPage.jsx").then((m) => ({ default: m.AdminSetPasswordPage })));
+/** A chunk's wait: the plate skeleton at a page's height (hatched blocks — never a spinner, nothing shifts when it lands). */
+function AreaSkeleton() { return <PlateRoot style={{ padding: 24 }}><Skeleton label="Loading" height={520} radius="plate" lines={4}/></PlateRoot>; }
 import TopBar                     from "./components/TopBar.jsx";
 import { ShellAreaNav }           from "./components/AppNav.jsx";   // ⭐ D197 #1: the area nav across the content column
 import AppShell                  from "./components/AppShell.jsx";
@@ -22,27 +60,14 @@ import { useChromeHeight }       from "./hooks/useChromeHeight.js";
 import { AppScrollProvider } from "./contexts/AppScrollContext.jsx";
 import { JobBoardProvider, useJobBoard } from "./contexts/JobBoardContext.jsx";
 import { AutoApplyProvider, useAutoApply } from "./contexts/AutoApplyContext.jsx";
-import { AutoApplyPanel }        from "./panels/AutoApplyPanel.jsx";
-import { JobWorkspacePanel }     from "./panels/JobWorkspacePanel.jsx";
 import { ExtensionFirstRunPrompt } from "./components/ExtensionPrompt.jsx";
-import { JobProfilesPanel }      from "./panels/JobProfilesPanel.jsx";
 // ⭐ D167 · Profile and Interview, each with its own navigation (pages/profile, pages/interview). Profile mounts the old
 // settings pages (Profile, Saved answers, Integrations, Account, Customise) as its panels, so App no longer does.
-import ProfilePage               from "./pages/profile/ProfilePage.jsx";
-import SettingOutPage            from "./pages/settingout/SettingOutPage.jsx";   // ⭐ 47m: D197 #15 Setting out
 import { profilePanelFor, profilePath, LEGACY_PROFILE_ROUTES, PASSPORT_VIEWS, passportMore } from "./pages/profile/profilePanels.js";
-import PlaygroundPage from "./pages/playground/PlaygroundPage.jsx";   // ⭐ 47q cdx-03d: the Playground, its own module (owner 11-28)
 import { PLAYGROUND_VIEWS, playgroundRouteOf, viewOf as playgroundViewOf } from "./pages/playground/playgroundModel.js";
 import ProvingGround, { useInterviewAreaNav } from "./pages/interview/ProvingGround.jsx";   // ⭐ D197 Wave 2 #13 (47m): Interview as the Proving ground
-import CompanyPage               from "./pages/companies/CompanyPage.jsx";   // D179 P4b
-import NetworkPage               from "./pages/network/NetworkPage.jsx";      // D180 P1 (45o): behind the network switch
-import FeedPage                  from "./pages/network/FeedPage.jsx";         // 46f: the feed's own page
-import MessagesPage              from "./pages/network/MessagesPage.jsx";     // 46f: messages' own page
-import PublicBoardPage           from "./pages/jobs/PublicBoardPage.jsx";    // D179 P3
-import AuditPage                 from "./pages/audit/AuditPage.jsx";         // D150 T05–T08
 import { interviewPanelFor, interviewPath } from "./pages/interview/interviewModel.js";
 import { routeCommitted, transitionTo } from "./lib/viewTransitions.js";
-import { RecruiterPanel }        from "./panels/RecruiterPanel.jsx";
 import { JobsConsole }            from "./consoles/PlanConsoles.jsx";
 import { ALL_FILTERS_ID } from "./components/BoardHeadline.jsx";   // A146: the All filters word (47j R2: the classic sentence header is deleted)
 import PlateBearing from "./plate/PlateBearing.jsx";   // ⭐ D196 P1: the bearing as a cartouche (off until the owner's ok)
@@ -50,6 +75,7 @@ import { terrainFromFacets, MarketFinderPanel } from "./plate/MarketFinderMap.js
 import MarketOpenings from "./plate/MarketOpenings.jsx";   // ⭐ D196 P1: Deck · Terrain · Index + the field card
 import MarketPager from "./plate/MarketPager.jsx";   // ⭐ D199 C3: pages, not endless scroll
 import PlateRoot from "./plate/PlateRoot.jsx";
+import { Skeleton } from "./plate/PlateState.jsx";   // ⭐ D208: the chunks' wait
 import AreaErrorBoundary from "./plate/AreaErrorBoundary.jsx";   // ⭐ 47k: one area failing (a render throw, a missing chunk) never blanks the shell
 import OpeningSheet, { OPENING_ROUTE } from "./plate/OpeningSheet.jsx";   // ⭐ D199 C7: /app/jobs/<id>, the opening sheet over the market
 import { LegHeader } from "./plate/Plates.jsx";
@@ -57,38 +83,20 @@ import WordPanel                 from "./components/WordPanel.jsx";
 import SortPanel                 from "./components/SortPanel.jsx";
 import { BoardSearch, ImportJobBox } from "./components/BoardBar.jsx";
 import { nextBoardPanel, sortRows, isSortChosen, DEFAULT_SORT, BOARD_PANEL, viewCounts, sentenceParts } from "./lib/filterSentenceModel.js";
-import { ATSToolPage }           from "./pages/tools/ATSToolPage.jsx";
-import { GenerateToolPage }      from "./pages/tools/GenerateToolPage.jsx";
-import { ApplyToolPage }         from "./pages/tools/ApplyToolPage.jsx";
-import { HonestyToolPage }       from "./pages/tools/HonestyToolPage.jsx";
 
-import LandingPage    from "./pages/LandingPage.jsx";
 import { PublicAuthProvider, PublicPage } from "./components/PublicChrome.jsx";   // 47m: the plate public nav + footer (NavBar is deleted)
-import BlogPage       from "./pages/BlogPage.jsx";
 import NotFoundPage   from "./pages/NotFoundPage.jsx";
 import { isReserved as isReservedPath } from "../../shared/companyPaths.js";   // A157 (45q)
 import { clearAskDraftSession } from "./lib/assistantBridge.js";   // D190: sign-out clears Ask draft's conversation
 import { MonetisationProvider, useMonetisationEnabled } from "./lib/monetisation.jsx";
 
 // Marketing pages (lazy-loaded is fine but direct imports work too)
-import { FeaturesPage }    from "./pages/marketing/FeaturesPage.jsx";
-import { HowItWorksPage }  from "./pages/marketing/HowItWorksPage.jsx";
-import { ExtensionPage }   from "./pages/marketing/ExtensionPage.jsx";
-import { PricingPage }     from "./pages/marketing/PricingPage.jsx";
-import { AboutPage }       from "./pages/marketing/AboutPage.jsx";
-import { ContactPage }     from "./pages/marketing/ContactPage.jsx";
-import { FAQPage }         from "./pages/marketing/FAQPage.jsx";
-import { PrivacyPage }     from "./pages/marketing/PrivacyPage.jsx";
-import { TermsPage }       from "./pages/marketing/TermsPage.jsx";
-import { ConnectorDocsPage } from "./pages/marketing/ConnectorDocsPage.jsx";
 // ⭐ D105 P4: the Atlas — public at /atlas, and inside the app at /app/atlas under the top bar's Atlas tab.
-import AtlasPage       from "./pages/atlas/AtlasPage.jsx";
 import { useAtlasAreaNav } from "./pages/atlas/AtlasVolume.jsx";   // ⭐ D197 #5 (47h): Atlas's area nav
 import { Toaster }         from "./components/ui/toaster.jsx";
 import ResumeEditorHost     from "./components/ResumeEditorHost.jsx";
 import { REOPEN_KEY } from "./lib/resumeEditor.js";
 import { BOARD_SEARCH_EVENT, takePendingBoardSearch } from "./lib/boardSearch.js";
-import SurveyPublicPage from "./pages/SurveyPublicPage.jsx";
 import { oauthNext }       from "./lib/oauthNext.js";
 import { loginHref, currentReturnPath, returnToFromSearch } from "./lib/signInReturn.js";
 import { ts } from "./themes/shapes.js";   // A116 (46g): inline sizes follow Settings → Text size
@@ -367,8 +375,9 @@ const LEDGER_AREA_VIEWS = [
 const ledgerCell = (cell) => document.querySelector(`[data-ledger-count="${cell}"] button`);
 // ⛔ owner 12-02 ("the top bar … Needs you · In progress · Sent · Replies, this is the one i wanted gone and their symbols and function
 // transferred over inside the statbox"): Home's area nav draws no views now — the stat box's cells carry their icons and filter.
+// ⭐ owner 12-02 ("make the tab selector in home part of the top bar"): the bar holds a slot Home's tab selector is portalled into.
 function LedgerAreaNav({ onHome }) {
-  return <ShellAreaNav area="Home" onHome={onHome} />;
+  return <ShellAreaNav area="Home" onHome={onHome} slot="home-tabs" />;
 }
 // eslint-disable-next-line no-unused-vars
 function LedgerAreaNavViews({ onHome }) {
@@ -935,6 +944,7 @@ function AppDashboard({ authUser, setAuthUser }) {
           {/* D149: the deck (like Full House) starts right under the mark — its card sits at the sketch's 90 px. */}
           {/* D149 (11-03): Draft House too — its own top padding puts its title at tracker-options.html's 84 px. */}
           <main style={{ flex:1, paddingTop: activeTab === "console" || activeTab === "today" || activeTab === "auto-apply" ? 0 : 24 }}>
+            <Suspense fallback={<AreaSkeleton/>}>
             {/* ⭐ D152 (1) · HOME — one grid, laid out by CSS (FullHouse.css .home): the deck's column is sticky in its
                 own track and the board's column takes the rest; on a phone one column, the deck first. No page titles. */}
             {/* ⭐ D196 P1: the deck and the board under the market's binder tabs. FIX-1 (owner 11-24): ONE plate root under
@@ -963,6 +973,7 @@ function AppDashboard({ authUser, setAuthUser }) {
             {activeTab === "network" && <AreaErrorBoundary area="network" {...areaGuard}><NetworkPage/></AreaErrorBoundary>}
             {activeTab === "feed" && <AreaErrorBoundary area="feed" {...areaGuard}><FeedPage/></AreaErrorBoundary>}
             {activeTab === "messages" && <AreaErrorBoundary area="messages" {...areaGuard}><MessagesPage/></AreaErrorBoundary>}
+            </Suspense>
           </main>
 
           {/* JobDetailPanel moved into JobsPanel, which is where the PDF and ATS panels live and
@@ -1071,6 +1082,13 @@ function LegacyToolRedirect({ to }) {
   return <Navigate to={`${to}${search}`} replace/>;
 }
 
+// ⭐ D208 (47t): the route-level chunks (admin, the public pages, the tools, Atlas's public face) sit inside ONE page boundary —
+// a missing chunk or a render throw draws the plate's drawer, never a blank tab; moving to another path clears it.
+function RoutesBoundary({ children }) {
+  const { pathname } = useLocation();
+  return <AreaErrorBoundary area="page" resetKey={pathname}>{children}</AreaErrorBoundary>;
+}
+
 function AppRouter() {
   const { theme } = useTheme();
   const [authUser,    setAuthUser]    = useState(null);
@@ -1165,6 +1183,8 @@ function AppRouter() {
      <PublicAuthProvider value={publicAuth}>
       {/* D91 P5: when the system asks for more contrast, a one-line OFFER of the Contrast pair — never a switch. */}
       <ContrastOffer />
+      <RoutesBoundary>
+      <Suspense fallback={<AreaSkeleton/>}>
       <Routes>
         {/* Standalone tool pages — always public */}
         <Route path="/tools/ats"      element={<ATSToolPage/>}/>
@@ -1336,6 +1356,8 @@ function AppRouter() {
             : <NotFoundPage/>
         }/>
       </Routes>
+      </Suspense>
+      </RoutesBoundary>
      </PublicAuthProvider>
     </AppShell>
   );

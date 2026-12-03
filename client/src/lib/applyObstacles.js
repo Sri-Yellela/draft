@@ -141,8 +141,8 @@ const BY_REASON = {
   },
   captcha_required: {
     obstacle: "The portal is behind a CAPTCHA or identity check",
-    // ⭐ A186-CAPTCHA (1b): a check met AFTER Submit (a held_gate row) is solved in draft — Solve it here, no deadline.
-    action: "Solve it here — draft fills the form again and shows you the check; or complete it yourself",
+    // ⛔ owner 12-02 ("we dont stream and solve anymore"): the person finishes a check on the employer's site.
+    action: "Open the application on the employer's site and complete it yourself",
     protective: true, retryable: false, solvesHere: true,
   },
   human_check: {

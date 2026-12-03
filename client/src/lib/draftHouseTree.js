@@ -112,7 +112,7 @@ export function buildNodes({
       status: st, ring: ringFor(st), at: ms(j.createdAt), ref: j,
       // ⭐ A186-CAPTCHA (1b): a check after Submit is not a sign-in — and it waits with no deadline.
       say: j.reasonCode === "captcha_required" && (j.fill?.filled || 0) > 0
-        ? "Filled and sent to Submit — the site asked for a quick check. Solve it here whenever you're back."
+        ? "Filled and sent to Submit — the site asked for a CAPTCHA. Open it and finish it yourself."
         : "The company's site wants you signed in." });
   }
   for (const j of inFlight) {
@@ -417,7 +417,8 @@ export function leftOutLines(leftOut = {}) {
  * releases for many (a portal batch). One line and the fix each.
  */
 export function connectionsFromStopped(items = []) {
-  return (items || []).filter(i => i.kind === "prerequisite" || i.kind === "portal").map(i => ({
+  // ⛔ owner 12-02: no "<host> is behind an identity check" rows on Home — a CAPTCHA portal is the person's to open themselves
+  return (items || []).filter(i => i.kind === "prerequisite" || (i.kind === "portal" && !(i.ref?.gateReasons || []).includes("captcha_required"))).map(i => ({
     key: i.key, kind: i.kind, ref: i.ref, title: i.title, sub: i.sub,
     fix: i.kind, fixLabel: i.kind === "prerequisite" ? "Fix it"
       : (i.ref?.gateReasons || []).includes("captcha_required") ? "Open them" : "Sign in",

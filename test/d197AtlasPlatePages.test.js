@@ -96,6 +96,10 @@ test("⛔ D200 Rule 1 · nothing lost — every Atlas panel is in Volume I's foo
   const FORWARDED = { "roles-and-skills": "/atlas/gazetteer?by=role", glossary: "/atlas/gazetteer", "how-it-works": "/atlas/gazetteer?by=stage" };
   const atlasPage = fs.readFileSync("client/src/pages/atlas/AtlasPage.jsx", "utf8");
   for (const id of [...ATLAS_NAV.flatMap((g) => g.panels.map((p) => p.id)), ...COMPETE_NAV.panels.map((p) => p.id), "overview"]) {
+    // ⛔ owner 12-02 (47t, changed on purpose: practice is not a part of Atlas): Your run (the Logbook) and the audit live in the
+    // Playground now — their footer links go there, their Atlas addresses forward (nothing lost, D200 Rule 1)
+    const MOVED = { "your-run": "/app/playground?view=progress", "the-audit": "/app/playground?view=checks" };
+    if (MOVED[id]) { assert.ok(hrefs.includes(MOVED[id]), `${id} is reachable in the Playground`); continue; }
     if (FORWARDED[id]) {
       assert.ok(atlasPage.includes(`if (s === "${id}") return \`\${base}/gazetteer`), `${id} forwards into the Gazetteer`);
       assert.ok(hrefs.some((h) => h.startsWith("/atlas/gazetteer")), `${id}'s home is in the footer`);
@@ -110,13 +114,11 @@ test("⛔ D200 Rule 1 · nothing lost — every Atlas panel is in Volume I's foo
   const src = read("client/src/pages/atlas/AtlasVolume.jsx");
   // ⭐ D201 (47m, changed on purpose): the five views — Your map · Gazetteer · Routes · Library · Your survey; Today's question and
   // League are in More (atlasPlaces), which is every other place.
-  for (const v of ['label: "Your map"', 'label: "Gazetteer"', 'label: "Routes"', 'label: "Library"', 'label: "Your survey"']) assert.ok(src.includes(v), v);
-  // ⛔ 47q D204 (changed on purpose, owner 11-29 answer (2)): the views are Courses · Gazetteer · Library; Your map, Routes and
-  // Your survey are folded into More (still every place — nothing lost) until their forwards land.
-  assert.match(src, /const views = \[\s*\{ id: "courses", label: "Courses"[\s\S]*?id: "gazetteer"[\s\S]*?id: "library"[\s\S]*?\];/);
-  // ⛔ 47q audit (a) (changed on purpose): until a course is approved, Courses waits in More (navFolded) — never lost.
-  assert.match(src, /const navFolded = coursesShown \? folded : \[views\[0\], \.\.\.folded\];/);
-  assert.match(src, /const more = \[\.\.\.navFolded, \.\.\.atlasPlaces\(base, compete\)\.flatMap\(\(g\) => g\.links\)\.filter\(\(l\) => !inViews\.has\(l\.id\)\)\]/);
+  // ⛔ D209 (47t, changed on purpose — owner 12-02, the bar final): the views are Your map · Library ▾ · Gazetteer ▾; Atlas home and
+  // Routes are folded into More, which is every other place (atlasPlaces) — nothing lost.
+  assert.match(src, /const views = \[\s*\{ id: "map", label: "Your map"[\s\S]*?id: "library", label: "Library"[\s\S]*?id: "gazetteer", label: "Gazetteer"[\s\S]*?\];/);
+  assert.match(src, /const folded = \[\s*\{ id: "home", label: "Atlas home"[\s\S]*?id: "routes", label: "Routes"/);
+  assert.match(src, /const more = \[\.\.\.folded, \.\.\.atlasPlaces\(base, compete\)\.flatMap\(\(g\) => g\.links\)\.filter\(\(l\) => !inViews\.has\(l\.id\)\)\]/);
   // every old address still resolves to its page (AtlasPage), and the new ones exist
   const page = read("client/src/pages/atlas/AtlasPage.jsx");
   assert.match(page, /const regionN = slug && \/\^region\\\/\\d\+\$\/\.test\(slug\)/);

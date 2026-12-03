@@ -179,7 +179,7 @@ export function NavSearch({ placeholder, value, onChange, onSubmit, inputRef, re
  * ⭐ D197 #1 (§6 item 5): an open menu (the pill's panel, More) closes on Esc (focus back on its button) and on a press
  * outside it.
  */
-export function AreaNav({ area, pill, views = [], current, more = [], search, chip, onGo, phone = false, home, ...s }) {
+export function AreaNav({ area, pill, views = [], current, more = [], search, chip, onGo, phone = false, home, slot = null, ...s }) {
   const [open, setOpen] = useState(null);   // "pill" | "more" | null
   const rootRef = useRef(null);
   useEffect(() => {
@@ -260,6 +260,9 @@ export function AreaNav({ area, pill, views = [], current, more = [], search, ch
             ) : null}
           </nav>
         ) : null}
+        {/* ⭐ owner 12-02 ("make the tab selector in home part of the top bar"): a page may put its own control in the bar —
+            Home portals its tab selector here (panels/AutoApplyPanel.jsx); empty, it takes no room */}
+        {slot ? <div className="pl-areanav__slot" data-area-slot={slot}/> : null}
         <div className="pl-areanav__end">
           {search ? <NavSearch {...search}/> : null}
           {chip ? <NavChip {...chip} onGo={chip.onGo}/> : null}

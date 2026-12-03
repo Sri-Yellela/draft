@@ -1579,3 +1579,7 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-msearch__clear { all: unset; cursor: pointer; flex: 0 0 auto; font-size: var(--pl-t-small); font-weight: 700; color: var(--pl-map-ink); }
 .pl-msearch__clear:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
 @media (max-width: 900px) { .pl-mfp { grid-template-columns: minmax(0, 1fr); padding-top: 8px; } }
+/* ⭐ owner 12-02: a page's control in the area nav (Home's tab selector) — beside the views, shrinking before it wraps */
+.pl-areanav__slot { flex: 1 1 auto; min-width: 0; display: flex; align-items: center; }
+.pl-areanav__slot:empty { display: none; }
+.pl-areanav__slot .pl-lg-tabsbox, .pl-areanav__slot > * { margin: 0; }

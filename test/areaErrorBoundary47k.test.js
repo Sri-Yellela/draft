@@ -41,9 +41,18 @@ test("47k · areaEveryAreaWrapped — every area slot in the shell's <main> sits
 test("47k · areaEveryLazyWrapped — every React.lazy component App.jsx renders is inside an AreaErrorBoundary", () => {
   const lazies = [...APP.matchAll(/^const (\w+) = lazy\(/gm)].map((m) => m[1]);
   assert.ok(lazies.length >= 1);
+  // ⭐ D208 (47t, moved on purpose): the route-level chunks render inside <Routes>, which sits in ONE page boundary
+  // (RoutesBoundary, reset by the path) — a lazy page there is covered by it; the shell's areas keep their own, line by line
+  const routesOpen = at(APP, "      <RoutesBoundary>\n"), routesClose = at(APP, "      </RoutesBoundary>\n", routesOpen);
+  assert.match(APP, /function RoutesBoundary\(\{ children \}\) \{\n  const \{ pathname \} = useLocation\(\);\n  return <AreaErrorBoundary area="page" resetKey=\{pathname\}>\{children\}<\/AreaErrorBoundary>;/);
+  const routes = APP.slice(routesOpen, routesClose);
+  const outside = (APP.slice(0, routesOpen) + APP.slice(routesClose)).split("\n");
+  // a small route component (PublicCompanyRoute, CompanyInApp …) that only the routes block renders is covered by it too
+  const enclosing = (i) => { for (let j = i; j >= 0; j--) { const m = /^function (\w+)\(/.exec(outside[j]); if (m) return m[1]; } return null; };
+  const routeOnly = (fn) => fn && new RegExp(`<${fn}\\b`).test(routes) && !new RegExp(`<${fn}\\b`).test(outside.join("\n"));
   for (const name of lazies) {
-    const lines = APP.split("\n").filter((l) => new RegExp(`<${name}\\b[^>]*/>`).test(l));
-    assert.ok(lines.length >= 1, `${name} is never rendered`);
+    assert.ok(new RegExp(`<${name}\\b`).test(APP), `${name} is never rendered`);
+    const lines = outside.filter((l, i) => new RegExp(`<${name}\\b[^>]*/>`).test(l) && !routeOnly(enclosing(i)));
     for (const line of lines) {
       assert.match(line, new RegExp(`<AreaErrorBoundary [^>]*>.*<${name}\\b.*</AreaErrorBoundary>`), `${name} rendered outside a boundary: ${line.trim()}`);
     }

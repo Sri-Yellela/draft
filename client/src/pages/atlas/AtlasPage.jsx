@@ -40,10 +40,15 @@ import { AtlasVolumeHome, AtlasRegionPage, AtlasLibraryPage, useAtlasAreaNav } f
 import { loadGazetteer, loadCourses, loadYourMap } from "./atlasChunks.js";
 import { Skeleton } from "../../plate/PlateState.jsx";
 const pick = (load, name, i = null) => lazy(() => load().then((m) => ({ default: (i == null ? m : m[i])[name] })));
-const GazetteerIndexPage = pick(loadGazetteer, "GazetteerIndexPage"), GazetteerEntryPage = pick(loadGazetteer, "GazetteerEntryPage");
-const RoutesPage = pick(loadGazetteer, "RoutesPage"), RoutePage = pick(loadGazetteer, "RoutePage");
-const CoursesPage = pick(loadCourses, "CoursesPage"), CoursePage = pick(loadCourses, "CoursePage"), LessonPage = pick(loadCourses, "LessonPage");
-const SkillMap = pick(loadYourMap, "default", 0), StackOnTheBoard = pick(loadYourMap, "StackOnTheBoard", 1);
+const GazetteerIndexPage = pick(loadGazetteer, "GazetteerIndexPage");
+const GazetteerEntryPage = pick(loadGazetteer, "GazetteerEntryPage");
+const RoutesPage = pick(loadGazetteer, "RoutesPage");
+const RoutePage = pick(loadGazetteer, "RoutePage");
+const CoursesPage = pick(loadCourses, "CoursesPage");
+const CoursePage = pick(loadCourses, "CoursePage");
+const LessonPage = pick(loadCourses, "LessonPage");
+const SkillMap = pick(loadYourMap, "default", 0);
+const StackOnTheBoard = pick(loadYourMap, "StackOnTheBoard", 1);
 const TrackBoard = pick(loadYourMap, "default", 2);
 /** The paper skeleton a page shows while its chunk loads: hatched blocks at the page's size, so nothing shifts as it arrives. */
 const PageSkeleton = ({ label = "Loading the page", height = 520 }) => <div className="atl-plate" data-atlas-skeleton=""><Skeleton label={label} height={height} radius="plate" lines={4}/></div>;
