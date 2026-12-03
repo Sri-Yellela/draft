@@ -7,6 +7,7 @@
 // No code runs here (the runner is the browser's worker); no model (D190).
 import { playgroundProblems, listedProblems, playgroundPaths, problemRow, draftCount, progressFor, recordRun, atlasEntriesFor, lessonPractice } from "../services/playground/problems.js";
 import { teachesByStep } from "../services/learn/learnCircle.js";
+import { volumeWalkDocs } from "../services/learn/volumeWalks.js";   // ⭐ D210 P4: a walk-through's own problems count too
 import { visibleCourses } from "../services/learn/atlasCourses.js";
 
 const isAdmin = (req) => !!req.user?.isAdmin;
@@ -40,7 +41,7 @@ export default function playgroundRoutes(app, db, requireAuth) {
       const list = listedProblems({ drafts: isAdmin(req) });
       let terms = [];
       try { terms = teachesByStep(db).get(id) || []; } catch { terms = []; }
-      const r = lessonPractice({ lessonId: id, terms, courses: visibleCourses({ drafts: isAdmin(req) }), list });
+      const r = lessonPractice({ lessonId: id, terms, courses: [...visibleCourses({ drafts: isAdmin(req) }), ...volumeWalkDocs()], list });
       const mine = progressFor(db, req.user?.id ?? null), byId = new Map(list.map(p => [p.id, p]));
       res.json({ lesson: id, concepts: r.concepts, course: r.courseLesson,
         problems: r.ids.map(pid => ({ ...problemRow(byId.get(pid)), status: mine[pid]?.status || null })) });

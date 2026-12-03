@@ -32,7 +32,9 @@ export function dumps(v) {
 
 const raw = fs.readFileSync(REG, "utf8");
 const reg = JSON.parse(raw);
-if (dumps(reg) !== raw) { console.error("REFUSING: the register's format is not reproduced byte for byte — nothing written"); process.exit(2); }
+// ⭐ D210 P4: the register is now written compact (JSON.stringify) by later passes — keep whichever of the two formats it has.
+const write = dumps(reg) === raw ? dumps : JSON.stringify(reg) === raw ? (x) => JSON.stringify(x) : null;
+if (!write) { console.error("REFUSING: the register's format is not reproduced byte for byte — nothing written"); process.exit(2); }
 // D178-2: the content as Learn serves it — with the verified real links laid over the search links.
 const doc = withRealLinks(JSON.parse(fs.readFileSync(SEED, "utf8")));
 const index = registerIndex(reg);
@@ -83,5 +85,5 @@ const next = { ...reg, updated: TODAY, sources: [...reg.sources, ...[...add.valu
 const v = validateRegistry(next);
 console.log(JSON.stringify({ existing: reg.sources.length, adding: add.size, total: next.sources.length, flaggedNeedsNamedSource: flagged.length, valid: v.ok, problems: v.problems.slice(0, 5) }));
 if (!v.ok) { console.error("REFUSING: the register would not validate — nothing written"); process.exit(1); }
-if (WRITE) { fs.writeFileSync(REG, dumps(next)); console.log(`wrote ${REG}`); }
+if (WRITE) { fs.writeFileSync(REG, write(next)); console.log(`wrote ${REG}`); }
 else console.log([...add.keys()].slice(0, 40).join(" · "));

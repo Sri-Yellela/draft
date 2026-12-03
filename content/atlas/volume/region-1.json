@@ -1,0 +1,4004 @@
+{
+ "id": "volume-region-1",
+ "title": "Foundations",
+ "region": "I",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-1",
+   "title": "Foundations",
+   "line": "How on and off become numbers, logic, programs, and finally a whole computer you build yourself.",
+   "lessons": [
+    {
+     "id": "s1",
+     "title": "Flashlights to the first CPU",
+     "minutes": 9,
+     "teaches": [
+      "bit",
+      "boolean-logic",
+      "logic-gate"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A light that means something",
+       "tag": "setup",
+       "say": [
+        "A flashlight is either on or off. Nothing about that is a number until we agree on a rule: on means 1, off means 0.",
+        "That single yes-or-no fact is a bit, short for binary digit, and it is the smallest piece of information there is."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "bat",
+           "label": "battery",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "sw",
+           "label": "switch: closed",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "bulb",
+           "label": "bulb",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "bat",
+           "sw",
+           "current"
+          ],
+          [
+           "sw",
+           "bulb",
+           "current"
+          ]
+         ],
+         "lit": [
+          "sw",
+          "bulb"
+         ],
+         "kicker": "One switch, one bit"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a closed switch lets current flow: the light is on, call it 1",
+         "2. an open switch stops it: the light is off, call it 0",
+         "3. a relay: current in one circuit pulls a magnet that closes another circuit's switch",
+         "4. two switches in a row (series): the light is on only if A AND B are closed",
+         "5. two switches side by side (parallel): the light is on if A OR B is closed",
+         "6. a relay wired to open when powered: the light is on if NOT A",
+         "7. wire thousands of these together: adders, memory, a processor"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "More bits, more symbols",
+       "tag": "idea",
+       "say": [
+        "One bulb gives 2 patterns, two bulbs give 4, and eight bulbs give 2 × 2 × … × 2 = 256.",
+        "Agree on a table and the patterns become symbols: in the ASCII table, 01000001 is the letter A (65 in ordinary numbers)."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "0",
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1"
+         ],
+         "lit": [
+          1,
+          7
+         ],
+         "kicker": "Eight bulbs: 01000001 is A"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a closed switch lets current flow: the light is on, call it 1",
+         "2. an open switch stops it: the light is off, call it 0",
+         "3. a relay: current in one circuit pulls a magnet that closes another circuit's switch",
+         "4. two switches in a row (series): the light is on only if A AND B are closed",
+         "5. two switches side by side (parallel): the light is on if A OR B is closed",
+         "6. a relay wired to open when powered: the light is on if NOT A",
+         "7. wire thousands of these together: adders, memory, a processor"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "A switch flipped by electricity",
+       "tag": "step",
+       "say": [
+        "A relay is a switch with an electromagnet beside it. Send current through the magnet's coil and it pulls a metal arm that closes a second, separate circuit.",
+        "Now the output of one circuit can control another, with no hand on the switch. Early computers such as Konrad Zuse's Z3 (1941) were built from thousands of relays."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "in",
+           "label": "control switch",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "coil",
+           "label": "relay coil",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "arm",
+           "label": "relay contact",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "bat",
+           "label": "second battery",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "lamp",
+           "label": "lamp",
+           "col": 3,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "in",
+           "coil",
+           "current"
+          ],
+          [
+           "coil",
+           "arm",
+           "magnet pulls"
+          ],
+          [
+           "bat",
+           "arm"
+          ],
+          [
+           "arm",
+           "lamp",
+           "current"
+          ]
+         ],
+         "lit": [
+          "coil",
+          "coil>arm",
+          "arm"
+         ],
+         "kicker": "One circuit switching another"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a closed switch lets current flow: the light is on, call it 1",
+         "2. an open switch stops it: the light is off, call it 0",
+         "3. a relay: current in one circuit pulls a magnet that closes another circuit's switch",
+         "4. two switches in a row (series): the light is on only if A AND B are closed",
+         "5. two switches side by side (parallel): the light is on if A OR B is closed",
+         "6. a relay wired to open when powered: the light is on if NOT A",
+         "7. wire thousands of these together: adders, memory, a processor"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "AND, OR and NOT from switches",
+       "tag": "step",
+       "say": [
+        "Put two switches in a row and current gets through only if A and B are both closed: that is AND. Put them side by side and either one is enough: that is OR.",
+        "Wire a relay so that powering it pulls the contact open, and the light is on only when the input is off: that is NOT. These three are logic gates, and the rules for combining them are Boolean logic."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "A",
+           "B",
+           "AND",
+           "OR",
+           "NOT A"
+          ],
+          [
+           "0",
+           "0",
+           "0",
+           "0",
+           "1"
+          ],
+          [
+           "0",
+           "1",
+           "0",
+           "1",
+           "1"
+          ],
+          [
+           "1",
+           "0",
+           "0",
+           "1",
+           "0"
+          ],
+          [
+           "1",
+           "1",
+           "1",
+           "1",
+           "0"
+          ]
+         ],
+         "lit": [
+          [
+           4,
+           2
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           4,
+           3
+          ]
+         ],
+         "kicker": "The gates' truth table"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a closed switch lets current flow: the light is on, call it 1",
+         "2. an open switch stops it: the light is off, call it 0",
+         "3. a relay: current in one circuit pulls a magnet that closes another circuit's switch",
+         "4. two switches in a row (series): the light is on only if A AND B are closed",
+         "5. two switches side by side (parallel): the light is on if A OR B is closed",
+         "6. a relay wired to open when powered: the light is on if NOT A",
+         "7. wire thousands of these together: adders, memory, a processor"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "The logic does not care what the switch is",
+       "tag": "catch",
+       "say": [
+        "A relay has a moving metal arm, so it takes a few thousandths of a second to click and it wears out. Vacuum tubes switched far faster with no moving parts, and transistors faster again.",
+        "The AND, OR and NOT are identical in all three. Only the speed, size and power changed, which is why the same ideas run today's chips."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "relay",
+           "label": "relay",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "tube",
+           "label": "vacuum tube",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "tr",
+           "label": "transistor",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "relay",
+           "tube",
+           "faster"
+          ],
+          [
+           "tube",
+           "tr",
+           "faster, smaller"
+          ]
+         ],
+         "lit": [
+          "tr"
+         ],
+         "kicker": "Same gates, better switches"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a closed switch lets current flow: the light is on, call it 1",
+         "2. an open switch stops it: the light is off, call it 0",
+         "3. a relay: current in one circuit pulls a magnet that closes another circuit's switch",
+         "4. two switches in a row (series): the light is on only if A AND B are closed",
+         "5. two switches side by side (parallel): the light is on if A OR B is closed",
+         "6. a relay wired to open when powered: the light is on if NOT A",
+         "7. wire thousands of these together: adders, memory, a processor"
+        ],
+        "lit": [
+         7
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Logic is about the pattern of connections, not the parts. That is why a design proven with relays still works when built from billions of transistors."
+       }
+      },
+      {
+       "title": "From light to logic",
+       "tag": "recap",
+       "say": [
+        "On and off become 1 and 0, groups of bits become symbols, relays let circuits switch circuits, and series, parallel and inverted switches give AND, OR and NOT."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "bat",
+           "label": "battery",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "sw",
+           "label": "switch: closed",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "bulb",
+           "label": "bulb",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "bat",
+           "sw",
+           "current"
+          ],
+          [
+           "sw",
+           "bulb",
+           "current"
+          ]
+         ],
+         "lit": [
+          "bat",
+          "sw",
+          "bulb"
+         ],
+         "kicker": "One switch, one bit"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a closed switch lets current flow: the light is on, call it 1",
+         "2. an open switch stops it: the light is off, call it 0",
+         "3. a relay: current in one circuit pulls a magnet that closes another circuit's switch",
+         "4. two switches in a row (series): the light is on only if A AND B are closed",
+         "5. two switches side by side (parallel): the light is on if A OR B is closed",
+         "6. a relay wired to open when powered: the light is on if NOT A",
+         "7. wire thousands of these together: adders, memory, a processor"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "s1b",
+     "title": "Lovelace, Babbage and Turing",
+     "minutes": 10,
+     "teaches": [
+      "turing-complete",
+      "turing-machine"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A machine for any calculation",
+       "tag": "setup",
+       "say": [
+        "In the 1800s, navigators relied on printed tables of numbers worked out by hand, and they were full of mistakes. Charles Babbage set out to make machinery do the work.",
+        "His Analytical Engine, designed from 1837 but never finished, had a mill that did arithmetic, a store that held numbers, and punched cards (borrowed from the Jacquard weaving loom) that told it what to do.",
+        "A result could even decide which card came next, so it could repeat steps and make choices, the same loops and branches programs use today."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cards",
+           "label": "punched cards",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "mill",
+           "label": "mill (arithmetic)",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "store",
+           "label": "store (memory)",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "out",
+           "label": "printer",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "cards",
+           "mill",
+           "instructions"
+          ],
+          [
+           "mill",
+           "store",
+           "save"
+          ],
+          [
+           "store",
+           "mill",
+           "load"
+          ],
+          [
+           "mill",
+           "out",
+           "results"
+          ]
+         ],
+         "lit": [
+          "cards",
+          "mill",
+          "store"
+         ],
+         "kicker": "The Analytical Engine's design"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Babbage: the mill does arithmetic, the store remembers numbers",
+         "2. punched cards say which operation to do and on which numbers",
+         "3. Lovelace: a sequence of cards is a program, and the numbers can stand for any symbols",
+         "4. Turing: a tape of cells and a head that reads one symbol at a time",
+         "5. a rule table: in state S reading X -> write Y, move left or right, go to state T",
+         "6. repeat until the machine reaches its halt state"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Lovelace saw the program, and the symbols",
+       "tag": "idea",
+       "say": [
+        "In 1843 Ada Lovelace translated an article about the engine and added her own notes, three times longer. Note G laid out, operation by operation, how the engine would compute the Bernoulli numbers, a tricky number sequence, and it is usually called the first published computer program.",
+        "She also argued that the engine was not limited to numbers: if numbers stood for other things, such as musical notes, it could work on those by the same rules. That leap, from calculating to manipulating symbols, is the idea behind all software."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "card 1: multiply",
+          "card 2: divide",
+          "card 3: subtract",
+          "card 4: repeat",
+          "card 5: store"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         "kicker": "A program is a sequence of cards"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Babbage: the mill does arithmetic, the store remembers numbers",
+         "2. punched cards say which operation to do and on which numbers",
+         "3. Lovelace: a sequence of cards is a program, and the numbers can stand for any symbols",
+         "4. Turing: a tape of cells and a head that reads one symbol at a time",
+         "5. a rule table: in state S reading X -> write Y, move left or right, go to state T",
+         "6. repeat until the machine reaches its halt state"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Turing's machine: a tape and a rule table",
+       "tag": "step",
+       "say": [
+        "In 1936 Alan Turing asked what it means for something to be computable at all. His answer was an imaginary machine: an endless tape of cells, a head that reads and writes one symbol at a time, and a small table of rules.",
+        "Each rule says: in this state, reading this symbol, write a symbol, move one cell left or right, and switch to a new state. To add 1 to the binary number 1011, start at the right end: a 1 becomes 0 and you move left, the next 1 becomes 0 too, and the first 0 becomes 1 and you stop, leaving 1100."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "_",
+           "1",
+           "1",
+           "0",
+           "0",
+           "_"
+          ],
+          [
+           ".",
+           ".",
+           "^",
+           ".",
+           ".",
+           "."
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           2
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "kicker": "Adding 1 to 1011 gives 1100"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Babbage: the mill does arithmetic, the store remembers numbers",
+         "2. punched cards say which operation to do and on which numbers",
+         "3. Lovelace: a sequence of cards is a program, and the numbers can stand for any symbols",
+         "4. Turing: a tape of cells and a head that reads one symbol at a time",
+         "5. a rule table: in state S reading X -> write Y, move left or right, go to state T",
+         "6. repeat until the machine reaches its halt state"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Why something so simple can do anything",
+       "tag": "step",
+       "say": [
+        "Any step-by-step method, however long, breaks down into reading a symbol, remembering a little, writing and moving. Turing also showed a universal machine could read another machine's rule table from its own tape and act it out, which is the idea of a stored program.",
+        "Your laptop does the same basic thing, just billions of times faster with a fixed amount of memory. Anything the laptop computes, a Turing machine can compute too, given enough time and tape. A system that can do this is called Turing complete."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "prog",
+           "label": "rules of machine M",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "tape",
+           "label": "tape",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "u",
+           "label": "universal machine",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "lap",
+           "label": "your laptop",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "prog",
+           "tape",
+           "written onto"
+          ],
+          [
+           "tape",
+           "u",
+           "read by"
+          ],
+          [
+           "u",
+           "lap",
+           "same power"
+          ]
+         ],
+         "lit": [
+          "u",
+          "tape>u"
+         ],
+         "kicker": "One machine that runs any other"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Babbage: the mill does arithmetic, the store remembers numbers",
+         "2. punched cards say which operation to do and on which numbers",
+         "3. Lovelace: a sequence of cards is a program, and the numbers can stand for any symbols",
+         "4. Turing: a tape of cells and a head that reads one symbol at a time",
+         "5. a rule table: in state S reading X -> write Y, move left or right, go to state T",
+         "6. repeat until the machine reaches its halt state"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Some questions no machine can answer",
+       "tag": "catch",
+       "say": [
+        "Turing also proved a limit. There is no program that can look at every possible program and its input and always say correctly whether it will eventually stop or run forever. This is the halting problem.",
+        "So computable has an edge: some well-defined questions have no algorithm at all, no matter how fast the machine."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "1",
+           "0",
+           "1",
+           "1",
+           "0",
+           "1"
+          ],
+          [
+           ".",
+           ".",
+           ".",
+           ".",
+           ".",
+           "^"
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           5
+          ],
+          [
+           1,
+           5
+          ]
+         ],
+         "kicker": "Will it ever reach halt? No general test can say"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Babbage: the mill does arithmetic, the store remembers numbers",
+         "2. punched cards say which operation to do and on which numbers",
+         "3. Lovelace: a sequence of cards is a program, and the numbers can stand for any symbols",
+         "4. Turing: a tape of cells and a head that reads one symbol at a time",
+         "5. a rule table: in state S reading X -> write Y, move left or right, go to state T",
+         "6. repeat until the machine reaches its halt state"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Faster hardware never helps here. The halting problem is a limit of logic, not of speed."
+       }
+      },
+      {
+       "title": "Three ideas that came before chips",
+       "tag": "recap",
+       "say": [
+        "Babbage designed a programmable calculating machine, Lovelace saw that its programs could work on any symbols, and Turing defined computing itself with a tape, a head and a rule table."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cards",
+           "label": "punched cards",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "mill",
+           "label": "mill (arithmetic)",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "store",
+           "label": "store (memory)",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "out",
+           "label": "printer",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "cards",
+           "mill",
+           "instructions"
+          ],
+          [
+           "mill",
+           "store",
+           "save"
+          ],
+          [
+           "store",
+           "mill",
+           "load"
+          ],
+          [
+           "mill",
+           "out",
+           "results"
+          ]
+         ],
+         "lit": [
+          "cards",
+          "mill",
+          "store",
+          "out"
+         ],
+         "kicker": "The Analytical Engine's design"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Babbage: the mill does arithmetic, the store remembers numbers",
+         "2. punched cards say which operation to do and on which numbers",
+         "3. Lovelace: a sequence of cards is a program, and the numbers can stand for any symbols",
+         "4. Turing: a tape of cells and a head that reads one symbol at a time",
+         "5. a rule table: in state S reading X -> write Y, move left or right, go to state T",
+         "6. repeat until the machine reaches its halt state"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "s2",
+     "title": "Designing the arithmetic brain",
+     "minutes": 10,
+     "teaches": [
+      "alu"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Adding two single bits",
+       "tag": "setup",
+       "say": [
+        "In binary, 0 + 0 = 0, 0 + 1 = 1 and 1 + 0 = 1. But 1 + 1 = 2, which in binary is written 10: a sum digit of 0 and a carry of 1 into the next column.",
+        "So adding two bits needs two outputs: the sum digit and the carry."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "a",
+           "b",
+           "carry",
+           "sum"
+          ],
+          [
+           "0",
+           "0",
+           "0",
+           "0"
+          ],
+          [
+           "0",
+           "1",
+           "0",
+           "1"
+          ],
+          [
+           "1",
+           "0",
+           "0",
+           "1"
+          ],
+          [
+           "1",
+           "1",
+           "1",
+           "0"
+          ]
+         ],
+         "lit": [
+          [
+           4,
+           2
+          ],
+          [
+           4,
+           3
+          ]
+         ],
+         "kicker": "Two bits in, two bits out"
+        }
+       },
+       "code": {
+        "lines": [
+         "half_adder(a, b): sum = a XOR b, carry = a AND b",
+         "full_adder(a, b, cin):",
+         "  s1, c1 = half_adder(a, b)",
+         "  sum, c2 = half_adder(s1, cin)",
+         "  cout = c1 OR c2",
+         "add 4 bits: full_adder on bit 0, pass its carry to bit 1, then 2, then 3",
+         "ALU: compute a + b, a - b, a AND b, a OR b; the op code picks which comes out"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "XOR gives the sum, AND gives the carry",
+       "tag": "idea",
+       "say": [
+        "Look at the table: the sum column is 1 when exactly one input is 1, which is the XOR (exclusive or) gate. The carry column is 1 only when both are 1, which is AND.",
+        "One XOR and one AND side by side make a half adder."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "a",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "b",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "xor",
+           "label": "XOR",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "and",
+           "label": "AND",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "sum",
+           "label": "sum",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "carry",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "xor"
+          ],
+          [
+           "b",
+           "xor"
+          ],
+          [
+           "a",
+           "and"
+          ],
+          [
+           "b",
+           "and"
+          ],
+          [
+           "xor",
+           "sum"
+          ],
+          [
+           "and",
+           "c"
+          ]
+         ],
+         "lit": [
+          "xor",
+          "and"
+         ],
+         "kicker": "A half adder"
+        }
+       },
+       "code": {
+        "lines": [
+         "half_adder(a, b): sum = a XOR b, carry = a AND b",
+         "full_adder(a, b, cin):",
+         "  s1, c1 = half_adder(a, b)",
+         "  sum, c2 = half_adder(s1, cin)",
+         "  cout = c1 OR c2",
+         "add 4 bits: full_adder on bit 0, pass its carry to bit 1, then 2, then 3",
+         "ALU: compute a + b, a - b, a AND b, a OR b; the op code picks which comes out"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Full adders, chained",
+       "tag": "step",
+       "say": [
+        "Every column after the first also has a carry coming in, so it adds three bits. A full adder does that with two half adders and an OR gate for the carry out.",
+        "Line up four full adders and pass each carry to the next column. Adding 0110 (6) and 0011 (3): the carries ripple left and the answer is 1001 (9)."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "carry in",
+           "1",
+           "1",
+           "0",
+           "0"
+          ],
+          [
+           "a = 6",
+           "0",
+           "1",
+           "1",
+           "0"
+          ],
+          [
+           "b = 3",
+           "0",
+           "0",
+           "1",
+           "1"
+          ],
+          [
+           "sum = 9",
+           "1",
+           "0",
+           "0",
+           "1"
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           1
+          ],
+          [
+           0,
+           2
+          ],
+          [
+           3,
+           1
+          ],
+          [
+           3,
+           2
+          ],
+          [
+           3,
+           3
+          ],
+          [
+           3,
+           4
+          ]
+         ],
+         "kicker": "4-bit ripple-carry adder"
+        }
+       },
+       "code": {
+        "lines": [
+         "half_adder(a, b): sum = a XOR b, carry = a AND b",
+         "full_adder(a, b, cin):",
+         "  s1, c1 = half_adder(a, b)",
+         "  sum, c2 = half_adder(s1, cin)",
+         "  cout = c1 OR c2",
+         "add 4 bits: full_adder on bit 0, pass its carry to bit 1, then 2, then 3",
+         "ALU: compute a + b, a - b, a AND b, a OR b; the op code picks which comes out"
+        ],
+        "lit": [
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "The ALU: one box, many operations",
+       "tag": "step",
+       "say": [
+        "An arithmetic logic unit (ALU) computes several results from the same two inputs, for example a + b, a - b, a AND b and a OR b. A few control wires, the op code, choose which result goes out.",
+        "Subtraction comes almost free: flip every bit of b and set the first carry in to 1, and the adder computes a - b. The ALU also raises flags, such as result is zero, that later steps use to make decisions."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "input a",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "input b",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "add",
+           "label": "adder",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "log",
+           "label": "AND / OR",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "mux",
+           "label": "selector",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "op",
+           "label": "op code",
+           "col": 3,
+           "row": 3
+          },
+          {
+           "id": "out",
+           "label": "result",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "add"
+          ],
+          [
+           "b",
+           "add"
+          ],
+          [
+           "a",
+           "log"
+          ],
+          [
+           "b",
+           "log"
+          ],
+          [
+           "add",
+           "mux"
+          ],
+          [
+           "log",
+           "mux"
+          ],
+          [
+           "op",
+           "mux",
+           "picks"
+          ],
+          [
+           "mux",
+           "out"
+          ]
+         ],
+         "lit": [
+          "op",
+          "op>mux",
+          "mux"
+         ],
+         "kicker": "Control inputs choose the operation"
+        }
+       },
+       "code": {
+        "lines": [
+         "half_adder(a, b): sum = a XOR b, carry = a AND b",
+         "full_adder(a, b, cin):",
+         "  s1, c1 = half_adder(a, b)",
+         "  sum, c2 = half_adder(s1, cin)",
+         "  cout = c1 OR c2",
+         "add 4 bits: full_adder on bit 0, pass its carry to bit 1, then 2, then 3",
+         "ALU: compute a + b, a - b, a AND b, a OR b; the op code picks which comes out"
+        ],
+        "lit": [
+         7
+        ]
+       }
+      },
+      {
+       "title": "Waiting for the carry",
+       "tag": "catch",
+       "say": [
+        "In a ripple-carry adder the top bit cannot be sure of its answer until the carry has passed through every column below it. For 64 bits that is 64 stages in a row, too slow for a fast chip.",
+        "Real processors use carry-lookahead logic that works out the carries in parallel, so the delay grows with roughly log2(64) = 6 levels instead of 64."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "4-bit ripple",
+           "value": 4
+          },
+          {
+           "label": "64-bit ripple",
+           "value": 64
+          },
+          {
+           "label": "64-bit lookahead",
+           "value": 6
+          }
+         ],
+         "lit": [
+          "64-bit ripple"
+         ],
+         "kicker": "Waiting for the carry"
+        }
+       },
+       "code": {
+        "lines": [
+         "half_adder(a, b): sum = a XOR b, carry = a AND b",
+         "full_adder(a, b, cin):",
+         "  s1, c1 = half_adder(a, b)",
+         "  sum, c2 = half_adder(s1, cin)",
+         "  cout = c1 OR c2",
+         "add 4 bits: full_adder on bit 0, pass its carry to bit 1, then 2, then 3",
+         "ALU: compute a + b, a - b, a AND b, a OR b; the op code picks which comes out"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A design can be logically correct and still too slow. The longest chain of gates sets how fast the whole circuit can run."
+       }
+      },
+      {
+       "title": "Gates that do arithmetic",
+       "tag": "recap",
+       "say": [
+        "XOR and AND make a half adder, two half adders make a full adder, a chain of full adders adds whole numbers, and an ALU wraps adding and logic behind an op code."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "a",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "b",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "xor",
+           "label": "XOR",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "and",
+           "label": "AND",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "sum",
+           "label": "sum",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "carry",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "xor"
+          ],
+          [
+           "b",
+           "xor"
+          ],
+          [
+           "a",
+           "and"
+          ],
+          [
+           "b",
+           "and"
+          ],
+          [
+           "xor",
+           "sum"
+          ],
+          [
+           "and",
+           "c"
+          ]
+         ],
+         "lit": [
+          "sum",
+          "c"
+         ],
+         "kicker": "A half adder"
+        }
+       },
+       "code": {
+        "lines": [
+         "half_adder(a, b): sum = a XOR b, carry = a AND b",
+         "full_adder(a, b, cin):",
+         "  s1, c1 = half_adder(a, b)",
+         "  sum, c2 = half_adder(s1, cin)",
+         "  cout = c1 OR c2",
+         "add 4 bits: full_adder on bit 0, pass its carry to bit 1, then 2, then 3",
+         "ALU: compute a + b, a - b, a AND b, a OR b; the op code picks which comes out"
+        ],
+        "lit": [
+         1,
+         2,
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "n1",
+     "title": "How numbers and text live in bits",
+     "minutes": 11,
+     "teaches": [
+      "binary-and-hexadecimal",
+      "byte",
+      "floating-point",
+      "integer-overflow",
+      "twos-complement",
+      "unicode-and-utf-8"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Everything is a number in binary",
+       "tag": "setup",
+       "say": [
+        "Each place in a binary number is worth twice the one to its right: 1, 2, 4, 8 and so on. So 00001101 is 8 + 4 + 1 = 13.",
+        "Eight bits make a byte, which holds 0 to 255. Programmers often write bytes in hexadecimal (base 16), where each digit covers exactly 4 bits, so 00001101 is 0D."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "128",
+           "64",
+           "32",
+           "16",
+           "8",
+           "4",
+           "2",
+           "1"
+          ],
+          [
+           "0",
+           "0",
+           "0",
+           "0",
+           "1",
+           "1",
+           "0",
+           "1"
+          ]
+         ],
+         "lit": [
+          [
+           1,
+           4
+          ],
+          [
+           1,
+           5
+          ],
+          [
+           1,
+           7
+          ]
+         ],
+         "kicker": "00001101 = 8 + 4 + 1 = 13"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a byte is 8 bits: 0 to 255, or two hex digits 00 to FF",
+         "2. negative numbers (two's complement): flip every bit, then add 1",
+         "3. a fixed size can overflow: 127 + 1 in a signed byte gives -128",
+         "4. fractions (floating point): sign, exponent and fraction bits, rounded to fit",
+         "5. text: Unicode gives every character a number (a code point)",
+         "6. UTF-8 stores each code point in 1 to 4 bytes"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Negative numbers: two's complement",
+       "tag": "step",
+       "say": [
+        "Computers store negative whole numbers by giving the top bit a negative weight: in a byte it is worth -128 instead of +128. That gives a range of -128 to 127.",
+        "To negate a number, flip every bit and add 1. Five is 00000101; flipped it is 11111010; add 1 and -5 is 11111011. The same adder circuit then works for positive and negative numbers alike."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "-128",
+           "64",
+           "32",
+           "16",
+           "8",
+           "4",
+           "2",
+           "1"
+          ],
+          [
+           "0",
+           "0",
+           "0",
+           "0",
+           "0",
+           "1",
+           "0",
+           "1"
+          ],
+          [
+           "1",
+           "1",
+           "1",
+           "1",
+           "1",
+           "0",
+           "1",
+           "1"
+          ]
+         ],
+         "lit": [
+          [
+           2,
+           0
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           2,
+           6
+          ],
+          [
+           2,
+           7
+          ]
+         ],
+         "kicker": "5, then -5 in two's complement"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a byte is 8 bits: 0 to 255, or two hex digits 00 to FF",
+         "2. negative numbers (two's complement): flip every bit, then add 1",
+         "3. a fixed size can overflow: 127 + 1 in a signed byte gives -128",
+         "4. fractions (floating point): sign, exponent and fraction bits, rounded to fit",
+         "5. text: Unicode gives every character a number (a code point)",
+         "6. UTF-8 stores each code point in 1 to 4 bytes"
+        ],
+        "lit": [
+         2
+        ]
+       }
+      },
+      {
+       "title": "Overflow wraps around",
+       "tag": "catch",
+       "say": [
+        "A fixed number of bits has a largest value. In a signed byte, 127 + 1 does not give 128; the bits become 10000000, which means -128.",
+        "A 32-bit signed integer tops out at 2,147,483,647. In 2014 YouTube's view counter hit that limit on one very popular video and was moved to 64-bit numbers."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "127",
+           "0",
+           "1",
+           "1",
+           "1",
+           "1",
+           "1",
+           "1",
+           "1"
+          ],
+          [
+           "+ 1",
+           "0",
+           "0",
+           "0",
+           "0",
+           "0",
+           "0",
+           "0",
+           "1"
+          ],
+          [
+           "-128",
+           "1",
+           "0",
+           "0",
+           "0",
+           "0",
+           "0",
+           "0",
+           "0"
+          ]
+         ],
+         "lit": [
+          [
+           2,
+           0
+          ],
+          [
+           2,
+           1
+          ]
+         ],
+         "kicker": "127 + 1 wraps to -128"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a byte is 8 bits: 0 to 255, or two hex digits 00 to FF",
+         "2. negative numbers (two's complement): flip every bit, then add 1",
+         "3. a fixed size can overflow: 127 + 1 in a signed byte gives -128",
+         "4. fractions (floating point): sign, exponent and fraction bits, rounded to fit",
+         "5. text: Unicode gives every character a number (a code point)",
+         "6. UTF-8 stores each code point in 1 to 4 bytes"
+        ],
+        "lit": [
+         3
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Overflow is usually silent. The number just wraps around, and the program carries on with a wrong value unless something checks."
+       }
+      },
+      {
+       "title": "Why 0.1 + 0.2 is not 0.3",
+       "tag": "step",
+       "say": [
+        "Fractions are stored as floating point: a 64-bit number has 1 sign bit, 11 bits of exponent (where the point sits) and 52 bits of fraction (the digits).",
+        "In binary, 0.1 is a repeating fraction, 0.000110011001100…, just as 1/3 is 0.333… in decimal. It must be rounded to fit, so 0.1 + 0.2 comes out as 0.30000000000000004. Compare floats with a small tolerance, and use whole cents for money."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "sign bits",
+           "value": 1
+          },
+          {
+           "label": "exponent bits",
+           "value": 11
+          },
+          {
+           "label": "fraction bits",
+           "value": 52
+          }
+         ],
+         "lit": [
+          "fraction bits"
+         ],
+         "kicker": "Why 0.1 + 0.2 is not 0.3"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a byte is 8 bits: 0 to 255, or two hex digits 00 to FF",
+         "2. negative numbers (two's complement): flip every bit, then add 1",
+         "3. a fixed size can overflow: 127 + 1 in a signed byte gives -128",
+         "4. fractions (floating point): sign, exponent and fraction bits, rounded to fit",
+         "5. text: Unicode gives every character a number (a code point)",
+         "6. UTF-8 stores each code point in 1 to 4 bytes"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Text: from emoji to bytes",
+       "tag": "step",
+       "say": [
+        "Unicode gives every character a number called a code point: A is U+0041 and the grinning-face emoji is U+1F600. UTF-8 then stores each code point in 1 to 4 bytes.",
+        "Plain English letters fit in 1 byte, so old ASCII text is already valid UTF-8. The grinning face needs 4 bytes: F0 9F 98 80, with the first byte's leading bits saying how many bytes follow."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "F0",
+          "9F",
+          "98",
+          "80"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "U+1F600 in UTF-8: four bytes"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a byte is 8 bits: 0 to 255, or two hex digits 00 to FF",
+         "2. negative numbers (two's complement): flip every bit, then add 1",
+         "3. a fixed size can overflow: 127 + 1 in a signed byte gives -128",
+         "4. fractions (floating point): sign, exponent and fraction bits, rounded to fit",
+         "5. text: Unicode gives every character a number (a code point)",
+         "6. UTF-8 stores each code point in 1 to 4 bytes"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Formats are agreements",
+       "tag": "recap",
+       "say": [
+        "Whole numbers are binary with two's complement for negatives, fractions are rounded floating point, and text is Unicode code points stored as UTF-8 bytes; each format has limits that cause real bugs."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "01000001",
+          "11111011",
+          "0.1 ≈ rounded",
+          "F0 9F 98 80"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3
+         ],
+         "kicker": "One byte pattern, many meanings"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a byte is 8 bits: 0 to 255, or two hex digits 00 to FF",
+         "2. negative numbers (two's complement): flip every bit, then add 1",
+         "3. a fixed size can overflow: 127 + 1 in a signed byte gives -128",
+         "4. fractions (floating point): sign, exponent and fraction bits, rounded to fit",
+         "5. text: Unicode gives every character a number (a code point)",
+         "6. UTF-8 stores each code point in 1 to 4 bytes"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "c1",
+     "title": "Your first real programs",
+     "minutes": 10,
+     "teaches": [],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Named boxes for values",
+       "tag": "setup",
+       "say": [
+        "A program is a list of steps the computer follows exactly. The task here: add up every test score of 70 or more.",
+        "A variable is a named box that holds a value, such as total = 0. An array is a row of boxes under one name: scores holds five numbers, reached as scores[0] to scores[4]."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "70",
+          "85",
+          "90",
+          "60",
+          "75"
+         ],
+         "lit": [],
+         "kicker": "int scores[5]"
+        }
+       },
+       "code": {
+        "lines": [
+         "int sum_passing(int s[], int n) {",
+         "  int total = 0;",
+         "  for (int i = 0; i < n; i++)",
+         "    if (s[i] >= 70) total += s[i];",
+         "  return total;",
+         "}",
+         "int main(void) {",
+         "  int scores[5] = {70, 85, 90, 60, 75};",
+         "  printf(\"%d\\n\", sum_passing(scores, 5));",
+         "}"
+        ],
+        "lit": [
+         2,
+         8
+        ]
+       }
+      },
+      {
+       "title": "Conditions, loops and functions",
+       "tag": "idea",
+       "say": [
+        "A loop repeats steps: here i counts 0, 1, 2, 3, 4 and the body runs once for each. A condition chooses: if the score is at least 70 it is added, otherwise skipped, so 60 is left out and the total is 320.",
+        "A function wraps steps under a name with inputs and a result. sum_passing takes any array and its length and returns the total, so the same steps can be reused anywhere."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "70",
+          "85",
+          "90",
+          "60",
+          "75"
+         ],
+         "lit": [
+          3
+         ],
+         "kicker": "i = 3: 60 fails the test",
+         "pointers": {
+          "i": 3
+         }
+        }
+       },
+       "code": {
+        "lines": [
+         "int sum_passing(int s[], int n) {",
+         "  int total = 0;",
+         "  for (int i = 0; i < n; i++)",
+         "    if (s[i] >= 70) total += s[i];",
+         "  return total;",
+         "}",
+         "int main(void) {",
+         "  int scores[5] = {70, 85, 90, 60, 75};",
+         "  printf(\"%d\\n\", sum_passing(scores, 5));",
+         "}"
+        ],
+        "lit": [
+         1,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Compiling: from C to machine code",
+       "tag": "step",
+       "say": [
+        "The CPU cannot read C. A compiler such as gcc or clang translates the whole file into machine code, the binary instructions your particular CPU understands, like load, add, compare and jump.",
+        "It also checks your code first and refuses to build if, for example, a variable was never declared. The result is a program file the CPU can run directly."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "src",
+           "label": "shop.c",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "cc",
+           "label": "compiler",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "asm",
+           "label": "assembly",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "obj",
+           "label": "machine code",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "cpu",
+           "label": "CPU runs it",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "src",
+           "cc"
+          ],
+          [
+           "cc",
+           "asm",
+           "translate"
+          ],
+          [
+           "asm",
+           "obj",
+           "assemble"
+          ],
+          [
+           "obj",
+           "cpu",
+           "link, load"
+          ]
+         ],
+         "lit": [
+          "cc",
+          "obj"
+         ],
+         "kicker": "What compiling does"
+        }
+       },
+       "code": {
+        "lines": [
+         "int sum_passing(int s[], int n) {",
+         "  int total = 0;",
+         "  for (int i = 0; i < n; i++)",
+         "    if (s[i] >= 70) total += s[i];",
+         "  return total;",
+         "}",
+         "int main(void) {",
+         "  int scores[5] = {70, 85, 90, 60, 75};",
+         "  printf(\"%d\\n\", sum_passing(scores, 5));",
+         "}"
+        ],
+        "lit": [
+         7,
+         8,
+         9
+        ]
+       }
+      },
+      {
+       "title": "Why scores[3] is instant",
+       "tag": "step",
+       "say": [
+        "An array's boxes sit side by side in memory. If scores starts at address 1000 and each int takes 4 bytes, then scores[i] lives at 1000 + 4 × i.",
+        "Finding scores[3] is one multiply and one add, 1012, whether the array has 5 items or 5 million. No searching is needed."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "@1000: 70",
+          "@1004: 85",
+          "@1008: 90",
+          "@1012: 60",
+          "@1016: 75"
+         ],
+         "lit": [
+          3
+         ],
+         "kicker": "Address = start + 4 × index",
+         "pointers": {
+          "scores[3]": 3
+         }
+        }
+       },
+       "code": {
+        "lines": [
+         "int sum_passing(int s[], int n) {",
+         "  int total = 0;",
+         "  for (int i = 0; i < n; i++)",
+         "    if (s[i] >= 70) total += s[i];",
+         "  return total;",
+         "}",
+         "int main(void) {",
+         "  int scores[5] = {70, 85, 90, 60, 75};",
+         "  printf(\"%d\\n\", sum_passing(scores, 5));",
+         "}"
+        ],
+        "lit": [
+         4,
+         8
+        ]
+       }
+      },
+      {
+       "title": "C does not check the edges",
+       "tag": "catch",
+       "say": [
+        "Ask for scores[7] and C still computes 1000 + 4 × 7 = 1028 and reads whatever is there. There is no error, just a wrong value, or a crash if that memory is off limits.",
+        "That is why the loop says i < n and not i <= n: one step too far reads past the end of the array."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "70",
+          "85",
+          "90",
+          "60",
+          "75",
+          "?",
+          "?",
+          "?"
+         ],
+         "lit": [
+          7
+         ],
+         "kicker": "scores[7] is not yours",
+         "pointers": {
+          "scores[7]": 7
+         }
+        }
+       },
+       "code": {
+        "lines": [
+         "int sum_passing(int s[], int n) {",
+         "  int total = 0;",
+         "  for (int i = 0; i < n; i++)",
+         "    if (s[i] >= 70) total += s[i];",
+         "  return total;",
+         "}",
+         "int main(void) {",
+         "  int scores[5] = {70, 85, 90, 60, 75};",
+         "  printf(\"%d\\n\", sum_passing(scores, 5));",
+         "}"
+        ],
+        "lit": [
+         3
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "C trusts you with indexes. Reading or writing past the end of an array is behind many crashes and security holes."
+       }
+      },
+      {
+       "title": "Steps, choices, repeats, names",
+       "tag": "recap",
+       "say": [
+        "Variables hold values, conditions choose, loops repeat, functions package steps, the compiler turns it all into machine code, and arrays are rows of memory reached by arithmetic."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "70",
+          "85",
+          "90",
+          "60",
+          "75"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          4
+         ],
+         "kicker": "70 + 85 + 90 + 75 = 320"
+        }
+       },
+       "code": {
+        "lines": [
+         "int sum_passing(int s[], int n) {",
+         "  int total = 0;",
+         "  for (int i = 0; i < n; i++)",
+         "    if (s[i] >= 70) total += s[i];",
+         "  return total;",
+         "}",
+         "int main(void) {",
+         "  int scores[5] = {70, 85, 90, 60, 75};",
+         "  printf(\"%d\\n\", sum_passing(scores, 5));",
+         "}"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "c2",
+     "title": "Memory, pointers and data structures in C",
+     "minutes": 11,
+     "teaches": [
+      "memory-leak",
+      "pointer",
+      "segmentation-fault",
+      "stack-and-heap-memory"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Memory is a long numbered row",
+       "tag": "setup",
+       "say": [
+        "To a C program, memory is one enormous row of bytes, each with a number called its address. A variable is just a name for some bytes at some address.",
+        "Here x holds 42 and happens to sit at address 1000."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "@996: ?",
+          "@1000: 42",
+          "@1004: ?",
+          "@1008: 1000"
+         ],
+         "lit": [
+          1
+         ],
+         "kicker": "Bytes by address"
+        }
+       },
+       "code": {
+        "lines": [
+         "int x = 42;                       // on the stack",
+         "int *p = &x;                      // p holds x's address",
+         "printf(\"%d\", *p);                // follow the address: 42",
+         "struct node { int value; struct node *next; };",
+         "struct node *n = malloc(sizeof *n);   // on the heap",
+         "n->value = 7; n->next = NULL;",
+         "free(n);                          // hand it back"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "A pointer is an address",
+       "tag": "idea",
+       "say": [
+        "A pointer is a variable whose value is an address. int *p = &x stores 1000, the address of x, in p.",
+        "Writing *p means go to the address in p and use what is there, so *p is 42. Change *p and you change x, because they are the same bytes."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "p",
+           "label": "p = 1000",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "x",
+           "label": "x = 42 (at 1000)",
+           "col": 3,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "p",
+           "x",
+           "points to"
+          ]
+         ],
+         "lit": [
+          "p",
+          "p>x"
+         ],
+         "kicker": "p holds x's address"
+        }
+       },
+       "code": {
+        "lines": [
+         "int x = 42;                       // on the stack",
+         "int *p = &x;                      // p holds x's address",
+         "printf(\"%d\", *p);                // follow the address: 42",
+         "struct node { int value; struct node *next; };",
+         "struct node *n = malloc(sizeof *n);   // on the heap",
+         "n->value = 7; n->next = NULL;",
+         "free(n);                          // hand it back"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "The stack and the heap",
+       "tag": "step",
+       "say": [
+        "Each function call gets a frame on the stack holding its local variables; the frame is removed automatically when the function returns. It is fast but small, often a few megabytes.",
+        "The heap is for memory that must outlive a call or whose size is only known while running. malloc asks for some, and it stays yours until you call free."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "main: x = 42, p",
+          "build_list: n",
+          "malloc'd node lives on the heap"
+         ],
+         "lit": [
+          1
+         ],
+         "kicker": "Stack frames, newest on top"
+        }
+       },
+       "code": {
+        "lines": [
+         "int x = 42;                       // on the stack",
+         "int *p = &x;                      // p holds x's address",
+         "printf(\"%d\", *p);                // follow the address: 42",
+         "struct node { int value; struct node *next; };",
+         "struct node *n = malloc(sizeof *n);   // on the heap",
+         "n->value = 7; n->next = NULL;",
+         "free(n);                          // hand it back"
+        ],
+        "lit": [
+         1,
+         5,
+         7
+        ]
+       }
+      },
+      {
+       "title": "Why a linked list needs pointers",
+       "tag": "step",
+       "say": [
+        "An array's items must be side by side, so position alone finds them. A linked list's nodes can be anywhere on the heap, so each node stores the address of the next one in a next pointer, and the last holds NULL (address 0, meaning nowhere).",
+        "That makes inserting in the middle cheap, just rewire two pointers, but reaching the 500th item means following 500 pointers."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "h",
+           "label": "head",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "n1",
+           "label": "3",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "n2",
+           "label": "7",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "n3",
+           "label": "9",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "nul",
+           "label": "NULL",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "h",
+           "n1"
+          ],
+          [
+           "n1",
+           "n2",
+           "next"
+          ],
+          [
+           "n2",
+           "n3",
+           "next"
+          ],
+          [
+           "n3",
+           "nul",
+           "next"
+          ]
+         ],
+         "lit": [
+          "n1>n2",
+          "n2>n3"
+         ],
+         "kicker": "Each node holds the next one's address"
+        }
+       },
+       "code": {
+        "lines": [
+         "int x = 42;                       // on the stack",
+         "int *p = &x;                      // p holds x's address",
+         "printf(\"%d\", *p);                // follow the address: 42",
+         "struct node { int value; struct node *next; };",
+         "struct node *n = malloc(sizeof *n);   // on the heap",
+         "n->value = 7; n->next = NULL;",
+         "free(n);                          // hand it back"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Segfaults and leaks",
+       "tag": "catch",
+       "say": [
+        "Follow a pointer to memory your program does not own, such as NULL or a block you already freed, and the operating system stops the program with a segmentation fault.",
+        "Forget to free what you malloc and the memory is never handed back. Do that inside a loop and the program grows until it runs out: a memory leak."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "p",
+           "label": "p = NULL",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "zero",
+           "label": "address 0",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "os",
+           "label": "OS: segfault",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "leak",
+           "label": "unfreed node",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "p",
+           "zero",
+           "*p"
+          ],
+          [
+           "zero",
+           "os",
+           "not yours"
+          ]
+         ],
+         "lit": [
+          "os",
+          "leak"
+         ],
+         "kicker": "Two classic pointer bugs"
+        }
+       },
+       "code": {
+        "lines": [
+         "int x = 42;                       // on the stack",
+         "int *p = &x;                      // p holds x's address",
+         "printf(\"%d\", *p);                // follow the address: 42",
+         "struct node { int value; struct node *next; };",
+         "struct node *n = malloc(sizeof *n);   // on the heap",
+         "n->value = 7; n->next = NULL;",
+         "free(n);                          // hand it back"
+        ],
+        "lit": [
+         3,
+         7
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "C never checks a pointer before you follow it, and never frees memory for you. Both jobs are yours."
+       }
+      },
+      {
+       "title": "Addresses all the way down",
+       "tag": "recap",
+       "say": [
+        "Memory is numbered bytes, a pointer holds an address, locals live on the stack and malloc'd memory on the heap, linked lists chain nodes by pointers, and misuse gives segfaults or leaks."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "p",
+           "label": "p",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "x",
+           "label": "x = 42",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "n",
+           "label": "heap node",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "p",
+           "x",
+           "points to"
+          ]
+         ],
+         "lit": [
+          "p",
+          "x",
+          "n"
+         ],
+         "kicker": "Pointers and memory"
+        }
+       },
+       "code": {
+        "lines": [
+         "int x = 42;                       // on the stack",
+         "int *p = &x;                      // p holds x's address",
+         "printf(\"%d\", *p);                // follow the address: 42",
+         "struct node { int value; struct node *next; };",
+         "struct node *n = malloc(sizeof *n);   // on the heap",
+         "n->value = 7; n->next = NULL;",
+         "free(n);                          // hand it back"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "c3",
+     "title": "Python and practical programming",
+     "minutes": 9,
+     "teaches": [
+      "library-and-framework"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Same ideas, fewer lines",
+       "tag": "setup",
+       "say": [
+        "Python is run by an interpreter, a program that reads your code and carries it out, so there is no separate compile step to manage. You do not declare types either; a value knows its own type.",
+        "This short program adds up the price of a shopping basket."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "\"apple\"",
+          "\"pear\"",
+          "\"plum\""
+         ],
+         "lit": [],
+         "kicker": "basket"
+        }
+       },
+       "code": {
+        "lines": [
+         "prices = {\"apple\": 0.50, \"pear\": 0.75}",
+         "basket = [\"apple\", \"pear\", \"plum\"]",
+         "total = 0",
+         "for item in basket:",
+         "    total += prices[item]",
+         "print(round(total, 2))"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "A list is not a C array",
+       "tag": "idea",
+       "say": [
+        "A C array holds a fixed number of same-sized values side by side. A Python list holds references (addresses) to objects, so it can mix types, and it grows when you append.",
+        "Under the hood it is still an array of those references with spare room at the end, so basket[2] is still instant and appending is usually cheap."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "→ \"apple\"",
+          "→ \"pear\"",
+          "→ \"plum\"",
+          "(spare)",
+          "(spare)"
+         ],
+         "lit": [
+          3,
+          4
+         ],
+         "kicker": "A list: references plus spare room"
+        }
+       },
+       "code": {
+        "lines": [
+         "prices = {\"apple\": 0.50, \"pear\": 0.75}",
+         "basket = [\"apple\", \"pear\", \"plum\"]",
+         "total = 0",
+         "for item in basket:",
+         "    total += prices[item]",
+         "print(round(total, 2))"
+        ],
+        "lit": [
+         2
+        ]
+       }
+      },
+      {
+       "title": "A dictionary finds by key",
+       "tag": "step",
+       "say": [
+        "A dictionary maps keys to values, like \"pear\" to 0.75. It is a hash table: the key is turned into a number that says which slot to look in.",
+        "So prices[\"pear\"] takes about the same time with 2 items or 2 million, with no scanning from the start."
+       ],
+       "scene": {
+        "primitive": "slots",
+        "state": {
+         "size": 8,
+         "keys": [
+          {
+           "key": "apple",
+           "slot": 2
+          },
+          {
+           "key": "pear",
+           "slot": 5,
+           "hover": true
+          }
+         ],
+         "tag": "hash(\"pear\") → slot 5"
+        }
+       },
+       "code": {
+        "lines": [
+         "prices = {\"apple\": 0.50, \"pear\": 0.75}",
+         "basket = [\"apple\", \"pear\", \"plum\"]",
+         "total = 0",
+         "for item in basket:",
+         "    total += prices[item]",
+         "print(round(total, 2))"
+        ],
+        "lit": [
+         1,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Libraries: code someone else wrote",
+       "tag": "step",
+       "say": [
+        "A library is a package of ready-made code. Python's standard library comes built in; thousands more live on the Python Package Index (PyPI).",
+        "Run pip install requests in the terminal to download one, write import requests at the top of your file, and call requests.get(url) to fetch a web page in one line."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your code",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pip",
+           "label": "pip install",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "pypi",
+           "label": "PyPI",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "lib",
+           "label": "requests library",
+           "col": 2,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "pip",
+           "pypi",
+           "download"
+          ],
+          [
+           "pypi",
+           "lib"
+          ],
+          [
+           "you",
+           "lib",
+           "import"
+          ]
+         ],
+         "lit": [
+          "pip",
+          "you>lib"
+         ],
+         "kicker": "Installing and using a library"
+        }
+       },
+       "code": {
+        "lines": [
+         "prices = {\"apple\": 0.50, \"pear\": 0.75}",
+         "basket = [\"apple\", \"pear\", \"plum\"]",
+         "total = 0",
+         "for item in basket:",
+         "    total += prices[item]",
+         "print(round(total, 2))"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Reading the traceback",
+       "tag": "catch",
+       "say": [
+        "This program crashes: there is no price for \"plum\". Python prints a traceback, the trail of calls that led to the error.",
+        "Read it from the bottom. The last line says what went wrong, KeyError: 'plum'; the line above says where, File \"shop.py\", line 5. Go there and ask why the key is missing."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "File \"shop.py\", line 5",
+          "total += prices[item]",
+          "KeyError: 'plum'"
+         ],
+         "lit": [
+          2
+         ],
+         "kicker": "Read from the bottom up"
+        }
+       },
+       "code": {
+        "lines": [
+         "prices = {\"apple\": 0.50, \"pear\": 0.75}",
+         "basket = [\"apple\", \"pear\", \"plum\"]",
+         "total = 0",
+         "for item in basket:",
+         "    total += prices[item]",
+         "print(round(total, 2))"
+        ],
+        "lit": [
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "The error usually shows up where the bad value was used, not where it came from. Here the bug is the missing price, not line 5 itself."
+       }
+      },
+      {
+       "title": "Python in four ideas",
+       "tag": "recap",
+       "say": [
+        "Lists hold references and grow, dictionaries look up by key through hashing, libraries are installed with pip and used with import, and tracebacks are read from the bottom up."
+       ],
+       "scene": {
+        "primitive": "slots",
+        "state": {
+         "size": 8,
+         "keys": [
+          {
+           "key": "apple",
+           "slot": 2
+          },
+          {
+           "key": "pear",
+           "slot": 5
+          }
+         ]
+        }
+       },
+       "code": {
+        "lines": [
+         "prices = {\"apple\": 0.50, \"pear\": 0.75}",
+         "basket = [\"apple\", \"pear\", \"plum\"]",
+         "total = 0",
+         "for item in basket:",
+         "    total += prices[item]",
+         "print(round(total, 2))"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "c5",
+     "title": "The programmer’s toolkit",
+     "minutes": 10,
+     "teaches": [
+      "git",
+      "open-source",
+      "shell-terminal-and-command-line"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "The shell, and a commit",
+       "tag": "setup",
+       "say": [
+        "The shell is the text window where you type commands instead of clicking: ls lists files, cd changes folder. Most programming tools live there, git among them.",
+        "Git keeps the history of a project. A commit is a saved snapshot of every file, plus a message and a link to the commit before it, its parent."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 2,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "b",
+           "a",
+           "parent"
+          ],
+          [
+           "c",
+           "b",
+           "parent"
+          ]
+         ],
+         "lit": [
+          "c",
+          "c>b"
+         ],
+         "kicker": "Commits, each pointing to its parent"
+        }
+       },
+       "code": {
+        "lines": [
+         "git commit -m \"add login\"        # save a snapshot",
+         "git switch -c fix-typo           # start a branch",
+         "git merge fix-typo               # bring its commits back",
+         "grep ERROR app.log | sort | uniq -c   # a pipe",
+         "break shop.py:5                  # debugger: pause on line 5",
+         "print total                      # inspect a variable"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Branches and merges",
+       "tag": "step",
+       "say": [
+        "A branch is a movable name pointing at a commit. git switch -c fix-typo starts a new line of work, so commits there do not touch main.",
+        "git merge fix-typo combines the two lines: git makes a merge commit with two parents, holding both sets of changes."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "d",
+           "label": "D (fix-typo)",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "m",
+           "label": "M merge",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "b",
+           "a",
+           "parent"
+          ],
+          [
+           "c",
+           "b",
+           "parent"
+          ],
+          [
+           "d",
+           "b",
+           "parent"
+          ],
+          [
+           "m",
+           "c"
+          ],
+          [
+           "m",
+           "d"
+          ]
+         ],
+         "lit": [
+          "d",
+          "m",
+          "m>c",
+          "m>d"
+         ],
+         "kicker": "A branch and a merge"
+        }
+       },
+       "code": {
+        "lines": [
+         "git commit -m \"add login\"        # save a snapshot",
+         "git switch -c fix-typo           # start a branch",
+         "git merge fix-typo               # bring its commits back",
+         "grep ERROR app.log | sort | uniq -c   # a pipe",
+         "break shop.py:5                  # debugger: pause on line 5",
+         "print total                      # inspect a variable"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "When both sides changed the same line",
+       "tag": "catch",
+       "say": [
+        "If main and the branch edited the same lines differently, git cannot guess which you want. It stops, marks the clash in the file and asks you to choose: a merge conflict.",
+        "Small, frequent commits and merges keep conflicts small."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "d",
+           "label": "D (fix-typo)",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "m",
+           "label": "M merge",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "b",
+           "a",
+           "parent"
+          ],
+          [
+           "c",
+           "b",
+           "parent"
+          ],
+          [
+           "d",
+           "b",
+           "parent"
+          ],
+          [
+           "m",
+           "c"
+          ],
+          [
+           "m",
+           "d"
+          ]
+         ],
+         "lit": [
+          "m"
+         ],
+         "kicker": "A branch and a merge"
+        }
+       },
+       "code": {
+        "lines": [
+         "git commit -m \"add login\"        # save a snapshot",
+         "git switch -c fix-typo           # start a branch",
+         "git merge fix-typo               # bring its commits back",
+         "grep ERROR app.log | sort | uniq -c   # a pipe",
+         "break shop.py:5                  # debugger: pause on line 5",
+         "print total                      # inspect a variable"
+        ],
+        "lit": [
+         3
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Git merges text, not meaning. Two changes can merge with no conflict and still break each other, so test after merging."
+       }
+      },
+      {
+       "title": "Pipes: small tools, joined",
+       "tag": "step",
+       "say": [
+        "Each shell tool does one job and reads text in and writes text out. The pipe symbol | sends one command's output straight into the next.",
+        "grep ERROR app.log keeps only error lines, sort puts identical ones together, and uniq -c counts each, so in one line you see which error happens most."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "f",
+           "label": "app.log",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "grep",
+           "label": "grep ERROR",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "sort",
+           "label": "sort",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "uniq",
+           "label": "uniq -c",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "out",
+           "label": "screen",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "f",
+           "grep"
+          ],
+          [
+           "grep",
+           "sort",
+           "|"
+          ],
+          [
+           "sort",
+           "uniq",
+           "|"
+          ],
+          [
+           "uniq",
+           "out"
+          ]
+         ],
+         "lit": [
+          "grep>sort",
+          "sort>uniq"
+         ],
+         "kicker": "Each | feeds the next tool"
+        }
+       },
+       "code": {
+        "lines": [
+         "git commit -m \"add login\"        # save a snapshot",
+         "git switch -c fix-typo           # start a branch",
+         "git merge fix-typo               # bring its commits back",
+         "grep ERROR app.log | sort | uniq -c   # a pipe",
+         "break shop.py:5                  # debugger: pause on line 5",
+         "print total                      # inspect a variable"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "A debugger pauses the program",
+       "tag": "step",
+       "say": [
+        "Instead of sprinkling print statements, a debugger lets you set a breakpoint, a line where the program will pause. While paused you can print any variable, then step forward one line at a time and watch values change.",
+        "Git and much of this toolkit are open source: their code is public, and anyone can read, change and share it under the project's licence. Git itself was written in 2005 to manage the Linux kernel."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "main()",
+          "checkout()",
+          "line 5: total = 1.25"
+         ],
+         "lit": [
+          2
+         ],
+         "kicker": "Paused at the breakpoint"
+        }
+       },
+       "code": {
+        "lines": [
+         "git commit -m \"add login\"        # save a snapshot",
+         "git switch -c fix-typo           # start a branch",
+         "git merge fix-typo               # bring its commits back",
+         "grep ERROR app.log | sort | uniq -c   # a pipe",
+         "break shop.py:5                  # debugger: pause on line 5",
+         "print total                      # inspect a variable"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Save, combine, connect, inspect",
+       "tag": "recap",
+       "say": [
+        "Commits save snapshots, branches and merges let work happen in parallel, pipes join small shell tools, and a debugger pauses a program so you can look inside."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "d",
+           "label": "D (fix-typo)",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "m",
+           "label": "M merge",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "b",
+           "a",
+           "parent"
+          ],
+          [
+           "c",
+           "b",
+           "parent"
+          ],
+          [
+           "d",
+           "b",
+           "parent"
+          ],
+          [
+           "m",
+           "c"
+          ],
+          [
+           "m",
+           "d"
+          ]
+         ],
+         "lit": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "m"
+         ],
+         "kicker": "A branch and a merge"
+        }
+       },
+       "code": {
+        "lines": [
+         "git commit -m \"add login\"        # save a snapshot",
+         "git switch -c fix-typo           # start a branch",
+         "git merge fix-typo               # bring its commits back",
+         "grep ERROR app.log | sort | uniq -c   # a pipe",
+         "break shop.py:5                  # debugger: pause on line 5",
+         "print total                      # inspect a variable"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "s3",
+     "title": "Nand2Tetris Part I: the hardware",
+     "minutes": 12,
+     "teaches": [
+      "assembly-language",
+      "machine-code"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Start from one gate",
+       "tag": "setup",
+       "say": [
+        "Nand2Tetris hands you a single gate, NAND (not-and), and asks you to build a whole computer from it in a simulator.",
+        "NAND outputs 0 only when both inputs are 1; every other time it outputs 1."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "a",
+           "b",
+           "NAND"
+          ],
+          [
+           "0",
+           "0",
+           "1"
+          ],
+          [
+           "0",
+           "1",
+           "1"
+          ],
+          [
+           "1",
+           "0",
+           "1"
+          ],
+          [
+           "1",
+           "1",
+           "0"
+          ]
+         ],
+         "lit": [
+          [
+           4,
+           2
+          ]
+         ],
+         "kicker": "NAND's truth table"
+        }
+       },
+       "code": {
+        "lines": [
+         "NOT(a)    = a NAND a",
+         "AND(a, b) = NOT(a NAND b)",
+         "OR(a, b)  = NOT(a) NAND NOT(b)",
+         "DFF: out at tick t+1 = in at tick t",
+         "Register: if load then store in, else keep the old value",
+         "CPU loop: fetch ROM[PC], decode it, execute it, PC = PC + 1"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "NAND builds every other gate",
+       "tag": "idea",
+       "say": [
+        "Feed the same signal into both inputs and NAND becomes NOT. Put a NOT after a NAND and you have AND. NAND two inverted inputs and you have OR.",
+        "With NOT, AND and OR you can build any logic at all, so NAND alone is enough: it is called a universal gate."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "a",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "b",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "n1",
+           "label": "NAND",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "n2",
+           "label": "NAND as NOT",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "out",
+           "label": "a AND b",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "n1"
+          ],
+          [
+           "b",
+           "n1"
+          ],
+          [
+           "n1",
+           "n2"
+          ],
+          [
+           "n2",
+           "out"
+          ]
+         ],
+         "lit": [
+          "n1",
+          "n2"
+         ],
+         "kicker": "AND from two NANDs"
+        }
+       },
+       "code": {
+        "lines": [
+         "NOT(a)    = a NAND a",
+         "AND(a, b) = NOT(a NAND b)",
+         "OR(a, b)  = NOT(a) NAND NOT(b)",
+         "DFF: out at tick t+1 = in at tick t",
+         "Register: if load then store in, else keep the old value",
+         "CPU loop: fetch ROM[PC], decode it, execute it, PC = PC + 1"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "A loop that remembers, then RAM",
+       "tag": "step",
+       "say": [
+        "Wire gates in a loop and the output feeds back to hold its own value: a flip-flop. The data flip-flop (DFF) copies its input to its output at each clock tick and holds it between ticks.",
+        "Add a selector that either loads a new value or keeps the old one and you have a 1-bit register; 16 side by side hold a 16-bit word. RAM is many registers plus address logic that routes a read or write to exactly one of them."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "R0: 0",
+          "R1: 17",
+          "R2: 5",
+          "R3: 0",
+          "R4: 99",
+          "R5: 3",
+          "R6: 0",
+          "R7: 42"
+         ],
+         "lit": [
+          5
+         ],
+         "kicker": "RAM8: address 101 selects R5",
+         "pointers": {
+          "address 5": 5
+         }
+        }
+       },
+       "code": {
+        "lines": [
+         "NOT(a)    = a NAND a",
+         "AND(a, b) = NOT(a NAND b)",
+         "OR(a, b)  = NOT(a) NAND NOT(b)",
+         "DFF: out at tick t+1 = in at tick t",
+         "Register: if load then store in, else keep the old value",
+         "CPU loop: fetch ROM[PC], decode it, execute it, PC = PC + 1"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Fetch, decode, execute",
+       "tag": "step",
+       "say": [
+        "The CPU's program counter (PC) says which instruction to fetch from program memory. The bits are decoded into control signals: which ALU operation, which register to write, whether to jump. Then it executes, and the PC moves on.",
+        "This program, in the Hack machine's assembly language, adds 2 and 3 into RAM[0]. An assembler turns each line into a 16-bit machine-code word; D=A becomes 1110110000010000."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "ROM[PC]",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dec",
+           "label": "decode",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "alu",
+           "label": "ALU",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "d",
+           "label": "D register",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "aa",
+           "label": "A register",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "ram",
+           "label": "RAM[A]",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "dec",
+           "fetch"
+          ],
+          [
+           "dec",
+           "alu",
+           "control"
+          ],
+          [
+           "alu",
+           "d",
+           "D=D+A"
+          ],
+          [
+           "aa",
+           "ram",
+           "address"
+          ]
+         ],
+         "lit": [
+          "alu",
+          "alu>d",
+          "d"
+         ],
+         "kicker": "Running D=D+A"
+        }
+       },
+       "code": {
+        "lines": [
+         "@2       // A = 2",
+         "D=A      // D = 2",
+         "@3       // A = 3",
+         "D=D+A    // D = 5",
+         "@0       // A = 0",
+         "M=D      // RAM[0] = 5"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Everything waits for the clock",
+       "tag": "catch",
+       "say": [
+        "Signals take time to pass through gates. The clock tick must come only after the slowest path through the circuit has settled, or a register stores a half-finished answer.",
+        "So the longest gate chain sets the top clock speed, and the feedback loops that store bits only work because the clock makes them change at agreed moments."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "short path",
+           "value": 3
+          },
+          {
+           "label": "ALU path",
+           "value": 9
+          },
+          {
+           "label": "clock period",
+           "value": 10
+          }
+         ],
+         "lit": [
+          "clock period"
+         ],
+         "kicker": "Everything waits for the clock"
+        }
+       },
+       "code": {
+        "lines": [
+         "NOT(a)    = a NAND a",
+         "AND(a, b) = NOT(a NAND b)",
+         "OR(a, b)  = NOT(a) NAND NOT(b)",
+         "DFF: out at tick t+1 = in at tick t",
+         "Register: if load then store in, else keep the old value",
+         "CPU loop: fetch ROM[PC], decode it, execute it, PC = PC + 1"
+        ],
+        "lit": [
+         4,
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Without a clock, feedback loops race and memory becomes unpredictable. Timing is part of correctness."
+       }
+      },
+      {
+       "title": "A computer from NAND",
+       "tag": "recap",
+       "say": [
+        "NAND makes every gate, gates make adders and an ALU, feedback makes flip-flops, flip-flops make registers and RAM, and a clocked fetch-decode-execute loop turns it all into a CPU."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "nand",
+           "label": "NAND",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "gates",
+           "label": "gates",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "alu",
+           "label": "ALU",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "mem",
+           "label": "registers, RAM",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "cpu",
+           "label": "CPU",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "nand",
+           "gates"
+          ],
+          [
+           "gates",
+           "alu"
+          ],
+          [
+           "gates",
+           "mem"
+          ],
+          [
+           "alu",
+           "cpu"
+          ],
+          [
+           "mem",
+           "cpu"
+          ]
+         ],
+         "lit": [
+          "cpu"
+         ],
+         "kicker": "The build order"
+        }
+       },
+       "code": {
+        "lines": [
+         "NOT(a)    = a NAND a",
+         "AND(a, b) = NOT(a NAND b)",
+         "OR(a, b)  = NOT(a) NAND NOT(b)",
+         "DFF: out at tick t+1 = in at tick t",
+         "Register: if load then store in, else keep the old value",
+         "CPU loop: fetch ROM[PC], decode it, execute it, PC = PC + 1"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "s3x",
+     "title": "Nand2Tetris Part II: the software stack",
+     "minutes": 12,
+     "teaches": [],
+     "playground": [],
+     "steps": [
+      {
+       "title": "From one line to machine code",
+       "tag": "setup",
+       "say": [
+        "The Hack computer only understands 16-bit instructions. Part II builds the layers that let you write let x = a + b; in a Java-like language called Jack instead.",
+        "The compiler turns Jack into commands for a simple virtual machine (VM), a VM translator turns those into Hack assembly, and the assembler you already wrote turns that into binary."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "jack",
+           "label": "Jack code",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "comp",
+           "label": "compiler",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "vm",
+           "label": "VM code",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "tr",
+           "label": "VM translator",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "asm",
+           "label": "assembly",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "bin",
+           "label": "binary",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "jack",
+           "comp"
+          ],
+          [
+           "comp",
+           "vm"
+          ],
+          [
+           "vm",
+           "tr"
+          ],
+          [
+           "tr",
+           "asm"
+          ],
+          [
+           "asm",
+           "bin",
+           "assembler"
+          ]
+         ],
+         "lit": [
+          "comp",
+          "tr"
+         ],
+         "kicker": "The software stack"
+        }
+       },
+       "code": {
+        "lines": [
+         "let x = a + b;           // Jack source",
+         "push local 0             // a",
+         "push local 1             // b",
+         "add",
+         "pop local 2              // x"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "The parser builds a tree",
+       "tag": "step",
+       "say": [
+        "First a tokenizer splits the text into words: let, x, =, a, +, b, ;. Then the parser checks them against the grammar and builds a tree that shows the structure: an assignment whose right side is an addition.",
+        "The tree makes order explicit. In a + b * c, the multiplication sits lower in the tree, so it is worked out first."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          "=",
+          "x",
+          "+",
+          null,
+          null,
+          "a",
+          "b"
+         ],
+         "lit": [
+          0,
+          2
+         ],
+         "kicker": "Parse tree for x = a + b"
+        }
+       },
+       "code": {
+        "lines": [
+         "let x = a + b;           // Jack source",
+         "push local 0             // a",
+         "push local 1             // b",
+         "add",
+         "pop local 2              // x"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Walk the tree into stack commands",
+       "tag": "step",
+       "say": [
+        "The VM is a stack machine: commands push values on, and add pops two and pushes their sum. The compiler walks the tree, emitting the operands first, then the operator.",
+        "With a = 5 and b = 3: push 5, push 3, add leaves 8, and pop stores 8 in x."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "5",
+          "3"
+         ],
+         "lit": [
+          1
+         ],
+         "kicker": "After push a, push b"
+        }
+       },
+       "code": {
+        "lines": [
+         "let x = a + b;           // Jack source",
+         "push local 0             // a",
+         "push local 1             // b",
+         "add",
+         "pop local 2              // x"
+        ],
+        "lit": [
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Each VM command becomes assembly",
+       "tag": "step",
+       "say": [
+        "The VM translator replaces each VM command with a fixed recipe of Hack instructions. push local 0 finds a through the LCL pointer, copies it to the top of the stack in RAM, and bumps the stack pointer SP.",
+        "One VM line becomes about ten assembly lines, which is why compilers have a layer in between: each step is simple on its own."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "SP → 256",
+          "RAM[256] = 5",
+          "RAM[257] = 3",
+          "RAM[258] (next)"
+         ],
+         "lit": [
+          3
+         ],
+         "kicker": "The stack in RAM, from address 256",
+         "pointers": {
+          "SP": 3
+         }
+        }
+       },
+       "code": {
+        "lines": [
+         "// push local 0",
+         "@LCL",
+         "D=M",
+         "@0",
+         "A=D+A",
+         "D=M       // D = a",
+         "@SP",
+         "A=M",
+         "M=D       // top of stack = a",
+         "@SP",
+         "M=M+1     // stack grows by one"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8,
+         9,
+         10,
+         11
+        ]
+       }
+      },
+      {
+       "title": "The bare machine lacks almost everything",
+       "tag": "catch",
+       "say": [
+        "Hack has no multiply instruction, no way to ask for memory, and no idea what a letter is. The operating system supplies them in software: Math.multiply by shifts and adds, Memory.alloc to hand out heap blocks, and Output to draw characters.",
+        "The screen is a block of memory starting at RAM[16384], one bit per pixel, and the keyboard is one word at RAM[24576]; the OS's Screen and Keyboard classes read and write those."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "prog",
+           "label": "your program",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "math",
+           "label": "Math",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "mem",
+           "label": "Memory",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "scr",
+           "label": "Screen",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "key",
+           "label": "Keyboard",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "hw",
+           "label": "Hack hardware",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "prog",
+           "math"
+          ],
+          [
+           "prog",
+           "mem"
+          ],
+          [
+           "prog",
+           "scr"
+          ],
+          [
+           "prog",
+           "key"
+          ],
+          [
+           "scr",
+           "hw",
+           "RAM[16384]"
+          ]
+         ],
+         "lit": [
+          "math",
+          "mem",
+          "scr",
+          "key"
+         ],
+         "kicker": "What the OS provides"
+        }
+       },
+       "code": {
+        "lines": [
+         "let x = a + b;           // Jack source",
+         "push local 0             // a",
+         "push local 1             // b",
+         "add",
+         "pop local 2              // x"
+        ],
+        "lit": [
+         1
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Even a multiply is a library call on Hack. On a tiny machine the operating system is mostly a set of services the hardware never offered."
+       }
+      },
+      {
+       "title": "Layers that each do one thing",
+       "tag": "recap",
+       "say": [
+        "The parser builds a tree, the compiler walks it into stack commands, the VM translator expands those into assembly, and a small OS adds memory, screen, keyboard and math."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          "=",
+          "x",
+          "+",
+          null,
+          null,
+          "a",
+          "b"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          5,
+          6
+         ]
+        }
+       },
+       "code": {
+        "lines": [
+         "let x = a + b;           // Jack source",
+         "push local 0             // a",
+         "push local 1             // b",
+         "add",
+         "pop local 2              // x"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+{
+  "id": "volume-region-2-b2",
+  "title": "The physical machine",
+  "region": "II",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "region-2",
+      "title": "The physical machine",
+      "line": "The real parts of a computer: memory that is fast or big but never both, chips built for one job, and the board that wires them together.",
+      "lessons": [
+        {
+          "id": "a4",
+          "title": "Systems on a chip, chiplets and AI accelerators",
+          "minutes": 9,
+          "teaches": ["apple-silicon-m-series", "chiplet", "npu-and-tpu", "performance-and-efficiency-cores", "system-on-a-chip-soc"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "One chip instead of a board full",
+              "tag": "setup",
+              "say": [
+                "An older PC spread its brains across separate parts: a CPU, a graphics card, a sound chip, a network chip, all joined by wires on the board.",
+                "A phone has no room or battery for that, so almost all of it is built onto one piece of silicon: a system on a chip, or SoC."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU chip", "col": 0, "row": 0 }, { "id": "gpu", "label": "graphics card", "col": 2, "row": 0 }, { "id": "net", "label": "network chip", "col": 4, "row": 0 }, { "id": "board", "label": "wires on the board", "col": 2, "row": 2 }], "edges": [["cpu", "board"], ["gpu", "board"], ["net", "board"]], "lit": ["board"], "kicker": "The old way: many chips" } },
+              "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [6] }
+            },
+            {
+              "title": "What sits on the SoC",
+              "tag": "idea",
+              "say": [
+                "A typical phone or laptop SoC holds CPU cores, a GPU, a neural engine (an NPU, for AI maths), an image signal processor for the camera, video encoders, memory controllers and, in many phones, the cellular modem.",
+                "Apple's M-series chips go further with unified memory: CPU and GPU share one pool of RAM, so a photo never has to be copied from one to the other."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "performance cores", "col": 0, "row": 0 }, { "id": "e", "label": "efficiency cores", "col": 1, "row": 1 }, { "id": "gpu", "label": "GPU", "col": 2, "row": 0 }, { "id": "npu", "label": "neural engine", "col": 3, "row": 1 }, { "id": "isp", "label": "image processor", "col": 4, "row": 0 }, { "id": "mc", "label": "memory controller", "col": 2, "row": 2 }, { "id": "ram", "label": "shared RAM", "col": 2, "row": 3 }], "edges": [["p", "mc"], ["e", "mc"], ["gpu", "mc"], ["npu", "mc"], ["isp", "mc"], ["mc", "ram"]], "lit": ["mc", "ram", "mc>ram"], "kicker": "One die, one memory pool" } },
+              "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [1, 2, 3, 5] }
+            },
+            {
+              "title": "Fast cores and frugal cores",
+              "tag": "step",
+              "say": [
+                "Performance cores are big and fast but burn a lot of power; efficiency cores are small and slower but do light work on a fraction of the energy.",
+                "Most of the time a phone is checking mail or playing music, so the operating system keeps that on efficiency cores and wakes the performance cores only when you open an app or a page loads."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "os", "label": "OS scheduler", "col": 2, "row": 0 }, { "id": "mail", "label": "mail sync", "col": 0, "row": 1 }, { "id": "app", "label": "app launch", "col": 4, "row": 1 }, { "id": "e", "label": "efficiency cores", "col": 0, "row": 3 }, { "id": "p", "label": "performance cores", "col": 4, "row": 3 }], "edges": [["os", "mail"], ["os", "app"], ["mail", "e", "light work"], ["app", "p", "burst"]], "lit": ["mail>e", "app>p"], "kicker": "Each task on the right core" } },
+              "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [4] }
+            },
+            {
+              "title": "Silicon built for one job",
+              "tag": "step",
+              "say": [
+                "AI is mostly multiply-and-add on huge grids of numbers, and it works fine with small 8-bit numbers instead of 64-bit ones. An accelerator (an NPU in a phone, a TPU in Google's data centres) is a grid of tiny multiply-add units and little else.",
+                "Google's first TPU had 65,536 8-bit multiply-add units working in step, against a handful per cycle in a CPU core, so it did far more AI work per watt."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"], ["×+", "×+", "×+", "×+"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1], [2, 2], [3, 3]], "kicker": "A grid of multiply-add units" } },
+              "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [2] }
+            },
+            {
+              "title": "Big chips break; chiplets help",
+              "tag": "catch",
+              "say": [
+                "Every wafer has a few random specks of dust or defects, so the bigger one chip is, the more likely it hits one and is thrown away.",
+                "Chiplets split a design into several smaller dies joined inside one package: AMD's Ryzen and EPYC processors do this. The cost is that signals between chiplets are slower and use more energy than wires on a single die."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "core chiplet 1", "col": 0, "row": 1 }, { "id": "c2", "label": "core chiplet 2", "col": 4, "row": 1 }, { "id": "io", "label": "I/O chiplet", "col": 2, "row": 1 }, { "id": "ram", "label": "RAM", "col": 2, "row": 3 }], "edges": [["c1", "io", "package link"], ["c2", "io", "package link"], ["io", "ram"]], "lit": ["c1>io", "c2>io"], "kicker": "Small dies, one package" } },
+              "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [5] },
+              "callout": { "kicker": "THE CATCH", "text": "A specialised block is fast only at what it was built for: an NPU cannot run your web browser, so every chip still needs general-purpose cores." }
+            },
+            {
+              "title": "Specialise to save energy",
+              "tag": "recap",
+              "say": [
+                "A modern chip is a team: an SoC packs CPU, GPU, NPU and more onto one die with shared memory, fast and frugal cores split the work, accelerators do AI maths far more efficiently, and chiplets keep large designs affordable."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["CPU", "GPU", "NPU", "ISP", "modem", "memory"], "lit": [0, 1, 2, 3, 4, 5], "kicker": "One chip, many specialists" } },
+              "code": { "lines": ["1. a camera frame arrives: the image processor cleans it up", "2. the neural engine finds the faces with low-precision matrix maths", "3. the GPU draws the preview on the screen", "4. efficiency cores run background sync; performance cores wake for bursts", "5. every block reads and writes one shared pool of RAM", "6. each job goes to the block that does it with the least energy"], "lit": [6] }
+            }
+          ]
+        },
+        {
+          "id": "a5",
+          "title": "The motherboard and how a computer boots",
+          "minutes": 11,
+          "teaches": ["bios-and-uefi", "bootloader", "chipset", "ddr-memory", "motherboard", "nvme", "pcb-printed-circuit-board", "pcie", "voltage-regulator-vrm"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "A city of copper",
+              "tag": "setup",
+              "say": [
+                "A motherboard is a printed circuit board (PCB): thin layers of fibreglass with copper tracks etched between them, often eight or more layers deep.",
+                "Those tracks join the CPU socket to the RAM slots, the PCIe slots for graphics cards and SSDs, the chipset, the power circuits and every port on the back."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU socket", "col": 2, "row": 1 }, { "id": "ram", "label": "DDR RAM slots", "col": 4, "row": 1 }, { "id": "gpu", "label": "PCIe x16: graphics", "col": 2, "row": 3 }, { "id": "nvme", "label": "NVMe SSD", "col": 0, "row": 2 }, { "id": "chip", "label": "chipset", "col": 4, "row": 3 }, { "id": "vrm", "label": "VRM", "col": 0, "row": 0 }, { "id": "flash", "label": "firmware flash", "col": 4, "row": 0 }], "edges": [["vrm", "cpu", "power"], ["cpu", "ram"], ["cpu", "gpu"], ["cpu", "nvme"], ["cpu", "chip"], ["chip", "flash"]], "lit": ["cpu"], "kicker": "Everything wires to the CPU" } },
+              "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [1] }
+            },
+            {
+              "title": "Buses went serial",
+              "tag": "idea",
+              "say": [
+                "Old buses were parallel: 32 wires sending 32 bits side by side. At high speeds the bits stop arriving together, because no two tracks are exactly the same length.",
+                "Modern buses send bits one after another down a few fast pairs called lanes. PCIe 4.0 gives about 2 GB/s per lane each way, so an NVMe SSD on 4 lanes gets about 8 GB/s, while the older SATA link tops out near 0.6 GB/s. USB is serial too."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "SATA SSD", "value": 0.6 }, { "label": "PCIe 3.0 x4", "value": 3.9 }, { "label": "PCIe 4.0 x4", "value": 7.9 }, { "label": "PCIe 4.0 x16", "value": 31.5 }], "lit": ["PCIe 4.0 x4"], "kicker": "Top speed one way, GB/s" } },
+              "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [4] }
+            },
+            {
+              "title": "Power and the chipset",
+              "tag": "step",
+              "say": [
+                "The power supply delivers 12 volts, but a CPU core runs near 1 volt and can draw over 100 amps; the voltage regulator modules (VRMs) beside the socket convert it and adjust it thousands of times a second as the load changes.",
+                "The chipset is a helper chip linked to the CPU that adds extra USB, SATA and network ports, so the CPU's own lanes stay free for the fastest devices. DDR memory is the exception to serial: it still uses a wide 64-bit parallel bus, kept very short."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "from the power supply", "value": 12 }, { "label": "to the CPU cores", "value": 1.1 }], "lit": ["to the CPU cores"], "kicker": "Volts, before and after the VRM" } },
+              "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [1, 2] }
+            },
+            {
+              "title": "From button to desktop",
+              "tag": "step",
+              "say": [
+                "When power is steady the CPU starts reading instructions from a fixed address that points at the firmware, stored on a flash chip on the board. That firmware, UEFI on modern PCs, tests the hardware (the power-on self test), then finds a bootloader on the disk.",
+                "The bootloader, such as GRUB or Windows Boot Manager, loads the operating system's kernel into RAM and hands over; the kernel starts its drivers and, finally, the login screen."
+              ],
+              "scene": { "primitive": "queue", "state": { "items": ["power good", "firmware", "RAM ready", "POST", "bootloader", "kernel", "desktop"], "lit": [1, 4, 5], "kicker": "Each stage loads the next" } },
+              "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [3, 4, 5, 6, 7] }
+            },
+            {
+              "title": "The CPU wakes up knowing nothing",
+              "tag": "catch",
+              "say": [
+                "At power-on there is no working RAM yet: the firmware has to measure and tune the memory's timing (memory training) before it can even use RAM, which is part of why a first boot after new RAM can be slow.",
+                "Old BIOS firmware could only load the first 512 bytes of a disk and start them; UEFI reads real files from a small FAT partition and, with Secure Boot, refuses a bootloader that is not signed by a trusted key."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU", "col": 0, "row": 1 }, { "id": "flash", "label": "firmware flash", "col": 2, "row": 0 }, { "id": "ram", "label": "RAM: not ready", "col": 2, "row": 2 }, { "id": "disk", "label": "disk: EFI partition", "col": 4, "row": 1 }], "edges": [["cpu", "flash", "1st"], ["cpu", "ram", "train"], ["cpu", "disk", "signed bootloader?"]], "lit": ["cpu>flash", "ram"], "kicker": "Bring up memory first" } },
+              "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [3, 4] },
+              "callout": { "kicker": "THE CATCH", "text": "Each stage can only start the next one: a corrupt firmware chip or a missing bootloader stops the machine before the operating system ever runs." }
+            },
+            {
+              "title": "A relay race from firmware to OS",
+              "tag": "recap",
+              "say": [
+                "The motherboard's copper joins the parts with fast serial lanes (PCIe, NVMe, USB) and short parallel DDR memory, VRMs feed the CPU about 1 volt, and boot is a relay: firmware, then bootloader, then kernel."
+              ],
+              "scene": { "primitive": "queue", "state": { "items": ["power good", "firmware", "RAM ready", "POST", "bootloader", "kernel", "desktop"], "lit": [0, 1, 2, 3, 4, 5, 6], "kicker": "Power on to desktop" } },
+              "code": { "lines": ["1. press power: the power supply settles and signals \"power good\"", "2. the VRMs bring the CPU's supply down to about 1 volt", "3. the CPU starts running firmware (UEFI) from a flash chip", "4. firmware trains the RAM, tests and lists devices (POST)", "5. firmware loads the bootloader from the disk's EFI partition", "6. the bootloader loads the OS kernel into RAM and jumps to it", "7. the kernel starts drivers, then the first program, then the desktop"], "lit": [1, 2, 3, 4, 5, 6, 7] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

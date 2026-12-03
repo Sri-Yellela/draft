@@ -35,6 +35,8 @@ const PUBLIC = new Set([
   "GET /api/playground/paths",
   // 47t D210 P2: a lesson's practice — the problems teaching what it teaches, readable signed out like the problems
   "GET /api/playground/lesson/:id",
+  // 47t D210 P4: a Volume I lesson's walk-through — written content, readable signed out like the courses
+  "GET /api/atlas/volume/:lesson/walk",
   "GET /api/atlas/courses",
   "GET /api/atlas/courses/:course",
   "GET /api/atlas/courses/:course/:lesson",

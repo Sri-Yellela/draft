@@ -1,0 +1,3956 @@
+{
+ "id": "volume-region-5",
+ "title": "Security and money",
+ "region": "V",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-5",
+   "title": "Security and money",
+   "line": "How computers keep secrets and stop attackers, and how money moves through banks, payment networks and blockchains.",
+   "lessons": [
+    {
+     "id": "k1",
+     "title": "Cryptography",
+     "minutes": 9,
+     "teaches": [
+      "cryptographic-hash-sha-256",
+      "digital-signature",
+      "end-to-end-encryption",
+      "public-key-cryptography-rsa-elliptic-curves",
+      "symmetric-and-asymmetric-encryption"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Strangers on a public wire",
+       "tag": "setup",
+       "say": [
+        "When you log in to your bank from a cafe, your packets pass through the cafe's wifi, your provider and several other networks, and anyone along that path can copy them.",
+        "You need two things: nobody else can read what you send, and you can be sure the other end really is your bank."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "wifi",
+           "label": "cafe wifi",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "isp",
+           "label": "internet",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "bank",
+           "label": "bank.com",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "eve",
+           "label": "eavesdropper",
+           "col": 1,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "wifi"
+          ],
+          [
+           "wifi",
+           "isp"
+          ],
+          [
+           "isp",
+           "bank"
+          ],
+          [
+           "wifi",
+           "eve",
+           "copies"
+          ]
+         ],
+         "lit": [
+          "eve",
+          "wifi>eve"
+         ],
+         "kicker": "Anyone on the path can copy the packets"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree a fresh secret key using public-key math",
+         "2. encrypt the data with that shared key (AES)",
+         "3. hash the message: SHA-256 gives a 32-byte fingerprint",
+         "4. sign: transform the hash with the private key",
+         "5. verify: check the signature with the public key"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "One key or two",
+       "tag": "idea",
+       "say": [
+        "Symmetric encryption uses one secret key to lock and unlock, like a house key; it is very fast (AES), but both sides must already share the key.",
+        "Public-key encryption uses a pair: a public key anyone may have and a private key that never leaves its owner. It solves the sharing problem but is far slower.",
+        "So TLS, the lock icon in your browser, uses both: public-key math to agree a fresh shared key, then fast AES for all the actual data."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pub",
+           "label": "public-key step",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "aes",
+           "label": "AES session",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "bank",
+           "label": "bank.com",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "pub",
+           "agree key"
+          ],
+          [
+           "pub",
+           "bank"
+          ],
+          [
+           "you",
+           "aes",
+           "data"
+          ],
+          [
+           "aes",
+           "bank"
+          ]
+         ],
+         "lit": [
+          "pub",
+          "aes"
+         ],
+         "kicker": "TLS: agree a key, then encrypt fast"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree a fresh secret key using public-key math",
+         "2. encrypt the data with that shared key (AES)",
+         "3. hash the message: SHA-256 gives a 32-byte fingerprint",
+         "4. sign: transform the hash with the private key",
+         "5. verify: check the signature with the public key"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "A hash is a one-way fingerprint",
+       "tag": "step",
+       "say": [
+        "A cryptographic hash such as SHA-256 turns any input, a word or a whole film, into 256 bits. 'hello' starts 2c f2 4d ba; 'Hello' starts 18 5f 8d b3: one letter changed, a completely different result.",
+        "You can't run it backwards: endless inputs share each output, the mixing has no known shortcut, and guessing means trying up to 2^256 possibilities, more than there are atoms in the Earth."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "hello",
+          "→",
+          "2c",
+          "f2",
+          "4d",
+          "ba",
+          "…"
+         ],
+         "lit": [
+          2,
+          3,
+          4,
+          5
+         ],
+         "kicker": "SHA-256 of 'hello' (first 4 of 32 bytes)"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree a fresh secret key using public-key math",
+         "2. encrypt the data with that shared key (AES)",
+         "3. hash the message: SHA-256 gives a 32-byte fingerprint",
+         "4. sign: transform the hash with the private key",
+         "5. verify: check the signature with the public key"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Signing a message",
+       "tag": "step",
+       "say": [
+        "To sign, Alice hashes her message and transforms the hash with her private key. Anyone can use her public key to check that the signature matches the hash of the message they received.",
+        "Change one comma and the hash changes, so the check fails. Only the holder of the private key could have made a signature that passes."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "msg",
+           "label": "message",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "hash",
+           "label": "hash",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "priv",
+           "label": "Alice's private",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "sig",
+           "label": "signature",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "pubk",
+           "label": "Alice's public",
+           "col": 3,
+           "row": 3
+          },
+          {
+           "id": "ok",
+           "label": "valid?",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "msg",
+           "hash"
+          ],
+          [
+           "hash",
+           "sig"
+          ],
+          [
+           "priv",
+           "sig",
+           "signs"
+          ],
+          [
+           "sig",
+           "ok"
+          ],
+          [
+           "pubk",
+           "ok",
+           "checks"
+          ]
+         ],
+         "lit": [
+          "priv",
+          "sig",
+          "pubk",
+          "ok"
+         ],
+         "kicker": "Sign with the private key, check with the public one"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree a fresh secret key using public-key math",
+         "2. encrypt the data with that shared key (AES)",
+         "3. hash the message: SHA-256 gives a 32-byte fingerprint",
+         "4. sign: transform the hash with the private key",
+         "5. verify: check the signature with the public key"
+        ],
+        "lit": [
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Whose key is it really?",
+       "tag": "catch",
+       "say": [
+        "A signature only proves 'the holder of this key'. An attacker in the middle could hand you their own public key and claim to be the bank.",
+        "The web fixes this with certificates: a certificate authority your browser already trusts signs a statement that this key belongs to bank.com. Messaging apps with end-to-end encryption keep the keys on the two phones only, so the relaying server can't read anything, and let you compare safety codes to check the keys."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "mitm",
+           "label": "attacker",
+           "col": 2,
+           "row": 1,
+           "kind": "store"
+          },
+          {
+           "id": "bank",
+           "label": "bank.com",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ca",
+           "label": "cert authority",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "mitm",
+           "fake key?"
+          ],
+          [
+           "mitm",
+           "bank"
+          ],
+          [
+           "ca",
+           "bank",
+           "signs cert"
+          ]
+         ],
+         "lit": [
+          "mitm",
+          "ca"
+         ],
+         "kicker": "A key needs proof of who owns it"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree a fresh secret key using public-key math",
+         "2. encrypt the data with that shared key (AES)",
+         "3. hash the message: SHA-256 gives a 32-byte fingerprint",
+         "4. sign: transform the hash with the private key",
+         "5. verify: check the signature with the public key"
+        ],
+        "lit": [
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Encryption with the wrong person's key is perfectly private, with the attacker. Always check who a public key belongs to."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Symmetric keys are fast, key pairs solve sharing, hashes fingerprint data one way, signatures prove who sent it, and certificates tie keys to names."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "wifi",
+           "label": "cafe wifi",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "isp",
+           "label": "internet",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "bank",
+           "label": "bank.com",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "eve",
+           "label": "eavesdropper",
+           "col": 1,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "wifi"
+          ],
+          [
+           "wifi",
+           "isp"
+          ],
+          [
+           "isp",
+           "bank"
+          ],
+          [
+           "wifi",
+           "eve",
+           "copies"
+          ]
+         ],
+         "lit": [
+          "you",
+          "bank",
+          "you>wifi",
+          "wifi>isp",
+          "isp>bank"
+         ],
+         "kicker": "Private and proven, over a public wire"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree a fresh secret key using public-key math",
+         "2. encrypt the data with that shared key (AES)",
+         "3. hash the message: SHA-256 gives a 32-byte fingerprint",
+         "4. sign: transform the hash with the private key",
+         "5. verify: check the signature with the public key"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "sec1",
+     "title": "Network security: IP, firewalls and VPNs",
+     "minutes": 9,
+     "teaches": [
+      "ddos-attack",
+      "firewall-and-vpn",
+      "nat",
+      "proxy-server",
+      "stateful-firewall",
+      "wireshark",
+      "zero-trust"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Every packet has an envelope",
+       "tag": "setup",
+       "say": [
+        "Everything on the internet travels in packets, small chunks of data with a header like an envelope: where it came from, where it is going, and which port, a number naming the service (443 is secure web, 22 is remote login).",
+        "Your router sits between your home and the internet, so every packet in or out passes through it. That is the natural place to check them."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "net",
+           "label": "internet",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "fw",
+           "label": "router + firewall",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "lap",
+           "label": "laptop",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "cam",
+           "label": "camera",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "bad",
+           "label": "attacker",
+           "col": 0,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "net",
+           "fw",
+           ""
+          ],
+          [
+           "fw",
+           "lap"
+          ],
+          [
+           "fw",
+           "cam"
+          ],
+          [
+           "bad",
+           "fw",
+           ""
+          ]
+         ],
+         "lit": [
+          "fw"
+         ],
+         "kicker": "One doorway for every packet"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a packet arrives: source, destination, port, protocol",
+         "2. check the rules top to bottom; the first match wins",
+         "3. stateful: is this a reply to a connection we opened?",
+         "4. NAT: swap the private address for the router's public one",
+         "5. VPN: wrap the packet, encrypted, to the VPN server"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Rules, top to bottom",
+       "tag": "idea",
+       "say": [
+        "A firewall is a list of rules checked in order until one matches. For a small web server: allow port 443 from anywhere, allow port 22 from the office only, deny everything else.",
+        "The last 'deny all' matters most. Anything you didn't think of is blocked by default."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "allow tcp 443",
+          "allow tcp 22 office",
+          "deny all"
+         ],
+         "lit": [
+          0,
+          2
+         ],
+         "kicker": "Firewall rules, checked in order"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a packet arrives: source, destination, port, protocol",
+         "2. check the rules top to bottom; the first match wins",
+         "3. stateful: is this a reply to a connection we opened?",
+         "4. NAT: swap the private address for the router's public one",
+         "5. VPN: wrap the packet, encrypted, to the VPN server"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Remembering conversations",
+       "tag": "step",
+       "say": [
+        "A simple filter judges each packet alone. A stateful firewall keeps a table of connections you started, so when your laptop asks a website for a page, the reply is let back in.",
+        "A packet that arrives out of the blue, not part of any conversation in the table, is dropped. That one memory blocks most unwanted incoming traffic."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "net",
+           "label": "internet",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "fw",
+           "label": "router + firewall",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "lap",
+           "label": "laptop",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "cam",
+           "label": "camera",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "bad",
+           "label": "attacker",
+           "col": 0,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "net",
+           "fw",
+           "reply: allowed"
+          ],
+          [
+           "fw",
+           "lap"
+          ],
+          [
+           "fw",
+           "cam"
+          ],
+          [
+           "bad",
+           "fw",
+           "unasked: dropped"
+          ]
+         ],
+         "lit": [
+          "fw",
+          "bad>fw"
+         ],
+         "kicker": "Replies in, strangers dropped"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a packet arrives: source, destination, port, protocol",
+         "2. check the rules top to bottom; the first match wins",
+         "3. stateful: is this a reply to a connection we opened?",
+         "4. NAT: swap the private address for the router's public one",
+         "5. VPN: wrap the packet, encrypted, to the VPN server"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "NAT: many devices, one address",
+       "tag": "step",
+       "say": [
+        "Your home devices get private addresses like 192.168.1.20 that mean nothing on the internet. The router has one public address and rewrites each outgoing packet to use it, picking a port number to tell the conversations apart.",
+        "It notes the swap in a table so replies go back to the right device. A side effect: nobody outside can start a connection to your camera unless you set it up."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "inside",
+           "→",
+           "outside"
+          ],
+          [
+           "192.168.1.20:5001",
+           "→",
+           "81.2.69.10:40001"
+          ],
+          [
+           "192.168.1.31:5001",
+           "→",
+           "81.2.69.10:40002"
+          ]
+         ],
+         "lit": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           2
+          ]
+         ],
+         "kicker": "The router's NAT table"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a packet arrives: source, destination, port, protocol",
+         "2. check the rules top to bottom; the first match wins",
+         "3. stateful: is this a reply to a connection we opened?",
+         "4. NAT: swap the private address for the router's public one",
+         "5. VPN: wrap the packet, encrypted, to the VPN server"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "What a VPN does and doesn't hide",
+       "tag": "catch",
+       "say": [
+        "A VPN wraps all your traffic in encryption to a VPN server and sends it on from there. The cafe wifi and your provider see only that you talk to the VPN server, how much and when; websites see the VPN's address, not yours.",
+        "It does not hide you from the VPN company, which now sees what your provider used to; nor from a site you log in to, cookies or browser fingerprinting. And past the VPN server your traffic is ordinary again."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "wifi",
+           "label": "cafe wifi",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "vpn",
+           "label": "VPN server",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "site",
+           "label": "website",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "co",
+           "label": "VPN company",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "wifi",
+           "encrypted"
+          ],
+          [
+           "wifi",
+           "vpn",
+           "encrypted"
+          ],
+          [
+           "vpn",
+           "site",
+           "ordinary"
+          ],
+          [
+           "vpn",
+           "co",
+           "sees all"
+          ]
+         ],
+         "lit": [
+          "vpn",
+          "co",
+          "vpn>co"
+         ],
+         "kicker": "The tunnel moves who can see, it doesn't remove them"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a packet arrives: source, destination, port, protocol",
+         "2. check the rules top to bottom; the first match wins",
+         "3. stateful: is this a reply to a connection we opened?",
+         "4. NAT: swap the private address for the router's public one",
+         "5. VPN: wrap the packet, encrypted, to the VPN server"
+        ],
+        "lit": [
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A VPN moves trust from your provider to the VPN company. It is not an invisibility cloak."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Firewalls filter packets by rules, stateful ones only let replies in, NAT shares one public address, and a VPN encrypts the path to its server. Modern 'zero trust' networks also check every request inside, instead of trusting whatever is behind the firewall."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "net",
+           "label": "internet",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "fw",
+           "label": "router + firewall",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "lap",
+           "label": "laptop",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "cam",
+           "label": "camera",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "bad",
+           "label": "attacker",
+           "col": 0,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "net",
+           "fw",
+           ""
+          ],
+          [
+           "fw",
+           "lap"
+          ],
+          [
+           "fw",
+           "cam"
+          ],
+          [
+           "bad",
+           "fw",
+           ""
+          ]
+         ],
+         "lit": [
+          "fw",
+          "net>fw"
+         ],
+         "kicker": "Defence at the doorway, and beyond it"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a packet arrives: source, destination, port, protocol",
+         "2. check the rules top to bottom; the first match wins",
+         "3. stateful: is this a reply to a connection we opened?",
+         "4. NAT: swap the private address for the router's public one",
+         "5. VPN: wrap the packet, encrypted, to the VPN server"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "sec2",
+     "title": "Malware and how attacks unfold",
+     "minutes": 10,
+     "teaches": [
+      "botnet",
+      "mitre-att-ck",
+      "phishing",
+      "ransomware",
+      "rootkit",
+      "social-engineering",
+      "supply-chain-attack",
+      "virus-worm-and-trojan",
+      "zero-day"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A family of bad programs",
+       "tag": "setup",
+       "say": [
+        "A virus attaches itself to other files and spreads when a person runs them. A worm spreads by itself across a network, no clicking needed.",
+        "A trojan pretends to be something useful, like a free game or a fake invoice. A rootkit hides itself by changing the operating system, so even the task list lies about it."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "vir",
+           "label": "virus",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "worm",
+           "label": "worm",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "troj",
+           "label": "trojan",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "root",
+           "label": "rootkit",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "pc",
+           "label": "your computer",
+           "col": 2,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "vir",
+           "pc",
+           "via files"
+          ],
+          [
+           "worm",
+           "pc",
+           "via network"
+          ],
+          [
+           "troj",
+           "pc",
+           "via a trick"
+          ],
+          [
+           "root",
+           "pc",
+           "hides inside"
+          ]
+         ],
+         "lit": [
+          "pc"
+         ],
+         "kicker": "Four ways in, four ways to behave"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. initial access: phishing email, stolen password, unpatched bug",
+         "2. execution: the malicious code runs",
+         "3. persistence: survive a reboot",
+         "4. spreading: move to other machines",
+         "5. the goal: steal data, encrypt files, join a botnet"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Attacks come in stages",
+       "tag": "idea",
+       "say": [
+        "Real attacks are rarely one step. The attacker gets in, runs code, makes sure it survives a restart, spreads to more machines, and only then goes for the goal.",
+        "Defenders map this with frameworks like MITRE ATT&CK, a public catalogue of the techniques seen at each stage."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "access",
+          "run",
+          "persist",
+          "spread",
+          "goal"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         "kicker": "An attack, stage by stage"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. initial access: phishing email, stolen password, unpatched bug",
+         "2. execution: the malicious code runs",
+         "3. persistence: survive a reboot",
+         "4. spreading: move to other machines",
+         "5. the goal: steal data, encrypt files, join a botnet"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Getting in",
+       "tag": "step",
+       "say": [
+        "Most attacks start with a person: a phishing email that looks like it's from your bank or boss and asks you to log in or open a file. That is social engineering, tricking people rather than machines.",
+        "Others use a zero-day, a bug the maker doesn't know about yet and so has had zero days to fix, or a supply-chain attack that hides malware inside a trusted software update, as in the 2020 SolarWinds breach."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "access",
+          "run",
+          "persist",
+          "spread",
+          "goal"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "An attack, stage by stage"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. initial access: phishing email, stolen password, unpatched bug",
+         "2. execution: the malicious code runs",
+         "3. persistence: survive a reboot",
+         "4. spreading: move to other machines",
+         "5. the goal: steal data, encrypt files, join a botnet"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Spreading and getting paid",
+       "tag": "step",
+       "say": [
+        "In 2017 the WannaCry worm spread through a Windows networking flaw to hundreds of thousands of computers, including NHS hospitals, encrypting files and demanding Bitcoin.",
+        "Ransomware gangs now often steal data first and threaten to publish it too. A botnet is thousands of infected machines, often cameras and routers with default passwords, rented out for spam or to flood a site with traffic (a DDoS attack)."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "infected PC",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "PC",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "PC",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "d",
+           "label": "server",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "e",
+           "label": "backup",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b"
+          ],
+          [
+           "a",
+           "c"
+          ],
+          [
+           "b",
+           "d"
+          ],
+          [
+           "c",
+           "e"
+          ]
+         ],
+         "lit": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e",
+          "a>b",
+          "a>c",
+          "b>d",
+          "c>e"
+         ],
+         "kicker": "A worm moving machine to machine"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. initial access: phishing email, stolen password, unpatched bug",
+         "2. execution: the malicious code runs",
+         "3. persistence: survive a reboot",
+         "4. spreading: move to other machines",
+         "5. the goal: steal data, encrypt files, join a botnet"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "One gap is enough",
+       "tag": "catch",
+       "say": [
+        "Defenders must cover every stage; an attacker needs only one opening. That is why defence is layers: patch quickly, require a second login factor, give each account only the access it needs, and watch for odd behaviour.",
+        "And keep backups offline, out of reach of the network: ransomware that can see your backups will encrypt them too."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "access",
+          "run",
+          "persist",
+          "spread",
+          "goal"
+         ],
+         "lit": [
+          3
+         ],
+         "kicker": "An attack, stage by stage"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. initial access: phishing email, stolen password, unpatched bug",
+         "2. execution: the malicious code runs",
+         "3. persistence: survive a reboot",
+         "4. spreading: move to other machines",
+         "5. the goal: steal data, encrypt files, join a botnet"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Breaking any single stage stops the attack, but only if the defence is there before the attacker reaches it."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Malware comes as viruses, worms, trojans and rootkits; attacks unfold from access to persistence to spreading to a goal, and the money comes from ransoms and rented botnets."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "access",
+          "run",
+          "persist",
+          "spread",
+          "goal"
+         ],
+         "lit": [
+          0,
+          4
+         ],
+         "kicker": "An attack, stage by stage"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. initial access: phishing email, stolen password, unpatched bug",
+         "2. execution: the malicious code runs",
+         "3. persistence: survive a reboot",
+         "4. spreading: move to other machines",
+         "5. the goal: steal data, encrypt files, join a botnet"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "k2",
+     "title": "Web and software vulnerabilities",
+     "minutes": 10,
+     "teaches": [
+      "buffer-overflow",
+      "password-hashing-and-salt",
+      "sql-injection-and-xss",
+      "two-factor-authentication"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Data that turns into code",
+       "tag": "setup",
+       "say": [
+        "Many attacks share one mistake: the program glues what a user typed into a command. If a login form builds its database query that way and someone types  ' OR '1'='1  as the name, the query becomes 'where name is blank or 1 equals 1'.",
+        "1 always equals 1, so the database returns every user. That is SQL injection."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "WHERE",
+          "name =",
+          "''",
+          "OR",
+          "'1'='1'"
+         ],
+         "lit": [
+          3,
+          4
+         ],
+         "kicker": "The typed text became part of the query"
+        }
+       },
+       "code": {
+        "lines": [
+         "query = \"SELECT * FROM users WHERE name = '\" + input + \"'\"   // unsafe",
+         "query(\"SELECT * FROM users WHERE name = ?\", [input])   // safe",
+         "page.html = comment   // unsafe",
+         "page.text = escape(comment)   // safe",
+         "copy 100 bytes into a 64-byte buffer   // unsafe in C",
+         "store salt + slow_hash(password, salt)"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Keep code and data apart",
+       "tag": "step",
+       "say": [
+        "The fix is a parameterised query: send the command with a blank (?) and the input separately, so the database never reads the input as code.",
+        "Cross-site scripting (XSS) is the same bug in a web page. If a comment containing <script> is shown as HTML, every visitor's browser runs it as the site's own code and it can steal their login. Escaping turns < into a harmless shown character."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "SELECT … WHERE name = ?",
+          "+",
+          "' OR '1'='1"
+         ],
+         "lit": [
+          0,
+          2
+         ],
+         "kicker": "Command and data sent separately"
+        }
+       },
+       "code": {
+        "lines": [
+         "query = \"SELECT * FROM users WHERE name = '\" + input + \"'\"   // unsafe",
+         "query(\"SELECT * FROM users WHERE name = ?\", [input])   // safe",
+         "page.html = comment   // unsafe",
+         "page.text = escape(comment)   // safe",
+         "copy 100 bytes into a 64-byte buffer   // unsafe in C",
+         "store salt + slow_hash(password, salt)"
+        ],
+        "lit": [
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Writing past the end",
+       "tag": "step",
+       "say": [
+        "In languages like C, a buffer is a fixed block of memory. Copy 100 bytes into a 64-byte buffer and the extra bytes overwrite whatever sits next to it.",
+        "On the stack that can include the return address, where the program jumps when the function ends. An attacker who controls those bytes controls where the program goes. Bounds checks and memory-safe languages prevent it."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "A",
+          "ret → ?"
+         ],
+         "lit": [
+          8
+         ],
+         "kicker": "8 slots of buffer, then the return address"
+        }
+       },
+       "code": {
+        "lines": [
+         "query = \"SELECT * FROM users WHERE name = '\" + input + \"'\"   // unsafe",
+         "query(\"SELECT * FROM users WHERE name = ?\", [input])   // safe",
+         "page.html = comment   // unsafe",
+         "page.text = escape(comment)   // safe",
+         "copy 100 bytes into a 64-byte buffer   // unsafe in C",
+         "store salt + slow_hash(password, salt)"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Storing passwords",
+       "tag": "step",
+       "say": [
+        "Sites get breached, so passwords must be stored so a stolen copy is hard to use. A fast hash like SHA-256 lets a single graphics card try roughly ten billion guesses a second.",
+        "So sites add a salt, a random value per user, so two identical passwords look different and precomputed tables are useless; then a deliberately slow hash such as bcrypt or Argon2 cuts guessing to thousands a second."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "SHA-256 / s",
+           "value": 10000000000
+          },
+          {
+           "label": "bcrypt / s",
+           "value": 2000
+          }
+         ],
+         "lit": [
+          "bcrypt / s"
+         ],
+         "kicker": "Storing passwords"
+        }
+       },
+       "code": {
+        "lines": [
+         "query = \"SELECT * FROM users WHERE name = '\" + input + \"'\"   // unsafe",
+         "query(\"SELECT * FROM users WHERE name = ?\", [input])   // safe",
+         "page.html = comment   // unsafe",
+         "page.text = escape(comment)   // safe",
+         "copy 100 bytes into a 64-byte buffer   // unsafe in C",
+         "store salt + slow_hash(password, salt)"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "The human way around",
+       "tag": "catch",
+       "say": [
+        "The strongest hashing does nothing if someone types their password into a fake login page. Phishing and other social engineering go around the technical defences by fooling people.",
+        "Two-factor authentication helps: a stolen password alone is not enough. But one-time codes can be phished in real time too; hardware keys and passkeys check the website's real address, so they won't answer a fake one."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "user",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "fake",
+           "label": "fake login page",
+           "col": 2,
+           "row": 0,
+           "kind": "store"
+          },
+          {
+           "id": "real",
+           "label": "real site",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "key",
+           "label": "security key",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "user",
+           "fake",
+           "password"
+          ],
+          [
+           "user",
+           "real"
+          ],
+          [
+           "key",
+           "real",
+           "only this site"
+          ]
+         ],
+         "lit": [
+          "fake",
+          "key"
+         ],
+         "kicker": "A person can be fooled, a security key checks the address"
+        }
+       },
+       "code": {
+        "lines": [
+         "query = \"SELECT * FROM users WHERE name = '\" + input + \"'\"   // unsafe",
+         "query(\"SELECT * FROM users WHERE name = ?\", [input])   // safe",
+         "page.html = comment   // unsafe",
+         "page.text = escape(comment)   // safe",
+         "copy 100 bytes into a 64-byte buffer   // unsafe in C",
+         "store salt + slow_hash(password, salt)"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Every layer above protects the program. People need their own layer: a second factor that can't be phished."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Never let input become code: parameterise queries, escape output, check buffer sizes. Store passwords salted and slowly hashed, and back them with phishing-resistant second factors."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "SQL ?",
+          "escape",
+          "bounds",
+          "salt+slow",
+          "2FA"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         "kicker": "The defences"
+        }
+       },
+       "code": {
+        "lines": [
+         "query = \"SELECT * FROM users WHERE name = '\" + input + \"'\"   // unsafe",
+         "query(\"SELECT * FROM users WHERE name = ?\", [input])   // safe",
+         "page.html = comment   // unsafe",
+         "page.text = escape(comment)   // safe",
+         "copy 100 bytes into a 64-byte buffer   // unsafe in C",
+         "store salt + slow_hash(password, salt)"
+        ],
+        "lit": [
+         2,
+         4,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "sec3",
+     "title": "Privacy, anonymity and the dark web",
+     "minutes": 9,
+     "teaches": [
+      "dark-web-and-deep-web",
+      "metadata",
+      "tor-and-onion-routing"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Who can see what",
+       "tag": "setup",
+       "say": [
+        "Even with the padlock of HTTPS, your provider sees which sites you visit and when, and trackers embedded in pages follow you from site to site with cookies.",
+        "That information about a message, rather than its contents, is metadata: who talked to whom, when, from where and for how long."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "isp",
+           "label": "your provider",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "site",
+           "label": "website",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "trk",
+           "label": "tracker",
+           "col": 4,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "isp",
+           "sees: site, time"
+          ],
+          [
+           "isp",
+           "site"
+          ],
+          [
+           "site",
+           "trk",
+           "cookie"
+          ]
+         ],
+         "lit": [
+          "isp",
+          "trk"
+         ],
+         "kicker": "Contents hidden, the pattern visible"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick three Tor relays: entry, middle, exit",
+         "2. wrap the message in three layers of encryption",
+         "3. each relay peels one layer and learns only the next hop",
+         "4. the exit relay sends the request on to the site",
+         "5. .onion sites: both sides meet inside Tor"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Layers like an onion",
+       "tag": "idea",
+       "say": [
+        "Tor sends your traffic through three volunteer relays chosen at random, and wraps it in three layers of encryption, one for each relay.",
+        "The entry relay knows who you are but not where you're going; the exit relay knows where it's going but not who you are; the middle one knows neither. No single relay can link you to the site."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r1",
+           "label": "entry relay",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "middle relay",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "r3",
+           "label": "exit relay",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "site",
+           "label": "website",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "r1"
+          ],
+          [
+           "r1",
+           "r2"
+          ],
+          [
+           "r2",
+           "r3"
+          ],
+          [
+           "r3",
+           "site"
+          ]
+         ],
+         "lit": [
+          "r1",
+          "r2",
+          "r3"
+         ],
+         "kicker": "Three relays, each knowing one hop"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick three Tor relays: entry, middle, exit",
+         "2. wrap the message in three layers of encryption",
+         "3. each relay peels one layer and learns only the next hop",
+         "4. the exit relay sends the request on to the site",
+         "5. .onion sites: both sides meet inside Tor"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Peeling one layer at a time",
+       "tag": "step",
+       "say": [
+        "Each relay removes its own layer with its key, which reveals only the address of the next relay, and passes the rest on.",
+        "The exit relay removes the last layer and sends the request to the website, which sees the exit relay's address instead of yours."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r1",
+           "label": "entry relay",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "middle relay",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "r3",
+           "label": "exit relay",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "site",
+           "label": "website",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "r1"
+          ],
+          [
+           "r1",
+           "r2"
+          ],
+          [
+           "r2",
+           "r3"
+          ],
+          [
+           "r3",
+           "site"
+          ]
+         ],
+         "lit": [
+          "r2",
+          "r2>r3"
+         ],
+         "kicker": "The middle relay peels its layer"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick three Tor relays: entry, middle, exit",
+         "2. wrap the message in three layers of encryption",
+         "3. each relay peels one layer and learns only the next hop",
+         "4. the exit relay sends the request on to the site",
+         "5. .onion sites: both sides meet inside Tor"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Deep web and dark web",
+       "tag": "step",
+       "say": [
+        "The deep web is simply everything search engines don't list: your inbox, your bank account pages, private documents. It is most of the web, and ordinary.",
+        "The dark web is sites reachable only through tools like Tor, with .onion addresses, where the server's location is hidden too. It hosts criminal markets, but also news organisations' secure tip lines and onion versions of mainstream sites."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "surf",
+           "label": "search-listed web",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "deep",
+           "label": "deep web",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "dark",
+           "label": "dark web (.onion)",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "surf",
+           "deep",
+           "login pages"
+          ],
+          [
+           "deep",
+           "dark",
+           "needs Tor"
+          ]
+         ],
+         "lit": [
+          "deep",
+          "dark"
+         ],
+         "kicker": "Not listed versus deliberately hidden"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick three Tor relays: entry, middle, exit",
+         "2. wrap the message in three layers of encryption",
+         "3. each relay peels one layer and learns only the next hop",
+         "4. the exit relay sends the request on to the site",
+         "5. .onion sites: both sides meet inside Tor"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Metadata gives you away",
+       "tag": "catch",
+       "say": [
+        "Encrypted contents can still betray you. A phone that calls a clinic at 2 a.m. and then a lawyer tells a story without a single word being heard.",
+        "Tor has limits too: someone watching both your connection and the site's can match the timing of the traffic, and logging into your own account reveals you to that site whatever route you took."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r1",
+           "label": "entry relay",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "middle relay",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "r3",
+           "label": "exit relay",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "site",
+           "label": "website",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "r1"
+          ],
+          [
+           "r1",
+           "r2"
+          ],
+          [
+           "r2",
+           "r3"
+          ],
+          [
+           "r3",
+           "site"
+          ]
+         ],
+         "lit": [
+          "you",
+          "site"
+         ],
+         "kicker": "Watching both ends can link them"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick three Tor relays: entry, middle, exit",
+         "2. wrap the message in three layers of encryption",
+         "3. each relay peels one layer and learns only the next hop",
+         "4. the exit relay sends the request on to the site",
+         "5. .onion sites: both sides meet inside Tor"
+        ],
+        "lit": [
+         1,
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Hiding what you say is easy; hiding that you said it, to whom and when is far harder."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Tracking mostly uses metadata and cookies; onion routing splits knowledge across three relays so none can link you to the site; the deep web is just unlisted, the dark web is deliberately hidden."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r1",
+           "label": "entry relay",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "middle relay",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "r3",
+           "label": "exit relay",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "site",
+           "label": "website",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "r1"
+          ],
+          [
+           "r1",
+           "r2"
+          ],
+          [
+           "r2",
+           "r3"
+          ],
+          [
+           "r3",
+           "site"
+          ]
+         ],
+         "lit": [
+          "you",
+          "r1",
+          "r2",
+          "r3",
+          "site"
+         ],
+         "kicker": "Onion routing"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick three Tor relays: entry, middle, exit",
+         "2. wrap the message in three layers of encryption",
+         "3. each relay peels one layer and learns only the next hop",
+         "4. the exit relay sends the request on to the site",
+         "5. .onion sites: both sides meet inside Tor"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "hack1",
+     "title": "Ethical hacking",
+     "minutes": 9,
+     "teaches": [
+      "bug-bounty",
+      "capture-the-flag-ctf",
+      "nmap",
+      "penetration-testing",
+      "privilege-escalation"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Same skills, different permission",
+       "tag": "setup",
+       "say": [
+        "Breaking into a computer system is a crime in most countries. A penetration tester does the same things, but with the owner's written permission and a clear scope: which systems, which dates, which techniques.",
+        "The written agreement is the whole difference between an employee doing their job and an intruder."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "scope",
+          "recon",
+          "scan",
+          "exploit",
+          "escalate",
+          "report"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "A penetration test, in order"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree scope and permission in writing",
+         "2. reconnaissance: learn what the target exposes",
+         "3. scanning: find open ports and services (nmap)",
+         "4. exploitation: try a known weakness, inside scope",
+         "5. escalation: from ordinary user to administrator",
+         "6. report: findings, evidence and fixes"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Look before you touch",
+       "tag": "idea",
+       "say": [
+        "A test follows stages. Reconnaissance gathers what is public: domain names, staff emails, which software the company uses.",
+        "Then scanning, exploitation, escalation and a report, so the owner can fix what was found before a criminal finds it."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "scope",
+          "recon",
+          "scan",
+          "exploit",
+          "escalate",
+          "report"
+         ],
+         "lit": [
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "kicker": "A penetration test, in order"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree scope and permission in writing",
+         "2. reconnaissance: learn what the target exposes",
+         "3. scanning: find open ports and services (nmap)",
+         "4. exploitation: try a known weakness, inside scope",
+         "5. escalation: from ordinary user to administrator",
+         "6. report: findings, evidence and fixes"
+        ],
+        "lit": [
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Scanning for open doors",
+       "tag": "step",
+       "say": [
+        "A scanner such as nmap knocks on each port of a machine and records which answer and what software replies. Each open port is a service that could have a flaw.",
+        "An old database answering on the internet, port 3306 here, is exactly the kind of thing a test should find."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "port",
+           "state",
+           "service"
+          ],
+          [
+           "22",
+           "open",
+           "ssh"
+          ],
+          [
+           "80",
+           "open",
+           "http"
+          ],
+          [
+           "443",
+           "open",
+           "https"
+          ],
+          [
+           "3306",
+           "open",
+           "mysql"
+          ]
+         ],
+         "lit": [
+          [
+           4,
+           0
+          ],
+          [
+           4,
+           1
+          ],
+          [
+           4,
+           2
+          ]
+         ],
+         "kicker": "nmap's answer, port by port"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree scope and permission in writing",
+         "2. reconnaissance: learn what the target exposes",
+         "3. scanning: find open ports and services (nmap)",
+         "4. exploitation: try a known weakness, inside scope",
+         "5. escalation: from ordinary user to administrator",
+         "6. report: findings, evidence and fixes"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "From user to administrator",
+       "tag": "step",
+       "say": [
+        "Getting in usually gives only an ordinary account. Privilege escalation is turning that into administrator control, often through an unpatched bug or a setting that runs a program with too much power.",
+        "Two habits stop most of it: patch promptly, and give every account and program only the permissions it truly needs (least privilege)."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "guest",
+          "user",
+          "admin"
+         ],
+         "lit": [
+          2
+         ],
+         "kicker": "Climbing privilege"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree scope and permission in writing",
+         "2. reconnaissance: learn what the target exposes",
+         "3. scanning: find open ports and services (nmap)",
+         "4. exploitation: try a known weakness, inside scope",
+         "5. escalation: from ordinary user to administrator",
+         "6. report: findings, evidence and fixes"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Stay inside the lines",
+       "tag": "catch",
+       "say": [
+        "Straying outside the agreed scope, even by one server or one day, can make a tester a criminal and can break a live system. Testers stop and ask when unsure.",
+        "Bug bounty programmes publish their scope and pay people who report flaws responsibly; capture-the-flag contests give a legal place to practise."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "scope",
+          "recon",
+          "scan",
+          "exploit",
+          "escalate",
+          "report"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "A penetration test, in order"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree scope and permission in writing",
+         "2. reconnaissance: learn what the target exposes",
+         "3. scanning: find open ports and services (nmap)",
+         "4. exploitation: try a known weakness, inside scope",
+         "5. escalation: from ordinary user to administrator",
+         "6. report: findings, evidence and fixes"
+        ],
+        "lit": [
+         1
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Permission covers only what it says. Anything outside the written scope is unauthorised access."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Ethical hacking is attacking with permission: agree the scope, gather information, scan, exploit, escalate, then report every finding with a fix."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "scope",
+          "recon",
+          "scan",
+          "exploit",
+          "escalate",
+          "report"
+         ],
+         "lit": [
+          5
+         ],
+         "kicker": "A penetration test, in order"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. agree scope and permission in writing",
+         "2. reconnaissance: learn what the target exposes",
+         "3. scanning: find open ports and services (nmap)",
+         "4. exploitation: try a known weakness, inside scope",
+         "5. escalation: from ordinary user to administrator",
+         "6. report: findings, evidence and fixes"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "fin1",
+     "title": "How money moves: banks and payments",
+     "minutes": 11,
+     "teaches": [
+      "ach-and-sepa",
+      "authorization-clearing-and-settlement",
+      "card-networks-visa-mastercard",
+      "double-entry-bookkeeping",
+      "emv-chip-card",
+      "instant-payments-upi-pix-fednow",
+      "ledger",
+      "mainframe-and-cobol",
+      "payment-tokenization",
+      "swift"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Tap, beep, approved",
+       "tag": "setup",
+       "say": [
+        "You tap your card for a £3 coffee and in a second or two the terminal says approved. Five parties were involved: you, the shop, the shop's bank (the acquirer), the card network such as Visa or Mastercard, and your bank (the issuer).",
+        "Surprisingly, no money has moved yet."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "card",
+           "label": "your card",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pos",
+           "label": "shop terminal",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "acq",
+           "label": "shop's bank",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "net",
+           "label": "Visa / Mastercard",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "iss",
+           "label": "your bank",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "card",
+           "pos"
+          ],
+          [
+           "pos",
+           "acq"
+          ],
+          [
+           "acq",
+           "net"
+          ],
+          [
+           "net",
+           "iss",
+           "approve?"
+          ]
+         ],
+         "lit": [
+          "card",
+          "pos",
+          "acq",
+          "net",
+          "iss"
+         ],
+         "kicker": "Five parties in a second"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. tap: the chip makes a one-time code for this payment",
+         "2. the merchant's bank sends it over the card network",
+         "3. your bank checks funds and fraud, says yes or no (authorisation)",
+         "4. later, payments are batched and totalled (clearing)",
+         "5. money actually moves between the banks (settlement)",
+         "6. each ledger records a debit and a matching credit"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Authorisation",
+       "tag": "step",
+       "say": [
+        "The chip on an EMV card creates a one-time code for this exact payment, so copied card data can't simply be replayed. A phone wallet goes further and sends a token instead of your real card number.",
+        "Your bank checks your balance and its fraud signals, then answers yes and places a hold of £3 on your account."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "card",
+           "label": "your card",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pos",
+           "label": "shop terminal",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "acq",
+           "label": "shop's bank",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "net",
+           "label": "Visa / Mastercard",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "iss",
+           "label": "your bank",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "card",
+           "pos"
+          ],
+          [
+           "pos",
+           "acq"
+          ],
+          [
+           "acq",
+           "net"
+          ],
+          [
+           "net",
+           "iss",
+           "approve?"
+          ]
+         ],
+         "lit": [
+          "iss",
+          "net>iss"
+         ],
+         "kicker": "Your bank says yes or no"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. tap: the chip makes a one-time code for this payment",
+         "2. the merchant's bank sends it over the card network",
+         "3. your bank checks funds and fraud, says yes or no (authorisation)",
+         "4. later, payments are batched and totalled (clearing)",
+         "5. money actually moves between the banks (settlement)",
+         "6. each ledger records a debit and a matching credit"
+        ],
+        "lit": [
+         1,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Approved is not paid",
+       "tag": "catch",
+       "say": [
+        "The approval is a promise. Later, usually overnight, the network gathers the day's payments and works out what each bank owes the others (clearing); then the money actually moves between the banks' accounts (settlement).",
+        "The shop gets paid a day or two later, minus fees. That gap is why a hold can sit on your account and why refunds and disputes take days."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "tap",
+          "approved: ~2 s",
+          "cleared: overnight",
+          "settled: 1–2 days"
+         ],
+         "lit": [
+          2,
+          3
+         ],
+         "kicker": "Promise first, money later"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. tap: the chip makes a one-time code for this payment",
+         "2. the merchant's bank sends it over the card network",
+         "3. your bank checks funds and fraud, says yes or no (authorisation)",
+         "4. later, payments are batched and totalled (clearing)",
+         "5. money actually moves between the banks (settlement)",
+         "6. each ledger records a debit and a matching credit"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Authorisation takes seconds, settlement takes a day or more. Between them, the money is only promised."
+       }
+      },
+      {
+       "title": "Every pound written twice",
+       "tag": "idea",
+       "say": [
+        "Banks keep their books with double-entry bookkeeping: every movement is recorded as a debit on one account and an equal credit on another. Your account goes down £3, the shop's goes up £3.",
+        "Because the two sides must always add up to the same total, a single lost or invented pound shows up. Many banks' core ledgers still run on mainframes, often in COBOL code written decades ago."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "account",
+           "debit",
+           "credit"
+          ],
+          [
+           "you",
+           "3",
+           ""
+          ],
+          [
+           "coffee shop",
+           "",
+           "3"
+          ],
+          [
+           "total",
+           "3",
+           "3"
+          ]
+         ],
+         "lit": [
+          [
+           3,
+           1
+          ],
+          [
+           3,
+           2
+          ]
+         ],
+         "kicker": "A ledger always balances"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. tap: the chip makes a one-time code for this payment",
+         "2. the merchant's bank sends it over the card network",
+         "3. your bank checks funds and fraud, says yes or no (authorisation)",
+         "4. later, payments are batched and totalled (clearing)",
+         "5. money actually moves between the banks (settlement)",
+         "6. each ledger records a debit and a matching credit"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Moving money between banks",
+       "tag": "step",
+       "say": [
+        "Bank transfers travel other roads. Batch systems like ACH in the US and SEPA in Europe collect payments and process them in groups, so they can take hours or a day.",
+        "Instant systems like UPI in India, Pix in Brazil and FedNow in the US settle in seconds. SWIFT, between countries, is a messaging network: it carries the payment instructions, while the money moves through accounts banks hold with each other."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "your bank",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ach",
+           "label": "ACH / SEPA",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "inst",
+           "label": "UPI / Pix",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "swift",
+           "label": "SWIFT msgs",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "b",
+           "label": "their bank",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "ach",
+           "batch"
+          ],
+          [
+           "ach",
+           "b"
+          ],
+          [
+           "a",
+           "inst",
+           "seconds"
+          ],
+          [
+           "inst",
+           "b"
+          ],
+          [
+           "a",
+           "swift",
+           "abroad"
+          ],
+          [
+           "swift",
+           "b"
+          ]
+         ],
+         "lit": [
+          "inst",
+          "a>inst",
+          "inst>b"
+         ],
+         "kicker": "Three kinds of road"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. tap: the chip makes a one-time code for this payment",
+         "2. the merchant's bank sends it over the card network",
+         "3. your bank checks funds and fraud, says yes or no (authorisation)",
+         "4. later, payments are batched and totalled (clearing)",
+         "5. money actually moves between the banks (settlement)",
+         "6. each ledger records a debit and a matching credit"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A card payment is authorised in seconds and cleared and settled later; banks record every movement twice so the books balance; transfers travel by batch, instant or international routes."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "card",
+           "label": "your card",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pos",
+           "label": "shop terminal",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "acq",
+           "label": "shop's bank",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "net",
+           "label": "Visa / Mastercard",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "iss",
+           "label": "your bank",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "card",
+           "pos"
+          ],
+          [
+           "pos",
+           "acq"
+          ],
+          [
+           "acq",
+           "net"
+          ],
+          [
+           "net",
+           "iss",
+           "approve?"
+          ]
+         ],
+         "lit": [
+          "card",
+          "iss"
+         ],
+         "kicker": "Promise now, money later"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. tap: the chip makes a one-time code for this payment",
+         "2. the merchant's bank sends it over the card network",
+         "3. your bank checks funds and fraud, says yes or no (authorisation)",
+         "4. later, payments are batched and totalled (clearing)",
+         "5. money actually moves between the banks (settlement)",
+         "6. each ledger records a debit and a matching credit"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "k3",
+     "title": "Blockchains and cryptocurrency",
+     "minutes": 10,
+     "teaches": [
+      "blockchain",
+      "crypto-wallet-and-private-key",
+      "proof-of-work-and-proof-of-stake"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A ledger nobody owns",
+       "tag": "setup",
+       "say": [
+        "A bank's ledger is trusted because the bank controls it. Bitcoin tried something else: thousands of computers each keep a copy of the ledger, and no one is in charge.",
+        "That raises hard questions. Who decides which payments happened and in what order, and what stops someone spending the same coin twice?"
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "node",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "node",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "node",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "d",
+           "label": "node",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "l",
+           "label": "shared ledger",
+           "col": 2,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "l"
+          ],
+          [
+           "b",
+           "l"
+          ],
+          [
+           "c",
+           "l"
+          ],
+          [
+           "d",
+           "l"
+          ]
+         ],
+         "lit": [
+          "l"
+         ],
+         "kicker": "Many copies, no owner"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. block = transactions + hash of the previous block",
+         "2. change an old block: its hash changes, later links break",
+         "3. proof of work: find a number that makes the hash start with zeros",
+         "4. the chain with the most work is the agreed history",
+         "5. proof of stake: validators lock up coins instead"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Chained by hashes",
+       "tag": "step",
+       "say": [
+        "Payments are grouped into blocks, and each block includes the hash, the fingerprint, of the block before it.",
+        "Change one payment in an old block and its hash changes, so the next block's link no longer matches, and the next, all the way to the end. History can't be edited quietly: it is tamper-evident."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "block 1",
+          "← #a3",
+          "block 2",
+          "← #7f",
+          "block 3",
+          "← #c1",
+          "block 4"
+         ],
+         "lit": [
+          2,
+          3
+         ],
+         "kicker": "Each block holds the previous block's hash"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. block = transactions + hash of the previous block",
+         "2. change an old block: its hash changes, later links break",
+         "3. proof of work: find a number that makes the hash start with zeros",
+         "4. the chain with the most work is the agreed history",
+         "5. proof of stake: validators lock up coins instead"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Proof of work",
+       "tag": "idea",
+       "say": [
+        "To add a block, Bitcoin miners must find a number that, hashed with the block, gives a hash starting with many zeros. There is no shortcut, so they guess, together trillions of times a second; the network adjusts the difficulty so a block appears about every 10 minutes.",
+        "Rewriting history means redoing all that work faster than everyone else combined. The cost is electricity: estimates put Bitcoin's use around that of a mid-sized country."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "guess 1",
+           "value": 1
+          },
+          {
+           "label": "guess 2",
+           "value": 1
+          },
+          {
+           "label": "…",
+           "value": 1
+          },
+          {
+           "label": "winner",
+           "value": 3
+          }
+         ],
+         "lit": [
+          "winner"
+         ],
+         "kicker": "Proof of work"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. block = transactions + hash of the previous block",
+         "2. change an old block: its hash changes, later links break",
+         "3. proof of work: find a number that makes the hash start with zeros",
+         "4. the chain with the most work is the agreed history",
+         "5. proof of stake: validators lock up coins instead"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Stake and keys",
+       "tag": "step",
+       "say": [
+        "Proof of stake replaces guessing with deposits: validators lock up coins and lose some if they cheat. Ethereum switched to it in 2022 and cut its energy use by more than 99 %.",
+        "A crypto wallet doesn't hold coins; it holds the private key that signs your payments. Lose the key and the coins are gone for good; anyone who copies it can spend them."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "w",
+           "label": "wallet",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "private key",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "tx",
+           "label": "signed payment",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "w",
+           "k",
+           "holds"
+          ],
+          [
+           "k",
+           "tx",
+           "signs"
+          ]
+         ],
+         "lit": [
+          "k"
+         ],
+         "kicker": "Whoever has the key has the coins"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. block = transactions + hash of the previous block",
+         "2. change an old block: its hash changes, later links break",
+         "3. proof of work: find a number that makes the hash start with zeros",
+         "4. the chain with the most work is the agreed history",
+         "5. proof of stake: validators lock up coins instead"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "What it doesn't solve",
+       "tag": "catch",
+       "say": [
+        "A blockchain only guarantees what happens on the chain. It can't check that a shipment really arrived or a record typed in was true.",
+        "It is also slow (Bitcoin handles roughly 7 payments a second, card networks thousands) and mistakes can't be reversed. If everyone already trusts one organisation, an ordinary database is simpler and faster."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "Bitcoin tx/s",
+           "value": 7
+          },
+          {
+           "label": "card network tx/s",
+           "value": 2000
+          }
+         ],
+         "lit": [
+          "Bitcoin tx/s"
+         ],
+         "kicker": "What it doesn't solve"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. block = transactions + hash of the previous block",
+         "2. change an old block: its hash changes, later links break",
+         "3. proof of work: find a number that makes the hash start with zeros",
+         "4. the chain with the most work is the agreed history",
+         "5. proof of stake: validators lock up coins instead"
+        ],
+        "lit": [
+         1,
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Tamper-evident is not the same as true. Rubbish written into a block stays rubbish, forever."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Blocks chained by hash make history tamper-evident, proof of work or stake decides who adds the next block, and private keys control the coins. It suits money with no central owner, and little else easily."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "block 1",
+          "←",
+          "block 2",
+          "←",
+          "block 3",
+          "←",
+          "block 4"
+         ],
+         "lit": [
+          0,
+          2,
+          4,
+          6
+         ],
+         "kicker": "The chain"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. block = transactions + hash of the previous block",
+         "2. change an old block: its hash changes, later links break",
+         "3. proof of work: find a number that makes the hash start with zeros",
+         "4. the chain with the most work is the agreed history",
+         "5. proof of stake: validators lock up coins instead"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "fin2",
+     "title": "Fintech engineering",
+     "minutes": 11,
+     "teaches": [
+      "high-frequency-trading",
+      "idempotency-key",
+      "kyc-and-aml",
+      "open-banking",
+      "order-book-and-matching-engine",
+      "pci-dss"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "The double charge",
+       "tag": "setup",
+       "say": [
+        "You tap Pay, the app sends the request, and the connection drops before the answer comes back. Did it go through? The app, or you, tries again.",
+        "If the server treats the retry as a new payment, you are charged twice. In payments, 'probably once' is not good enough."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "app",
+           "label": "phone app",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "api",
+           "label": "payments API",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "db",
+           "label": "seen keys",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "bank",
+           "label": "card charge",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "app",
+           "api",
+           "pay £20 (again)"
+          ],
+          [
+           "api",
+           "db"
+          ],
+          [
+           "api",
+           "bank"
+          ]
+         ],
+         "lit": [
+          "app>api"
+         ],
+         "kicker": "Retry after a lost reply"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. client: POST /payments with Idempotency-Key k-81",
+         "2. server: seen k-81 before? return the saved result",
+         "3. otherwise charge once, save the result under k-81",
+         "4. score the payment for fraud; hold it if risky",
+         "5. order book: best price first, then earliest order"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Idempotency keys",
+       "tag": "idea",
+       "say": [
+        "An idempotent action gives the same result however many times you repeat it. The app makes up a unique key for each payment attempt and sends it with every retry.",
+        "The server stores each key with its result. If k-81 arrives again, it returns the saved answer instead of charging again."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "app",
+           "label": "phone app",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "api",
+           "label": "payments API",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "db",
+           "label": "seen keys",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "bank",
+           "label": "card charge",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "app",
+           "api",
+           "key k-81"
+          ],
+          [
+           "api",
+           "db"
+          ],
+          [
+           "api",
+           "bank"
+          ]
+         ],
+         "lit": [
+          "api",
+          "db",
+          "api>db"
+         ],
+         "kicker": "Same key, same answer"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. client: POST /payments with Idempotency-Key k-81",
+         "2. server: seen k-81 before? return the saved result",
+         "3. otherwise charge once, save the result under k-81",
+         "4. score the payment for fraud; hold it if risky",
+         "5. order book: best price first, then earliest order"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Catching fraud and dirty money",
+       "tag": "step",
+       "say": [
+        "Every payment is scored in milliseconds from signals like the amount, the location, the device and how many payments came just before; a risky one is blocked or held for a check.",
+        "Regulation adds two duties. Know your customer (KYC): check who someone is, with ID, before opening an account. Anti-money-laundering (AML): watch for patterns like many deposits kept just under a reporting limit."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "amount",
+           "value": 2
+          },
+          {
+           "label": "new device",
+           "value": 4
+          },
+          {
+           "label": "far location",
+           "value": 3
+          },
+          {
+           "label": "10 tries/min",
+           "value": 6
+          }
+         ],
+         "lit": [
+          "10 tries/min"
+         ],
+         "kicker": "Catching fraud and dirty money"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. client: POST /payments with Idempotency-Key k-81",
+         "2. server: seen k-81 before? return the saved result",
+         "3. otherwise charge once, save the result under k-81",
+         "4. score the payment for fraud; hold it if risky",
+         "5. order book: best price first, then earliest order"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Matching buyers and sellers",
+       "tag": "step",
+       "say": [
+        "An exchange keeps an order book: buyers' bids and sellers' asks, each sorted by price. When the best bid meets the best ask, the matching engine makes a trade, and at the same price the earlier order goes first.",
+        "Because place in the queue decides who trades, high-frequency firms put their servers in the exchange's own building and fight over millionths of a second."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "bids",
+           "price",
+           "asks"
+          ],
+          [
+           "",
+           "100.03",
+           "300"
+          ],
+          [
+           "",
+           "100.02",
+           "500"
+          ],
+          [
+           "200",
+           "100.01",
+           ""
+          ],
+          [
+           "400",
+           "100.00",
+           ""
+          ]
+         ],
+         "lit": [
+          [
+           2,
+           1
+          ],
+          [
+           3,
+           1
+          ]
+         ],
+         "kicker": "Order book: the best bid and best ask"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. client: POST /payments with Idempotency-Key k-81",
+         "2. server: seen k-81 before? return the saved result",
+         "3. otherwise charge once, save the result under k-81",
+         "4. score the payment for fraud; hold it if risky",
+         "5. order book: best price first, then earliest order"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Rules around the code",
+       "tag": "catch",
+       "say": [
+        "Card numbers carry strict rules (PCI DSS): any system that stores them must pass audits. Most apps avoid this by never touching the number and keeping only a token from their payment processor.",
+        "The trap is treating compliance as paperwork for later. Who sees card data, who is checked at signup and what gets logged shape the design from day one."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "app",
+           "label": "phone app",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "api",
+           "label": "payments API",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "db",
+           "label": "seen keys",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "bank",
+           "label": "card charge",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "app",
+           "api",
+           ""
+          ],
+          [
+           "api",
+           "db"
+          ],
+          [
+           "api",
+           "bank"
+          ]
+         ],
+         "lit": [
+          "bank"
+         ],
+         "kicker": "Keep the card number out of your systems"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. client: POST /payments with Idempotency-Key k-81",
+         "2. server: seen k-81 before? return the saved result",
+         "3. otherwise charge once, save the result under k-81",
+         "4. score the payment for fraud; hold it if risky",
+         "5. order book: best price first, then earliest order"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Storing a card number even once pulls every system it touches into audit scope."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Fintech means exactly-once payments with idempotency keys, fraud scoring and KYC/AML checks, fair and fast order matching, and regulation built into the design. Open banking adds rules that let you share your bank data with other apps, by your choice."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "app",
+           "label": "phone app",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "api",
+           "label": "payments API",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "db",
+           "label": "seen keys",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "bank",
+           "label": "card charge",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "app",
+           "api",
+           ""
+          ],
+          [
+           "api",
+           "db"
+          ],
+          [
+           "api",
+           "bank"
+          ]
+         ],
+         "lit": [
+          "app",
+          "api",
+          "bank"
+         ],
+         "kicker": "Correct, checked, fast"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. client: POST /payments with Idempotency-Key k-81",
+         "2. server: seen k-81 before? return the saved result",
+         "3. otherwise charge once, save the result under k-81",
+         "4. score the payment for fraud; hold it if risky",
+         "5. order book: best price first, then earliest order"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "fin3",
+     "title": "Ethereum, smart contracts and DeFi",
+     "minutes": 10,
+     "teaches": [
+      "cbdc",
+      "defi",
+      "ethereum",
+      "gas-fee",
+      "smart-contract",
+      "stablecoin"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A blockchain that runs programs",
+       "tag": "setup",
+       "say": [
+        "Bitcoin's ledger records who owns what. Ethereum's also stores programs, called smart contracts, and every node runs them and agrees on the result.",
+        "A contract can hold money and pay it out by its own rules, with no company in the middle."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "tx",
+           "label": "transaction",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "contract",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "n1",
+           "label": "node",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "n2",
+           "label": "node",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "tx"
+          ],
+          [
+           "tx",
+           "c",
+           "call"
+          ],
+          [
+           "c",
+           "n1",
+           "runs on"
+          ],
+          [
+           "c",
+           "n2",
+           "runs on"
+          ]
+         ],
+         "lit": [
+          "c"
+         ],
+         "kicker": "One program, run by every node"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. deploy: the contract's code is stored on the chain",
+         "2. call: a transaction runs the code on every node",
+         "3. each step costs gas; you pay gas used × gas price",
+         "4. the code holds and moves tokens by its own rules",
+         "5. a bug is live for everyone, and the code can't be edited"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Code you can't take back",
+       "tag": "idea",
+       "say": [
+        "A smart contract is like a vending machine: put in the right coins and press the button, and it does exactly what it was built to do.",
+        "Once deployed, the code is fixed. That is the point, nobody can change the rules on you, and also the danger, since a bug can't simply be patched. Teams add upgrade switches, which brings back someone in control."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "deploy",
+          "fixed code",
+          "live money"
+         ],
+         "lit": [
+          1
+         ],
+         "kicker": "Deployed code stays as written"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. deploy: the contract's code is stored on the chain",
+         "2. call: a transaction runs the code on every node",
+         "3. each step costs gas; you pay gas used × gas price",
+         "4. the code holds and moves tokens by its own rules",
+         "5. a bug is live for everyone, and the code can't be edited"
+        ],
+        "lit": [
+         1,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Paying for computation",
+       "tag": "step",
+       "say": [
+        "Every node reruns every contract call, so each operation costs gas, a unit of computing work, and storing data costs the most. You pay the gas used times a gas price set by demand.",
+        "Gas also stops programs that never end: a call that runs out of gas is stopped, and you still pay for the work done. When the network is busy, fees rise."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "add",
+           "value": 3
+          },
+          {
+           "label": "read storage",
+           "value": 2100
+          },
+          {
+           "label": "write storage",
+           "value": 20000
+          }
+         ],
+         "lit": [
+          "write storage"
+         ],
+         "kicker": "Paying for computation"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. deploy: the contract's code is stored on the chain",
+         "2. call: a transaction runs the code on every node",
+         "3. each step costs gas; you pay gas used × gas price",
+         "4. the code holds and moves tokens by its own rules",
+         "5. a bug is live for everyone, and the code can't be edited"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Money made of code",
+       "tag": "step",
+       "say": [
+        "Decentralised finance (DeFi) builds banking pieces as contracts. A stablecoin tracks the dollar, either backed by real dollars held by a company or by locked-up crypto.",
+        "A decentralised exchange holds a pool of two tokens and sets the price from their ratio. A lending protocol lets you borrow if you lock up more collateral than you take, and sells it off automatically if its value falls."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "user",
+           "label": "you",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pool",
+           "label": "exchange pool",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "lend",
+           "label": "lending pool",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "usd",
+           "label": "stablecoin",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "user",
+           "pool",
+           "swap"
+          ],
+          [
+           "user",
+           "lend",
+           "collateral"
+          ],
+          [
+           "pool",
+           "usd"
+          ],
+          [
+           "lend",
+           "usd",
+           "loan"
+          ]
+         ],
+         "lit": [
+          "pool",
+          "lend"
+         ],
+         "kicker": "Banking pieces as contracts"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. deploy: the contract's code is stored on the chain",
+         "2. call: a transaction runs the code on every node",
+         "3. each step costs gas; you pay gas used × gas price",
+         "4. the code holds and moves tokens by its own rules",
+         "5. a bug is live for everyone, and the code can't be edited"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Billions lost to bugs",
+       "tag": "catch",
+       "say": [
+        "Since anyone can call a contract and the code holding the money is public, every flaw is visible to attackers. In 2016 a bug in The DAO let an attacker drain ether worth about $60 million, which led Ethereum to split in two.",
+        "Bridges, which move tokens between chains, have been worse: in 2022 the Ronin bridge lost roughly $600 million when attackers took over the keys of its validators."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "attacker",
+           "col": 0,
+           "row": 1,
+           "kind": "store"
+          },
+          {
+           "id": "c",
+           "label": "contract",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "vault",
+           "label": "locked funds",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "c",
+           "calls"
+          ],
+          [
+           "c",
+           "vault",
+           "pays out"
+          ]
+         ],
+         "lit": [
+          "a",
+          "c>vault"
+         ],
+         "kicker": "Public code, public money"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. deploy: the contract's code is stored on the chain",
+         "2. call: a transaction runs the code on every node",
+         "3. each step costs gas; you pay gas used × gas price",
+         "4. the code holds and moves tokens by its own rules",
+         "5. a bug is live for everyone, and the code can't be edited"
+        ],
+        "lit": [
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "The rules being unchangeable means the bugs are unchangeable too, until someone empties the contract."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Smart contracts are programs that hold money, run by every node and paid for with gas. DeFi rebuilds exchanges, loans and dollars from them, with bugs that can cost billions. Central bank digital currencies are a different idea: digital cash issued by a country's central bank."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "c",
+           "label": "contract",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "gas",
+           "label": "gas",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "defi",
+           "label": "DeFi",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "gas",
+           "c",
+           "pays for"
+          ],
+          [
+           "c",
+           "defi",
+           "builds"
+          ]
+         ],
+         "lit": [
+          "c"
+         ],
+         "kicker": "Contracts, gas and DeFi"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. deploy: the contract's code is stored on the chain",
+         "2. call: a transaction runs the code on every node",
+         "3. each step costs gas; you pay gas used × gas price",
+         "4. the code holds and moves tokens by its own rules",
+         "5. a bug is live for everyone, and the code can't be edited"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

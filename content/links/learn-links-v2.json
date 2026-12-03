@@ -1,0 +1,124 @@
+{
+ "version": 2,
+ "updated": "2026-12-02",
+ "note": "D178-2, second pass: verified real pages for Learn Volume I items that v1 left as search links (v1's `left`). Laid over Learn's content when it is read (services/learn/learnContent.js; files load in name order, so v2 wins over v1 for the same id). picked = the item named only a topic (or the named creator has no such video), so a reputable page was chosen — review those. Items still without a verified link are listed in `left` and stay search links.",
+ "links": [
+  {
+   "id": "e1-ka",
+   "step": "e1",
+   "title": "Circuits",
+   "url": "https://www.youtube.com/playlist?list=PLqwfRVlgGdFC7HLoajCVjUk23cqy4QvRL",
+   "type": "playlist",
+   "by": "Khan Academy",
+   "verified": "oEmbed: Circuits | Khan Academy | Khan Academy Physics, checked by the agent 2026-12-02",
+   "evidence": "oEmbed: 'Circuits | Khan Academy' | Khan Academy Physics (147K subscribers; its uploads are Khan Academy's own videos, titled '… | Physics | Khan Academy')",
+   "note": "khanacademy.org/science/physics/circuits-topic still answers automated fetches with a 'Client Challenge' page, so Khan's own YouTube playlist of the unit is used. The main Khan Academy channel also has 'Intro to electric circuits | Physics | Khan Academy' (Nbb5Lw14wvo)"
+  },
+  {
+   "id": "wav1-vid",
+   "step": "wav1",
+   "title": "What are electromagnetic waves?",
+   "url": "https://www.youtube.com/watch?v=V_jYXQFjCmA",
+   "type": "video",
+   "by": "ScienceClic English",
+   "verified": "oEmbed: The origin of Electromagnetic waves, and why they behave as they do | ScienceClic English, checked by the agent 2026-12-02",
+   "evidence": "oEmbed: 'The origin of Electromagnetic waves, and why they behave as they do' | ScienceClic English",
+   "picked": true,
+   "note": "Item names no creator ('YouTube search'); picked ScienceClic's explainer. Alternative: 'What is Light? Maxwell and the Electromagnetic Spectrum' | Professor Dave Explains (pj_ya0e20vE)"
+  },
+  {
+   "id": "a3-coh",
+   "step": "a3",
+   "title": "Cache coherence and the MESI protocol",
+   "url": "https://www.youtube.com/watch?v=-p9tfMMu1PE",
+   "type": "video",
+   "by": "Wandida, EPFL",
+   "verified": "oEmbed: MESI Cache Coherence Protocol | Vasileios Trigonakis | Wandida, EPFL, checked by the agent 2026-12-02",
+   "evidence": "oEmbed: 'MESI Cache Coherence Protocol | Vasileios Trigonakis' | Wandida, EPFL",
+   "picked": true,
+   "note": "Item names no creator ('YouTube search'); picked EPFL's Wandida lecture. Broader alternative: 'Cache Coherence Problem & Cache Coherency Protocols' | Neso Academy (r_ZE1XVT8Ao)"
+  },
+  {
+   "id": "o3-pike",
+   "step": "o3",
+   "title": "Concurrency Is Not Parallelism",
+   "url": "https://www.youtube.com/watch?v=oV9rvDllKEg",
+   "type": "video",
+   "by": "Rob Pike",
+   "verified": "oEmbed: Concurrency is not Parallelism by Rob Pike | gnbitcom; and the official Go Blog page https://go.dev/blog/waza-talk embeds this video id (page fetched by the agent 2026-12-02)",
+   "evidence": "go.dev/blog/waza-talk ('Concurrency is not parallelism - The Go Programming Language': 'Rob Pike gave a talk at Heroku's Waza conference') embeds youtube.com/embed/oV9rvDllKEg; oEmbed: 'Concurrency is not Parallelism by Rob Pike' | gnbitcom",
+   "note": "The upload is a third party's (gnbitcom), but it is the recording the Go team itself links from the official Go Blog (originally on Vimeo). Slides: https://go.dev/talks/2012/waza.slide"
+  },
+  {
+   "id": "gps1-sat",
+   "step": "gps1",
+   "title": "How satellite messengers and satellite phones work",
+   "url": "https://www.youtube.com/watch?v=NUjKbqm109A",
+   "type": "video",
+   "by": "TheUnlockr",
+   "verified": "oEmbed: How Satellite Communications Works (& Why We're About to See It Everywhere) | TheUnlockr, checked by the agent 2026-12-02",
+   "evidence": "oEmbed: 'How Satellite Communications Works (& Why We're About to See It Everywhere)' | TheUnlockr (8:37, ~121k views)",
+   "picked": true,
+   "note": "Item names no creator ('YouTube search'); most results are product ads or reviews, so picked the one general explainer of satellite-to-phone messaging. Covers satellite communications broadly, not Iridium / inReach specifically"
+  },
+  {
+   "id": "med1-th",
+   "step": "med1",
+   "title": "An Investigation of the Therac-25 Accidents",
+   "url": "https://web.mit.edu/6.033/2004/wwwdocs/papers/Therac_1.html",
+   "type": "article",
+   "by": "Nancy Leveson and Clark Turner",
+   "verified": "page HTTP 200, read by the agent 2026-12-02",
+   "evidence": "Page heading 'An Investigation of the Therac-25 Accidents'; 'Nancy Leveson, University of Washington / Clark S. Turner, University of California, Irvine / Reprinted with permission, IEEE Computer, Vol. 26, No. 7, July 1993, pp. 18-41.'",
+   "note": "MIT 6.033's reprint, made with IEEE's permission (v1 left the paper out because the copies found were unlicensed mirrors). This is Part I; the reprint continues on Therac_2.html … Therac_5.html. Publisher's page: https://doi.org/10.1109/MC.1993.274940"
+  },
+  {
+   "id": "h1-ka",
+   "step": "h1",
+   "title": "Multivariable calculus",
+   "url": "https://www.youtube.com/playlist?list=PLSQl0a2vh4HC5feHa6Rc5c0wbRTx56nF7",
+   "type": "playlist",
+   "by": "Khan Academy",
+   "verified": "oEmbed: Multivariable calculus | Khan Academy, checked by the agent 2026-12-02",
+   "evidence": "oEmbed: 'Multivariable calculus' | Khan Academy (author_url /@khanacademy)",
+   "note": "khanacademy.org/math/multivariable-calculus answers automated fetches with a 'Client Challenge' page, so Khan's own YouTube playlist of the course (Grant Sanderson's videos) is used"
+  }
+ ],
+ "left": [
+  {
+   "id": "s1-iol",
+   "title": "How Computers Work: Circuit Logic",
+   "why": "Still no such video on In One Lesson (channel feed and search re-checked 2026-12-02). Its nearest: 'How TRANSISTORS do MATH' (VBDoT8o4q00), 'How a CPU Works' (cNN_tTXABUA). 'How Computers Work: Circuits & Logic' is CodeAI's (ZoqMiFKspAA), not In One Lesson's"
+  },
+  {
+   "id": "f1-euv",
+   "title": "How EUV lithography works",
+   "why": "Asianometry has many EUV videos but none with this title (search re-checked 2026-12-02): e.g. 'The Extreme Engineering of ASML's EUV Light Source' (5Ge2RcvDlgw), '\"The Decision of the Century\": Choosing EUV Lithography' (RmgkV83OhHA), 'How the EUV Mirrors are Made' (QdESABi1Avk). 'How EUV lithography works' is IBM Research's (RI3lCUEzSvE)"
+  },
+  {
+   "id": "s6-fiber",
+   "title": "How do fiber optic cables work?",
+   "why": "Branch Education still has no fiber-optic video (channel feed and search re-checked 2026-12-02). Alternative: 'Fiber optic cables: How they work' | engineerguy (0MwMkBET_5I)"
+  },
+  {
+   "id": "rf1-web",
+   "title": "WebSDR",
+   "why": "https://websdr.org/ still redirects (301) to http://websdr.org/ (re-checked 2026-12-02) — draft links only to https pages"
+  },
+  {
+   "id": "s10-st",
+   "title": "NLP with Neural Networks: n-grams to LLMs",
+   "why": "Spanning Tree's channel feed (re-checked 2026-12-02; latest 'Perceptrons … Teaching Computers to Learn, Part 3', 2025-02-10) has no NLP / n-gram / LLM video"
+  },
+  {
+   "id": "s11-br",
+   "title": "Transformers explained: how LLMs work",
+   "why": "Branch Education's channel feed (re-checked 2026-12-02; latest 'What exactly IS Binary?', 2026-11-19) and search show no LLM / transformer video"
+  },
+  {
+   "id": "s11-st",
+   "title": "Transformers, step by step",
+   "why": "Spanning Tree has no transformer / attention video (channel feed re-checked 2026-12-02); search results are 3Blue1Brown's and others'"
+  }
+ ]
+}

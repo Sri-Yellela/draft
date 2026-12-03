@@ -1,0 +1,864 @@
+{
+ "id": "volume-region-2-a3",
+ "title": "The physical machine",
+ "region": "II",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-2",
+   "title": "The physical machine",
+   "line": "The physics under the logic: electricity, waves, transistors, memory cells, chip factories and the processor itself.",
+   "lessons": [
+    {
+     "id": "f1",
+     "title": "How chips are made",
+     "minutes": 10,
+     "teaches": [
+      "euv-lithography",
+      "foundry-fab-and-tsmc",
+      "moores-law",
+      "process-node-3nm-5nm"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "From sand to a wafer",
+       "tag": "setup",
+       "say": [
+        "Chips start as quartz sand, which is silicon dioxide. It is refined into silicon so pure that only about one atom in a billion is anything else, melted, and pulled slowly from the melt as a single giant crystal.",
+        "That crystal is sliced into wafers about 300 mm across and polished mirror-flat; one wafer will carry hundreds of chips."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sand",
+           "label": "sand",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pure",
+           "label": "pure silicon",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "ingot",
+           "label": "crystal ingot",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "wafer",
+           "label": "300 mm wafer",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "chip",
+           "label": "chips",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "sand",
+           "pure",
+           "refine"
+          ],
+          [
+           "pure",
+           "ingot",
+           "grow"
+          ],
+          [
+           "ingot",
+           "wafer",
+           "slice"
+          ],
+          [
+           "wafer",
+           "chip",
+           "print + cut"
+          ]
+         ],
+         "lit": [
+          "sand",
+          "pure",
+          "ingot",
+          "wafer"
+         ],
+         "kicker": "Raw material to blank wafer"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. coat the wafer with photoresist, a light-sensitive film",
+         "2. shine light through a mask; lenses shrink the pattern onto the resist",
+         "3. wash away the exposed (or unexposed) resist: the pattern appears",
+         "4. etch, deposit metal, or implant dopants where the resist is gone",
+         "5. strip the resist and repeat for the next layer, dozens of times",
+         "6. test each chip, cut the wafer apart, package the good ones"
+        ],
+        "lit": []
+       }
+      },
+      {
+       "title": "Printing with light",
+       "tag": "idea",
+       "say": [
+        "Photolithography works like a slide projector in reverse: light shines through a mask holding one layer's pattern, and lenses shrink it onto a film called photoresist that changes where light hits it.",
+        "Washing the wafer removes the exposed film, leaving a stencil; the factory then etches, adds metal or dopes silicon only where the stencil is open.",
+        "A modern chip needs dozens of these passes, transistors first and then many layers of copper wiring, each lined up with the one below to within a few nanometres."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "light",
+           "label": "light source",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "mask",
+           "label": "mask: one layer",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "lens",
+           "label": "lenses shrink 4x",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "wafer",
+           "label": "resist on wafer",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "light",
+           "mask"
+          ],
+          [
+           "mask",
+           "lens",
+           "pattern"
+          ],
+          [
+           "lens",
+           "wafer",
+           "exposes"
+          ]
+         ],
+         "lit": [
+          "mask",
+          "lens",
+          "wafer",
+          "lens>wafer"
+         ],
+         "kicker": "Photolithography"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. coat the wafer with photoresist, a light-sensitive film",
+         "2. shine light through a mask; lenses shrink the pattern onto the resist",
+         "3. wash away the exposed (or unexposed) resist: the pattern appears",
+         "4. etch, deposit metal, or implant dopants where the resist is gone",
+         "5. strip the resist and repeat for the next layer, dozens of times",
+         "6. test each chip, cut the wafer apart, package the good ones"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Smaller light for smaller parts",
+       "tag": "step",
+       "say": [
+        "You cannot sharply print a line much finer than the light's wavelength allows. For years factories used 193 nm ultraviolet light and clever tricks such as exposing one layer several times.",
+        "EUV (extreme ultraviolet) lithography uses 13.5 nm light, made by blasting droplets of molten tin with a laser, and bounced off mirrors because no lens is clear at that wavelength. Moore's law, the observation that transistor counts double about every two years, has leaned on steps like this."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "deep UV: 193 nm",
+           "value": 193
+          },
+          {
+           "label": "EUV: 13.5 nm",
+           "value": 13.5
+          }
+         ],
+         "lit": [
+          "EUV: 13.5 nm"
+         ],
+         "kicker": "Smaller light for smaller parts"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. coat the wafer with photoresist, a light-sensitive film",
+         "2. shine light through a mask; lenses shrink the pattern onto the resist",
+         "3. wash away the exposed (or unexposed) resist: the pattern appears",
+         "4. etch, deposit metal, or implant dopants where the resist is gone",
+         "5. strip the resist and repeat for the next layer, dozens of times",
+         "6. test each chip, cut the wafer apart, package the good ones"
+        ],
+        "lit": [
+         2
+        ]
+       }
+      },
+      {
+       "title": "\"3 nanometer\" is a name",
+       "tag": "catch",
+       "say": [
+        "Node names once matched a real size, such as the gate length. Around the 2000s they stopped matching, and today nothing on a \"3 nm\" chip measures 3 nm; the spacing between transistor gates is closer to 50 nm.",
+        "The name now labels a generation that packs transistors more densely than the last, and different companies' \"3 nm\" are not identical."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "the name: 3 nm",
+           "value": 3
+          },
+          {
+           "label": "gate spacing: ~50 nm",
+           "value": 50
+          }
+         ],
+         "lit": [
+          "the name: 3 nm"
+         ],
+         "kicker": "\"3 nanometer\" is a name"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. coat the wafer with photoresist, a light-sensitive film",
+         "2. shine light through a mask; lenses shrink the pattern onto the resist",
+         "3. wash away the exposed (or unexposed) resist: the pattern appears",
+         "4. etch, deposit metal, or implant dopants where the resist is gone",
+         "5. strip the resist and repeat for the next layer, dozens of times",
+         "6. test each chip, cut the wafer apart, package the good ones"
+        ],
+        "lit": [
+         2
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A process node is a marketing label for a generation, not a ruler reading. Compare density and performance, not the number in the name."
+       }
+      },
+      {
+       "title": "Why so few can do it",
+       "tag": "step",
+       "say": [
+        "A leading-edge fab (chip factory) costs tens of billions of dollars, and only a few companies, such as TSMC, Samsung and Intel, make chips at the newest nodes. A foundry like TSMC builds chips that other companies, such as Apple and Nvidia, design.",
+        "Every one of them depends on EUV scanners that only ASML, a Dutch company, makes; each costs well over 100 million dollars and draws on suppliers around the world."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "design",
+           "label": "designers: Apple, Nvidia",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "fab",
+           "label": "foundry: TSMC",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "asml",
+           "label": "ASML: EUV scanners",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "chip",
+           "label": "finished chips",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "design",
+           "fab",
+           "layout"
+          ],
+          [
+           "asml",
+           "fab",
+           "machines"
+          ],
+          [
+           "fab",
+           "chip"
+          ]
+         ],
+         "lit": [
+          "fab",
+          "asml",
+          "asml>fab"
+         ],
+         "kicker": "A few choke points"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. coat the wafer with photoresist, a light-sensitive film",
+         "2. shine light through a mask; lenses shrink the pattern onto the resist",
+         "3. wash away the exposed (or unexposed) resist: the pattern appears",
+         "4. etch, deposit metal, or implant dopants where the resist is gone",
+         "5. strip the resist and repeat for the next layer, dozens of times",
+         "6. test each chip, cut the wafer apart, package the good ones"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Sand, light, layers",
+       "tag": "recap",
+       "say": [
+        "Chips are printed layer by layer with light through masks onto ultra-pure silicon; \"3 nm\" names a generation, and the newest ones depend on a handful of foundries and one maker of EUV machines."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sand",
+           "label": "sand",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pure",
+           "label": "pure silicon",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "ingot",
+           "label": "crystal ingot",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "wafer",
+           "label": "300 mm wafer",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "chip",
+           "label": "chips",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "sand",
+           "pure",
+           "refine"
+          ],
+          [
+           "pure",
+           "ingot",
+           "grow"
+          ],
+          [
+           "ingot",
+           "wafer",
+           "slice"
+          ],
+          [
+           "wafer",
+           "chip",
+           "print + cut"
+          ]
+         ],
+         "lit": [
+          "sand",
+          "pure",
+          "ingot",
+          "wafer",
+          "chip"
+         ],
+         "kicker": "The whole journey"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. coat the wafer with photoresist, a light-sensitive film",
+         "2. shine light through a mask; lenses shrink the pattern onto the resist",
+         "3. wash away the exposed (or unexposed) resist: the pattern appears",
+         "4. etch, deposit metal, or implant dopants where the resist is gone",
+         "5. strip the resist and repeat for the next layer, dozens of times",
+         "6. test each chip, cut the wafer apart, package the good ones"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "s6",
+     "title": "Fiber optics basics",
+     "minutes": 8,
+     "teaches": [
+      "fiber-optics"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Bits leave as light",
+       "tag": "setup",
+       "say": [
+        "Electrical signals in copper fade and pick up interference over distance, so long links between cities and across oceans carry bits as flashes of light in glass instead.",
+        "An optical fibre is a strand of glass thinner than a human hair that can carry light tens of kilometres before it needs boosting."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "chip",
+           "label": "chip: bits",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "laser",
+           "label": "laser diode",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "fibre",
+           "label": "glass fibre",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "det",
+           "label": "photodiode",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "out",
+           "label": "bits again",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "chip",
+           "laser",
+           "current"
+          ],
+          [
+           "laser",
+           "fibre",
+           "light"
+          ],
+          [
+           "fibre",
+           "det",
+           "light"
+          ],
+          [
+           "det",
+           "out",
+           "current"
+          ]
+         ],
+         "lit": [
+          "chip",
+          "out"
+         ],
+         "kicker": "Electric to light and back"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the laser diode turns current pulses into light pulses: light = 1, dark = 0",
+         "2. light enters the glass core",
+         "3. it hits the core's edge at a shallow angle and reflects totally back in",
+         "4. it zigzags along the core for kilometres",
+         "5. a photodiode at the far end turns light back into current",
+         "6. many lasers of different colours share one fibre"
+        ],
+        "lit": []
+       }
+      },
+      {
+       "title": "Total internal reflection",
+       "tag": "idea",
+       "say": [
+        "Light slows down in glass, and how much it slows is the glass's refractive index. When light in a slower material meets a faster one at a shallow enough angle, none escapes: it all bounces back. That is total internal reflection.",
+        "So a fibre has a core of glass with a slightly higher index, wrapped in cladding of slightly lower index; light in the core keeps bouncing off the boundary and stays trapped along bends."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "c1",
+           "label": "cladding (lower index)",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "a",
+           "label": "light in",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "b",
+           "label": "bounce",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "bounce",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "d",
+           "label": "bounce",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "e",
+           "label": "light out",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "c2",
+           "label": "cladding (lower index)",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b"
+          ],
+          [
+           "b",
+           "c"
+          ],
+          [
+           "c",
+           "d"
+          ],
+          [
+           "d",
+           "e"
+          ]
+         ],
+         "lit": [
+          "b",
+          "c",
+          "d",
+          "a>b",
+          "b>c",
+          "c>d",
+          "d>e"
+         ],
+         "kicker": "Light zigzags along the core"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the laser diode turns current pulses into light pulses: light = 1, dark = 0",
+         "2. light enters the glass core",
+         "3. it hits the core's edge at a shallow angle and reflects totally back in",
+         "4. it zigzags along the core for kilometres",
+         "5. a photodiode at the far end turns light back into current",
+         "6. many lasers of different colours share one fibre"
+        ],
+        "lit": [
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "A laser diode flashes the bits",
+       "tag": "step",
+       "say": [
+        "A laser diode is a semiconductor junction: drive current through it and electrons fall into holes, giving off light of one precise colour. Switch the current and the light switches with it, billions of times a second.",
+        "The simplest code is light for 1 and dark for 0; at the far end a photodiode turns light back into current."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "light",
+          "dark",
+          "light",
+          "light",
+          "dark",
+          "dark",
+          "light",
+          "dark"
+         ],
+         "lit": [
+          0,
+          2,
+          3,
+          6
+         ],
+         "kicker": "Pulses for 1 0 1 1 0 0 1 0"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the laser diode turns current pulses into light pulses: light = 1, dark = 0",
+         "2. light enters the glass core",
+         "3. it hits the core's edge at a shallow angle and reflects totally back in",
+         "4. it zigzags along the core for kilometres",
+         "5. a photodiode at the far end turns light back into current",
+         "6. many lasers of different colours share one fibre"
+        ],
+        "lit": [
+         1,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Many colours, one strand",
+       "tag": "step",
+       "say": [
+        "Light beams of different wavelengths (colours, mostly invisible infrared near 1550 nm) pass through each other without mixing. So dozens of lasers, each a slightly different wavelength, can share one fibre.",
+        "A prism-like filter at the far end splits them apart again. This is wavelength-division multiplexing, and it multiplies a fibre's capacity many times over."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "1550.1 nm",
+          "1550.9 nm",
+          "1551.7 nm",
+          "1552.5 nm",
+          "1553.3 nm"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4
+         ],
+         "kicker": "Channels sharing one fibre"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the laser diode turns current pulses into light pulses: light = 1, dark = 0",
+         "2. light enters the glass core",
+         "3. it hits the core's edge at a shallow angle and reflects totally back in",
+         "4. it zigzags along the core for kilometres",
+         "5. a photodiode at the far end turns light back into current",
+         "6. many lasers of different colours share one fibre"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Glass still dims the light",
+       "tag": "catch",
+       "say": [
+        "Even very pure glass absorbs and scatters a little: about a few percent of the light per kilometre at the best wavelengths, so after around 80 to 100 km the signal needs amplifying.",
+        "Pulses also spread out as they travel, blurring into each other, which limits how fast they can be sent over long spans. A sharp bend can let light leak out of the core."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "start: 100%",
+           "value": 100
+          },
+          {
+           "label": "after 50 km",
+           "value": 10
+          },
+          {
+           "label": "after 100 km",
+           "value": 1
+          }
+         ],
+         "lit": [
+          "after 100 km"
+         ],
+         "kicker": "Glass still dims the light"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the laser diode turns current pulses into light pulses: light = 1, dark = 0",
+         "2. light enters the glass core",
+         "3. it hits the core's edge at a shallow angle and reflects totally back in",
+         "4. it zigzags along the core for kilometres",
+         "5. a photodiode at the far end turns light back into current",
+         "6. many lasers of different colours share one fibre"
+        ],
+        "lit": [
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Losing about 4 % per km compounds: after 100 km only around 1 % of the light is left, so long cables carry amplifiers along the way."
+       }
+      },
+      {
+       "title": "Light in glass",
+       "tag": "recap",
+       "say": [
+        "A laser diode turns bits into light pulses, total internal reflection keeps them in a high-index core inside lower-index cladding, and many wavelengths share one fibre."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "chip",
+           "label": "chip: bits",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "laser",
+           "label": "laser diode",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "fibre",
+           "label": "glass fibre",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "det",
+           "label": "photodiode",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "out",
+           "label": "bits again",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "chip",
+           "laser",
+           "current"
+          ],
+          [
+           "laser",
+           "fibre",
+           "light"
+          ],
+          [
+           "fibre",
+           "det",
+           "light"
+          ],
+          [
+           "det",
+           "out",
+           "current"
+          ]
+         ],
+         "lit": [
+          "chip",
+          "laser",
+          "fibre",
+          "det",
+          "out"
+         ],
+         "kicker": "The whole link"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the laser diode turns current pulses into light pulses: light = 1, dark = 0",
+         "2. light enters the glass core",
+         "3. it hits the core's edge at a shallow angle and reflects totally back in",
+         "4. it zigzags along the core for kilometres",
+         "5. a photodiode at the far end turns light back into current",
+         "6. many lasers of different colours share one fibre"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

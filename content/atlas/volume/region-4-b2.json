@@ -1,0 +1,883 @@
+{
+ "id": "volume-region-4-b2",
+ "title": "Systems, networks and radio",
+ "region": "IV",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-4",
+   "title": "Systems, networks and radio",
+   "line": "How one machine runs many programs, how machines talk by wire, light and radio, and how data is stored and queried.",
+   "lessons": [
+    {
+     "id": "w3",
+     "title": "Wi-Fi, Bluetooth and cellular networks",
+     "minutes": 10,
+     "teaches": [
+      "5g",
+      "bluetooth-low-energy",
+      "cell-tower-and-handover",
+      "frequency-hopping",
+      "ofdm",
+      "wi-fi-and-bluetooth"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Three radios in one phone",
+       "tag": "setup",
+       "say": [
+        "A phone carries at least three radios: Wi-Fi for the home router, Bluetooth for earbuds and watches, and cellular for towers kilometres away.",
+        "Each one solves the same problem differently: many devices want the same slice of airwaves at the same time."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ph",
+           "label": "phone",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "rt",
+           "label": "Wi-Fi router",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "bud",
+           "label": "earbuds",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "tw",
+           "label": "cell tower",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "lap",
+           "label": "laptop",
+           "col": 2,
+           "row": 0
+          }
+         ],
+         "edges": [
+          [
+           "ph",
+           "rt",
+           "Wi-Fi"
+          ],
+          [
+           "lap",
+           "rt",
+           "Wi-Fi"
+          ],
+          [
+           "ph",
+           "bud",
+           "Bluetooth"
+          ],
+          [
+           "ph",
+           "tw",
+           "cellular"
+          ]
+         ],
+         "lit": [
+          "ph"
+         ],
+         "kicker": "One phone, three ways to share the air"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Wi-Fi: listen first; if the channel is busy, wait a random time",
+         "2. OFDM: split the channel into many narrow subcarriers",
+         "3. cellular: cut the map into cells and reuse frequencies",
+         "4. handover: the phone reports signal; the network moves it",
+         "5. Bluetooth: hop between channels many times a second",
+         "6. BLE: sleep almost always, wake briefly to send"
+        ],
+        "lit": [
+         1,
+         3,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Wi-Fi takes turns, in many lanes",
+       "tag": "idea",
+       "say": [
+        "Devices on one Wi-Fi channel take turns: each listens, and if someone is talking it waits a random short time and tries again, so two rarely start together.",
+        "Each turn uses OFDM: the channel is split into many narrow subcarriers (64 in a classic 20 MHz channel), each sent slowly side by side. Slow symbols shrug off echoes off walls that arrive a little late."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "sub 1",
+           "value": 5
+          },
+          {
+           "label": "sub 2",
+           "value": 5
+          },
+          {
+           "label": "sub 3",
+           "value": 5
+          },
+          {
+           "label": "sub 4",
+           "value": 5
+          },
+          {
+           "label": "sub 5",
+           "value": 5
+          },
+          {
+           "label": "sub 6",
+           "value": 5
+          }
+         ],
+         "lit": [
+          "sub 1",
+          "sub 2",
+          "sub 3",
+          "sub 4",
+          "sub 5",
+          "sub 6"
+         ],
+         "kicker": "Wi-Fi takes turns, in many lanes"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Wi-Fi: listen first; if the channel is busy, wait a random time",
+         "2. OFDM: split the channel into many narrow subcarriers",
+         "3. cellular: cut the map into cells and reuse frequencies",
+         "4. handover: the phone reports signal; the network moves it",
+         "5. Bluetooth: hop between channels many times a second",
+         "6. BLE: sleep almost always, wake briefly to send"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Cells and handover",
+       "tag": "step",
+       "say": [
+        "A cellular network splits the map into cells, each served by one tower's antenna, so the same frequencies can be reused a few cells away; smaller cells mean more phones served.",
+        "Your phone keeps measuring nearby towers and reports them. When a neighbour gets clearly stronger, the network tells the phone to switch before the old link fades, so a call survives a drive. 5G adds wider channels and very small, very fast cells."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "tower A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ph",
+           "label": "phone moving",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "tower B",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "core",
+           "label": "network core",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ph",
+           "a",
+           "weak"
+          ],
+          [
+           "ph",
+           "b",
+           "strong"
+          ],
+          [
+           "a",
+           "core"
+          ],
+          [
+           "b",
+           "core"
+          ]
+         ],
+         "lit": [
+          "b",
+          "ph>b"
+         ],
+         "kicker": "Handover: the network moves the phone to the stronger tower"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Wi-Fi: listen first; if the channel is busy, wait a random time",
+         "2. OFDM: split the channel into many narrow subcarriers",
+         "3. cellular: cut the map into cells and reuse frequencies",
+         "4. handover: the phone reports signal; the network moves it",
+         "5. Bluetooth: hop between channels many times a second",
+         "6. BLE: sleep almost always, wake briefly to send"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Bluetooth hops; BLE naps",
+       "tag": "step",
+       "say": [
+        "Classic Bluetooth splits the 2.4 GHz band into 79 channels and hops to a new one 1,600 times a second in an order both ends know, so interference on one channel spoils only a sliver of the data.",
+        "Bluetooth Low Energy keeps the radio off almost all the time and wakes for a few milliseconds to send a small packet, which is how a fitness band or tag runs for months on a coin battery."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          12,
+          47,
+          3,
+          66,
+          29,
+          71,
+          8,
+          55
+         ],
+         "lit": [
+          3
+         ],
+         "kicker": "Channel used in each time slot"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Wi-Fi: listen first; if the channel is busy, wait a random time",
+         "2. OFDM: split the channel into many narrow subcarriers",
+         "3. cellular: cut the map into cells and reuse frequencies",
+         "4. handover: the phone reports signal; the network moves it",
+         "5. Bluetooth: hop between channels many times a second",
+         "6. BLE: sleep almost always, wake briefly to send"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "The air is shared",
+       "tag": "catch",
+       "say": [
+        "Every device on a Wi-Fi channel shares its airtime, so ten busy devices each get roughly a tenth, and one slow, far-away device uses up time everyone else waits through.",
+        "The 2.4 GHz band is crowded with Wi-Fi, Bluetooth and even microwave ovens; 5 and 6 GHz have more room but pass through walls less well."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "1 device",
+           "value": 100
+          },
+          {
+           "label": "2 devices",
+           "value": 50
+          },
+          {
+           "label": "5 devices",
+           "value": 20
+          },
+          {
+           "label": "10 devices",
+           "value": 10
+          }
+         ],
+         "lit": [
+          "10 devices"
+         ],
+         "kicker": "The air is shared"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Wi-Fi: listen first; if the channel is busy, wait a random time",
+         "2. OFDM: split the channel into many narrow subcarriers",
+         "3. cellular: cut the map into cells and reuse frequencies",
+         "4. handover: the phone reports signal; the network moves it",
+         "5. Bluetooth: hop between channels many times a second",
+         "6. BLE: sleep almost always, wake briefly to send"
+        ],
+        "lit": [
+         1
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A faster router does not create more air: devices on one channel still take turns."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Wi-Fi takes turns on one channel and splits it into many slow subcarriers; cellular reuses frequencies across cells and hands you between towers; Bluetooth hops channels, and BLE saves power by sleeping."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ph",
+           "label": "phone",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "rt",
+           "label": "Wi-Fi router",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "bud",
+           "label": "earbuds",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "tw",
+           "label": "cell tower",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "lap",
+           "label": "laptop",
+           "col": 2,
+           "row": 0
+          }
+         ],
+         "edges": [
+          [
+           "ph",
+           "rt",
+           "turns + OFDM"
+          ],
+          [
+           "lap",
+           "rt"
+          ],
+          [
+           "ph",
+           "bud",
+           "hopping"
+          ],
+          [
+           "ph",
+           "tw",
+           "cells"
+          ]
+         ],
+         "lit": [
+          "ph>rt",
+          "ph>bud",
+          "ph>tw"
+         ],
+         "kicker": "Three ways to share the air"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. Wi-Fi: listen first; if the channel is busy, wait a random time",
+         "2. OFDM: split the channel into many narrow subcarriers",
+         "3. cellular: cut the map into cells and reuse frequencies",
+         "4. handover: the phone reports signal; the network moves it",
+         "5. Bluetooth: hop between channels many times a second",
+         "6. BLE: sleep almost always, wake briefly to send"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "gps1",
+     "title": "Satellite navigation and specialty radios",
+     "minutes": 11,
+     "teaches": [
+      "a-gps",
+      "gnss",
+      "gps",
+      "lora",
+      "marine-vhf-and-ais",
+      "rtk-positioning",
+      "satellite-internet-starlink",
+      "satellite-messenger"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Time of flight is distance",
+       "tag": "setup",
+       "say": [
+        "About 30 GPS satellites orbit roughly 20,000 km up, each broadcasting where it is and the exact moment it sent the message. Your receiver only listens; it never transmits.",
+        "The signal takes about 70 milliseconds to arrive, and light covers 300 km every millisecond, so arrival delay times the speed of light gives your distance to that satellite."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "s1",
+           "label": "satellite 1",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "s2",
+           "label": "satellite 2",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "s3",
+           "label": "satellite 3",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "s4",
+           "label": "satellite 4",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "rx",
+           "label": "receiver",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "s1",
+           "rx",
+           "time sent"
+          ],
+          [
+           "s2",
+           "rx"
+          ],
+          [
+           "s3",
+           "rx"
+          ],
+          [
+           "s4",
+           "rx"
+          ]
+         ],
+         "lit": [
+          "s1",
+          "s1>rx"
+         ],
+         "kicker": "Satellites broadcast; the receiver only listens"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each satellite broadcasts its position and the exact send time",
+         "2. receiver: delay x speed of light = distance to that satellite",
+         "3. four satellites: solve for x, y, z and the receiver's clock error",
+         "4. atomic clocks, corrected for relativity, keep satellite time exact",
+         "5. helpers: A-GPS starts faster, RTK gets to centimetres",
+         "6. other radios trade range, power and data for their job"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Four satellites, four unknowns",
+       "tag": "idea",
+       "say": [
+        "Three distances pin down a point in space, but the cheap clock in your receiver may be off by a millisecond, which would be a 300 km error. So the receiver treats its clock error as a fourth unknown and solves with four satellites: x, y, z and time.",
+        "GNSS is the general name: the US GPS, Europe's Galileo, Russia's GLONASS and China's BeiDou; modern receivers use them all, so more satellites are in view."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "s1",
+           "label": "satellite 1",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "s2",
+           "label": "satellite 2",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "s3",
+           "label": "satellite 3",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "s4",
+           "label": "satellite 4",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "rx",
+           "label": "x, y, z, clock",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "s1",
+           "rx"
+          ],
+          [
+           "s2",
+           "rx"
+          ],
+          [
+           "s3",
+           "rx"
+          ],
+          [
+           "s4",
+           "rx"
+          ]
+         ],
+         "lit": [
+          "s1>rx",
+          "s2>rx",
+          "s3>rx",
+          "s4>rx",
+          "rx"
+         ],
+         "kicker": "Four distances solve four unknowns"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each satellite broadcasts its position and the exact send time",
+         "2. receiver: delay x speed of light = distance to that satellite",
+         "3. four satellites: solve for x, y, z and the receiver's clock error",
+         "4. atomic clocks, corrected for relativity, keep satellite time exact",
+         "5. helpers: A-GPS starts faster, RTK gets to centimetres",
+         "6. other radios trade range, power and data for their job"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "A microsecond is 300 metres",
+       "tag": "catch",
+       "say": [
+        "Because light goes 300 m in a millionth of a second, satellite clocks must agree to within billionths of a second, so each satellite carries atomic clocks.",
+        "Relativity matters too: in weaker gravity and moving fast, the satellite clocks gain about 38 microseconds a day on ground clocks. Uncorrected, positions would drift by around 10 km a day, so the clocks are deliberately tuned to compensate."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "1 ns error (m)",
+           "value": 0.3
+          },
+          {
+           "label": "1 us error (m)",
+           "value": 300
+          },
+          {
+           "label": "38 us a day (m)",
+           "value": 11400
+          }
+         ],
+         "lit": [
+          "38 us a day (m)"
+         ],
+         "kicker": "A microsecond is 300 metres"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each satellite broadcasts its position and the exact send time",
+         "2. receiver: delay x speed of light = distance to that satellite",
+         "3. four satellites: solve for x, y, z and the receiver's clock error",
+         "4. atomic clocks, corrected for relativity, keep satellite time exact",
+         "5. helpers: A-GPS starts faster, RTK gets to centimetres",
+         "6. other radios trade range, power and data for their job"
+        ],
+        "lit": [
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Positioning is really timekeeping: every nanosecond of clock error is about 30 cm of position error."
+       }
+      },
+      {
+       "title": "Faster and sharper fixes",
+       "tag": "step",
+       "say": [
+        "The satellites send their orbit data very slowly (50 bits a second), so a cold receiver can take minutes to get a first fix. A-GPS lets a phone download that data over the internet, cutting it to seconds.",
+        "RTK goes the other way for precision: a base station at a known spot measures its own error and sends corrections, getting surveyors and farm tractors to within a couple of centimetres."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sat",
+           "label": "satellites",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "rx",
+           "label": "rover",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "base",
+           "label": "base station",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "net",
+           "label": "internet",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "sat",
+           "rx"
+          ],
+          [
+           "sat",
+           "base"
+          ],
+          [
+           "base",
+           "rx",
+           "corrections"
+          ],
+          [
+           "net",
+           "rx",
+           "orbit data"
+          ]
+         ],
+         "lit": [
+          "base>rx",
+          "net>rx"
+         ],
+         "kicker": "A-GPS and RTK add a second source"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each satellite broadcasts its position and the exact send time",
+         "2. receiver: delay x speed of light = distance to that satellite",
+         "3. four satellites: solve for x, y, z and the receiver's clock error",
+         "4. atomic clocks, corrected for relativity, keep satellite time exact",
+         "5. helpers: A-GPS starts faster, RTK gets to centimetres",
+         "6. other radios trade range, power and data for their job"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Radios for boats, hikers and sensors",
+       "tag": "step",
+       "say": [
+        "A satellite messenger sends short texts and SOS through satellites such as Iridium, anywhere, but only a little data. Marine VHF is voice radio for boats, reaching tens of kilometres in line of sight, and AIS on the same band broadcasts each ship's position.",
+        "LoRa sends tiny messages kilometres on very little power, good for sensors on batteries for years; Starlink orbits low, about 550 km up, so its delay is tens of milliseconds, not the half second of high satellites."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "Bluetooth km",
+           "value": 0.05
+          },
+          {
+           "label": "LoRa km",
+           "value": 10
+          },
+          {
+           "label": "marine VHF km",
+           "value": 40
+          },
+          {
+           "label": "Starlink orbit km",
+           "value": 550
+          }
+         ],
+         "lit": [
+          "LoRa km",
+          "marine VHF km"
+         ],
+         "kicker": "Radios for boats, hikers and sensors"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each satellite broadcasts its position and the exact send time",
+         "2. receiver: delay x speed of light = distance to that satellite",
+         "3. four satellites: solve for x, y, z and the receiver's clock error",
+         "4. atomic clocks, corrected for relativity, keep satellite time exact",
+         "5. helpers: A-GPS starts faster, RTK gets to centimetres",
+         "6. other radios trade range, power and data for their job"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A GPS receiver turns signal delays from four or more satellites into distances and solves for its position and clock; it works only because satellite clocks are atomic and corrected for relativity, and every other radio here picks its own balance of range, power and data."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "s1",
+           "label": "satellite 1",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "s2",
+           "label": "satellite 2",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "s3",
+           "label": "satellite 3",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "s4",
+           "label": "satellite 4",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "rx",
+           "label": "your position",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "s1",
+           "rx"
+          ],
+          [
+           "s2",
+           "rx"
+          ],
+          [
+           "s3",
+           "rx"
+          ],
+          [
+           "s4",
+           "rx"
+          ]
+         ],
+         "lit": [
+          "rx"
+         ],
+         "kicker": "Timing in, position out"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each satellite broadcasts its position and the exact send time",
+         "2. receiver: delay x speed of light = distance to that satellite",
+         "3. four satellites: solve for x, y, z and the receiver's clock error",
+         "4. atomic clocks, corrected for relativity, keep satellite time exact",
+         "5. helpers: A-GPS starts faster, RTK gets to centimetres",
+         "6. other radios trade range, power and data for their job"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

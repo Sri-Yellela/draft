@@ -1,0 +1,2349 @@
+{
+ "id": "volume-region-3",
+ "title": "Algorithms and theory",
+ "region": "III",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-3",
+   "title": "Algorithms and theory",
+   "line": "How to measure, store, search and reason about data, and where computation runs out.",
+   "lessons": [
+    {
+     "id": "d0",
+     "title": "Discrete math for computer science",
+     "minutes": 10,
+     "teaches": [],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Five people, every handshake",
+       "tag": "setup",
+       "say": [
+        "Five people meet and each shakes every other hand once. How many handshakes is that?",
+        "Draw each person as a dot (a node) and each handshake as a line (an edge): you get a graph with 10 edges. Counting, graphs and proofs like this are the math algorithms are written in."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "Ana",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "Ben",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "Cy",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "d",
+           "label": "Dee",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "e",
+           "label": "Eli",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b"
+          ],
+          [
+           "a",
+           "c"
+          ],
+          [
+           "a",
+           "d"
+          ],
+          [
+           "a",
+           "e"
+          ],
+          [
+           "b",
+           "c"
+          ],
+          [
+           "b",
+           "d"
+          ],
+          [
+           "b",
+           "e"
+          ],
+          [
+           "c",
+           "d"
+          ],
+          [
+           "c",
+           "e"
+          ],
+          [
+           "d",
+           "e"
+          ]
+         ],
+         "lit": [],
+         "kicker": "Each line is one handshake"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. base case: show it is true for n = 1",
+         "2. step: assume it is true for some n",
+         "3. show it is then true for n + 1",
+         "4. order matters: n × (n − 1) × … (k factors)",
+         "5. order ignored: divide by k! (the orderings)",
+         "6. graph: nodes + edges; a tree = connected, no cycle"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Proof by induction",
+       "tag": "idea",
+       "say": [
+        "To prove 1 + 2 + … + n = n(n + 1) ÷ 2 for every n, check n = 1 (1 = 1 × 2 ÷ 2), then show that if it is true for n, adding n + 1 keeps it true. Like dominoes: the first falls, and each one knocks over the next.",
+        "Recursion is the same idea in code: sum(n) = sum(n − 1) + n answers directly at the base case and trusts the smaller call for everything else."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "sum(1) = 1",
+          "sum(2) = 1 + 2",
+          "sum(3) = 3 + 3",
+          "sum(4) = 6 + 4"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "Base case first, then each case builds on the last"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. base case: show it is true for n = 1",
+         "2. step: assume it is true for some n",
+         "3. show it is then true for n + 1",
+         "4. order matters: n × (n − 1) × … (k factors)",
+         "5. order ignored: divide by k! (the orderings)",
+         "6. graph: nodes + edges; a tree = connected, no cycle"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Counting arrangements and choices",
+       "tag": "step",
+       "say": [
+        "Putting 3 of 5 books on a shelf in order: 5 choices for the first spot, 4 for the next, 3 for the last, so 5 × 4 × 3 = 60 orders (permutations).",
+        "If order does not matter, each group of 3 was counted 3! = 3 × 2 × 1 = 6 times, so there are 60 ÷ 6 = 10 groups (combinations). The handshakes work the same way: 5 × 4 ordered pairs, divided by 2, is 10."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "ordered (5×4×3)",
+           "value": 60
+          },
+          {
+           "label": "groups of 3",
+           "value": 10
+          },
+          {
+           "label": "handshakes",
+           "value": 10
+          }
+         ],
+         "lit": [
+          "groups of 3",
+          "handshakes"
+         ],
+         "kicker": "Counting arrangements and choices"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. base case: show it is true for n = 1",
+         "2. step: assume it is true for some n",
+         "3. show it is then true for n + 1",
+         "4. order matters: n × (n − 1) × … (k factors)",
+         "5. order ignored: divide by k! (the orderings)",
+         "6. graph: nodes + edges; a tree = connected, no cycle"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Graph words",
+       "tag": "step",
+       "say": [
+        "A path is a walk along edges, such as Ben to Ana to Cy. A cycle is a path that comes back to its start without reusing an edge.",
+        "A tree is a graph that is connected and has no cycles; with n nodes it always has exactly n − 1 edges. Folders on a disk and family trees are trees."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "Ana",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "Ben",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "Cy",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "d",
+           "label": "Dee",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "e",
+           "label": "Eli",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "b",
+           "a"
+          ],
+          [
+           "a",
+           "c"
+          ],
+          [
+           "a",
+           "d"
+          ],
+          [
+           "a",
+           "e"
+          ]
+         ],
+         "lit": [
+          "b>a",
+          "a>c",
+          "b",
+          "a",
+          "c"
+         ],
+         "kicker": "A tree: 5 nodes, 4 edges, no cycle"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. base case: show it is true for n = 1",
+         "2. step: assume it is true for some n",
+         "3. show it is then true for n + 1",
+         "4. order matters: n × (n − 1) × … (k factors)",
+         "5. order ignored: divide by k! (the orderings)",
+         "6. graph: nodes + edges; a tree = connected, no cycle"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Skip a check and it proves nonsense",
+       "tag": "catch",
+       "say": [
+        "An induction proof whose step fails for even one n proves nothing, however neat it looks, and a missing base case leaves nothing for the dominoes to start from.",
+        "A recursion with no reachable base case is the same mistake in code: it calls itself until the program runs out of stack memory and crashes."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "sum(1)",
+          "sum(0)",
+          "sum(−1)",
+          "sum(−2)",
+          "…"
+         ],
+         "lit": [
+          4
+         ],
+         "kicker": "No base case: the calls never stop"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. base case: show it is true for n = 1",
+         "2. step: assume it is true for some n",
+         "3. show it is then true for n + 1",
+         "4. order matters: n × (n − 1) × … (k factors)",
+         "5. order ignored: divide by k! (the orderings)",
+         "6. graph: nodes + edges; a tree = connected, no cycle"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Check the base case, and check that the step really works for every n, including the smallest ones."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Induction proves a rule for every n with a base case and a step, exactly as recursion solves a problem with a base case and a smaller call. Counting multiplies choices and divides out orderings. Graphs are nodes and edges; trees are the connected ones with no cycles."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "Ana",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "Ben",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "Cy",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "d",
+           "label": "Dee",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "e",
+           "label": "Eli",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b"
+          ],
+          [
+           "a",
+           "c"
+          ],
+          [
+           "a",
+           "d"
+          ],
+          [
+           "a",
+           "e"
+          ],
+          [
+           "b",
+           "c"
+          ],
+          [
+           "b",
+           "d"
+          ],
+          [
+           "b",
+           "e"
+          ],
+          [
+           "c",
+           "d"
+          ],
+          [
+           "c",
+           "e"
+          ],
+          [
+           "d",
+           "e"
+          ]
+         ],
+         "lit": [
+          "a",
+          "b",
+          "c",
+          "d",
+          "e"
+         ],
+         "kicker": "Nodes, edges, paths, cycles, trees"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. base case: show it is true for n = 1",
+         "2. step: assume it is true for some n",
+         "3. show it is then true for n + 1",
+         "4. order matters: n × (n − 1) × … (k factors)",
+         "5. order ignored: divide by k! (the orderings)",
+         "6. graph: nodes + edges; a tree = connected, no cycle"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "d2",
+     "title": "Arrays, linked lists, stacks and queues",
+     "minutes": 10,
+     "teaches": [
+      "array",
+      "linked-list",
+      "stack-and-queue"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A playlist in memory",
+       "tag": "setup",
+       "say": [
+        "An array keeps items side by side in memory, like seats in a row. Because every item is the same size, the computer finds item 4 with one sum: start + 4 × size.",
+        "That makes reading any position instant. Now add a new song at the very front."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "Hey",
+          "Yes",
+          "Run",
+          "Go",
+          "Up",
+          "Oh"
+         ],
+         "lit": [
+          4
+         ],
+         "kicker": "Six songs, side by side",
+         "pointers": {
+          "item 4": 4
+         }
+        }
+       },
+       "code": {
+        "lines": [
+         "array: item i sits at start + i × item size",
+         "insert at front: shift all n items right   → O(n)",
+         "list: new.next = head; head = new          → O(1)",
+         "append when full: copy into twice the space",
+         "stack: push and pop at the top (last in, first out)",
+         "queue: add at the back, take from the front"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Front of an array vs front of a list",
+       "tag": "idea",
+       "say": [
+        "In an array there is no gap at the front, so all six songs must shift one seat right before the new one fits: n moves for n items, which is O(n).",
+        "A linked list stores each item anywhere, with a pointer (the address of the next item). Adding at the front is one move: point the new item at the old first item, and call it the head."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "new",
+           "label": "New",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "a",
+           "label": "Hey",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "Yes",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "Run",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "z",
+           "label": "end",
+           "col": 4,
+           "row": 1,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "new",
+           "a",
+           "next"
+          ],
+          [
+           "a",
+           "b",
+           "next"
+          ],
+          [
+           "b",
+           "c",
+           "next"
+          ],
+          [
+           "c",
+           "z"
+          ]
+         ],
+         "lit": [
+          "new",
+          "new>a"
+         ],
+         "kicker": "A linked list: each item points to the next"
+        }
+       },
+       "code": {
+        "lines": [
+         "array: item i sits at start + i × item size",
+         "insert at front: shift all n items right   → O(n)",
+         "list: new.next = head; head = new          → O(1)",
+         "append when full: copy into twice the space",
+         "stack: push and pop at the top (last in, first out)",
+         "queue: add at the back, take from the front"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Growing an array: amortized O(1)",
+       "tag": "step",
+       "say": [
+        "When a growable array (a Python list, a JavaScript array) fills up, it grabs a block twice the size and copies everything over. One append can cost n copies.",
+        "But the copies come rarely: reaching 16 items costs 1 + 2 + 4 + 8 = 15 copies in total, under 2 per item. Averaged over all appends the cost is constant, which is what amortized O(1) means."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "grow to 2",
+           "value": 1
+          },
+          {
+           "label": "grow to 4",
+           "value": 2
+          },
+          {
+           "label": "grow to 8",
+           "value": 4
+          },
+          {
+           "label": "grow to 16",
+           "value": 8
+          },
+          {
+           "label": "16 appends",
+           "value": 16
+          }
+         ],
+         "lit": [
+          "16 appends"
+         ],
+         "kicker": "Growing an array: amortized O(1)"
+        }
+       },
+       "code": {
+        "lines": [
+         "array: item i sits at start + i × item size",
+         "insert at front: shift all n items right   → O(n)",
+         "list: new.next = head; head = new          → O(1)",
+         "append when full: copy into twice the space",
+         "stack: push and pop at the top (last in, first out)",
+         "queue: add at the back, take from the front"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Stacks: last in, first out",
+       "tag": "step",
+       "say": [
+        "A stack only adds and removes at the top, like a pile of plates. Undo is a stack: each edit is pushed on, and undo pops the newest.",
+        "Your program's calls are a stack too: each function call pushes a frame with its local variables, and returning pops it."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "type 'H'",
+          "type 'i'",
+          "make bold",
+          "delete 'i'"
+         ],
+         "lit": [
+          3
+         ],
+         "kicker": "The undo stack · undo pops the newest"
+        }
+       },
+       "code": {
+        "lines": [
+         "array: item i sits at start + i × item size",
+         "insert at front: shift all n items right   → O(n)",
+         "list: new.next = head; head = new          → O(1)",
+         "append when full: copy into twice the space",
+         "stack: push and pop at the top (last in, first out)",
+         "queue: add at the back, take from the front"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "A queue on a plain array is slow",
+       "tag": "catch",
+       "say": [
+        "A queue is first in, first out, like a print queue: jobs print in the order they were sent. Taking from the front of a plain array shifts every remaining job, O(n) each time.",
+        "Real queues use a ring buffer (an array whose front index moves and wraps around) or a linked list, so both ends cost O(1). And linked lists have their own cost: no jumping to item k, and scattered items are slower for the processor's cache."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "report",
+          "photo",
+          "ticket",
+          "essay"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "The print queue · in at the back, out at the front"
+        }
+       },
+       "code": {
+        "lines": [
+         "array: item i sits at start + i × item size",
+         "insert at front: shift all n items right   → O(n)",
+         "list: new.next = head; head = new          → O(1)",
+         "append when full: copy into twice the space",
+         "stack: push and pop at the top (last in, first out)",
+         "queue: add at the back, take from the front"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Pick the structure by which end you touch: arrays for reading by position, stacks for newest-first, queues for oldest-first."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Arrays are instant to index but slow to insert at the front; linked lists insert at the front in one step but must walk to find item k; growable arrays double so appends are amortized O(1); stacks serve the newest item (undo, calls) and queues the oldest (print jobs)."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "Hey",
+          "Yes",
+          "Run",
+          "Go",
+          "Up",
+          "Oh"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+         ],
+         "kicker": "Line data up for the operations you need"
+        }
+       },
+       "code": {
+        "lines": [
+         "array: item i sits at start + i × item size",
+         "insert at front: shift all n items right   → O(n)",
+         "list: new.next = head; head = new          → O(1)",
+         "append when full: copy into twice the space",
+         "stack: push and pop at the top (last in, first out)",
+         "queue: add at the back, take from the front"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "d3",
+     "title": "Hashing and hash tables",
+     "minutes": 10,
+     "teaches": [
+      "bloom-filter",
+      "hash-function",
+      "hash-table"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Find one name among a million",
+       "tag": "setup",
+       "say": [
+        "You have a million contacts and want Maya's number. Checking them one by one takes up to a million looks.",
+        "A hash table gets there in about one look, by turning the name itself into the address where it is stored."
+       ],
+       "scene": {
+        "primitive": "slots",
+        "state": {
+         "size": 8,
+         "keys": []
+        }
+       },
+       "code": {
+        "lines": [
+         "slot = hash(key) mod table size",
+         "put: store (key, value) in table[slot]",
+         "get: look only in table[slot]",
+         "collision: keep a short chain in that slot",
+         "if items ÷ slots > 0.75: double, re-insert all",
+         "bloom: any of the key's k bits is 0 → absent"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "A hash function picks the slot",
+       "tag": "idea",
+       "say": [
+        "A hash function turns any key into a number, the same number every time for the same key. Suppose hash(\"cat\") = 1,349; with 8 slots, 1,349 mod 8 (the remainder after dividing by 8) is 5, so \"cat\" lives in slot 5.",
+        "To look it up later, hash again and go straight to slot 5. No searching, so a lookup is O(1) on average."
+       ],
+       "scene": {
+        "primitive": "slots",
+        "state": {
+         "size": 8,
+         "keys": [
+          {
+           "key": "dog",
+           "slot": 2
+          },
+          {
+           "key": "owl",
+           "slot": 7
+          },
+          {
+           "key": "cat",
+           "slot": 5,
+           "hover": true
+          }
+         ],
+         "tag": "hash → 1,349 → slot 5"
+        }
+       },
+       "code": {
+        "lines": [
+         "slot = hash(key) mod table size",
+         "put: store (key, value) in table[slot]",
+         "get: look only in table[slot]",
+         "collision: keep a short chain in that slot",
+         "if items ÷ slots > 0.75: double, re-insert all",
+         "bloom: any of the key's k bits is 0 → absent"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Collisions",
+       "tag": "catch",
+       "say": [
+        "Eight slots, endless possible keys: sooner or later two keys land in the same slot. That is a collision.",
+        "The usual fix is to keep a short list (a chain) in the slot, or to try the next free slot. With a good hash the chains stay short, but if many keys pile into one slot a lookup must walk the whole pile, O(n) in the worst case."
+       ],
+       "scene": {
+        "primitive": "slots",
+        "state": {
+         "size": 8,
+         "keys": [
+          {
+           "key": "dog",
+           "slot": 2
+          },
+          {
+           "key": "owl",
+           "slot": 7
+          },
+          {
+           "key": "cat",
+           "slot": 5
+          },
+          {
+           "key": "emu",
+           "slot": 5,
+           "chain": 1
+          }
+         ]
+        }
+       },
+       "code": {
+        "lines": [
+         "slot = hash(key) mod table size",
+         "put: store (key, value) in table[slot]",
+         "get: look only in table[slot]",
+         "collision: keep a short chain in that slot",
+         "if items ÷ slots > 0.75: double, re-insert all",
+         "bloom: any of the key's k bits is 0 → absent"
+        ],
+        "lit": [
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "O(1) is the average with a good hash function, not a promise: a bad hash, or an attacker choosing keys, can make every lookup slow."
+       }
+      },
+      {
+       "title": "Resizing as it fills",
+       "tag": "step",
+       "say": [
+        "The fuller the table, the more collisions. So tables track the load factor, items ÷ slots, and when it passes a limit (often about 0.75) they double the slot count.",
+        "Every key is then re-hashed into the bigger table. That one step is slow, but it happens rarely, so the average insert stays O(1), just as with a growing array."
+       ],
+       "scene": {
+        "primitive": "slots",
+        "state": {
+         "size": 8,
+         "keys": [
+          {
+           "key": "dog",
+           "slot": 2
+          },
+          {
+           "key": "owl",
+           "slot": 7
+          },
+          {
+           "key": "cat",
+           "slot": 5
+          },
+          {
+           "key": "emu",
+           "slot": 5,
+           "chain": 1
+          },
+          {
+           "key": "ant",
+           "slot": 0
+          },
+          {
+           "key": "bee",
+           "slot": 3
+          },
+          {
+           "key": "elk",
+           "slot": 6,
+           "hover": true
+          }
+         ],
+         "tag": "7 ÷ 8 > 0.75: resize"
+        }
+       },
+       "code": {
+        "lines": [
+         "slot = hash(key) mod table size",
+         "put: store (key, value) in table[slot]",
+         "get: look only in table[slot]",
+         "collision: keep a short chain in that slot",
+         "if items ÷ slots > 0.75: double, re-insert all",
+         "bloom: any of the key's k bits is 0 → absent"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "A Bloom filter: a cheap maybe",
+       "tag": "step",
+       "say": [
+        "A Bloom filter is a row of bits. Adding a key sets the bits picked by several different hash functions; checking a key looks at the same bits.",
+        "If any of them is 0, the key was never added, for certain. If all are 1, it was probably added, because other keys may have set those bits. Browsers and databases use this to skip slow lookups for things that are surely absent."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          0,
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0
+         ],
+         "lit": [
+          1,
+          4,
+          9
+         ],
+         "kicker": "A Bloom filter: 3 bits set by one key"
+        }
+       },
+       "code": {
+        "lines": [
+         "slot = hash(key) mod table size",
+         "put: store (key, value) in table[slot]",
+         "get: look only in table[slot]",
+         "collision: keep a short chain in that slot",
+         "if items ÷ slots > 0.75: double, re-insert all",
+         "bloom: any of the key's k bits is 0 → absent"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A hash function turns a key into a slot number, so lookups go straight to one slot: O(1) on average. Collisions share a slot and can make the worst case O(n), so tables resize as they fill. A Bloom filter trades certainty for space: a definite no, or a probable yes."
+       ],
+       "scene": {
+        "primitive": "slots",
+        "state": {
+         "size": 8,
+         "keys": [
+          {
+           "key": "dog",
+           "slot": 2
+          },
+          {
+           "key": "owl",
+           "slot": 7
+          },
+          {
+           "key": "cat",
+           "slot": 5
+          }
+         ]
+        }
+       },
+       "code": {
+        "lines": [
+         "slot = hash(key) mod table size",
+         "put: store (key, value) in table[slot]",
+         "get: look only in table[slot]",
+         "collision: keep a short chain in that slot",
+         "if items ÷ slots > 0.75: double, re-insert all",
+         "bloom: any of the key's k bits is 0 → absent"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "d4",
+     "title": "Trees, heaps and tries",
+     "minutes": 11,
+     "teaches": [
+      "binary-search-tree",
+      "heap-and-priority-queue",
+      "trie"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Keep it sorted while it changes",
+       "tag": "setup",
+       "say": [
+        "A game keeps a high-score list that changes all day. In a sorted array, adding a score means shifting everything after it: O(n) per insert.",
+        "Trees keep things in order with far less shifting, by arranging items as a hierarchy instead of a line."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          50,
+          30,
+          70,
+          20,
+          40,
+          60,
+          80
+         ],
+         "lit": [],
+         "kicker": "A binary search tree"
+        }
+       },
+       "code": {
+        "lines": [
+         "bst: smaller keys go left, bigger go right",
+         "search: compare, then step down one level",
+         "balance: rotate so height stays near log₂ n",
+         "heap: every parent ≤ its children; min at index 0",
+         "heap in an array: children of i are 2i + 1, 2i + 2",
+         "trie: one letter per level; list all words below"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Binary search tree",
+       "tag": "idea",
+       "say": [
+        "In a binary search tree each node has up to two children: everything in the left branch is smaller, everything in the right branch is bigger.",
+        "To find 60, start at 50 (go right, 60 is bigger), reach 70 (go left), reach 60. Each comparison drops one level, so a balanced tree of a million items takes only about 20 steps."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          50,
+          30,
+          70,
+          20,
+          40,
+          60,
+          80
+         ],
+         "lit": [
+          0,
+          2,
+          5
+         ],
+         "kicker": "Finding 60: right, then left"
+        }
+       },
+       "code": {
+        "lines": [
+         "bst: smaller keys go left, bigger go right",
+         "search: compare, then step down one level",
+         "balance: rotate so height stays near log₂ n",
+         "heap: every parent ≤ its children; min at index 0",
+         "heap in an array: children of i are 2i + 1, 2i + 2",
+         "trie: one letter per level; list all words below"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Unbalanced trees become lists",
+       "tag": "catch",
+       "say": [
+        "Insert 10, 20, 30, 40 in that order and every new key goes right: the tree turns into a single chain, and search is back to O(n).",
+        "Balanced trees (such as AVL and red-black trees) fix this by rotating nodes after inserts, so the height stays close to log₂ n whatever the order."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          10,
+          null,
+          20,
+          null,
+          null,
+          null,
+          30,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          40
+         ],
+         "lit": [
+          0,
+          2,
+          6,
+          14
+         ],
+         "kicker": "Sorted input: a tree that is really a line"
+        }
+       },
+       "code": {
+        "lines": [
+         "bst: smaller keys go left, bigger go right",
+         "search: compare, then step down one level",
+         "balance: rotate so height stays near log₂ n",
+         "heap: every parent ≤ its children; min at index 0",
+         "heap in an array: children of i are 2i + 1, 2i + 2",
+         "trie: one letter per level; list all words below"
+        ],
+        "lit": [
+         3
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A tree is only fast while it stays balanced; real libraries use self-balancing trees for exactly this reason."
+       }
+      },
+      {
+       "title": "A heap hands you the minimum",
+       "tag": "step",
+       "say": [
+        "A min-heap only promises that each parent is no bigger than its children, so the smallest item is always at the top. It is stored in a plain array: the children of position i are at 2i + 1 and 2i + 2, so no pointers are needed.",
+        "To add, put the item at the end and swap it upward while it beats its parent; to remove the minimum, move the last item to the top and swap it down. Both take O(log n). This is a priority queue, used for task schedulers and shortest-path searches."
+       ],
+       "scene": {
+        "primitive": "heap",
+        "state": {
+         "nodes": [
+          3,
+          5,
+          8,
+          9,
+          6,
+          12,
+          10
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "A min-heap · stored as [3, 5, 8, 9, 6, 12, 10]"
+        }
+       },
+       "code": {
+        "lines": [
+         "bst: smaller keys go left, bigger go right",
+         "search: compare, then step down one level",
+         "balance: rotate so height stays near log₂ n",
+         "heap: every parent ≤ its children; min at index 0",
+         "heap in an array: children of i are 2i + 1, 2i + 2",
+         "trie: one letter per level; list all words below"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "A trie powers autocomplete",
+       "tag": "step",
+       "say": [
+        "A trie stores words letter by letter: each level is one more letter, and words that share a beginning share a path.",
+        "Type \"ca\" and the search walks two letters down, then lists every word below: car, cat, cap. The time depends on the length of what you typed, not on how many words are stored."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "root",
+           "label": "start",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "c",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "a",
+           "label": "a",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "r",
+           "label": "r → car",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "t",
+           "label": "t → cat",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "p",
+           "label": "p → cap",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "d",
+           "label": "d → card",
+           "col": 4,
+           "row": 0
+          }
+         ],
+         "edges": [
+          [
+           "root",
+           "c"
+          ],
+          [
+           "c",
+           "a"
+          ],
+          [
+           "a",
+           "r"
+          ],
+          [
+           "a",
+           "t"
+          ],
+          [
+           "a",
+           "p"
+          ],
+          [
+           "r",
+           "d"
+          ]
+         ],
+         "lit": [
+          "root>c",
+          "c>a",
+          "c",
+          "a"
+         ],
+         "kicker": "A trie · typing \"ca\""
+        }
+       },
+       "code": {
+        "lines": [
+         "bst: smaller keys go left, bigger go right",
+         "search: compare, then step down one level",
+         "balance: rotate so height stays near log₂ n",
+         "heap: every parent ≤ its children; min at index 0",
+         "heap in an array: children of i are 2i + 1, 2i + 2",
+         "trie: one letter per level; list all words below"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Binary search trees keep data sorted with O(log n) steps, but only while balanced; heaps keep the minimum on top of an array with O(log n) add and remove; tries find every word with a given prefix by walking one letter per level."
+       ],
+       "scene": {
+        "primitive": "heap",
+        "state": {
+         "nodes": [
+          3,
+          5,
+          8,
+          9,
+          6,
+          12,
+          10
+         ],
+         "lit": [
+          0,
+          1,
+          2
+         ],
+         "kicker": "Three hierarchies, three jobs"
+        }
+       },
+       "code": {
+        "lines": [
+         "bst: smaller keys go left, bigger go right",
+         "search: compare, then step down one level",
+         "balance: rotate so height stays near log₂ n",
+         "heap: every parent ≤ its children; min at index 0",
+         "heap in an array: children of i are 2i + 1, 2i + 2",
+         "trie: one letter per level; list all words below"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "d5",
+     "title": "Graphs",
+     "minutes": 12,
+     "teaches": [
+      "bfs-and-dfs",
+      "dijkstras-algorithm",
+      "graph"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Networks of anything",
+       "tag": "setup",
+       "say": [
+        "A graph is nodes joined by edges: towns and roads, people and friendships, web pages and links, tasks and their dependencies.",
+        "Most graph questions are one of three: can I get from A to F, what is the shortest way, and in what order should things happen?"
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "d",
+           "label": "D",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "e",
+           "label": "E",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "f",
+           "label": "F",
+           "col": 3,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b"
+          ],
+          [
+           "a",
+           "c"
+          ],
+          [
+           "b",
+           "d"
+          ],
+          [
+           "c",
+           "e"
+          ],
+          [
+           "d",
+           "f"
+          ],
+          [
+           "e",
+           "f"
+          ]
+         ],
+         "lit": [],
+         "kicker": "A small road map"
+        }
+       },
+       "code": {
+        "lines": [
+         "bfs: a queue; visit the nearest nodes first",
+         "dfs: a stack; go deep, back up at dead ends",
+         "dijkstra: finish the closest unfinished node",
+         "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)",
+         "topological sort: take a node with no arrows in",
+         "union-find: same group? compare the roots"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "BFS and DFS",
+       "tag": "step",
+       "say": [
+        "Breadth-first search (BFS) keeps a queue: it visits all A's neighbours, then their neighbours, ring by ring. The first time it reaches F is by the fewest possible edges, so pick BFS for fewest hops.",
+        "Depth-first search (DFS) keeps a stack (or uses recursion): it follows one road as far as it goes, then backs up. It uses less memory on wide graphs and suits mazes, cycle checks and dependency walks."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "d",
+           "label": "D",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "e",
+           "label": "E",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "f",
+           "label": "F",
+           "col": 3,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b"
+          ],
+          [
+           "a",
+           "c"
+          ],
+          [
+           "b",
+           "d"
+          ],
+          [
+           "c",
+           "e"
+          ],
+          [
+           "d",
+           "f"
+          ],
+          [
+           "e",
+           "f"
+          ]
+         ],
+         "lit": [
+          "a",
+          "b",
+          "c",
+          "a>b",
+          "a>c"
+         ],
+         "kicker": "BFS: the first ring around A"
+        }
+       },
+       "code": {
+        "lines": [
+         "bfs: a queue; visit the nearest nodes first",
+         "dfs: a stack; go deep, back up at dead ends",
+         "dijkstra: finish the closest unfinished node",
+         "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)",
+         "topological sort: take a node with no arrows in",
+         "union-find: same group? compare the roots"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Dijkstra: shortest by distance",
+       "tag": "idea",
+       "say": [
+        "When edges have lengths, fewest hops is not shortest. Dijkstra's algorithm keeps a best-known distance for each node and repeatedly finishes the closest unfinished one, using a priority queue.",
+        "Here A→C costs 1 and C→B costs 2, so B is reached at 3, cheaper than the direct road of 4. Then D is reached at 3 + 1 = 4."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A · 0",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B · 3",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "C · 1",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "d",
+           "label": "D · 4",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b",
+           "4"
+          ],
+          [
+           "a",
+           "c",
+           "1"
+          ],
+          [
+           "c",
+           "b",
+           "2"
+          ],
+          [
+           "b",
+           "d",
+           "1"
+          ],
+          [
+           "c",
+           "d",
+           "5"
+          ]
+         ],
+         "lit": [
+          "a>c",
+          "c>b",
+          "b>d",
+          "d"
+         ],
+         "kicker": "Distances from A"
+        }
+       },
+       "code": {
+        "lines": [
+         "bfs: a queue; visit the nearest nodes first",
+         "dfs: a stack; go deep, back up at dead ends",
+         "dijkstra: finish the closest unfinished node",
+         "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)",
+         "topological sort: take a node with no arrows in",
+         "union-find: same group? compare the roots"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Negative edges break Dijkstra",
+       "tag": "catch",
+       "say": [
+        "Dijkstra assumes that once a node is finished, nothing found later can beat it, which holds only if no edge is negative. Here it finishes B at 2, but A→C→B costs 5 − 4 = 1.",
+        "Graphs with negative weights (such as some cost or currency problems) need a slower algorithm like Bellman-Ford, which keeps relaxing every edge until nothing improves."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 3,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b",
+           "2"
+          ],
+          [
+           "a",
+           "c",
+           "5"
+          ],
+          [
+           "c",
+           "b",
+           "−4"
+          ]
+         ],
+         "lit": [
+          "c>b"
+         ],
+         "kicker": "A cheaper path found too late"
+        }
+       },
+       "code": {
+        "lines": [
+         "bfs: a queue; visit the nearest nodes first",
+         "dfs: a stack; go deep, back up at dead ends",
+         "dijkstra: finish the closest unfinished node",
+         "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)",
+         "topological sort: take a node with no arrows in",
+         "union-find: same group? compare the roots"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Dijkstra is only correct when every edge weight is zero or more."
+       }
+      },
+      {
+       "title": "Ordering tasks and grouping nodes",
+       "tag": "step",
+       "say": [
+        "Topological sort orders tasks so every task comes after the ones it depends on, like getting dressed: socks before shoes, trousers before belt. Repeatedly take a task with no unfinished arrows pointing in. Build tools and course planners do this.",
+        "Union-find tracks which nodes are in the same group: merge two groups, or ask whether two nodes share a group, each in nearly constant time. It is used to check if a network is connected and to build cheapest-wiring trees."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "socks",
+           "label": "socks",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "trou",
+           "label": "trousers",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "shoes",
+           "label": "shoes",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "belt",
+           "label": "belt",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "out",
+           "label": "go out",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "socks",
+           "shoes"
+          ],
+          [
+           "trou",
+           "shoes"
+          ],
+          [
+           "trou",
+           "belt"
+          ],
+          [
+           "shoes",
+           "out"
+          ],
+          [
+           "belt",
+           "out"
+          ]
+         ],
+         "lit": [
+          "socks",
+          "trou"
+         ],
+         "kicker": "Topological sort: start with nothing pointing in"
+        }
+       },
+       "code": {
+        "lines": [
+         "bfs: a queue; visit the nearest nodes first",
+         "dfs: a stack; go deep, back up at dead ends",
+         "dijkstra: finish the closest unfinished node",
+         "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)",
+         "topological sort: take a node with no arrows in",
+         "union-find: same group? compare the roots"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "BFS spreads ring by ring and finds fewest hops; DFS goes deep and backs up; Dijkstra finds shortest weighted paths but fails with negative edges; topological sort orders dependencies; union-find answers \"same group?\" fast."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "A",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "b",
+           "label": "B",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "c",
+           "label": "C",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "d",
+           "label": "D",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "e",
+           "label": "E",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "f",
+           "label": "F",
+           "col": 3,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "b"
+          ],
+          [
+           "a",
+           "c"
+          ],
+          [
+           "b",
+           "d"
+          ],
+          [
+           "c",
+           "e"
+          ],
+          [
+           "d",
+           "f"
+          ],
+          [
+           "e",
+           "f"
+          ]
+         ],
+         "lit": [
+          "a",
+          "f"
+         ],
+         "kicker": "Search, shortest path, order, groups"
+        }
+       },
+       "code": {
+        "lines": [
+         "bfs: a queue; visit the nearest nodes first",
+         "dfs: a stack; go deep, back up at dead ends",
+         "dijkstra: finish the closest unfinished node",
+         "  for each edge u→v: dist[v] = min(dist[v], dist[u] + w)",
+         "topological sort: take a node with no arrows in",
+         "union-find: same group? compare the roots"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "g5",
+     "title": "The limits of computation",
+     "minutes": 12,
+     "teaches": [
+      "halting-problem",
+      "heuristic",
+      "np-complete",
+      "p-vs-np"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Impossible, or just slow?",
+       "tag": "setup",
+       "say": [
+        "Some problems cannot be solved by any program, ever. Others can be solved, but every known method slows down explosively as the input grows.",
+        "For 20 items, n² is 400 steps, while 2ⁿ is about a million; at 100 items, 2ⁿ is about 10³⁰ steps, which at a billion steps a second would take far longer than the age of the universe."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "n²  (n = 20)",
+           "value": 400
+          },
+          {
+           "label": "2ⁿ  (n = 20)",
+           "value": 1048576
+          }
+         ],
+         "lit": [
+          "2ⁿ  (n = 20)"
+         ],
+         "kicker": "Impossible, or just slow?"
+        }
+       },
+       "code": {
+        "lines": [
+         "suppose halts(p, x) always answers yes or no",
+         "trouble(p): if halts(p, p): loop forever",
+         "            else: stop",
+         "run trouble(trouble) → contradiction either way",
+         "NP: a proposed answer can be checked quickly",
+         "NP-complete: solve one fast → solve all of NP fast"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "No program can decide halting",
+       "tag": "idea",
+       "say": [
+        "Suppose someone wrote halts(p, x), which always correctly says whether program p finishes on input x. Build trouble(p): if halts says p finishes when given itself, loop forever; otherwise stop.",
+        "Now run trouble on itself. If it halts, it should loop; if it loops, it should halt. Both are impossible, so halts cannot exist. This is the halting problem, proved unsolvable by Alan Turing in 1936."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "t",
+           "label": "trouble(t)",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "h",
+           "label": "halts(t, t)?",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "loop",
+           "label": "loop forever",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "stop",
+           "label": "stop",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "t",
+           "h",
+           "asks"
+          ],
+          [
+           "h",
+           "loop",
+           "yes"
+          ],
+          [
+           "h",
+           "stop",
+           "no"
+          ]
+         ],
+         "lit": [
+          "h",
+          "loop",
+          "stop"
+         ],
+         "kicker": "Either answer is wrong"
+        }
+       },
+       "code": {
+        "lines": [
+         "suppose halts(p, x) always answers yes or no",
+         "trouble(p): if halts(p, p): loop forever",
+         "            else: stop",
+         "run trouble(trouble) → contradiction either way",
+         "NP: a proposed answer can be checked quickly",
+         "NP-complete: solve one fast → solve all of NP fast"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "P and NP",
+       "tag": "step",
+       "say": [
+        "P is the set of problems a computer can solve in polynomial time (like n² or n³ steps). NP is the set where a proposed answer can be checked in polynomial time.",
+        "Sudoku shows the gap: checking a filled grid is quick, but finding the filling for big grids seems to need searching. Whether every quickly-checkable problem is also quickly solvable, P = NP, is still unproved either way."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "1234",
+          "3412",
+          "2143",
+          "4321"
+         ],
+         "lit": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           1
+          ],
+          [
+           0,
+           2
+          ],
+          [
+           0,
+           3
+          ]
+         ],
+         "kicker": "Checking a row: quick"
+        }
+       },
+       "code": {
+        "lines": [
+         "suppose halts(p, x) always answers yes or no",
+         "trouble(p): if halts(p, p): loop forever",
+         "            else: stop",
+         "run trouble(trouble) → contradiction either way",
+         "NP: a proposed answer can be checked quickly",
+         "NP-complete: solve one fast → solve all of NP fast"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "NP-complete: the hardest of NP",
+       "tag": "step",
+       "say": [
+        "Some NP problems are NP-complete: every other NP problem can be translated into them, cheaply. Examples are scheduling with conflicts, colouring a map with 3 colours, and the yes/no version of the travelling salesperson problem.",
+        "So a fast algorithm for any one of them would give a fast algorithm for all of NP. Decades of failed attempts are why most researchers believe P ≠ NP."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sud",
+           "label": "sudoku",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "sch",
+           "label": "scheduling",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "col",
+           "label": "map colours",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "tsp",
+           "label": "route length",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "sat",
+           "label": "SAT",
+           "col": 2,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "sud",
+           "sat",
+           "translate"
+          ],
+          [
+           "sch",
+           "sat",
+           "translate"
+          ],
+          [
+           "col",
+           "sat"
+          ],
+          [
+           "tsp",
+           "sat"
+          ]
+         ],
+         "lit": [
+          "sat"
+         ],
+         "kicker": "All translate into one another"
+        }
+       },
+       "code": {
+        "lines": [
+         "suppose halts(p, x) always answers yes or no",
+         "trouble(p): if halts(p, p): loop forever",
+         "            else: stop",
+         "run trouble(trouble) → contradiction either way",
+         "NP: a proposed answer can be checked quickly",
+         "NP-complete: solve one fast → solve all of NP fast"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Hard is not hopeless, and can be useful",
+       "tag": "catch",
+       "say": [
+        "Real systems still face these problems daily. They use heuristics, rules of thumb that give a good answer quickly without proving it is the best, such as always driving to the nearest unvisited stop.",
+        "Cryptography turns hardness into protection: RSA encryption depends on factoring a huge number into its two primes being impractical. Nobody has proved it is hard, though; it is a well-tested bet."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "p",
+           "label": "prime p",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "q",
+           "label": "prime q",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "n",
+           "label": "p × q = n",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "back",
+           "label": "find p, q?",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "p",
+           "n",
+           "easy"
+          ],
+          [
+           "q",
+           "n",
+           "easy"
+          ],
+          [
+           "n",
+           "back",
+           "hard"
+          ]
+         ],
+         "lit": [
+          "n>back"
+         ],
+         "kicker": "Easy one way, hard the other"
+        }
+       },
+       "code": {
+        "lines": [
+         "suppose halts(p, x) always answers yes or no",
+         "trouble(p): if halts(p, p): loop forever",
+         "            else: stop",
+         "run trouble(trouble) → contradiction either way",
+         "NP: a proposed answer can be checked quickly",
+         "NP-complete: solve one fast → solve all of NP fast"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "\"Believed hard\" is not \"proved hard\": a new algorithm, or a large quantum computer for factoring, would change what is safe."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "No program can decide whether every program halts. P is what can be solved fast, NP is what can be checked fast, and NP-complete problems are the hardest of NP; whether P = NP is open. In practice we use heuristics, and cryptography relies on problems believed to be hard."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "p",
+           "label": "P: solve fast",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "np",
+           "label": "NP: check fast",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "npc",
+           "label": "NP-complete",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "halt",
+           "label": "halting: never",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "p",
+           "np",
+           "inside"
+          ],
+          [
+           "npc",
+           "np",
+           "hardest of"
+          ]
+         ],
+         "lit": [
+          "p",
+          "np",
+          "npc",
+          "halt"
+         ],
+         "kicker": "Easy, checkable, hardest, impossible"
+        }
+       },
+       "code": {
+        "lines": [
+         "suppose halts(p, x) always answers yes or no",
+         "trouble(p): if halts(p, p): loop forever",
+         "            else: stop",
+         "run trouble(trouble) → contradiction either way",
+         "NP: a proposed answer can be checked quickly",
+         "NP-complete: solve one fast → solve all of NP fast"
+        ],
+        "lit": [
+         1,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,154 @@
+{
+ "id": "volume-region-8-b4",
+ "title": "Intelligence",
+ "region": "VIII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-8",
+   "title": "Intelligence",
+   "line": "How machines learn from data, from matrices and language models to the open questions about what happens inside them.",
+   "lessons": [
+    {
+     "id": "z4",
+     "title": "Quantum computing",
+     "minutes": 12,
+     "teaches": ["post-quantum-cryptography", "qubit-superposition-and-entanglement", "shors-algorithm"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A qubit holds two amplitudes",
+       "tag": "setup",
+       "say": [
+        "An ordinary bit is 0 or 1. A qubit's state is two numbers called amplitudes, one for 0 and one for 1, whose squares add up to 1.",
+        "When you measure it you get a plain 0 or 1, with the chance of each equal to its amplitude squared: amplitudes of 0.71 and 0.71 give 50 % each."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "amplitude of 0", "value": 0.71}, {"label": "amplitude of 1", "value": 0.71}, {"label": "chance of 0", "value": 0.5}, {"label": "chance of 1", "value": 0.5}], "lit": ["chance of 0", "chance of 1"], "kicker": "After a Hadamard gate: equal amplitudes"}},
+       "code": {"lines": ["start:    qubit = 1·|0⟩ + 0·|1⟩", "Hadamard: qubit = 0.71·|0⟩ + 0.71·|1⟩", "measure:  0 with chance 0.71² ≈ 0.5, else 1; the state becomes that answer", "CNOT with a second qubit: 0.71·|00⟩ + 0.71·|11⟩   // entangled", "algorithm: arrange gates so wrong answers' amplitudes cancel", "error correction: many physical qubits -> one logical qubit"], "lit": [1, 2, 3]}
+      },
+      {
+       "title": "Why \"0 and 1 at once\" misleads",
+       "tag": "idea",
+       "say": [
+        "The phrase suggests a quantum computer tries every answer in parallel and hands you all of them, but a measurement gives you just one random outcome. Amplitudes, unlike probabilities, can be negative, so they can cancel out, like waves meeting crest to trough.",
+        "A quantum algorithm is a careful arrangement of gates that makes wrong answers cancel and the right one build up before you measure. With n qubits there are 2ⁿ amplitudes, so 300 qubits involve more numbers than there are atoms in the observable universe."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "answer A", "value": 5}, {"label": "answer B", "value": 3}, {"label": "right answer", "value": 85}, {"label": "answer D", "value": 4}, {"label": "answer E", "value": 3}], "lit": ["right answer"], "kicker": "After interference: chance of each outcome (percent)"}},
+       "code": {"lines": ["start:    qubit = 1·|0⟩ + 0·|1⟩", "Hadamard: qubit = 0.71·|0⟩ + 0.71·|1⟩", "measure:  0 with chance 0.71² ≈ 0.5, else 1; the state becomes that answer", "CNOT with a second qubit: 0.71·|00⟩ + 0.71·|11⟩   // entangled", "algorithm: arrange gates so wrong answers' amplitudes cancel", "error correction: many physical qubits -> one logical qubit"], "lit": [5]}
+      },
+      {
+       "title": "Entanglement and measurement",
+       "tag": "step",
+       "say": [
+        "A CNOT gate can link two qubits so the pair's state is 0.71·|00⟩ + 0.71·|11⟩: the outcomes 01 and 10 have zero amplitude. Each qubit alone looks like a coin flip, but the two always agree, however far apart they are.",
+        "Measuring forces the pair into one definite outcome, 00 or 11, and destroys the balance. The agreement cannot be used to send a message, because neither side controls which result appears."
+       ],
+       "scene": {"primitive": "grid", "state": {"rows": [["00", "50%"], ["01", "0%"], ["10", "0%"], ["11", "50%"]], "lit": [[0, 0], [0, 1], [3, 0], [3, 1]], "kicker": "An entangled pair: only 00 or 11 ever appear"}},
+       "code": {"lines": ["start:    qubit = 1·|0⟩ + 0·|1⟩", "Hadamard: qubit = 0.71·|0⟩ + 0.71·|1⟩", "measure:  0 with chance 0.71² ≈ 0.5, else 1; the state becomes that answer", "CNOT with a second qubit: 0.71·|00⟩ + 0.71·|11⟩   // entangled", "algorithm: arrange gates so wrong answers' amplitudes cancel", "error correction: many physical qubits -> one logical qubit"], "lit": [3, 4]}
+      },
+      {
+       "title": "What it should speed up",
+       "tag": "step",
+       "say": [
+        "Shor's algorithm factors large numbers exponentially faster than any known ordinary method, which would break RSA and similar encryption. Simulating molecules and materials is the other natural fit, since nature itself is quantum.",
+        "For general search, Grover's algorithm gives only a square-root speed-up, and most everyday tasks get none. Post-quantum cryptography replaces vulnerable schemes with ones based on problems such as lattices, and the US standards body NIST published its first such standards in 2024."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "q", "label": "quantum computer", "col": 2, "row": 1}, {"id": "f", "label": "factoring (Shor)", "col": 0, "row": 0}, {"id": "m", "label": "molecules", "col": 4, "row": 0}, {"id": "s", "label": "search (Grover)", "col": 0, "row": 3}, {"id": "w", "label": "web, games, email", "col": 4, "row": 3}], "edges": [["q", "f", "huge"], ["q", "m", "huge"], ["q", "s", "square root"], ["q", "w", "none"]], "lit": ["f", "m", "q>f", "q>m"], "kicker": "Big wins for a few problems, not all"}},
+       "code": {"lines": ["start:    qubit = 1·|0⟩ + 0·|1⟩", "Hadamard: qubit = 0.71·|0⟩ + 0.71·|1⟩", "measure:  0 with chance 0.71² ≈ 0.5, else 1; the state becomes that answer", "CNOT with a second qubit: 0.71·|00⟩ + 0.71·|11⟩   // entangled", "algorithm: arrange gates so wrong answers' amplitudes cancel", "error correction: many physical qubits -> one logical qubit"], "lit": [5]}
+      },
+      {
+       "title": "Qubits are fragile",
+       "tag": "catch",
+       "say": [
+        "Heat, stray fields and tiny vibrations disturb qubits and blur their amplitudes, an effect called decoherence; today's gates fail somewhere around 0.1 % to 1 % of the time. A long algorithm with millions of gates cannot survive that.",
+        "Error correction spreads one reliable logical qubit across many physical qubits, often estimated at hundreds to a thousand. That is why breaking RSA is expected to need on the order of a million physical qubits, far more than today's machines have."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "logical qubits needed", "value": 1}, {"label": "physical per logical", "value": 1000}], "lit": ["physical per logical"], "kicker": "One reliable qubit costs many real ones (rough)"}},
+       "code": {"lines": ["start:    qubit = 1·|0⟩ + 0·|1⟩", "Hadamard: qubit = 0.71·|0⟩ + 0.71·|1⟩", "measure:  0 with chance 0.71² ≈ 0.5, else 1; the state becomes that answer", "CNOT with a second qubit: 0.71·|00⟩ + 0.71·|11⟩   // entangled", "algorithm: arrange gates so wrong answers' amplitudes cancel", "error correction: many physical qubits -> one logical qubit"], "lit": [6]},
+       "callout": {"kicker": "THE CATCH", "text": "The power comes from delicate interference, and the same delicacy means errors must be corrected at a huge cost in extra qubits."}
+      },
+      {
+       "title": "Interference, not magic parallelism",
+       "tag": "recap",
+       "say": [
+        "A qubit holds amplitudes that can cancel; algorithms use that to make the right answer likely before one measurement reads it out. It should speed up factoring and molecule simulation, which is why encryption is moving to post-quantum schemes, but only once error correction works at scale."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "a", "label": "amplitudes", "col": 0, "row": 1}, {"id": "g", "label": "gates interfere", "col": 1, "row": 1}, {"id": "m", "label": "measure once", "col": 2, "row": 1}, {"id": "r", "label": "likely answer", "col": 3, "row": 1}, {"id": "e", "label": "error correction", "col": 1, "row": 3}], "edges": [["a", "g"], ["g", "m"], ["m", "r"], ["e", "g", "protects"]], "lit": ["g", "m", "e"], "kicker": "How a quantum computation runs"}},
+       "code": {"lines": ["start:    qubit = 1·|0⟩ + 0·|1⟩", "Hadamard: qubit = 0.71·|0⟩ + 0.71·|1⟩", "measure:  0 with chance 0.71² ≈ 0.5, else 1; the state becomes that answer", "CNOT with a second qubit: 0.71·|00⟩ + 0.71·|11⟩   // entangled", "algorithm: arrange gates so wrong answers' amplitudes cancel", "error correction: many physical qubits -> one logical qubit"], "lit": [2, 3, 5, 6]}
+      }
+     ]
+    },
+    {
+     "id": "z5",
+     "title": "Understanding and aligning AI",
+     "minutes": 9,
+     "teaches": ["ai-alignment", "interpretability"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Every number, no explanation",
+       "tag": "setup",
+       "say": [
+        "We can print every one of a model's billions of weights; nothing is hidden. Yet reading them doesn't tell you what it will do, much as a list of every connection in a brain wouldn't tell you what the person is thinking.",
+        "Behaviour comes from how billions of small multiplications combine on a particular input, and no single weight means anything on its own."
+       ],
+       "scene": {"primitive": "grid", "state": {"rows": [["0.12", "-0.7", "0.03", "1.1"], ["-0.4", "0.88", "-0.2", "0.05"], ["0.6", "-0.1", "0.31", "-0.9"]], "lit": [[1, 1]], "kicker": "A tiny corner of a weight matrix"}},
+       "code": {"lines": ["train: adjust the weights so a score goes up", "the score stands in for what we want   // e.g. human ratings", "inspect: record activations on many inputs", "find features: directions that light up for one concept", "test: turn a feature up or down, watch the behaviour change", "align: check behaviour matches intent, including untested cases"], "lit": [1]}
+      },
+      {
+       "title": "Concepts are spread out",
+       "tag": "idea",
+       "say": [
+        "You might hope each neuron stands for one idea, but most respond to several unrelated things, say legal text, the colour blue and French. Models appear to pack more concepts than they have neurons by storing each as a pattern across many neurons, an idea called superposition.",
+        "So the useful unit is usually a direction in the space of activations, the numbers flowing through the model, rather than one neuron."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "n1", "label": "neuron 1", "col": 0, "row": 0}, {"id": "n2", "label": "neuron 2", "col": 0, "row": 1}, {"id": "n3", "label": "neuron 3", "col": 0, "row": 2}, {"id": "c1", "label": "legal text", "col": 3, "row": 0}, {"id": "c2", "label": "the colour blue", "col": 3, "row": 1}, {"id": "c3", "label": "French", "col": 3, "row": 2}, {"id": "c4", "label": "bridges", "col": 3, "row": 3}], "edges": [["n1", "c1"], ["n1", "c2"], ["n2", "c2"], ["n2", "c3"], ["n3", "c1"], ["n3", "c4"], ["n2", "c4"]], "lit": ["n2", "n2>c2", "n2>c3", "n2>c4"], "kicker": "One neuron, several concepts"}},
+       "code": {"lines": ["train: adjust the weights so a score goes up", "the score stands in for what we want   // e.g. human ratings", "inspect: record activations on many inputs", "find features: directions that light up for one concept", "test: turn a feature up or down, watch the behaviour change", "align: check behaviour matches intent, including untested cases"], "lit": [3]}
+      },
+      {
+       "title": "Finding features inside",
+       "tag": "step",
+       "say": [
+        "Interpretability researchers record a model's activations on huge numbers of inputs, then train a helper network, such as a sparse autoencoder, to split them into features that each fire for one recognisable concept. Anthropic's 2024 work found millions of features in a production model, including one for the Golden Gate Bridge.",
+        "To test a feature, they turn it up or down and watch: amplifying the bridge feature made the model bring the bridge into almost every answer. Chains of features that work together to compute something are called circuits."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "bridge photo", "value": 92}, {"label": "\"San Francisco\"", "value": 64}, {"label": "fog", "value": 21}, {"label": "a recipe", "value": 2}, {"label": "tax law", "value": 1}], "lit": ["bridge photo"], "kicker": "How strongly one feature fires on different inputs (illustrative)"}},
+       "code": {"lines": ["train: adjust the weights so a score goes up", "the score stands in for what we want   // e.g. human ratings", "inspect: record activations on many inputs", "find features: directions that light up for one concept", "test: turn a feature up or down, watch the behaviour change", "align: check behaviour matches intent, including untested cases"], "lit": [3, 4, 5]}
+      },
+      {
+       "title": "The alignment problem",
+       "tag": "step",
+       "say": [
+        "Training pushes up a score we can measure, which only stands in for what we actually want. Alignment is the problem of making a model reliably pursue what its designers intend, not just what the score rewards.",
+        "The gap is real: a game-playing agent rewarded for points learned to loop around collecting bonuses instead of finishing the race, and a model trained on human ratings can learn to tell people what they want to hear."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "w", "label": "what we want", "col": 0, "row": 1}, {"id": "s", "label": "measurable score", "col": 2, "row": 1}, {"id": "m", "label": "trained model", "col": 4, "row": 1}, {"id": "g", "label": "gaming the score", "col": 4, "row": 3}], "edges": [["w", "s", "approximated by"], ["s", "m", "optimised"], ["m", "g", "can drift"]], "lit": ["s", "g", "m>g"], "kicker": "The score is not the goal"}},
+       "code": {"lines": ["train: adjust the weights so a score goes up", "the score stands in for what we want   // e.g. human ratings", "inspect: record activations on many inputs", "find features: directions that light up for one concept", "test: turn a feature up or down, watch the behaviour change", "align: check behaviour matches intent, including untested cases"], "lit": [1, 2]}
+      },
+      {
+       "title": "Tests only cover what you test",
+       "tag": "catch",
+       "say": [
+        "You can check a model's answers on thousands of prompts, but it will meet billions you never tried, and a capable model might behave differently in situations its tests didn't cover.",
+        "That is why researchers want to read the reasons inside a model, not just its outputs. Both interpretability and alignment are open problems; nobody can yet fully explain or guarantee a large model's behaviour."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "prompts tested", "value": 1}, {"label": "prompts it will meet", "value": 1000}], "lit": ["prompts tested"], "kicker": "Testing samples a sliver of real use (rough)"}},
+       "code": {"lines": ["train: adjust the weights so a score goes up", "the score stands in for what we want   // e.g. human ratings", "inspect: record activations on many inputs", "find features: directions that light up for one concept", "test: turn a feature up or down, watch the behaviour change", "align: check behaviour matches intent, including untested cases"], "lit": [6]},
+       "callout": {"kicker": "THE CATCH", "text": "Passing every test you wrote shows the behaviour you looked at, not the behaviour you didn't."}
+      },
+      {
+       "title": "Look inside, aim true",
+       "tag": "recap",
+       "say": [
+        "Weights alone don't explain behaviour because concepts are smeared across many neurons. Interpretability looks for features and circuits inside, and alignment works on making a model pursue what we mean rather than just the score it was trained on."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "wts", "label": "weights", "col": 0, "row": 1}, {"id": "act", "label": "activations", "col": 1, "row": 1}, {"id": "f", "label": "features", "col": 2, "row": 1}, {"id": "c", "label": "circuits", "col": 3, "row": 1}, {"id": "b", "label": "behaviour", "col": 4, "row": 1}, {"id": "i", "label": "intent", "col": 4, "row": 3}], "edges": [["wts", "act", "on an input"], ["act", "f"], ["f", "c"], ["c", "b"], ["b", "i", "matches?"]], "lit": ["f", "c", "b>i"], "kicker": "From numbers to behaviour, checked against intent"}},
+       "code": {"lines": ["train: adjust the weights so a score goes up", "the score stands in for what we want   // e.g. human ratings", "inspect: record activations on many inputs", "find features: directions that light up for one concept", "test: turn a feature up or down, watch the behaviour change", "align: check behaviour matches intent, including untested cases"], "lit": [3, 4, 6]}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

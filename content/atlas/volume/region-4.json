@@ -1,0 +1,3016 @@
+{
+ "id": "volume-region-4",
+ "title": "Systems, networks and radio",
+ "region": "IV",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-4",
+   "title": "Systems, networks and radio",
+   "line": "How one machine runs many programs, how machines talk by wire, light and radio, and how data is stored and queried.",
+   "lessons": [
+    {
+     "id": "o1",
+     "title": "Processes, scheduling and virtual memory",
+     "minutes": 11,
+     "teaches": [
+      "operating-system-and-kernel",
+      "process-and-thread",
+      "scheduler",
+      "system-call",
+      "virtual-memory"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Hundreds of programs, a few cores",
+       "tag": "setup",
+       "say": [
+        "A laptop with 8 cores is often running hundreds of processes. A process is a running program with its own memory and open files; inside it, a thread is one line of instructions being followed, and a process can have many.",
+        "The kernel, the core of the operating system, owns the hardware. Programs cannot touch the disk or network directly; they ask the kernel with a system call, such as \"open this file\" or \"send these bytes\"."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "app1",
+           "label": "browser",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "app2",
+           "label": "music",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "app3",
+           "label": "editor",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "k",
+           "label": "kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "cpu",
+           "label": "CPU cores",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "ram",
+           "label": "memory",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "disk",
+           "label": "disk",
+           "col": 4,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "app1",
+           "k",
+           "syscall"
+          ],
+          [
+           "app2",
+           "k"
+          ],
+          [
+           "app3",
+           "k"
+          ],
+          [
+           "k",
+           "cpu"
+          ],
+          [
+           "k",
+           "ram"
+          ],
+          [
+           "k",
+           "disk"
+          ]
+         ],
+         "lit": [
+          "k",
+          "app1>k"
+         ],
+         "kicker": "Programs ask; the kernel controls the hardware"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a timer interrupt fires every few milliseconds",
+         "2. the kernel saves the running thread's registers",
+         "3. the scheduler picks the next ready thread",
+         "4. the kernel loads its registers and page table",
+         "5. each memory access: virtual page → physical frame",
+         "6. page not in RAM → page fault → kernel fetches it"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Taking turns very fast",
+       "tag": "idea",
+       "say": [
+        "Every few milliseconds a hardware timer interrupts whatever is running and hands control to the kernel. The kernel saves that thread's registers (its place in the work) and loads another thread's.",
+        "This context switch happens thousands of times a second, so each program seems to run all the time, though each core only runs one thread at any instant."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "browser",
+          "music",
+          "editor",
+          "backup",
+          "chat"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "The ready queue · waiting for a core"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a timer interrupt fires every few milliseconds",
+         "2. the kernel saves the running thread's registers",
+         "3. the scheduler picks the next ready thread",
+         "4. the kernel loads its registers and page table",
+         "5. each memory access: virtual page → physical frame",
+         "6. page not in RAM → page fault → kernel fetches it"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "The scheduler picks who is next",
+       "tag": "step",
+       "say": [
+        "The scheduler is the part of the kernel that chooses the next thread. Threads waiting for a key press or a disk read sleep and use no time; only ready ones compete.",
+        "Linux's long-standing scheduler gives each core to the ready thread that has had the least CPU time so far, so busy jobs share fairly and a thread that just woke up (you typed a key) gets to run quickly."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "browser",
+           "value": 40
+          },
+          {
+           "label": "music",
+           "value": 6
+          },
+          {
+           "label": "editor",
+           "value": 3
+          },
+          {
+           "label": "backup",
+           "value": 55
+          },
+          {
+           "label": "chat",
+           "value": 9
+          }
+         ],
+         "lit": [
+          "editor"
+         ],
+         "kicker": "The scheduler picks who is next"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a timer interrupt fires every few milliseconds",
+         "2. the kernel saves the running thread's registers",
+         "3. the scheduler picks the next ready thread",
+         "4. the kernel loads its registers and page table",
+         "5. each memory access: virtual page → physical frame",
+         "6. page not in RAM → page fault → kernel fetches it"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Every program gets its own memory",
+       "tag": "step",
+       "say": [
+        "With virtual memory, each process sees its own addresses starting near zero. The CPU's memory unit translates every address, page by page (usually 4 KB at a time), using a page table the kernel sets up.",
+        "So two programs can both use address 4096 and land in different places in real memory, and neither can read the other's data."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pa",
+           "label": "browser page 1",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "pb",
+           "label": "editor page 1",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "mmu",
+           "label": "page tables",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "f7",
+           "label": "RAM frame 7",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "f2",
+           "label": "RAM frame 2",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "pa",
+           "mmu"
+          ],
+          [
+           "pb",
+           "mmu"
+          ],
+          [
+           "mmu",
+           "f7",
+           "browser"
+          ],
+          [
+           "mmu",
+           "f2",
+           "editor"
+          ]
+         ],
+         "lit": [
+          "mmu",
+          "mmu>f7",
+          "mmu>f2"
+         ],
+         "kicker": "Same address, different real place"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a timer interrupt fires every few milliseconds",
+         "2. the kernel saves the running thread's registers",
+         "3. the scheduler picks the next ready thread",
+         "4. the kernel loads its registers and page table",
+         "5. each memory access: virtual page → physical frame",
+         "6. page not in RAM → page fault → kernel fetches it"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "When memory runs out",
+       "tag": "catch",
+       "say": [
+        "If RAM fills up, the kernel moves rarely used pages to disk (swap). Touching one later causes a page fault: the program pauses while the kernel reads the page back.",
+        "A RAM read takes about 0.1 microseconds; even a fast SSD read takes tens of microseconds or more, hundreds of times longer. If the working set does not fit, the machine spends its time swapping and crawls; this is called thrashing."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "RAM read (µs)",
+           "value": 0.1
+          },
+          {
+           "label": "SSD read (µs)",
+           "value": 50
+          }
+         ],
+         "lit": [
+          "SSD read (µs)"
+         ],
+         "kicker": "When memory runs out"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a timer interrupt fires every few milliseconds",
+         "2. the kernel saves the running thread's registers",
+         "3. the scheduler picks the next ready thread",
+         "4. the kernel loads its registers and page table",
+         "5. each memory access: virtual page → physical frame",
+         "6. page not in RAM → page fault → kernel fetches it"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Virtual memory makes memory look bigger than it is, but pages on disk are far slower than pages in RAM."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A process is a running program with private memory; the kernel switches threads on a timer, the scheduler picks the next ready one fairly, system calls are how programs ask the kernel for hardware, and virtual memory gives each process its own address space through page tables."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "app1",
+           "label": "browser",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "app2",
+           "label": "music",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "app3",
+           "label": "editor",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "k",
+           "label": "kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "cpu",
+           "label": "CPU cores",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "ram",
+           "label": "memory",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "disk",
+           "label": "disk",
+           "col": 4,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "app1",
+           "k",
+           "syscall"
+          ],
+          [
+           "app2",
+           "k"
+          ],
+          [
+           "app3",
+           "k"
+          ],
+          [
+           "k",
+           "cpu"
+          ],
+          [
+           "k",
+           "ram"
+          ],
+          [
+           "k",
+           "disk"
+          ]
+         ],
+         "lit": [
+          "k",
+          "app1",
+          "app2",
+          "app3"
+         ],
+         "kicker": "One kernel sharing one machine"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a timer interrupt fires every few milliseconds",
+         "2. the kernel saves the running thread's registers",
+         "3. the scheduler picks the next ready thread",
+         "4. the kernel loads its registers and page table",
+         "5. each memory access: virtual page → physical frame",
+         "6. page not in RAM → page fault → kernel fetches it"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "o2",
+     "title": "Files and file systems",
+     "minutes": 10,
+     "teaches": [
+      "file-system"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A disk is just numbered blocks",
+       "tag": "setup",
+       "say": [
+        "To the hardware, a disk is millions of numbered blocks, often 4 KB each, with no idea of names or folders.",
+        "A file system is the bookkeeping that turns blocks into files and folders, and keeps that bookkeeping correct even if the power dies halfway through a save."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "########....",
+          "##..####....",
+          "#.......##..",
+          "............"
+         ],
+         "lit": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           1
+          ],
+          [
+           0,
+           2
+          ]
+         ],
+         "kicker": "Disk blocks · # = in use"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. path /home/ana/cat.jpg: start at the root directory",
+         "2. each directory maps a name → an inode number",
+         "3. the inode holds size, owner, permissions, block list",
+         "4. journal: write the planned change, then a commit mark",
+         "5. apply the change to the real blocks",
+         "6. fsync(): wait until the data is really on the disk"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Inodes and directories",
+       "tag": "idea",
+       "say": [
+        "In Unix-style file systems, each file has an inode: a small record with its size, owner, permissions, timestamps and the list of blocks holding its data. The inode does not hold the name.",
+        "A directory is itself a file whose content is a list of name → inode number pairs. That is why one file can have two names (hard links): two directory entries pointing at one inode."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "dir",
+           "label": "dir: ana",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ino",
+           "label": "inode 12",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "b40",
+           "label": "block 40",
+           "col": 4,
+           "row": 0,
+           "kind": "store"
+          },
+          {
+           "id": "b41",
+           "label": "block 41",
+           "col": 4,
+           "row": 1,
+           "kind": "store"
+          },
+          {
+           "id": "b42",
+           "label": "block 42",
+           "col": 4,
+           "row": 2,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "dir",
+           "ino",
+           "cat.jpg"
+          ],
+          [
+           "ino",
+           "b40"
+          ],
+          [
+           "ino",
+           "b41"
+          ],
+          [
+           "ino",
+           "b42"
+          ]
+         ],
+         "lit": [
+          "ino"
+         ],
+         "kicker": "A name points to an inode; the inode points to blocks"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. path /home/ana/cat.jpg: start at the root directory",
+         "2. each directory maps a name → an inode number",
+         "3. the inode holds size, owner, permissions, block list",
+         "4. journal: write the planned change, then a commit mark",
+         "5. apply the change to the real blocks",
+         "6. fsync(): wait until the data is really on the disk"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Following a path",
+       "tag": "step",
+       "say": [
+        "To open /home/ana/cat.jpg, the system reads the root directory to find home's inode, reads home to find ana, reads ana to find cat.jpg, and finally reads that inode to learn which blocks to load.",
+        "Each step is a lookup in a directory; the operating system keeps recent ones in memory so repeated paths are fast."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "root",
+           "label": "/",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "home",
+           "label": "home",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "ana",
+           "label": "ana",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "cat",
+           "label": "cat.jpg inode",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "data",
+           "label": "data blocks",
+           "col": 4,
+           "row": 2,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "root",
+           "home"
+          ],
+          [
+           "home",
+           "ana"
+          ],
+          [
+           "ana",
+           "cat"
+          ],
+          [
+           "cat",
+           "data"
+          ]
+         ],
+         "lit": [
+          "root>home",
+          "home>ana",
+          "ana>cat",
+          "cat"
+         ],
+         "kicker": "Path lookup, one directory at a time"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. path /home/ana/cat.jpg: start at the root directory",
+         "2. each directory maps a name → an inode number",
+         "3. the inode holds size, owner, permissions, block list",
+         "4. journal: write the planned change, then a commit mark",
+         "5. apply the change to the real blocks",
+         "6. fsync(): wait until the data is really on the disk"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Journaling survives crashes",
+       "tag": "step",
+       "say": [
+        "Saving a file can touch several places: the data blocks, the inode, the directory and the map of free blocks. A crash between those writes leaves them disagreeing, for example a block marked used that no file owns.",
+        "A journaling file system first writes a short note of the whole change to a journal area, then a commit mark, then makes the real changes. After a crash it replays committed notes and ignores half-written ones, so the change happens fully or not at all."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "data",
+          "inode",
+          "directory",
+          "free map",
+          "commit"
+         ],
+         "lit": [
+          4
+         ],
+         "kicker": "The journal · the commit mark makes it count"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. path /home/ana/cat.jpg: start at the root directory",
+         "2. each directory maps a name → an inode number",
+         "3. the inode holds size, owner, permissions, block list",
+         "4. journal: write the planned change, then a commit mark",
+         "5. apply the change to the real blocks",
+         "6. fsync(): wait until the data is really on the disk"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Saved is not the same as on disk",
+       "tag": "catch",
+       "say": [
+        "When a program writes, the operating system usually copies the data into memory (the page cache) and returns at once; the disk write happens a little later. A power cut in between loses it.",
+        "A program that must not lose data calls fsync(), which waits until the disk confirms the data is stored. Databases do this before telling you a transaction is saved."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "app",
+           "label": "program",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "cache",
+           "label": "page cache (RAM)",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "disk",
+           "label": "disk",
+           "col": 4,
+           "row": 1,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "app",
+           "cache",
+           "write()"
+          ],
+          [
+           "cache",
+           "disk",
+           "later, or fsync"
+          ]
+         ],
+         "lit": [
+          "cache"
+         ],
+         "kicker": "Fast write, delayed safety"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. path /home/ana/cat.jpg: start at the root directory",
+         "2. each directory maps a name → an inode number",
+         "3. the inode holds size, owner, permissions, block list",
+         "4. journal: write the planned change, then a commit mark",
+         "5. apply the change to the real blocks",
+         "6. fsync(): wait until the data is really on the disk"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A successful write() only means the kernel has the data. Until it is flushed to disk, a crash can still lose it."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A file system turns numbered blocks into files: inodes describe files and list their blocks, directories map names to inodes, journaling makes multi-part changes all-or-nothing, and data is only safe once it has been flushed to disk."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "dir",
+           "label": "dir: ana",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ino",
+           "label": "inode 12",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "b40",
+           "label": "block 40",
+           "col": 4,
+           "row": 0,
+           "kind": "store"
+          },
+          {
+           "id": "b41",
+           "label": "block 41",
+           "col": 4,
+           "row": 1,
+           "kind": "store"
+          },
+          {
+           "id": "b42",
+           "label": "block 42",
+           "col": 4,
+           "row": 2,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "dir",
+           "ino",
+           "cat.jpg"
+          ],
+          [
+           "ino",
+           "b40"
+          ],
+          [
+           "ino",
+           "b41"
+          ],
+          [
+           "ino",
+           "b42"
+          ]
+         ],
+         "lit": [
+          "dir",
+          "ino",
+          "b40",
+          "b41",
+          "b42"
+         ],
+         "kicker": "Names, inodes, blocks"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. path /home/ana/cat.jpg: start at the root directory",
+         "2. each directory maps a name → an inode number",
+         "3. the inode holds size, owner, permissions, block list",
+         "4. journal: write the planned change, then a commit mark",
+         "5. apply the change to the real blocks",
+         "6. fsync(): wait until the data is really on the disk"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "o3",
+     "title": "Concurrency: threads, locks and async",
+     "minutes": 11,
+     "teaches": [
+      "async-and-await",
+      "deadlock",
+      "mutex-and-lock",
+      "race-condition"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Two threads, one counter",
+       "tag": "setup",
+       "say": [
+        "Two threads each add 1 to a shared counter 1,000 times. You expect 2,000; run it a few times and you may get 1,800, then 1,950.",
+        "The line counter = counter + 1 is really three steps: read the value, add 1, write it back. Other threads can slip in between them."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "A: read 5",
+          "B: read 5",
+          "A: write 6",
+          "B: write 6"
+         ],
+         "lit": [],
+         "kicker": "Two threads, interleaved"
+        }
+       },
+       "code": {
+        "lines": [
+         "counter = counter + 1      // really: read, add, write",
+         "lock(m)",
+         "counter = counter + 1      // one thread at a time here",
+         "unlock(m)",
+         "always take locks in one fixed order: A, then B",
+         "page = await fetch(url)    // pause here; others run"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "A race condition",
+       "tag": "idea",
+       "say": [
+        "Here A reads 5, B reads 5, A writes 6, B writes 6. Two additions happened, but the counter only went up by one: B's write overwrote A's.",
+        "A race condition is any bug where the result depends on the exact timing of threads. It may show up once in a thousand runs, which is what makes it so hard to find."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "A: read 5",
+          "B: read 5",
+          "A: write 6",
+          "B: write 6"
+         ],
+         "lit": [
+          1,
+          3
+         ],
+         "kicker": "B read too early, and its write erases A's"
+        }
+       },
+       "code": {
+        "lines": [
+         "counter = counter + 1      // really: read, add, write",
+         "lock(m)",
+         "counter = counter + 1      // one thread at a time here",
+         "unlock(m)",
+         "always take locks in one fixed order: A, then B",
+         "page = await fetch(url)    // pause here; others run"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "A mutex lets one in at a time",
+       "tag": "step",
+       "say": [
+        "A mutex (mutual exclusion lock) is a flag only one thread can hold. Each thread locks it before the read-add-write and unlocks it after; a second thread that tries to lock waits until it is free.",
+        "The three steps now happen together, as one indivisible block, so every addition counts."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "A: lock",
+          "A: read 5",
+          "A: write 6",
+          "A: unlock",
+          "B: lock",
+          "B: read 6",
+          "B: write 7",
+          "B: unlock"
+         ],
+         "lit": [
+          4
+         ],
+         "kicker": "With a lock: B waits its turn"
+        }
+       },
+       "code": {
+        "lines": [
+         "counter = counter + 1      // really: read, add, write",
+         "lock(m)",
+         "counter = counter + 1      // one thread at a time here",
+         "unlock(m)",
+         "always take locks in one fixed order: A, then B",
+         "page = await fetch(url)    // pause here; others run"
+        ],
+        "lit": [
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Deadlock: waiting forever",
+       "tag": "catch",
+       "say": [
+        "Thread 1 holds lock A and waits for lock B. Thread 2 holds lock B and waits for lock A. Neither can go on, and neither will let go: a deadlock.",
+        "The common cure is a rule: every thread takes locks in the same order (always A before B), so a waiting cycle cannot form."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "t1",
+           "label": "thread 1",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "la",
+           "label": "lock A",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "lb",
+           "label": "lock B",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "t2",
+           "label": "thread 2",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "la",
+           "t1",
+           "held by"
+          ],
+          [
+           "t1",
+           "lb",
+           "wants"
+          ],
+          [
+           "lb",
+           "t2",
+           "held by"
+          ],
+          [
+           "t2",
+           "la",
+           "wants"
+          ]
+         ],
+         "lit": [
+          "t1>lb",
+          "t2>la"
+         ],
+         "kicker": "A cycle of waiting"
+        }
+       },
+       "code": {
+        "lines": [
+         "counter = counter + 1      // really: read, add, write",
+         "lock(m)",
+         "counter = counter + 1      // one thread at a time here",
+         "unlock(m)",
+         "always take locks in one fixed order: A, then B",
+         "page = await fetch(url)    // pause here; others run"
+        ],
+        "lit": [
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Locks fix races but can create deadlocks. Hold them briefly and always in one agreed order."
+       }
+      },
+      {
+       "title": "Concurrency, parallelism, async",
+       "tag": "step",
+       "say": [
+        "Concurrency means several tasks are in progress at once, possibly by taking turns, like one cook juggling three pans. Parallelism means they really run at the same instant, on several cores, like three cooks.",
+        "Async code is concurrency for waiting: while one task waits for the network, the same thread runs others. await marks the pause point, so three 1-second downloads take about 1 second together instead of 3."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "3 downloads, one by one (s)",
+           "value": 3
+          },
+          {
+           "label": "3 downloads with await (s)",
+           "value": 1
+          }
+         ],
+         "lit": [
+          "3 downloads with await (s)"
+         ],
+         "kicker": "Concurrency, parallelism, async"
+        }
+       },
+       "code": {
+        "lines": [
+         "counter = counter + 1      // really: read, add, write",
+         "lock(m)",
+         "counter = counter + 1      // one thread at a time here",
+         "unlock(m)",
+         "always take locks in one fixed order: A, then B",
+         "page = await fetch(url)    // pause here; others run"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A race condition is a result that depends on timing; a mutex makes a block run one thread at a time; a deadlock is threads waiting on each other's locks forever. Concurrency is overlapping tasks, parallelism is truly simultaneous work, and async lets one thread keep busy while others wait."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "A: lock",
+          "A: read 5",
+          "A: write 6",
+          "A: unlock",
+          "B: lock",
+          "B: read 6",
+          "B: write 7",
+          "B: unlock"
+         ],
+         "lit": [
+          0,
+          3,
+          4,
+          7
+         ],
+         "kicker": "Shared data, taken in turns"
+        }
+       },
+       "code": {
+        "lines": [
+         "counter = counter + 1      // really: read, add, write",
+         "lock(m)",
+         "counter = counter + 1      // one thread at a time here",
+         "unlock(m)",
+         "always take locks in one fixed order: A, then B",
+         "page = await fetch(url)    // pause here; others run"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "lx1",
+     "title": "Linux in depth",
+     "minutes": 12,
+     "teaches": [
+      "device-driver",
+      "kernel-module",
+      "linux",
+      "linux-distribution",
+      "package-manager",
+      "systemd"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "The parts of a Linux system",
+       "tag": "setup",
+       "say": [
+        "Linux strictly means the kernel: the core program that runs processes, memory, files and hardware. The shell (such as bash) is an ordinary program that reads your typed commands and runs them.",
+        "A distribution, like Ubuntu, Debian or Fedora, bundles the kernel with tools, settings and a package manager (apt, dnf), which installs software and everything it depends on from trusted online collections."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "sh",
+           "label": "shell (bash)",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "pm",
+           "label": "apt / dnf",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "Linux kernel",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "hw",
+           "label": "hardware",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "drv",
+           "label": "drivers",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "sh",
+           "types"
+          ],
+          [
+           "sh",
+           "k",
+           "syscalls"
+          ],
+          [
+           "pm",
+           "k"
+          ],
+          [
+           "k",
+           "hw"
+          ],
+          [
+           "drv",
+           "hw"
+          ]
+         ],
+         "lit": [
+          "k",
+          "sh",
+          "pm"
+         ],
+         "kicker": "Kernel, shell, tools"
+        }
+       },
+       "code": {
+        "lines": [
+         "$ sudo apt install nginx      # the package manager",
+         "$ ls -l notes.txt             # -rw-r----- ana staff",
+         "$ chmod g+w notes.txt         # let the group write",
+         "$ systemctl status nginx      # a service systemd runs",
+         "$ cat /proc/cpuinfo           # a file made by the kernel",
+         "$ lsmod                       # loaded kernel modules"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Users and file permissions",
+       "tag": "step",
+       "say": [
+        "Every file has an owner, a group and three sets of permissions: for the owner, for the group, and for everyone else. Each set says r (read), w (write) and x (run, or enter a folder).",
+        "-rw-r----- means the owner can read and write, the group can read, and others get nothing. The root user skips these checks entirely, which is why you use sudo for one command rather than staying logged in as root."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "u",
+           "r",
+           "w",
+           "-"
+          ],
+          [
+           "g",
+           "r",
+           "-",
+           "-"
+          ],
+          [
+           "o",
+           "-",
+           "-",
+           "-"
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           1
+          ],
+          [
+           0,
+           2
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "kicker": "Owner, group, others: rw- r-- ---"
+        }
+       },
+       "code": {
+        "lines": [
+         "$ sudo apt install nginx      # the package manager",
+         "$ ls -l notes.txt             # -rw-r----- ana staff",
+         "$ chmod g+w notes.txt         # let the group write",
+         "$ systemctl status nginx      # a service systemd runs",
+         "$ cat /proc/cpuinfo           # a file made by the kernel",
+         "$ lsmod                       # loaded kernel modules"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Processes and systemd",
+       "tag": "step",
+       "say": [
+        "Every process has a number (a PID) and a parent that started it. The first process, PID 1, is usually systemd, which starts services at boot, logs what they print and restarts them if they crash.",
+        "ps lists processes; kill sends one a signal, such as a polite request to stop."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sd",
+           "label": "systemd · 1",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "ssh",
+           "label": "sshd",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "web",
+           "label": "nginx",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "log",
+           "label": "journald",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "bash",
+           "label": "bash",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "w1",
+           "label": "nginx worker",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "ps",
+           "label": "ps",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "sd",
+           "ssh"
+          ],
+          [
+           "sd",
+           "web"
+          ],
+          [
+           "sd",
+           "log"
+          ],
+          [
+           "ssh",
+           "bash"
+          ],
+          [
+           "web",
+           "w1"
+          ],
+          [
+           "bash",
+           "ps"
+          ]
+         ],
+         "lit": [
+          "sd",
+          "sd>web",
+          "web"
+         ],
+         "kicker": "Every process has a parent"
+        }
+       },
+       "code": {
+        "lines": [
+         "$ sudo apt install nginx      # the package manager",
+         "$ ls -l notes.txt             # -rw-r----- ana staff",
+         "$ chmod g+w notes.txt         # let the group write",
+         "$ systemctl status nginx      # a service systemd runs",
+         "$ cat /proc/cpuinfo           # a file made by the kernel",
+         "$ lsmod                       # loaded kernel modules"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Nearly everything is a file",
+       "tag": "idea",
+       "say": [
+        "Linux presents devices and kernel information as files: a disk appears as /dev/sda, and /proc/cpuinfo is text the kernel writes on the spot when you read it. The same tools (cat, read, write) work on all of them.",
+        "A device driver is kernel code that knows how to talk to one kind of hardware and presents it through these standard interfaces. Many drivers are kernel modules, loaded and unloaded while the system runs."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "prog",
+           "label": "cat, cp, your code",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dev",
+           "label": "/dev/sda",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "proc",
+           "label": "/proc/cpuinfo",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "drv",
+           "label": "disk driver",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "k",
+           "label": "kernel",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "prog",
+           "dev",
+           "read"
+          ],
+          [
+           "prog",
+           "proc",
+           "read"
+          ],
+          [
+           "dev",
+           "drv"
+          ],
+          [
+           "proc",
+           "k"
+          ]
+         ],
+         "lit": [
+          "dev",
+          "proc",
+          "drv"
+         ],
+         "kicker": "One interface for very different things"
+        }
+       },
+       "code": {
+        "lines": [
+         "$ sudo apt install nginx      # the package manager",
+         "$ ls -l notes.txt             # -rw-r----- ana staff",
+         "$ chmod g+w notes.txt         # let the group write",
+         "$ systemctl status nginx      # a service systemd runs",
+         "$ cat /proc/cpuinfo           # a file made by the kernel",
+         "$ lsmod                       # loaded kernel modules"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Drivers run with full power",
+       "tag": "catch",
+       "say": [
+        "A driver or module runs inside the kernel with complete access to the machine. A bug there does not just crash one program: it can freeze or crash the whole system (a kernel panic).",
+        "That is why distributions are careful about which modules they ship, and why loading a module needs root."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "sh",
+           "label": "shell (bash)",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "pm",
+           "label": "apt / dnf",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "Linux kernel",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "hw",
+           "label": "hardware",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "drv",
+           "label": "drivers",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "sh",
+           "types"
+          ],
+          [
+           "sh",
+           "k",
+           "syscalls"
+          ],
+          [
+           "pm",
+           "k"
+          ],
+          [
+           "k",
+           "hw"
+          ],
+          [
+           "drv",
+           "hw"
+          ]
+         ],
+         "lit": [
+          "drv",
+          "k",
+          "drv>hw"
+         ],
+         "kicker": "Kernel code has no safety net"
+        }
+       },
+       "code": {
+        "lines": [
+         "$ sudo apt install nginx      # the package manager",
+         "$ ls -l notes.txt             # -rw-r----- ana staff",
+         "$ chmod g+w notes.txt         # let the group write",
+         "$ systemctl status nginx      # a service systemd runs",
+         "$ cat /proc/cpuinfo           # a file made by the kernel",
+         "$ lsmod                       # loaded kernel modules"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A program's crash is contained by the kernel. Code inside the kernel has nothing underneath it to contain its crash."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "The kernel runs the machine, the shell runs your commands, a distribution packages them with a package manager; permissions are read, write and run for owner, group and others; systemd starts and watches services; drivers expose hardware as files, and nearly everything can be read like one."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "you",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "sh",
+           "label": "shell (bash)",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "pm",
+           "label": "apt / dnf",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "Linux kernel",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "hw",
+           "label": "hardware",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "drv",
+           "label": "drivers",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "sh",
+           "types"
+          ],
+          [
+           "sh",
+           "k",
+           "syscalls"
+          ],
+          [
+           "pm",
+           "k"
+          ],
+          [
+           "k",
+           "hw"
+          ],
+          [
+           "drv",
+           "hw"
+          ]
+         ],
+         "lit": [
+          "you",
+          "sh",
+          "k",
+          "hw"
+         ],
+         "kicker": "From your typing down to the hardware"
+        }
+       },
+       "code": {
+        "lines": [
+         "$ sudo apt install nginx      # the package manager",
+         "$ ls -l notes.txt             # -rw-r----- ana staff",
+         "$ chmod g+w notes.txt         # let the group write",
+         "$ systemctl status nginx      # a service systemd runs",
+         "$ cat /proc/cpuinfo           # a file made by the kernel",
+         "$ lsmod                       # loaded kernel modules"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "o4",
+     "title": "Virtual machines, containers and the cloud",
+     "minutes": 11,
+     "teaches": [
+      "cloud-computing-aws-azure-google-cloud",
+      "container-and-docker",
+      "kubernetes",
+      "serverless",
+      "virtual-machine-and-hypervisor"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "One big server, many customers",
+       "tag": "setup",
+       "say": [
+        "A modern server might have dozens of cores and hundreds of gigabytes of memory, more than most single programs need.",
+        "Splitting it into many isolated computers lets many customers share it safely; that splitting is what the cloud sells."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "hw",
+           "label": "one server",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "c1",
+           "label": "customer 1",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "c2",
+           "label": "customer 2",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c3",
+           "label": "customer 3",
+           "col": 4,
+           "row": 0
+          }
+         ],
+         "edges": [
+          [
+           "c1",
+           "hw"
+          ],
+          [
+           "c2",
+           "hw"
+          ],
+          [
+           "c3",
+           "hw"
+          ]
+         ],
+         "lit": [
+          "hw"
+         ],
+         "kicker": "Many tenants, one machine"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a hypervisor splits one machine into virtual machines",
+         "2. each VM boots its own operating system kernel",
+         "3. containers share the host kernel, fenced by namespaces",
+         "4. cgroups cap each container's CPU and memory",
+         "5. kubernetes: want 5 copies → keep 5 running",
+         "6. serverless: run the function only when a request comes"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Hypervisors and virtual machines",
+       "tag": "idea",
+       "say": [
+        "A hypervisor (such as KVM, Xen or Hyper-V) gives each virtual machine its own virtual processors, memory and disks. Each VM boots a full operating system that believes it owns real hardware.",
+        "Processors have special support for this, so the guest's code runs directly on the real CPU at nearly full speed; only sensitive operations are caught and handled by the hypervisor."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a1",
+           "label": "app",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "a2",
+           "label": "app",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "os1",
+           "label": "Linux kernel",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "os2",
+           "label": "Windows kernel",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "hv",
+           "label": "hypervisor",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "hw",
+           "label": "hardware",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "a1",
+           "os1"
+          ],
+          [
+           "a2",
+           "os2"
+          ],
+          [
+           "os1",
+           "hv"
+          ],
+          [
+           "os2",
+           "hv"
+          ],
+          [
+           "hv",
+           "hw"
+          ]
+         ],
+         "lit": [
+          "hv",
+          "os1",
+          "os2"
+         ],
+         "kicker": "Each VM brings its own kernel"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a hypervisor splits one machine into virtual machines",
+         "2. each VM boots its own operating system kernel",
+         "3. containers share the host kernel, fenced by namespaces",
+         "4. cgroups cap each container's CPU and memory",
+         "5. kubernetes: want 5 copies → keep 5 running",
+         "6. serverless: run the function only when a request comes"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Containers share one kernel",
+       "tag": "step",
+       "say": [
+        "A container is a group of ordinary processes that the host kernel fences off: namespaces give it its own view of files, processes and network, and cgroups cap how much CPU and memory it may use.",
+        "There is no second kernel to boot, so a container starts in about a second or less and weighs megabytes, against tens of seconds and gigabytes for a VM. Docker packages an app and its libraries into an image that runs the same anywhere."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "VM boot (s, roughly)",
+           "value": 30
+          },
+          {
+           "label": "container start (s, roughly)",
+           "value": 1
+          }
+         ],
+         "lit": [
+          "container start (s, roughly)"
+         ],
+         "kicker": "Containers share one kernel"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a hypervisor splits one machine into virtual machines",
+         "2. each VM boots its own operating system kernel",
+         "3. containers share the host kernel, fenced by namespaces",
+         "4. cgroups cap each container's CPU and memory",
+         "5. kubernetes: want 5 copies → keep 5 running",
+         "6. serverless: run the function only when a request comes"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Weaker walls",
+       "tag": "catch",
+       "say": [
+        "Because containers share the host kernel, a bug in that kernel can let one container break out and reach the others. A VM's wall is the hypervisor, a much smaller target.",
+        "So providers that run strangers' code side by side usually put containers inside small, fast VMs, getting container convenience with VM isolation."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "c1",
+           "label": "container 1",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c2",
+           "label": "container 2",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "c3",
+           "label": "container 3",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "one shared kernel",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "hw",
+           "label": "hardware",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "c1",
+           "k"
+          ],
+          [
+           "c2",
+           "k"
+          ],
+          [
+           "c3",
+           "k"
+          ],
+          [
+           "k",
+           "hw"
+          ]
+         ],
+         "lit": [
+          "k"
+         ],
+         "kicker": "One kernel bug reaches every container"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a hypervisor splits one machine into virtual machines",
+         "2. each VM boots its own operating system kernel",
+         "3. containers share the host kernel, fenced by namespaces",
+         "4. cgroups cap each container's CPU and memory",
+         "5. kubernetes: want 5 copies → keep 5 running",
+         "6. serverless: run the function only when a request comes"
+        ],
+        "lit": [
+         3
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Containers are for packaging and density; they are not as strong a security boundary as a virtual machine."
+       }
+      },
+      {
+       "title": "Kubernetes and the cloud",
+       "tag": "step",
+       "say": [
+        "Kubernetes runs containers across many machines from a description of what you want, such as \"5 copies of the web app\". It places them, restarts crashed ones, replaces those on a failed machine and spreads traffic across them.",
+        "Cloud providers (AWS, Azure, Google Cloud) rent VMs, storage and managed databases by the second or hour and run the buildings, power, hardware and networks. Serverless goes further: you upload a function and pay only per request."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "want",
+           "label": "want: 5 copies",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "k8s",
+           "label": "kubernetes",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "n1",
+           "label": "machine 1",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "n2",
+           "label": "machine 2",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "n3",
+           "label": "machine 3 (down)",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "want",
+           "k8s"
+          ],
+          [
+           "k8s",
+           "n1",
+           "3 copies"
+          ],
+          [
+           "k8s",
+           "n2",
+           "2 copies"
+          ],
+          [
+           "k8s",
+           "n3",
+           "moved away"
+          ]
+         ],
+         "lit": [
+          "k8s",
+          "k8s>n1",
+          "k8s>n2"
+         ],
+         "kicker": "Keeping the desired state true"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a hypervisor splits one machine into virtual machines",
+         "2. each VM boots its own operating system kernel",
+         "3. containers share the host kernel, fenced by namespaces",
+         "4. cgroups cap each container's CPU and memory",
+         "5. kubernetes: want 5 copies → keep 5 running",
+         "6. serverless: run the function only when a request comes"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A hypervisor runs several full operating systems on one machine; containers share one kernel and are lighter but less isolated; Kubernetes keeps the containers you asked for running across many machines; cloud providers rent all of it and manage the hardware for you."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a1",
+           "label": "app",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "a2",
+           "label": "app",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "os1",
+           "label": "Linux kernel",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "os2",
+           "label": "Windows kernel",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "hv",
+           "label": "hypervisor",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "hw",
+           "label": "hardware",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "a1",
+           "os1"
+          ],
+          [
+           "a2",
+           "os2"
+          ],
+          [
+           "os1",
+           "hv"
+          ],
+          [
+           "os2",
+           "hv"
+          ],
+          [
+           "hv",
+           "hw"
+          ]
+         ],
+         "lit": [
+          "hw",
+          "hv",
+          "os1",
+          "os2",
+          "a1",
+          "a2"
+         ],
+         "kicker": "Layers of sharing"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a hypervisor splits one machine into virtual machines",
+         "2. each VM boots its own operating system kernel",
+         "3. containers share the host kernel, fenced by namespaces",
+         "4. cgroups cap each container's CPU and memory",
+         "5. kubernetes: want 5 copies → keep 5 running",
+         "6. serverless: run the function only when a request comes"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "w1",
+     "title": "How the internet works",
+     "minutes": 11,
+     "teaches": [
+      "bandwidth-and-latency",
+      "ip-address",
+      "packet-switching",
+      "router-and-switch",
+      "tcp-and-udp"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Sending a photo across the world",
+       "tag": "setup",
+       "say": [
+        "Your laptop in London sends a photo to a server in Sydney. Every device on the internet has an IP address: an IPv4 address is 32 bits written as four numbers from 0 to 255, like 198.51.100.7 (IPv6 addresses are longer).",
+        "A port number (0 to 65,535) picks which program on that machine gets the data, like a flat number on a street address: 443 is the usual one for secure websites."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "home",
+           "label": "home router",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "isp",
+           "label": "ISP router",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "backbone",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "r3",
+           "label": "backbone",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "srv",
+           "label": "server",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "home"
+          ],
+          [
+           "home",
+           "isp"
+          ],
+          [
+           "isp",
+           "r2"
+          ],
+          [
+           "isp",
+           "r3"
+          ],
+          [
+           "r2",
+           "srv"
+          ],
+          [
+           "r3",
+           "srv"
+          ]
+         ],
+         "lit": [
+          "you",
+          "srv"
+         ],
+         "kicker": "Two addresses, many networks between"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. split the data into packets (about 1,500 bytes each)",
+         "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443",
+         "3. each router reads the address and picks the next hop",
+         "4. TCP: number, acknowledge and resend lost packets",
+         "5. UDP: just send; late data is skipped",
+         "6. put the pieces back in order at the far end"
+        ],
+        "lit": [
+         2
+        ]
+       }
+      },
+      {
+       "title": "Packets, hop by hop",
+       "tag": "idea",
+       "say": [
+        "The photo is cut into packets of up to about 1,500 bytes, each carrying the source and destination addresses. This is packet switching: no wire is reserved for you; packets share every link with everyone else's.",
+        "Each router reads a packet's destination and forwards it one hop closer using its routing table. A switch, by contrast, only moves packets between devices on the same local network. Packets may take different routes and arrive out of order."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "home",
+           "label": "home router",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "isp",
+           "label": "ISP router",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "backbone",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "r3",
+           "label": "backbone",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "srv",
+           "label": "server",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "home"
+          ],
+          [
+           "home",
+           "isp"
+          ],
+          [
+           "isp",
+           "r2"
+          ],
+          [
+           "isp",
+           "r3"
+          ],
+          [
+           "r2",
+           "srv"
+          ],
+          [
+           "r3",
+           "srv"
+          ]
+         ],
+         "lit": [
+          "you>home",
+          "home>isp",
+          "isp>r2",
+          "r2>srv"
+         ],
+         "kicker": "Each router chooses the next hop"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. split the data into packets (about 1,500 bytes each)",
+         "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443",
+         "3. each router reads the address and picks the next hop",
+         "4. TCP: number, acknowledge and resend lost packets",
+         "5. UDP: just send; late data is skipped",
+         "6. put the pieces back in order at the far end"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "TCP and UDP",
+       "tag": "step",
+       "say": [
+        "IP itself is best effort: packets can be lost, duplicated or reordered. TCP builds a reliable stream on top: it numbers the bytes, the receiver acknowledges them, lost ones are resent, and the sender slows down when the network is congested. The web, email and file downloads use TCP.",
+        "UDP just sends each packet and hopes. Video calls, online games and DNS use it, because a late packet is useless and waiting for a resend would cause a freeze."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "pkt 1 ✓",
+          "pkt 2 ✓",
+          "pkt 3 lost",
+          "pkt 4 ✓",
+          "pkt 3 resent"
+         ],
+         "lit": [
+          2,
+          4
+         ],
+         "kicker": "TCP: the gap is noticed and refilled"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. split the data into packets (about 1,500 bytes each)",
+         "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443",
+         "3. each router reads the address and picks the next hop",
+         "4. TCP: number, acknowledge and resend lost packets",
+         "5. UDP: just send; late data is skipped",
+         "6. put the pieces back in order at the far end"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Bandwidth is not latency",
+       "tag": "catch",
+       "say": [
+        "Bandwidth is how much data per second a link carries, the width of the pipe. Latency is how long one bit takes to arrive, the length of the pipe.",
+        "Light in glass fibre travels about 200,000 km per second, so London to Sydney (about 17,000 km in a straight line, longer by cable) takes at least about 85 ms one way, however fast your plan is."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "light, straight line (ms)",
+           "value": 85
+          },
+          {
+           "label": "typical real round trip (ms)",
+           "value": 250
+          }
+         ],
+         "lit": [
+          "light, straight line (ms)"
+         ],
+         "kicker": "Bandwidth is not latency"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. split the data into packets (about 1,500 bytes each)",
+         "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443",
+         "3. each router reads the address and picks the next hop",
+         "4. TCP: number, acknowledge and resend lost packets",
+         "5. UDP: just send; late data is skipped",
+         "6. put the pieces back in order at the far end"
+        ],
+        "lit": [
+         3
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A faster connection makes big downloads quicker, but cannot make the first byte arrive sooner than the speed of light allows."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Data travels as packets stamped with IP addresses and ports; routers forward each one a hop closer and switches move them within a local network; TCP adds reliable, ordered delivery while UDP trades that for speed; bandwidth is how much, latency is how long."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "you",
+           "label": "your laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "home",
+           "label": "home router",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "isp",
+           "label": "ISP router",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "backbone",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "r3",
+           "label": "backbone",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "srv",
+           "label": "server",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "you",
+           "home"
+          ],
+          [
+           "home",
+           "isp"
+          ],
+          [
+           "isp",
+           "r2"
+          ],
+          [
+           "isp",
+           "r3"
+          ],
+          [
+           "r2",
+           "srv"
+          ],
+          [
+           "r3",
+           "srv"
+          ]
+         ],
+         "lit": [
+          "you",
+          "home",
+          "isp",
+          "r2",
+          "srv"
+         ],
+         "kicker": "Packets, addresses, routes"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. split the data into packets (about 1,500 bytes each)",
+         "2. stamp each: from 203.0.113.5:51000 to 198.51.100.7:443",
+         "3. each router reads the address and picks the next hop",
+         "4. TCP: number, acknowledge and resend lost packets",
+         "5. UDP: just send; late data is skipped",
+         "6. put the pieces back in order at the far end"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "w4",
+     "title": "The web: browsers, HTML, CSS and JavaScript",
+     "minutes": 11,
+     "teaches": [
+      "api",
+      "cookie",
+      "dom",
+      "front-end-and-back-end",
+      "javascript",
+      "rest-and-json"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "From URL to page",
+       "tag": "setup",
+       "say": [
+        "You type shop.example and press Enter. The browser asks DNS for the server's IP address, opens a secure connection, and sends an HTTP request: GET /.",
+        "The server answers with HTML. While reading it, the browser finds the CSS (styling) and JavaScript (code) it mentions and fetches those too, then works out where everything goes (layout) and draws it (paint)."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "url",
+           "label": "you type URL",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "dns",
+           "label": "DNS lookup",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "tls",
+           "label": "connect + TLS",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "get",
+           "label": "GET /",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "html",
+           "label": "HTML arrives",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "draw",
+           "label": "layout + paint",
+           "col": 0,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "url",
+           "dns"
+          ],
+          [
+           "dns",
+           "tls"
+          ],
+          [
+           "tls",
+           "get"
+          ],
+          [
+           "get",
+           "html"
+          ],
+          [
+           "html",
+           "draw"
+          ]
+         ],
+         "lit": [
+          "url>dns",
+          "dns>tls",
+          "tls>get"
+         ],
+         "kicker": "Typing a URL, step by step"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. DNS: name → IP address",
+         "2. connect (TCP + TLS), send GET /",
+         "3. parse the HTML into the DOM tree",
+         "4. fetch CSS and JavaScript; lay out; paint",
+         "5. JS: fetch('/api/cart') → JSON → change the DOM",
+         "6. every request to the site carries its cookies"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "The DOM",
+       "tag": "idea",
+       "say": [
+        "The browser turns the HTML text into a tree of objects called the DOM (Document Object Model): html contains head and body, body contains a heading and a list, and so on.",
+        "What you see on screen is drawn from this tree, not from the original text."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          "html",
+          "head",
+          "body",
+          "title",
+          null,
+          "h1",
+          "ul"
+         ],
+         "lit": [
+          0,
+          2,
+          5,
+          6
+         ],
+         "kicker": "The DOM tree"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. DNS: name → IP address",
+         "2. connect (TCP + TLS), send GET /",
+         "3. parse the HTML into the DOM tree",
+         "4. fetch CSS and JavaScript; lay out; paint",
+         "5. JS: fetch('/api/cart') → JSON → change the DOM",
+         "6. every request to the site carries its cookies"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "JavaScript changes the tree",
+       "tag": "step",
+       "say": [
+        "JavaScript can find a node and change it: document.querySelector('ul').append(item) adds an item to the list. The browser notices and redraws only what is affected.",
+        "Scripts also listen for events, such as a click on a button, and run code in response. That is how a page becomes an app."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          "html",
+          "head",
+          "body",
+          "title",
+          null,
+          "h1",
+          "ul",
+          null,
+          null,
+          null,
+          null,
+          null,
+          null,
+          "li",
+          "li"
+         ],
+         "lit": [
+          6,
+          13,
+          14
+         ],
+         "kicker": "A script added items to the list"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. DNS: name → IP address",
+         "2. connect (TCP + TLS), send GET /",
+         "3. parse the HTML into the DOM tree",
+         "4. fetch CSS and JavaScript; lay out; paint",
+         "5. JS: fetch('/api/cart') → JSON → change the DOM",
+         "6. every request to the site carries its cookies"
+        ],
+        "lit": [
+         3,
+         5
+        ]
+       }
+      },
+      {
+       "title": "APIs: front end meets back end",
+       "tag": "step",
+       "say": [
+        "The front end is the code running in your browser; the back end runs on the server, next to the database. An API is the agreed set of requests the back end answers.",
+        "The page calls fetch('/api/cart'); the server replies with JSON, plain text data like {\"items\": 2, \"total\": 18.5}. In a REST style, each URL names a thing and the HTTP method says what to do: GET reads, POST creates, DELETE removes."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "page",
+           "label": "front end (browser)",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "api",
+           "label": "back end API",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "db",
+           "label": "database",
+           "col": 4,
+           "row": 1,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "page",
+           "api",
+           "GET /api/cart"
+          ],
+          [
+           "api",
+           "db"
+          ],
+          [
+           "api",
+           "page",
+           "JSON"
+          ]
+         ],
+         "lit": [
+          "page>api",
+          "api>page"
+         ],
+         "kicker": "JSON over HTTP"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. DNS: name → IP address",
+         "2. connect (TCP + TLS), send GET /",
+         "3. parse the HTML into the DOM tree",
+         "4. fetch CSS and JavaScript; lay out; paint",
+         "5. JS: fetch('/api/cart') → JSON → change the DOM",
+         "6. every request to the site carries its cookies"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "The server forgets you",
+       "tag": "catch",
+       "say": [
+        "HTTP is stateless: each request stands alone, and the server does not remember the previous one. To know you are still logged in, the server sets a cookie, a small value the browser then sends with every request to that site.",
+        "Whoever holds that cookie is \"you\" to the server, so sites mark login cookies Secure (HTTPS only) and HttpOnly (hidden from page scripts)."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "br",
+           "label": "browser",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "srv",
+           "label": "server",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "jar",
+           "label": "cookie: session=…",
+           "col": 2,
+           "row": 3,
+           "kind": "store"
+          }
+         ],
+         "edges": [
+          [
+           "srv",
+           "br",
+           "Set-Cookie"
+          ],
+          [
+           "br",
+           "srv",
+           "Cookie: session"
+          ],
+          [
+           "br",
+           "jar"
+          ]
+         ],
+         "lit": [
+          "jar",
+          "br>srv"
+         ],
+         "kicker": "A cookie rides on every request"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. DNS: name → IP address",
+         "2. connect (TCP + TLS), send GET /",
+         "3. parse the HTML into the DOM tree",
+         "4. fetch CSS and JavaScript; lay out; paint",
+         "5. JS: fetch('/api/cart') → JSON → change the DOM",
+         "6. every request to the site carries its cookies"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A stolen session cookie works like a stolen login, which is why cookies are guarded so carefully."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A URL leads to DNS, a secure connection and an HTTP request; the HTML becomes the DOM tree, which is laid out and painted; JavaScript changes the DOM and calls back-end APIs that answer in JSON; cookies carry who you are because HTTP itself remembers nothing."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          "html",
+          "head",
+          "body",
+          "title",
+          null,
+          "h1",
+          "ul"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          5,
+          6
+         ],
+         "kicker": "Text in, tree built, pixels out"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. DNS: name → IP address",
+         "2. connect (TCP + TLS), send GET /",
+         "3. parse the HTML into the DOM tree",
+         "4. fetch CSS and JavaScript; lay out; paint",
+         "5. JS: fetch('/api/cart') → JSON → change the DOM",
+         "6. every request to the site carries its cookies"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

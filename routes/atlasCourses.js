@@ -4,9 +4,11 @@
 // GET  /api/atlas/courses/:course                  the outline (sections → lessons with steps count, minutes, your state)
 // GET  /api/atlas/courses/:course/:lesson          the lesson's steps, the lessons either side, your place
 // POST /api/atlas/courses/:course/:lesson/progress { step } → { progress } (done when the last step is reached)
+// GET  /api/atlas/volume/:lesson/walk              ⭐ D210 P4 { walk: { id, title, minutes, teaches, playground, steps }, teachLinks } | 404
 import { visibleCourses, findCourse, courseOutline, courseLesson, recordStep, libraryGroups } from "../services/learn/atlasCourses.js";
 import { teachLinks } from "../services/atlas/atlasTeachLinks.js";
 import { resolveTerms } from "../services/atlas/atlasStore.js";
+import { volumeWalk } from "../services/learn/volumeWalks.js";   // ⭐ D210 P4: Volume I's written walk-throughs
 
 const drafts = (req) => ({ drafts: !!req.user?.isAdmin });
 // ⭐ 47s coverage: where each "teaches" word lives in the Atlas (a pattern page, a published term, or null = no link) — the page
@@ -14,6 +16,15 @@ const drafts = (req) => ({ drafts: !!req.user?.isAdmin });
 const linksFor = (db, words) => teachLinks(words, (ws) => resolveTerms(db, ws));
 
 export default function atlasCourseRoutes(app, db, requireAuth) {
+  // ⭐ D210 P4 (47t): a Volume I lesson's drawn walk-through (written content; public like the courses) — 404 = not written yet
+  app.get("/api/atlas/volume/:lesson/walk", (req, res) => {
+    try {
+      const walk = volumeWalk(String(req.params.lesson || "").slice(0, 40));
+      if (!walk) return res.status(404).json({ error: "no_walk", message: "This lesson's walk-through isn't written yet." });
+      res.json({ walk, teachLinks: linksFor(db, walk.teaches) });
+    } catch { res.status(500).json({ error: "read_failed", message: "The walk-through could not be read." }); }
+  });
+
   app.get("/api/atlas/courses", (req, res) => {
     try {
       const courses = visibleCourses(drafts(req)).map(e => {

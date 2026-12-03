@@ -7,6 +7,9 @@
 // Opens, each a LESSON), the lesson as ordered steps (its curated Read / Watch material, numbered, each ticked when opened), the
 // worked example (its build), and onward (practise it · the Gazetteer · the next lesson), then Go deeper (the optional links).
 // Real data: lesson o3 of "From silicon to software" (content/learn/silicon-to-software.json, d117-data.json).
+// ⭐ 47t (owner 12-02: "use the drop down menu for the lesson navigation since there are so many" · "courses should be part of
+// the top bar"): the outline column is gone — the same outline is the lesson DROP-DOWN in the head (drawn open, beside ← / →),
+// and the bar reads Your map · Courses · Library · Gazetteer with Courses lit (the lesson lives in its course).
 // Run: node scripts/sketches47l/volumeLesson.mjs docs/sketches/final/project/AtlasVolumeLesson.dc.html
 import fs from "node:fs";
 import { head, foot, mono, MONO, SERIF, btn, plChip, dotted, REG } from "./common.mjs";
@@ -25,7 +28,7 @@ const REGIONS = [["I", "Foundations", 11, 11], ["II", "The physical machine", 6,
     "Distributed systems", "System design: how big apps are built"]],
   ["V", "Security and money", 0, 11], ["VI", "Languages and media", 0, 5], ["VII", "Computing in the physical world", 0, 23], ["VIII", "Intelligence", 0, 15]];
 const CUR = 2;
-const outline = `<aside aria-label="The course" style="flex: 0 0 270px; min-width: 0; display: flex; flex-direction: column; gap: 12px">
+const outline = `<div aria-label="The course" data-lesson-jump-panel="" style="position: absolute; top: calc(100% + 10px); right: 0; z-index: 2; width: 310px; display: flex; flex-direction: column; gap: 12px; padding: 12px; background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 18px; box-shadow: 6px 6px 0 #1B1B1B">
 <div style="background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 16px; overflow: hidden">
 <div style="padding: 10px 14px; border-bottom: 1.5px solid #1B1B1B; background: #FBF8F4; display: flex; justify-content: space-between; align-items: baseline; gap: 8px"><span style="${SERIF}; font-size: 21px">From silicon to software</span>${mono("108 LESSONS", "#55504C", 9.5)}</div>
 <ol style="list-style: none; margin: 0; padding: 4px 0">${REGIONS.map(([n, t, d, all, lessons]) => {
@@ -35,14 +38,14 @@ const outline = `<aside aria-label="The course" style="flex: 0 0 270px; min-widt
     return `<li>${row}${sub}</li>`;
   }).join("")}</ol></div>
 <p style="margin: 0; font-size: 12.5px; color: #55504C; line-height: 1.45">A lesson is done when you’ve opened its steps and saved its build; one square per lesson.</p>
-</aside>`;
+</div>`;
 
 // ── the head: Volume › region › lesson k of n ──
 const lessonHead = `<header style="display: flex; flex-wrap: wrap; gap: 12px 20px; align-items: flex-end; padding-bottom: 14px; border-bottom: 1.5px solid #1B1B1B">
 <div style="flex: 1 1 420px; min-width: 0; display: flex; flex-direction: column; gap: 8px">${mono("VOLUME I · IV SYSTEMS, NETWORKS AND RADIO · LESSON 3 OF 18", INK)}
 <h1 style="margin: 0; ${SERIF}; font-weight: 400; font-size: 52px; line-height: .98">Concurrency: threads, locks and async</h1>
 <div style="display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 13.5px; color: #3F3A36">${plChip("IV")}<span>teaches ${dotted("race condition")}, ${dotted("mutex and lock")}, ${dotted("deadlock")}, ${dotted("async and await")}</span><span style="color: #6F6964">·</span><span>2 steps · a build</span></div></div>
-<div style="display: flex; gap: 8px">${btn("← Lesson 2")}${btn("Lesson 4 →")}</div></header>`;
+<div style="position: relative; display: flex; flex-wrap: wrap; gap: 8px; align-items: center">${btn("IV · lesson 3 of 18 ▴", { ink: true })}${btn("← Lesson 2")}${btn("Lesson 4 →")}${outline}</div></header>`;
 
 // ── what you'll learn + where it sits ──
 const learn = `<section aria-label="What you'll learn" style="background: #FFFFFF; border: 1.5px solid #1B1B1B; border-radius: 18px; box-shadow: 5px 5px 0 ${INK}; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px">
@@ -94,10 +97,9 @@ const deeper = `<section aria-label="Go deeper" style="display: flex; flex-direc
 <li><a href="#top" style="display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; padding: 8px 0; border-bottom: 1px solid #E0D6CF; text-decoration: none; color: #1B1B1B">${mono("READ", INK, 9.5)}<span style="font-size: 15px; font-weight: 700">The Little Book of Semaphores</span><span style="font-size: 13px; color: #55504C">Allen Downey · free</span><span aria-hidden="true" style="margin-left: auto">↗</span></a></li>
 </ul></section>`;
 
-const views = [["Volume I", "Home.dc.html"], ["Courses", "AtlasCourse.dc.html"], ["Gazetteer", "GazetteerIndex.dc.html"], ["Library", "Library.dc.html"]];
-const body = `<div style="max-width: 1180px; margin: 0 auto; padding: 22px 24px 0; box-sizing: border-box"><p style="margin: 0; font-size: 13px; color: #55504C">${mono("47T · D210 P1 · A VOLUME I LESSON · PROPOSAL · REAL DATA (LESSON o3)", "#55504C")} A map lesson opens a lesson, not a Gazetteer entry: the same frame as a course lesson — the volume’s regions on the left, the region’s lessons either side — and the lesson’s own material in order, its build, and where it leads.</p></div>
+const views = [["Your map", "Home.dc.html"], ["Courses", "AtlasCourse.dc.html"], ["Library", "Library.dc.html"], ["Gazetteer", "GazetteerIndex.dc.html"]];
+const body = `<div style="max-width: 1180px; margin: 0 auto; padding: 22px 24px 0; box-sizing: border-box"><p style="margin: 0; font-size: 13px; color: #55504C">${mono("47T · D210 P1 · A VOLUME I LESSON · PROPOSAL · REAL DATA (LESSON o3)", "#55504C")} A map lesson opens a lesson in its course (/atlas/courses/silicon-to-software/o3), not a Gazetteer entry. The lesson drop-down (drawn open) holds the volume’s eight regions, the current one open with its lessons; ← / → step through the region. Below: the lesson’s own material in order, its build, and where it leads.</p></div>
 <div style="max-width: 1180px; margin: 0 auto; padding: 18px 24px 64px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 26px; align-items: flex-start">
-${outline}
 <div style="flex: 1 1 640px; min-width: 0; display: flex; flex-direction: column; gap: 20px">
 ${lessonHead}
 ${learn}
@@ -108,5 +110,5 @@ ${onward}
 ${deeper}
 </div></div>`;
 
-fs.writeFileSync(OUT, `${head("A Volume I lesson · Atlas")}\n${areaPage({ dockCurrent: "Atlas", label: "Atlas", views, current: 0, search: "A lesson, a word…" })}${body}\n${foot(H)}`);
+fs.writeFileSync(OUT, `${head("A Volume I lesson · Atlas")}\n${areaPage({ dockCurrent: "Atlas", label: "Atlas", views, current: 1, search: "A lesson, a word…" })}${body}\n${foot(H)}`);
 console.log("wrote", OUT, fs.statSync(OUT).size);

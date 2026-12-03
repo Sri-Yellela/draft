@@ -1,0 +1,166 @@
+{
+  "id": "volume-region-8-a4",
+  "title": "Intelligence",
+  "region": "VIII",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "region-8",
+      "title": "Intelligence",
+      "line": "The maths and methods that let computers learn from data: linear algebra, calculus, probability, and the models built on them.",
+      "lessons": [
+        {
+          "id": "ml3",
+          "title": "Reinforcement learning",
+          "minutes": 10,
+          "teaches": ["reinforcement-learning"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "An agent acts and the world answers",
+              "tag": "setup",
+              "say": [
+                "In reinforcement learning an agent (the learner) is in a state of an environment (the world), picks an action, and gets back a new state and a reward, a number saying how good that was.",
+                "Nobody gives it the right answers; its policy, the rule for choosing an action in each state, improves by trial and error."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    { "id": "agent", "label": "agent (policy)", "col": 0, "row": 1 },
+                    { "id": "act", "label": "action", "col": 2, "row": 0 },
+                    { "id": "env", "label": "environment", "col": 4, "row": 1 },
+                    { "id": "rew", "label": "reward + new state", "col": 2, "row": 2 }
+                  ],
+                  "edges": [["agent", "act"], ["act", "env"], ["env", "rew"], ["rew", "agent"]],
+                  "lit": ["agent", "act", "env", "rew"],
+                  "kicker": "The loop: act, observe, learn"
+                }
+              },
+              "code": {
+                "lines": [
+                  "1. observe state s",
+                  "2. pick action a: usually the best known, sometimes a random one",
+                  "3. receive reward r and the next state s′",
+                  "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))",
+                  "5. repeat for many episodes"
+                ],
+                "lit": [1, 2, 3]
+              }
+            },
+            {
+              "title": "Aim for total reward, not the next one",
+              "tag": "step",
+              "say": [
+                "In a maze where the goal pays +10 and each move costs −1, the agent should value a move by all the reward that follows it, not just the next point.",
+                "Shorter paths win: the drawn path reaches the goal in 5 moves for a total of +5, while a 9-move wander totals only +1."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": ["S..#", ".#..", "...G"], "lit": [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3]], "kicker": "S start, G goal (+10), # wall; each move −1" } },
+              "code": {
+                "lines": [
+                  "1. observe state s",
+                  "2. pick action a: usually the best known, sometimes a random one",
+                  "3. receive reward r and the next state s′",
+                  "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))",
+                  "5. repeat for many episodes"
+                ],
+                "lit": [3]
+              }
+            },
+            {
+              "title": "Learn a value for each move",
+              "tag": "idea",
+              "say": [
+                "Q-learning keeps a score Q for each state-and-action pair, an estimate of the total reward still to come after taking that action there.",
+                "After each move it nudges the score towards what just happened, the reward plus the best score from the next state, so good news slowly flows backwards from the goal to the start."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["5", "6", "7", "8", "9", "G"], "lit": [4, 5], "kicker": "Learned values along the path, rising towards the goal" } },
+              "code": {
+                "lines": [
+                  "1. observe state s",
+                  "2. pick action a: usually the best known, sometimes a random one",
+                  "3. receive reward r and the next state s′",
+                  "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))",
+                  "5. repeat for many episodes"
+                ],
+                "lit": [4, 5]
+              }
+            },
+            {
+              "title": "Explore or exploit",
+              "tag": "catch",
+              "say": [
+                "Two slot machines: A paid out on its first try, B didn't, so A looks better, yet B might pay more on average. Always taking the best-looking option (exploiting) can lock in a bad early guess.",
+                "A common fix, epsilon-greedy, picks the best-known action most of the time and a random one, say 10 % of the time (exploring), so every option keeps getting tested."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "A: looks", "value": 1 }, { "label": "A: really", "value": 0.4 }, { "label": "B: looks", "value": 0 }, { "label": "B: really", "value": 0.6 }], "lit": ["B: really"], "kicker": "Average payout: first impression vs truth (illustrative)" } },
+              "code": {
+                "lines": [
+                  "1. observe state s",
+                  "2. pick action a: usually the best known, sometimes a random one",
+                  "3. receive reward r and the next state s′",
+                  "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))",
+                  "5. repeat for many episodes"
+                ],
+                "lit": [2]
+              },
+              "callout": { "kicker": "THE CATCH", "text": "An agent that never explores can't find out it is wrong; one that always explores never cashes in. It needs both." }
+            },
+            {
+              "title": "AlphaGo: search guided by learned networks",
+              "tag": "step",
+              "say": [
+                "Go has far too many possible games to search them all, so AlphaGo used two neural networks: a policy network, first trained on expert human games and then improved by playing itself, to suggest promising moves, and a value network to estimate who is winning from a position.",
+                "A tree search looked ahead only along the suggested moves and scored positions with the value network instead of playing every line to the end; in March 2016 it beat Lee Sedol 4 games to 1."
+              ],
+              "scene": { "primitive": "tree", "state": { "nodes": ["now", "move A", "move B", "62 %", "55 %", "48 %", null], "lit": [0, 1, 3], "kicker": "Policy picks the branches, value scores the leaves" } },
+              "code": {
+                "lines": [
+                  "1. observe state s",
+                  "2. pick action a: usually the best known, sometimes a random one",
+                  "3. receive reward r and the next state s′",
+                  "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))",
+                  "5. repeat for many episodes"
+                ],
+                "lit": [2, 5]
+              }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "An agent learns a policy from rewards by trial and error, values moves by the total reward that follows, balances exploring with exploiting, and, as in AlphaGo, can pair search with learned networks.",
+                "The same reward idea is a key step in training chatbots, where a reward model learned from human preferences scores the answers."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    { "id": "agent", "label": "agent (policy)", "col": 0, "row": 1 },
+                    { "id": "act", "label": "action", "col": 2, "row": 0 },
+                    { "id": "env", "label": "environment", "col": 4, "row": 1 },
+                    { "id": "rew", "label": "reward + new state", "col": 2, "row": 2 }
+                  ],
+                  "edges": [["agent", "act"], ["act", "env"], ["env", "rew"], ["rew", "agent"]],
+                  "lit": ["agent>act", "act>env", "env>rew", "rew>agent"],
+                  "kicker": "Trial, reward, improve"
+                }
+              },
+              "code": {
+                "lines": [
+                  "1. observe state s",
+                  "2. pick action a: usually the best known, sometimes a random one",
+                  "3. receive reward r and the next state s′",
+                  "4. Q(s, a) = Q(s, a) + rate · (r + best Q(s′) − Q(s, a))",
+                  "5. repeat for many episodes"
+                ],
+                "lit": [1, 2, 3, 4, 5]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1164 @@
+{
+ "id": "volume-region-7-c3",
+ "title": "Computing in the physical world",
+ "region": "VII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-7",
+   "title": "Computing in the physical world",
+   "line": "Small computers that sense and move real things, and how they are kept safe and secure.",
+   "lessons": [
+    {
+     "id": "med2",
+     "title": "Medical imaging",
+     "minutes": 11,
+     "teaches": [
+      "ct-scan",
+      "dicom",
+      "mri"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Seeing inside without cutting",
+       "tag": "setup",
+       "say": [
+        "No scanner photographs the inside of the body directly. Each one measures something indirect, such as how much X-ray light got through, which radio frequencies came back, or how long an echo took, and a computer rebuilds a picture from it.",
+        "That rebuilding step, called reconstruction, is mostly arithmetic you have already met: sums, averages and waves."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ct",
+           "label": "CT: X-rays",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "mri",
+           "label": "MRI: magnet + radio",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "us",
+           "label": "ultrasound: echoes",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "raw",
+           "label": "raw measurements",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "rec",
+           "label": "reconstruction",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "img",
+           "label": "image",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "dcm",
+           "label": "DICOM file",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ct",
+           "raw",
+           "projections"
+          ],
+          [
+           "mri",
+           "raw",
+           "frequencies"
+          ],
+          [
+           "us",
+           "raw",
+           "echo times"
+          ],
+          [
+           "raw",
+           "rec"
+          ],
+          [
+           "rec",
+           "img"
+          ],
+          [
+           "img",
+           "dcm",
+           "save"
+          ]
+         ],
+         "lit": [
+          "raw",
+          "rec",
+          "img",
+          "raw>rec",
+          "rec>img"
+         ],
+         "kicker": "Indirect measurements, rebuilt into a picture"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. CT: an X-ray tube and detectors spin around the body",
+         "2. each angle gives a projection: total absorption along each line",
+         "3. filtered back-projection: sharpen each projection, smear it back, add up",
+         "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings",
+         "5. magnetic gradients make each position ring at its own frequency",
+         "6. an inverse Fourier transform turns the frequencies into an image",
+         "7. ultrasound: depth = speed of sound × echo time ÷ 2",
+         "8. save as DICOM: pixels plus patient, scanner and geometry tags"
+        ],
+        "lit": [
+         1,
+         4,
+         7
+        ]
+       }
+      },
+      {
+       "title": "CT: a puzzle of sums",
+       "tag": "step",
+       "say": [
+        "A detector can only tell how much X-ray energy was absorbed along a whole line through the body, not where along it. Here each row sum and column sum is one such measurement of a 3 × 3 slice.",
+        "CT takes these line sums from hundreds of angles as the tube spins. Filtered back-projection then spreads each measurement back along its line, after a sharpening filter, and the overlapping values pile up into the slice."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "1",
+           "0",
+           "2",
+           "3"
+          ],
+          [
+           "0",
+           "3",
+           "0",
+           "3"
+          ],
+          [
+           "1",
+           "0",
+           "1",
+           "2"
+          ],
+          [
+           "2",
+           "3",
+           "3",
+           "."
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           3
+          ],
+          [
+           1,
+           3
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           3,
+           0
+          ],
+          [
+           3,
+           1
+          ],
+          [
+           3,
+           2
+          ]
+         ],
+         "kicker": "Absorption in a slice; the edges are what detectors measure"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. CT: an X-ray tube and detectors spin around the body",
+         "2. each angle gives a projection: total absorption along each line",
+         "3. filtered back-projection: sharpen each projection, smear it back, add up",
+         "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings",
+         "5. magnetic gradients make each position ring at its own frequency",
+         "6. an inverse Fourier transform turns the frequencies into an image",
+         "7. ultrasound: depth = speed of sound × echo time ÷ 2",
+         "8. save as DICOM: pixels plus patient, scanner and geometry tags"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "MRI: listening for frequencies",
+       "tag": "step",
+       "say": [
+        "A strong magnet lines up the hydrogen nuclei in the body's water, and a radio pulse tips them so they wobble and give off a faint radio signal, about 64 MHz in a 1.5-tesla scanner.",
+        "Extra gradient magnets make the field slightly stronger on one side, so each position wobbles at its own frequency. The scanner records the mixture, and an inverse Fourier transform splits it back into how much signal came from each position."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "63.98 MHz",
+          "63.99",
+          "64.00",
+          "64.01",
+          "64.02"
+         ],
+         "lit": [
+          1,
+          3
+         ],
+         "kicker": "Each frequency is one position across the body"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. CT: an X-ray tube and detectors spin around the body",
+         "2. each angle gives a projection: total absorption along each line",
+         "3. filtered back-projection: sharpen each projection, smear it back, add up",
+         "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings",
+         "5. magnetic gradients make each position ring at its own frequency",
+         "6. an inverse Fourier transform turns the frequencies into an image",
+         "7. ultrasound: depth = speed of sound × echo time ÷ 2",
+         "8. save as DICOM: pixels plus patient, scanner and geometry tags"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Ultrasound and the DICOM file",
+       "tag": "step",
+       "say": [
+        "An ultrasound probe sends a click of sound and times its echoes. Sound moves about 1540 metres per second in soft tissue, so an echo after 65 microseconds came from about 5 cm deep (the sound went there and back).",
+        "Every scan is saved as DICOM, a standard file and network format holding the pixels plus tags such as patient ID, scanner settings, slice thickness and position, so any hospital's viewer can show it at the right scale."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ct",
+           "label": "CT: X-rays",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "mri",
+           "label": "MRI: magnet + radio",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "us",
+           "label": "ultrasound: echoes",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "raw",
+           "label": "raw measurements",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "rec",
+           "label": "reconstruction",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "img",
+           "label": "image",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "dcm",
+           "label": "DICOM file",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ct",
+           "raw",
+           "projections"
+          ],
+          [
+           "mri",
+           "raw",
+           "frequencies"
+          ],
+          [
+           "us",
+           "raw",
+           "echo times"
+          ],
+          [
+           "raw",
+           "rec"
+          ],
+          [
+           "rec",
+           "img"
+          ],
+          [
+           "img",
+           "dcm",
+           "save"
+          ]
+         ],
+         "lit": [
+          "us",
+          "img",
+          "dcm",
+          "us>raw",
+          "img>dcm"
+         ],
+         "kicker": "Echo time gives depth; DICOM keeps the context"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. CT: an X-ray tube and detectors spin around the body",
+         "2. each angle gives a projection: total absorption along each line",
+         "3. filtered back-projection: sharpen each projection, smear it back, add up",
+         "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings",
+         "5. magnetic gradients make each position ring at its own frequency",
+         "6. an inverse Fourier transform turns the frequencies into an image",
+         "7. ultrasound: depth = speed of sound × echo time ÷ 2",
+         "8. save as DICOM: pixels plus patient, scanner and geometry tags"
+        ],
+        "lit": [
+         7,
+         8
+        ]
+       }
+      },
+      {
+       "title": "Every method has a cost",
+       "tag": "catch",
+       "say": [
+        "CT uses ionising radiation: one scan of the abdomen can give a dose comparable to a few years of natural background radiation, so it is used only when the answer is worth it.",
+        "MRI uses no radiation, but its magnet pulls on metal, so loose objects become projectiles and some implants rule it out, and scans take far longer. Ultrasound is safe and cheap but cannot see through bone or air."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ct",
+           "label": "CT: X-rays",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "mri",
+           "label": "MRI: magnet + radio",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "us",
+           "label": "ultrasound: echoes",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "raw",
+           "label": "raw measurements",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "rec",
+           "label": "reconstruction",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "img",
+           "label": "image",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "dcm",
+           "label": "DICOM file",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ct",
+           "raw",
+           "projections"
+          ],
+          [
+           "mri",
+           "raw",
+           "frequencies"
+          ],
+          [
+           "us",
+           "raw",
+           "echo times"
+          ],
+          [
+           "raw",
+           "rec"
+          ],
+          [
+           "rec",
+           "img"
+          ],
+          [
+           "img",
+           "dcm",
+           "save"
+          ]
+         ],
+         "lit": [
+          "ct",
+          "mri",
+          "us"
+         ],
+         "kicker": "Radiation, magnetism, limited reach"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. CT: an X-ray tube and detectors spin around the body",
+         "2. each angle gives a projection: total absorption along each line",
+         "3. filtered back-projection: sharpen each projection, smear it back, add up",
+         "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings",
+         "5. magnetic gradients make each position ring at its own frequency",
+         "6. an inverse Fourier transform turns the frequencies into an image",
+         "7. ultrasound: depth = speed of sound × echo time ÷ 2",
+         "8. save as DICOM: pixels plus patient, scanner and geometry tags"
+        ],
+        "lit": [
+         1,
+         4,
+         7
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Reconstruction is only as good as the measurements: patient movement during a scan smears the result."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "CT rebuilds slices from line sums taken at many angles, MRI turns position into frequency and reverses it with a Fourier transform, ultrasound turns echo time into depth, and DICOM stores the result with its context."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ct",
+           "label": "CT: X-rays",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "mri",
+           "label": "MRI: magnet + radio",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "us",
+           "label": "ultrasound: echoes",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "raw",
+           "label": "raw measurements",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "rec",
+           "label": "reconstruction",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "img",
+           "label": "image",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "dcm",
+           "label": "DICOM file",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ct",
+           "raw",
+           "projections"
+          ],
+          [
+           "mri",
+           "raw",
+           "frequencies"
+          ],
+          [
+           "us",
+           "raw",
+           "echo times"
+          ],
+          [
+           "raw",
+           "rec"
+          ],
+          [
+           "rec",
+           "img"
+          ],
+          [
+           "img",
+           "dcm",
+           "save"
+          ]
+         ],
+         "lit": [
+          "ct>raw",
+          "mri>raw",
+          "us>raw",
+          "rec>img",
+          "img>dcm"
+         ],
+         "kicker": "Three physics, one reconstruction idea"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. CT: an X-ray tube and detectors spin around the body",
+         "2. each angle gives a projection: total absorption along each line",
+         "3. filtered back-projection: sharpen each projection, smear it back, add up",
+         "4. MRI: a strong magnet lines up hydrogen; a radio pulse tips it; it rings",
+         "5. magnetic gradients make each position ring at its own frequency",
+         "6. an inverse Fourier transform turns the frequencies into an image",
+         "7. ultrasound: depth = speed of sound × echo time ÷ 2",
+         "8. save as DICOM: pixels plus patient, scanner and geometry tags"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7,
+         8
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "med3",
+     "title": "Biosignals, wearables and health data",
+     "minutes": 10,
+     "teaches": [
+      "ecg",
+      "hl7-fhir",
+      "pulse-oximeter"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "The body gives off signals",
+       "tag": "setup",
+       "say": [
+        "Every heartbeat is an electrical wave spreading across the heart muscle, and every pulse changes how much light a fingertip lets through.",
+        "An ECG and a pulse oximeter measure these, a smartwatch does lighter versions of both, and the results must then reach a doctor's records."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "body",
+           "label": "heart and blood",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ecg",
+           "label": "ECG electrodes",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "ox",
+           "label": "pulse oximeter",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "filt",
+           "label": "filters",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "dev",
+           "label": "device app",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ehr",
+           "label": "hospital A records",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "ehr2",
+           "label": "hospital B records",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "body",
+           "ecg",
+           "mV"
+          ],
+          [
+           "body",
+           "ox",
+           "light"
+          ],
+          [
+           "ecg",
+           "filt"
+          ],
+          [
+           "filt",
+           "dev",
+           "heart rate"
+          ],
+          [
+           "ox",
+           "dev",
+           "SpO2"
+          ],
+          [
+           "dev",
+           "ehr",
+           "FHIR"
+          ],
+          [
+           "ehr",
+           "ehr2",
+           "FHIR"
+          ]
+         ],
+         "lit": [
+          "body",
+          "ecg",
+          "ox",
+          "body>ecg",
+          "body>ox"
+         ],
+         "kicker": "Electricity and light, measured at the skin"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. electrodes on the skin pick up the heart's millivolt signal",
+         "2. amplify, then filter out mains hum, muscle noise and breathing drift",
+         "3. find the R peaks; heart rate = 60 ÷ seconds between peaks",
+         "4. oximeter: shine red and infrared light through a fingertip",
+         "5. compare the pulsing part of each; the ratio gives SpO2 from a table",
+         "6. FHIR: send a resource such as an Observation as JSON over HTTP"
+        ],
+        "lit": [
+         1,
+         4
+        ]
+       }
+      },
+      {
+       "title": "ECG: a millivolt in a lot of noise",
+       "tag": "idea",
+       "say": [
+        "An ECG (electrocardiogram) measures voltage differences between electrodes on the skin, about 1 millivolt at the big spike of each beat, called the R peak. The shape (P wave, QRS spike, T wave) shows how the wave travels through the heart.",
+        "That tiny signal sits under mains hum at 50 or 60 Hz, muscle twitches and a slow drift as the patient breathes. Filters remove each, otherwise noise looks like a heart problem; then the time between R peaks gives the heart rate, for example 0.8 s apart is 75 beats per minute."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "P",
+          "Q",
+          "R",
+          "S",
+          "T",
+          "…",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "T"
+         ],
+         "lit": [
+          2,
+          8
+         ],
+         "kicker": "Two beats; R to R is 0.8 s, so 75 beats per minute"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. electrodes on the skin pick up the heart's millivolt signal",
+         "2. amplify, then filter out mains hum, muscle noise and breathing drift",
+         "3. find the R peaks; heart rate = 60 ÷ seconds between peaks",
+         "4. oximeter: shine red and infrared light through a fingertip",
+         "5. compare the pulsing part of each; the ratio gives SpO2 from a table",
+         "6. FHIR: send a resource such as an Observation as JSON over HTTP"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Two colours of light",
+       "tag": "step",
+       "say": [
+        "Haemoglobin carrying oxygen absorbs more infrared light and less red; haemoglobin without oxygen does the opposite. A pulse oximeter shines red (about 660 nm) and infrared (about 940 nm) light through a fingertip and measures what gets through.",
+        "Only arterial blood pulses with each beat, so the device compares the pulsing part of each colour; the ratio, looked up in a calibration table, gives SpO2, the share of haemoglobin carrying oxygen, normally around 95 to 100%."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "red: small pulse",
+          "infrared: big pulse",
+          "ratio → SpO2 98%"
+         ],
+         "lit": [
+          0,
+          1,
+          2
+         ],
+         "kicker": "The ratio of the two pulses gives oxygen saturation"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. electrodes on the skin pick up the heart's millivolt signal",
+         "2. amplify, then filter out mains hum, muscle noise and breathing drift",
+         "3. find the R peaks; heart rate = 60 ÷ seconds between peaks",
+         "4. oximeter: shine red and infrared light through a fingertip",
+         "5. compare the pulsing part of each; the ratio gives SpO2 from a table",
+         "6. FHIR: send a resource such as an Observation as JSON over HTTP"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "When the light lies",
+       "tag": "catch",
+       "say": [
+        "Oximeters have been shown to over-read oxygen levels more often in people with darker skin, because the calibration studies mostly used lighter-skinned volunteers. Cold fingers, movement and nail polish also confuse them.",
+        "Carbon monoxide binds haemoglobin and looks similar to oxygen, so a poisoned patient can read near 100%. Wrist-worn watches use reflected green light, which is fine for pulse but less reliable for oxygen."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "body",
+           "label": "heart and blood",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ecg",
+           "label": "ECG electrodes",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "ox",
+           "label": "pulse oximeter",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "filt",
+           "label": "filters",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "dev",
+           "label": "device app",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ehr",
+           "label": "hospital A records",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "ehr2",
+           "label": "hospital B records",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "body",
+           "ecg",
+           "mV"
+          ],
+          [
+           "body",
+           "ox",
+           "light"
+          ],
+          [
+           "ecg",
+           "filt"
+          ],
+          [
+           "filt",
+           "dev",
+           "heart rate"
+          ],
+          [
+           "ox",
+           "dev",
+           "SpO2"
+          ],
+          [
+           "dev",
+           "ehr",
+           "FHIR"
+          ],
+          [
+           "ehr",
+           "ehr2",
+           "FHIR"
+          ]
+         ],
+         "lit": [
+          "ox",
+          "ox>dev"
+         ],
+         "kicker": "A confident number can be wrong"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. electrodes on the skin pick up the heart's millivolt signal",
+         "2. amplify, then filter out mains hum, muscle noise and breathing drift",
+         "3. find the R peaks; heart rate = 60 ÷ seconds between peaks",
+         "4. oximeter: shine red and infrared light through a fingertip",
+         "5. compare the pulsing part of each; the ratio gives SpO2 from a table",
+         "6. FHIR: send a resource such as an Observation as JSON over HTTP"
+        ],
+        "lit": [
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A clean-looking number from a sensor still needs its limits known before anyone acts on it."
+       }
+      },
+      {
+       "title": "FHIR: records that travel",
+       "tag": "step",
+       "say": [
+        "Hospitals run different record systems that once could barely exchange data. HL7 FHIR (Fast Healthcare Interoperability Resources) defines standard pieces called resources, such as Patient, Observation and Medication, written as JSON or XML.",
+        "Systems exchange them over ordinary web requests, such as GET /Patient/123, and use shared codes so that 'heart rate' means the same everywhere."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "body",
+           "label": "heart and blood",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ecg",
+           "label": "ECG electrodes",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "ox",
+           "label": "pulse oximeter",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "filt",
+           "label": "filters",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "dev",
+           "label": "device app",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ehr",
+           "label": "hospital A records",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "ehr2",
+           "label": "hospital B records",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "body",
+           "ecg",
+           "mV"
+          ],
+          [
+           "body",
+           "ox",
+           "light"
+          ],
+          [
+           "ecg",
+           "filt"
+          ],
+          [
+           "filt",
+           "dev",
+           "heart rate"
+          ],
+          [
+           "ox",
+           "dev",
+           "SpO2"
+          ],
+          [
+           "dev",
+           "ehr",
+           "FHIR"
+          ],
+          [
+           "ehr",
+           "ehr2",
+           "FHIR"
+          ]
+         ],
+         "lit": [
+          "dev",
+          "ehr",
+          "ehr2",
+          "dev>ehr",
+          "ehr>ehr2"
+         ],
+         "kicker": "Standard resources over the web"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. electrodes on the skin pick up the heart's millivolt signal",
+         "2. amplify, then filter out mains hum, muscle noise and breathing drift",
+         "3. find the R peaks; heart rate = 60 ÷ seconds between peaks",
+         "4. oximeter: shine red and infrared light through a fingertip",
+         "5. compare the pulsing part of each; the ratio gives SpO2 from a table",
+         "6. FHIR: send a resource such as an Observation as JSON over HTTP"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "An ECG measures the heart's millivolt wave and needs filtering to be trusted, a pulse oximeter compares red and infrared pulses to estimate oxygen, and FHIR lets the results move between systems."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "body",
+           "label": "heart and blood",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ecg",
+           "label": "ECG electrodes",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "ox",
+           "label": "pulse oximeter",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "filt",
+           "label": "filters",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "dev",
+           "label": "device app",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ehr",
+           "label": "hospital A records",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "ehr2",
+           "label": "hospital B records",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "body",
+           "ecg",
+           "mV"
+          ],
+          [
+           "body",
+           "ox",
+           "light"
+          ],
+          [
+           "ecg",
+           "filt"
+          ],
+          [
+           "filt",
+           "dev",
+           "heart rate"
+          ],
+          [
+           "ox",
+           "dev",
+           "SpO2"
+          ],
+          [
+           "dev",
+           "ehr",
+           "FHIR"
+          ],
+          [
+           "ehr",
+           "ehr2",
+           "FHIR"
+          ]
+         ],
+         "lit": [
+          "filt>dev",
+          "ox>dev",
+          "dev>ehr"
+         ],
+         "kicker": "Measure, clean, share"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. electrodes on the skin pick up the heart's millivolt signal",
+         "2. amplify, then filter out mains hum, muscle noise and breathing drift",
+         "3. find the R peaks; heart rate = 60 ÷ seconds between peaks",
+         "4. oximeter: shine red and infrared light through a fingertip",
+         "5. compare the pulsing part of each; the ratio gives SpO2 from a table",
+         "6. FHIR: send a resource such as an Observation as JSON over HTTP"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

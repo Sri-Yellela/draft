@@ -1,0 +1,726 @@
+{
+ "id": "volume-region-4-b1",
+ "title": "Systems, networks and radio",
+ "region": "IV",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-4",
+   "title": "Systems, networks and radio",
+   "line": "How one machine runs many programs, how machines talk by wire, light and radio, and how data is stored and queried.",
+   "lessons": [
+    {
+     "id": "sig1",
+     "title": "Signals, sampling and the Fourier transform",
+     "minutes": 9,
+     "teaches": [
+      "filter-signals",
+      "fourier-transform",
+      "sampling-rate-and-nyquist"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A sound is a wiggle in time",
+       "tag": "setup",
+       "say": [
+        "A microphone turns sound into a voltage that rises and falls with the air pressure. A computer can only store numbers, so it measures that voltage at fixed moments; each measurement is a sample.",
+        "CD audio takes 44,100 samples every second, so one second of sound becomes 44,100 numbers."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          0,
+          7,
+          10,
+          7,
+          0,
+          -7,
+          -10,
+          -7
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+         ],
+         "kicker": "Eight samples of one cycle of a wave"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. measure the signal's height at fixed moments (sampling)",
+         "2. sample more than twice as fast as the highest frequency (Nyquist)",
+         "3. compare the samples with sine waves of each frequency",
+         "4. how strongly each frequency matches is the spectrum",
+         "5. a filter turns some frequencies down and keeps others",
+         "6. turn the kept frequencies back into a signal"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "The Nyquist rule",
+       "tag": "idea",
+       "say": [
+        "To capture a wave you need at least two samples per cycle, one near each peak and trough. So the sampling rate must be more than twice the highest frequency you want to keep.",
+        "People hear up to about 20,000 cycles a second (20 kHz), which is why 44.1 kHz is enough for music."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "highest heard kHz",
+           "value": 20
+          },
+          {
+           "label": "Nyquist minimum kHz",
+           "value": 40
+          },
+          {
+           "label": "CD rate kHz",
+           "value": 44.1
+          }
+         ],
+         "lit": [
+          "Nyquist minimum kHz",
+          "CD rate kHz"
+         ],
+         "kicker": "The Nyquist rule"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. measure the signal's height at fixed moments (sampling)",
+         "2. sample more than twice as fast as the highest frequency (Nyquist)",
+         "3. compare the samples with sine waves of each frequency",
+         "4. how strongly each frequency matches is the spectrum",
+         "5. a filter turns some frequencies down and keeps others",
+         "6. turn the kept frequencies back into a signal"
+        ],
+        "lit": [
+         2
+        ]
+       }
+      },
+      {
+       "title": "Too slow, and waves lie",
+       "tag": "catch",
+       "say": [
+        "Sample too slowly and a fast wave produces the same numbers as a slow one, so it shows up as a false low tone. This is called aliasing; it is the same effect that makes car wheels seem to spin backwards on video.",
+        "Once aliasing happens it cannot be undone, so recorders filter out frequencies above half the sampling rate before they sample."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          0,
+          10,
+          0,
+          -10,
+          0,
+          10,
+          0,
+          -10
+         ],
+         "lit": [
+          0,
+          4
+         ],
+         "kicker": "Keep only every 4th sample: the wave looks flat"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. measure the signal's height at fixed moments (sampling)",
+         "2. sample more than twice as fast as the highest frequency (Nyquist)",
+         "3. compare the samples with sine waves of each frequency",
+         "4. how strongly each frequency matches is the spectrum",
+         "5. a filter turns some frequencies down and keeps others",
+         "6. turn the kept frequencies back into a signal"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A frequency above half the sampling rate does not vanish; it folds down and pretends to be a lower one."
+       }
+      },
+      {
+       "title": "The Fourier transform finds the notes",
+       "tag": "step",
+       "say": [
+        "Any signal can be built by adding sine waves of different frequencies and strengths. The Fourier transform runs the other way: it compares the samples with a sine wave at each frequency and reports how strongly each one is present, which is called the spectrum.",
+        "A guitar chord comes out as a few tall bars at its notes. The fast Fourier transform (FFT) does this in about n log n steps instead of n squared, which is why phones can do it in real time."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "110 Hz",
+           "value": 9
+          },
+          {
+           "label": "165 Hz",
+           "value": 6
+          },
+          {
+           "label": "220 Hz",
+           "value": 7
+          },
+          {
+           "label": "330 Hz",
+           "value": 3
+          },
+          {
+           "label": "2 kHz hiss",
+           "value": 1
+          }
+         ],
+         "lit": [
+          "110 Hz",
+          "165 Hz",
+          "220 Hz"
+         ],
+         "kicker": "The Fourier transform finds the notes"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. measure the signal's height at fixed moments (sampling)",
+         "2. sample more than twice as fast as the highest frequency (Nyquist)",
+         "3. compare the samples with sine waves of each frequency",
+         "4. how strongly each frequency matches is the spectrum",
+         "5. a filter turns some frequencies down and keeps others",
+         "6. turn the kept frequencies back into a signal"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "A filter edits the spectrum",
+       "tag": "step",
+       "say": [
+        "Seen as frequencies, a filter is simple: it multiplies each bar by a number between 0 and 1. A low-pass filter keeps the low bars and shrinks the high ones, removing hiss; a radio tuner is a narrow band-pass filter that keeps one station.",
+        "Add the kept sine waves back together and you have the cleaned signal."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "110 Hz",
+           "value": 9
+          },
+          {
+           "label": "165 Hz",
+           "value": 6
+          },
+          {
+           "label": "220 Hz",
+           "value": 7
+          },
+          {
+           "label": "330 Hz",
+           "value": 3
+          },
+          {
+           "label": "2 kHz hiss",
+           "value": 0.1
+          }
+         ],
+         "lit": [
+          "2 kHz hiss"
+         ],
+         "kicker": "A filter edits the spectrum"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. measure the signal's height at fixed moments (sampling)",
+         "2. sample more than twice as fast as the highest frequency (Nyquist)",
+         "3. compare the samples with sine waves of each frequency",
+         "4. how strongly each frequency matches is the spectrum",
+         "5. a filter turns some frequencies down and keeps others",
+         "6. turn the kept frequencies back into a signal"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Sample faster than twice the top frequency, use the Fourier transform to see which frequencies are inside, and filter by turning some of them down. Radio, audio, image compression and medical scanners all rest on this."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "mic",
+           "label": "signal",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "s",
+           "label": "samples",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "f",
+           "label": "spectrum",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "flt",
+           "label": "filter",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "out",
+           "label": "clean signal",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "mic",
+           "s",
+           "sample"
+          ],
+          [
+           "s",
+           "f",
+           "FFT"
+          ],
+          [
+           "f",
+           "flt"
+          ],
+          [
+           "flt",
+           "out",
+           "inverse"
+          ]
+         ],
+         "lit": [
+          "s",
+          "f",
+          "flt"
+         ],
+         "kicker": "From wiggle to numbers to frequencies and back"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. measure the signal's height at fixed moments (sampling)",
+         "2. sample more than twice as fast as the highest frequency (Nyquist)",
+         "3. compare the samples with sine waves of each frequency",
+         "4. how strongly each frequency matches is the spectrum",
+         "5. a filter turns some frequencies down and keeps others",
+         "6. turn the kept frequencies back into a signal"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "rf1",
+     "title": "How radio waves carry data",
+     "minutes": 10,
+     "teaches": [
+      "am-and-fm",
+      "carrier-wave",
+      "qam",
+      "shannon-limit"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A steady wave to ride on",
+       "tag": "setup",
+       "say": [
+        "A transmitter sends out a carrier wave: a steady radio wave at one frequency, such as 100 million cycles a second (100 MHz) for an FM station or 2.4 GHz for Wi-Fi.",
+        "A plain carrier says nothing. Information travels by changing it, and the receiver tuned to that frequency reads the changes back."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "bits",
+           "label": "bits",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "mod",
+           "label": "modulator",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "tx",
+           "label": "antenna",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "rx",
+           "label": "receiver",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "out",
+           "label": "bits again",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "osc",
+           "label": "carrier 2.4 GHz",
+           "col": 1,
+           "row": 0
+          }
+         ],
+         "edges": [
+          [
+           "bits",
+           "mod"
+          ],
+          [
+           "osc",
+           "mod"
+          ],
+          [
+           "mod",
+           "tx"
+          ],
+          [
+           "tx",
+           "rx",
+           "air"
+          ],
+          [
+           "rx",
+           "out"
+          ]
+         ],
+         "lit": [
+          "osc",
+          "osc>mod"
+         ],
+         "kicker": "Data changes a carrier; the receiver reads the changes"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick a carrier: a steady wave at one frequency",
+         "2. AM changes its strength; FM changes its frequency",
+         "3. digital: each symbol is one choice of phase and strength",
+         "4. 16-QAM has 16 choices, so each symbol carries 4 bits",
+         "5. the receiver measures each symbol and picks the nearest point",
+         "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "AM and FM",
+       "tag": "idea",
+       "say": [
+        "Amplitude modulation (AM) makes the carrier stronger and weaker in step with the sound. Frequency modulation (FM) keeps the strength fixed and nudges the frequency slightly up and down instead.",
+        "Noise mostly changes a wave's strength, so FM, which ignores strength, sounds cleaner; that is why music moved to FM."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "loud",
+          "soft",
+          "loud",
+          "soft",
+          "loud",
+          "soft"
+         ],
+         "lit": [
+          0,
+          2,
+          4
+         ],
+         "kicker": "AM: the sound sets the carrier's strength"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick a carrier: a steady wave at one frequency",
+         "2. AM changes its strength; FM changes its frequency",
+         "3. digital: each symbol is one choice of phase and strength",
+         "4. 16-QAM has 16 choices, so each symbol carries 4 bits",
+         "5. the receiver measures each symbol and picks the nearest point",
+         "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"
+        ],
+        "lit": [
+         2
+        ]
+       }
+      },
+      {
+       "title": "Symbols carry several bits",
+       "tag": "step",
+       "say": [
+        "Digital radio changes the carrier in short slots called symbols. Phase-shift keying (PSK) shifts where the wave is in its cycle: with 4 possible shifts, each symbol carries 2 bits.",
+        "QAM changes phase and strength together. 16-QAM offers 16 points, so 4 bits per symbol; Wi-Fi goes up to 1024 or 4096 points (10 or 12 bits) when the signal is strong."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "0010",
+           "0110",
+           "1110",
+           "1010"
+          ],
+          [
+           "0011",
+           "0111",
+           "1111",
+           "1011"
+          ],
+          [
+           "0001",
+           "0101",
+           "1101",
+           "1001"
+          ],
+          [
+           "0000",
+           "0100",
+           "1100",
+           "1000"
+          ]
+         ],
+         "lit": [
+          [
+           1,
+           2
+          ]
+         ],
+         "kicker": "16-QAM: each point is one phase and strength, 4 bits"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick a carrier: a steady wave at one frequency",
+         "2. AM changes its strength; FM changes its frequency",
+         "3. digital: each symbol is one choice of phase and strength",
+         "4. 16-QAM has 16 choices, so each symbol carries 4 bits",
+         "5. the receiver measures each symbol and picks the nearest point",
+         "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"
+        ],
+        "lit": [
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Noise sets a hard ceiling",
+       "tag": "catch",
+       "say": [
+        "Noise nudges each received symbol off its point; pack the points too close and the receiver picks the wrong neighbour. Shannon showed the most any channel can carry is its bandwidth B times log2(1 + S/N), where S/N is signal power over noise power.",
+        "A 20 MHz channel with the signal 1,000 times stronger than the noise tops out near 200 Mbit/s; only more bandwidth, more signal or more antennas raise it."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "S/N 10x",
+           "value": 69
+          },
+          {
+           "label": "S/N 100x",
+           "value": 133
+          },
+          {
+           "label": "S/N 1000x",
+           "value": 199
+          }
+         ],
+         "lit": [
+          "S/N 1000x"
+         ],
+         "kicker": "Noise sets a hard ceiling"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick a carrier: a steady wave at one frequency",
+         "2. AM changes its strength; FM changes its frequency",
+         "3. digital: each symbol is one choice of phase and strength",
+         "4. 16-QAM has 16 choices, so each symbol carries 4 bits",
+         "5. the receiver measures each symbol and picks the nearest point",
+         "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Ten times more signal power adds only a fixed step of speed, about 66 Mbit/s in a 20 MHz channel, because capacity grows with the log of S/N."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Data rides on a carrier by changing its strength, frequency or phase; QAM packs several bits into each symbol, and bandwidth and noise cap the speed at the Shannon limit."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "bits",
+           "label": "bits",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "mod",
+           "label": "modulator",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "tx",
+           "label": "antenna",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "rx",
+           "label": "receiver",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "out",
+           "label": "bits again",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "osc",
+           "label": "carrier 2.4 GHz",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "noise",
+           "label": "noise",
+           "col": 3,
+           "row": 0
+          }
+         ],
+         "edges": [
+          [
+           "bits",
+           "mod"
+          ],
+          [
+           "osc",
+           "mod"
+          ],
+          [
+           "mod",
+           "tx"
+          ],
+          [
+           "tx",
+           "rx",
+           "air"
+          ],
+          [
+           "noise",
+           "rx"
+          ],
+          [
+           "rx",
+           "out"
+          ]
+         ],
+         "lit": [
+          "mod",
+          "rx",
+          "noise>rx"
+         ],
+         "kicker": "Modulate, send, fight the noise, decode"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pick a carrier: a steady wave at one frequency",
+         "2. AM changes its strength; FM changes its frequency",
+         "3. digital: each symbol is one choice of phase and strength",
+         "4. 16-QAM has 16 choices, so each symbol carries 4 bits",
+         "5. the receiver measures each symbol and picks the nearest point",
+         "6. noise blurs the points; Shannon: capacity = B x log2(1 + S/N)"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

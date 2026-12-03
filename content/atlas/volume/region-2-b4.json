@@ -1,0 +1,85 @@
+{
+  "id": "volume-region-2-b4",
+  "title": "The physical machine",
+  "region": "II",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "region-2",
+      "title": "The physical machine",
+      "line": "The real parts of a computer: memory that is fast or big but never both, chips built for one job, and the board that wires them together.",
+      "lessons": [
+        {
+          "id": "cd2",
+          "title": "From design to silicon",
+          "minutes": 10,
+          "teaches": ["asic", "eda-tools", "tapeout"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "From a text file to a factory order",
+              "tag": "setup",
+              "say": [
+                "A custom chip, an ASIC (application-specific integrated circuit), starts as RTL code: Verilog or VHDL describing registers and the logic between them.",
+                "It ends as a layout file, a drawing of every transistor and wire on every layer, sent to a factory that will print it onto silicon. EDA (electronic design automation) software does most of the journey."
+              ],
+              "scene": { "primitive": "queue", "state": { "items": ["RTL", "verify", "synthesis", "place", "route", "sign-off", "tapeout"], "lit": [0, 6], "kicker": "Code in, layout out" } },
+              "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [1, 6] }
+            },
+            {
+              "title": "Synthesis, placement, routing",
+              "tag": "step",
+              "say": [
+                "Synthesis turns the RTL into a netlist: a list of standard cells, pre-drawn gates and flip-flops from the factory's library, and how they connect.",
+                "Placement puts millions or billions of those cells on the floor plan, a clock tree carries the clock to every flip-flop at nearly the same instant, and routing draws the metal wires on a dozen or more layers; timing analysis then checks that every signal arrives before the next clock tick."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "rtl", "label": "count <= count + 1", "col": 0, "row": 0 }, { "id": "net", "label": "netlist: adders + flip-flops", "col": 2, "row": 0 }, { "id": "place", "label": "cells placed", "col": 4, "row": 0 }, { "id": "clk", "label": "clock tree", "col": 4, "row": 2 }, { "id": "route", "label": "metal wires routed", "col": 2, "row": 2 }, { "id": "sta", "label": "timing check", "col": 0, "row": 2 }], "edges": [["rtl", "net", "synthesis"], ["net", "place"], ["place", "clk"], ["clk", "route"], ["route", "sta"]], "lit": ["rtl>net", "net>place", "route>sta"], "kicker": "Each tool hands to the next" } },
+              "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [3, 4, 5] }
+            },
+            {
+              "title": "Verification is most of the work",
+              "tag": "idea",
+              "say": [
+                "A chip with a few hundred bits of state already has more possible states than anyone could ever test one by one, and a real chip has millions of bits.",
+                "So teams build testbenches that throw random and targeted inputs at the design, use formal tools that prove a property holds for every input, and run the design on rooms of FPGAs to boot real software; on most chips this takes more effort and more engineers than writing the design itself."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "states of 8 bits", "value": 256 }, { "label": "states of 10 bits", "value": 1024 }, { "label": "states of 12 bits", "value": 4096 }], "lit": ["states of 12 bits"], "kicker": "Each extra bit doubles the states" } },
+              "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [1, 2] }
+            },
+            {
+              "title": "Tapeout: no undo button",
+              "tag": "catch",
+              "say": [
+                "At tapeout the layout goes to the factory, which makes a set of masks, one per layer, and spends a couple of months or more making wafers; on an advanced process the masks alone can cost millions of dollars.",
+                "A bug found afterwards cannot be patched like software: it means new masks and months of delay, or a recall. Intel's 1994 Pentium division bug cost it about 475 million dollars to replace chips."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "gds", "label": "layout file", "col": 0, "row": 1 }, { "id": "mask", "label": "masks: one per layer", "col": 2, "row": 0 }, { "id": "fab", "label": "wafers: months", "col": 4, "row": 1 }, { "id": "bug", "label": "bug found", "col": 2, "row": 3 }], "edges": [["gds", "mask", "tapeout"], ["mask", "fab"], ["fab", "bug", "lab test"], ["bug", "gds", "respin"]], "lit": ["bug", "bug>gds"], "kicker": "A respin repeats it all" } },
+              "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [6, 7] },
+              "callout": { "kicker": "THE CATCH", "text": "Every check skipped before tapeout is paid for after it, at the price of new masks and lost months." }
+            },
+            {
+              "title": "Making a chip without a fortune",
+              "tag": "step",
+              "say": [
+                "The big EDA tools are expensive commercial products, but open-source flows such as OpenROAD now take RTL all the way to a layout on older, cheaper processes.",
+                "Shared projects like Tiny Tapeout put many small designs from different people on one die, so a student can get a real chip back for the cost of a small piece of it."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["design 1", "design 2", "design 3", "design 4"], ["design 5", "yours", "design 7", "design 8"], ["design 9", "design 10", "design 11", "design 12"]], "lit": [[1, 1]], "kicker": "Many designs share one die" } },
+              "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [3, 4, 5, 6] }
+            },
+            {
+              "title": "Check twice, print once",
+              "tag": "recap",
+              "say": [
+                "RTL becomes a netlist, then placed cells, then routed wires and a layout file sent at tapeout; because a mistake after that costs new masks and months, verification gets more effort than the design itself."
+              ],
+              "scene": { "primitive": "queue", "state": { "items": ["RTL", "verify", "synthesis", "place", "route", "sign-off", "tapeout"], "lit": [0, 1, 2, 3, 4, 5, 6], "kicker": "The whole flow" } },
+              "code": { "lines": ["1. write the RTL (Verilog) and its testbenches", "2. verify: simulate, prove properties formally, emulate on FPGAs", "3. synthesis: RTL becomes a netlist of standard cells (gates, flip-flops)", "4. floorplan and place the cells; build the clock tree", "5. route the metal wires; check timing, power and design rules", "6. tapeout: send the layout file (GDSII or OASIS) to the factory", "7. masks and wafers are made; chips come back and are tested in the lab"], "lit": [1, 2, 3, 4, 5, 6, 7] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

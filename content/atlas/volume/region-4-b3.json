@@ -1,0 +1,909 @@
+{
+ "id": "volume-region-4-b3",
+ "title": "Systems, networks and radio",
+ "region": "IV",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-4",
+   "title": "Systems, networks and radio",
+   "line": "How one machine runs many programs, how machines talk by wire, light and radio, and how data is stored and queried.",
+   "lessons": [
+    {
+     "id": "rf2",
+     "title": "Software-defined radio and the RF chain",
+     "minutes": 10,
+     "teaches": [
+      "amateur-ham-radio",
+      "antenna",
+      "decibel-db",
+      "millimeter-wave",
+      "mimo-and-beamforming",
+      "software-defined-radio-sdr"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "From antenna to numbers",
+       "tag": "setup",
+       "say": [
+        "Between an antenna and your bits sits the RF chain: a filter keeps the band you want, a low-noise amplifier boosts the faint signal, and a mixer shifts it down to a low frequency an analog-to-digital converter can sample.",
+        "In a software-defined radio (SDR) everything after that is code, so one cheap USB stick can be an FM radio, an aircraft tracker or a weather-satellite receiver; licensed amateur (ham) operators build and experiment with exactly this."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ant",
+           "label": "antenna",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "flt",
+           "label": "filter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "lna",
+           "label": "low-noise amp",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "mix",
+           "label": "mixer",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "adc",
+           "label": "ADC",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "sw",
+           "label": "software",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "lo",
+           "label": "oscillator",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ant",
+           "flt"
+          ],
+          [
+           "flt",
+           "lna"
+          ],
+          [
+           "lna",
+           "mix"
+          ],
+          [
+           "lo",
+           "mix"
+          ],
+          [
+           "mix",
+           "adc"
+          ],
+          [
+           "adc",
+           "sw",
+           "samples"
+          ]
+         ],
+         "lit": [
+          "adc",
+          "sw",
+          "adc>sw"
+         ],
+         "kicker": "The receive chain; in an SDR the rest is code"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. antenna: a conductor sized to the wave (about half or a quarter wavelength)",
+         "2. filter, low-noise amplifier, mixer down to a low frequency",
+         "3. the ADC samples it; software does the rest (SDR)",
+         "4. link budget in dB: transmit power + antenna gains - losses",
+         "5. the result must sit above the receiver's noise floor, with margin",
+         "6. MIMO: several antennas, several streams; beamforming aims them"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Antennas match the wavelength",
+       "tag": "idea",
+       "say": [
+        "Wavelength is the speed of light divided by frequency, and an antenna works best when it is about half or a quarter of a wavelength long, so charge sloshing along it keeps in step with the wave.",
+        "FM radio at 100 MHz has a 3 m wavelength (a 75 cm quarter-wave whip); Wi-Fi at 2.4 GHz is 12.5 cm, small enough to hide inside a laptop lid."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "FM 100 MHz cm",
+           "value": 300
+          },
+          {
+           "label": "phone 900 MHz cm",
+           "value": 33
+          },
+          {
+           "label": "Wi-Fi 2.4 GHz cm",
+           "value": 12.5
+          },
+          {
+           "label": "mmWave 28 GHz cm",
+           "value": 1.1
+          }
+         ],
+         "lit": [
+          "FM 100 MHz cm",
+          "Wi-Fi 2.4 GHz cm"
+         ],
+         "kicker": "Antennas match the wavelength"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. antenna: a conductor sized to the wave (about half or a quarter wavelength)",
+         "2. filter, low-noise amplifier, mixer down to a low frequency",
+         "3. the ADC samples it; software does the rest (SDR)",
+         "4. link budget in dB: transmit power + antenna gains - losses",
+         "5. the result must sit above the receiver's noise floor, with margin",
+         "6. MIMO: several antennas, several streams; beamforming aims them"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Decibels and the link budget",
+       "tag": "step",
+       "say": [
+        "Radio powers span huge ranges, so engineers use decibels: +3 dB is double, +10 dB is ten times, and dBm means relative to one milliwatt (20 dBm is 100 mW). Gains and losses then simply add.",
+        "A Wi-Fi link: 20 dBm out, plus 4 dB of antenna gain, minus about 80 dB lost over 100 m, minus 10 dB for a wall, arrives at -66 dBm. A receiver needing about -90 dBm has 24 dB to spare, so the link works."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "transmit 20 dBm",
+           "value": 20
+          },
+          {
+           "label": "antenna gain 4 dB",
+           "value": 4
+          },
+          {
+           "label": "path loss 80 dB",
+           "value": 80
+          },
+          {
+           "label": "wall 10 dB",
+           "value": 10
+          },
+          {
+           "label": "margin 24 dB",
+           "value": 24
+          }
+         ],
+         "lit": [
+          "path loss 80 dB",
+          "margin 24 dB"
+         ],
+         "kicker": "Decibels and the link budget"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. antenna: a conductor sized to the wave (about half or a quarter wavelength)",
+         "2. filter, low-noise amplifier, mixer down to a low frequency",
+         "3. the ADC samples it; software does the rest (SDR)",
+         "4. link budget in dB: transmit power + antenna gains - losses",
+         "5. the result must sit above the receiver's noise floor, with margin",
+         "6. MIMO: several antennas, several streams; beamforming aims them"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Several antennas, several streams",
+       "tag": "step",
+       "say": [
+        "MIMO (multiple in, multiple out) sends different data from each of several antennas on the same frequency. Each stream reaches the receiver's antennas by slightly different paths, and the receiver uses those differences to pull them apart, so 4 antennas can carry up to 4 streams.",
+        "Beamforming sends the same signal from many antennas with tiny timing offsets so the waves add up in one direction and cancel elsewhere, aiming energy at your phone."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "t1",
+           "label": "antenna 1",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "t2",
+           "label": "antenna 2",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "r1",
+           "label": "phone antenna 1",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "r2",
+           "label": "phone antenna 2",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "wall",
+           "label": "reflection",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "t1",
+           "r1",
+           "stream A"
+          ],
+          [
+           "t2",
+           "r2",
+           "stream B"
+          ],
+          [
+           "t1",
+           "wall"
+          ],
+          [
+           "wall",
+           "r2"
+          ]
+         ],
+         "lit": [
+          "t1>r1",
+          "t2>r2"
+         ],
+         "kicker": "2 x 2 MIMO: two streams on one frequency"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. antenna: a conductor sized to the wave (about half or a quarter wavelength)",
+         "2. filter, low-noise amplifier, mixer down to a low frequency",
+         "3. the ADC samples it; software does the rest (SDR)",
+         "4. link budget in dB: transmit power + antenna gains - losses",
+         "5. the result must sit above the receiver's noise floor, with margin",
+         "6. MIMO: several antennas, several streams; beamforming aims them"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Millimetre waves don't go far",
+       "tag": "catch",
+       "say": [
+        "Millimetre-wave 5G (around 24 to 40 GHz) has huge bandwidth, so it can be very fast, but walls, leaves, rain and even your hand block it, and it reaches only a few hundred metres.",
+        "Its tiny wavelength helps here: dozens of antennas fit in a small panel, and beamforming focuses them to win back the loss, but it still needs many small cells close together."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "low band 700 MHz km",
+           "value": 10
+          },
+          {
+           "label": "mid band 3.5 GHz km",
+           "value": 2
+          },
+          {
+           "label": "mmWave 28 GHz km",
+           "value": 0.3
+          }
+         ],
+         "lit": [
+          "mmWave 28 GHz km"
+         ],
+         "kicker": "Millimetre waves don't go far"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. antenna: a conductor sized to the wave (about half or a quarter wavelength)",
+         "2. filter, low-noise amplifier, mixer down to a low frequency",
+         "3. the ADC samples it; software does the rest (SDR)",
+         "4. link budget in dB: transmit power + antenna gains - losses",
+         "5. the result must sit above the receiver's noise floor, with margin",
+         "6. MIMO: several antennas, several streams; beamforming aims them"
+        ],
+        "lit": [
+         4,
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Higher frequency buys bandwidth and loses range; the cell distances here are typical, not exact."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Antennas are sized to the wavelength, an RF chain filters, amplifies and shifts the signal before software takes over, decibels let you add up a link budget, and MIMO and beamforming use several antennas to carry more and aim better."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ant",
+           "label": "antenna",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "flt",
+           "label": "filter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "lna",
+           "label": "low-noise amp",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "mix",
+           "label": "mixer",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "adc",
+           "label": "ADC",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "sw",
+           "label": "software",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "lo",
+           "label": "oscillator",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ant",
+           "flt"
+          ],
+          [
+           "flt",
+           "lna"
+          ],
+          [
+           "lna",
+           "mix"
+          ],
+          [
+           "lo",
+           "mix"
+          ],
+          [
+           "mix",
+           "adc"
+          ],
+          [
+           "adc",
+           "sw",
+           "samples"
+          ]
+         ],
+         "lit": [
+          "ant",
+          "flt",
+          "lna",
+          "mix",
+          "adc",
+          "sw"
+         ],
+         "kicker": "Bit to antenna and back"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. antenna: a conductor sized to the wave (about half or a quarter wavelength)",
+         "2. filter, low-noise amplifier, mixer down to a low frequency",
+         "3. the ADC samples it; software does the rest (SDR)",
+         "4. link budget in dB: transmit power + antenna gains - losses",
+         "5. the result must sit above the receiver's noise floor, with margin",
+         "6. MIMO: several antennas, several streams; beamforming aims them"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "opt1",
+     "title": "Optical networks: how light carries the internet",
+     "minutes": 10,
+     "teaches": [
+      "coherent-optics",
+      "li-fi",
+      "optical-amplifier",
+      "submarine-cable",
+      "wavelength-division-multiplexing-wdm"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Light in a glass thread",
+       "tag": "setup",
+       "say": [
+        "Almost all traffic between continents crosses the ocean floor in submarine cables: a few to a few dozen hair-thin glass fibres inside armour roughly the width of a garden hose.",
+        "A laser shines into each fibre's core, and light that hits the edge at a shallow angle reflects back in, so it follows the fibre's bends; good fibre loses only about 0.2 dB per kilometre, around 5 % of the light."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ny",
+           "label": "landing station",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r1",
+           "label": "repeater",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "r2",
+           "label": "repeater",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "r3",
+           "label": "repeater",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "uk",
+           "label": "landing station",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "ny",
+           "r1",
+           "fibre"
+          ],
+          [
+           "r1",
+           "r2"
+          ],
+          [
+           "r2",
+           "r3"
+          ],
+          [
+           "r3",
+           "uk"
+          ]
+         ],
+         "lit": [
+          "ny",
+          "uk"
+         ],
+         "kicker": "A submarine cable: shore to shore through repeaters"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a laser sends light down the fibre's glass core",
+         "2. WDM: dozens of colours (wavelengths) share one fibre",
+         "3. every 50-100 km an optical amplifier boosts all colours at once",
+         "4. coherent: data in the light's phase and strength, like QAM",
+         "5. the receiver mixes with its own laser; a DSP chip undoes distortion",
+         "6. data centres: optics replace copper as speeds rise"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Many colours, one fibre",
+       "tag": "idea",
+       "say": [
+        "Wavelength division multiplexing (WDM) sends many lasers of slightly different colours down the same fibre, often 80 or more, all invisible infrared near 1,550 nm. They do not interfere, and a prism-like filter at the far end separates them.",
+        "Each colour is its own channel of hundreds of gigabits per second, so one fibre carries tens of terabits."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "1530 nm",
+          "1535",
+          "1540",
+          "1545",
+          "1550",
+          "1555",
+          "1560",
+          "1565"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+         ],
+         "kicker": "Each wavelength is an independent channel"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a laser sends light down the fibre's glass core",
+         "2. WDM: dozens of colours (wavelengths) share one fibre",
+         "3. every 50-100 km an optical amplifier boosts all colours at once",
+         "4. coherent: data in the light's phase and strength, like QAM",
+         "5. the receiver mixes with its own laser; a DSP chip undoes distortion",
+         "6. data centres: optics replace copper as speeds rise"
+        ],
+        "lit": [
+         2
+        ]
+       }
+      },
+      {
+       "title": "Boost them all at once",
+       "tag": "step",
+       "say": [
+        "After 50 to 100 km the light is too faint, so the cable has repeaters. Each holds a short stretch of fibre laced with erbium that, pumped by its own laser, amplifies every colour together, with no need to turn light back into electricity.",
+        "Power for the repeaters runs along a copper layer in the cable, at thousands of volts from shore. Each amplifier also adds a little noise, which sets how far a signal can go."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ny",
+           "label": "landing station",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r1",
+           "label": "repeater",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "r2",
+           "label": "repeater",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "r3",
+           "label": "repeater",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "uk",
+           "label": "landing station",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "ny",
+           "r1",
+           "fibre"
+          ],
+          [
+           "r1",
+           "r2",
+           "boosted"
+          ],
+          [
+           "r2",
+           "r3"
+          ],
+          [
+           "r3",
+           "uk"
+          ]
+         ],
+         "lit": [
+          "r1",
+          "r2",
+          "r3"
+         ],
+         "kicker": "Erbium amplifiers: every colour boosted together"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a laser sends light down the fibre's glass core",
+         "2. WDM: dozens of colours (wavelengths) share one fibre",
+         "3. every 50-100 km an optical amplifier boosts all colours at once",
+         "4. coherent: data in the light's phase and strength, like QAM",
+         "5. the receiver mixes with its own laser; a DSP chip undoes distortion",
+         "6. data centres: optics replace copper as speeds rise"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Coherent optics: QAM with light",
+       "tag": "step",
+       "say": [
+        "Early fibre simply flashed light on and off, one bit per pulse. Coherent optics also sets the light wave's phase and strength, exactly like QAM in radio, and uses two polarisations of the light, so each pulse carries many bits.",
+        "The receiver mixes the incoming light with its own laser to read the phase, and a signal-processing chip corrects the smearing thousands of kilometres of glass cause."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "0010",
+           "0110",
+           "1110",
+           "1010"
+          ],
+          [
+           "0011",
+           "0111",
+           "1111",
+           "1011"
+          ],
+          [
+           "0001",
+           "0101",
+           "1101",
+           "1001"
+          ],
+          [
+           "0000",
+           "0100",
+           "1100",
+           "1000"
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           0
+          ],
+          [
+           3,
+           3
+          ]
+         ],
+         "kicker": "16-QAM on light: 4 bits per symbol, per polarisation"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a laser sends light down the fibre's glass core",
+         "2. WDM: dozens of colours (wavelengths) share one fibre",
+         "3. every 50-100 km an optical amplifier boosts all colours at once",
+         "4. coherent: data in the light's phase and strength, like QAM",
+         "5. the receiver mixes with its own laser; a DSP chip undoes distortion",
+         "6. data centres: optics replace copper as speeds rise"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Copper runs out of reach",
+       "tag": "catch",
+       "say": [
+        "Inside a data centre, short copper cables are cheap, but as each lane climbs past 100 Gbit/s, copper loses the signal within a couple of metres and needs more power to push it.",
+        "Light barely loses anything over those distances, so links between racks and, increasingly, near the chips themselves are going optical. Li-Fi carries the same idea into rooms, sending data by flickering LED light too fast to see, though only within line of sight."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "copper at 100G (m)",
+           "value": 3
+          },
+          {
+           "label": "multimode fibre (m)",
+           "value": 100
+          },
+          {
+           "label": "single-mode fibre (m)",
+           "value": 2000
+          }
+         ],
+         "lit": [
+          "copper at 100G (m)"
+         ],
+         "kicker": "Copper runs out of reach"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a laser sends light down the fibre's glass core",
+         "2. WDM: dozens of colours (wavelengths) share one fibre",
+         "3. every 50-100 km an optical amplifier boosts all colours at once",
+         "4. coherent: data in the light's phase and strength, like QAM",
+         "5. the receiver mixes with its own laser; a DSP chip undoes distortion",
+         "6. data centres: optics replace copper as speeds rise"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "The faster a copper link runs, the shorter it can be; the reaches drawn here are typical, not exact."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Fibre carries the internet as many colours of laser light, boosted together every 50 to 100 km by erbium amplifiers, with data packed into phase and strength like radio's QAM; light is now replacing copper even inside data centres."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ny",
+           "label": "landing station",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r1",
+           "label": "repeater",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "r2",
+           "label": "repeater",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "r3",
+           "label": "repeater",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "uk",
+           "label": "landing station",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "ny",
+           "r1",
+           "80 colours"
+          ],
+          [
+           "r1",
+           "r2"
+          ],
+          [
+           "r2",
+           "r3"
+          ],
+          [
+           "r3",
+           "uk"
+          ]
+         ],
+         "lit": [
+          "ny>r1",
+          "r1>r2",
+          "r2>r3",
+          "r3>uk"
+         ],
+         "kicker": "Terabits per strand"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a laser sends light down the fibre's glass core",
+         "2. WDM: dozens of colours (wavelengths) share one fibre",
+         "3. every 50-100 km an optical amplifier boosts all colours at once",
+         "4. coherent: data in the light's phase and strength, like QAM",
+         "5. the receiver mixes with its own laser; a DSP chip undoes distortion",
+         "6. data centres: optics replace copper as speeds rise"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

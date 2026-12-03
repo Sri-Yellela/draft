@@ -1,0 +1,6114 @@
+{
+ "id": "volume-region-7",
+ "title": "Computing in the physical world",
+ "region": "VII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-7",
+   "title": "Computing in the physical world",
+   "line": "Small computers that sense and move real things: chips, appliances, phones, machines, vehicles and medical devices, and how they are kept safe and secure.",
+   "lessons": [
+    {
+     "id": "em1",
+     "title": "Bare metal: registers, interrupts and timers",
+     "minutes": 10,
+     "teaches": [
+      "adc-and-dac",
+      "datasheet",
+      "esp32",
+      "gpio",
+      "interrupt",
+      "pwm"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "No library, just addresses",
+       "tag": "setup",
+       "say": [
+        "On an Arduino, digitalWrite(5, HIGH) hides what really happens. Underneath, every pin and peripheral is controlled by registers: small storage cells at fixed memory addresses that the chip's datasheet lists.",
+        "Writing a number to the right address changes a real voltage on a real pin. Chips like the ESP32 have hundreds of these registers."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cpu",
+           "label": "CPU core",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "bus",
+           "label": "memory bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "reg",
+           "label": "GPIO register",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "pin",
+           "label": "pin 5",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "led",
+           "label": "LED",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "btn",
+           "label": "button",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "irq",
+           "label": "interrupt ctrl",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "tmr",
+           "label": "timer",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cpu",
+           "bus",
+           "write"
+          ],
+          [
+           "bus",
+           "reg"
+          ],
+          [
+           "reg",
+           "pin",
+           "bit 5"
+          ],
+          [
+           "pin",
+           "led",
+           "3.3 V"
+          ],
+          [
+           "btn",
+           "irq",
+           "edge"
+          ],
+          [
+           "irq",
+           "cpu",
+           "interrupt"
+          ],
+          [
+           "tmr",
+           "irq",
+           "count done"
+          ]
+         ],
+         "lit": [
+          "cpu",
+          "cpu>bus",
+          "bus>reg",
+          "reg"
+         ],
+         "kicker": "Memory-mapped: a write to an address reaches a pin"
+        }
+       },
+       "code": {
+        "lines": [
+         "GPIO_DIR |= (1 << 5)        // pin 5 becomes an output",
+         "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on",
+         "on BUTTON interrupt: count = count + 1",
+         "TIMER_PERIOD = 1000         // fire every 1000 µs",
+         "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED",
+         "PWM_DUTY = 25 %             // high a quarter of each cycle",
+         "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "A register is a row of switches",
+       "tag": "idea",
+       "say": [
+        "In a GPIO (general-purpose input/output) register, each bit controls one pin. Setting bit 5 to 1 drives pin 5 to the supply voltage, say 3.3 V; clearing it drives the pin to 0 V.",
+        "Code uses OR with a mask (1 << 5) to set one bit without disturbing the other seven, and AND with the inverted mask to clear it."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "0"
+         ],
+         "lit": [
+          5
+         ],
+         "kicker": "GPIO_OUT, bits 0 to 7: bit 5 set, so pin 5 is high"
+        }
+       },
+       "code": {
+        "lines": [
+         "GPIO_DIR |= (1 << 5)        // pin 5 becomes an output",
+         "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on",
+         "on BUTTON interrupt: count = count + 1",
+         "TIMER_PERIOD = 1000         // fire every 1000 µs",
+         "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED",
+         "PWM_DUTY = 25 %             // high a quarter of each cycle",
+         "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Interrupts beat asking",
+       "tag": "step",
+       "say": [
+        "Polling means looping 'is the button pressed yet?' millions of times a second. It wastes power, and a short press can be missed while the code is busy elsewhere.",
+        "An interrupt is a hardware signal that makes the CPU pause what it's doing, save its place, run a short handler, then carry on. Between events the CPU can sleep."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cpu",
+           "label": "CPU core",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "bus",
+           "label": "memory bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "reg",
+           "label": "GPIO register",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "pin",
+           "label": "pin 5",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "led",
+           "label": "LED",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "btn",
+           "label": "button",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "irq",
+           "label": "interrupt ctrl",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "tmr",
+           "label": "timer",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cpu",
+           "bus",
+           "write"
+          ],
+          [
+           "bus",
+           "reg"
+          ],
+          [
+           "reg",
+           "pin",
+           "bit 5"
+          ],
+          [
+           "pin",
+           "led",
+           "3.3 V"
+          ],
+          [
+           "btn",
+           "irq",
+           "edge"
+          ],
+          [
+           "irq",
+           "cpu",
+           "interrupt"
+          ],
+          [
+           "tmr",
+           "irq",
+           "count done"
+          ]
+         ],
+         "lit": [
+          "btn",
+          "btn>irq",
+          "irq",
+          "irq>cpu"
+         ],
+         "kicker": "The button interrupts the CPU instead of being asked"
+        }
+       },
+       "code": {
+        "lines": [
+         "GPIO_DIR |= (1 << 5)        // pin 5 becomes an output",
+         "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on",
+         "on BUTTON interrupt: count = count + 1",
+         "TIMER_PERIOD = 1000         // fire every 1000 µs",
+         "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED",
+         "PWM_DUTY = 25 %             // high a quarter of each cycle",
+         "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Timers, PWM and the ADC",
+       "tag": "step",
+       "say": [
+        "A timer is a counter ticking from the clock; when it reaches a set value it raises an interrupt or flips a pin, so timing doesn't depend on how busy the code is. PWM (pulse-width modulation) uses a timer to switch a pin on and off fast: on 25 % of the time, an LED looks dimmer and a motor runs slower.",
+        "Going the other way, an ADC (analog-to-digital converter) measures a voltage as a number: a 12-bit ADC gives 0 to 4095 across 0 to 3.3 V, about 0.8 mV per step. A DAC turns numbers back into voltages."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "1",
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0"
+         ],
+         "lit": [
+          0,
+          1
+         ],
+         "kicker": "PWM at 25 %: high for 2 of every 8 ticks"
+        }
+       },
+       "code": {
+        "lines": [
+         "GPIO_DIR |= (1 << 5)        // pin 5 becomes an output",
+         "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on",
+         "on BUTTON interrupt: count = count + 1",
+         "TIMER_PERIOD = 1000         // fire every 1000 µs",
+         "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED",
+         "PWM_DUTY = 25 %             // high a quarter of each cycle",
+         "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"
+        ],
+        "lit": [
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      },
+      {
+       "title": "The handler and the main loop share data",
+       "tag": "catch",
+       "say": [
+        "An interrupt can arrive between any two instructions, even in the middle of the main loop reading a variable the handler is changing. Shared variables must be marked volatile and read with interrupts briefly disabled, or the value can be half-updated.",
+        "Handlers must also stay short: while one runs, other interrupts may wait."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cpu",
+           "label": "CPU core",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "bus",
+           "label": "memory bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "reg",
+           "label": "GPIO register",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "pin",
+           "label": "pin 5",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "led",
+           "label": "LED",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "btn",
+           "label": "button",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "irq",
+           "label": "interrupt ctrl",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "tmr",
+           "label": "timer",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cpu",
+           "bus",
+           "write"
+          ],
+          [
+           "bus",
+           "reg"
+          ],
+          [
+           "reg",
+           "pin",
+           "bit 5"
+          ],
+          [
+           "pin",
+           "led",
+           "3.3 V"
+          ],
+          [
+           "btn",
+           "irq",
+           "edge"
+          ],
+          [
+           "irq",
+           "cpu",
+           "interrupt"
+          ],
+          [
+           "tmr",
+           "irq",
+           "count done"
+          ]
+         ],
+         "lit": [
+          "btn>irq",
+          "irq>cpu",
+          "cpu"
+         ],
+         "kicker": "Handler and main loop both touch count"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Registers do exactly what the bits say. One wrong bit can silently put a pin in the wrong mode; the datasheet, not the forum post, is the truth."
+       },
+       "code": {
+        "lines": [
+         "GPIO_DIR |= (1 << 5)        // pin 5 becomes an output",
+         "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on",
+         "on BUTTON interrupt: count = count + 1",
+         "TIMER_PERIOD = 1000         // fire every 1000 µs",
+         "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED",
+         "PWM_DUTY = 25 %             // high a quarter of each cycle",
+         "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Registers at fixed addresses control the hardware bit by bit; interrupts let hardware call the code instead of being polled; timers, PWM and ADCs turn time and voltage into numbers the program can use."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cpu",
+           "label": "CPU core",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "bus",
+           "label": "memory bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "reg",
+           "label": "GPIO register",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "pin",
+           "label": "pin 5",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "led",
+           "label": "LED",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "btn",
+           "label": "button",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "irq",
+           "label": "interrupt ctrl",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "tmr",
+           "label": "timer",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cpu",
+           "bus",
+           "write"
+          ],
+          [
+           "bus",
+           "reg"
+          ],
+          [
+           "reg",
+           "pin",
+           "bit 5"
+          ],
+          [
+           "pin",
+           "led",
+           "3.3 V"
+          ],
+          [
+           "btn",
+           "irq",
+           "edge"
+          ],
+          [
+           "irq",
+           "cpu",
+           "interrupt"
+          ],
+          [
+           "tmr",
+           "irq",
+           "count done"
+          ]
+         ],
+         "lit": [
+          "reg",
+          "irq",
+          "tmr"
+         ],
+         "kicker": "Registers, interrupts, timers"
+        }
+       },
+       "code": {
+        "lines": [
+         "GPIO_DIR |= (1 << 5)        // pin 5 becomes an output",
+         "GPIO_OUT |= (1 << 5)        // pin 5 goes high: LED on",
+         "on BUTTON interrupt: count = count + 1",
+         "TIMER_PERIOD = 1000         // fire every 1000 µs",
+         "on TIMER interrupt: GPIO_OUT ^= (1 << 5)   // toggle the LED",
+         "PWM_DUTY = 25 %             // high a quarter of each cycle",
+         "reading = ADC_READ(ch0)     // 0..4095 for 0..3.3 V"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "em2",
+     "title": "Talking to hardware: UART, I2C, SPI, CAN and USB",
+     "minutes": 10,
+     "teaches": [
+      "can-bus",
+      "internet-of-things-iot",
+      "uart-i2c-and-spi"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Chips need a shared language",
+       "tag": "setup",
+       "say": [
+        "A microcontroller wants a temperature from a sensor, a position from a GPS module and pixels on a display. Each link is a protocol: an agreement about wires, voltages, timing and who talks when.",
+        "They differ in three ways: how many wires, whether a clock wire keeps time, and how a device knows a message is meant for it."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "mcu",
+           "label": "microcontroller",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "tmp",
+           "label": "temp sensor",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "eep",
+           "label": "EEPROM",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "disp",
+           "label": "display (SPI)",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "gps",
+           "label": "GPS (UART)",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "mcu",
+           "tmp",
+           "I2C 0x48"
+          ],
+          [
+           "mcu",
+           "eep",
+           "I2C 0x50"
+          ],
+          [
+           "mcu",
+           "disp",
+           "SPI"
+          ],
+          [
+           "gps",
+           "mcu",
+           "UART"
+          ]
+         ],
+         "lit": [
+          "mcu"
+         ],
+         "kicker": "One microcontroller, three protocols"
+        }
+       },
+       "code": {
+        "lines": [
+         "UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)",
+         "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address",
+         "SPI: clock + data out + data in, plus one chip-select wire per device",
+         "CAN: 2 twisted wires; every node hears every message; lowest ID wins",
+         "USB: the host asks; a device says what it is when plugged in"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "UART: two wires and an agreed speed",
+       "tag": "idea",
+       "say": [
+        "UART sends bits one after another on a TX wire to the other side's RX, with no clock wire. Both sides are set to the same speed, the baud rate, such as 115200 bits per second.",
+        "Each byte is framed by a start bit (low) and a stop bit (high), so 10 bits carry 8 of data. It links exactly two devices: a GPS module, or a debug console."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "start",
+          "1",
+          "0",
+          "0",
+          "0",
+          "0",
+          "0",
+          "1",
+          "0",
+          "stop"
+         ],
+         "lit": [
+          0,
+          9
+         ],
+         "kicker": "UART frame for 'A' (0x41), lowest bit first"
+        }
+       },
+       "code": {
+        "lines": [
+         "UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)",
+         "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address",
+         "SPI: clock + data out + data in, plus one chip-select wire per device",
+         "CAN: 2 twisted wires; every node hears every message; lowest ID wins",
+         "USB: the host asks; a device says what it is when plugged in"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "I2C and SPI: buses for many chips",
+       "tag": "step",
+       "say": [
+        "I2C uses two wires shared by many devices: data (SDA) and clock (SCL), often at 100 or 400 kHz. The controller starts each message with a 7-bit address, and only the chip with that address answers.",
+        "SPI has a clock, a wire for each direction and a separate chip-select wire per device, so it needs no addresses. It's simpler and much faster, often tens of MHz, but each extra device costs a pin."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "mcu",
+           "label": "microcontroller",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "tmp",
+           "label": "temp sensor",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "eep",
+           "label": "EEPROM",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "disp",
+           "label": "display (SPI)",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "gps",
+           "label": "GPS (UART)",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "mcu",
+           "tmp",
+           "I2C 0x48"
+          ],
+          [
+           "mcu",
+           "eep",
+           "I2C 0x50"
+          ],
+          [
+           "mcu",
+           "disp",
+           "SPI"
+          ],
+          [
+           "gps",
+           "mcu",
+           "UART"
+          ]
+         ],
+         "lit": [
+          "tmp",
+          "eep",
+          "mcu>tmp",
+          "mcu>eep",
+          "disp",
+          "mcu>disp"
+         ],
+         "kicker": "I2C picks by address, SPI by chip-select wire"
+        }
+       },
+       "code": {
+        "lines": [
+         "UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)",
+         "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address",
+         "SPI: clock + data out + data in, plus one chip-select wire per device",
+         "CAN: 2 twisted wires; every node hears every message; lowest ID wins",
+         "USB: the host asks; a device says what it is when plugged in"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "CAN: the car's shared line",
+       "tag": "step",
+       "say": [
+        "A car has dozens of controllers: engine, brakes, airbags, doors. CAN connects them on one twisted pair of wires; each message carries an ID that says what it is (engine speed, say), not who it's for, and every node hears it.",
+        "If two start at once, the lower ID wins bit by bit without garbling either message, so urgent messages get low IDs. The twisted pair cancels electrical noise, and a checksum catches errors; classic CAN runs up to 1 Mbit/s."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ecu1",
+           "label": "engine ECU",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "can",
+           "label": "CAN bus",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ecu2",
+           "label": "brake ECU",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "ecu3",
+           "label": "dashboard",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "ecu1",
+           "can"
+          ],
+          [
+           "ecu2",
+           "can"
+          ],
+          [
+           "can",
+           "ecu3"
+          ]
+         ],
+         "lit": [
+          "can",
+          "ecu1>can",
+          "ecu2>can",
+          "can>ecu3"
+         ],
+         "kicker": "Every controller hears every message"
+        }
+       },
+       "code": {
+        "lines": [
+         "UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)",
+         "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address",
+         "SPI: clock + data out + data in, plus one chip-select wire per device",
+         "CAN: 2 twisted wires; every node hears every message; lowest ID wins",
+         "USB: the host asks; a device says what it is when plugged in"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Reading a timing diagram",
+       "tag": "catch",
+       "say": [
+        "A datasheet's timing diagram draws each wire as a line over time. You read which clock edge the data is sampled on, the order of the signals and the minimum times between them.",
+        "Get it wrong and the results look almost right. SPI has four clock modes (which edge, which idle level), and I2C needs pull-up resistors because devices can only pull its lines low."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "01010101",
+          "00111100"
+         ],
+         "lit": [
+          [
+           1,
+           1
+          ],
+          [
+           1,
+           3
+          ],
+          [
+           1,
+           5
+          ],
+          [
+           1,
+           7
+          ]
+         ],
+         "kicker": "SCL (top) and SDA: data is read on each rising clock edge"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A mismatched clock mode or speed doesn't fail loudly; it returns plausible wrong numbers. Check the diagram, then check the wires with a logic analyzer."
+       },
+       "code": {
+        "lines": [
+         "UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)",
+         "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address",
+         "SPI: clock + data out + data in, plus one chip-select wire per device",
+         "CAN: 2 twisted wires; every node hears every message; lowest ID wins",
+         "USB: the host asks; a device says what it is when plugged in"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "UART links two devices with no clock; I2C shares two wires by address; SPI is fast with a select wire per chip; CAN lets a car's controllers share one noisy bus; USB is a host talking to plug-in devices. In IoT gadgets, these buses connect the sensors to the radio chip."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "mcu",
+           "label": "microcontroller",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "tmp",
+           "label": "temp sensor",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "eep",
+           "label": "EEPROM",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "disp",
+           "label": "display (SPI)",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "gps",
+           "label": "GPS (UART)",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "ecu1",
+           "label": "engine ECU",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "can",
+           "label": "CAN bus",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ecu2",
+           "label": "brake ECU",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "ecu3",
+           "label": "dashboard",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "mcu",
+           "tmp",
+           "I2C 0x48"
+          ],
+          [
+           "mcu",
+           "eep",
+           "I2C 0x50"
+          ],
+          [
+           "mcu",
+           "disp",
+           "SPI"
+          ],
+          [
+           "gps",
+           "mcu",
+           "UART"
+          ],
+          [
+           "ecu1",
+           "can"
+          ],
+          [
+           "ecu2",
+           "can"
+          ],
+          [
+           "can",
+           "ecu3"
+          ]
+         ],
+         "lit": [
+          "mcu",
+          "can"
+         ],
+         "kicker": "Five wire-level languages"
+        }
+       },
+       "code": {
+        "lines": [
+         "UART: TX → RX, no clock; both sides agree on a speed (e.g. 115200 baud)",
+         "I2C: 2 shared wires (SDA data, SCL clock); each message starts with a 7-bit address",
+         "SPI: clock + data out + data in, plus one chip-select wire per device",
+         "CAN: 2 twisted wires; every node hears every message; lowest ID wins",
+         "USB: the host asks; a device says what it is when plugged in"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "em3",
+     "title": "Real-time operating systems",
+     "minutes": 10,
+     "teaches": [
+      "hard-and-soft-real-time",
+      "priority-inversion",
+      "rtos"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Fast on average isn't enough",
+       "tag": "setup",
+       "say": [
+        "An airbag controller must act within a few milliseconds of a crash, every time. Finishing in 1 ms on average but 50 ms once a week is a failure.",
+        "An RTOS (real-time operating system), such as FreeRTOS or Zephyr, is built so the worst-case response time is short and known, not just the average."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "PC average",
+           "value": 1
+          },
+          {
+           "label": "PC worst",
+           "value": 50
+          },
+          {
+           "label": "RTOS average",
+           "value": 1
+          },
+          {
+           "label": "RTOS worst",
+           "value": 2
+          }
+         ],
+         "lit": [
+          "PC worst",
+          "RTOS worst"
+         ],
+         "kicker": "Fast on average isn't enough"
+        }
+       },
+       "code": {
+        "lines": [
+         "task Brake    priority 3: every 1 ms read pedal, set pressure",
+         "task Display  priority 1: redraw when nothing else is ready",
+         "scheduler: always run the highest-priority ready task",
+         "Sensor task → queue → Logger task (no shared variable)",
+         "mutex with priority inheritance: the holder borrows the waiter's priority"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Hard and soft real time",
+       "tag": "idea",
+       "say": [
+        "Hard real time: a missed deadline is a failure. Airbags, brake-by-wire and pacemakers are examples.",
+        "Soft real time: late is worse but not a disaster. A video call that drops a frame, or a game that stutters, carries on."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "dl",
+           "label": "deadline missed",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "hard",
+           "label": "airbag: failure",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "soft",
+           "label": "video: 1 bad frame",
+           "col": 2,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "dl",
+           "hard",
+           "hard"
+          ],
+          [
+           "dl",
+           "soft",
+           "soft"
+          ]
+         ],
+         "lit": [
+          "hard",
+          "dl>hard"
+         ],
+         "kicker": "What a missed deadline costs"
+        }
+       },
+       "code": {
+        "lines": [
+         "task Brake    priority 3: every 1 ms read pedal, set pressure",
+         "task Display  priority 1: redraw when nothing else is ready",
+         "scheduler: always run the highest-priority ready task",
+         "Sensor task → queue → Logger task (no shared variable)",
+         "mutex with priority inheritance: the holder borrows the waiter's priority"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Priority scheduling",
+       "tag": "step",
+       "say": [
+        "Each task gets a priority. The scheduler always runs the highest-priority task that is ready, and the instant a higher one wakes it preempts (takes the CPU from) the lower one.",
+        "So the brake task runs within microseconds of its timer firing, however much redrawing the display task has queued up."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "Display",
+          "Display",
+          "Brake",
+          "Brake",
+          "Display",
+          "Display"
+         ],
+         "lit": [
+          2,
+          3
+         ],
+         "kicker": "Timeline: Brake wakes and takes over at once"
+        }
+       },
+       "code": {
+        "lines": [
+         "task Brake    priority 3: every 1 ms read pedal, set pressure",
+         "task Display  priority 1: redraw when nothing else is ready",
+         "scheduler: always run the highest-priority ready task",
+         "Sensor task → queue → Logger task (no shared variable)",
+         "mutex with priority inheritance: the holder borrows the waiter's priority"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Priority inversion",
+       "tag": "catch",
+       "say": [
+        "A low task holds a lock on shared data; the high task needs that lock and waits. A medium task that needs neither now preempts the low one, so the high task is stuck behind medium for as long as medium runs.",
+        "This reset NASA's Mars Pathfinder lander repeatedly in 1997. The fix is priority inheritance: while the low task holds a lock the high one wants, it runs at the high priority, finishes and releases."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "Low locks",
+          "High waits",
+          "Medium",
+          "Medium",
+          "Medium",
+          "Low frees"
+         ],
+         "lit": [
+          1,
+          2,
+          3,
+          4
+         ],
+         "kicker": "High waits behind a task it doesn't even depend on"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Priorities alone don't guarantee the important task runs: a shared lock can tie it to the least important one."
+       },
+       "code": {
+        "lines": [
+         "task Brake    priority 3: every 1 ms read pedal, set pressure",
+         "task Display  priority 1: redraw when nothing else is ready",
+         "scheduler: always run the highest-priority ready task",
+         "Sensor task → queue → Logger task (no shared variable)",
+         "mutex with priority inheritance: the holder borrows the waiter's priority"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Queues and semaphores",
+       "tag": "step",
+       "say": [
+        "If two tasks write the same variable, one can be preempted halfway through. RTOS tasks instead pass messages through a queue: the sensor task puts readings in, the logger takes them out, and the logger sleeps while the queue is empty.",
+        "A semaphore is a counter tasks can wait on: 'data ready' signals, or a limit on how many tasks use a resource. A mutex is a lock for one owner at a time, with priority inheritance built in."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "21.4",
+          "21.5",
+          "21.5",
+          "21.7"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "Sensor task → queue → Logger task"
+        }
+       },
+       "code": {
+        "lines": [
+         "task Brake    priority 3: every 1 ms read pedal, set pressure",
+         "task Display  priority 1: redraw when nothing else is ready",
+         "scheduler: always run the highest-priority ready task",
+         "Sensor task → queue → Logger task (no shared variable)",
+         "mutex with priority inheritance: the holder borrows the waiter's priority"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Real-time means a guaranteed worst case: hard deadlines must never be missed, soft ones may slip. An RTOS runs the highest-priority ready task, uses priority inheritance against inversion, and has tasks talk through queues and semaphores."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "Display",
+          "Brake",
+          "Brake",
+          "Display"
+         ],
+         "lit": [
+          1,
+          2
+         ],
+         "kicker": "The important task wins, every time"
+        }
+       },
+       "code": {
+        "lines": [
+         "task Brake    priority 3: every 1 ms read pedal, set pressure",
+         "task Display  priority 1: redraw when nothing else is ready",
+         "scheduler: always run the highest-priority ready task",
+         "Sensor task → queue → Logger task (no shared variable)",
+         "mutex with priority inheritance: the holder borrows the waiter's priority"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "eml",
+     "title": "Embedded Linux: routers, TVs and cars",
+     "minutes": 10,
+     "teaches": [
+      "device-tree",
+      "embedded-linux-buildroot-yocto",
+      "openwrt",
+      "u-boot"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A router is a Linux computer",
+       "tag": "setup",
+       "say": [
+        "Home routers, smart TVs and car dashboards often run Linux on an SoC (system on a chip: processor, memory controller and peripherals in one package), because they need networking, a file system or a screen.",
+        "Unlike a PC there's no setup menu and no hard disk: a few megabytes of flash hold the whole system, built for that one board."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "soc",
+           "label": "SoC",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "ram",
+           "label": "RAM",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "fl",
+           "label": "flash",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "wifi",
+           "label": "Wi-Fi chip",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "eth",
+           "label": "Ethernet switch",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "fl",
+           "soc"
+          ],
+          [
+           "soc",
+           "ram"
+          ],
+          [
+           "soc",
+           "wifi"
+          ],
+          [
+           "soc",
+           "eth"
+          ]
+         ],
+         "lit": [
+          "soc"
+         ],
+         "kicker": "Inside a home router"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM (inside the chip): load the bootloader from flash",
+         "U-Boot: set up RAM, load the kernel and the device tree",
+         "kernel: read the device tree, start the matching drivers",
+         "mount the root file system, start init (the first process)",
+         "init: start networking, the web interface, the device's app"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Booting, one stage at a time",
+       "tag": "step",
+       "say": [
+        "The boot ROM is code burned into the chip at the factory; it knows only how to load the next stage from flash. That next stage is a bootloader, often U-Boot.",
+        "U-Boot sets up the RAM, copies the kernel and the device tree into it, and jumps to the kernel."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ub",
+           "label": "U-Boot",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "Linux kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "fs",
+           "label": "root file system",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "init",
+           "label": "init + apps",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "fl",
+           "label": "flash",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "dt",
+           "label": "device tree",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "ub",
+           "load"
+          ],
+          [
+           "ub",
+           "k",
+           "load"
+          ],
+          [
+           "k",
+           "fs",
+           "mount"
+          ],
+          [
+           "fs",
+           "init",
+           "start"
+          ],
+          [
+           "fl",
+           "rom"
+          ],
+          [
+           "dt",
+           "k",
+           "describes"
+          ]
+         ],
+         "lit": [
+          "rom",
+          "ub",
+          "fl>rom",
+          "rom>ub",
+          "ub>k"
+         ],
+         "kicker": "Boot ROM → bootloader → kernel"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM (inside the chip): load the bootloader from flash",
+         "U-Boot: set up RAM, load the kernel and the device tree",
+         "kernel: read the device tree, start the matching drivers",
+         "mount the root file system, start init (the first process)",
+         "init: start networking, the web interface, the device's app"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "The device tree describes the board",
+       "tag": "idea",
+       "say": [
+        "A PC's hardware can largely announce itself. On many embedded boards the kernel can't discover what is soldered where, so a device tree, a small data file, tells it: an I2C bus here, a temperature sensor at address 0x48 on it, an LED on GPIO 12.",
+        "The kernel starts the driver for each entry. One kernel build can then serve many different boards, each with its own device tree."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          "/",
+          "cpus",
+          "soc",
+          "cpu0",
+          null,
+          "i2c1",
+          "leds",
+          null,
+          null,
+          null,
+          null,
+          "0x48",
+          null,
+          "gpio12"
+         ],
+         "lit": [
+          2,
+          5,
+          11
+         ],
+         "kicker": "A device tree: the soc has an I2C bus with a sensor at 0x48"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM (inside the chip): load the bootloader from flash",
+         "U-Boot: set up RAM, load the kernel and the device tree",
+         "kernel: read the device tree, start the matching drivers",
+         "mount the root file system, start init (the first process)",
+         "init: start networking, the web interface, the device's app"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "The root file system, and building it all",
+       "tag": "step",
+       "say": [
+        "The kernel mounts the root file system (programs, libraries, settings) and starts init, the first process, which starts everything else: networking, a web interface, the device's own app.",
+        "Tools like Buildroot and Yocto cross-compile the kernel, libraries and apps on a PC and pack them into one image for the board. OpenWrt is a ready-made Linux distribution for routers that you can install on many models."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ub",
+           "label": "U-Boot",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "Linux kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "fs",
+           "label": "root file system",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "init",
+           "label": "init + apps",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "fl",
+           "label": "flash",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "dt",
+           "label": "device tree",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "ub",
+           "load"
+          ],
+          [
+           "ub",
+           "k",
+           "load"
+          ],
+          [
+           "k",
+           "fs",
+           "mount"
+          ],
+          [
+           "fs",
+           "init",
+           "start"
+          ],
+          [
+           "fl",
+           "rom"
+          ],
+          [
+           "dt",
+           "k",
+           "describes"
+          ]
+         ],
+         "lit": [
+          "k",
+          "fs",
+          "init",
+          "k>fs",
+          "fs>init"
+         ],
+         "kicker": "Kernel → root file system → init"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM (inside the chip): load the bootloader from flash",
+         "U-Boot: set up RAM, load the kernel and the device tree",
+         "kernel: read the device tree, start the matching drivers",
+         "mount the root file system, start init (the first process)",
+         "init: start networking, the web interface, the device's app"
+        ],
+        "lit": [
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "RTOS or Linux?",
+       "tag": "catch",
+       "say": [
+        "Linux brings network stacks, file systems, USB and a huge library of software, but needs a processor with a memory management unit, megabytes of RAM and seconds to boot, and it isn't hard real-time by default.",
+        "An RTOS fits in kilobytes, boots in milliseconds and has predictable timing, but you write much more yourself. Many products use both: Linux for the screen and network, a microcontroller with an RTOS for the motor."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "RTOS RAM, KB",
+           "value": 64
+          },
+          {
+           "label": "Linux RAM, KB",
+           "value": 32768
+          }
+         ],
+         "lit": [
+          "Linux RAM, KB"
+         ],
+         "kicker": "RTOS or Linux?"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Embedded Linux is a full computer: powerful, but slow to boot and not deadline-safe without extra work. Pick it for features, an RTOS for timing."
+       },
+       "code": {
+        "lines": [
+         "boot ROM (inside the chip): load the bootloader from flash",
+         "U-Boot: set up RAM, load the kernel and the device tree",
+         "kernel: read the device tree, start the matching drivers",
+         "mount the root file system, start init (the first process)",
+         "init: start networking, the web interface, the device's app"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "An embedded Linux device boots ROM → bootloader → kernel → root file system → init; the device tree tells the kernel what hardware is on the board; and Linux is chosen for features while an RTOS is chosen for small size and hard deadlines."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ub",
+           "label": "U-Boot",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "k",
+           "label": "Linux kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "fs",
+           "label": "root file system",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "init",
+           "label": "init + apps",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "fl",
+           "label": "flash",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "dt",
+           "label": "device tree",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "ub",
+           "load"
+          ],
+          [
+           "ub",
+           "k",
+           "load"
+          ],
+          [
+           "k",
+           "fs",
+           "mount"
+          ],
+          [
+           "fs",
+           "init",
+           "start"
+          ],
+          [
+           "fl",
+           "rom"
+          ],
+          [
+           "dt",
+           "k",
+           "describes"
+          ]
+         ],
+         "lit": [
+          "rom",
+          "ub",
+          "k",
+          "fs",
+          "init",
+          "dt"
+         ],
+         "kicker": "The whole chain"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM (inside the chip): load the bootloader from flash",
+         "U-Boot: set up RAM, load the kernel and the device tree",
+         "kernel: read the device tree, start the matching drivers",
+         "mount the root file system, start init (the first process)",
+         "init: start networking, the web interface, the device's app"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "em4",
+     "title": "Sensors, motors and feedback control",
+     "minutes": 10,
+     "teaches": [
+      "pid-controller",
+      "ros-robot-operating-system",
+      "stepper-motor-and-servo"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Open loop and closed loop",
+       "tag": "setup",
+       "say": [
+        "A toaster on a timer is open loop: it heats for two minutes whatever colour the bread turns. A thermostat is closed loop: it measures the room, compares it with the target and acts on the difference.",
+        "That measured difference, fed back to the controller, is feedback. It's the loop inside drones, ovens, cruise control and robot arms."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "tgt",
+           "label": "target 21 °C",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ctl",
+           "label": "controller",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "heater",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "room",
+           "label": "room",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "sen",
+           "label": "thermometer",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "tgt",
+           "ctl"
+          ],
+          [
+           "ctl",
+           "act",
+           "power"
+          ],
+          [
+           "act",
+           "room",
+           "heat"
+          ],
+          [
+           "room",
+           "sen",
+           "measure"
+          ],
+          [
+           "sen",
+           "ctl",
+           "feedback"
+          ]
+         ],
+         "lit": [
+          "room>sen",
+          "sen>ctl",
+          "sen"
+         ],
+         "kicker": "Closed loop: measure, compare, act"
+        }
+       },
+       "code": {
+        "lines": [
+         "error = target − measured",
+         "P = Kp × error                   // push harder the further off",
+         "I = Ki × (sum of past errors)    // remove the leftover offset",
+         "D = Kd × (change in error)       // ease off before overshooting",
+         "output = P + I + D → heater or motor; repeat every 10 ms"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "P: push in proportion to the error",
+       "tag": "idea",
+       "say": [
+        "The proportional term makes the output proportional to the error: 5 °C too cold means full power, 0.5 °C means a gentle nudge.",
+        "On its own it usually settles a little short, because near the target the push gets too small to beat the heat leaking out."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "0 min",
+           "value": 5
+          },
+          {
+           "label": "2 min",
+           "value": 2.5
+          },
+          {
+           "label": "4 min",
+           "value": 1.2
+          },
+          {
+           "label": "6 min",
+           "value": 0.7
+          },
+          {
+           "label": "8 min",
+           "value": 0.5
+          },
+          {
+           "label": "10 min",
+           "value": 0.5
+          }
+         ],
+         "lit": [
+          "10 min"
+         ],
+         "kicker": "P: push in proportion to the error"
+        }
+       },
+       "code": {
+        "lines": [
+         "error = target − measured",
+         "P = Kp × error                   // push harder the further off",
+         "I = Ki × (sum of past errors)    // remove the leftover offset",
+         "D = Kd × (change in error)       // ease off before overshooting",
+         "output = P + I + D → heater or motor; repeat every 10 ms"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "I and D",
+       "tag": "step",
+       "say": [
+        "The integral term adds up the error over time, so even a small leftover error builds a growing push until it's gone.",
+        "The derivative term watches how fast the error is shrinking and eases off before the target is passed, like braking before a stop line. Together: P for now, I for the past, D for the trend."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "tgt",
+           "label": "target 21 °C",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ctl",
+           "label": "controller",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "heater",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "room",
+           "label": "room",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "sen",
+           "label": "thermometer",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "tgt",
+           "ctl"
+          ],
+          [
+           "ctl",
+           "act",
+           "power"
+          ],
+          [
+           "act",
+           "room",
+           "heat"
+          ],
+          [
+           "room",
+           "sen",
+           "measure"
+          ],
+          [
+           "sen",
+           "ctl",
+           "feedback"
+          ]
+         ],
+         "lit": [
+          "ctl",
+          "ctl>act"
+         ],
+         "kicker": "The controller sums P, I and D"
+        }
+       },
+       "code": {
+        "lines": [
+         "error = target − measured",
+         "P = Kp × error                   // push harder the further off",
+         "I = Ki × (sum of past errors)    // remove the leftover offset",
+         "D = Kd × (change in error)       // ease off before overshooting",
+         "output = P + I + D → heater or motor; repeat every 10 ms"
+        ],
+        "lit": [
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Too eager and it wobbles",
+       "tag": "catch",
+       "say": [
+        "Too much P or I and the system overshoots and oscillates; too much D and it amplifies sensor noise into twitching. Tuning means finding gains that settle quickly without wobbling.",
+        "Integral windup: if the heater is already at 100 %, the integral keeps growing anyway, then causes a big overshoot later. Real controllers clamp it."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "0 s",
+           "value": 0
+          },
+          {
+           "label": "1 s",
+           "value": 125
+          },
+          {
+           "label": "2 s",
+           "value": 80
+          },
+          {
+           "label": "3 s",
+           "value": 112
+          },
+          {
+           "label": "4 s",
+           "value": 94
+          },
+          {
+           "label": "5 s",
+           "value": 100
+          }
+         ],
+         "lit": [
+          "1 s",
+          "3 s"
+         ],
+         "kicker": "Too eager and it wobbles"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A badly tuned loop can be worse than no loop: it turns a steady system into an oscillating one."
+       },
+       "code": {
+        "lines": [
+         "error = target − measured",
+         "P = Kp × error                   // push harder the further off",
+         "I = Ki × (sum of past errors)    // remove the leftover offset",
+         "D = Kd × (change in error)       // ease off before overshooting",
+         "output = P + I + D → heater or motor; repeat every 10 ms"
+        ],
+        "lit": [
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "The motors at the end of the loop",
+       "tag": "step",
+       "say": [
+        "A DC motor spins faster with more voltage but says nothing about where it is, so it needs a sensor (an encoder) for position. A stepper motor moves in fixed steps, commonly 200 per turn, so counting steps gives position without a sensor, unless it's overloaded and skips.",
+        "A hobby servo is a motor, gearbox, position sensor and its own small control loop in one box; you send a target angle as a pulse of roughly 1 to 2 ms. In robots, ROS (Robot Operating System, a framework rather than an OS) connects the sensor, planning and motor programs by messages."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ctl",
+           "label": "controller",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dc",
+           "label": "DC motor",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "enc",
+           "label": "encoder",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "st",
+           "label": "stepper",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "sv",
+           "label": "servo",
+           "col": 2,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "ctl",
+           "dc",
+           "voltage"
+          ],
+          [
+           "dc",
+           "enc"
+          ],
+          [
+           "enc",
+           "ctl",
+           "position"
+          ],
+          [
+           "ctl",
+           "st",
+           "step pulses"
+          ],
+          [
+           "ctl",
+           "sv",
+           "target angle"
+          ]
+         ],
+         "lit": [
+          "st",
+          "sv",
+          "enc>ctl"
+         ],
+         "kicker": "Three kinds of motor"
+        }
+       },
+       "code": {
+        "lines": [
+         "error = target − measured",
+         "P = Kp × error                   // push harder the further off",
+         "I = Ki × (sum of past errors)    // remove the leftover offset",
+         "D = Kd × (change in error)       // ease off before overshooting",
+         "output = P + I + D → heater or motor; repeat every 10 ms"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Closed-loop control measures, compares and corrects. PID adds a push for the present error, the accumulated past and the trend, and must be tuned to avoid oscillation; steppers count steps, servos hold an angle, DC motors need a sensor."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "tgt",
+           "label": "target 21 °C",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ctl",
+           "label": "controller",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "heater",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "room",
+           "label": "room",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "sen",
+           "label": "thermometer",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "tgt",
+           "ctl"
+          ],
+          [
+           "ctl",
+           "act",
+           "power"
+          ],
+          [
+           "act",
+           "room",
+           "heat"
+          ],
+          [
+           "room",
+           "sen",
+           "measure"
+          ],
+          [
+           "sen",
+           "ctl",
+           "feedback"
+          ]
+         ],
+         "lit": [
+          "tgt",
+          "ctl",
+          "act",
+          "room",
+          "sen"
+         ],
+         "kicker": "Measure, compare, act, repeat"
+        }
+       },
+       "code": {
+        "lines": [
+         "error = target − measured",
+         "P = Kp × error                   // push harder the further off",
+         "I = Ki × (sum of past errors)    // remove the leftover offset",
+         "D = Kd × (change in error)       // ease off before overshooting",
+         "output = P + I + D → heater or motor; repeat every 10 ms"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "dev1",
+     "title": "Appliances: washing machines, fridges and microwaves",
+     "minutes": 9,
+     "teaches": [
+      "brushless-bldc-and-inverter-motors",
+      "relay-and-triac",
+      "safety-interlock",
+      "state-machine",
+      "thermistor"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A small computer in a white box",
+       "tag": "setup",
+       "say": [
+        "A washing machine's control board has a microcontroller that reads buttons and sensors, switches valves, a heater, a pump and a motor, and steps through a program.",
+        "Fridges, dishwashers and microwaves are the same idea with different sensors and outputs."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "mcu",
+           "label": "controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "door",
+           "label": "door switch",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "pres",
+           "label": "pressure sensor",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "th",
+           "label": "thermistor",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "valve",
+           "label": "water valve",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "heat",
+           "label": "heater (triac)",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "motor",
+           "label": "inverter motor",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "lock",
+           "label": "door lock",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "door",
+           "mcu"
+          ],
+          [
+           "pres",
+           "mcu"
+          ],
+          [
+           "th",
+           "mcu"
+          ],
+          [
+           "mcu",
+           "valve"
+          ],
+          [
+           "mcu",
+           "heat"
+          ],
+          [
+           "mcu",
+           "motor"
+          ],
+          [
+           "lock",
+           "motor",
+           "interlock"
+          ]
+         ],
+         "lit": [
+          "mcu"
+         ],
+         "kicker": "Sensors in, power switches out"
+        }
+       },
+       "code": {
+        "lines": [
+         "FILL: open the valve until the pressure sensor reads the set level",
+         "HEAT: heater on until the thermistor reads 40 °C",
+         "WASH: turn the drum back and forth for 20 minutes",
+         "DRAIN: pump on until the pressure sensor reads empty",
+         "SPIN: ramp the motor to 1200 rpm, only if the door is locked",
+         "any fault → STOP: valve shut, heater off, pump out the water"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "The program is a state machine",
+       "tag": "idea",
+       "say": [
+        "A state machine has a fixed set of states (fill, heat, wash, drain, spin) and rules for moving between them. Each move is triggered by a sensor reading or a timer: the water level is reached, the water is 40 °C, 20 minutes are up.",
+        "The controller is always in exactly one state, which makes it easy to check that every state has a safe exit."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "fill",
+           "label": "FILL",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "heat",
+           "label": "HEAT",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "wash",
+           "label": "WASH",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "drain",
+           "label": "DRAIN",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "spin",
+           "label": "SPIN",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "stop",
+           "label": "STOP (safe)",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "fill",
+           "heat",
+           "level ok"
+          ],
+          [
+           "heat",
+           "wash",
+           "40 °C"
+          ],
+          [
+           "wash",
+           "drain",
+           "20 min"
+          ],
+          [
+           "drain",
+           "spin",
+           "empty"
+          ],
+          [
+           "wash",
+           "stop",
+           "fault"
+          ]
+         ],
+         "lit": [
+          "fill",
+          "fill>heat"
+         ],
+         "kicker": "A wash cycle as states"
+        }
+       },
+       "code": {
+        "lines": [
+         "FILL: open the valve until the pressure sensor reads the set level",
+         "HEAT: heater on until the thermistor reads 40 °C",
+         "WASH: turn the drum back and forth for 20 minutes",
+         "DRAIN: pump on until the pressure sensor reads empty",
+         "SPIN: ramp the motor to 1200 rpm, only if the door is locked",
+         "any fault → STOP: valve shut, heater off, pump out the water"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Sensing: thermistors and pressure",
+       "tag": "step",
+       "say": [
+        "A thermistor is a resistor whose resistance changes with temperature; a common 10 kΩ type falls from roughly 33 kΩ at 0 °C to about 3.6 kΩ at 50 °C. The controller reads it with an ADC and looks up the temperature.",
+        "The water level comes from a pressure sensor at the top of a tube from the drum's bottom: deeper water squeezes the air in the tube harder. A fridge's thermistors decide when the compressor runs."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "0 °C",
+           "value": 33
+          },
+          {
+           "label": "25 °C",
+           "value": 10
+          },
+          {
+           "label": "50 °C",
+           "value": 3.6
+          }
+         ],
+         "lit": [
+          "25 °C"
+         ],
+         "kicker": "Sensing: thermistors and pressure"
+        }
+       },
+       "code": {
+        "lines": [
+         "FILL: open the valve until the pressure sensor reads the set level",
+         "HEAT: heater on until the thermistor reads 40 °C",
+         "WASH: turn the drum back and forth for 20 minutes",
+         "DRAIN: pump on until the pressure sensor reads empty",
+         "SPIN: ramp the motor to 1200 rpm, only if the door is locked",
+         "any fault → STOP: valve shut, heater off, pump out the water"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Switching big loads",
+       "tag": "step",
+       "say": [
+        "A microcontroller pin gives a few milliamps at 3.3 V; a heater draws about 2 kW from mains. A relay uses a small current through a coil to close a big metal contact; a triac is a semiconductor switch for AC with no moving parts.",
+        "Modern drums use brushless (BLDC) or inverter motors: electronics switch the motor's coils in sequence at a chosen frequency, so speed is precise from a slow tumble to a fast spin, and quieter."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "mcu",
+           "label": "controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "door",
+           "label": "door switch",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "pres",
+           "label": "pressure sensor",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "th",
+           "label": "thermistor",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "valve",
+           "label": "water valve",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "heat",
+           "label": "heater (triac)",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "motor",
+           "label": "inverter motor",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "lock",
+           "label": "door lock",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "door",
+           "mcu"
+          ],
+          [
+           "pres",
+           "mcu"
+          ],
+          [
+           "th",
+           "mcu"
+          ],
+          [
+           "mcu",
+           "valve"
+          ],
+          [
+           "mcu",
+           "heat"
+          ],
+          [
+           "mcu",
+           "motor"
+          ],
+          [
+           "lock",
+           "motor",
+           "interlock"
+          ]
+         ],
+         "lit": [
+          "heat",
+          "motor",
+          "valve",
+          "mcu>heat",
+          "mcu>motor",
+          "mcu>valve"
+         ],
+         "kicker": "Small signals switch big loads"
+        }
+       },
+       "code": {
+        "lines": [
+         "FILL: open the valve until the pressure sensor reads the set level",
+         "HEAT: heater on until the thermistor reads 40 °C",
+         "WASH: turn the drum back and forth for 20 minutes",
+         "DRAIN: pump on until the pressure sensor reads empty",
+         "SPIN: ramp the motor to 1200 rpm, only if the door is locked",
+         "any fault → STOP: valve shut, heater off, pump out the water"
+        ],
+        "lit": [
+         2,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Interlocks software can't override",
+       "tag": "catch",
+       "say": [
+        "If a bug opened the door during a 1200 rpm spin or ran the heater with no water, someone could be hurt or a fire start. So the most important protections are physical: a door lock that can't release while the drum turns, a thermal fuse that cuts the heater at a fixed temperature, microwave door switches that break the power circuit directly.",
+        "They work even when the microcontroller has crashed."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "mcu",
+           "label": "controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "door",
+           "label": "door switch",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "pres",
+           "label": "pressure sensor",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "th",
+           "label": "thermistor",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "valve",
+           "label": "water valve",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "heat",
+           "label": "heater (triac)",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "motor",
+           "label": "inverter motor",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "lock",
+           "label": "door lock",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "door",
+           "mcu"
+          ],
+          [
+           "pres",
+           "mcu"
+          ],
+          [
+           "th",
+           "mcu"
+          ],
+          [
+           "mcu",
+           "valve"
+          ],
+          [
+           "mcu",
+           "heat"
+          ],
+          [
+           "mcu",
+           "motor"
+          ],
+          [
+           "lock",
+           "motor",
+           "interlock"
+          ]
+         ],
+         "lit": [
+          "lock",
+          "lock>motor",
+          "door"
+         ],
+         "kicker": "The interlock sits in the power path, not in the code"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Software decides what should happen; hardware interlocks decide what can't. A safety rule that only exists in code fails when the code does."
+       },
+       "code": {
+        "lines": [
+         "FILL: open the valve until the pressure sensor reads the set level",
+         "HEAT: heater on until the thermistor reads 40 °C",
+         "WASH: turn the drum back and forth for 20 minutes",
+         "DRAIN: pump on until the pressure sensor reads empty",
+         "SPIN: ramp the motor to 1200 rpm, only if the door is locked",
+         "any fault → STOP: valve shut, heater off, pump out the water"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "An appliance controller is a state machine: sensors such as thermistors and pressure sensors trigger moves between states, relays, triacs and inverter motors carry out the actions, and hardware interlocks keep it safe even if the software fails."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "fill",
+           "label": "FILL",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "heat",
+           "label": "HEAT",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "wash",
+           "label": "WASH",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "drain",
+           "label": "DRAIN",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "spin",
+           "label": "SPIN",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "stop",
+           "label": "STOP (safe)",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "fill",
+           "heat",
+           "level ok"
+          ],
+          [
+           "heat",
+           "wash",
+           "40 °C"
+          ],
+          [
+           "wash",
+           "drain",
+           "20 min"
+          ],
+          [
+           "drain",
+           "spin",
+           "empty"
+          ],
+          [
+           "wash",
+           "stop",
+           "fault"
+          ]
+         ],
+         "lit": [
+          "fill",
+          "heat",
+          "wash",
+          "drain",
+          "spin",
+          "stop"
+         ],
+         "kicker": "The whole cycle"
+        }
+       },
+       "code": {
+        "lines": [
+         "FILL: open the valve until the pressure sensor reads the set level",
+         "HEAT: heater on until the thermistor reads 40 °C",
+         "WASH: turn the drum back and forth for 20 minutes",
+         "DRAIN: pump on until the pressure sensor reads empty",
+         "SPIN: ramp the motor to 1200 rpm, only if the door is locked",
+         "any fault → STOP: valve shut, heater off, pump out the water"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "dev2",
+     "title": "Displays, touchscreens and cameras",
+     "minutes": 10,
+     "teaches": [
+      "bayer-filter",
+      "capacitive-touchscreen",
+      "e-ink",
+      "image-sensor",
+      "image-signal-processor-isp",
+      "lcd",
+      "oled",
+      "refresh-rate"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Millions of tiny lights",
+       "tag": "setup",
+       "say": [
+        "A 1920 × 1080 screen has about 2 million pixels, each made of red, green and blue subpixels: some 6 million brightnesses to set.",
+        "The whole picture is redrawn 60 or 120 times a second; that's the refresh rate, measured in hertz."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "RGBRGBRGBRGB",
+          "RGBRGBRGBRGB",
+          "RGBRGBRGBRGB"
+         ],
+         "lit": [
+          [
+           1,
+           3
+          ],
+          [
+           1,
+           4
+          ],
+          [
+           1,
+           5
+          ]
+         ],
+         "kicker": "Each pixel is a red, a green and a blue subpixel"
+        }
+       },
+       "code": {
+        "lines": [
+         "LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer",
+         "OLED: each subpixel is a tiny LED; the current sets its brightness",
+         "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings",
+         "camera: each photosite counts light under one red, green or blue filter (Bayer)",
+         "ISP: fill in missing colours, white balance, denoise, sharpen, compress"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "LCD filters, OLED glows",
+       "tag": "idea",
+       "say": [
+        "An LCD has one white backlight that stays on. Each subpixel is a shutter: liquid crystal between two polarizing filters twists the light by an amount set by a voltage, letting more or less of it through a coloured filter.",
+        "In an OLED each subpixel is a tiny organic LED that makes its own light, so black is simply off: deeper blacks and thinner panels, but parts used most can wear (burn-in). E-ink moves charged black and white particles; it holds an image with no power but refreshes slowly."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "bl",
+           "label": "backlight",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "p1",
+           "label": "polarizer",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "lc",
+           "label": "liquid crystal",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "cf",
+           "label": "colour filter",
+           "col": 3,
+           "row": 0
+          },
+          {
+           "id": "eye1",
+           "label": "you",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "oled",
+           "label": "OLED subpixel",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "eye2",
+           "label": "you",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "bl",
+           "p1",
+           "white"
+          ],
+          [
+           "p1",
+           "lc"
+          ],
+          [
+           "lc",
+           "cf",
+           "twisted by volts"
+          ],
+          [
+           "cf",
+           "eye1"
+          ],
+          [
+           "oled",
+           "eye2",
+           "own light"
+          ]
+         ],
+         "lit": [
+          "lc",
+          "oled"
+         ],
+         "kicker": "LCD shutters a backlight; OLED makes its own light"
+        }
+       },
+       "code": {
+        "lines": [
+         "LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer",
+         "OLED: each subpixel is a tiny LED; the current sets its brightness",
+         "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings",
+         "camera: each photosite counts light under one red, green or blue filter (Bayer)",
+         "ISP: fill in missing colours, white balance, denoise, sharpen, compress"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Touch: a grid of electrodes",
+       "tag": "step",
+       "say": [
+        "A capacitive touchscreen has a see-through grid of row and column electrodes under the glass. The controller pulses each row and measures how much charge couples into each column.",
+        "A finger conducts, so it draws some of the electric field away and lowers the coupling at the crossings under it. Scanning the whole grid about a hundred or more times a second finds each finger; comparing neighbouring cells pins it down between the wires."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "000000",
+          "001100",
+          "013310",
+          "001100"
+         ],
+         "lit": [
+          [
+           2,
+           2
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           1,
+           3
+          ]
+         ],
+         "kicker": "Change in coupling per crossing: the finger is where it peaks"
+        }
+       },
+       "code": {
+        "lines": [
+         "LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer",
+         "OLED: each subpixel is a tiny LED; the current sets its brightness",
+         "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings",
+         "camera: each photosite counts light under one red, green or blue filter (Bayer)",
+         "ISP: fill in missing colours, white balance, denoise, sharpen, compress"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "A camera sensor sees only brightness",
+       "tag": "step",
+       "say": [
+        "An image sensor is a grid of millions of photosites; each collects charge in proportion to the light that hits it during the exposure. On its own a photosite can't tell colours apart.",
+        "So a Bayer filter puts a red, green or blue filter over each one in a repeating 2 × 2 pattern: half green, a quarter red, a quarter blue, because our eyes are most sensitive to green."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "RGRGRG",
+          "GBGBGB",
+          "RGRGRG",
+          "GBGBGB"
+         ],
+         "lit": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           1
+          ],
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ]
+         ],
+         "kicker": "The Bayer mosaic: one colour per photosite"
+        }
+       },
+       "code": {
+        "lines": [
+         "LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer",
+         "OLED: each subpixel is a tiny LED; the current sets its brightness",
+         "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings",
+         "camera: each photosite counts light under one red, green or blue filter (Bayer)",
+         "ISP: fill in missing colours, white balance, denoise, sharpen, compress"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Two thirds of every pixel is estimated",
+       "tag": "catch",
+       "say": [
+        "Each photosite measured only one colour, so the image signal processor (ISP) estimates the other two at every pixel from its neighbours; this is demosaicing. It then corrects white balance, reduces noise, sharpens, fixes lens distortion and compresses the result.",
+        "A photo is therefore partly computed. Very fine patterns, like a striped shirt, can fool the estimate and show false colours."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sen",
+           "label": "image sensor",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dem",
+           "label": "demosaic",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "wb",
+           "label": "white balance",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "nr",
+           "label": "denoise, sharpen",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "jpg",
+           "label": "JPEG / HEIF",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "sen",
+           "dem",
+           "raw"
+          ],
+          [
+           "dem",
+           "wb"
+          ],
+          [
+           "wb",
+           "nr"
+          ],
+          [
+           "nr",
+           "jpg"
+          ]
+         ],
+         "lit": [
+          "dem",
+          "sen>dem"
+         ],
+         "kicker": "From raw photosites to a photo"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "The camera never measured full colour at any pixel; the ISP's guesses are good, but they are guesses."
+       },
+       "code": {
+        "lines": [
+         "LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer",
+         "OLED: each subpixel is a tiny LED; the current sets its brightness",
+         "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings",
+         "camera: each photosite counts light under one red, green or blue filter (Bayer)",
+         "ISP: fill in missing colours, white balance, denoise, sharpen, compress"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "LCDs shutter a backlight while OLEDs light each subpixel; a capacitive screen finds a finger by the drop in coupling at grid crossings; a camera sensor counts light under a Bayer mosaic and the ISP computes the rest of the colour."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sen",
+           "label": "image sensor",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dem",
+           "label": "demosaic",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "wb",
+           "label": "white balance",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "nr",
+           "label": "denoise, sharpen",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "jpg",
+           "label": "JPEG / HEIF",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "sen",
+           "dem",
+           "raw"
+          ],
+          [
+           "dem",
+           "wb"
+          ],
+          [
+           "wb",
+           "nr"
+          ],
+          [
+           "nr",
+           "jpg"
+          ]
+         ],
+         "lit": [
+          "sen",
+          "dem",
+          "wb",
+          "nr",
+          "jpg"
+         ],
+         "kicker": "Light in, picture out"
+        }
+       },
+       "code": {
+        "lines": [
+         "LCD: backlight → polarizer → liquid crystal (twist set by voltage) → colour filter → polarizer",
+         "OLED: each subpixel is a tiny LED; the current sets its brightness",
+         "touch: pulse each row, measure each column; a finger lowers the coupling at nearby crossings",
+         "camera: each photosite counts light under one red, green or blue filter (Bayer)",
+         "ISP: fill in missing colours, white balance, denoise, sharpen, compress"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "dev3",
+     "title": "Speakers, microphones and audio hardware",
+     "minutes": 9,
+     "teaches": [
+      "active-noise-cancellation",
+      "class-d-amplifier",
+      "speaker-driver-and-voice-coil"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Sound is moving air",
+       "tag": "setup",
+       "say": [
+        "Sound is small, fast changes in air pressure. A 440 Hz note (the A orchestras tune to) pushes and pulls the air 440 times a second.",
+        "A speaker turns an electrical signal into those pressure changes; a microphone turns them back into a signal."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "file",
+           "label": "audio samples",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dac",
+           "label": "DAC",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "amp",
+           "label": "class-D amp",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "spk",
+           "label": "speaker",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ear",
+           "label": "ear",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "file",
+           "dac",
+           "numbers"
+          ],
+          [
+           "dac",
+           "amp",
+           "voltage"
+          ],
+          [
+           "amp",
+           "spk",
+           "current"
+          ],
+          [
+           "spk",
+           "ear",
+           "air pressure"
+          ]
+         ],
+         "lit": [
+          "spk",
+          "spk>ear"
+         ],
+         "kicker": "From numbers to air pressure"
+        }
+       },
+       "code": {
+        "lines": [
+         "samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls",
+         "class-D: switch the output fully on/off very fast; pulse width follows the audio",
+         "current in the voice coil + magnet → force → cone moves → air pressure",
+         "microphone: air moves a membrane → a voltage (a speaker in reverse)",
+         "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "A voice coil and a magnet",
+       "tag": "idea",
+       "say": [
+        "A coil of wire, the voice coil, is glued to a light cone and sits in the gap of a permanent magnet. Current through the coil creates a force that pushes or pulls the cone depending on its direction.",
+        "Feed it a current shaped like the sound and the cone moves in that shape. Most phone microphones are MEMS parts: a tiny membrane on a chip whose movement changes a capacitance that is read as a signal."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "file",
+           "label": "audio samples",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dac",
+           "label": "DAC",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "amp",
+           "label": "class-D amp",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "spk",
+           "label": "speaker",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ear",
+           "label": "ear",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "file",
+           "dac",
+           "numbers"
+          ],
+          [
+           "dac",
+           "amp",
+           "voltage"
+          ],
+          [
+           "amp",
+           "spk",
+           "current"
+          ],
+          [
+           "spk",
+           "ear",
+           "air pressure"
+          ]
+         ],
+         "lit": [
+          "amp>spk",
+          "spk"
+         ],
+         "kicker": "Current in the coil moves the cone"
+        }
+       },
+       "code": {
+        "lines": [
+         "samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls",
+         "class-D: switch the output fully on/off very fast; pulse width follows the audio",
+         "current in the voice coil + magnet → force → cone moves → air pressure",
+         "microphone: air moves a membrane → a voltage (a speaker in reverse)",
+         "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "DAC and class-D amplifier",
+       "tag": "step",
+       "say": [
+        "Digital audio is a list of numbers: a CD has 44,100 samples a second, 16 bits each. A DAC (digital-to-analog converter) turns them into a voltage that follows the waveform.",
+        "A class-D amplifier switches its output fully on and off hundreds of thousands of times a second, with the width of each pulse following the audio (PWM); a filter smooths the pulses. Transistors that are fully on or off waste little power, often under 10 %, which is why phones and small speakers use them."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "t1",
+           "value": 50
+          },
+          {
+           "label": "t2",
+           "value": 85
+          },
+          {
+           "label": "t3",
+           "value": 100
+          },
+          {
+           "label": "t4",
+           "value": 85
+          },
+          {
+           "label": "t5",
+           "value": 50
+          },
+          {
+           "label": "t6",
+           "value": 15
+          }
+         ],
+         "lit": [
+          "t3"
+         ],
+         "kicker": "DAC and class-D amplifier"
+        }
+       },
+       "code": {
+        "lines": [
+         "samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls",
+         "class-D: switch the output fully on/off very fast; pulse width follows the audio",
+         "current in the voice coil + magnet → force → cone moves → air pressure",
+         "microphone: air moves a membrane → a voltage (a speaker in reverse)",
+         "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Cancelling noise with opposite sound",
+       "tag": "step",
+       "say": [
+        "Waves add. If a second wave is the mirror image of the first, with peaks where the first has troughs (opposite phase), the two sum to almost nothing.",
+        "Noise-cancelling earbuds have an outer microphone that hears the noise; a chip computes the inverted wave and plays it through the speaker along with your music."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "+3",
+           "+1",
+           "-2",
+           "-3",
+           "-1",
+           "+2"
+          ],
+          [
+           "-3",
+           "-1",
+           "+2",
+           "+3",
+           "+1",
+           "-2"
+          ],
+          [
+           "0",
+           "0",
+           "0",
+           "0",
+           "0",
+           "0"
+          ]
+         ],
+         "lit": [
+          [
+           2,
+           0
+          ],
+          [
+           2,
+           1
+          ],
+          [
+           2,
+           2
+          ],
+          [
+           2,
+           3
+          ],
+          [
+           2,
+           4
+          ],
+          [
+           2,
+           5
+          ]
+         ],
+         "kicker": "Noise (top) + anti-noise = near silence (bottom)"
+        }
+       },
+       "code": {
+        "lines": [
+         "samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls",
+         "class-D: switch the output fully on/off very fast; pulse width follows the audio",
+         "current in the voice coil + magnet → force → cone moves → air pressure",
+         "microphone: air moves a membrane → a voltage (a speaker in reverse)",
+         "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Best on low, steady hum",
+       "tag": "catch",
+       "say": [
+        "The anti-noise has to line up almost perfectly. At high frequencies the wave is short (about 7 cm at 5 kHz), so tiny delays or a slightly different position at the eardrum stop it cancelling.",
+        "So active cancellation works best on low, steady sounds like engine drone; the seal of the ear tip or cup blocks higher sounds passively, and sudden noises like a dropped plate get through."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "file",
+           "label": "audio samples",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dac",
+           "label": "DAC",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "amp",
+           "label": "class-D amp",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "spk",
+           "label": "speaker",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ear",
+           "label": "ear",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "mic",
+           "label": "outer mic",
+           "col": 3,
+           "row": 3
+          },
+          {
+           "id": "anc",
+           "label": "ANC chip",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "file",
+           "dac",
+           "numbers"
+          ],
+          [
+           "dac",
+           "amp",
+           "voltage"
+          ],
+          [
+           "amp",
+           "spk",
+           "current"
+          ],
+          [
+           "spk",
+           "ear",
+           "air pressure"
+          ],
+          [
+           "mic",
+           "anc",
+           "noise"
+          ],
+          [
+           "anc",
+           "amp",
+           "anti-noise"
+          ]
+         ],
+         "lit": [
+          "mic",
+          "anc",
+          "mic>anc",
+          "anc>amp"
+         ],
+         "kicker": "The correction must arrive in time"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Cancellation needs the opposite wave at the right moment; the shorter the wave, the harder that gets."
+       },
+       "code": {
+        "lines": [
+         "samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls",
+         "class-D: switch the output fully on/off very fast; pulse width follows the audio",
+         "current in the voice coil + magnet → force → cone moves → air pressure",
+         "microphone: air moves a membrane → a voltage (a speaker in reverse)",
+         "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A DAC turns samples into a voltage, a class-D amplifier drives the speaker efficiently by fast switching, the voice coil and magnet move the cone, and noise cancellation adds the opposite wave to the noise it hears."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "file",
+           "label": "audio samples",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dac",
+           "label": "DAC",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "amp",
+           "label": "class-D amp",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "spk",
+           "label": "speaker",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "ear",
+           "label": "ear",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "mic",
+           "label": "outer mic",
+           "col": 3,
+           "row": 3
+          },
+          {
+           "id": "anc",
+           "label": "ANC chip",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "file",
+           "dac",
+           "numbers"
+          ],
+          [
+           "dac",
+           "amp",
+           "voltage"
+          ],
+          [
+           "amp",
+           "spk",
+           "current"
+          ],
+          [
+           "spk",
+           "ear",
+           "air pressure"
+          ],
+          [
+           "mic",
+           "anc",
+           "noise"
+          ],
+          [
+           "anc",
+           "amp",
+           "anti-noise"
+          ]
+         ],
+         "lit": [
+          "dac",
+          "amp",
+          "spk",
+          "anc"
+         ],
+         "kicker": "Electricity to sound, and noise to silence"
+        }
+       },
+       "code": {
+        "lines": [
+         "samples (e.g. 48,000 per second) → DAC → a voltage that rises and falls",
+         "class-D: switch the output fully on/off very fast; pulse width follows the audio",
+         "current in the voice coil + magnet → force → cone moves → air pressure",
+         "microphone: air moves a membrane → a voltage (a speaker in reverse)",
+         "ANC: mic hears the noise → chip makes the inverted wave → speaker adds it"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "dev4",
+     "title": "Batteries, power and charging",
+     "minutes": 10,
+     "teaches": [
+      "battery-management-system-bms",
+      "lithium-ion-battery",
+      "pmic",
+      "qi-wireless-charging",
+      "usb-power-delivery"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Where the energy sits",
+       "tag": "setup",
+       "say": [
+        "A lithium-ion cell has two electrodes separated by a liquid electrolyte. Charging pushes lithium ions out of the cathode (a metal oxide) and into the gaps in a graphite anode; discharging lets them flow back while electrons travel the long way round, through your phone.",
+        "Neither the charging circuit nor the cell is perfectly efficient, and the lost energy becomes heat. That's why a phone gets warm while fast charging."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cat",
+           "label": "cathode",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "an",
+           "label": "graphite anode",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "load",
+           "label": "your phone",
+           "col": 1,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cat",
+           "an",
+           "ions (charging)"
+          ],
+          [
+           "an",
+           "load",
+           "electrons"
+          ],
+          [
+           "load",
+           "cat"
+          ]
+         ],
+         "lit": [
+          "cat>an",
+          "an>load"
+         ],
+         "kicker": "Ions inside, electrons outside"
+        }
+       },
+       "code": {
+        "lines": [
+         "charge: lithium ions move from the cathode into the graphite anode",
+         "discharge: ions flow back; electrons flow through your phone",
+         "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current",
+         "USB-C: always start at 5 V; the charger lists its offers",
+         "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W",
+         "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "What wears a battery out",
+       "tag": "catch",
+       "say": [
+        "Each cycle, small side reactions use up some lithium and thicken a film on the anode, so the cell holds a little less. Heat speeds these reactions up, and sitting at a full charge, about 4.2 V per cell, stresses the cell more than sitting near half.",
+        "That's why phones offer to stop at 80 % or finish charging just before you wake. A typical phone battery is down to around 80 % of its capacity after a few hundred to a thousand full cycles."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "empty",
+           "value": 3
+          },
+          {
+           "label": "half",
+           "value": 3.7
+          },
+          {
+           "label": "full",
+           "value": 4.2
+          }
+         ],
+         "lit": [
+          "full"
+         ],
+         "kicker": "What wears a battery out"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "The two things that make charging convenient, speed (heat) and filling to 100 %, are the two that age the cell fastest."
+       },
+       "code": {
+        "lines": [
+         "charge: lithium ions move from the cathode into the graphite anode",
+         "discharge: ions flow back; electrons flow through your phone",
+         "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current",
+         "USB-C: always start at 5 V; the charger lists its offers",
+         "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W",
+         "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"
+        ],
+        "lit": [
+         1,
+         3
+        ]
+       }
+      },
+      {
+       "title": "The battery management system",
+       "tag": "step",
+       "say": [
+        "A BMS (battery management system) watches each cell's voltage, current and temperature, and opens a switch if anything leaves the safe range: overcharge (fire risk), over-discharge (permanent damage), a short circuit, or charging when too cold or too hot.",
+        "A separate PMIC (power management IC) then turns the battery's 3 to 4 V into the many voltages the chips need, some below 1 V for the processor cores."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cat",
+           "label": "cathode",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "an",
+           "label": "graphite anode",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "load",
+           "label": "your phone",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "bms",
+           "label": "BMS",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "pmic",
+           "label": "PMIC",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cat",
+           "an",
+           "ions (charging)"
+          ],
+          [
+           "an",
+           "load",
+           "electrons"
+          ],
+          [
+           "load",
+           "cat"
+          ],
+          [
+           "bms",
+           "pmic",
+           "battery power"
+          ]
+         ],
+         "lit": [
+          "bms",
+          "pmic",
+          "bms>pmic"
+         ],
+         "kicker": "Protect the cell, then share out the power"
+        }
+       },
+       "code": {
+        "lines": [
+         "charge: lithium ions move from the cathode into the graphite anode",
+         "discharge: ions flow back; electrons flow through your phone",
+         "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current",
+         "USB-C: always start at 5 V; the charger lists its offers",
+         "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W",
+         "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "How a USB-C charger agrees on a voltage",
+       "tag": "step",
+       "say": [
+        "Every USB-C connection starts at a safe 5 V. With USB Power Delivery, the charger sends a list of offers over a separate wire in the cable (the CC line), such as 5 V, 9 V, 15 V and 20 V, each with a maximum current.",
+        "The phone picks one and requests it; the charger confirms and switches. A higher voltage carries more power through the same thin cable without more current."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "5 V start",
+          "offers 5/9/15/20 V",
+          "request 9 V 3 A",
+          "accept",
+          "now 9 V"
+         ],
+         "lit": [
+          1,
+          2
+         ],
+         "kicker": "The Power Delivery conversation"
+        }
+       },
+       "code": {
+        "lines": [
+         "charge: lithium ions move from the cathode into the graphite anode",
+         "discharge: ions flow back; electrons flow through your phone",
+         "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current",
+         "USB-C: always start at 5 V; the charger lists its offers",
+         "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W",
+         "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Wireless charging is induction",
+       "tag": "step",
+       "say": [
+        "In Qi wireless charging, alternating current in the pad's coil makes a changing magnetic field, and that field induces a current in a coil in the phone, like a transformer with an air gap. The same effect powers contactless cards and RFID tags: the reader's field runs the card's chip.",
+        "Some of the field misses the phone's coil, especially if it's off-centre, so wireless charging is less efficient and warmer than a cable."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pad",
+           "label": "charging coil",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ph",
+           "label": "phone coil",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "bat",
+           "label": "battery",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "rd",
+           "label": "card reader",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "card",
+           "label": "RFID card",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pad",
+           "ph",
+           "magnetic field"
+          ],
+          [
+           "ph",
+           "bat"
+          ],
+          [
+           "rd",
+           "card",
+           "same idea"
+          ]
+         ],
+         "lit": [
+          "pad>ph",
+          "rd>card"
+         ],
+         "kicker": "A field across a gap"
+        }
+       },
+       "code": {
+        "lines": [
+         "charge: lithium ions move from the cathode into the graphite anode",
+         "discharge: ions flow back; electrons flow through your phone",
+         "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current",
+         "USB-C: always start at 5 V; the charger lists its offers",
+         "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W",
+         "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Lithium-ion cells store energy by moving ions into graphite and age faster when hot or full; the BMS keeps each cell in its safe range; USB-C chargers negotiate a voltage before raising it; wireless charging and RFID both use induction."
+       ],
+       "scene": {
+        "primitive": "queue",
+        "state": {
+         "items": [
+          "5 V start",
+          "offers",
+          "request",
+          "accept",
+          "now 9 V"
+         ],
+         "lit": [
+          4
+         ],
+         "kicker": "Negotiate first, then deliver"
+        }
+       },
+       "code": {
+        "lines": [
+         "charge: lithium ions move from the cathode into the graphite anode",
+         "discharge: ions flow back; electrons flow through your phone",
+         "BMS: cut off above ~4.2 V, below ~3 V, when too hot, or at too much current",
+         "USB-C: always start at 5 V; the charger lists its offers",
+         "the phone requests one; the charger confirms and switches, e.g. 9 V at 3 A = 27 W",
+         "Qi: a changing magnetic field in the pad's coil induces current in the phone's coil"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "dev5",
+     "title": "Inside a smartphone: the hardware",
+     "minutes": 10,
+     "teaches": [
+      "accelerometer-and-gyroscope",
+      "baseband-processor",
+      "haptics",
+      "mems"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A city on one board",
+       "tag": "setup",
+       "say": [
+        "Open a phone and the main board is packed with chips on both sides, often stacked. Each has one job, and they talk over buses like the ones in a microcontroller, just much faster."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "soc",
+           "label": "SoC",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "ram",
+           "label": "RAM",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "fl",
+           "label": "flash storage",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "modem",
+           "label": "modem",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "rf",
+           "label": "RF front end",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ant",
+           "label": "antennas",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "pmic",
+           "label": "PMIC",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "se",
+           "label": "secure element",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "imu",
+           "label": "accel + gyro",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "hap",
+           "label": "haptic motor",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "soc",
+           "ram"
+          ],
+          [
+           "fl",
+           "soc"
+          ],
+          [
+           "soc",
+           "modem"
+          ],
+          [
+           "modem",
+           "rf"
+          ],
+          [
+           "rf",
+           "ant"
+          ],
+          [
+           "pmic",
+           "soc",
+           "power"
+          ],
+          [
+           "soc",
+           "se"
+          ],
+          [
+           "imu",
+           "soc"
+          ],
+          [
+           "soc",
+           "hap"
+          ]
+         ],
+         "lit": [
+          "soc"
+         ],
+         "kicker": "A phone's main board"
+        }
+       },
+       "code": {
+        "lines": [
+         "SoC: CPU cores, GPU, image and neural processors in one chip",
+         "RAM stacked on or beside the SoC; flash storage for files",
+         "modem + RF front end: filters, amplifiers and switches for each band",
+         "PMIC: battery → many voltages; secure element: payment keys",
+         "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes",
+         "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Who does what",
+       "tag": "idea",
+       "say": [
+        "The SoC holds the CPU cores, graphics, the camera's image processor and often an AI accelerator; memory sits right on top of or beside it, with flash storage nearby. The modem turns data into radio signals following the cellular standards, and the RF front end filters, amplifies and routes them to the right antenna for each frequency band.",
+        "The PMIC (power management chip) feeds everything from the battery, and a secure element, a separate tamper-resistant chip, holds payment-card keys."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "soc",
+           "label": "SoC",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "ram",
+           "label": "RAM",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "fl",
+           "label": "flash storage",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "modem",
+           "label": "modem",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "rf",
+           "label": "RF front end",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ant",
+           "label": "antennas",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "pmic",
+           "label": "PMIC",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "se",
+           "label": "secure element",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "imu",
+           "label": "accel + gyro",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "hap",
+           "label": "haptic motor",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "soc",
+           "ram"
+          ],
+          [
+           "fl",
+           "soc"
+          ],
+          [
+           "soc",
+           "modem"
+          ],
+          [
+           "modem",
+           "rf"
+          ],
+          [
+           "rf",
+           "ant"
+          ],
+          [
+           "pmic",
+           "soc",
+           "power"
+          ],
+          [
+           "soc",
+           "se"
+          ],
+          [
+           "imu",
+           "soc"
+          ],
+          [
+           "soc",
+           "hap"
+          ]
+         ],
+         "lit": [
+          "modem",
+          "rf",
+          "pmic",
+          "se",
+          "soc>modem",
+          "modem>rf"
+         ],
+         "kicker": "The radio path, power and keys"
+        }
+       },
+       "code": {
+        "lines": [
+         "SoC: CPU cores, GPU, image and neural processors in one chip",
+         "RAM stacked on or beside the SoC; flash storage for files",
+         "modem + RF front end: filters, amplifiers and switches for each band",
+         "PMIC: battery → many voltages; secure element: payment keys",
+         "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes",
+         "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "How the phone knows which way is down",
+       "tag": "step",
+       "say": [
+        "MEMS (micro-electro-mechanical systems) are moving parts etched into silicon, a fraction of a millimetre across. An accelerometer has a tiny mass on silicon springs between comb-like fingers; when the phone accelerates, or gravity pulls, the mass shifts and the gaps change, which changes a measurable capacitance.",
+        "There's one per axis. Held upright and still, the phone reads about 9.8 m/s² along its long axis and nearly zero on the others, so it knows to show the screen in portrait."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "x",
+           "value": 0
+          },
+          {
+           "label": "y",
+           "value": 9.8
+          },
+          {
+           "label": "z",
+           "value": 0
+          }
+         ],
+         "lit": [
+          "y"
+         ],
+         "kicker": "How the phone knows which way is down"
+        }
+       },
+       "code": {
+        "lines": [
+         "SoC: CPU cores, GPU, image and neural processors in one chip",
+         "RAM stacked on or beside the SoC; flash storage for files",
+         "modem + RF front end: filters, amplifiers and switches for each band",
+         "PMIC: battery → many voltages; secure element: payment keys",
+         "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes",
+         "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Turning, and tapping back",
+       "tag": "step",
+       "say": [
+        "A MEMS gyroscope keeps a tiny mass vibrating; when the phone rotates, the Coriolis effect pushes the mass sideways in proportion to how fast it's turning. The gyroscope gives turning speed, the accelerometer gives down, and combined they give orientation.",
+        "Haptics run the other way: a small mass on a spring, shaken by a coil, makes the crisp taps you feel instead of an old buzzing spinning weight."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "soc",
+           "label": "SoC",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "ram",
+           "label": "RAM",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "fl",
+           "label": "flash storage",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "modem",
+           "label": "modem",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "rf",
+           "label": "RF front end",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ant",
+           "label": "antennas",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "pmic",
+           "label": "PMIC",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "se",
+           "label": "secure element",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "imu",
+           "label": "accel + gyro",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "hap",
+           "label": "haptic motor",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "soc",
+           "ram"
+          ],
+          [
+           "fl",
+           "soc"
+          ],
+          [
+           "soc",
+           "modem"
+          ],
+          [
+           "modem",
+           "rf"
+          ],
+          [
+           "rf",
+           "ant"
+          ],
+          [
+           "pmic",
+           "soc",
+           "power"
+          ],
+          [
+           "soc",
+           "se"
+          ],
+          [
+           "imu",
+           "soc"
+          ],
+          [
+           "soc",
+           "hap"
+          ]
+         ],
+         "lit": [
+          "imu",
+          "imu>soc",
+          "hap",
+          "soc>hap"
+         ],
+         "kicker": "Motion in, taps out"
+        }
+       },
+       "code": {
+        "lines": [
+         "SoC: CPU cores, GPU, image and neural processors in one chip",
+         "RAM stacked on or beside the SoC; flash storage for files",
+         "modem + RF front end: filters, amplifiers and switches for each band",
+         "PMIC: battery → many voltages; secure element: payment keys",
+         "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes",
+         "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "The modem is a separate computer",
+       "tag": "catch",
+       "say": [
+        "The modem's baseband processor runs its own real-time operating system and firmware, apart from Android or iOS. Cellular protocols have strict timing, the radio software must be certified by regulators, and the network has to be able to rely on how it behaves.",
+        "The catch: it's a second, largely closed computer that handles radio messages from anyone with a transmitter, so its bugs are a serious attack surface. Phones wall it off from the main processor's memory."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "soc",
+           "label": "SoC",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "ram",
+           "label": "RAM",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "fl",
+           "label": "flash storage",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "modem",
+           "label": "modem",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "rf",
+           "label": "RF front end",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ant",
+           "label": "antennas",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "pmic",
+           "label": "PMIC",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "se",
+           "label": "secure element",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "imu",
+           "label": "accel + gyro",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "hap",
+           "label": "haptic motor",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "soc",
+           "ram"
+          ],
+          [
+           "fl",
+           "soc"
+          ],
+          [
+           "soc",
+           "modem"
+          ],
+          [
+           "modem",
+           "rf"
+          ],
+          [
+           "rf",
+           "ant"
+          ],
+          [
+           "pmic",
+           "soc",
+           "power"
+          ],
+          [
+           "soc",
+           "se"
+          ],
+          [
+           "imu",
+           "soc"
+          ],
+          [
+           "soc",
+           "hap"
+          ]
+         ],
+         "lit": [
+          "modem",
+          "rf",
+          "ant",
+          "modem>rf",
+          "rf>ant"
+         ],
+         "kicker": "A computer of its own, facing the air"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Your phone runs at least two operating systems; you only see one of them."
+       },
+       "code": {
+        "lines": [
+         "SoC: CPU cores, GPU, image and neural processors in one chip",
+         "RAM stacked on or beside the SoC; flash storage for files",
+         "modem + RF front end: filters, amplifiers and switches for each band",
+         "PMIC: battery → many voltages; secure element: payment keys",
+         "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes",
+         "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "A phone's board holds the SoC, memory, modem and RF front end, power management and a secure element; MEMS accelerometers and gyroscopes sense gravity and turning; and the modem runs as its own certified, isolated computer."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "soc",
+           "label": "SoC",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "ram",
+           "label": "RAM",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "fl",
+           "label": "flash storage",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "modem",
+           "label": "modem",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "rf",
+           "label": "RF front end",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ant",
+           "label": "antennas",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "pmic",
+           "label": "PMIC",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "se",
+           "label": "secure element",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "imu",
+           "label": "accel + gyro",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "hap",
+           "label": "haptic motor",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "soc",
+           "ram"
+          ],
+          [
+           "fl",
+           "soc"
+          ],
+          [
+           "soc",
+           "modem"
+          ],
+          [
+           "modem",
+           "rf"
+          ],
+          [
+           "rf",
+           "ant"
+          ],
+          [
+           "pmic",
+           "soc",
+           "power"
+          ],
+          [
+           "soc",
+           "se"
+          ],
+          [
+           "imu",
+           "soc"
+          ],
+          [
+           "soc",
+           "hap"
+          ]
+         ],
+         "lit": [
+          "soc",
+          "modem",
+          "pmic",
+          "se",
+          "imu"
+         ],
+         "kicker": "Many computers in one case"
+        }
+       },
+       "code": {
+        "lines": [
+         "SoC: CPU cores, GPU, image and neural processors in one chip",
+         "RAM stacked on or beside the SoC; flash storage for files",
+         "modem + RF front end: filters, amplifiers and switches for each band",
+         "PMIC: battery → many voltages; secure element: payment keys",
+         "MEMS accelerometer: a tiny mass on springs shifts; capacitance changes",
+         "MEMS gyroscope: a vibrating mass is pushed sideways when the phone turns"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "dev6",
+     "title": "Inside a smartphone: iOS and Android",
+     "minutes": 10,
+     "teaches": [
+      "app-sandbox",
+      "ios-and-android",
+      "secure-boot",
+      "secure-enclave-and-secure-element"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Layers from the kernel up",
+       "tag": "setup",
+       "say": [
+        "Both phone systems are layered. At the bottom is the kernel (Linux on Android, XNU on iOS), which controls memory, processes and hardware; above it sit hardware drivers, system services and libraries, then the frameworks apps are written against, then the apps.",
+        "Each layer only talks to the one below through defined interfaces, which is what lets the lower layers enforce the rules."
+       ],
+       "scene": {
+        "primitive": "stack",
+        "state": {
+         "items": [
+          "kernel",
+          "drivers, HAL",
+          "system services",
+          "frameworks",
+          "apps"
+         ],
+         "lit": [
+          0
+         ],
+         "kicker": "Phone OS layers, kernel at the bottom"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM checks the bootloader's signature",
+         "the bootloader checks the kernel; the kernel checks the system",
+         "each app runs as its own user, in its own sandbox",
+         "app asks for a permission → the system asks you → the system enforces it",
+         "keys live in the secure enclave; the main CPU can only ask it to use them"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Every app in its own box",
+       "tag": "idea",
+       "say": [
+        "On Android each app gets its own Linux user ID, so the kernel's ordinary file permissions stop app A from opening app B's files. iOS gives each app a container and a kernel-enforced sandbox profile.",
+        "To share anything, apps must go through system-controlled channels, such as the share sheet or a content provider."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "app A",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "app B",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "da",
+           "label": "A's files",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "db",
+           "label": "B's files",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "k",
+           "label": "kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "svc",
+           "label": "camera service",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "da",
+           "own user"
+          ],
+          [
+           "b",
+           "db",
+           "own user"
+          ],
+          [
+           "a",
+           "k",
+           "read B's files?"
+          ],
+          [
+           "b",
+           "svc",
+           "permission?"
+          ]
+         ],
+         "lit": [
+          "k",
+          "a>k",
+          "a",
+          "da"
+         ],
+         "kicker": "The kernel refuses A's request for B's files"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM checks the bootloader's signature",
+         "the bootloader checks the kernel; the kernel checks the system",
+         "each app runs as its own user, in its own sandbox",
+         "app asks for a permission → the system asks you → the system enforces it",
+         "keys live in the secure enclave; the main CPU can only ask it to use them"
+        ],
+        "lit": [
+         3
+        ]
+       }
+      },
+      {
+       "title": "Permissions",
+       "tag": "step",
+       "say": [
+        "Camera, microphone, location and contacts sit behind system services. An app declares what it needs; when it asks, the system, not the app, shows you the prompt, and the service checks the answer on every request.",
+        "You can revoke a permission later, and newer versions offer 'only while using the app' and approximate location."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "a",
+           "label": "app A",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "app B",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "da",
+           "label": "A's files",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "db",
+           "label": "B's files",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "k",
+           "label": "kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "svc",
+           "label": "camera service",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "a",
+           "da",
+           "own user"
+          ],
+          [
+           "b",
+           "db",
+           "own user"
+          ],
+          [
+           "a",
+           "k",
+           "read B's files?"
+          ],
+          [
+           "b",
+           "svc",
+           "permission?"
+          ]
+         ],
+         "lit": [
+          "b",
+          "svc",
+          "b>svc"
+         ],
+         "kicker": "The service, not the app, enforces your answer"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM checks the bootloader's signature",
+         "the bootloader checks the kernel; the kernel checks the system",
+         "each app runs as its own user, in its own sandbox",
+         "app asks for a permission → the system asks you → the system enforces it",
+         "keys live in the secure enclave; the main CPU can only ask it to use them"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "A secure boot chain",
+       "tag": "step",
+       "say": [
+        "When the phone starts, each stage checks the digital signature of the next before running it. The first check is done by the boot ROM, which can't be changed and holds the maker's public key (or its hash).",
+        "If any stage has been tampered with, its signature won't verify and the phone refuses to boot normally."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "bl",
+           "label": "bootloader",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "kern",
+           "label": "kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "sys",
+           "label": "system",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "apps",
+           "label": "apps",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "key",
+           "label": "maker's key",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "bl",
+           "verify"
+          ],
+          [
+           "bl",
+           "kern",
+           "verify"
+          ],
+          [
+           "kern",
+           "sys",
+           "verify"
+          ],
+          [
+           "sys",
+           "apps"
+          ],
+          [
+           "key",
+           "rom",
+           "burned in"
+          ]
+         ],
+         "lit": [
+          "key>rom",
+          "rom",
+          "rom>bl",
+          "bl>kern",
+          "kern>sys"
+         ],
+         "kicker": "Each stage verifies the next"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM checks the bootloader's signature",
+         "the bootloader checks the kernel; the kernel checks the system",
+         "each app runs as its own user, in its own sandbox",
+         "app asks for a permission → the system asks you → the system enforces it",
+         "keys live in the secure enclave; the main CPU can only ask it to use them"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "Keys even the OS can't read",
+       "tag": "catch",
+       "say": [
+        "Even an attacker with full control of the operating system shouldn't get your fingerprint data or encryption keys. So they live in a separate security processor, such as Apple's Secure Enclave or a secure element, running its own small OS; the main CPU can ask it to sign or decrypt but never sees the key.",
+        "It also counts wrong passcode attempts and enforces growing delays, so guessing every passcode would take far too long."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cpu",
+           "label": "main CPU + OS",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "enc",
+           "label": "secure enclave",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "key",
+           "label": "your keys",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cpu",
+           "enc",
+           "sign this"
+          ],
+          [
+           "enc",
+           "cpu",
+           "signature"
+          ],
+          [
+           "enc",
+           "key"
+          ]
+         ],
+         "lit": [
+          "enc",
+          "key",
+          "enc>key"
+         ],
+         "kicker": "The key never leaves the enclave"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Sandboxes and permissions are enforced by the OS; if the OS falls, only hardware that the OS can't read still protects your keys."
+       },
+       "code": {
+        "lines": [
+         "boot ROM checks the bootloader's signature",
+         "the bootloader checks the kernel; the kernel checks the system",
+         "each app runs as its own user, in its own sandbox",
+         "app asks for a permission → the system asks you → the system enforces it",
+         "keys live in the secure enclave; the main CPU can only ask it to use them"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Android and iOS stack apps on frameworks, services and a kernel; each app is a separate user in a sandbox and asks the system for permissions; a verified boot chain starts from the boot ROM; and a secure enclave keeps keys out of the OS's reach."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "bl",
+           "label": "bootloader",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "kern",
+           "label": "kernel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "sys",
+           "label": "system",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "apps",
+           "label": "apps",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "key",
+           "label": "maker's key",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "bl",
+           "verify"
+          ],
+          [
+           "bl",
+           "kern",
+           "verify"
+          ],
+          [
+           "kern",
+           "sys",
+           "verify"
+          ],
+          [
+           "sys",
+           "apps"
+          ],
+          [
+           "key",
+           "rom",
+           "burned in"
+          ]
+         ],
+         "lit": [
+          "rom",
+          "bl",
+          "kern",
+          "sys",
+          "apps"
+         ],
+         "kicker": "Trusted from the first instruction"
+        }
+       },
+       "code": {
+        "lines": [
+         "boot ROM checks the bootloader's signature",
+         "the bootloader checks the kernel; the kernel checks the system",
+         "each app runs as its own user, in its own sandbox",
+         "app asks for a permission → the system asks you → the system enforces it",
+         "keys live in the secure enclave; the main CPU can only ask it to use them"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "dev7",
+     "title": "Smart homes and the Internet of Things",
+     "minutes": 9,
+     "teaches": [
+      "mirai",
+      "mqtt",
+      "zigbee-thread-and-matter"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Many radios in one house",
+       "tag": "setup",
+       "say": [
+        "Wi-Fi is fast but power-hungry, fine for cameras and speakers. Bluetooth Low Energy is short-range and frugal, often used to set devices up from a phone.",
+        "Zigbee and Thread are low-power mesh networks: mains-powered devices like bulbs pass messages along for others, so a battery sensor can last years. A hub (for Thread, a border router) links them to the home network."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sen",
+           "label": "temp sensor",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "lamp",
+           "label": "light bulb",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "hub",
+           "label": "hub / border router",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "rt",
+           "label": "Wi-Fi router",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "cloud",
+           "label": "cloud",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "phone",
+           "label": "phone app",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "sen",
+           "hub",
+           "Thread"
+          ],
+          [
+           "lamp",
+           "hub",
+           "Zigbee"
+          ],
+          [
+           "hub",
+           "rt"
+          ],
+          [
+           "rt",
+           "cloud"
+          ],
+          [
+           "phone",
+           "rt",
+           "Wi-Fi"
+          ]
+         ],
+         "lit": [
+          "hub",
+          "sen>hub",
+          "lamp>hub"
+         ],
+         "kicker": "Low-power mesh devices reach Wi-Fi through a hub"
+        }
+       },
+       "code": {
+        "lines": [
+         "sensor publishes: topic home/kitchen/temp, value 21.5",
+         "broker receives it and finds who subscribed to that topic",
+         "broker forwards it to the dashboard and the heating app",
+         "Matter: one shared device language over Wi-Fi, Thread or Ethernet"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Matter: one language for every brand",
+       "tag": "idea",
+       "say": [
+        "Before, each brand had its own app, hub and cloud, and devices from different makers rarely worked together. Matter, launched in 2022, defines how a light, lock or sensor describes itself and accepts commands, whoever made it.",
+        "It runs over Wi-Fi, Thread or Ethernet and works locally, so a switch can control a bulb even when the internet is down."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sen",
+           "label": "temp sensor",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "lamp",
+           "label": "light bulb",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "hub",
+           "label": "hub / border router",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "rt",
+           "label": "Wi-Fi router",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "cloud",
+           "label": "cloud",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "phone",
+           "label": "phone app",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "sen",
+           "hub",
+           "Thread"
+          ],
+          [
+           "lamp",
+           "hub",
+           "Zigbee"
+          ],
+          [
+           "hub",
+           "rt"
+          ],
+          [
+           "rt",
+           "cloud"
+          ],
+          [
+           "phone",
+           "rt",
+           "Wi-Fi"
+          ]
+         ],
+         "lit": [
+          "sen",
+          "lamp",
+          "phone",
+          "hub"
+         ],
+         "kicker": "Same commands, any maker"
+        }
+       },
+       "code": {
+        "lines": [
+         "sensor publishes: topic home/kitchen/temp, value 21.5",
+         "broker receives it and finds who subscribed to that topic",
+         "broker forwards it to the dashboard and the heating app",
+         "Matter: one shared device language over Wi-Fi, Thread or Ethernet"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "MQTT: publish and subscribe",
+       "tag": "step",
+       "say": [
+        "In MQTT, devices don't talk to each other directly. Each connects to a broker; a publisher sends a message on a topic, such as home/kitchen/temp, and the broker forwards it to every client that subscribed to that topic.",
+        "Neither side needs to know the other exists, and the messages are tiny, which suits small devices on weak connections."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sen",
+           "label": "kitchen sensor",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "br",
+           "label": "MQTT broker",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "dash",
+           "label": "dashboard",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "heat",
+           "label": "heating app",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "sen",
+           "br",
+           "publish"
+          ],
+          [
+           "br",
+           "dash",
+           "forward"
+          ],
+          [
+           "br",
+           "heat",
+           "forward"
+          ]
+         ],
+         "lit": [
+          "sen>br",
+          "br",
+          "br>dash",
+          "br>heat"
+         ],
+         "kicker": "The broker fans one message out"
+        }
+       },
+       "code": {
+        "lines": [
+         "sensor publishes: topic home/kitchen/temp, value 21.5",
+         "broker receives it and finds who subscribed to that topic",
+         "broker forwards it to the dashboard and the heating app",
+         "Matter: one shared device language over Wi-Fi, Thread or Ethernet"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Why cheap devices get hacked",
+       "tag": "catch",
+       "say": [
+        "Margins are thin, so many devices ship with default passwords, no updates and remote login left open. In 2016 the Mirai malware scanned the internet for cameras and video recorders with telnet open and tried a list of about 60 factory username and password pairs.",
+        "It took over hundreds of thousands of devices and used them as a botnet to flood targets with traffic, including the DNS company Dyn, which made many big websites unreachable for hours."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "atk",
+           "label": "Mirai",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "cam",
+           "label": "cameras",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "dvr",
+           "label": "video recorders",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "dyn",
+           "label": "DNS provider",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "atk",
+           "cam",
+           "admin/admin?"
+          ],
+          [
+           "atk",
+           "dvr",
+           "default login"
+          ],
+          [
+           "cam",
+           "dyn",
+           "flood"
+          ],
+          [
+           "dvr",
+           "dyn",
+           "flood"
+          ]
+         ],
+         "lit": [
+          "atk>cam",
+          "atk>dvr",
+          "cam>dyn",
+          "dvr>dyn"
+         ],
+         "kicker": "Default passwords become a botnet"
+        }
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "One weak device is a nuisance; a million identical ones with the same password is a weapon."
+       },
+       "code": {
+        "lines": [
+         "sensor publishes: topic home/kitchen/temp, value 21.5",
+         "broker receives it and finds who subscribed to that topic",
+         "broker forwards it to the dashboard and the heating app",
+         "Matter: one shared device language over Wi-Fi, Thread or Ethernet"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "What defends them",
+       "tag": "step",
+       "say": [
+        "Unique passwords per device, signed automatic updates, no services open to the internet (devices connect out to the cloud, not the other way), and local control.",
+        "At home, putting gadgets on a separate guest network keeps a hacked bulb away from your laptop. Matter also requires each device to prove with a certificate that it's genuine."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sen",
+           "label": "temp sensor",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "lamp",
+           "label": "light bulb",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "hub",
+           "label": "hub / border router",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "rt",
+           "label": "Wi-Fi router",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "cloud",
+           "label": "cloud",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "phone",
+           "label": "phone app",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "sen",
+           "hub",
+           "Thread"
+          ],
+          [
+           "lamp",
+           "hub",
+           "Zigbee"
+          ],
+          [
+           "hub",
+           "rt"
+          ],
+          [
+           "rt",
+           "cloud"
+          ],
+          [
+           "phone",
+           "rt",
+           "Wi-Fi"
+          ]
+         ],
+         "lit": [
+          "rt",
+          "rt>cloud"
+         ],
+         "kicker": "Close the doors from the internet"
+        }
+       },
+       "code": {
+        "lines": [
+         "sensor publishes: topic home/kitchen/temp, value 21.5",
+         "broker receives it and finds who subscribed to that topic",
+         "broker forwards it to the dashboard and the heating app",
+         "Matter: one shared device language over Wi-Fi, Thread or Ethernet"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Smart devices connect over Wi-Fi, Bluetooth or low-power meshes like Zigbee and Thread, Matter gives them a common language, MQTT brokers pass messages by topic, and default passwords plus no updates are how Mirai built a botnet."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sen",
+           "label": "kitchen sensor",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "br",
+           "label": "MQTT broker",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "dash",
+           "label": "dashboard",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "heat",
+           "label": "heating app",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "sen",
+           "br",
+           "publish"
+          ],
+          [
+           "br",
+           "dash",
+           "forward"
+          ],
+          [
+           "br",
+           "heat",
+           "forward"
+          ]
+         ],
+         "lit": [
+          "sen",
+          "br",
+          "dash",
+          "heat"
+         ],
+         "kicker": "Publish, subscribe, and lock it down"
+        }
+       },
+       "code": {
+        "lines": [
+         "sensor publishes: topic home/kitchen/temp, value 21.5",
+         "broker receives it and finds who subscribed to that topic",
+         "broker forwards it to the dashboard and the heating app",
+         "Matter: one shared device language over Wi-Fi, Thread or Ethernet"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

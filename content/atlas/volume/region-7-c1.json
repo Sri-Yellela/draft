@@ -1,0 +1,1355 @@
+{
+ "id": "volume-region-7-c1",
+ "title": "Computing in the physical world",
+ "region": "VII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-7",
+   "title": "Computing in the physical world",
+   "line": "Small computers that sense and move real things, and how they are kept safe and secure.",
+   "lessons": [
+    {
+     "id": "fl1",
+     "title": "Drones and flight controllers",
+     "minutes": 10,
+     "teaches": [
+      "autopilot",
+      "flight-controller",
+      "imu",
+      "kalman-filter",
+      "mavlink",
+      "sensor-fusion"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A machine that falls over by itself",
+       "tag": "setup",
+       "say": [
+        "A quadcopter has no wings to glide on: left alone, a gust tips it and it slides out of the sky within a second.",
+        "A flight controller, a small computer with a ring of sensors, corrects the four motor speeds hundreds or thousands of times a second so it stays level."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "imu",
+           "label": "IMU (gyro + accel)",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "baro",
+           "label": "barometer",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "gps",
+           "label": "GPS + compass",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "fc",
+           "label": "flight controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "esc",
+           "label": "motor drivers",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ap",
+           "label": "autopilot mission",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "gcs",
+           "label": "ground station",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "imu",
+           "fc",
+           "1000×/s"
+          ],
+          [
+           "baro",
+           "fc",
+           "height"
+          ],
+          [
+           "gps",
+           "fc",
+           "position"
+          ],
+          [
+           "fc",
+           "esc",
+           "4 speeds"
+          ],
+          [
+           "ap",
+           "fc",
+           "targets"
+          ],
+          [
+           "gcs",
+           "ap",
+           "MAVLink"
+          ],
+          [
+           "fc",
+           "gcs",
+           "telemetry"
+          ]
+         ],
+         "lit": [
+          "imu",
+          "fc",
+          "esc",
+          "imu>fc",
+          "fc>esc"
+         ],
+         "kicker": "The fast loop: sense, correct, spin the motors"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second",
+         "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle",
+         "3. error = target angle − measured angle (for roll, pitch and yaw)",
+         "4. correction = P × error + I × sum of past error + D × rate of change",
+         "5. mix roll, pitch, yaw and thrust into four motor speeds",
+         "6. autopilot: steer toward the next waypoint by setting target angles",
+         "7. MAVLink: send telemetry down, take commands and missions up"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Two bad sensors make one good one",
+       "tag": "idea",
+       "say": [
+        "An IMU (inertial measurement unit) holds a gyroscope, which measures how fast the craft is turning, and an accelerometer, which feels which way gravity pulls. Adding up gyro readings drifts a little every second; the accelerometer never drifts but is shaken by motor vibration.",
+        "Sensor fusion blends them: trust the gyro for fast changes and let the accelerometer slowly pull the estimate back. A Kalman filter does this blend with weights computed from how noisy each sensor is, and adds the barometer, GPS and compass for height, position and heading."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "imu",
+           "label": "IMU (gyro + accel)",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "baro",
+           "label": "barometer",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "gps",
+           "label": "GPS + compass",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "fc",
+           "label": "flight controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "esc",
+           "label": "motor drivers",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ap",
+           "label": "autopilot mission",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "gcs",
+           "label": "ground station",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "imu",
+           "fc",
+           "1000×/s"
+          ],
+          [
+           "baro",
+           "fc",
+           "height"
+          ],
+          [
+           "gps",
+           "fc",
+           "position"
+          ],
+          [
+           "fc",
+           "esc",
+           "4 speeds"
+          ],
+          [
+           "ap",
+           "fc",
+           "targets"
+          ],
+          [
+           "gcs",
+           "ap",
+           "MAVLink"
+          ],
+          [
+           "fc",
+           "gcs",
+           "telemetry"
+          ]
+         ],
+         "lit": [
+          "imu",
+          "baro",
+          "gps",
+          "fc",
+          "imu>fc",
+          "baro>fc",
+          "gps>fc"
+         ],
+         "kicker": "Sensor fusion: many noisy readings, one best guess"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second",
+         "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle",
+         "3. error = target angle − measured angle (for roll, pitch and yaw)",
+         "4. correction = P × error + I × sum of past error + D × rate of change",
+         "5. mix roll, pitch, yaw and thrust into four motor speeds",
+         "6. autopilot: steer toward the next waypoint by setting target angles",
+         "7. MAVLink: send telemetry down, take commands and missions up"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       }
+      },
+      {
+       "title": "A PID loop per axis",
+       "tag": "step",
+       "say": [
+        "Roll, pitch, yaw and thrust each get their own PID loop. The P term pushes back in proportion to the error, the I term removes a small steady lean that P leaves behind, and the D term brakes the motion so it doesn't overshoot.",
+        "The mixer turns the four outputs into motor speeds: to pitch forward the rear motors speed up; to yaw, the pair spinning one way speeds up and the other pair slows, and the body turns the opposite way from their spin."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "imu",
+           "label": "IMU (gyro + accel)",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "baro",
+           "label": "barometer",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "gps",
+           "label": "GPS + compass",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "fc",
+           "label": "flight controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "esc",
+           "label": "motor drivers",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ap",
+           "label": "autopilot mission",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "gcs",
+           "label": "ground station",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "imu",
+           "fc",
+           "1000×/s"
+          ],
+          [
+           "baro",
+           "fc",
+           "height"
+          ],
+          [
+           "gps",
+           "fc",
+           "position"
+          ],
+          [
+           "fc",
+           "esc",
+           "4 speeds"
+          ],
+          [
+           "ap",
+           "fc",
+           "targets"
+          ],
+          [
+           "gcs",
+           "ap",
+           "MAVLink"
+          ],
+          [
+           "fc",
+           "gcs",
+           "telemetry"
+          ]
+         ],
+         "lit": [
+          "fc",
+          "esc",
+          "fc>esc"
+         ],
+         "kicker": "Four loops, mixed into four motor speeds"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second",
+         "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle",
+         "3. error = target angle − measured angle (for roll, pitch and yaw)",
+         "4. correction = P × error + I × sum of past error + D × rate of change",
+         "5. mix roll, pitch, yaw and thrust into four motor speeds",
+         "6. autopilot: steer toward the next waypoint by setting target angles",
+         "7. MAVLink: send telemetry down, take commands and missions up"
+        ],
+        "lit": [
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Missions on top",
+       "tag": "step",
+       "say": [
+        "An autopilot runs slower loops above the stabiliser: given a list of waypoints (latitude, longitude, height), it compares GPS position with the next one and sets the tilt and thrust that carry it there, then moves on to the next.",
+        "MAVLink is the small binary message format most hobby and research drones use to talk to a ground station over a radio link: heartbeats, attitude, position and battery go down; commands, parameters and mission waypoints go up."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "imu",
+           "label": "IMU (gyro + accel)",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "baro",
+           "label": "barometer",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "gps",
+           "label": "GPS + compass",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "fc",
+           "label": "flight controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "esc",
+           "label": "motor drivers",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ap",
+           "label": "autopilot mission",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "gcs",
+           "label": "ground station",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "imu",
+           "fc",
+           "1000×/s"
+          ],
+          [
+           "baro",
+           "fc",
+           "height"
+          ],
+          [
+           "gps",
+           "fc",
+           "position"
+          ],
+          [
+           "fc",
+           "esc",
+           "4 speeds"
+          ],
+          [
+           "ap",
+           "fc",
+           "targets"
+          ],
+          [
+           "gcs",
+           "ap",
+           "MAVLink"
+          ],
+          [
+           "fc",
+           "gcs",
+           "telemetry"
+          ]
+         ],
+         "lit": [
+          "ap",
+          "gcs",
+          "gcs>ap",
+          "ap>fc",
+          "fc>gcs"
+         ],
+         "kicker": "Autopilot and ground station, talking MAVLink"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second",
+         "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle",
+         "3. error = target angle − measured angle (for roll, pitch and yaw)",
+         "4. correction = P × error + I × sum of past error + D × rate of change",
+         "5. mix roll, pitch, yaw and thrust into four motor speeds",
+         "6. autopilot: steer toward the next waypoint by setting target angles",
+         "7. MAVLink: send telemetry down, take commands and missions up"
+        ],
+        "lit": [
+         6,
+         7
+        ]
+       }
+      },
+      {
+       "title": "Tuning and trust",
+       "tag": "catch",
+       "say": [
+        "Gains set too high make the drone shake or oscillate; too low and it wallows in the wind. If the I term keeps adding up while a motor is maxed out, it can overshoot hard when it recovers.",
+        "Every layer trusts its sensors: GPS can drop out under bridges or be jammed, a compass is fooled by nearby steel, and MAVLink is often sent without its optional signing, so anyone on the radio channel could send commands."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "imu",
+           "label": "IMU (gyro + accel)",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "baro",
+           "label": "barometer",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "gps",
+           "label": "GPS + compass",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "fc",
+           "label": "flight controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "esc",
+           "label": "motor drivers",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ap",
+           "label": "autopilot mission",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "gcs",
+           "label": "ground station",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "imu",
+           "fc",
+           "1000×/s"
+          ],
+          [
+           "baro",
+           "fc",
+           "height"
+          ],
+          [
+           "gps",
+           "fc",
+           "position"
+          ],
+          [
+           "fc",
+           "esc",
+           "4 speeds"
+          ],
+          [
+           "ap",
+           "fc",
+           "targets"
+          ],
+          [
+           "gcs",
+           "ap",
+           "MAVLink"
+          ],
+          [
+           "fc",
+           "gcs",
+           "telemetry"
+          ]
+         ],
+         "lit": [
+          "gps",
+          "gcs",
+          "gcs>ap"
+         ],
+         "kicker": "The weak points: bad readings and an open radio link"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second",
+         "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle",
+         "3. error = target angle − measured angle (for roll, pitch and yaw)",
+         "4. correction = P × error + I × sum of past error + D × rate of change",
+         "5. mix roll, pitch, yaw and thrust into four motor speeds",
+         "6. autopilot: steer toward the next waypoint by setting target angles",
+         "7. MAVLink: send telemetry down, take commands and missions up"
+        ],
+        "lit": [
+         4,
+         7
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A stabiliser is only as good as its sensor estimate, and an unsigned command link accepts orders from anyone in range."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Fuse the sensors into one estimate, run a fast PID loop per axis, mix into motor speeds, and let a slower autopilot steer between waypoints while MAVLink reports to the ground."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "imu",
+           "label": "IMU (gyro + accel)",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "baro",
+           "label": "barometer",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "gps",
+           "label": "GPS + compass",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "fc",
+           "label": "flight controller",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "esc",
+           "label": "motor drivers",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "ap",
+           "label": "autopilot mission",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "gcs",
+           "label": "ground station",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "imu",
+           "fc",
+           "1000×/s"
+          ],
+          [
+           "baro",
+           "fc",
+           "height"
+          ],
+          [
+           "gps",
+           "fc",
+           "position"
+          ],
+          [
+           "fc",
+           "esc",
+           "4 speeds"
+          ],
+          [
+           "ap",
+           "fc",
+           "targets"
+          ],
+          [
+           "gcs",
+           "ap",
+           "MAVLink"
+          ],
+          [
+           "fc",
+           "gcs",
+           "telemetry"
+          ]
+         ],
+         "lit": [
+          "imu>fc",
+          "fc>esc",
+          "ap>fc",
+          "gcs>ap"
+         ],
+         "kicker": "Fast loop inside, mission loop outside"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. read the gyroscope (spin rate) and accelerometer (gravity) about 1000 times a second",
+         "2. fuse them: angle = 0.98 × (angle + rate × dt) + 0.02 × accel_angle",
+         "3. error = target angle − measured angle (for roll, pitch and yaw)",
+         "4. correction = P × error + I × sum of past error + D × rate of change",
+         "5. mix roll, pitch, yaw and thrust into four motor speeds",
+         "6. autopilot: steer toward the next waypoint by setting target angles",
+         "7. MAVLink: send telemetry down, take commands and missions up"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "fl2",
+     "title": "Avionics and fly-by-wire",
+     "minutes": 10,
+     "teaches": [
+      "ads-b",
+      "arinc-429",
+      "fly-by-wire"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "No cables to the wings",
+       "tag": "setup",
+       "say": [
+        "In fly-by-wire aircraft, such as every Airbus since the A320 and many military jets, the pilot's stick is not linked to the control surfaces by cables. It sends signals to computers, which decide how far to move each surface.",
+        "The computers can also refuse dangerous commands, like pulling the nose so high the wing stalls; this is called envelope protection."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "stick",
+           "label": "sidestick",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c1",
+           "label": "computer 1",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c2",
+           "label": "computer 2",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "c3",
+           "label": "computer 3",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "vote",
+           "label": "voter",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "actuators",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "adsb",
+           "label": "ADS-B out",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "stick",
+           "c1"
+          ],
+          [
+           "stick",
+           "c2"
+          ],
+          [
+           "stick",
+           "c3"
+          ],
+          [
+           "c1",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c2",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c3",
+           "vote",
+           "+19°"
+          ],
+          [
+           "vote",
+           "act",
+           "+5°"
+          ]
+         ],
+         "lit": [
+          "stick",
+          "c2",
+          "act",
+          "stick>c2",
+          "vote>act"
+         ],
+         "kicker": "Stick to computer to surface"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the pilot's stick sends its position as electrical signals",
+         "2. several flight computers each compute the control surface commands",
+         "3. outputs are compared; a computer that disagrees is voted out",
+         "4. actuators move the elevators, ailerons and rudder",
+         "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair",
+         "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"
+        ],
+        "lit": [
+         1,
+         2,
+         4
+        ]
+       }
+      },
+      {
+       "title": "Three computers and a vote",
+       "tag": "idea",
+       "say": [
+        "If one computer fails, the plane must not notice. So there are several, each reading its own sensors and computing the same answer, and their outputs are compared.",
+        "With three, if two say +5° and one says +19°, the odd one out is ignored and flagged; two-out-of-three voting survives any single failure."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "stick",
+           "label": "sidestick",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c1",
+           "label": "computer 1",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c2",
+           "label": "computer 2",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "c3",
+           "label": "computer 3",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "vote",
+           "label": "voter",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "actuators",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "adsb",
+           "label": "ADS-B out",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "stick",
+           "c1"
+          ],
+          [
+           "stick",
+           "c2"
+          ],
+          [
+           "stick",
+           "c3"
+          ],
+          [
+           "c1",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c2",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c3",
+           "vote",
+           "+19°"
+          ],
+          [
+           "vote",
+           "act",
+           "+5°"
+          ]
+         ],
+         "lit": [
+          "c1",
+          "c2",
+          "c3",
+          "vote",
+          "c3>vote"
+         ],
+         "kicker": "Two out of three agree, so the third is outvoted"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the pilot's stick sends its position as electrical signals",
+         "2. several flight computers each compute the control surface commands",
+         "3. outputs are compared; a computer that disagrees is voted out",
+         "4. actuators move the elevators, ailerons and rudder",
+         "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair",
+         "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Different on purpose",
+       "tag": "step",
+       "say": [
+        "Three identical computers running identical software share the same bugs, so one bad input could crash all three at once. Designers therefore use dissimilar redundancy: Airbus, for example, pairs two types of flight computer built by separate teams on different processors with separately written software.",
+        "Cost and certification effort go up, but a single design mistake can no longer take out every channel."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "stick",
+           "label": "sidestick",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c1",
+           "label": "computer 1",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c2",
+           "label": "computer 2",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "c3",
+           "label": "computer 3",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "vote",
+           "label": "voter",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "actuators",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "adsb",
+           "label": "ADS-B out",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "stick",
+           "c1"
+          ],
+          [
+           "stick",
+           "c2"
+          ],
+          [
+           "stick",
+           "c3"
+          ],
+          [
+           "c1",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c2",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c3",
+           "vote",
+           "+19°"
+          ],
+          [
+           "vote",
+           "act",
+           "+5°"
+          ]
+         ],
+         "lit": [
+          "c1",
+          "c3"
+         ],
+         "kicker": "Dissimilar channels fail in different ways"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the pilot's stick sends its position as electrical signals",
+         "2. several flight computers each compute the control surface commands",
+         "3. outputs are compared; a computer that disagrees is voted out",
+         "4. actuators move the elevators, ailerons and rudder",
+         "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair",
+         "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Words on the wire",
+       "tag": "step",
+       "say": [
+        "Avionics boxes share data over buses such as ARINC 429: one transmitter drives a twisted pair of wires that up to 20 receivers listen to, at 12.5 or 100 kilobits per second.",
+        "Each 32-bit word starts with an 8-bit label saying what it is (say, altitude), then a source code, 19 data bits, a status field and a parity bit to catch flipped bits."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "label (8)",
+          "SDI (2)",
+          "data (19)",
+          "SSM (2)",
+          "parity (1)"
+         ],
+         "lit": [
+          0,
+          2
+         ],
+         "kicker": "One ARINC 429 word, 32 bits"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the pilot's stick sends its position as electrical signals",
+         "2. several flight computers each compute the control surface commands",
+         "3. outputs are compared; a computer that disagrees is voted out",
+         "4. actuators move the elevators, ailerons and rudder",
+         "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair",
+         "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Shouting your position to everyone",
+       "tag": "catch",
+       "say": [
+        "With ADS-B, each aircraft works out its position from GPS and broadcasts it, with its identity, height and speed, about twice a second on 1090 MHz; controllers and other planes can see it, and so can a cheap USB radio on a desk.",
+        "It was designed as an open broadcast with no signatures, so a transmitter on the ground can inject fake planes. Controllers cross-check it with radar and with timing from several receivers."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "stick",
+           "label": "sidestick",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c1",
+           "label": "computer 1",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c2",
+           "label": "computer 2",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "c3",
+           "label": "computer 3",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "vote",
+           "label": "voter",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "actuators",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "adsb",
+           "label": "ADS-B out",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "stick",
+           "c1"
+          ],
+          [
+           "stick",
+           "c2"
+          ],
+          [
+           "stick",
+           "c3"
+          ],
+          [
+           "c1",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c2",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c3",
+           "vote",
+           "+19°"
+          ],
+          [
+           "vote",
+           "act",
+           "+5°"
+          ]
+         ],
+         "lit": [
+          "adsb"
+         ],
+         "kicker": "ADS-B: broadcast, unauthenticated"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the pilot's stick sends its position as electrical signals",
+         "2. several flight computers each compute the control surface commands",
+         "3. outputs are compared; a computer that disagrees is voted out",
+         "4. actuators move the elevators, ailerons and rudder",
+         "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair",
+         "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "ADS-B has no authentication: receivers cannot tell a real aircraft from a forged message without checking another source."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Fly-by-wire puts computers between pilot and surfaces, voting among redundant and deliberately different channels; data travels on buses like ARINC 429, and ADS-B broadcasts position openly, without proof of who sent it."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "stick",
+           "label": "sidestick",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "c1",
+           "label": "computer 1",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "c2",
+           "label": "computer 2",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "c3",
+           "label": "computer 3",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "vote",
+           "label": "voter",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "act",
+           "label": "actuators",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "adsb",
+           "label": "ADS-B out",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "stick",
+           "c1"
+          ],
+          [
+           "stick",
+           "c2"
+          ],
+          [
+           "stick",
+           "c3"
+          ],
+          [
+           "c1",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c2",
+           "vote",
+           "+5°"
+          ],
+          [
+           "c3",
+           "vote",
+           "+19°"
+          ],
+          [
+           "vote",
+           "act",
+           "+5°"
+          ]
+         ],
+         "lit": [
+          "c1",
+          "c2",
+          "c3",
+          "vote",
+          "vote>act"
+         ],
+         "kicker": "Redundant, voted, broadcast"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. the pilot's stick sends its position as electrical signals",
+         "2. several flight computers each compute the control surface commands",
+         "3. outputs are compared; a computer that disagrees is voted out",
+         "4. actuators move the elevators, ailerons and rudder",
+         "5. ARINC 429: one sender, many listeners, 32-bit words on a wire pair",
+         "6. ADS-B: the plane broadcasts its GPS position about twice a second on 1090 MHz"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

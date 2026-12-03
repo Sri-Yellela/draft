@@ -1,0 +1,154 @@
+{
+ "id": "volume-region-8-b1",
+ "title": "Intelligence",
+ "region": "VIII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-8",
+   "title": "Intelligence",
+   "line": "How machines learn from data, from matrices and language models to the open questions about what happens inside them.",
+   "lessons": [
+    {
+     "id": "s10",
+     "title": "Language processing and its bottlenecks",
+     "minutes": 9,
+     "teaches": ["embedding", "rnn-and-lstm"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Words are not numbers",
+       "tag": "setup",
+       "say": [
+        "A neural network only does arithmetic, so every word has to become numbers first.",
+        "The simplest way gives each word in a 50,000-word vocabulary its own position: a list of 50,000 zeros with a single 1. In that scheme \"cat\" is exactly as far from \"kitten\" as from \"carburettor\", so the numbers carry no meaning."
+       ],
+       "scene": {"primitive": "array", "state": {"items": ["0", "0", "1", "0", "0", "0", "0", "0"], "lit": [2], "kicker": "One-hot: \"cat\" is a single 1 among thousands of zeros"}},
+       "code": {"lines": ["x_t = E[word_t]          // look up each word's embedding", "h = zeros                // the running memory starts empty", "for t in 1..n:", "  h = tanh(W·h + U·x_t)  // mix the memory with the new word", "predict the next word from h", "// step t needs step t-1 first: no parallel work"], "lit": [1]}
+      },
+      {
+       "title": "An embedding is a point in space",
+       "tag": "idea",
+       "say": [
+        "An embedding gives each word a short list of numbers instead, often a few hundred, learned from huge amounts of text.",
+        "Training nudges words that appear in similar sentences (\"the ___ purred\") toward similar lists, so cat and kitten land close together and car lands far away. Directions can even carry meaning: roughly, king minus man plus woman lands near queen."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "cat", "label": "cat", "col": 0, "row": 0}, {"id": "kitten", "label": "kitten", "col": 1, "row": 0}, {"id": "dog", "label": "dog", "col": 0, "row": 1}, {"id": "puppy", "label": "puppy", "col": 1, "row": 1}, {"id": "car", "label": "car", "col": 3, "row": 2}, {"id": "truck", "label": "truck", "col": 4, "row": 2}, {"id": "bus", "label": "bus", "col": 4, "row": 3}], "edges": [["cat", "kitten", "close"], ["dog", "puppy", "close"], ["car", "truck", "close"]], "lit": ["cat", "kitten", "cat>kitten"], "kicker": "Similar words, nearby points"}},
+       "code": {"lines": ["x_t = E[word_t]          // look up each word's embedding", "h = zeros                // the running memory starts empty", "for t in 1..n:", "  h = tanh(W·h + U·x_t)  // mix the memory with the new word", "predict the next word from h", "// step t needs step t-1 first: no parallel work"], "lit": [1]}
+      },
+      {
+       "title": "An RNN reads one word at a time",
+       "tag": "step",
+       "say": [
+        "A recurrent neural network (RNN) keeps a hidden state, a list of numbers acting as its memory of the sentence so far.",
+        "For each word it mixes the old memory with the new word's embedding to make a new memory, then moves on. After the last word, the memory is used to predict what comes next."
+       ],
+       "scene": {"primitive": "queue", "state": {"items": ["the", "cat", "sat", "on", "the", "mat"], "lit": [2], "kicker": "Words go in one by one; the memory is updated each time"}},
+       "code": {"lines": ["x_t = E[word_t]          // look up each word's embedding", "h = zeros                // the running memory starts empty", "for t in 1..n:", "  h = tanh(W·h + U·x_t)  // mix the memory with the new word", "predict the next word from h", "// step t needs step t-1 first: no parallel work"], "lit": [2, 3, 4, 5]}
+      },
+      {
+       "title": "Early words fade",
+       "tag": "step",
+       "say": [
+        "Each update squeezes the memory through the same mixing step, so a word from 100 steps ago has been diluted 100 times. During training the learning signal fades the same way on its way back, which is called the vanishing gradient problem.",
+        "An LSTM (long short-term memory) adds a separate memory lane with gates that learn what to keep, add and forget, so facts survive for longer stretches."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "word 1", "value": 5}, {"label": "word 20", "value": 12}, {"label": "word 40", "value": 25}, {"label": "word 60", "value": 50}, {"label": "word 80", "value": 80}, {"label": "word 100", "value": 100}], "lit": ["word 1"], "kicker": "How much each word still shapes the memory at word 100"}},
+       "code": {"lines": ["x_t = E[word_t]          // look up each word's embedding", "h = zeros                // the running memory starts empty", "for t in 1..n:", "  h = tanh(W·h + U·x_t)  // mix the memory with the new word", "predict the next word from h", "// step t needs step t-1 first: no parallel work"], "lit": [4]}
+      },
+      {
+       "title": "One at a time wastes a GPU",
+       "tag": "catch",
+       "say": [
+        "A GPU is fast because it does thousands of calculations side by side. An RNN cannot compute word 500's memory until word 499's is finished, so a long text becomes a long queue of small steps.",
+        "That made it slow to train on billions of words, and it is the bottleneck transformers were built to remove."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "RNN, 1k words", "value": 1000}, {"label": "parallel, 1k words", "value": 1}], "lit": ["RNN, 1k words"], "kicker": "Steps that must run one after another"}},
+       "code": {"lines": ["x_t = E[word_t]          // look up each word's embedding", "h = zeros                // the running memory starts empty", "for t in 1..n:", "  h = tanh(W·h + U·x_t)  // mix the memory with the new word", "predict the next word from h", "// step t needs step t-1 first: no parallel work"], "lit": [3, 6]},
+       "callout": {"kicker": "THE CATCH", "text": "Every step waits for the one before it, so adding more GPU cores does not make one long sentence go faster."}
+      },
+      {
+       "title": "Points, then a chain",
+       "tag": "recap",
+       "say": [
+        "Embeddings turn words into points where nearby means similar; an RNN or LSTM reads those points in order, carrying a memory. Its weakness is that memory fades over long texts and the order forces one-at-a-time work."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "w", "label": "word", "col": 0, "row": 1}, {"id": "e", "label": "embedding", "col": 1, "row": 1}, {"id": "h", "label": "memory h", "col": 2, "row": 1}, {"id": "p", "label": "next word", "col": 4, "row": 1}], "edges": [["w", "e", "look up"], ["e", "h", "mix in"],["h", "p", "predict"]], "lit": ["e", "h"], "kicker": "Embed, update the memory, predict"}},
+       "code": {"lines": ["x_t = E[word_t]          // look up each word's embedding", "h = zeros                // the running memory starts empty", "for t in 1..n:", "  h = tanh(W·h + U·x_t)  // mix the memory with the new word", "predict the next word from h", "// step t needs step t-1 first: no parallel work"], "lit": [1, 4, 5]}
+      }
+     ]
+    },
+    {
+     "id": "s11",
+     "title": "Transformers, attention and LLMs",
+     "minutes": 11,
+     "teaches": ["attention", "transformer"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "What does \"it\" mean?",
+       "tag": "setup",
+       "say": [
+        "In \"The dog didn't cross the street because it was too tired\", you know \"it\" is the dog, not the street.",
+        "To work that out, a model needs a direct link from \"it\" back to \"dog\", without passing through every word in between the way an RNN does."
+       ],
+       "scene": {"primitive": "array", "state": {"items": ["The", "dog", "didn't", "cross", "the", "street", "because", "it", "was", "tired"], "lit": [1, 7], "kicker": "\"it\" has to find \"dog\""}},
+       "code": {"lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [1]}
+      },
+      {
+       "title": "Queries, keys and values",
+       "tag": "idea",
+       "say": [
+        "Each word's embedding is multiplied by three learned matrices to make three new lists of numbers. The query says what this word is looking for, the key says what it offers, and the value is the information it hands over if chosen.",
+        "Think of a library: your query is matched against the label on each book (the key), and you read the contents (the value) of the best matches."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "x", "label": "\"it\" embedding", "col": 0, "row": 1}, {"id": "q", "label": "query", "col": 2, "row": 0}, {"id": "k", "label": "key", "col": 2, "row": 1}, {"id": "v", "label": "value", "col": 2, "row": 2}], "edges": [["x", "q", "× Wq"], ["x", "k", "× Wk"], ["x", "v", "× Wv"]], "lit": ["q", "k", "v"], "kicker": "One word, three roles"}},
+       "code": {"lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [1]}
+      },
+      {
+       "title": "Scores are dot products",
+       "tag": "step",
+       "say": [
+        "The score between two words is the dot product of one's query and the other's key: multiply the lists number by number and add up. Lists pointing the same way give a big score.",
+        "Scores are divided by the square root of the list length to keep them moderate, then softmax turns them into weights between 0 and 1 that add up to 1."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "dog", "value": 62}, {"label": "cross", "value": 4}, {"label": "street", "value": 18}, {"label": "because", "value": 3}, {"label": "it", "value": 8}, {"label": "tired", "value": 5}], "lit": ["dog"], "kicker": "Attention weights from \"it\" (percent)"}},
+       "code": {"lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [2, 4]}
+      },
+      {
+       "title": "Every word at once",
+       "tag": "step",
+       "say": [
+        "Each word's output is its weighted mix of all the values, so \"it\" now carries mostly the dog's information. Because no word waits for another, the scores for all pairs come from one big matrix multiplication, which is exactly what GPUs are good at.",
+        "A transformer stacks this attention step with a small feed-forward network, dozens of times, and adds position information to each embedding because attention by itself ignores word order."
+       ],
+       "scene": {"primitive": "grid", "state": {"rows": [["9", "0", "0", "0"], ["4", "6", "0", "0"], ["1", "7", "2", "0"], ["5", "1", "1", "3"]], "lit": [[3, 0]], "kicker": "All pair scores in one table (rows: who looks; columns: at whom)"}},
+       "code": {"lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [5, 6]}
+      },
+      {
+       "title": "Every pair costs, and output is one at a time",
+       "tag": "catch",
+       "say": [
+        "Every word scores every other word, so 1,000 tokens means a million scores and 10,000 tokens means a hundred million: ten times the text costs about a hundred times the attention work.",
+        "And while training runs all positions in parallel, generating text cannot: an LLM (large language model) predicts a probability for every possible next token, picks one, appends it, and runs again. A mask hides later positions so a word never peeks at what comes after it."
+       ],
+       "scene": {"primitive": "queue", "state": {"items": ["The", "cat", "sat", "on", "the", "mat"], "lit": [5], "kicker": "Generation: predict, pick, append, repeat"}},
+       "code": {"lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [3, 7]},
+       "callout": {"kicker": "THE CATCH", "text": "Attention cost grows with the square of the text length, and text still comes out one token per full pass of the model."}
+      },
+      {
+       "title": "Look at everything, weigh it",
+       "tag": "recap",
+       "say": [
+        "Attention lets every word compare its query with every other word's key, turn the scores into weights, and take a weighted mix of values, all at once. Stack that many times and you have a transformer; run it token by token and it writes text."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "x", "label": "tokens", "col": 0, "row": 1}, {"id": "qkv", "label": "Q, K, V", "col": 1, "row": 1}, {"id": "s", "label": "scores", "col": 2, "row": 1}, {"id": "w", "label": "softmax", "col": 3, "row": 1}, {"id": "o", "label": "mix of values", "col": 4, "row": 1}, {"id": "n", "label": "next token", "col": 4, "row": 3}], "edges": [["x", "qkv"], ["qkv", "s", "dot"], ["s", "w"], ["w", "o", "× V"], ["o", "n", "many layers"], ["n", "x", "append"]], "lit": ["s", "w", "o"], "kicker": "Attention, then generation"}},
+       "code": {"lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [1, 2, 4, 5]}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

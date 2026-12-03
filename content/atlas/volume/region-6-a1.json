@@ -1,0 +1,91 @@
+{
+ "id": "volume-region-6-a1",
+ "title": "Languages and media",
+ "region": "VI",
+ "version": 1,
+ "sections": [ { "n": 1, "id": "region-6", "title": "Languages and media", "line": "How code turns into running programs, how teams keep big software working, and how pictures, sound and video are stored and drawn.",
+  "lessons": [
+  { "id": "l1", "title": "How code becomes a running program", "minutes": 10,
+    "teaches": ["compiler", "garbage-collection", "interpreter", "jit-compilation", "static-and-dynamic-typing", "webassembly"], "playground": [],
+    "steps": [
+    { "title": "Text in, behavior out", "tag": "setup",
+      "say": ["A program starts as plain text, like x = 1 + 2 * 3. The processor cannot read text; it only runs numbered machine instructions.", "Every language therefore has a chain of tools that reads the text, works out its structure and then runs it."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"src","label":"source text","col":0,"row":1}, {"id":"scan","label":"scanner","col":1,"row":1}, {"id":"parse","label":"parser","col":2,"row":1}, {"id":"ast","label":"syntax tree","col":3,"row":1}, {"id":"interp","label":"interpreter","col":4,"row":0}, {"id":"comp","label":"compiler","col":4,"row":2}, {"id":"mc","label":"machine code","col":3,"row":3} ],
+        "edges": [ ["src","scan"], ["scan","parse","tokens"], ["parse","ast"], ["ast","interp","walk it"], ["ast","comp","translate"], ["comp","mc"] ],
+        "lit": ["src","src>scan","scan"], "kicker": "From the text you type to something that runs" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [1] } },
+    { "title": "Scanning makes tokens", "tag": "idea",
+      "say": ["The scanner (or lexer) reads characters and groups them into tokens, the words of the language: a name, a number, an operator.", "Spaces and comments vanish here, so x=1+2*3 and x = 1 + 2 * 3 give the same seven tokens."],
+      "scene": { "primitive": "array", "state": { "items": ["x", "=", "1", "+", "2", "*", "3"], "lit": [0, 1, 2, 3, 4, 5, 6], "kicker": "Seven tokens: name, operator, number, ..." } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [1] } },
+    { "title": "Parsing builds a tree", "tag": "step",
+      "say": ["The parser follows the grammar's rules and arranges the tokens into an abstract syntax tree (AST): each operator becomes a node with its operands as children.", "Because * binds tighter than +, 2 * 3 sits lower in the tree and is worked out first, giving 7, not 9."],
+      "scene": { "primitive": "tree", "state": { "nodes": ["=", "x", "+", null, null, "1", "*", null, null, null, null, null, null, "2", "3"], "lit": [2, 5, 6, 13, 14], "kicker": "The syntax tree for x = 1 + 2 * 3" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [2] } },
+    { "title": "Interpret, compile, or both", "tag": "step",
+      "say": ["An interpreter walks the tree and does each operation as it goes; a compiler translates the whole program to machine code ahead of time, which then runs much faster. A just-in-time (JIT) compiler starts out interpreting, spots the code that runs most often, and compiles that while the program runs.", "Statically typed languages like Rust check types before running; dynamically typed ones like Python check them as each line runs. WebAssembly is a compact compiled format that browsers run at near machine speed."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"src","label":"source text","col":0,"row":1}, {"id":"scan","label":"scanner","col":1,"row":1}, {"id":"parse","label":"parser","col":2,"row":1}, {"id":"ast","label":"syntax tree","col":3,"row":1}, {"id":"interp","label":"interpreter","col":4,"row":0}, {"id":"comp","label":"compiler","col":4,"row":2}, {"id":"mc","label":"machine code","col":3,"row":3}, {"id":"jit","label":"JIT: hot loops","col":2,"row":3} ],
+        "edges": [ ["src","scan"], ["scan","parse","tokens"], ["parse","ast"], ["ast","interp","walk it"], ["ast","comp","translate"], ["comp","mc"], ["interp","jit","runs often"], ["jit","mc"] ],
+        "lit": ["interp","comp","jit","ast>interp","ast>comp","jit>mc"], "kicker": "Three ways to run the same tree" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [3, 4, 5] } },
+    { "title": "Who cleans up memory?", "tag": "catch",
+      "say": ["Programs keep creating objects, and memory runs out unless dead ones are freed. A garbage collector starts from the roots (the variables in use right now), follows every reference and marks what it reaches.", "Anything unmarked can never be used again, so it is swept away, even two objects that point only at each other. The cost is that the program may pause while the collector works."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"root","label":"roots","col":0,"row":1}, {"id":"a","label":"list","col":1,"row":0}, {"id":"b","label":"user","col":2,"row":0}, {"id":"c","label":"name","col":3,"row":0}, {"id":"d","label":"old page","col":2,"row":2}, {"id":"e","label":"old image","col":3,"row":2} ],
+        "edges": [ ["root","a"], ["a","b"], ["b","c"], ["d","e"], ["e","d"] ],
+        "lit": ["root","a","b","c","root>a","a>b","b>c"], "kicker": "Marked: reachable · unmarked: garbage, even in a cycle" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [6, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "Garbage collection saves you from freeing memory by hand, but it costs pauses and extra memory. Languages like C and Rust skip it for that reason." } },
+    { "title": "The whole chain", "tag": "recap",
+      "say": ["Text becomes tokens, tokens become a tree, and the tree is either walked, compiled ahead of time or compiled on the fly, while a collector frees what can no longer be reached."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"src","label":"source text","col":0,"row":1}, {"id":"scan","label":"scanner","col":1,"row":1}, {"id":"parse","label":"parser","col":2,"row":1}, {"id":"ast","label":"syntax tree","col":3,"row":1}, {"id":"interp","label":"interpreter","col":4,"row":0}, {"id":"comp","label":"compiler","col":4,"row":2}, {"id":"mc","label":"machine code","col":3,"row":3} ],
+        "edges": [ ["src","scan"], ["scan","parse","tokens"], ["parse","ast"], ["ast","interp","walk it"], ["ast","comp","translate"], ["comp","mc"] ],
+        "lit": ["src","scan","parse","ast","interp","comp","mc"], "kicker": "Scan, parse, run" } },
+      "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [1, 2, 3, 4, 5, 6, 7] } }
+    ] },
+  { "id": "l2", "title": "Software engineering", "minutes": 9,
+    "teaches": ["technical-debt", "unit-test"], "playground": [],
+    "steps": [
+    { "title": "Many hands, one codebase", "tag": "setup",
+      "say": ["A large product can have millions of lines of code changed by hundreds of people every day. Any change can quietly break something someone else wrote months ago.", "Software engineering is the set of habits that keeps that from happening: version control, automated tests, review and design."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"a","label":"developer A","col":0,"row":0}, {"id":"b","label":"developer B","col":0,"row":2}, {"id":"br","label":"branch","col":1,"row":1}, {"id":"ci","label":"tests (CI)","col":2,"row":1}, {"id":"rev","label":"code review","col":3,"row":1}, {"id":"main","label":"main","col":4,"row":1} ],
+        "edges": [ ["a","br","change"], ["b","br","change"], ["br","ci"], ["ci","rev","green"], ["rev","main","merge"] ],
+        "lit": ["a","b","main"], "kicker": "Every change takes the same path into main" } },
+      "code": { "lines": ["1. branch: make your change on your own copy", "2. test: write a unit test for the new behavior", "3. CI: the whole test suite runs automatically on every change", "4. review: a teammate reads the diff and asks questions", "5. merge: the change joins main, recorded in history", "6. repay: set aside time to clean up shortcuts"], "lit": [1] } },
+    { "title": "Three sizes of test", "tag": "idea",
+      "say": ["A unit test checks one small piece, such as one function, in milliseconds: put(\"a\", 1) then get(\"a\") must give 1. An integration test checks pieces together, like your code plus a real database.", "An end-to-end test drives the whole app the way a user would, clicking through a browser; it catches the most but is slow and breaks for unrelated reasons, so teams write many unit tests and only a few end-to-end ones."],
+      "scene": { "primitive": "bars", "state": { "items": [ {"label":"unit","value":1000}, {"label":"integration","value":150}, {"label":"end-to-end","value":20} ], "lit": ["unit"], "kicker": "A typical mix: how many of each a team keeps" } },
+      "code": { "lines": ["1. branch: make your change on your own copy", "2. test: write a unit test for the new behavior", "3. CI: the whole test suite runs automatically on every change", "4. review: a teammate reads the diff and asks questions", "5. merge: the change joins main, recorded in history", "6. repay: set aside time to clean up shortcuts"], "lit": [2, 3] } },
+    { "title": "Version control remembers everything", "tag": "step",
+      "say": ["A version control system such as Git records every change as a commit: who changed what, when and why. People work on separate branches and merge them, and a bad change can be found and undone in minutes.", "Continuous integration (CI) runs every test on every commit, so a break is caught by a machine before it reaches anyone else."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"a","label":"developer A","col":0,"row":0}, {"id":"b","label":"developer B","col":0,"row":2}, {"id":"br","label":"branch","col":1,"row":1}, {"id":"ci","label":"tests (CI)","col":2,"row":1}, {"id":"rev","label":"code review","col":3,"row":1}, {"id":"main","label":"main","col":4,"row":1} ],
+        "edges": [ ["a","br","change"], ["b","br","change"], ["br","ci"], ["ci","rev","green"], ["rev","main","merge"] ],
+        "lit": ["br","ci","br>ci"], "kicker": "Every commit is recorded and tested" } },
+      "code": { "lines": ["1. branch: make your change on your own copy", "2. test: write a unit test for the new behavior", "3. CI: the whole test suite runs automatically on every change", "4. review: a teammate reads the diff and asks questions", "5. merge: the change joins main, recorded in history", "6. repay: set aside time to clean up shortcuts"], "lit": [1, 3, 5] } },
+    { "title": "A second pair of eyes", "tag": "step",
+      "say": ["In code review a teammate reads the change (the diff) before it merges. They catch bugs tests miss, ask for clearer names and spot designs that will hurt later.", "It also spreads knowledge: at least two people understand every part, so nobody is the only one who can fix it."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"a","label":"developer A","col":0,"row":0}, {"id":"b","label":"developer B","col":0,"row":2}, {"id":"br","label":"branch","col":1,"row":1}, {"id":"ci","label":"tests (CI)","col":2,"row":1}, {"id":"rev","label":"code review","col":3,"row":1}, {"id":"main","label":"main","col":4,"row":1} ],
+        "edges": [ ["a","br","change"], ["b","br","change"], ["br","ci"], ["ci","rev","green"], ["rev","main","merge"] ],
+        "lit": ["rev","main","ci>rev","rev>main"], "kicker": "Review is the last gate before main" } },
+      "code": { "lines": ["1. branch: make your change on your own copy", "2. test: write a unit test for the new behavior", "3. CI: the whole test suite runs automatically on every change", "4. review: a teammate reads the diff and asks questions", "5. merge: the change joins main, recorded in history", "6. repay: set aside time to clean up shortcuts"], "lit": [4, 5] } },
+    { "title": "Shortcuts charge interest", "tag": "catch",
+      "say": ["Technical debt is the extra work a quick fix leaves behind: copied code, a missing test, a design that no longer fits. Like a loan, it buys speed now and charges interest later.", "Each shortcut makes the next change a little slower and riskier, until simple features take weeks; teams pay it down by refactoring, rewriting code to be cleaner without changing what it does."],
+      "scene": { "primitive": "bars", "state": { "items": [ {"label":"month 1","value":2}, {"label":"month 3","value":3}, {"label":"month 6","value":5}, {"label":"month 9","value":8}, {"label":"month 12","value":13} ], "lit": ["month 9","month 12"], "kicker": "Days per feature as unpaid debt piles up" } },
+      "code": { "lines": ["1. branch: make your change on your own copy", "2. test: write a unit test for the new behavior", "3. CI: the whole test suite runs automatically on every change", "4. review: a teammate reads the diff and asks questions", "5. merge: the change joins main, recorded in history", "6. repay: set aside time to clean up shortcuts"], "lit": [6] },
+      "callout": { "kicker": "THE CATCH", "text": "Debt is invisible on any one day. It shows up only as a slow drift in how long everything takes." } },
+    { "title": "Habits that scale", "tag": "recap",
+      "say": ["Track every change, test it automatically at several sizes, have someone else read it, and pay down shortcuts before their interest swamps the team."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"a","label":"developer A","col":0,"row":0}, {"id":"b","label":"developer B","col":0,"row":2}, {"id":"br","label":"branch","col":1,"row":1}, {"id":"ci","label":"tests (CI)","col":2,"row":1}, {"id":"rev","label":"code review","col":3,"row":1}, {"id":"main","label":"main","col":4,"row":1} ],
+        "edges": [ ["a","br","change"], ["b","br","change"], ["br","ci"], ["ci","rev","green"], ["rev","main","merge"] ],
+        "lit": ["br","ci","rev","main","br>ci","ci>rev","rev>main"], "kicker": "Branch, test, review, merge" } },
+      "code": { "lines": ["1. branch: make your change on your own copy", "2. test: write a unit test for the new behavior", "3. CI: the whole test suite runs automatically on every change", "4. review: a teammate reads the diff and asks questions", "5. merge: the change joins main, recorded in history", "6. repay: set aside time to clean up shortcuts"], "lit": [1, 2, 3, 4, 5, 6] } }
+    ] }
+  ] } ]
+}

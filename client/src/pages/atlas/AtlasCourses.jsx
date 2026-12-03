@@ -90,9 +90,11 @@ export function BarsScene({ state }) {
   const items = (state?.items || []).slice(0, 6), lit = new Set(state?.lit || []);
   const max = Math.max(1, ...items.map((it) => Number(it.value) || 0)), gap = items.length > 4 ? 1.35 : 1.6;
   const hOf = (v) => 0.2 + 2.2 * ((Number(v) || 0) / max);
+  // ⭐ D210 P4: a scene may name what its bars measure (Volume I draws latencies, voltages, sizes) — the courses' default stays
+  const kicker = String(state?.kicker || "How many steps each one takes").slice(0, 80);
   return (
     <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene="bars"
-      aria-label={`Steps each one takes: ${items.map((it) => `${it.label} ${it.value}${lit.has(it.label) ? " (this step)" : ""}`).join(", ") || "nothing yet"}.`}>
+      aria-label={`${kicker}: ${items.map((it) => `${it.label} ${it.value}${lit.has(it.label) ? " (this step)" : ""}`).join(", ") || "nothing yet"}.`}>
       <defs><pattern id="co-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="6" height="6" className="co-hatch-ground"/><path d="M0 0 L0 6" className="co-hatch-line"/></pattern></defs>
       <rect width="640" height="400" className="co-scene-ground"/>
       <g transform="translate(40 80)">
@@ -109,7 +111,7 @@ export function BarsScene({ state }) {
           );
         })}
       </g>
-      <text className="co-scene-kicker" x="20" y="30">How many steps each one takes</text>
+      <text className="co-scene-kicker" x="20" y="30">{kicker}</text>
     </svg>
   );
 }
@@ -540,12 +542,53 @@ function TableSoFar({ state }) {
 const sayWords = (t) => String(t).split(/(\*\*[^*]+\*\*)/).map((x, k) => (x.startsWith("**") ? <b key={k}>{x.slice(2, -2)}</b> : x));
 
 /** The lesson, stateless — LessonPage feeds it; the F5 fixture (plate/courseFixtures.jsx) draws it with the board's data. */
+/** ⭐ D210 P4 (47t) · THE STEP PLAYER — the scene, the step strip, the step's words and its pseudocode: a D204 lesson's middle,
+ *  shared by the course lesson (LessonView) and the Volume I lesson's walk-through (VolumeWalk). \`last\` is the last step's button. */
+export function StepPlayer({ steps, i, onStep, onBack, last }) {
+  const st = steps[i], isLast = i === steps.length - 1;
+  const maxLit = Math.max(0, ...st.code.lit);
+  return (
+    <>
+        <section className="co-scene-card" aria-label="The scene"><Scene scene={st.scene}/></section>
+        <nav className="co-strip" aria-label="This lesson's steps">
+          <span className="co-k co-strip__k">In this lesson</span>
+          {steps.map((x, k) => (
+            <button key={k} type="button" title={x.title} className="co-strip__step" data-s={k < i ? "walked" : k === i ? "here" : undefined} aria-current={k === i ? "step" : undefined} onClick={() => onStep(k)}>
+              {outlined(k + 1)}{k === i ? <span className="co-strip__t">{x.title}</span> : null}
+            </button>
+          ))}
+        </nav>
+        <section className="co-step" aria-label={`Step ${i + 1} of ${steps.length}`} aria-live="polite">
+          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">Step {i + 1} of {steps.length}</span><span className="co-step__tag">{st.tag}</span></div>
+          <h2 className="co-step__title">{st.title}</h2>
+          {st.say.map((t) => <p key={t} className="co-step__say">{sayWords(t)}</p>)}
+          {st.callout ? <div className="co-callout"><span aria-hidden="true" className="co-callout__mark">!</span><span className="co-callout__body"><span className="co-k">{st.callout.kicker}</span><span className="co-callout__text">{st.callout.text}</span></span></div> : null}
+          <div className="co-step__nav">
+            <button type="button" className="pl-btn co-btn" disabled={i === 0} onClick={onBack}>← Back</button>
+            {isLast ? last
+              : <button type="button" className="co-next" onClick={() => onStep(i + 1)}>Next: {steps[i + 1].title} <span aria-hidden="true">→</span></button>}
+          </div>
+        </section>
+        <div className="co-pair">
+          <section className="co-panel co-code" aria-label="Pseudocode">
+            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Pseudocode</span><span className="co-k">This step’s lines are highlighted</span></div>
+            <pre className="co-code__pre">{st.code.lines.map((line, k) => {
+              const c = line.search(/\/\/.*$/);
+              return <span key={k} className="co-code__line" data-s={st.code.lit.includes(k + 1) ? "lit" : k + 1 > maxLit && maxLit ? "ahead" : undefined}>
+                <span className="co-code__n">{k + 1}</span>{c >= 0 ? <>{line.slice(0, c)}<span className="co-code__cm">{line.slice(c)}</span></> : line}</span>;
+            })}</pre>
+          </section>
+          {st.scene?.primitive === "slots" ? <TableSoFar state={st.scene.state}/> : null}
+        </div>
+    </>
+  );
+}
+
 export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesson }) {
-  const { lesson: l, section: s, prev, next } = data, steps = l.steps, st = steps[i], last = i === steps.length - 1;
+  const { lesson: l, section: s, prev, next } = data, steps = l.steps;
   const lessonHref = (x) => `${base}/courses/${data.course.id}/${x.id}`;
   const ofLessons = outline?.sections?.find((x) => x.n === s.n)?.lessons || [];
   const nth = ofLessons.findIndex((x) => x.id === l.id) + 1;
-  const maxLit = Math.max(0, ...st.code.lit);
   return (
     <div className="co-lesson-page">
       <div className="co-lesson-main">
@@ -565,37 +608,8 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
             {next ? <Link className="pl-btn co-btn" to={lessonHref(next)}>Lesson {nth + 1} →</Link> : null}
           </div>
         </header>
-        <section className="co-scene-card" aria-label="The scene"><Scene scene={st.scene}/></section>
-        <nav className="co-strip" aria-label="This lesson's steps">
-          <span className="co-k co-strip__k">In this lesson</span>
-          {steps.map((x, k) => (
-            <button key={k} type="button" title={x.title} className="co-strip__step" data-s={k < i ? "walked" : k === i ? "here" : undefined} aria-current={k === i ? "step" : undefined} onClick={() => onStep(k)}>
-              {outlined(k + 1)}{k === i ? <span className="co-strip__t">{x.title}</span> : null}
-            </button>
-          ))}
-        </nav>
-        <section className="co-step" aria-label={`Step ${i + 1} of ${steps.length}`} aria-live="polite">
-          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">Step {i + 1} of {steps.length}</span><span className="co-step__tag">{st.tag}</span></div>
-          <h2 className="co-step__title">{st.title}</h2>
-          {st.say.map((t) => <p key={t} className="co-step__say">{sayWords(t)}</p>)}
-          {st.callout ? <div className="co-callout"><span aria-hidden="true" className="co-callout__mark">!</span><span className="co-callout__body"><span className="co-k">{st.callout.kicker}</span><span className="co-callout__text">{st.callout.text}</span></span></div> : null}
-          <div className="co-step__nav">
-            <button type="button" className="pl-btn co-btn" disabled={i === 0} onClick={onBack}>← Back</button>
-            {last ? <button type="button" className="co-next" onClick={onNextLesson}>{next ? `Next lesson: ${next.title}` : "Done · the contents"} <span aria-hidden="true">→</span></button>
-              : <button type="button" className="co-next" onClick={() => onStep(i + 1)}>Next: {steps[i + 1].title} <span aria-hidden="true">→</span></button>}
-          </div>
-        </section>
-        <div className="co-pair">
-          <section className="co-panel co-code" aria-label="Pseudocode">
-            <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Pseudocode</span><span className="co-k">This step’s lines are highlighted</span></div>
-            <pre className="co-code__pre">{st.code.lines.map((line, k) => {
-              const c = line.search(/\/\/.*$/);
-              return <span key={k} className="co-code__line" data-s={st.code.lit.includes(k + 1) ? "lit" : k + 1 > maxLit && maxLit ? "ahead" : undefined}>
-                <span className="co-code__n">{k + 1}</span>{c >= 0 ? <>{line.slice(0, c)}<span className="co-code__cm">{line.slice(c)}</span></> : line}</span>;
-            })}</pre>
-          </section>
-          {st.scene?.primitive === "slots" ? <TableSoFar state={st.scene.state}/> : null}
-        </div>
+        <StepPlayer steps={steps} i={i} onStep={onStep} onBack={onBack}
+          last={<button type="button" className="co-next" onClick={onNextLesson}>{next ? `Next lesson: ${next.title}` : "Done · the contents"} <span aria-hidden="true">→</span></button>}/>
         <section className="co-onward" aria-label="Onward">
           <span className="co-k co-k--ink">ONWARD</span>
           <div className="co-onward__row">
@@ -745,6 +759,22 @@ function useWalkFor(slugs) {
   return hit;
 }
 
+/** ⭐ D210 P4 (47t) · A VOLUME LESSON'S OWN WALK-THROUGH — the D204 player (StepPlayer) over the lesson's written steps
+ *  (content/atlas/volume/region-<n>.json); ← / → walk it, the last step hands on to the next lesson. */
+export function VolumeWalk({ walk, next = null }) {
+  const [i, setI] = useState(0);
+  const steps = walk.steps;
+  useEffect(() => { setI(0); }, [walk.id]);
+  return (
+    <section className="co-vl-walkthrough" aria-label="Walk through it" data-volume-walk={walk.id}>
+      <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">Walk through it · step by step</span><span className="co-vl-steps__count">{steps.length} steps · about {walk.minutes} min</span></div>
+      <StepPlayer steps={steps} i={i} onStep={setI} onBack={() => setI(Math.max(0, i - 1))}
+        last={next ? <Link className="co-next" to={next.href}>Next lesson: {next.title} <span aria-hidden="true">→</span></Link>
+          : <span className="co-next" aria-disabled="true">The end of Volume I</span>}/>
+    </section>
+  );
+}
+
 const LessonCardLink = ({ x }) => (
   <Link className="co-vl-to" to={x.href} data-lesson-link={x.id}>
     <span className="co-vl-to__top"><span className="pl-gz-plate" data-region={x.roman}>PL. {x.roman}</span><span className="co-vl-to__title">{x.title}</span></span>
@@ -753,7 +783,7 @@ const LessonCardLink = ({ x }) => (
 );
 
 /** The Volume lesson, stateless (the page feeds it). `v` = volumeLessonOf(…); `checks` = the lesson's "explain" lines. */
-export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, onOpen, buildSaved, onBuild, practice = null }) {
+export function VolumeLessonView({ base, v, checks = [], walk = null, own = null, signedIn, onOpen, buildSaved, onBuild, practice = null }) {
   // ⭐ D210 P2 (47t): the handoff names what's waiting — the lesson's self-checks and the problems teaching its ideas
   const nProblems = practice?.problems?.length ?? null;
   const practiceTitle = nProblems ? `${nProblems} problem${nProblems === 1 ? "" : "s"} on this lesson` : "Check yourself on this lesson";
@@ -792,8 +822,9 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, 
             {v.opens.length ? <div className="co-vl-sits__col co-vl-sits__col--wide"><span className="co-k">Opens · it leads to</span><div className="co-vl-sits__row">{v.opens.map((x) => <LessonCardLink key={x.id} x={x}/>)}</div></div> : null}
           </section>
         ) : null}
-        <section className="co-vl-steps" aria-label="The lesson">
-          <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">The lesson · in order</span>{v.steps.length ? <span className="co-vl-steps__count">{v.opened} of {v.steps.length} opened</span> : null}</div>
+        {own?.steps?.length ? <VolumeWalk walk={own} next={v.next}/> : null}
+        <section className="co-vl-steps" aria-label={own?.steps?.length ? "Read and watch" : "The lesson"}>
+          <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">{own?.steps?.length ? "Read and watch · in order" : "The lesson · in order"}</span>{v.steps.length ? <span className="co-vl-steps__count">{v.opened} of {v.steps.length} opened</span> : null}</div>
           <ol className="co-vl-steps__list">
             {v.steps.map((x, k) => (
               <li key={x.id} className="co-vl-step" data-opened={x.opened ? "" : undefined} data-step-link={x.id}>
@@ -806,7 +837,7 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, 
               </li>
             ))}
           </ol>
-          {walk ? (
+          {own?.steps?.length ? null : walk ? (
             <Link className="co-vl-walk" to={`${base}/courses/${walk.course}/${walk.lesson}`} data-walk-through="">
               <span className="co-k co-k--vl">Walk through it · step by step</span><span className="co-vl-walk__title">{walk.title}</span><span className="co-vl-walk__line">A drawn walk-through in {walk.courseTitle}</span>
             </Link>
@@ -852,7 +883,9 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, signedIn, 
 export function VolumeLessonPage({ base, id, signedIn = true }) {
   const vol = useVolume(signedIn, { circle: true });
   const { data: content } = useApi("/api/learn");
-  const { data: practice } = useApi(`/api/playground/lesson/${encodeURIComponent(id)}`);   // ⭐ D210 P2: the count on Practise it
+  const { data: practice } = useApi(`/api/playground/lesson/${encodeURIComponent(id)}`);
+  const [own, setOwn] = useState(null);   // ⭐ D210 P4: the lesson's own drawn walk-through (404 = not written yet)
+  useEffect(() => { let live = true; setOwn(null); api(`/api/atlas/volume/${encodeURIComponent(id)}/walk`).then((r) => { if (live) setOwn(r?.walk || null); }).catch(() => {}); return () => { live = false; }; }, [id]);   // ⭐ D210 P2: the count on Practise it
   const [marks, setMarks] = useState(null);
   const [builds, setBuilds] = useState({});
   useEffect(() => { if (vol.status === "ready") setMarks((m) => m || vol.marks || {}); }, [vol.status, vol.marks]);
@@ -888,7 +921,7 @@ export function VolumeLessonPage({ base, id, signedIn = true }) {
   };
   return (
     <PlateRoot className="co-page co-page--lesson co-page--volume" data-plate-page="volume-lesson" region={v.region.roman}>
-      <VolumeLessonView base={base} v={v} checks={checks} walk={walk} signedIn={signedIn} onOpen={onOpen} buildSaved={builds[id]} onBuild={onBuild} practice={practice}/>
+      <VolumeLessonView base={base} v={v} checks={checks} walk={walk} signedIn={signedIn} onOpen={onOpen} buildSaved={builds[id]} onBuild={onBuild} practice={practice} own={own}/>
     </PlateRoot>
   );
 }

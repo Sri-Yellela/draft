@@ -1,0 +1,451 @@
+{
+ "id": "volume-region-2-a4",
+ "title": "The physical machine",
+ "region": "II",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-2",
+   "title": "The physical machine",
+   "line": "The physics under the logic: electricity, waves, transistors, memory cells, chip factories and the processor itself.",
+   "lessons": [
+    {
+     "id": "a1",
+     "title": "Inside a modern CPU",
+     "minutes": 12,
+     "teaches": [
+      "branch-prediction",
+      "clock-speed-ghz",
+      "cpu-core",
+      "instruction-set-x86-arm-risc-v",
+      "pipelining",
+      "spectre-and-meltdown"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Billions of ticks a second",
+       "tag": "setup",
+       "say": [
+        "A CPU steps to the beat of a clock; a 4 GHz clock ticks 4 billion times a second, so one tick lasts a quarter of a nanosecond, in which light travels only about 7.5 cm.",
+        "Faster clocks alone stopped scaling in the mid-2000s because of heat, so the big gains since come from doing more work per tick: pipelining, caches, prediction and more cores."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "clk",
+           "label": "clock 4 GHz",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "pipe",
+           "label": "pipeline",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "bp",
+           "label": "branch predictor",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "l1",
+           "label": "L1 cache",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "ram",
+           "label": "main memory",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "clk",
+           "pipe",
+           "ticks"
+          ],
+          [
+           "bp",
+           "pipe",
+           "guesses"
+          ],
+          [
+           "pipe",
+           "l1",
+           "loads"
+          ],
+          [
+           "l1",
+           "ram",
+           "on a miss"
+          ]
+         ],
+         "lit": [
+          "clk"
+         ],
+         "kicker": "One core, simplified"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. fetch: read the next instruction",
+         "2. decode: work out what it asks for",
+         "3. execute: do the arithmetic or comparison",
+         "4. memory: load or store data, from the cache if it is there",
+         "5. write back: save the result in a register",
+         "6. at a branch: guess the way, keep fetching, undo if wrong"
+        ],
+        "lit": []
+       }
+      },
+      {
+       "title": "Pipelining: an assembly line",
+       "tag": "idea",
+       "say": [
+        "Each instruction passes through stages: fetch, decode, execute, memory, write back. Without a pipeline one instruction finishes every five ticks.",
+        "With one, like a car factory line, a new instruction enters each tick while the earlier ones move down a stage, so once the line is full about one finishes every tick. Real cores have deeper lines and run several side by side."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "F",
+           "D",
+           "X",
+           "M",
+           "W",
+           ".",
+           "."
+          ],
+          [
+           ".",
+           "F",
+           "D",
+           "X",
+           "M",
+           "W",
+           "."
+          ],
+          [
+           ".",
+           ".",
+           "F",
+           "D",
+           "X",
+           "M",
+           "W"
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           2
+          ],
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           0
+          ]
+         ],
+         "kicker": "Tick 3: three instructions in flight"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. fetch: read the next instruction",
+         "2. decode: work out what it asks for",
+         "3. execute: do the arithmetic or comparison",
+         "4. memory: load or store data, from the cache if it is there",
+         "5. write back: save the result in a register",
+         "6. at a branch: guess the way, keep fetching, undo if wrong"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Caches hide slow memory",
+       "tag": "step",
+       "say": [
+        "Main memory (DRAM) takes roughly 80 to 100 ns to answer, which is hundreds of clock ticks. So the CPU keeps recently used data in small, fast SRAM caches: L1 answers in about 1 ns, L2 in a few, L3 in around 10 to 20.",
+        "Programs tend to reuse the same data and its neighbours, so most loads hit the cache; a miss that goes all the way to DRAM stalls the work for hundreds of ticks."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "L1: ~1 ns",
+           "value": 1
+          },
+          {
+           "label": "L2: ~4 ns",
+           "value": 4
+          },
+          {
+           "label": "L3: ~15 ns",
+           "value": 15
+          },
+          {
+           "label": "DRAM: ~90 ns",
+           "value": 90
+          }
+         ],
+         "lit": [
+          "DRAM: ~90 ns"
+         ],
+         "kicker": "Caches hide slow memory"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. fetch: read the next instruction",
+         "2. decode: work out what it asks for",
+         "3. execute: do the arithmetic or comparison",
+         "4. memory: load or store data, from the cache if it is there",
+         "5. write back: save the result in a register",
+         "6. at a branch: guess the way, keep fetching, undo if wrong"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Guessing the branch",
+       "tag": "step",
+       "say": [
+        "An if statement or loop end is a branch: the next instruction depends on a result the pipeline has not computed yet. Waiting would leave the line empty.",
+        "So a branch predictor guesses, from how that branch went before, and the CPU runs ahead on the guess (speculative execution). Loops repeat, so guesses are right well over 90 % of the time; a wrong guess throws away the work in flight, costing roughly 15 to 20 ticks."
+       ],
+       "scene": {
+        "primitive": "tree",
+        "state": {
+         "nodes": [
+          "if x < 10",
+          "taken: guessed",
+          "not taken"
+         ],
+         "lit": [
+          0,
+          1
+         ],
+         "kicker": "Run ahead on the likely path"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. fetch: read the next instruction",
+         "2. decode: work out what it asks for",
+         "3. execute: do the arithmetic or comparison",
+         "4. memory: load or store data, from the cache if it is there",
+         "5. write back: save the result in a register",
+         "6. at a branch: guess the way, keep fetching, undo if wrong"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Undone work leaves traces",
+       "tag": "catch",
+       "say": [
+        "When a guess is wrong the CPU discards the results, but data the wrong path loaded can stay in the cache. In 2018 researchers showed attacks, Spectre and Meltdown, that trick the CPU into speculatively reading secret memory and then detect what it was by timing which cache lines load fast.",
+        "Fixes in software and in new chips closed the worst holes, sometimes at a cost in speed, and this class of bug is still studied."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "atk",
+           "label": "attacker code",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "spec",
+           "label": "speculative read",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "secret",
+           "label": "secret memory",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "cache",
+           "label": "cache line warmed",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "time",
+           "label": "timing reveals it",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "atk",
+           "spec",
+           "mistrains"
+          ],
+          [
+           "spec",
+           "secret",
+           "reads"
+          ],
+          [
+           "spec",
+           "cache",
+           "leaves trace"
+          ],
+          [
+           "cache",
+           "time",
+           "measured"
+          ]
+         ],
+         "lit": [
+          "spec",
+          "cache",
+          "time",
+          "spec>cache",
+          "cache>time"
+         ],
+         "kicker": "A side channel through the cache"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. fetch: read the next instruction",
+         "2. decode: work out what it asks for",
+         "3. execute: do the arithmetic or comparison",
+         "4. memory: load or store data, from the cache if it is there",
+         "5. write back: save the result in a register",
+         "6. at a branch: guess the way, keep fetching, undo if wrong"
+        ],
+        "lit": [
+         4,
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Speculation is invisible to the program's results but not to its timing. Speed tricks can leak secrets."
+       }
+      },
+      {
+       "title": "Cores and instruction sets",
+       "tag": "recap",
+       "say": [
+        "Pipelining overlaps instructions, caches hide slow memory, and branch prediction keeps the line full; a chip then copies the whole core several times, so a phone or laptop has from about 4 to over 16 cores running separate programs at once.",
+        "Each core speaks an instruction set, the list of commands its hardware understands: x86 (Intel and AMD PCs and servers), ARM (nearly every phone, Apple's Macs) or the open, royalty-free RISC-V."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "core",
+           "core",
+           "core",
+           "core"
+          ],
+          [
+           "core",
+           "core",
+           "core",
+           "core"
+          ],
+          [
+           "L3",
+           "L3",
+           "L3",
+           "L3"
+          ]
+         ],
+         "lit": [
+          [
+           0,
+           0
+          ],
+          [
+           0,
+           1
+          ],
+          [
+           0,
+           2
+          ],
+          [
+           0,
+           3
+          ],
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           1,
+           3
+          ]
+         ],
+         "kicker": "Eight cores sharing an L3 cache"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. fetch: read the next instruction",
+         "2. decode: work out what it asks for",
+         "3. execute: do the arithmetic or comparison",
+         "4. memory: load or store data, from the cache if it is there",
+         "5. write back: save the result in a register",
+         "6. at a branch: guess the way, keep fetching, undo if wrong"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

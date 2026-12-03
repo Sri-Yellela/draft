@@ -1,0 +1,154 @@
+{
+  "id": "volume-region-2-b3",
+  "title": "The physical machine",
+  "region": "II",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "region-2",
+      "title": "The physical machine",
+      "line": "The real parts of a computer: memory that is fast or big but never both, chips built for one job, and the board that wires them together.",
+      "lessons": [
+        {
+          "id": "s7",
+          "title": "Embedded computers: Arduino, Raspberry Pi and RFID",
+          "minutes": 9,
+          "teaches": ["firmware", "microcontroller", "rfid-and-nfc"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Two small boards, two different worlds",
+              "tag": "setup",
+              "say": [
+                "An Arduino Uno is built around a microcontroller, a whole small computer on one chip: the ATmega328P, running at 16 MHz with 32 KB of flash for the program and just 2 KB of RAM.",
+                "A Raspberry Pi has a phone-style SoC with several cores at over 1 GHz and gigabytes of RAM, and it runs a full Linux operating system."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "Uno RAM (KB)", "value": 2 }, { "label": "Pi RAM (KB, 4 GB model)", "value": 4000000 }], "lit": ["Uno RAM (KB)"], "kicker": "Two million times more memory" } },
+              "code": { "lines": ["void setup() {", "  pinMode(13, OUTPUT);     // DDRB bit 5 = 1: pin 13 is an output", "}", "void loop() {", "  digitalWrite(13, HIGH);  // PORTB bit 5 = 1: pin at 5 V", "  delay(500);", "  digitalWrite(13, LOW);   // PORTB bit 5 = 0: pin at 0 V", "  delay(500);", "}"], "lit": [1, 4] }
+            },
+            {
+              "title": "Bare metal versus an operating system",
+              "tag": "idea",
+              "say": [
+                "On the Arduino, your compiled sketch is the firmware, the only program on the chip: at reset it runs setup() once, then loop() forever, with nothing else in between.",
+                "On the Pi, your program is one process among many; Linux decides when it runs and reaches the pins for it through drivers, which brings files, networks and screens but takes the chip's timing out of your hands."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sk", "label": "your sketch", "col": 0, "row": 0 }, { "id": "mcu", "label": "ATmega328P pins", "col": 0, "row": 3 }, { "id": "py", "label": "your program", "col": 3, "row": 0 }, { "id": "linux", "label": "Linux kernel + drivers", "col": 3, "row": 1 }, { "id": "soc", "label": "Pi SoC pins", "col": 3, "row": 3 }], "edges": [["sk", "mcu", "direct"], ["py", "linux"], ["linux", "soc"]], "lit": ["sk>mcu", "linux"], "kicker": "Straight to the pins, or through the OS" } },
+              "code": { "lines": ["void setup() {", "  pinMode(13, OUTPUT);     // DDRB bit 5 = 1: pin 13 is an output", "}", "void loop() {", "  digitalWrite(13, HIGH);  // PORTB bit 5 = 1: pin at 5 V", "  delay(500);", "  digitalWrite(13, LOW);   // PORTB bit 5 = 0: pin at 0 V", "  delay(500);", "}"], "lit": [1, 2, 3, 4] }
+            },
+            {
+              "title": "What digitalWrite really changes",
+              "tag": "step",
+              "say": [
+                "Inside the chip, the pins are grouped into ports, and each port is controlled by 8-bit registers. Uno pin 13 is bit 5 of port B.",
+                "pinMode(13, OUTPUT) sets bit 5 of the DDRB register; digitalWrite(13, HIGH) sets bit 5 of PORTB, which switches a transistor that ties the pin to 5 volts and lights the LED."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "0", "0"], "lit": [2], "pointers": { "bit 5": 2 }, "kicker": "PORTB, bit 7 to bit 0" } },
+              "code": { "lines": ["void setup() {", "  pinMode(13, OUTPUT);     // DDRB bit 5 = 1: pin 13 is an output", "}", "void loop() {", "  digitalWrite(13, HIGH);  // PORTB bit 5 = 1: pin at 5 V", "  delay(500);", "  digitalWrite(13, LOW);   // PORTB bit 5 = 0: pin at 0 V", "  delay(500);", "}"], "lit": [2, 5, 7] }
+            },
+            {
+              "title": "A tag with no battery",
+              "tag": "step",
+              "say": [
+                "An RFID reader such as the RC522 drives a coil with an alternating current at 13.56 MHz, making a changing magnetic field around it.",
+                "A passive tag's coil antenna sits in that field, so a small voltage is induced in it, just as in a transformer; that powers the tag's chip, which answers by switching a load on and off, a flicker the reader senses as data. NFC in phones works the same way."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mcu", "label": "Arduino", "col": 0, "row": 1 }, { "id": "rdr", "label": "RC522 reader coil", "col": 2, "row": 1 }, { "id": "tag", "label": "tag coil + chip", "col": 4, "row": 1 }], "edges": [["mcu", "rdr", "SPI"], ["rdr", "tag", "13.56 MHz field = power"], ["tag", "rdr", "load changes = ID"]], "lit": ["rdr>tag", "tag>rdr"], "kicker": "Power one way, data back" } },
+              "code": { "lines": ["1. the reader drives its coil at 13.56 MHz", "2. the field induces a voltage in the tag's coil", "3. the tag turns that into DC and its chip wakes", "4. the tag switches a load on and off in the pattern of its ID", "5. the reader sees its own field dip and reads the bits", "6. the Arduino asks the reader for the ID over SPI"], "lit": [1, 2, 3, 4, 5] }
+            },
+            {
+              "title": "Where each one bites",
+              "tag": "catch",
+              "say": [
+                "A Pi's pins run at 3.3 volts and are not 5-volt tolerant, so wiring an Arduino-style 5 V signal straight in can damage it; and Linux may pause your program for milliseconds, so precise timing is not guaranteed.",
+                "An Arduino keeps perfect timing but has no operating system to protect it: one stuck loop freezes everything. A passive tag only works within a few centimetres of the reader, because the induced power fades fast with distance."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "Arduino Uno pin (V)", "value": 5 }, { "label": "Raspberry Pi pin (V)", "value": 3.3 }], "lit": ["Raspberry Pi pin (V)"], "kicker": "Logic levels do not match" } },
+              "code": { "lines": ["void setup() {", "  pinMode(13, OUTPUT);     // DDRB bit 5 = 1: pin 13 is an output", "}", "void loop() {", "  digitalWrite(13, HIGH);  // PORTB bit 5 = 1: pin at 5 V", "  delay(500);", "  digitalWrite(13, LOW);   // PORTB bit 5 = 0: pin at 0 V", "  delay(500);", "}"], "lit": [5, 6] },
+              "callout": { "kicker": "THE CATCH", "text": "Check the voltage before you wire two boards together: 5 V into a 3.3 V pin can kill it." }
+            },
+            {
+              "title": "Bits in a register, power from a field",
+              "tag": "recap",
+              "say": [
+                "A microcontroller runs your firmware directly and digitalWrite flips one bit in a port register, a Pi trades that control for Linux's conveniences, and a passive RFID tag is powered by the reader's own magnetic field."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "0", "0"], "lit": [2], "pointers": { "LED": 2 }, "kicker": "One bit, one light" } },
+              "code": { "lines": ["void setup() {", "  pinMode(13, OUTPUT);     // DDRB bit 5 = 1: pin 13 is an output", "}", "void loop() {", "  digitalWrite(13, HIGH);  // PORTB bit 5 = 1: pin at 5 V", "  delay(500);", "  digitalWrite(13, LOW);   // PORTB bit 5 = 0: pin at 0 V", "  delay(500);", "}"], "lit": [2, 5] }
+            }
+          ]
+        },
+        {
+          "id": "cd1",
+          "title": "Hardware description languages and FPGAs",
+          "minutes": 10,
+          "teaches": ["fpga", "verilog-and-vhdl"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Code that is not a list of steps",
+              "tag": "setup",
+              "say": [
+                "A program runs one line, then the next. A circuit does not: every gate in it works all the time, at the same moment as every other.",
+                "A hardware description language, Verilog or VHDL, is code written to describe such a circuit: which wires exist, what logic joins them, and what happens on each tick of the clock."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "a", "col": 0, "row": 0 }, { "id": "b", "label": "b", "col": 0, "row": 2 }, { "id": "and", "label": "AND", "col": 2, "row": 1 }, { "id": "or", "label": "OR", "col": 2, "row": 3 }, { "id": "y", "label": "y", "col": 4, "row": 1 }, { "id": "z", "label": "z", "col": 4, "row": 3 }], "edges": [["a", "and"], ["b", "and"], ["b", "or"], ["and", "y"], ["or", "z"]], "lit": ["and", "or"], "kicker": "Both gates work at once" } },
+              "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [1, 6] }
+            },
+            {
+              "title": "Wires and clock ticks",
+              "tag": "idea",
+              "say": [
+                "\"assign led = count[24];\" is not run once: it is a wire, so led always equals the top bit of count. \"always @(posedge clk)\" means: on every rising edge of the clock, update these registers, all at the same instant.",
+                "With a 50 MHz clock, the 25-bit counter's top bit flips about every third of a second, so this tiny module blinks an LED."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["c24", "c23", "c22", "…", "c2", "c1", "c0"], "lit": [0], "pointers": { "led": 0 }, "kicker": "The top bit drives the LED" } },
+              "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [3, 4, 5] }
+            },
+            {
+              "title": "A chip you can rewire",
+              "tag": "step",
+              "say": [
+                "An FPGA (field-programmable gate array) is a grid of thousands of small logic blocks plus a mesh of wires with programmable switches between them.",
+                "Each block holds a lookup table (LUT): a tiny memory whose address is the inputs and whose stored bits are the outputs, so a 4-input LUT's 16 bits can act as any 4-input logic function; a flip-flop beside it stores one bit per clock tick."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["a", "b", "stored bit = a AND b"], ["0", "0", "0"], ["0", "1", "0"], ["1", "0", "0"], ["1", "1", "1"]], "lit": [[4, 2]], "kicker": "A 2-input LUT set up as AND" } },
+              "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [2, 4] }
+            },
+            {
+              "title": "From Verilog to a bitstream",
+              "tag": "step",
+              "say": [
+                "A synthesis tool turns the Verilog into LUTs and flip-flops, then place-and-route picks which blocks to use and which switches to close.",
+                "The result is a bitstream file, loaded into the FPGA's configuration memory, usually each time it powers up. Change the code, rebuild, reload: new hardware in minutes."
+              ],
+              "scene": { "primitive": "queue", "state": { "items": ["Verilog", "synthesis", "LUTs + flip-flops", "place and route", "bitstream", "FPGA"], "lit": [1, 3, 4], "kicker": "Code becomes wiring" } },
+              "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [1, 2, 3, 4, 5, 6] }
+            },
+            {
+              "title": "Flexible but not free",
+              "tag": "catch",
+              "say": [
+                "The programmable switches cost speed, power and area: the same design usually clocks several times slower, uses more energy and costs more per chip on an FPGA than on a custom chip (an ASIC).",
+                "So companies pick FPGAs for prototypes, small volumes, and jobs whose rules keep changing, such as telecom gear, test equipment and low-latency trading; once a design ships in millions and is settled, an ASIC is cheaper."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "how many, how settled?", "col": 2, "row": 0 }, { "id": "f", "label": "FPGA: no factory cost, reprogram any time", "col": 0, "row": 2 }, { "id": "s", "label": "ASIC: faster, cheaper each, millions to start", "col": 4, "row": 2 }], "edges": [["q", "f", "few or changing"], ["q", "s", "millions, fixed"]], "lit": ["q>f"], "kicker": "Choosing the silicon" } },
+              "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [3, 4] },
+              "callout": { "kicker": "THE CATCH", "text": "Not all Verilog becomes hardware: a loop is unrolled into copies of circuitry, and a delay like #10 only means something in simulation." }
+            },
+            {
+              "title": "Describe it, then wire it",
+              "tag": "recap",
+              "say": [
+                "Verilog describes circuits where everything runs at once, an FPGA is lookup tables and wiring you can reconfigure from a bitstream, and it beats a custom chip when volumes are low or the design must keep changing."
+              ],
+              "scene": { "primitive": "queue", "state": { "items": ["Verilog", "synthesis", "LUTs + flip-flops", "place and route", "bitstream", "FPGA"], "lit": [0, 5], "kicker": "Code to reprogrammable silicon" } },
+              "code": { "lines": ["module blink(input clk, output led);", "  reg [24:0] count = 0;", "  always @(posedge clk)", "    count <= count + 1;", "  assign led = count[24];", "endmodule"], "lit": [3, 4, 5] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

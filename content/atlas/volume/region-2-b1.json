@@ -1,0 +1,154 @@
+{
+  "id": "volume-region-2-b1",
+  "title": "The physical machine",
+  "region": "II",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "region-2",
+      "title": "The physical machine",
+      "line": "The real parts of a computer: memory that is fast or big but never both, chips built for one job, and the board that wires them together.",
+      "lessons": [
+        {
+          "id": "a3",
+          "title": "Caches and the memory hierarchy",
+          "minutes": 10,
+          "teaches": ["cache-coherence", "cache-line", "cpu-cache", "l1-l2-and-l3-cache", "numa"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Same sum, two speeds",
+              "tag": "setup",
+              "say": [
+                "Add up every number in a 10,000 × 10,000 table twice: once row by row, once column by column. The answer is identical, but the column walk is often several times slower.",
+                "The table sits in memory one row after another, so row order reads neighbours while column order jumps 10,000 numbers each time."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["r0c0", "r0c1", "r0c2", "r0c3"], ["r1c0", "r1c1", "r1c2", "r1c3"], ["r2c0", "r2c1", "r2c2", "r2c3"]], "lit": [[0, 0], [0, 1], [0, 2], [0, 3]], "kicker": "Rows are stored end to end" } },
+              "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [1] }
+            },
+            {
+              "title": "Memory moves in lines",
+              "tag": "idea",
+              "say": [
+                "A cache is a small, fast memory on the CPU that keeps copies of recently used data. It never fetches one number alone: it fetches a cache line, usually 64 bytes.",
+                "Ask for one 4-byte number and its 15 neighbours arrive free, so the next 15 reads in row order are almost instant."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["x0", "x1", "x2", "x3", "x4", "x5", "x6", "x7"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "pointers": { "asked": 0 }, "kicker": "One miss brings the whole line" } },
+              "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [4, 5] }
+            },
+            {
+              "title": "A ladder of speed",
+              "tag": "step",
+              "say": [
+                "Each level down is bigger and slower: registers (a few hundred bytes, under 1 ns), L1 (tens of KB, about 1 ns), L2 (about a MB, about 4 ns), L3 (tens of MB shared by all cores, about 15 ns), RAM (GBs, about 80 ns).",
+                "Below that, an SSD read takes roughly 100,000 ns and a trip across the internet tens of millions, which is why programs try hard to stay near the top."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "register", "value": 0.3 }, { "label": "L1", "value": 1 }, { "label": "L2", "value": 4 }, { "label": "L3", "value": 15 }, { "label": "RAM", "value": 80 }], "lit": ["RAM"], "kicker": "Nanoseconds per read, roughly" } },
+              "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [2, 3] }
+            },
+            {
+              "title": "Why the column walk loses",
+              "tag": "step",
+              "say": [
+                "Walking down a column, each read is 40,000 bytes past the last one, so every read lands in a new line and goes to RAM.",
+                "By the time the walk comes back for the line's other 15 numbers, the cache has thrown it out to make room. One useful number per 80 ns trip, instead of sixteen."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["r0c0", "r0c1", "r0c2", "r0c3"], ["r1c0", "r1c1", "r1c2", "r1c3"], ["r2c0", "r2c1", "r2c2", "r2c3"]], "lit": [[0, 0], [1, 0], [2, 0]], "kicker": "Each read a different line" } },
+              "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [3, 6] }
+            },
+            {
+              "title": "Many cores, one truth",
+              "tag": "catch",
+              "say": [
+                "Each core has its own L1, so two cores could hold different copies of the same line. Cache coherence is the rule that stops that: before a core writes a line, every other core's copy is marked invalid.",
+                "False sharing is the trap: two threads update two different counters that happen to sit in one 64-byte line, and the line bounces between cores on every write, though they share nothing."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c0", "label": "core 0: counter A", "col": 0, "row": 0 }, { "id": "c1", "label": "core 1: counter B", "col": 4, "row": 0 }, { "id": "l0", "label": "L1 of core 0", "col": 0, "row": 2 }, { "id": "l1", "label": "L1 of core 1", "col": 4, "row": 2 }, { "id": "line", "label": "one 64-byte line: A and B", "col": 2, "row": 3 }], "edges": [["c0", "l0", "write A"], ["c1", "l1", "write B"], ["l0", "line"], ["l1", "line"], ["l0", "l1", "invalidate"]], "lit": ["l0>l1", "line"], "kicker": "False sharing: the line ping-pongs" } },
+              "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [7] },
+              "callout": { "kicker": "THE CATCH", "text": "Big servers add one more rung: with NUMA (non-uniform memory access), each processor has its own RAM, and reading the other processor's RAM is slower." }
+            },
+            {
+              "title": "Touch memory in order",
+              "tag": "recap",
+              "say": [
+                "Memory is a ladder from tiny and fast to huge and slow, and caches bring 64-byte lines up the ladder; code that reads neighbours in order, and keeps each core's data on its own lines, runs many times faster."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "row order", "value": 1 }, { "label": "column order", "value": 6 }], "lit": ["row order"], "kicker": "Same sum, relative time (typical, varies by machine)" } },
+              "code": { "lines": ["1. the CPU asks for one address", "2. look in L1 (about 1 ns): if it is there, done", "3. a miss: try L2, then L3, then RAM (about 80 ns)", "4. copy the whole 64-byte line holding it into the caches", "5. later reads of nearby addresses hit in L1", "6. a full cache throws out the line used least recently", "7. a core that writes a line makes other cores drop their copies"], "lit": [4, 5] }
+            }
+          ]
+        },
+        {
+          "id": "a2",
+          "title": "GPUs and parallel computing",
+          "minutes": 9,
+          "teaches": ["cuda", "gpu"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Two million pixels, sixty times a second",
+              "tag": "setup",
+              "say": [
+                "A 1920 × 1080 screen has about 2 million pixels, and a game redraws it 60 times a second: over 120 million colour calculations every second.",
+                "Each pixel needs the same small piece of maths, and no pixel has to wait for another. That shape of work is what a GPU (graphics processing unit) was built for."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["p", "p", "p", "p", "p"], ["p", "p", "p", "p", "p"], ["p", "p", "p", "p", "p"]], "lit": [[0, 0], [0, 1], [0, 2], [0, 3], [0, 4], [1, 0], [1, 1], [1, 2], [1, 3], [1, 4], [2, 0], [2, 1], [2, 2], [2, 3], [2, 4]], "kicker": "Every pixel at once" } },
+              "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [3] }
+            },
+            {
+              "title": "A few strong cores or thousands of simple ones",
+              "tag": "idea",
+              "say": [
+                "A CPU has a handful of big cores, often 8 to 16, each with large caches and clever tricks to finish one task as fast as possible.",
+                "A GPU has thousands of small cores with few tricks each. One of them is slower than a CPU core, but thousands together finish far more total work per second."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "laptop CPU cores", "value": 12 }, { "label": "big GPU cores", "value": 10000 }], "lit": ["big GPU cores"], "kicker": "Core counts, roughly" } },
+              "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [5] }
+            },
+            {
+              "title": "One instruction, many data",
+              "tag": "step",
+              "say": [
+                "SIMD means single instruction, multiple data: one control unit says \"add\" and many lanes each add their own pair of numbers in the same moment.",
+                "NVIDIA GPUs group 32 threads into a warp that runs in lockstep; the program, called a kernel, is written as if for one thread, and its index i picks which data it works on."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["a0+b0", "a1+b1", "a2+b2", "a3+b3", "a4+b4", "a5+b5", "a6+b6", "a7+b7"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "One \"add\", eight lanes" } },
+              "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [1, 2, 3] }
+            },
+            {
+              "title": "Why AI loves this",
+              "tag": "step",
+              "say": [
+                "In a matrix multiplication, each cell of the answer is a row times a column, multiplied pair by pair and added up, and no cell depends on any other.",
+                "A 1,000 × 1,000 answer is a million independent jobs, perfect for thousands of cores. A neural network layer is exactly this sum, repeated billions of times, which is why AI training runs on GPUs."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["row 1 · col 1", "row 1 · col 2", "row 1 · col 3"], ["row 2 · col 1", "row 2 · col 2", "row 2 · col 3"], ["row 3 · col 1", "row 3 · col 2", "row 3 · col 3"]], "lit": [[0, 0], [1, 1], [2, 2]], "kicker": "Each answer cell is its own job" } },
+              "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [5] }
+            },
+            {
+              "title": "Where a GPU is slow",
+              "tag": "catch",
+              "say": [
+                "If threads in one warp take different sides of an if, the warp runs one side while the other threads wait, then the other side: branchy code wastes most of the lanes.",
+                "The data also has to be copied to the GPU's own memory and back, and a task where each step needs the last one's answer cannot be split at all; that work stays on the CPU."
+              ],
+              "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "CPU", "col": 0, "row": 1 }, { "id": "ram", "label": "RAM", "col": 0, "row": 3 }, { "id": "bus", "label": "PCIe link", "col": 2, "row": 1 }, { "id": "gpu", "label": "GPU", "col": 4, "row": 1 }, { "id": "vram", "label": "GPU memory", "col": 4, "row": 3 }], "edges": [["cpu", "ram"], ["ram", "bus", "copy in"], ["bus", "vram", "copy in"], ["gpu", "vram"]], "lit": ["ram>bus", "bus>vram"], "kicker": "The copy is part of the cost" } },
+              "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [4, 6] },
+              "callout": { "kicker": "THE CATCH", "text": "A GPU wins only on work that splits into many identical, independent pieces; for one long chain of decisions, a CPU core is faster." }
+            },
+            {
+              "title": "Throughput, not speed",
+              "tag": "recap",
+              "say": [
+                "A CPU finishes one task fast; a GPU runs the same instruction on thousands of data items at once, and CUDA is NVIDIA's way to write those kernels, so graphics and matrix maths, the core of AI, fly on it."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["thread 0", "thread 1", "thread 2", "…", "thread 999,999"], "lit": [0, 1, 2, 4], "kicker": "One kernel, a million threads" } },
+              "code": { "lines": ["kernel add(a, b, out):", "  i = blockIdx * blockDim + threadIdx", "  out[i] = a[i] + b[i]", "copy a and b from RAM to GPU memory", "launch add on 1,000,000 threads", "copy out back to RAM"], "lit": [1, 2, 3, 5] }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

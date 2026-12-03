@@ -1,0 +1,1184 @@
+{
+ "id": "volume-region-7-c2",
+ "title": "Computing in the physical world",
+ "region": "VII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-7",
+   "title": "Computing in the physical world",
+   "line": "Small computers that sense and move real things, and how they are kept safe and secure.",
+   "lessons": [
+    {
+     "id": "car1",
+     "title": "Cars: ECUs, CAN and driver assistance",
+     "minutes": 10,
+     "teaches": [
+      "adas",
+      "autosar",
+      "ecu",
+      "lidar",
+      "obd-ii",
+      "over-the-air-update"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A network on wheels",
+       "tag": "setup",
+       "say": [
+        "An ECU (electronic control unit) is a small computer in charge of one job: fuel injection, the brakes' anti-lock system, airbags, windows. A modern car has dozens, often more than 70.",
+        "Much of their software follows AUTOSAR, a shared standard architecture, so parts from different suppliers can be combined."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "eng",
+           "label": "engine ECU",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "abs",
+           "label": "brake ECU",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "bag",
+           "label": "airbag ECU",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "can",
+           "label": "CAN bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "gw",
+           "label": "gateway",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "obd",
+           "label": "OBD-II port",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "tcu",
+           "label": "telematics (cellular)",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "adas",
+           "label": "ADAS ECU",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "cloud",
+           "label": "maker's server",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "eng",
+           "can"
+          ],
+          [
+           "abs",
+           "can"
+          ],
+          [
+           "bag",
+           "can"
+          ],
+          [
+           "obd",
+           "can"
+          ],
+          [
+           "can",
+           "gw"
+          ],
+          [
+           "gw",
+           "tcu"
+          ],
+          [
+           "gw",
+           "adas"
+          ],
+          [
+           "cloud",
+           "tcu",
+           "update"
+          ]
+         ],
+         "lit": [
+          "eng",
+          "abs",
+          "bag",
+          "adas"
+         ],
+         "kicker": "Dozens of ECUs, each with one job"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each ECU reads its own sensors and runs its own control loop",
+         "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes",
+         "3. every ECU hears every frame; the lowest ID wins if two talk at once",
+         "4. a tool on the OBD-II port asks for live data and fault codes",
+         "5. OTA: download, check the maker's signature, install to a spare slot, switch",
+         "6. ADAS fuses radar, camera and lidar into one picture of the road"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "CAN: everyone hears everything",
+       "tag": "idea",
+       "say": [
+        "The ECUs share data over CAN (controller area network), a pair of wires they all connect to, usually at 500 kilobits per second. A frame has no sender or receiver address, just an ID saying what it carries (say, wheel speed) and up to 8 bytes of data.",
+        "If two ECUs start at once, they compare IDs bit by bit and the lower ID wins, so urgent messages get lower IDs. The OBD-II port under the dashboard lets a mechanic's tool join and ask for live data and fault codes."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "ID 0x0C4",
+          "len 8",
+          "byte 0",
+          "byte 1",
+          "…",
+          "byte 7",
+          "CRC"
+         ],
+         "lit": [
+          0,
+          2,
+          3
+         ],
+         "kicker": "One CAN frame: what it is, then the data"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each ECU reads its own sensors and runs its own control loop",
+         "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes",
+         "3. every ECU hears every frame; the lowest ID wins if two talk at once",
+         "4. a tool on the OBD-II port asks for live data and fault codes",
+         "5. OTA: download, check the maker's signature, install to a spare slot, switch",
+         "6. ADAS fuses radar, camera and lidar into one picture of the road"
+        ],
+        "lit": [
+         2,
+         3,
+         4
+        ]
+       }
+      },
+      {
+       "title": "No one checks who's talking",
+       "tag": "catch",
+       "say": [
+        "CAN was designed in the 1980s for a closed network, so it has no authentication: any ECU, or anything plugged into the OBD-II port, can send a frame with any ID and the others will believe it.",
+        "In 2015 researchers showed they could reach a Jeep's CAN bus over the cellular network and control its brakes, which led to a recall of 1.4 million vehicles. Cars now put gateways between buses and add message authentication codes to critical frames."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "eng",
+           "label": "engine ECU",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "abs",
+           "label": "brake ECU",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "bag",
+           "label": "airbag ECU",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "can",
+           "label": "CAN bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "gw",
+           "label": "gateway",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "obd",
+           "label": "OBD-II port",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "tcu",
+           "label": "telematics (cellular)",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "adas",
+           "label": "ADAS ECU",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "cloud",
+           "label": "maker's server",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "eng",
+           "can"
+          ],
+          [
+           "abs",
+           "can"
+          ],
+          [
+           "bag",
+           "can"
+          ],
+          [
+           "obd",
+           "can"
+          ],
+          [
+           "can",
+           "gw"
+          ],
+          [
+           "gw",
+           "tcu"
+          ],
+          [
+           "gw",
+           "adas"
+          ],
+          [
+           "cloud",
+           "tcu",
+           "update"
+          ]
+         ],
+         "lit": [
+          "obd",
+          "tcu",
+          "can",
+          "obd>can",
+          "gw>tcu",
+          "can>gw"
+         ],
+         "kicker": "A way in from the port or the radio"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each ECU reads its own sensors and runs its own control loop",
+         "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes",
+         "3. every ECU hears every frame; the lowest ID wins if two talk at once",
+         "4. a tool on the OBD-II port asks for live data and fault codes",
+         "5. OTA: download, check the maker's signature, install to a spare slot, switch",
+         "6. ADAS fuses radar, camera and lidar into one picture of the road"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Every frame on a CAN bus is trusted, so the gateways and the internet-connected ECUs are where safety is won or lost."
+       }
+      },
+      {
+       "title": "Updates over the air",
+       "tag": "step",
+       "say": [
+        "An over-the-air update arrives through the telematics unit's cellular link. The ECU checks a digital signature made with the maker's private key; only the maker can produce one, so a tampered file is rejected.",
+        "Good designs install into a spare copy (an A/B slot) and switch only after it checks out, so a failed update rolls back and never leaves the car unable to drive."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "eng",
+           "label": "engine ECU",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "abs",
+           "label": "brake ECU",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "bag",
+           "label": "airbag ECU",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "can",
+           "label": "CAN bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "gw",
+           "label": "gateway",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "obd",
+           "label": "OBD-II port",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "tcu",
+           "label": "telematics (cellular)",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "adas",
+           "label": "ADAS ECU",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "cloud",
+           "label": "maker's server",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "eng",
+           "can"
+          ],
+          [
+           "abs",
+           "can"
+          ],
+          [
+           "bag",
+           "can"
+          ],
+          [
+           "obd",
+           "can"
+          ],
+          [
+           "can",
+           "gw"
+          ],
+          [
+           "gw",
+           "tcu"
+          ],
+          [
+           "gw",
+           "adas"
+          ],
+          [
+           "cloud",
+           "tcu",
+           "update"
+          ]
+         ],
+         "lit": [
+          "cloud",
+          "tcu",
+          "gw",
+          "cloud>tcu",
+          "gw>tcu"
+         ],
+         "kicker": "Signed update: server to car"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each ECU reads its own sensors and runs its own control loop",
+         "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes",
+         "3. every ECU hears every frame; the lowest ID wins if two talk at once",
+         "4. a tool on the OBD-II port asks for live data and fault codes",
+         "5. OTA: download, check the maker's signature, install to a spare slot, switch",
+         "6. ADAS fuses radar, camera and lidar into one picture of the road"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "Three ways to see the road",
+       "tag": "step",
+       "say": [
+        "Driver assistance (ADAS: automatic braking, lane keeping, adaptive cruise) combines sensors with different strengths. Radar measures distance and closing speed directly and works in rain and fog, but sees little detail.",
+        "Cameras read lane lines, signs and colours but struggle in glare and darkness; lidar fires laser pulses to build a precise 3D map but costs more and is weakened by heavy fog. Fusing all three gives an answer no single sensor can."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "radar: range + speed",
+          "camera: lanes + signs",
+          "lidar: 3D shape"
+         ],
+         "lit": [
+          0,
+          1,
+          2
+         ],
+         "kicker": "Each sensor covers another's blind spot"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each ECU reads its own sensors and runs its own control loop",
+         "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes",
+         "3. every ECU hears every frame; the lowest ID wins if two talk at once",
+         "4. a tool on the OBD-II port asks for live data and fault codes",
+         "5. OTA: download, check the maker's signature, install to a spare slot, switch",
+         "6. ADAS fuses radar, camera and lidar into one picture of the road"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "ECUs each do one job and broadcast on a CAN bus that trusts every message, updates must be signed and reversible, and driver assistance fuses radar, camera and lidar."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "eng",
+           "label": "engine ECU",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "abs",
+           "label": "brake ECU",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "bag",
+           "label": "airbag ECU",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "can",
+           "label": "CAN bus",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "gw",
+           "label": "gateway",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "obd",
+           "label": "OBD-II port",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "tcu",
+           "label": "telematics (cellular)",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "adas",
+           "label": "ADAS ECU",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "cloud",
+           "label": "maker's server",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "eng",
+           "can"
+          ],
+          [
+           "abs",
+           "can"
+          ],
+          [
+           "bag",
+           "can"
+          ],
+          [
+           "obd",
+           "can"
+          ],
+          [
+           "can",
+           "gw"
+          ],
+          [
+           "gw",
+           "tcu"
+          ],
+          [
+           "gw",
+           "adas"
+          ],
+          [
+           "cloud",
+           "tcu",
+           "update"
+          ]
+         ],
+         "lit": [
+          "can",
+          "gw",
+          "adas",
+          "eng>can",
+          "can>gw",
+          "gw>adas"
+         ],
+         "kicker": "Many computers, one shared bus"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. each ECU reads its own sensors and runs its own control loop",
+         "2. an ECU broadcasts a CAN frame: an ID plus up to 8 data bytes",
+         "3. every ECU hears every frame; the lowest ID wins if two talk at once",
+         "4. a tool on the OBD-II port asks for live data and fault codes",
+         "5. OTA: download, check the maker's signature, install to a spare slot, switch",
+         "6. ADAS fuses radar, camera and lidar into one picture of the road"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "med1",
+     "title": "Medical device engineering",
+     "minutes": 10,
+     "teaches": [
+      "fda-510-k",
+      "iec-62304",
+      "software-as-a-medical-device-samd",
+      "therac-25"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Software that can hurt someone",
+       "tag": "setup",
+       "say": [
+        "A pacemaker times the heart's beats, an infusion pump drips a drug into a vein, a ventilator breathes for a patient. A bug in any of them can injure or kill.",
+        "Software can also be the device itself, such as an app that measures heart rhythm from a watch; regulators call this Software as a Medical Device (SaMD)."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sense",
+           "label": "sensing",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ctrl",
+           "label": "controller",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "ther",
+           "label": "therapy output",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "mon",
+           "label": "safety monitor",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "tel",
+           "label": "telemetry",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "pt",
+           "label": "patient",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clin",
+           "label": "clinician",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pt",
+           "sense",
+           "signal"
+          ],
+          [
+           "sense",
+           "ctrl"
+          ],
+          [
+           "ctrl",
+           "ther",
+           "dose"
+          ],
+          [
+           "ther",
+           "pt"
+          ],
+          [
+           "mon",
+           "ther",
+           "cut off"
+          ],
+          [
+           "sense",
+           "mon"
+          ],
+          [
+           "ctrl",
+           "tel"
+          ],
+          [
+           "tel",
+           "clin"
+          ]
+         ],
+         "lit": [
+          "sense",
+          "ctrl",
+          "ther",
+          "pt",
+          "pt>sense",
+          "sense>ctrl",
+          "ctrl>ther",
+          "ther>pt"
+         ],
+         "kicker": "Sense, decide, act on a person"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. classify: how badly could a failure hurt someone?",
+         "2. risk analysis (ISO 14971): list hazards, add a control for each",
+         "3. build to IEC 62304: requirements, design, tests, more for higher classes",
+         "4. at run time: sense, decide, deliver therapy",
+         "5. an independent safety monitor can stop the therapy on its own",
+         "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Risk decides the rules",
+       "tag": "idea",
+       "say": [
+        "The standard IEC 62304 sorts software into safety classes: A if a failure can't cause injury, B if it could cause non-serious injury, C if it could cause death or serious injury.",
+        "The higher the class, the more must be written down and proven: detailed design, unit tests, traced requirements. A risk analysis (ISO 14971) lists each hazard, such as 'pump delivers ten times the dose', and the control that prevents it."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "A: no injury",
+          "B: minor injury",
+          "C: death or serious"
+         ],
+         "lit": [
+          2
+         ],
+         "kicker": "IEC 62304 software safety classes"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. classify: how badly could a failure hurt someone?",
+         "2. risk analysis (ISO 14971): list hazards, add a control for each",
+         "3. build to IEC 62304: requirements, design, tests, more for higher classes",
+         "4. at run time: sense, decide, deliver therapy",
+         "5. an independent safety monitor can stop the therapy on its own",
+         "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Approval",
+       "tag": "step",
+       "say": [
+        "In the US, most moderate-risk devices reach the market through an FDA 510(k): the maker shows the new device is substantially equivalent to one already legally sold.",
+        "The highest-risk devices, such as many implants, usually need premarket approval with clinical evidence. Either way the regulator reviews the risk file and test records, not just the finished product."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "design",
+          "verify",
+          "risk file",
+          "510(k) / PMA",
+          "market",
+          "watch"
+         ],
+         "lit": [
+          3
+         ],
+         "kicker": "From design to sale, and after"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. classify: how badly could a failure hurt someone?",
+         "2. risk analysis (ISO 14971): list hazards, add a control for each",
+         "3. build to IEC 62304: requirements, design, tests, more for higher classes",
+         "4. at run time: sense, decide, deliver therapy",
+         "5. an independent safety monitor can stop the therapy on its own",
+         "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"
+        ],
+        "lit": [
+         3,
+         6
+        ]
+       }
+      },
+      {
+       "title": "A second brain that only says stop",
+       "tag": "step",
+       "say": [
+        "A typical device has sensing (electrodes, pressure or flow sensors), a controller that decides the therapy, and telemetry that reports to a clinician.",
+        "Alongside them sits an independent safety monitor with its own simple logic and its own path to cut the output, for example stopping a pump if flow exceeds a hard limit, whatever the main software thinks."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sense",
+           "label": "sensing",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ctrl",
+           "label": "controller",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "ther",
+           "label": "therapy output",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "mon",
+           "label": "safety monitor",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "tel",
+           "label": "telemetry",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "pt",
+           "label": "patient",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clin",
+           "label": "clinician",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pt",
+           "sense",
+           "signal"
+          ],
+          [
+           "sense",
+           "ctrl"
+          ],
+          [
+           "ctrl",
+           "ther",
+           "dose"
+          ],
+          [
+           "ther",
+           "pt"
+          ],
+          [
+           "mon",
+           "ther",
+           "cut off"
+          ],
+          [
+           "sense",
+           "mon"
+          ],
+          [
+           "ctrl",
+           "tel"
+          ],
+          [
+           "tel",
+           "clin"
+          ]
+         ],
+         "lit": [
+          "mon",
+          "sense>mon",
+          "mon>ther",
+          "tel",
+          "ctrl>tel",
+          "tel>clin"
+         ],
+         "kicker": "The safety monitor can stop therapy on its own"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. classify: how badly could a failure hurt someone?",
+         "2. risk analysis (ISO 14971): list hazards, add a control for each",
+         "3. build to IEC 62304: requirements, design, tests, more for higher classes",
+         "4. at run time: sense, decide, deliver therapy",
+         "5. an independent safety monitor can stop the therapy on its own",
+         "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Therac-25",
+       "tag": "catch",
+       "say": [
+        "Between 1985 and 1987 the Therac-25 radiation therapy machine gave at least six patients massive overdoses, several of them fatal. Earlier models had hardware interlocks; this one relied on software alone, and a race condition (a bug where the result depends on timing) struck when operators edited settings quickly.",
+        "Its error messages were cryptic and could be dismissed with a keypress. The lessons became rules: never rely on software alone for safety, test the whole system, make errors clear and report incidents."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sense",
+           "label": "sensing",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ctrl",
+           "label": "controller",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "ther",
+           "label": "therapy output",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "mon",
+           "label": "safety monitor",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "tel",
+           "label": "telemetry",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "pt",
+           "label": "patient",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clin",
+           "label": "clinician",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pt",
+           "sense",
+           "signal"
+          ],
+          [
+           "sense",
+           "ctrl"
+          ],
+          [
+           "ctrl",
+           "ther",
+           "dose"
+          ],
+          [
+           "ther",
+           "pt"
+          ],
+          [
+           "mon",
+           "ther",
+           "cut off"
+          ],
+          [
+           "sense",
+           "mon"
+          ],
+          [
+           "ctrl",
+           "tel"
+          ],
+          [
+           "tel",
+           "clin"
+          ]
+         ],
+         "lit": [
+          "ctrl",
+          "ther",
+          "ctrl>ther"
+         ],
+         "kicker": "No independent check between decision and dose"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. classify: how badly could a failure hurt someone?",
+         "2. risk analysis (ISO 14971): list hazards, add a control for each",
+         "3. build to IEC 62304: requirements, design, tests, more for higher classes",
+         "4. at run time: sense, decide, deliver therapy",
+         "5. an independent safety monitor can stop the therapy on its own",
+         "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"
+        ],
+        "lit": [
+         2,
+         5
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Reused code that seemed proven hid a timing bug, and nothing outside the software could stop the beam."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Risk class sets how carefully software must be built and tested, regulators review the evidence, and an independent safety monitor stands guard because, as the Therac-25 showed, software alone is not enough."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "sense",
+           "label": "sensing",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "ctrl",
+           "label": "controller",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "ther",
+           "label": "therapy output",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "mon",
+           "label": "safety monitor",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "tel",
+           "label": "telemetry",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "pt",
+           "label": "patient",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clin",
+           "label": "clinician",
+           "col": 0,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pt",
+           "sense",
+           "signal"
+          ],
+          [
+           "sense",
+           "ctrl"
+          ],
+          [
+           "ctrl",
+           "ther",
+           "dose"
+          ],
+          [
+           "ther",
+           "pt"
+          ],
+          [
+           "mon",
+           "ther",
+           "cut off"
+          ],
+          [
+           "sense",
+           "mon"
+          ],
+          [
+           "ctrl",
+           "tel"
+          ],
+          [
+           "tel",
+           "clin"
+          ]
+         ],
+         "lit": [
+          "sense",
+          "ctrl",
+          "ther",
+          "mon"
+         ],
+         "kicker": "Classify, control risk, monitor independently"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. classify: how badly could a failure hurt someone?",
+         "2. risk analysis (ISO 14971): list hazards, add a control for each",
+         "3. build to IEC 62304: requirements, design, tests, more for higher classes",
+         "4. at run time: sense, decide, deliver therapy",
+         "5. an independent safety monitor can stop the therapy on its own",
+         "6. log, report problems, and submit evidence to the regulator (e.g. FDA 510(k))"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "id": "volume-region-7-b1",
+ "title": "Computing in the physical world",
+ "region": "VII",
+ "version": 1,
+ "sections": [ { "n": 1, "id": "region-7", "title": "Computing in the physical world", "line": "The computers that move motors, run factories and keep cars and aircraft safe.",
+  "lessons": [
+  { "id": "cnc1", "title": "CNC machines, 3D printers and G-code", "minutes": 11,
+    "teaches": ["cad-and-cam", "cnc", "g-code"], "playground": [],
+    "steps": [
+    { "title": "From a drawing to a part", "tag": "setup",
+      "say": ["A CNC (computer numerical control) machine moves a cutter or a nozzle along paths a computer gives it. You draw the shape in CAD (computer-aided design); CAM (computer-aided manufacturing) software turns the shape into tool paths.", "The CAM software writes those paths as G-code, and the machine's firmware turns each line into exact pulses for its motors."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"cad","label":"CAD model","col":0,"row":1}, {"id":"cam","label":"CAM tool paths","col":1,"row":1}, {"id":"gc","label":"G-code file","col":2,"row":1}, {"id":"fw","label":"firmware","col":3,"row":1}, {"id":"drv","label":"motor drivers","col":4,"row":1}, {"id":"mot","label":"stepper motors","col":4,"row":3}, {"id":"heat","label":"heaters","col":3,"row":3} ],
+        "edges": [ ["cad","cam","shape"], ["cam","gc","paths"], ["gc","fw","lines"], ["fw","drv","pulses"], ["drv","mot","current"], ["fw","heat","power"] ],
+        "lit": ["cad","cam","gc","cad>cam","cam>gc"], "kicker": "Design, plan, instruct, move" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E2.5       ; printer: move while pushing 2.5 mm of filament"], "lit": [] } },
+    { "title": "G-code is a list of moves", "tag": "idea",
+      "say": ["Each G-code line is one simple command: G0 means move fast without cutting, G1 means move in a straight line at the feed rate F, and M codes switch things like the spindle on and off.", "This program cuts an L shape: go to (10, 10), start the spindle, plunge 1 mm, then cut to (50, 10) and up to (50, 40)."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"home","label":"home 0,0","col":0,"row":3}, {"id":"a","label":"10,10","col":1,"row":2}, {"id":"b","label":"50,10","col":4,"row":2}, {"id":"c","label":"50,40","col":4,"row":0} ],
+        "edges": [ ["home","a","G0 rapid"], ["a","b","G1 cut"], ["b","c","G1 cut"] ],
+        "lit": ["a","b","c","a>b","b>c"], "kicker": "The tool's path, in millimetres" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E2.5       ; printer: move while pushing 2.5 mm of filament"], "lit": [3, 4, 5, 6, 7, 8] } },
+    { "title": "Millimetres become pulses", "tag": "step",
+      "say": ["Most hobby machines use stepper motors, which turn a fixed angle for each electrical pulse; a common one takes 200 steps per turn. On a lead screw that moves 8 mm per turn, one step is 8 ÷ 200 = 0.04 mm.", "So the firmware turns \"move 40 mm\" into 1,000 pulses, and drivers that split each step into 16 microsteps make the motion finer and smoother still."],
+      "scene": { "primitive": "bars", "state": { "items": [ {"label":"full step","value":0.04}, {"label":"1/16 microstep","value":0.0025} ], "lit": ["full step"], "kicker": "Millimetres of travel per pulse (8 mm screw)" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E2.5       ; printer: move while pushing 2.5 mm of filament"], "lit": [6] } },
+    { "title": "Motors can't jump to full speed", "tag": "catch",
+      "say": ["A motor and the mass it carries cannot reach full speed instantly; pulse too fast too soon and the motor slips and misses steps. Most steppers have no position sensor, so the firmware never knows and every later move is shifted.", "Firmware like Marlin or Grbl therefore plans each move as a ramp up, a cruise and a ramp down, and looks ahead at the next moves so it doesn't stop dead at every corner."],
+      "scene": { "primitive": "bars", "state": { "items": [ {"label":"start","value":0}, {"label":"ramp up","value":50}, {"label":"cruise","value":100}, {"label":"still cruising","value":100}, {"label":"ramp down","value":50}, {"label":"stop","value":0} ], "lit": ["ramp up","ramp down"], "kicker": "Planned speed along one move (% of full feed)" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E2.5       ; printer: move while pushing 2.5 mm of filament"], "lit": [6, 7] },
+      "callout": { "kicker": "THE CATCH", "text": "A skipped step is silent. The machine carries on believing it is somewhere it is not, which is why it finds a home switch before every job." } },
+    { "title": "A printer adds heat and plastic", "tag": "step",
+      "say": ["A 3D printer treats the filament as one more axis, E: an extruder stepper pushes plastic into a nozzle heated to around 200 °C while X, Y and Z move.", "The firmware reads a temperature sensor (a thermistor) many times a second and adjusts heater power with a control loop, and it cuts the power if the temperature stops responding, in case the sensor has fallen off."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"fw","label":"firmware","col":1,"row":1}, {"id":"heater","label":"nozzle heater","col":3,"row":0}, {"id":"therm","label":"thermistor","col":3,"row":2}, {"id":"ext","label":"extruder motor","col":1,"row":3}, {"id":"nozzle","label":"nozzle 210 °C","col":4,"row":1} ],
+        "edges": [ ["fw","heater","power"], ["heater","nozzle"], ["nozzle","therm"], ["therm","fw","temperature"], ["ext","nozzle","filament"], ["fw","ext","pulses"] ],
+        "lit": ["fw","heater","therm","fw>heater","therm>fw"], "kicker": "The heater loop: measure, adjust, repeat" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E2.5       ; printer: move while pushing 2.5 mm of filament"], "lit": [9, 10] } },
+    { "title": "Shape to motion", "tag": "recap",
+      "say": ["CAD draws the shape, CAM plans the paths, G-code lists the moves, and firmware turns them into carefully ramped motor pulses and controlled heat."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"cad","label":"CAD model","col":0,"row":1}, {"id":"cam","label":"CAM tool paths","col":1,"row":1}, {"id":"gc","label":"G-code file","col":2,"row":1}, {"id":"fw","label":"firmware","col":3,"row":1}, {"id":"drv","label":"motor drivers","col":4,"row":1}, {"id":"mot","label":"stepper motors","col":4,"row":3}, {"id":"heat","label":"heaters","col":3,"row":3} ],
+        "edges": [ ["cad","cam","shape"], ["cam","gc","paths"], ["gc","fw","lines"], ["fw","drv","pulses"], ["drv","mot","current"], ["fw","heat","power"] ],
+        "lit": ["cad","cam","gc","fw","drv","mot","heat"], "kicker": "The whole chain" } },
+      "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E2.5       ; printer: move while pushing 2.5 mm of filament"], "lit": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] } }
+    ] },
+  { "id": "ind1", "title": "Industrial control: PLCs and SCADA", "minutes": 10,
+    "teaches": ["ladder-logic", "plc", "scada", "stuxnet"], "playground": [],
+    "steps": [
+    { "title": "A computer bolted to the factory", "tag": "setup",
+      "say": ["A PLC (programmable logic controller) is a rugged computer that reads sensors, such as a tank-level switch, and drives actuators, such as pumps, valves and motors. Factories, water plants and power stations run on thousands of them.", "They are used instead of ordinary PCs because they survive heat, dust, vibration and electrical noise, respond within a fixed time every cycle, and run for decades without updates or restarts."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"lvl","label":"level sensor","col":0,"row":0}, {"id":"btn","label":"start button","col":0,"row":2}, {"id":"plc","label":"PLC","col":2,"row":1}, {"id":"pump","label":"pump motor","col":4,"row":0}, {"id":"valve","label":"valve","col":4,"row":2}, {"id":"scada","label":"SCADA screens","col":2,"row":3} ],
+        "edges": [ ["lvl","plc","input"], ["btn","plc","input"], ["plc","pump","output"], ["plc","valve","output"], ["plc","scada","status"] ],
+        "lit": ["lvl","btn","plc","pump","valve"], "kicker": "Inputs in, outputs out" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [] } },
+    { "title": "The scan cycle", "tag": "idea",
+      "say": ["A PLC runs one loop forever: read all inputs, run the program once, write all outputs, repeat, often every 10 milliseconds or less.", "Because every cycle does the same work, engineers know the worst-case reaction time, which matters when the output is a press that could crush a hand."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"read","label":"read inputs","col":1,"row":0}, {"id":"run","label":"run program","col":3,"row":0}, {"id":"write","label":"write outputs","col":3,"row":2}, {"id":"wait","label":"next cycle","col":1,"row":2} ],
+        "edges": [ ["read","run"], ["run","write"], ["write","wait"], ["wait","read","about 10 ms"] ],
+        "lit": ["read","run","write","wait","read>run","run>write","write>wait","wait>read"], "kicker": "The same loop, every few milliseconds" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [1, 4, 5] } },
+    { "title": "Ladder logic looks like wiring", "tag": "step",
+      "say": ["Ladder logic draws the program like the relay wiring diagrams electricians used before PLCs: two side rails with rungs between them. Contacts in a row mean AND, contacts side by side mean OR, and the coil at the end is the output.", "This rung starts a motor when Start is pressed, keeps it running through its own contact after Start is let go, and stops it when Stop is pressed."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"left","label":"left rail","col":0,"row":1}, {"id":"start","label":"Start ] [","col":1,"row":0}, {"id":"seal","label":"Motor ] [","col":1,"row":2}, {"id":"stop","label":"Stop ]/[","col":2,"row":1}, {"id":"coil","label":"( Motor )","col":3,"row":1}, {"id":"right","label":"right rail","col":4,"row":1} ],
+        "edges": [ ["left","start"], ["left","seal"], ["start","stop","OR"], ["seal","stop","OR"], ["stop","coil","AND NOT"], ["coil","right"] ],
+        "lit": ["seal","stop","coil","left>seal","seal>stop","stop>coil"], "kicker": "A start / stop rung: the motor holds itself on" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [2, 3] } },
+    { "title": "SCADA watches the whole plant", "tag": "step",
+      "say": ["SCADA (supervisory control and data acquisition) is the layer above: central computers that poll hundreds of PLCs, sometimes spread along a pipeline or across a city's water network, and show operators the whole system.", "Operators change set points from those screens, alarms come in there, and a historian database records every reading."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"hmi","label":"operator screens","col":2,"row":0}, {"id":"srv","label":"SCADA server","col":2,"row":1}, {"id":"hist","label":"historian","col":4,"row":1}, {"id":"p1","label":"PLC: pump station","col":0,"row":3}, {"id":"p2","label":"PLC: treatment","col":2,"row":3}, {"id":"p3","label":"PLC: reservoir","col":4,"row":3}, {"id":"office","label":"office network","col":0,"row":1} ],
+        "edges": [ ["hmi","srv"], ["srv","hist","readings"], ["srv","p1","poll"], ["srv","p2","poll"], ["srv","p3","poll"], ["office","srv"] ],
+        "lit": ["hmi","srv","hist","srv>p1","srv>p2","srv>p3"], "kicker": "One control room, many PLCs" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [6] } },
+    { "title": "Built to work, not to defend", "tag": "catch",
+      "say": ["Many industrial protocols, such as Modbus, were designed for closed networks and accept commands from anyone who can reach them, with no password. Plants also can't easily stop to patch, so old systems run for years with known holes, and links to office networks give attackers a way in.", "Stuxnet, discovered in 2010, showed the stakes: it reprogrammed PLCs driving uranium-enrichment centrifuges in Iran to damage them while the operators' screens showed normal readings."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"hmi","label":"operator screens","col":2,"row":0}, {"id":"srv","label":"SCADA server","col":2,"row":1}, {"id":"hist","label":"historian","col":4,"row":1}, {"id":"p1","label":"PLC: pump station","col":0,"row":3}, {"id":"p2","label":"PLC: treatment","col":2,"row":3}, {"id":"p3","label":"PLC: reservoir","col":4,"row":3}, {"id":"office","label":"office network","col":0,"row":1} ],
+        "edges": [ ["hmi","srv"], ["srv","hist","readings"], ["srv","p1","poll"], ["srv","p2","poll"], ["srv","p3","poll"], ["office","srv"] ],
+        "lit": ["office","srv","p2","office>srv","srv>p2"], "kicker": "One path in: office network to server to PLC" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [2, 4, 6] },
+      "callout": { "kicker": "THE CATCH", "text": "An attack here moves physical things: pumps, valves, turbines. That is why governments treat it as national security." } },
+    { "title": "Predictable, rugged, exposed", "tag": "recap",
+      "say": ["PLCs run a fixed scan of read, decide, write; ladder logic expresses the rules as rungs; SCADA watches many PLCs from one room, and its trusting old protocols make it hard to secure."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"lvl","label":"level sensor","col":0,"row":0}, {"id":"btn","label":"start button","col":0,"row":2}, {"id":"plc","label":"PLC","col":2,"row":1}, {"id":"pump","label":"pump motor","col":4,"row":0}, {"id":"valve","label":"valve","col":4,"row":2}, {"id":"scada","label":"SCADA screens","col":2,"row":3} ],
+        "edges": [ ["lvl","plc","input"], ["btn","plc","input"], ["plc","pump","output"], ["plc","valve","output"], ["plc","scada","status"] ],
+        "lit": ["lvl","btn","plc","pump","valve","scada"], "kicker": "Sense, decide, act, report" } },
+      "code": { "lines": ["1. read every input into memory (the scan begins)", "2. rung 1: Motor = (Start OR Motor) AND NOT Stop", "3. rung 2: Alarm = TankLevel above 90 %", "4. write every output to the real wires", "5. repeat, every few milliseconds", "6. SCADA: poll each PLC and show the plant on screens"], "lit": [1, 2, 3, 4, 5, 6] } }
+    ] }
+  ] } ]
+}

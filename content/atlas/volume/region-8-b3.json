@@ -1,0 +1,154 @@
+{
+ "id": "volume-region-8-b3",
+ "title": "Intelligence",
+ "region": "VIII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-8",
+   "title": "Intelligence",
+   "line": "How machines learn from data, from matrices and language models to the open questions about what happens inside them.",
+   "lessons": [
+    {
+     "id": "z2",
+     "title": "Embeddings, retrieval and agents",
+     "minutes": 10,
+     "teaches": ["ai-agent-and-tool-use", "mcp-model-context-protocol", "rag-retrieval-augmented-generation", "vector-database"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Keywords miss meaning",
+       "tag": "setup",
+       "say": [
+        "You search your notes for \"fixing a flat tyre\", but the note you want says \"puncture repair\". A keyword search finds nothing, because not one word matches.",
+        "What you want is a search that matches meaning, not spelling."
+       ],
+       "scene": {"primitive": "array", "state": {"items": ["fixing", "a", "flat", "tyre", "≠", "puncture", "repair"], "lit": [4], "kicker": "No shared words, same meaning"}},
+       "code": {"lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG", "agent loop:", "  step = model(goal + history)", "  if step is a tool call: history += run(tool)", "  else: return step                     // the final answer"], "lit": [1]}
+      },
+      {
+       "title": "Search by nearness",
+       "tag": "idea",
+       "say": [
+        "An embedding model turns each chunk of text, a paragraph say, into a list of a few hundred numbers, placing texts with similar meaning near each other. Your question is embedded the same way, and the closest chunks are the best matches.",
+        "A vector database stores millions of these lists and uses an index to find the nearest ones quickly, without comparing against every single one."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "q", "label": "your question", "col": 1, "row": 1}, {"id": "p", "label": "puncture repair", "col": 2, "row": 1}, {"id": "b", "label": "bike tools", "col": 2, "row": 0}, {"id": "r", "label": "pasta recipe", "col": 4, "row": 3}, {"id": "t", "label": "tax notes", "col": 0, "row": 3}], "edges": [["q", "p", "nearest"], ["q", "b", "near"]], "lit": ["q", "p", "q>p"], "kicker": "Close points share a meaning"}},
+       "code": {"lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG", "agent loop:", "  step = model(goal + history)", "  if step is a tool call: history += run(tool)", "  else: return step                     // the final answer"], "lit": [1, 2, 3]}
+      },
+      {
+       "title": "RAG: look it up, then answer",
+       "tag": "step",
+       "say": [
+        "A model only knows what was in its training data. RAG (retrieval-augmented generation) fetches the most relevant chunks for a question and pastes them into the prompt.",
+        "The model then answers from text it can actually see, such as your company handbook or yesterday's notes, and can point to where each fact came from."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "q", "label": "question", "col": 0, "row": 1}, {"id": "e", "label": "embed", "col": 1, "row": 1}, {"id": "db", "label": "vector DB", "col": 2, "row": 1}, {"id": "c", "label": "top 3 chunks", "col": 3, "row": 1}, {"id": "m", "label": "model", "col": 4, "row": 1}, {"id": "a", "label": "answer", "col": 4, "row": 3}], "edges": [["q", "e"], ["e", "db", "search"], ["db", "c"], ["c", "m", "in prompt"], ["q", "m"], ["m", "a"]], "lit": ["db", "c", "c>m"], "kicker": "Retrieve, then generate"}},
+       "code": {"lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG", "agent loop:", "  step = model(goal + history)", "  if step is a tool call: history += run(tool)", "  else: return step                     // the final answer"], "lit": [2, 3, 4]}
+      },
+      {
+       "title": "Agents: decide, act, read, repeat",
+       "tag": "step",
+       "say": [
+        "An agent is a model in a loop. It decides on a step, such as \"search the web\" or \"run this code\", the surrounding program performs that tool call, the result is added to what the model sees, and it decides again until it can give a final answer.",
+        "MCP (Model Context Protocol) is a shared standard for offering tools and data to models, so one tool server can plug into many different AI apps."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "g", "label": "goal", "col": 0, "row": 1}, {"id": "m", "label": "model decides", "col": 1, "row": 1}, {"id": "t", "label": "tool call", "col": 3, "row": 0}, {"id": "r", "label": "result", "col": 3, "row": 2}, {"id": "s", "label": "MCP server", "col": 4, "row": 1}, {"id": "d", "label": "final answer", "col": 1, "row": 3}], "edges": [["g", "m"], ["m", "t"], ["t", "s", "request"], ["s", "r", "reply"], ["r", "m", "read"], ["m", "d", "done"]], "lit": ["m", "t", "r", "m>t", "r>m"], "kicker": "The agent loop"}},
+       "code": {"lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG", "agent loop:", "  step = model(goal + history)", "  if step is a tool call: history += run(tool)", "  else: return step                     // the final answer"], "lit": [5, 6, 7, 8]}
+      },
+      {
+       "title": "Errors compound",
+       "tag": "catch",
+       "say": [
+        "If retrieval brings back the wrong chunk, the model answers confidently from the wrong text. In an agent, small error rates multiply: a step that goes right 95 % of the time succeeds ten times in a row only about 60 % of the time.",
+        "And tool calls act on the real world, sending email or deleting files, so agents need limits on what they may do."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "1 step", "value": 95}, {"label": "3 steps", "value": 86}, {"label": "5 steps", "value": 77}, {"label": "10 steps", "value": 60}, {"label": "20 steps", "value": 36}], "lit": ["10 steps"], "kicker": "Chance every step goes right, at 95 % each (percent)"}},
+       "code": {"lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG", "agent loop:", "  step = model(goal + history)", "  if step is a tool call: history += run(tool)", "  else: return step                     // the final answer"], "lit": [3, 7]},
+       "callout": {"kicker": "THE CATCH", "text": "Retrieval quality caps answer quality, and each extra agent step is one more chance to go wrong."}
+      },
+      {
+       "title": "Find, feed, loop",
+       "tag": "recap",
+       "say": [
+        "Embeddings let you search by meaning; RAG feeds the found text to the model so it can answer about things it never trained on; an agent loops between deciding, calling tools and reading results."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "q", "label": "question", "col": 0, "row": 1}, {"id": "db", "label": "vector DB", "col": 1, "row": 1}, {"id": "m", "label": "model", "col": 2, "row": 1}, {"id": "t", "label": "tools", "col": 3, "row": 1}, {"id": "a", "label": "answer", "col": 4, "row": 1}], "edges": [["q", "db", "embed"], ["db", "m", "chunks"], ["m", "t", "call"], ["t", "m", "result"], ["m", "a"]], "lit": ["db", "m", "t"], "kicker": "Search, generate, act"}},
+       "code": {"lines": ["index: for each chunk of your notes, store embed(chunk)", "q = embed(question)", "hits = the 3 stored vectors nearest to q", "answer = model(hits + question)        // RAG", "agent loop:", "  step = model(goal + history)", "  if step is a tool call: history += run(tool)", "  else: return step                     // the final answer"], "lit": [3, 4, 6, 7]}
+      }
+     ]
+    },
+    {
+     "id": "z3",
+     "title": "Image, audio and video generation",
+     "minutes": 10,
+     "teaches": ["diffusion-model", "multimodal-model"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A picture is a lot of numbers",
+       "tag": "setup",
+       "say": [
+        "A 512 × 512 colour image is 512 × 512 pixels × 3 colour values, about 786,000 numbers. Generating one means choosing all of them so they add up to, say, \"a red fox in snow\".",
+        "Diffusion models do this by starting from pure random noise and cleaning it up a little at a time."
+       ],
+       "scene": {"primitive": "grid", "state": {"rows": ["RGBRGBRGBRGB", "RGBRGBRGBRGB", "RGBRGBRGBRGB"], "lit": [[0, 0], [0, 1], [0, 2]], "kicker": "Each pixel is three numbers: red, green, blue"}},
+       "code": {"lines": ["train: x = a real image; pick a noise level t", "       noisy = x + noise(t); the network learns to predict that noise", "make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess", "image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [3]}
+      },
+      {
+       "title": "Learn to undo noise",
+       "tag": "idea",
+       "say": [
+        "Training takes real images and adds random noise, from a light sprinkle to complete static. A network is shown each noisy version and learns to predict exactly which noise was added.",
+        "A network that can guess the noise at every level can also remove it, which is the whole trick."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "level 0", "value": 0}, {"label": "level 10", "value": 20}, {"label": "level 25", "value": 50}, {"label": "level 40", "value": 80}, {"label": "level 50", "value": 100}], "lit": ["level 25"], "kicker": "Training: noise added to a real image (percent static)"}},
+       "code": {"lines": ["train: x = a real image; pick a noise level t", "       noisy = x + noise(t); the network learns to predict that noise", "make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess", "image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [1, 2]}
+      },
+      {
+       "title": "From static to picture",
+       "tag": "step",
+       "say": [
+        "To make a new image, start with pure static. At each step the network guesses the noise, part of that guess is subtracted, and the slightly cleaner result goes back in.",
+        "After a few dozen steps, often 20 to 50, rough shapes have become a detailed picture that never existed before."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "step 0", "value": 100}, {"label": "step 10", "value": 70}, {"label": "step 20", "value": 45}, {"label": "step 30", "value": 25}, {"label": "step 40", "value": 10}, {"label": "step 50", "value": 0}], "lit": ["step 50"], "kicker": "Generating: noise left at each step (percent)"}},
+       "code": {"lines": ["train: x = a real image; pick a noise level t", "       noisy = x + noise(t); the network learns to predict that noise", "make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess", "image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [3, 4, 5, 6]}
+      },
+      {
+       "title": "The prompt steers each step",
+       "tag": "step",
+       "say": [
+        "A text encoder, trained on huge numbers of images paired with captions, turns your prompt into vectors, and the denoising network attends to them at every step. Noise that could become a fox or a dog gets nudged toward the fox.",
+        "Often the network makes two guesses, with and without the prompt, and moves further in the direction the prompt adds. Models that take in or produce several kinds of data, like text and images, are called multimodal."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "p", "label": "\"red fox in snow\"", "col": 0, "row": 0}, {"id": "enc", "label": "text encoder", "col": 1, "row": 0}, {"id": "z", "label": "noisy latent", "col": 0, "row": 2}, {"id": "net", "label": "denoiser", "col": 2, "row": 1}, {"id": "z2", "label": "cleaner latent", "col": 4, "row": 1}], "edges": [["p", "enc"], ["enc", "net", "attended to"], ["z", "net"], ["net", "z2", "minus noise"]], "lit": ["enc", "enc>net", "net"], "kicker": "Text guides the denoiser"}},
+       "code": {"lines": ["train: x = a real image; pick a noise level t", "       noisy = x + noise(t); the network learns to predict that noise", "make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess", "image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [5]}
+      },
+      {
+       "title": "Too many pixels, so squeeze first",
+       "tag": "catch",
+       "say": [
+        "Denoising 786,000 numbers dozens of times is slow, and video multiplies that by every frame. So many systems first compress images into a latent space, a smaller grid of numbers that keeps the meaning: Stable Diffusion's is 64 × 64 × 4, about 16,000 numbers, roughly 48 times fewer.",
+        "Diffusion runs there and a decoder expands the result to pixels at the end. The price is that fine detail, such as lettering or fingers, can come out garbled."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "pixels, thousands", "value": 786}, {"label": "latent, thousands", "value": 16}], "lit": ["latent, thousands"], "kicker": "Numbers to denoise per image"}},
+       "code": {"lines": ["train: x = a real image; pick a noise level t", "       noisy = x + noise(t); the network learns to predict that noise", "make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess", "image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [3, 7]},
+       "callout": {"kicker": "THE CATCH", "text": "Dozens of passes per image make diffusion slow; working in a compressed latent space makes it practical but can blur fine detail."}
+      },
+      {
+       "title": "Noise in, picture out",
+       "tag": "recap",
+       "say": [
+        "A diffusion model learns to predict the noise in a noisy image, then makes new images by removing noise from static step by step, steered by the prompt's vectors and usually working in a compressed latent space."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "n", "label": "static", "col": 0, "row": 1}, {"id": "d", "label": "denoise ×50", "col": 1, "row": 1}, {"id": "l", "label": "clean latent", "col": 2, "row": 1}, {"id": "dec", "label": "decoder", "col": 3, "row": 1}, {"id": "img", "label": "image", "col": 4, "row": 1}, {"id": "p", "label": "prompt", "col": 1, "row": 3}], "edges": [["n", "d"], ["p", "d", "steers"], ["d", "l"], ["l", "dec"], ["dec", "img"]], "lit": ["d", "p", "dec"], "kicker": "Static to picture"}},
+       "code": {"lines": ["train: x = a real image; pick a noise level t", "       noisy = x + noise(t); the network learns to predict that noise", "make:  z = pure random noise (in latent space)", "for t from 50 down to 1:", "  guess = network(z, t, prompt)", "  z = z - part of guess", "image = decoder(z)    // latent 64×64×4 -> 512×512 pixels"], "lit": [2, 4, 5, 7]}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -345,3 +345,6 @@ button.co-outline__row[data-open] { background: var(--pl-r3-tint); border-left: 
   .co-vl-step__go { flex: 1 1 100%; flex-direction: row; justify-content: space-between; align-items: center; border-top: 1px solid var(--pl-rule); }
   .co-jump__panel { right: auto; left: 0; }
 }
+
+/* ⭐ D210 P4 (47t): a Volume lesson's own walk-through — the D204 player inside the lesson page */
+.co-vl-walkthrough { display: grid; gap: 14px; margin: 8px 0 4px; }

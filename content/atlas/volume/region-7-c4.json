@@ -1,0 +1,1378 @@
+{
+ "id": "volume-region-7-c4",
+ "title": "Computing in the physical world",
+ "region": "VII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-7",
+   "title": "Computing in the physical world",
+   "line": "Small computers that sense and move real things, and how they are kept safe and secure.",
+   "lessons": [
+    {
+     "id": "hack3",
+     "title": "Hardware and wireless hacking",
+     "minutes": 10,
+     "teaches": [
+      "firmware-extraction",
+      "jtag-and-uart-debug-ports"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "The attacker has a screwdriver",
+       "tag": "setup",
+       "say": [
+        "Most security assumes the attacker is somewhere on the network. Hardware hacking assumes they hold the device: a router, a camera, a smart plug, with the case open on the desk.",
+        "Factories leave debug connections on circuit boards for testing, and these are often still live in the product you buy. (Try this only on devices you own.)"
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pc",
+           "label": "laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "usb",
+           "label": "USB-serial adapter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "uart",
+           "label": "UART pads",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "jtag",
+           "label": "JTAG header",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "soc",
+           "label": "main chip (SoC)",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "flash",
+           "label": "flash chip",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clip",
+           "label": "chip clip reader",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "radio",
+           "label": "radio (Wi-Fi, RFID, key fob)",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pc",
+           "usb"
+          ],
+          [
+           "usb",
+           "uart",
+           "TX/RX/GND"
+          ],
+          [
+           "uart",
+           "soc",
+           "console"
+          ],
+          [
+           "jtag",
+           "soc",
+           "halt + read"
+          ],
+          [
+           "soc",
+           "flash",
+           "boots from"
+          ],
+          [
+           "clip",
+           "flash",
+           "dump"
+          ],
+          [
+           "soc",
+           "radio"
+          ]
+         ],
+         "lit": [
+          "uart",
+          "jtag",
+          "flash"
+         ],
+         "kicker": "Debug ports and the flash chip, on the board"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. open the case; look for unlabelled pin headers or rows of test pads",
+         "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)",
+         "3. connect a USB-serial adapter: read the boot log, maybe get a shell",
+         "4. JTAG: halt the processor, read memory and flash, set breakpoints",
+         "5. or clip onto the flash chip and copy it directly",
+         "6. unpack the image; search for keys, passwords and outdated libraries",
+         "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "UART: the chip's console",
+       "tag": "step",
+       "say": [
+        "UART is a simple serial link with one wire to send, one to receive and a shared ground. A multimeter finds ground, and the transmit pin flickers with data while the device boots.",
+        "Connect a USB-serial adapter at the right speed and the boot messages scroll past; on many cheap devices the console ends in a login prompt or even a root shell with no password."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pc",
+           "label": "laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "usb",
+           "label": "USB-serial adapter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "uart",
+           "label": "UART pads",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "jtag",
+           "label": "JTAG header",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "soc",
+           "label": "main chip (SoC)",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "flash",
+           "label": "flash chip",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clip",
+           "label": "chip clip reader",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "radio",
+           "label": "radio (Wi-Fi, RFID, key fob)",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pc",
+           "usb"
+          ],
+          [
+           "usb",
+           "uart",
+           "TX/RX/GND"
+          ],
+          [
+           "uart",
+           "soc",
+           "console"
+          ],
+          [
+           "jtag",
+           "soc",
+           "halt + read"
+          ],
+          [
+           "soc",
+           "flash",
+           "boots from"
+          ],
+          [
+           "clip",
+           "flash",
+           "dump"
+          ],
+          [
+           "soc",
+           "radio"
+          ]
+         ],
+         "lit": [
+          "pc",
+          "usb",
+          "uart",
+          "pc>usb",
+          "usb>uart",
+          "uart>soc"
+         ],
+         "kicker": "Laptop to adapter to UART"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. open the case; look for unlabelled pin headers or rows of test pads",
+         "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)",
+         "3. connect a USB-serial adapter: read the boot log, maybe get a shell",
+         "4. JTAG: halt the processor, read memory and flash, set breakpoints",
+         "5. or clip onto the flash chip and copy it directly",
+         "6. unpack the image; search for keys, passwords and outdated libraries",
+         "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "JTAG: the chip's remote control",
+       "tag": "step",
+       "say": [
+        "JTAG was created to test circuit boards, but on most processors it also offers a debug interface. With it you can stop the processor, step one instruction at a time, and read or write any memory.",
+        "That means reading secrets out of RAM, dumping the firmware, or skipping a password check by changing one value. Makers can disable JTAG with a one-time fuse, but many never do."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pc",
+           "label": "laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "usb",
+           "label": "USB-serial adapter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "uart",
+           "label": "UART pads",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "jtag",
+           "label": "JTAG header",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "soc",
+           "label": "main chip (SoC)",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "flash",
+           "label": "flash chip",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clip",
+           "label": "chip clip reader",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "radio",
+           "label": "radio (Wi-Fi, RFID, key fob)",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pc",
+           "usb"
+          ],
+          [
+           "usb",
+           "uart",
+           "TX/RX/GND"
+          ],
+          [
+           "uart",
+           "soc",
+           "console"
+          ],
+          [
+           "jtag",
+           "soc",
+           "halt + read"
+          ],
+          [
+           "soc",
+           "flash",
+           "boots from"
+          ],
+          [
+           "clip",
+           "flash",
+           "dump"
+          ],
+          [
+           "soc",
+           "radio"
+          ]
+         ],
+         "lit": [
+          "jtag",
+          "soc",
+          "jtag>soc"
+         ],
+         "kicker": "JTAG reaches inside the running chip"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. open the case; look for unlabelled pin headers or rows of test pads",
+         "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)",
+         "3. connect a USB-serial adapter: read the boot log, maybe get a shell",
+         "4. JTAG: halt the processor, read memory and flash, set breakpoints",
+         "5. or clip onto the flash chip and copy it directly",
+         "6. unpack the image; search for keys, passwords and outdated libraries",
+         "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Firmware extraction",
+       "tag": "step",
+       "say": [
+        "Firmware is the software stored in the device's flash chip. If the ports are locked, a clip on the flash chip and a cheap reader copy it byte for byte.",
+        "Tools like binwalk unpack the image into files, where people find hard-coded passwords, private keys shared by every unit, and libraries years out of date. Defences: secure boot, an encrypted flash, and no secrets that are the same on every device."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pc",
+           "label": "laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "usb",
+           "label": "USB-serial adapter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "uart",
+           "label": "UART pads",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "jtag",
+           "label": "JTAG header",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "soc",
+           "label": "main chip (SoC)",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "flash",
+           "label": "flash chip",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clip",
+           "label": "chip clip reader",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "radio",
+           "label": "radio (Wi-Fi, RFID, key fob)",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pc",
+           "usb"
+          ],
+          [
+           "usb",
+           "uart",
+           "TX/RX/GND"
+          ],
+          [
+           "uart",
+           "soc",
+           "console"
+          ],
+          [
+           "jtag",
+           "soc",
+           "halt + read"
+          ],
+          [
+           "soc",
+           "flash",
+           "boots from"
+          ],
+          [
+           "clip",
+           "flash",
+           "dump"
+          ],
+          [
+           "soc",
+           "radio"
+          ]
+         ],
+         "lit": [
+          "clip",
+          "flash",
+          "clip>flash"
+         ],
+         "kicker": "Copy the flash chip directly"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. open the case; look for unlabelled pin headers or rows of test pads",
+         "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)",
+         "3. connect a USB-serial adapter: read the boot log, maybe get a shell",
+         "4. JTAG: halt the processor, read memory and flash, set breakpoints",
+         "5. or clip onto the flash chip and copy it directly",
+         "6. unpack the image; search for keys, passwords and outdated libraries",
+         "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"
+        ],
+        "lit": [
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Radio reaches through walls",
+       "tag": "catch",
+       "say": [
+        "Wireless attacks need no screwdriver. Old car remotes that send the same code every time can be recorded and replayed; rolling codes fix that, but keyless entry can still be relayed, with one radio near the key and one near the car.",
+        "Many older RFID building cards use broken encryption (the MIFARE Classic cipher was cracked in 2008) or none, so they can be cloned. Wi-Fi with WPA2 lets anyone who records a login handshake guess the password offline, so a short password falls quickly; WPA3 makes that much harder."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pc",
+           "label": "laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "usb",
+           "label": "USB-serial adapter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "uart",
+           "label": "UART pads",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "jtag",
+           "label": "JTAG header",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "soc",
+           "label": "main chip (SoC)",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "flash",
+           "label": "flash chip",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clip",
+           "label": "chip clip reader",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "radio",
+           "label": "radio (Wi-Fi, RFID, key fob)",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pc",
+           "usb"
+          ],
+          [
+           "usb",
+           "uart",
+           "TX/RX/GND"
+          ],
+          [
+           "uart",
+           "soc",
+           "console"
+          ],
+          [
+           "jtag",
+           "soc",
+           "halt + read"
+          ],
+          [
+           "soc",
+           "flash",
+           "boots from"
+          ],
+          [
+           "clip",
+           "flash",
+           "dump"
+          ],
+          [
+           "soc",
+           "radio"
+          ]
+         ],
+         "lit": [
+          "radio",
+          "soc>radio"
+         ],
+         "kicker": "The air is a port too"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. open the case; look for unlabelled pin headers or rows of test pads",
+         "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)",
+         "3. connect a USB-serial adapter: read the boot log, maybe get a shell",
+         "4. JTAG: halt the processor, read memory and flash, set breakpoints",
+         "5. or clip onto the flash chip and copy it directly",
+         "6. unpack the image; search for keys, passwords and outdated libraries",
+         "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"
+        ],
+        "lit": [
+         7
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "A secret that never changes, or a protocol with no fresh challenge, can be copied once and reused forever."
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Debug ports like UART and JTAG and a removable flash chip give direct access to a device's software and secrets; radios open the same door from a distance. Locked ports, secure boot, unique keys and modern cryptography close it."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pc",
+           "label": "laptop",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "usb",
+           "label": "USB-serial adapter",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "uart",
+           "label": "UART pads",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "jtag",
+           "label": "JTAG header",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "soc",
+           "label": "main chip (SoC)",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "flash",
+           "label": "flash chip",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "clip",
+           "label": "chip clip reader",
+           "col": 4,
+           "row": 3
+          },
+          {
+           "id": "radio",
+           "label": "radio (Wi-Fi, RFID, key fob)",
+           "col": 3,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "pc",
+           "usb"
+          ],
+          [
+           "usb",
+           "uart",
+           "TX/RX/GND"
+          ],
+          [
+           "uart",
+           "soc",
+           "console"
+          ],
+          [
+           "jtag",
+           "soc",
+           "halt + read"
+          ],
+          [
+           "soc",
+           "flash",
+           "boots from"
+          ],
+          [
+           "clip",
+           "flash",
+           "dump"
+          ],
+          [
+           "soc",
+           "radio"
+          ]
+         ],
+         "lit": [
+          "uart",
+          "jtag",
+          "flash",
+          "radio"
+         ],
+         "kicker": "Four ways in"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. open the case; look for unlabelled pin headers or rows of test pads",
+         "2. find UART: ground, transmit, receive; guess the speed (often 115200 baud)",
+         "3. connect a USB-serial adapter: read the boot log, maybe get a shell",
+         "4. JTAG: halt the processor, read memory and flash, set breakpoints",
+         "5. or clip onto the flash chip and copy it directly",
+         "6. unpack the image; search for keys, passwords and outdated libraries",
+         "7. radio: capture, replay or relay signals; defend with fresh codes and real crypto"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "hw2",
+     "title": "Secure hardware: TPMs, enclaves and side channels",
+     "minutes": 10,
+     "teaches": [
+      "side-channel-attack",
+      "tpm",
+      "trusted-execution-environment"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Assume the OS is already lost",
+       "tag": "setup",
+       "say": [
+        "If malware controls the operating system, it can read any file and any memory the OS can. So where can a disk encryption key or a fingerprint template live that the OS itself cannot read?",
+        "The answer is hardware built to hold secrets and use them without handing them over."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM + fused key",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "bl",
+           "label": "bootloader",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "os",
+           "label": "operating system",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "tpm",
+           "label": "TPM",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "enc",
+           "label": "secure enclave",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "att",
+           "label": "attacker",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "probe",
+           "label": "oscilloscope probe",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "bl",
+           "verify"
+          ],
+          [
+           "bl",
+           "os",
+           "verify"
+          ],
+          [
+           "bl",
+           "tpm",
+           "measure"
+          ],
+          [
+           "os",
+           "tpm",
+           "unseal?"
+          ],
+          [
+           "os",
+           "enc",
+           "request"
+          ],
+          [
+           "att",
+           "os",
+           "owns"
+          ],
+          [
+           "probe",
+           "enc",
+           "power + timing"
+          ]
+         ],
+         "lit": [
+          "att",
+          "os",
+          "att>os"
+         ],
+         "kicker": "The attacker owns the operating system"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. secure boot: the boot ROM checks the bootloader's signature with a key in fuses",
+         "2. each stage hashes the next into a TPM register: PCR = hash(PCR + new)",
+         "3. the TPM releases a sealed key only if the PCRs match the expected values",
+         "4. enclave: keys used inside, memory encrypted, the OS only gets answers",
+         "5. attacker times or measures power while the key is used",
+         "6. constant-time code: same steps and memory accesses for every input"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "TPM and secure boot",
+       "tag": "idea",
+       "say": [
+        "Secure boot starts in read-only boot code that checks the bootloader's digital signature against a key burned into the chip; each stage checks the next, so changed boot code won't run.",
+        "A TPM (trusted platform module) is a small separate chip, or firmware area, that records a hash of each boot stage in registers called PCRs. A disk key sealed to those values is released only if the machine booted exactly the expected software."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM + fused key",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "bl",
+           "label": "bootloader",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "os",
+           "label": "operating system",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "tpm",
+           "label": "TPM",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "enc",
+           "label": "secure enclave",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "att",
+           "label": "attacker",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "probe",
+           "label": "oscilloscope probe",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "bl",
+           "verify"
+          ],
+          [
+           "bl",
+           "os",
+           "verify"
+          ],
+          [
+           "bl",
+           "tpm",
+           "measure"
+          ],
+          [
+           "os",
+           "tpm",
+           "unseal?"
+          ],
+          [
+           "os",
+           "enc",
+           "request"
+          ],
+          [
+           "att",
+           "os",
+           "owns"
+          ],
+          [
+           "probe",
+           "enc",
+           "power + timing"
+          ]
+         ],
+         "lit": [
+          "rom",
+          "bl",
+          "tpm",
+          "rom>bl",
+          "bl>os",
+          "bl>tpm",
+          "os>tpm"
+         ],
+         "kicker": "Verify each stage, measure it, unseal only on a match"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. secure boot: the boot ROM checks the bootloader's signature with a key in fuses",
+         "2. each stage hashes the next into a TPM register: PCR = hash(PCR + new)",
+         "3. the TPM releases a sealed key only if the PCRs match the expected values",
+         "4. enclave: keys used inside, memory encrypted, the OS only gets answers",
+         "5. attacker times or measures power while the key is used",
+         "6. constant-time code: same steps and memory accesses for every input"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Enclaves: use a key, never show it",
+       "tag": "step",
+       "say": [
+        "A trusted execution environment, such as a phone's secure enclave or ARM TrustZone, is a walled-off part of the processor with its own memory, encrypted or blocked from the main OS.",
+        "The OS can ask 'sign this' or 'does this fingerprint match?' and gets only the answer. Even full control of the OS doesn't reveal the key."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM + fused key",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "bl",
+           "label": "bootloader",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "os",
+           "label": "operating system",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "tpm",
+           "label": "TPM",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "enc",
+           "label": "secure enclave",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "att",
+           "label": "attacker",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "probe",
+           "label": "oscilloscope probe",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "bl",
+           "verify"
+          ],
+          [
+           "bl",
+           "os",
+           "verify"
+          ],
+          [
+           "bl",
+           "tpm",
+           "measure"
+          ],
+          [
+           "os",
+           "tpm",
+           "unseal?"
+          ],
+          [
+           "os",
+           "enc",
+           "request"
+          ],
+          [
+           "att",
+           "os",
+           "owns"
+          ],
+          [
+           "probe",
+           "enc",
+           "power + timing"
+          ]
+         ],
+         "lit": [
+          "enc",
+          "os>enc"
+         ],
+         "kicker": "Requests go in, answers come out, keys stay"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. secure boot: the boot ROM checks the bootloader's signature with a key in fuses",
+         "2. each stage hashes the next into a TPM register: PCR = hash(PCR + new)",
+         "3. the TPM releases a sealed key only if the PCRs match the expected values",
+         "4. enclave: keys used inside, memory encrypted, the OS only gets answers",
+         "5. attacker times or measures power while the key is used",
+         "6. constant-time code: same steps and memory accesses for every input"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Listening to the chip",
+       "tag": "catch",
+       "say": [
+        "A side-channel attack learns a secret from how a computation behaves rather than what it outputs. If a password check stops at the first wrong byte, a correct first byte takes slightly longer, so the attacker can find one byte at a time.",
+        "Power works the same way: some encryption code does an extra multiplication only when a key bit is 1, and an oscilloscope on the power line can see each one. These attacks can reach enclaves too."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "guess A: 40 ns",
+          "guess B: 40 ns",
+          "guess C: 52 ns",
+          "guess D: 40 ns"
+         ],
+         "lit": [
+          2
+         ],
+         "kicker": "C takes longer: the first byte is C"
+        }
+       },
+       "code": {
+        "lines": [
+         "// leaky: stops at the first wrong byte",
+         "for i in 0..n: if a[i] != b[i]: return false",
+         "// constant time: always checks every byte",
+         "diff = 0; for i in 0..n: diff |= a[i] XOR b[i]",
+         "return diff == 0"
+        ],
+        "lit": [
+         1,
+         2
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Hardware can keep a key out of reach and still leak it through time and power, one bit at a time."
+       }
+      },
+      {
+       "title": "Same time, whatever the input",
+       "tag": "step",
+       "say": [
+        "The fix is constant-time code: do the same steps and touch the same memory whatever the secret is. To compare, XOR every byte pair, combine the results, and decide only at the end.",
+        "Cryptographic libraries are written this way, and care is needed because compilers and processors try to optimise the extra work away."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM + fused key",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "bl",
+           "label": "bootloader",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "os",
+           "label": "operating system",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "tpm",
+           "label": "TPM",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "enc",
+           "label": "secure enclave",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "att",
+           "label": "attacker",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "probe",
+           "label": "oscilloscope probe",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "bl",
+           "verify"
+          ],
+          [
+           "bl",
+           "os",
+           "verify"
+          ],
+          [
+           "bl",
+           "tpm",
+           "measure"
+          ],
+          [
+           "os",
+           "tpm",
+           "unseal?"
+          ],
+          [
+           "os",
+           "enc",
+           "request"
+          ],
+          [
+           "att",
+           "os",
+           "owns"
+          ],
+          [
+           "probe",
+           "enc",
+           "power + timing"
+          ]
+         ],
+         "lit": [
+          "probe",
+          "enc",
+          "probe>enc"
+         ],
+         "kicker": "The probe sees the same pattern every time"
+        }
+       },
+       "code": {
+        "lines": [
+         "// leaky: stops at the first wrong byte",
+         "for i in 0..n: if a[i] != b[i]: return false",
+         "// constant time: always checks every byte",
+         "diff = 0; for i in 0..n: diff |= a[i] XOR b[i]",
+         "return diff == 0"
+        ],
+        "lit": [
+         3,
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Secure boot verifies each stage, a TPM measures it and guards sealed keys, and enclaves use keys without revealing them; constant-time code stops timing and power from giving the secrets away."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "rom",
+           "label": "boot ROM + fused key",
+           "col": 0,
+           "row": 0
+          },
+          {
+           "id": "bl",
+           "label": "bootloader",
+           "col": 1,
+           "row": 0
+          },
+          {
+           "id": "os",
+           "label": "operating system",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "tpm",
+           "label": "TPM",
+           "col": 1,
+           "row": 2
+          },
+          {
+           "id": "enc",
+           "label": "secure enclave",
+           "col": 3,
+           "row": 2
+          },
+          {
+           "id": "att",
+           "label": "attacker",
+           "col": 4,
+           "row": 0
+          },
+          {
+           "id": "probe",
+           "label": "oscilloscope probe",
+           "col": 4,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "rom",
+           "bl",
+           "verify"
+          ],
+          [
+           "bl",
+           "os",
+           "verify"
+          ],
+          [
+           "bl",
+           "tpm",
+           "measure"
+          ],
+          [
+           "os",
+           "tpm",
+           "unseal?"
+          ],
+          [
+           "os",
+           "enc",
+           "request"
+          ],
+          [
+           "att",
+           "os",
+           "owns"
+          ],
+          [
+           "probe",
+           "enc",
+           "power + timing"
+          ]
+         ],
+         "lit": [
+          "rom>bl",
+          "bl>tpm",
+          "os>enc"
+         ],
+         "kicker": "Verify, measure, isolate, leak nothing"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. secure boot: the boot ROM checks the bootloader's signature with a key in fuses",
+         "2. each stage hashes the next into a TPM register: PCR = hash(PCR + new)",
+         "3. the TPM releases a sealed key only if the PCRs match the expected values",
+         "4. enclave: keys used inside, memory encrypted, the OS only gets answers",
+         "5. attacker times or measures power while the key is used",
+         "6. constant-time code: same steps and memory accesses for every input"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

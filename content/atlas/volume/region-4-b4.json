@@ -1,0 +1,127 @@
+{
+ "id": "volume-region-4-b4",
+ "title": "Systems, networks and radio",
+ "region": "IV",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-4",
+   "title": "Systems, networks and radio",
+   "line": "How one machine runs many programs, how machines talk by wire, light and radio, and how data is stored and queried.",
+   "lessons": [
+    {
+     "id": "b1",
+     "title": "SQL and the relational model",
+     "minutes": 9,
+     "teaches": ["nosql", "sql-and-relational-databases"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Data in tables",
+       "tag": "setup",
+       "say": [
+        "A relational database keeps data in tables. Each row is one thing (one customer), each column one fact about it (name, city), and every row has a primary key, a value such as an id that no other row shares.",
+        "A shop might have a customers table and an orders table; the question \"how much did each customer spend this year?\" needs both."
+       ],
+       "scene": { "primitive": "grid", "state": { "rows": [["id", "name", "city"], ["1", "Ana", "Lisbon"], ["2", "Ben", "Leeds"], ["3", "Chen", "Austin"]], "lit": [[1, 0], [2, 0], [3, 0]], "kicker": "customers · id is the primary key" } },
+       "code": { "lines": [
+        "SELECT c.name, SUM(o.total) AS spent",
+        "FROM customers c",
+        "JOIN orders o ON o.customer_id = c.id",
+        "WHERE o.placed >= '2026-01-01'",
+        "GROUP BY c.name",
+        "ORDER BY spent DESC;"
+       ], "lit": [2] }
+      },
+      {
+       "title": "Keys link the tables",
+       "tag": "idea",
+       "say": [
+        "Each order row stores its customer's id in a customer_id column, a foreign key. The customer's name lives in one place only, so changing it means changing one row, not every order.",
+        "A join puts the tables back together: for each order, find the customer row whose id matches its customer_id."
+       ],
+       "scene": { "primitive": "grid", "state": { "rows": [["order", "customer_id", "total"], ["101", "1", "30"], ["102", "2", "12"], ["103", "1", "45"], ["104", "3", "20"]], "lit": [[1, 1], [3, 1]], "kicker": "orders · customer_id points at a customer" } },
+       "code": { "lines": [
+        "SELECT c.name, SUM(o.total) AS spent",
+        "FROM customers c",
+        "JOIN orders o ON o.customer_id = c.id",
+        "WHERE o.placed >= '2026-01-01'",
+        "GROUP BY c.name",
+        "ORDER BY spent DESC;"
+       ], "lit": [3] }
+      },
+      {
+       "title": "Join, filter, group",
+       "tag": "step",
+       "say": [
+        "The query joins every order to its customer, keeps only this year's orders with WHERE, then GROUP BY gathers the rows per customer so SUM can add their totals.",
+        "Ana's two orders, 30 and 45, become one row: Ana, 75. ORDER BY then puts the biggest spender first."
+       ],
+       "scene": { "primitive": "grid", "state": { "rows": [["name", "spent"], ["Ana", "75"], ["Chen", "20"], ["Ben", "12"]], "lit": [[1, 0], [1, 1]], "kicker": "The answer: one row per customer" } },
+       "code": { "lines": [
+        "SELECT c.name, SUM(o.total) AS spent",
+        "FROM customers c",
+        "JOIN orders o ON o.customer_id = c.id",
+        "WHERE o.placed >= '2026-01-01'",
+        "GROUP BY c.name",
+        "ORDER BY spent DESC;"
+       ], "lit": [1, 4, 5, 6] }
+      },
+      {
+       "title": "Say what, not how",
+       "tag": "idea",
+       "say": [
+        "Nothing in the query says which table to read first, whether to use an index (a sorted lookup, like a book's index) or how to match rows. SQL describes the result you want, and the database's query planner picks the cheapest way to get it.",
+        "If the data grows a thousandfold or someone adds an index, the same query keeps working and the planner simply chooses a new plan."
+       ],
+       "scene": { "primitive": "graph", "state": { "nodes": [ { "id": "q", "label": "your SQL", "col": 0, "row": 1 }, { "id": "p", "label": "query planner", "col": 2, "row": 1 }, { "id": "ix", "label": "use index", "col": 4, "row": 0 }, { "id": "sc", "label": "scan the table", "col": 4, "row": 2 } ], "edges": [["q", "p", "what"], ["p", "ix", "cheap"], ["p", "sc", "costly"]], "lit": ["p", "p>ix"], "kicker": "You say what; the planner decides how" } },
+       "code": { "lines": [
+        "SELECT c.name, SUM(o.total) AS spent",
+        "FROM customers c",
+        "JOIN orders o ON o.customer_id = c.id",
+        "WHERE o.placed >= '2026-01-01'",
+        "GROUP BY c.name",
+        "ORDER BY spent DESC;"
+       ], "lit": [1, 2, 3, 4, 5, 6] }
+      },
+      {
+       "title": "When tables are not the best fit",
+       "tag": "catch",
+       "say": [
+        "Relational databases shine when data is shared and linked and must stay consistent, like money moving between accounts. A document store (NoSQL) keeps each record as one nested blob, handy when records vary in shape and are always read whole; a key-value store just fetches a value by its key, extremely fast, as in a cache.",
+        "Those stores usually trade away joins and some consistency guarantees, so questions that cut across records get harder."
+       ],
+       "scene": { "primitive": "graph", "state": { "nodes": [ { "id": "rel", "label": "relational", "col": 0, "row": 1 }, { "id": "doc", "label": "document store", "col": 2, "row": 1 }, { "id": "kv", "label": "key-value store", "col": 4, "row": 1 }, { "id": "u1", "label": "orders, accounts", "col": 0, "row": 3 }, { "id": "u2", "label": "varied profiles", "col": 2, "row": 3 }, { "id": "u3", "label": "cache, sessions", "col": 4, "row": 3 } ], "edges": [["rel", "u1"], ["doc", "u2"], ["kv", "u3"]], "lit": ["doc", "kv"], "kicker": "Pick the store by how you will ask" } },
+       "code": { "lines": [
+        "SELECT c.name, SUM(o.total) AS spent",
+        "FROM customers c",
+        "JOIN orders o ON o.customer_id = c.id",
+        "WHERE o.placed >= '2026-01-01'",
+        "GROUP BY c.name",
+        "ORDER BY spent DESC;"
+       ], "lit": [3] },
+       "callout": { "kicker": "THE CATCH", "text": "Skipping joins makes simple reads fast, but every question that links records then has to be answered in your own code." }
+      },
+      {
+       "title": "Recap",
+       "tag": "recap",
+       "say": [
+        "Tables hold rows, keys link them, joins put them back together, and SQL states the answer you want while the planner works out how; choose relational when data is linked and must stay consistent."
+       ],
+       "scene": { "primitive": "grid", "state": { "rows": [["name", "spent"], ["Ana", "75"], ["Chen", "20"], ["Ben", "12"]], "lit": [[1, 0], [1, 1], [2, 0], [2, 1], [3, 0], [3, 1]], "kicker": "Two tables in, one answer out" } },
+       "code": { "lines": [
+        "SELECT c.name, SUM(o.total) AS spent",
+        "FROM customers c",
+        "JOIN orders o ON o.customer_id = c.id",
+        "WHERE o.placed >= '2026-01-01'",
+        "GROUP BY c.name",
+        "ORDER BY spent DESC;"
+       ], "lit": [1, 2, 3, 4, 5, 6] }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

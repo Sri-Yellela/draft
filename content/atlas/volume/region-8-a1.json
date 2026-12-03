@@ -1,0 +1,289 @@
+{
+  "id": "volume-region-8-a1",
+  "title": "Intelligence",
+  "region": "VIII",
+  "version": 1,
+  "sections": [
+    {
+      "n": 1,
+      "id": "region-8",
+      "title": "Intelligence",
+      "line": "The maths and methods that let computers learn from data: linear algebra, calculus, probability, and the models built on them.",
+      "lessons": [
+        {
+          "id": "s8",
+          "title": "Linear algebra as geometry",
+          "minutes": 9,
+          "teaches": ["vector-and-matrix"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "A vector is an arrow",
+              "tag": "setup",
+              "say": [
+                "A vector is a list of numbers, and in two dimensions you can draw it as an arrow from the origin: v = (3, 2) means 3 steps right and 2 steps up.",
+                "In machine learning almost everything becomes a vector: a pixel image, a word, a user's ratings."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["x = 3", "y = 2"], "lit": [0, 1], "kicker": "The vector v = (3, 2)" } },
+              "code": {
+                "lines": [
+                  "1. a vector is an arrow: v = (x, y)",
+                  "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land",
+                  "3. M · v = x · (column 1) + y · (column 2)",
+                  "4. A · B means: do B first, then A",
+                  "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"
+                ],
+                "lit": [1]
+              }
+            },
+            {
+              "title": "A matrix moves the whole plane",
+              "tag": "idea",
+              "say": [
+                "A matrix is a grid of numbers, and its columns tell you where the two basic arrows (1, 0) and (0, 1) end up; every other point follows along.",
+                "Columns (2, 0) and (0, 1) stretch space sideways by 2; columns (0, 1) and (−1, 0) rotate it a quarter turn; columns (1, 0) and (1, 1) shear it like pushing a deck of cards."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["2", "1"], ["0", "1"]], "lit": [[0, 0], [1, 0]], "kicker": "M: column 1 is where (1, 0) lands" } },
+              "code": {
+                "lines": [
+                  "1. a vector is an arrow: v = (x, y)",
+                  "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land",
+                  "3. M · v = x · (column 1) + y · (column 2)",
+                  "4. A · B means: do B first, then A",
+                  "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"
+                ],
+                "lit": [2]
+              }
+            },
+            {
+              "title": "Applying a matrix to a vector",
+              "tag": "step",
+              "say": [
+                "Take M with columns (2, 0) and (1, 1). The vector (3, 2) is 3 of the first basic arrow plus 2 of the second, so it lands on 3·(2, 0) + 2·(1, 1) = (8, 2).",
+                "That is all matrix-times-vector is: the same mix of the new columns."
+              ],
+              "scene": { "primitive": "array", "state": { "items": ["3·(2, 0)", "+", "2·(1, 1)", "=", "(8, 2)"], "lit": [4], "kicker": "M · (3, 2)" } },
+              "code": {
+                "lines": [
+                  "1. a vector is an arrow: v = (x, y)",
+                  "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land",
+                  "3. M · v = x · (column 1) + y · (column 2)",
+                  "4. A · B means: do B first, then A",
+                  "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"
+                ],
+                "lit": [3]
+              }
+            },
+            {
+              "title": "Multiplying matrices chains moves, and order matters",
+              "tag": "catch",
+              "say": [
+                "Multiplying two matrices gives one matrix that does both moves: S · R means rotate with R first, then stretch with S.",
+                "Swap them and you usually get a different move: rotate-then-stretch gives columns (0, 1) and (−2, 0), while stretch-then-rotate gives (0, 2) and (−1, 0)."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    { "id": "v", "label": "vector", "col": 0, "row": 1 },
+                    { "id": "r", "label": "R: rotate 90°", "col": 2, "row": 0 },
+                    { "id": "s", "label": "S: stretch x by 2", "col": 2, "row": 2 },
+                    { "id": "sr", "label": "S · R result", "col": 4, "row": 0 },
+                    { "id": "rs", "label": "R · S result", "col": 4, "row": 2 }
+                  ],
+                  "edges": [["v", "r", "first"], ["r", "sr", "then S"], ["v", "s", "first"], ["s", "rs", "then R"]],
+                  "lit": ["sr", "rs"],
+                  "kicker": "Same two moves, different order, different place"
+                }
+              },
+              "code": {
+                "lines": [
+                  "1. a vector is an arrow: v = (x, y)",
+                  "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land",
+                  "3. M · v = x · (column 1) + y · (column 2)",
+                  "4. A · B means: do B first, then A",
+                  "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"
+                ],
+                "lit": [4]
+              },
+              "callout": { "kicker": "THE CATCH", "text": "Matrix multiplication is not commutative: A · B and B · A are generally different, because the moves happen in a different order." }
+            },
+            {
+              "title": "The dot product measures agreement",
+              "tag": "step",
+              "say": [
+                "The dot product multiplies matching entries and adds them: (3, 2) · (1, 1) = 3 + 2 = 5.",
+                "It is big and positive when two arrows point the same way, zero when they are at right angles, such as (1, 0) · (0, 1) = 0, and negative when they point apart.",
+                "A neuron's weighted sum is a dot product: it scores how well the input lines up with what the neuron looks for."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "same way", "value": 5 }, { "label": "right angle", "value": 0 }, { "label": "partly apart", "value": 1 }], "lit": ["right angle"], "kicker": "Dot product by direction" } },
+              "code": {
+                "lines": [
+                  "1. a vector is an arrow: v = (x, y)",
+                  "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land",
+                  "3. M · v = x · (column 1) + y · (column 2)",
+                  "4. A · B means: do B first, then A",
+                  "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"
+                ],
+                "lit": [5]
+              }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "A matrix is a move of space, its columns say where the basic arrows land, multiplying matrices chains moves in order, and a dot product scores how aligned two vectors are."
+              ],
+              "scene": { "primitive": "grid", "state": { "rows": [["2", "1"], ["0", "1"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1]], "kicker": "A matrix: a way of moving space" } },
+              "code": {
+                "lines": [
+                  "1. a vector is an arrow: v = (x, y)",
+                  "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land",
+                  "3. M · v = x · (column 1) + y · (column 2)",
+                  "4. A · B means: do B first, then A",
+                  "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"
+                ],
+                "lit": [1, 2, 3, 4, 5]
+              }
+            }
+          ]
+        },
+        {
+          "id": "h1",
+          "title": "Calculus and optimization",
+          "minutes": 9,
+          "teaches": ["derivative-and-gradient"],
+          "playground": [],
+          "steps": [
+            {
+              "title": "Find the bottom of the valley",
+              "tag": "setup",
+              "say": [
+                "Training a model means finding settings that make an error score as small as possible, like finding the lowest point of a valley in fog.",
+                "Take the error f(x) = (x − 3)²: at x = 0 it is 9, at x = 2 it is 1, and its bottom is 0 at x = 3."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": 9 }, { "label": "x=1", "value": 4 }, { "label": "x=2", "value": 1 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 1 }, { "label": "x=5", "value": 4 }], "lit": ["x=3"], "kicker": "Error f(x) = (x − 3)²" } },
+              "code": {
+                "lines": [
+                  "1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h",
+                  "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)",
+                  "3. gradient: the list of slopes, one per input",
+                  "4. repeat: x = x − rate · gradient",
+                  "5. stop when the slope is near zero"
+                ],
+                "lit": []
+              }
+            },
+            {
+              "title": "A derivative is a rate of change",
+              "tag": "idea",
+              "say": [
+                "The derivative tells you how fast something changes as its input changes: for a car, how many metres its position moves per second.",
+                "For f(x) = (x − 3)² the derivative is 2(x − 3): at x = 0 the slope is −6 (downhill to the right), at x = 5 it is +4, and at the bottom it is 0."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": 9 }, { "label": "x=1", "value": 4 }, { "label": "x=2", "value": 1 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 1 }, { "label": "x=5", "value": 4 }], "lit": ["x=0", "x=1"], "kicker": "Steep here: slope −6 at x = 0" } },
+              "code": {
+                "lines": [
+                  "1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h",
+                  "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)",
+                  "3. gradient: the list of slopes, one per input",
+                  "4. repeat: x = x − rate · gradient",
+                  "5. stop when the slope is near zero"
+                ],
+                "lit": [1]
+              }
+            },
+            {
+              "title": "The chain rule multiplies slopes along a chain",
+              "tag": "step",
+              "say": [
+                "If y = (3x + 1)², call the inside u = 3x + 1: u changes 3 per unit of x, and y changes 2u per unit of u, so y changes 2u · 3 per unit of x.",
+                "A neural network is a long chain of such steps, and backpropagation is the chain rule run backwards from the error, multiplying the local slopes and reusing them for every weight."
+              ],
+              "scene": {
+                "primitive": "graph",
+                "state": {
+                  "nodes": [
+                    { "id": "x", "label": "x", "col": 0, "row": 1 },
+                    { "id": "u", "label": "u = 3x + 1", "col": 2, "row": 1 },
+                    { "id": "y", "label": "y = u²", "col": 4, "row": 1 }
+                  ],
+                  "edges": [["x", "u", "slope 3"], ["u", "y", "slope 2u"]],
+                  "lit": ["x>u", "u>y"],
+                  "kicker": "dy/dx = 2u · 3"
+                }
+              },
+              "code": {
+                "lines": [
+                  "1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h",
+                  "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)",
+                  "3. gradient: the list of slopes, one per input",
+                  "4. repeat: x = x − rate · gradient",
+                  "5. stop when the slope is near zero"
+                ],
+                "lit": [2]
+              }
+            },
+            {
+              "title": "The gradient points uphill, so step the other way",
+              "tag": "step",
+              "say": [
+                "With many inputs, the gradient is the list of slopes, one per input, and together they point in the steepest uphill direction.",
+                "For f(a, b) = a² + b² at (3, 4) the gradient is (6, 8); stepping against it with rate 0.1 moves to (2.4, 3.2) and the error drops from 25 to 16."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 25 }, { "label": "step 1", "value": 16 }, { "label": "step 2", "value": 10.24 }, { "label": "step 3", "value": 6.55 }], "lit": ["step 1"], "kicker": "Error after each step against the gradient" } },
+              "code": {
+                "lines": [
+                  "1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h",
+                  "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)",
+                  "3. gradient: the list of slopes, one per input",
+                  "4. repeat: x = x − rate · gradient",
+                  "5. stop when the slope is near zero"
+                ],
+                "lit": [3, 4]
+              }
+            },
+            {
+              "title": "Too big a step overshoots",
+              "tag": "catch",
+              "say": [
+                "The learning rate sets the step size: on (x − 3)² starting at x = 0, a rate of 1.0 jumps to x = 6, then back to 0, forever, and anything bigger flies off.",
+                "And the gradient only sees the ground under your feet, so on a bumpy surface it can settle in a dip that is not the lowest one."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": 9 }, { "label": "x=1", "value": 4 }, { "label": "x=2", "value": 1 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 1 }, { "label": "x=5", "value": 4 }], "lit": ["x=0", "x=5"], "kicker": "Rate too large: bouncing across the valley" } },
+              "code": {
+                "lines": [
+                  "1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h",
+                  "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)",
+                  "3. gradient: the list of slopes, one per input",
+                  "4. repeat: x = x − rate · gradient",
+                  "5. stop when the slope is near zero"
+                ],
+                "lit": [4]
+              },
+              "callout": { "kicker": "THE CATCH", "text": "Gradient descent needs a sensible step size, and it finds a low point, not always the lowest one." }
+            },
+            {
+              "title": "Recap",
+              "tag": "recap",
+              "say": [
+                "A derivative is a slope, the chain rule multiplies slopes along a chain (that is backpropagation), and training steps against the gradient, a little at a time, until the slope is near zero."
+              ],
+              "scene": { "primitive": "bars", "state": { "items": [{ "label": "x=0", "value": 9 }, { "label": "x=1", "value": 4 }, { "label": "x=2", "value": 1 }, { "label": "x=3", "value": 0 }, { "label": "x=4", "value": 1 }, { "label": "x=5", "value": 4 }], "lit": ["x=3"], "kicker": "The bottom: slope zero" } },
+              "code": {
+                "lines": [
+                  "1. derivative: slope = (f(x + h) − f(x)) / h, for a tiny h",
+                  "2. chain rule: if y = f(g(x)), then dy/dx = f′(g(x)) · g′(x)",
+                  "3. gradient: the list of slopes, one per input",
+                  "4. repeat: x = x − rate · gradient",
+                  "5. stop when the slope is near zero"
+                ],
+                "lit": [1, 2, 3, 4, 5]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

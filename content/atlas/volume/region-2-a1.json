@@ -1,0 +1,708 @@
+{
+ "id": "volume-region-2-a1",
+ "title": "The physical machine",
+ "region": "II",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-2",
+   "title": "The physical machine",
+   "line": "The physics under the logic: electricity, waves, transistors, memory cells, chip factories and the processor itself.",
+   "lessons": [
+    {
+     "id": "e1",
+     "title": "Electricity and circuits",
+     "minutes": 9,
+     "teaches": [
+      "voltage-current-and-resistance"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Three words for one loop",
+       "tag": "setup",
+       "say": [
+        "A battery, a wire and a light make a circuit: a closed loop that electric charge can flow around.",
+        "To talk about any circuit you need three words: voltage (the push), current (the flow) and resistance (what holds the flow back)."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "bat",
+           "label": "battery 9 V",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "res",
+           "label": "resistor",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "led",
+           "label": "LED",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "back",
+           "label": "return wire",
+           "col": 2,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "bat",
+           "res",
+           "current"
+          ],
+          [
+           "res",
+           "led",
+           "current"
+          ],
+          [
+           "led",
+           "back"
+          ],
+          [
+           "back",
+           "bat"
+          ]
+         ],
+         "lit": [
+          "bat",
+          "res",
+          "led",
+          "back"
+         ],
+         "kicker": "A closed loop"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. voltage (volts, V): the push on charge between two points",
+         "2. current (amps, A): how much charge flows past a point each second",
+         "3. resistance (ohms): how hard a part makes it for charge to flow",
+         "4. Ohm's law: current = voltage / resistance",
+         "5. a capacitor: two plates that store charge, like a tiny bucket"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "The water-pipe picture",
+       "tag": "idea",
+       "say": [
+        "Picture water in pipes: voltage is the pressure from a pump, current is how many litres per second flow, and resistance is a narrow section of pipe.",
+        "More pressure pushes more water; a narrower pipe lets less through. Charge in a wire behaves the same way."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "pump",
+           "label": "pump = voltage",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "pipe",
+           "label": "flow = current",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "narrow",
+           "label": "narrow = resistance",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "pump",
+           "pipe",
+           "pushes"
+          ],
+          [
+           "pipe",
+           "narrow",
+           "squeezed"
+          ]
+         ],
+         "lit": [
+          "pump",
+          "pipe",
+          "narrow"
+         ],
+         "kicker": "Electricity as water"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. voltage (volts, V): the push on charge between two points",
+         "2. current (amps, A): how much charge flows past a point each second",
+         "3. resistance (ohms): how hard a part makes it for charge to flow",
+         "4. Ohm's law: current = voltage / resistance",
+         "5. a capacitor: two plates that store charge, like a tiny bucket"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Ohm's law sizes a resistor",
+       "tag": "step",
+       "say": [
+        "Ohm's law says current = voltage / resistance. A red LED wants about 20 milliamps and uses about 2 volts itself, so from a 9 V battery the resistor must drop the other 7 V.",
+        "7 V / 0.02 A = 350 ohms; use the next common size up, 390 ohms, and about 18 milliamps flows."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "battery V",
+           "value": 9
+          },
+          {
+           "label": "resistor V",
+           "value": 7
+          },
+          {
+           "label": "LED V",
+           "value": 2
+          }
+         ],
+         "lit": [
+          "resistor V"
+         ],
+         "kicker": "Ohm's law sizes a resistor"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. voltage (volts, V): the push on charge between two points",
+         "2. current (amps, A): how much charge flows past a point each second",
+         "3. resistance (ohms): how hard a part makes it for charge to flow",
+         "4. Ohm's law: current = voltage / resistance",
+         "5. a capacitor: two plates that store charge, like a tiny bucket"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "No resistor, no LED",
+       "tag": "catch",
+       "say": [
+        "An LED has almost no resistance once it starts to conduct, so wired straight to 9 V nothing limits the current.",
+        "Hundreds of milliamps rush through, the LED overheats in a moment and burns out. The resistor is what keeps the flow safe."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "with 390 ohm",
+           "value": 18
+          },
+          {
+           "label": "no resistor",
+           "value": 500
+          }
+         ],
+         "lit": [
+          "no resistor"
+         ],
+         "kicker": "No resistor, no LED"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. voltage (volts, V): the push on charge between two points",
+         "2. current (amps, A): how much charge flows past a point each second",
+         "3. resistance (ohms): how hard a part makes it for charge to flow",
+         "4. Ohm's law: current = voltage / resistance",
+         "5. a capacitor: two plates that store charge, like a tiny bucket"
+        ],
+        "lit": [
+         3,
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Current is set by the whole loop. Take out the part that resists, and the current is limited only by the battery, and the LED dies."
+       }
+      },
+      {
+       "title": "A capacitor holds a charge",
+       "tag": "step",
+       "say": [
+        "A capacitor is two metal plates with a thin insulator between them; push charge in and it stays, like water held in a bucket.",
+        "A charged capacitor can mean 1 and an empty one 0. Each bit in a DRAM memory chip is one tiny capacitor, and because it slowly leaks, the chip must top it up many times a second."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "charged 1",
+          "empty 0",
+          "charged 1",
+          "charged 1",
+          "empty 0",
+          "empty 0",
+          "charged 1",
+          "empty 0"
+         ],
+         "lit": [
+          0,
+          2,
+          3,
+          6
+         ],
+         "kicker": "Eight capacitors, one byte"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. voltage (volts, V): the push on charge between two points",
+         "2. current (amps, A): how much charge flows past a point each second",
+         "3. resistance (ohms): how hard a part makes it for charge to flow",
+         "4. Ohm's law: current = voltage / resistance",
+         "5. a capacitor: two plates that store charge, like a tiny bucket"
+        ],
+        "lit": [
+         5
+        ]
+       }
+      },
+      {
+       "title": "The language of circuits",
+       "tag": "recap",
+       "say": [
+        "Voltage pushes, current flows, resistance limits, and current = voltage / resistance ties them together; a capacitor stores charge, which is how memory chips hold bits."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "v",
+           "label": "voltage",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "r",
+           "label": "resistance",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "i",
+           "label": "current",
+           "col": 4,
+           "row": 1
+          },
+          {
+           "id": "c",
+           "label": "capacitor",
+           "col": 2,
+           "row": 2
+          }
+         ],
+         "edges": [
+          [
+           "v",
+           "i",
+           "V / R"
+          ],
+          [
+           "r",
+           "i",
+           "limits"
+          ],
+          [
+           "i",
+           "c",
+           "fills"
+          ]
+         ],
+         "lit": [
+          "v",
+          "r",
+          "i",
+          "c"
+         ],
+         "kicker": "Push, flow, limit, store"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. voltage (volts, V): the push on charge between two points",
+         "2. current (amps, A): how much charge flows past a point each second",
+         "3. resistance (ohms): how hard a part makes it for charge to flow",
+         "4. Ohm's law: current = voltage / resistance",
+         "5. a capacitor: two plates that store charge, like a tiny bucket"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "wav1",
+     "title": "Waves and the electromagnetic spectrum",
+     "minutes": 9,
+     "teaches": [
+      "electromagnetic-spectrum",
+      "electromagnetic-wave",
+      "frequency-and-wavelength"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Radio, light and X-rays",
+       "tag": "setup",
+       "say": [
+        "Your phone's radio, the Wi-Fi router, a light bulb and a hospital X-ray machine all send out the same kind of thing: an electromagnetic wave.",
+        "What differs is only how fast the wave wiggles, and that one number changes everything about how it behaves."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "radio",
+          "microwave",
+          "infrared",
+          "visible",
+          "ultraviolet",
+          "X-ray",
+          "gamma"
+         ],
+         "lit": [
+          0,
+          1,
+          3,
+          5
+         ],
+         "kicker": "One spectrum, low to high frequency"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a changing electric field creates a magnetic field",
+         "2. a changing magnetic field creates an electric field",
+         "3. each keeps making the other, so the pair travels on at the speed of light",
+         "4. frequency (Hz): wiggles per second; wavelength: metres between peaks",
+         "5. speed of light = frequency x wavelength (about 300,000 km per second)",
+         "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"
+        ],
+        "lit": [
+         4
+        ]
+       }
+      },
+      {
+       "title": "Two fields that keep each other going",
+       "tag": "idea",
+       "say": [
+        "An electric field is what pushes on charges; a magnetic field is what turns a compass needle. A changing electric field creates a magnetic field, and a changing magnetic field creates an electric field.",
+        "So once started, by charges shaking back and forth in an antenna, each field keeps regenerating the other and the pair races off through empty space at the speed of light."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "ant",
+           "label": "antenna: charge shakes",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "e",
+           "label": "electric field",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "b",
+           "label": "magnetic field",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "out",
+           "label": "wave travels on",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "ant",
+           "e",
+           "starts"
+          ],
+          [
+           "e",
+           "b",
+           "change makes"
+          ],
+          [
+           "b",
+           "e",
+           "change makes"
+          ],
+          [
+           "e",
+           "out"
+          ],
+          [
+           "b",
+           "out"
+          ]
+         ],
+         "lit": [
+          "e",
+          "b",
+          "e>b",
+          "b>e"
+         ],
+         "kicker": "Each field makes the other"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a changing electric field creates a magnetic field",
+         "2. a changing magnetic field creates an electric field",
+         "3. each keeps making the other, so the pair travels on at the speed of light",
+         "4. frequency (Hz): wiggles per second; wavelength: metres between peaks",
+         "5. speed of light = frequency x wavelength (about 300,000 km per second)",
+         "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"
+        ],
+        "lit": [
+         1,
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Speed = frequency x wavelength",
+       "tag": "step",
+       "say": [
+        "Every electromagnetic wave travels at the same speed, about 300,000 km per second, so frequency and wavelength trade off exactly: speed = frequency x wavelength.",
+        "FM radio at 100 MHz has waves about 3 metres long; Wi-Fi at 2.4 GHz about 12.5 cm; green light about 0.0005 mm."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "FM 100 MHz: 300 cm",
+           "value": 300
+          },
+          {
+           "label": "Wi-Fi 2.4 GHz: 12.5 cm",
+           "value": 12.5
+          },
+          {
+           "label": "Wi-Fi 5 GHz: 6 cm",
+           "value": 6
+          }
+         ],
+         "lit": [
+          "Wi-Fi 2.4 GHz: 12.5 cm"
+         ],
+         "kicker": "Speed = frequency x wavelength"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a changing electric field creates a magnetic field",
+         "2. a changing magnetic field creates an electric field",
+         "3. each keeps making the other, so the pair travels on at the speed of light",
+         "4. frequency (Hz): wiggles per second; wavelength: metres between peaks",
+         "5. speed of light = frequency x wavelength (about 300,000 km per second)",
+         "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Low goes far, high carries more",
+       "tag": "step",
+       "say": [
+        "Long, low-frequency waves bend around obstacles and lose less energy passing through walls, which is why AM radio reaches across a country.",
+        "High-frequency waves wiggle more times per second, so there are more wiggles to encode data in, but walls and air absorb them sooner: 5 GHz Wi-Fi is faster than 2.4 GHz but fades a room or two sooner."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "2.4 GHz reach",
+           "value": 5
+          },
+          {
+           "label": "5 GHz reach",
+           "value": 3
+          },
+          {
+           "label": "2.4 GHz speed",
+           "value": 3
+          },
+          {
+           "label": "5 GHz speed",
+           "value": 5
+          }
+         ],
+         "lit": [
+          "2.4 GHz reach",
+          "5 GHz speed"
+         ],
+         "kicker": "Low goes far, high carries more"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a changing electric field creates a magnetic field",
+         "2. a changing magnetic field creates an electric field",
+         "3. each keeps making the other, so the pair travels on at the speed of light",
+         "4. frequency (Hz): wiggles per second; wavelength: metres between peaks",
+         "5. speed of light = frequency x wavelength (about 300,000 km per second)",
+         "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"
+        ],
+        "lit": [
+         6
+        ]
+       }
+      },
+      {
+       "title": "Energy climbs with frequency",
+       "tag": "catch",
+       "say": [
+        "Higher frequency is not just a faster wiggle: each packet of the wave, a photon, carries more energy. Ultraviolet, X-rays and gamma rays carry enough to knock electrons off atoms and damage cells.",
+        "Radio, Wi-Fi and phone signals are far below that line; their only known effect at normal power is slight heating."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "radio",
+          "microwave",
+          "infrared",
+          "visible",
+          "ultraviolet",
+          "X-ray",
+          "gamma"
+         ],
+         "lit": [
+          4,
+          5,
+          6
+         ],
+         "kicker": "Ionising from ultraviolet upward"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a changing electric field creates a magnetic field",
+         "2. a changing magnetic field creates an electric field",
+         "3. each keeps making the other, so the pair travels on at the speed of light",
+         "4. frequency (Hz): wiggles per second; wavelength: metres between peaks",
+         "5. speed of light = frequency x wavelength (about 300,000 km per second)",
+         "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"
+        ],
+        "lit": [
+         4
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Same kind of wave, very different effects: photon energy rises with frequency, and only the top of the spectrum can break chemical bonds."
+       }
+      },
+      {
+       "title": "One thing, many frequencies",
+       "tag": "recap",
+       "say": [
+        "An electromagnetic wave is electric and magnetic fields making each other as they travel at light speed; frequency x wavelength = that speed, and frequency decides reach, data rate and energy."
+       ],
+       "scene": {
+        "primitive": "array",
+        "state": {
+         "items": [
+          "radio",
+          "microwave",
+          "infrared",
+          "visible",
+          "ultraviolet",
+          "X-ray",
+          "gamma"
+         ],
+         "lit": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+         ],
+         "kicker": "The whole spectrum"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. a changing electric field creates a magnetic field",
+         "2. a changing magnetic field creates an electric field",
+         "3. each keeps making the other, so the pair travels on at the speed of light",
+         "4. frequency (Hz): wiggles per second; wavelength: metres between peaks",
+         "5. speed of light = frequency x wavelength (about 300,000 km per second)",
+         "6. lower frequency: longer reach, through walls; higher: more data, shorter reach"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

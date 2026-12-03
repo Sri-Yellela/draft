@@ -1,0 +1,838 @@
+{
+ "id": "volume-region-2-a2",
+ "title": "The physical machine",
+ "region": "II",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-2",
+   "title": "The physical machine",
+   "line": "The physics under the logic: electricity, waves, transistors, memory cells, chip factories and the processor itself.",
+   "lessons": [
+    {
+     "id": "s4",
+     "title": "Quantum mechanics and transistors",
+     "minutes": 10,
+     "teaches": [
+      "mosfet",
+      "semiconductor-and-doping",
+      "transistor"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "A crystal that barely conducts",
+       "tag": "setup",
+       "say": [
+        "Each silicon atom has four outer electrons and shares them in bonds with four neighbours, so in a pure crystal almost every electron is locked in place.",
+        "Quantum mechanics says an electron can only have certain energies; to roam free it must jump an energy gap, the band gap, and at room temperature very few do. That makes silicon a semiconductor: a poor conductor we can change on purpose.",
+        "A transistor turns that material into a switch flipped by voltage, with nothing moving, and a modern chip holds billions of them."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "SiSiSiSi",
+          "SiSiSiSi",
+          "SiSiSiSi"
+         ],
+         "lit": [],
+         "kicker": "Pure silicon: every electron bonded"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pure silicon: every electron is held in a bond, so it barely conducts",
+         "2. n-type: add a few phosphorus atoms, each brings one spare electron",
+         "3. p-type: add a few boron atoms, each leaves one gap, a hole",
+         "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above",
+         "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON",
+         "6. gate voltage low: no channel, no current: OFF",
+         "7. wire on/off switches into NOT, NAND and NOR gates"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "Doping: n-type and p-type",
+       "tag": "step",
+       "say": [
+        "Doping means swapping in a tiny number of other atoms, around one in a million or less. Phosphorus has five outer electrons, so it leaves one spare electron free to move: that is n-type, n for negative.",
+        "Boron has only three, so it leaves a missing electron, a hole, which nearby electrons can hop into, so the hole moves like a positive charge: that is p-type."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          [
+           "Si",
+           "Si",
+           "Si",
+           "Si"
+          ],
+          [
+           "Si",
+           "P+e",
+           "Si",
+           "Si"
+          ],
+          [
+           "Si",
+           "Si",
+           "B+h",
+           "Si"
+          ]
+         ],
+         "lit": [
+          [
+           1,
+           1
+          ],
+          [
+           2,
+           2
+          ]
+         ],
+         "kicker": "P adds an electron, B adds a hole"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pure silicon: every electron is held in a bond, so it barely conducts",
+         "2. n-type: add a few phosphorus atoms, each brings one spare electron",
+         "3. p-type: add a few boron atoms, each leaves one gap, a hole",
+         "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above",
+         "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON",
+         "6. gate voltage low: no channel, no current: OFF",
+         "7. wire on/off switches into NOT, NAND and NOR gates"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "The gate opens a channel",
+       "tag": "step",
+       "say": [
+        "A MOSFET (metal-oxide-semiconductor field-effect transistor) has two n-type islands, the source and the drain, in p-type silicon, with a metal gate sitting just above on a very thin layer of insulating glass.",
+        "With no gate voltage, the p-type gap blocks current. Raise the gate above its threshold, often well under 1 V today, and its electric field pulls electrons into a thin layer under the glass, forming an n-type channel that joins source to drain: the switch is on."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "gate",
+           "label": "gate: +V",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "src",
+           "label": "source (n)",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "ch",
+           "label": "channel forms",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "drn",
+           "label": "drain (n)",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "body",
+           "label": "body (p)",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "gate",
+           "ch",
+           "field"
+          ],
+          [
+           "src",
+           "ch",
+           "electrons"
+          ],
+          [
+           "ch",
+           "drn",
+           "electrons"
+          ]
+         ],
+         "lit": [
+          "gate",
+          "ch",
+          "src>ch",
+          "ch>drn"
+         ],
+         "kicker": "An n-channel MOSFET switched on"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pure silicon: every electron is held in a bond, so it barely conducts",
+         "2. n-type: add a few phosphorus atoms, each brings one spare electron",
+         "3. p-type: add a few boron atoms, each leaves one gap, a hole",
+         "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above",
+         "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON",
+         "6. gate voltage low: no channel, no current: OFF",
+         "7. wire on/off switches into NOT, NAND and NOR gates"
+        ],
+        "lit": [
+         4,
+         5,
+         6
+        ]
+       }
+      },
+      {
+       "title": "Switches become gates",
+       "tag": "step",
+       "say": [
+        "Chips pair two kinds: the n-channel MOSFET turns on with a high gate, and a p-channel one turns on with a low gate. This pairing is called CMOS.",
+        "Put a p-type to the supply and an n-type to ground, both gates on one input, and a 1 in gives a 0 out: a NOT gate. Two n-types in series plus two p-types side by side make NAND, and from NAND you can build every gate you met earlier."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "vdd",
+           "label": "supply 1",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "pmos",
+           "label": "p-channel",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "in",
+           "label": "input A",
+           "col": 0,
+           "row": 2
+          },
+          {
+           "id": "out",
+           "label": "output NOT A",
+           "col": 4,
+           "row": 2
+          },
+          {
+           "id": "nmos",
+           "label": "n-channel",
+           "col": 2,
+           "row": 2
+          },
+          {
+           "id": "gnd",
+           "label": "ground 0",
+           "col": 2,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "vdd",
+           "pmos"
+          ],
+          [
+           "pmos",
+           "out"
+          ],
+          [
+           "nmos",
+           "out"
+          ],
+          [
+           "nmos",
+           "gnd"
+          ],
+          [
+           "in",
+           "pmos",
+           "gate"
+          ],
+          [
+           "in",
+           "nmos",
+           "gate"
+          ]
+         ],
+         "lit": [
+          "in",
+          "nmos",
+          "gnd",
+          "out",
+          "nmos>gnd"
+         ],
+         "kicker": "A CMOS NOT gate: input 1, output 0"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pure silicon: every electron is held in a bond, so it barely conducts",
+         "2. n-type: add a few phosphorus atoms, each brings one spare electron",
+         "3. p-type: add a few boron atoms, each leaves one gap, a hole",
+         "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above",
+         "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON",
+         "6. gate voltage low: no channel, no current: OFF",
+         "7. wire on/off switches into NOT, NAND and NOR gates"
+        ],
+        "lit": [
+         7
+        ]
+       }
+      },
+      {
+       "title": "Too small to stay off",
+       "tag": "catch",
+       "say": [
+        "As transistors shrank, the insulating glass under the gate got only a few atoms thick, and electrons began to tunnel straight through it, a quantum effect with no everyday equivalent.",
+        "So an 'off' switch still leaks a little current, and billions of leaks become heat even when the chip is idle; new materials and gate shapes that wrap the channel on three or four sides were invented to hold this back."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "on current",
+           "value": 100
+          },
+          {
+           "label": "off leak, old",
+           "value": 1
+          },
+          {
+           "label": "off leak, tiny",
+           "value": 10
+          }
+         ],
+         "lit": [
+          "off leak, tiny"
+         ],
+         "kicker": "Too small to stay off"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pure silicon: every electron is held in a bond, so it barely conducts",
+         "2. n-type: add a few phosphorus atoms, each brings one spare electron",
+         "3. p-type: add a few boron atoms, each leaves one gap, a hole",
+         "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above",
+         "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON",
+         "6. gate voltage low: no channel, no current: OFF",
+         "7. wire on/off switches into NOT, NAND and NOR gates"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "The bars are illustrative, not measured. The point: shrinking a switch makes OFF less off, and leakage turns into wasted power and heat."
+       }
+      },
+      {
+       "title": "Doped silicon, voltage switch",
+       "tag": "recap",
+       "say": [
+        "Doping makes n-type (spare electrons) and p-type (holes) silicon; a gate voltage pulls a channel open in a MOSFET, and pairs of these switches make the logic gates every chip is built from."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "si",
+           "label": "silicon",
+           "col": 0,
+           "row": 1
+          },
+          {
+           "id": "dope",
+           "label": "n-type, p-type",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "fet",
+           "label": "MOSFET",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "gate",
+           "label": "NOT, NAND",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "cpu",
+           "label": "processor",
+           "col": 4,
+           "row": 1
+          }
+         ],
+         "edges": [
+          [
+           "si",
+           "dope"
+          ],
+          [
+           "dope",
+           "fet"
+          ],
+          [
+           "fet",
+           "gate"
+          ],
+          [
+           "gate",
+           "cpu"
+          ]
+         ],
+         "lit": [
+          "si",
+          "dope",
+          "fet",
+          "gate",
+          "cpu"
+         ],
+         "kicker": "From crystal to logic"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. pure silicon: every electron is held in a bond, so it barely conducts",
+         "2. n-type: add a few phosphorus atoms, each brings one spare electron",
+         "3. p-type: add a few boron atoms, each leaves one gap, a hole",
+         "4. MOSFET: n-type source and drain, p-type between, a gate on thin glass above",
+         "5. gate voltage high: electrons gather under the gate, a channel joins source to drain: ON",
+         "6. gate voltage low: no channel, no current: OFF",
+         "7. wire on/off switches into NOT, NAND and NOR gates"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6,
+         7
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "id": "s5",
+     "title": "Memory states and non-volatile storage",
+     "minutes": 10,
+     "teaches": [
+      "flash-memory-and-ssd",
+      "ram-dram-and-sram"
+     ],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Holding a bit, then letting go",
+       "tag": "setup",
+       "say": [
+        "A computer needs to remember bits, and there are three main ways chips do it: SRAM, DRAM and flash.",
+        "The first two forget everything the moment the power goes off (they are volatile); flash keeps its bits for years with no power at all (non-volatile)."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "SRAM: transistors/bit",
+           "value": 6
+          },
+          {
+           "label": "DRAM: transistors/bit",
+           "value": 1
+          },
+          {
+           "label": "flash: transistors/bit",
+           "value": 1
+          }
+         ],
+         "lit": [],
+         "kicker": "Holding a bit, then letting go"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)",
+         "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0",
+         "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)",
+         "4. flash: a gate wrapped in insulator traps electrons; trapped = stored",
+         "5. read flash: trapped charge changes whether the cell switches on",
+         "6. flash wears out: each erase damages the insulator a little"
+        ],
+        "lit": []
+       }
+      },
+      {
+       "title": "SRAM: a loop that holds itself",
+       "tag": "step",
+       "say": [
+        "Wire two NOT gates in a circle: if the first outputs 1, the second outputs 0, which feeds the first and keeps it at 1. The loop is stable either way round, so it holds one bit as long as power flows.",
+        "With two access transistors that is six transistors per bit. It is very fast, so it is used for the CPU's caches, but too big and costly for gigabytes."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "n1",
+           "label": "NOT gate: out 1",
+           "col": 1,
+           "row": 1
+          },
+          {
+           "id": "n2",
+           "label": "NOT gate: out 0",
+           "col": 3,
+           "row": 1
+          },
+          {
+           "id": "bl",
+           "label": "bit line",
+           "col": 1,
+           "row": 3
+          },
+          {
+           "id": "wl",
+           "label": "word line",
+           "col": 2,
+           "row": 0
+          }
+         ],
+         "edges": [
+          [
+           "n1",
+           "n2",
+           "1"
+          ],
+          [
+           "n2",
+           "n1",
+           "0"
+          ],
+          [
+           "wl",
+           "n1",
+           "select"
+          ],
+          [
+           "n1",
+           "bl",
+           "read"
+          ]
+         ],
+         "lit": [
+          "n1",
+          "n2",
+          "n1>n2",
+          "n2>n1"
+         ],
+         "kicker": "Two inverters hold each other"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)",
+         "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0",
+         "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)",
+         "4. flash: a gate wrapped in insulator traps electrons; trapped = stored",
+         "5. read flash: trapped charge changes whether the cell switches on",
+         "6. flash wears out: each erase damages the insulator a little"
+        ],
+        "lit": [
+         1
+        ]
+       }
+      },
+      {
+       "title": "DRAM: a leaky bucket",
+       "tag": "step",
+       "say": [
+        "DRAM stores each bit as charge on a tiny capacitor, behind one transistor that acts as a door. One transistor and one capacitor per bit is why a stick of DRAM holds many gigabytes cheaply.",
+        "But the charge leaks away in milliseconds, so the chip reads every row and writes it back, typically all rows within 64 ms. That constant top-up is the refresh, and the D in DRAM stands for dynamic."
+       ],
+       "scene": {
+        "primitive": "grid",
+        "state": {
+         "rows": [
+          "10110010",
+          "01101100",
+          "11100001",
+          "00011110"
+         ],
+         "lit": [
+          [
+           1,
+           0
+          ],
+          [
+           1,
+           1
+          ],
+          [
+           1,
+           2
+          ],
+          [
+           1,
+           3
+          ],
+          [
+           1,
+           4
+          ],
+          [
+           1,
+           5
+          ],
+          [
+           1,
+           6
+          ],
+          [
+           1,
+           7
+          ]
+         ],
+         "kicker": "Refreshing one row at a time"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)",
+         "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0",
+         "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)",
+         "4. flash: a gate wrapped in insulator traps electrons; trapped = stored",
+         "5. read flash: trapped charge changes whether the cell switches on",
+         "6. flash wears out: each erase damages the insulator a little"
+        ],
+        "lit": [
+         2,
+         3
+        ]
+       }
+      },
+      {
+       "title": "Flash: electrons in a trap",
+       "tag": "step",
+       "say": [
+        "A flash cell is a transistor with an extra gate, or a charge-trapping layer, sealed inside insulator. A strong voltage pushes electrons through the insulator by quantum tunnelling, and once the voltage is gone they cannot get back out.",
+        "Trapped electrons make the transistor harder to switch on, so reading means testing whether it turns on at a normal voltage. Nothing needs power to stay trapped, which is why a USB stick or SSD keeps your files when unplugged."
+       ],
+       "scene": {
+        "primitive": "graph",
+        "state": {
+         "nodes": [
+          {
+           "id": "cg",
+           "label": "control gate",
+           "col": 2,
+           "row": 0
+          },
+          {
+           "id": "fg",
+           "label": "trap: electrons",
+           "col": 2,
+           "row": 1
+          },
+          {
+           "id": "src",
+           "label": "source",
+           "col": 0,
+           "row": 3
+          },
+          {
+           "id": "ch",
+           "label": "channel",
+           "col": 2,
+           "row": 3
+          },
+          {
+           "id": "drn",
+           "label": "drain",
+           "col": 4,
+           "row": 3
+          }
+         ],
+         "edges": [
+          [
+           "cg",
+           "fg",
+           "insulator"
+          ],
+          [
+           "fg",
+           "ch",
+           "insulator"
+          ],
+          [
+           "src",
+           "ch"
+          ],
+          [
+           "ch",
+           "drn"
+          ]
+         ],
+         "lit": [
+          "fg",
+          "fg>ch"
+         ],
+         "kicker": "Charge sealed in insulation"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)",
+         "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0",
+         "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)",
+         "4. flash: a gate wrapped in insulator traps electrons; trapped = stored",
+         "5. read flash: trapped charge changes whether the cell switches on",
+         "6. flash wears out: each erase damages the insulator a little"
+        ],
+        "lit": [
+         4,
+         5
+        ]
+       }
+      },
+      {
+       "title": "Flash wears out",
+       "tag": "catch",
+       "say": [
+        "Forcing electrons through the insulator damages it a little each time, so a cell survives only a limited number of erase cycles, from hundreds to many thousands depending on the type.",
+        "Flash also erases in large blocks, not single bits, so an SSD's controller spreads writes evenly across all blocks (wear levelling) and keeps spares to replace worn ones."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "block A erases",
+           "value": 900
+          },
+          {
+           "label": "block B erases",
+           "value": 880
+          },
+          {
+           "label": "block C erases",
+           "value": 910
+          },
+          {
+           "label": "block D erases",
+           "value": 895
+          }
+         ],
+         "lit": [
+          "block A erases",
+          "block B erases",
+          "block C erases",
+          "block D erases"
+         ],
+         "kicker": "Flash wears out"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)",
+         "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0",
+         "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)",
+         "4. flash: a gate wrapped in insulator traps electrons; trapped = stored",
+         "5. read flash: trapped charge changes whether the cell switches on",
+         "6. flash wears out: each erase damages the insulator a little"
+        ],
+        "lit": [
+         6
+        ]
+       },
+       "callout": {
+        "kicker": "THE CATCH",
+        "text": "Flash remembers without power but not forever and not for unlimited writes; wear levelling keeps the blocks ageing evenly."
+       }
+      },
+      {
+       "title": "Three ways to keep a bit",
+       "tag": "recap",
+       "say": [
+        "SRAM holds a bit in a loop of transistors (fast, big, for caches); DRAM holds it as leaking charge that must be refreshed (dense, for main memory); flash traps electrons behind insulation so the bit survives power-off (for storage)."
+       ],
+       "scene": {
+        "primitive": "bars",
+        "state": {
+         "items": [
+          {
+           "label": "SRAM: transistors/bit",
+           "value": 6
+          },
+          {
+           "label": "DRAM: transistors/bit",
+           "value": 1
+          },
+          {
+           "label": "flash: transistors/bit",
+           "value": 1
+          }
+         ],
+         "lit": [
+          "SRAM: transistors/bit",
+          "DRAM: transistors/bit",
+          "flash: transistors/bit"
+         ],
+         "kicker": "Three ways to keep a bit"
+        }
+       },
+       "code": {
+        "lines": [
+         "1. SRAM: two NOT gates in a loop; each keeps the other's answer (6 transistors)",
+         "2. DRAM: one transistor + one capacitor; charged = 1, empty = 0",
+         "3. DRAM leaks: read and rewrite every row within about 64 ms (refresh)",
+         "4. flash: a gate wrapped in insulator traps electrons; trapped = stored",
+         "5. read flash: trapped charge changes whether the cell switches on",
+         "6. flash wears out: each erase damages the insulator a little"
+        ],
+        "lit": [
+         1,
+         2,
+         3,
+         4,
+         5,
+         6
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

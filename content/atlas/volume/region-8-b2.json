@@ -1,0 +1,154 @@
+{
+ "id": "volume-region-8-b2",
+ "title": "Intelligence",
+ "region": "VIII",
+ "version": 1,
+ "sections": [
+  {
+   "n": 1,
+   "id": "region-8",
+   "title": "Intelligence",
+   "line": "How machines learn from data, from matrices and language models to the open questions about what happens inside them.",
+   "lessons": [
+    {
+     "id": "t1",
+     "title": "How LLMs are trained and used",
+     "minutes": 11,
+     "teaches": ["context-window", "hallucination", "large-language-model-llm", "pretraining-and-fine-tuning", "prompt-engineering", "rlhf", "temperature-and-sampling", "token-and-tokenizer"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "From web text to an assistant",
+       "tag": "setup",
+       "say": [
+        "A large language model (LLM) is a transformer with billions of adjustable numbers, trained to predict the next piece of text.",
+        "Getting from raw internet text to a helpful assistant takes three stages: pretraining on a huge pile of text, fine-tuning on example conversations, and tuning with human feedback."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "web", "label": "web text", "col": 0, "row": 1}, {"id": "tok", "label": "tokenizer", "col": 1, "row": 1}, {"id": "pre", "label": "pretraining", "col": 2, "row": 1}, {"id": "base", "label": "base model", "col": 3, "row": 1}, {"id": "ft", "label": "fine-tuning", "col": 3, "row": 3}, {"id": "rl", "label": "RLHF", "col": 4, "row": 3}, {"id": "ast", "label": "assistant", "col": 4, "row": 1}], "edges": [["web", "tok"], ["tok", "pre", "token ids"], ["pre", "base"], ["base", "ft", "examples"], ["ft", "rl", "rankings"], ["rl", "ast"]], "lit": ["web", "base", "ast"], "kicker": "Three stages of training"}},
+       "code": {"lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [1, 2, 3, 4]}
+      },
+      {
+       "title": "Text becomes tokens",
+       "tag": "step",
+       "say": [
+        "A tokenizer chops text into tokens: common words are one token, rarer words are split into pieces it learned by repeatedly merging the most frequent pairs of characters. In English a token averages roughly three quarters of a word.",
+        "The model sees only token ids, never letters, so \"strawberry\" might arrive as a few chunks like \"str\", \"aw\", \"berry\". That is why counting the r's is surprisingly hard for it."
+       ],
+       "scene": {"primitive": "array", "state": {"items": ["str", "aw", "berry", " is", " red"], "lit": [0, 1, 2], "kicker": "One word, several tokens (an illustrative split)"}},
+       "code": {"lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [1]}
+      },
+      {
+       "title": "Pretraining: guess the next token",
+       "tag": "step",
+       "say": [
+        "In pretraining the model reads trillions of tokens and, at every position, guesses the next one; each wrong guess nudges its numbers slightly. To guess well it has to pick up grammar, facts and patterns of reasoning.",
+        "The result, a base model, continues text rather than follows instructions. It can only look at a fixed number of tokens at once, called its context window."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "Paris", "value": 82}, {"label": "Lyon", "value": 6}, {"label": "the", "value": 5}, {"label": "France", "value": 4}, {"label": "other", "value": 3}], "lit": ["Paris"], "kicker": "\"The capital of France is ___\": predicted next token (percent)"}},
+       "code": {"lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [2]}
+      },
+      {
+       "title": "Fine-tuning and human feedback",
+       "tag": "step",
+       "say": [
+        "Fine-tuning continues training on a much smaller set of example conversations, so the model learns to answer requests instead of just continuing them.",
+        "RLHF (reinforcement learning from human feedback) goes further: people compare two answers and pick the better one, a separate reward model learns to predict those choices, and the LLM is adjusted to produce answers that score higher."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "q", "label": "prompt", "col": 0, "row": 1}, {"id": "a", "label": "answer A", "col": 1, "row": 0}, {"id": "b", "label": "answer B", "col": 1, "row": 2}, {"id": "h", "label": "person picks A", "col": 2, "row": 1}, {"id": "r", "label": "reward model", "col": 3, "row": 1}, {"id": "m", "label": "LLM", "col": 4, "row": 1}], "edges": [["q", "a"], ["q", "b"], ["a", "h"], ["b", "h"], ["h", "r", "learns"], ["r", "m", "scores"]], "lit": ["h", "r", "h>r", "r>m"], "kicker": "Human rankings become a score to aim at"}},
+       "code": {"lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [3, 4, 5]}
+      },
+      {
+       "title": "Plausible is not the same as true",
+       "tag": "catch",
+       "say": [
+        "The model is trained to produce likely-sounding text, not to check facts, so when it doesn't know it can still write a fluent, confident answer that is wrong. That is a hallucination.",
+        "Temperature controls how it picks: scores are divided by the temperature before softmax, so a low value almost always takes the top token and a high value spreads the chances out, giving more variety and more mistakes. How you word the prompt also shifts which continuation is likely, which is what prompt engineering works with."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "T=0.2 top", "value": 97}, {"label": "T=0.2 2nd", "value": 3}, {"label": "T=1.0 top", "value": 60}, {"label": "T=1.0 2nd", "value": 25}, {"label": "T=1.0 rest", "value": 15}], "lit": ["T=1.0 2nd", "T=1.0 rest"], "kicker": "Higher temperature spreads the chances (percent)"}},
+       "code": {"lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [6]},
+       "callout": {"kicker": "THE CATCH", "text": "Nothing in next-token training rewards saying \"I don't know\", so a gap in knowledge can come out as a confident invention."}
+      },
+      {
+       "title": "Predict, then polish",
+       "tag": "recap",
+       "say": [
+        "Text is cut into tokens, pretraining teaches next-token prediction at huge scale, and fine-tuning plus RLHF shape that into a helpful assistant. Each answer is sampled token by token, so it can sound right without being right."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "web", "label": "web text", "col": 0, "row": 1}, {"id": "tok", "label": "tokenizer", "col": 1, "row": 1}, {"id": "pre", "label": "pretraining", "col": 2, "row": 1}, {"id": "base", "label": "base model", "col": 3, "row": 1}, {"id": "ft", "label": "fine-tuning", "col": 3, "row": 3}, {"id": "rl", "label": "RLHF", "col": 4, "row": 3}, {"id": "ast", "label": "assistant", "col": 4, "row": 1}], "edges": [["web", "tok"], ["tok", "pre", "token ids"], ["pre", "base"], ["base", "ft", "examples"], ["ft", "rl", "rankings"], ["rl", "ast"]], "lit": ["tok", "pre", "ft", "rl"], "kicker": "Tokenize, pretrain, fine-tune, RLHF"}},
+       "code": {"lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [1, 2, 3, 4, 6]}
+      }
+     ]
+    },
+    {
+     "id": "z1",
+     "title": "Running models: inference and efficiency",
+     "minutes": 10,
+     "teaches": ["kv-cache", "mixture-of-experts", "quantization"],
+     "playground": [],
+     "steps": [
+      {
+       "title": "Every token reads the whole model",
+       "tag": "setup",
+       "say": [
+        "Running a trained model is called inference. A 7-billion-parameter model stored at 16 bits (2 bytes) per number takes about 14 GB.",
+        "To produce each new token, the GPU has to read essentially all of those 14 GB from its memory once."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "weights, GB", "value": 14}, {"label": "one token's output, bytes", "value": 0.1}], "lit": ["weights, GB"], "kicker": "Read 14 GB to write one token"}},
+       "code": {"lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [1, 2]}
+      },
+      {
+       "title": "Memory, not math, sets the speed",
+       "tag": "idea",
+       "say": [
+        "A modern GPU can do hundreds of trillions of operations a second but moves only a few terabytes a second from memory. One token needs about 2 operations per weight, roughly 14 billion, which takes well under a millisecond, while reading 14 GB at 2 TB/s takes about 7 ms.",
+        "So the chip mostly waits on memory, capping one conversation at around 140 tokens a second here. Serving many users together helps because one read of the weights is shared by everyone's next token."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "math, ms", "value": 0.1}, {"label": "memory reads, ms", "value": 7}], "lit": ["memory reads, ms"], "kicker": "Time per token, roughly"}},
+       "code": {"lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [2]}
+      },
+      {
+       "title": "The KV cache remembers past tokens",
+       "tag": "step",
+       "say": [
+        "Each new token's attention needs the keys and values of every earlier token. Instead of recomputing them each time, they are stored in the KV cache and only the new token's are added.",
+        "The cache grows with every token: for a 32-layer model with 4,096-wide layers at 16 bits it is about 0.5 MB per token, so a 4,000-token conversation holds about 2 GB."
+       ],
+       "scene": {"primitive": "grid", "state": {"rows": ["KKKKKKK.", "VVVVVVV."], "lit": [[0, 6], [1, 6]], "kicker": "One column of keys and values per token; the newest is added"}},
+       "code": {"lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [3, 4, 5]}
+      },
+      {
+       "title": "Quantization: fewer bits per weight",
+       "tag": "step",
+       "say": [
+        "Quantization stores each weight with fewer bits: at 8 bits the 14 GB model becomes 7 GB, at 4 bits about 3.5 GB. With 4 bits each weight is rounded to one of 16 levels, with a shared scale for each small group of weights.",
+        "Less to read means faster tokens and a model that fits on a smaller GPU."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "16-bit, GB", "value": 14}, {"label": "8-bit, GB", "value": 7}, {"label": "4-bit, GB", "value": 3.5}], "lit": ["4-bit, GB"], "kicker": "The same 7B model at three precisions"}},
+       "code": {"lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [7]}
+      },
+      {
+       "title": "Cheaper is not free",
+       "tag": "catch",
+       "say": [
+        "Rounding throws information away; 8 bits usually costs little accuracy, but going much below 4 bits tends to hurt noticeably.",
+        "A mixture of experts (MoE) splits a layer into several expert networks and a router sends each token to only a couple of them, so each token does the math of a much smaller model. But every expert must still sit in memory, so the memory bill stays the size of the whole model."
+       ],
+       "scene": {"primitive": "graph", "state": {"nodes": [{"id": "t", "label": "token", "col": 0, "row": 1}, {"id": "r", "label": "router", "col": 1, "row": 1}, {"id": "e1", "label": "expert 1", "col": 3, "row": 0}, {"id": "e2", "label": "expert 2", "col": 4, "row": 0}, {"id": "e3", "label": "expert 3", "col": 3, "row": 1}, {"id": "e4", "label": "expert 4", "col": 4, "row": 1}, {"id": "e5", "label": "expert 5", "col": 3, "row": 2}, {"id": "e6", "label": "expert 6", "col": 4, "row": 2}], "edges": [["t", "r"], ["r", "e2", "chosen"], ["r", "e5", "chosen"]], "lit": ["e2", "e5", "r>e2", "r>e5"], "kicker": "Two experts work; all of them take memory"}},
+       "code": {"lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [7, 8]},
+       "callout": {"kicker": "THE CATCH", "text": "Each trick trades something: quantization trades precision, MoE saves math but not memory, and the KV cache saves math by spending memory that grows with every token."}
+      },
+      {
+       "title": "Serving is a memory problem",
+       "tag": "recap",
+       "say": [
+        "Generating text is mostly limited by how fast weights and the KV cache can be read, not by arithmetic. Quantization shrinks what must be read, the KV cache avoids repeated work at a memory cost, and MoE cuts math per token."
+       ],
+       "scene": {"primitive": "bars", "state": {"items": [{"label": "weights 16-bit", "value": 14}, {"label": "weights 4-bit", "value": 3.5}, {"label": "KV cache, 4k tokens", "value": 2}], "lit": ["weights 4-bit", "KV cache, 4k tokens"], "kicker": "What has to sit in GPU memory, GB"}},
+       "code": {"lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [2, 4, 7, 8]}
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

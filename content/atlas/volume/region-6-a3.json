@@ -1,0 +1,50 @@
+{
+ "id": "volume-region-6-a3",
+ "title": "Languages and media",
+ "region": "VI",
+ "version": 1,
+ "sections": [ { "n": 1, "id": "region-6", "title": "Languages and media", "line": "How code turns into running programs, how teams keep big software working, and how pictures, sound and video are stored and drawn.",
+  "lessons": [
+  { "id": "m3", "title": "Computer graphics and rendering", "minutes": 10,
+    "teaches": ["rasterization-and-ray-tracing", "shader"], "playground": [],
+    "steps": [
+    { "title": "Everything is triangles", "tag": "setup",
+      "say": ["A game at 1920 × 1080 colours about 2 million pixels, 60 times a second, so it has about 16.7 milliseconds per frame. The world it draws is a mesh: a list of corner points (vertices) joined into triangles.", "Triangles are used because any three points lie flat in one plane, so a triangle is always easy to fill; a square here is two triangles sharing an edge, and a game character can be tens of thousands."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"v0","label":"vertex 0","col":1,"row":0}, {"id":"v1","label":"vertex 1","col":3,"row":0}, {"id":"v2","label":"vertex 2","col":1,"row":3}, {"id":"v3","label":"vertex 3","col":3,"row":3} ],
+        "edges": [ ["v0","v1"], ["v1","v3"], ["v3","v2"], ["v2","v0"], ["v1","v2","shared edge"] ],
+        "lit": ["v0","v1","v2","v0>v1","v1>v2","v2>v0"], "kicker": "A square as two triangles: four vertices, five edges" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [1] } },
+    { "title": "Rasterization fills pixels", "tag": "step",
+      "say": ["Rasterization projects each triangle onto the flat screen and finds which pixel centres fall inside it. Thousands of triangles overlap, so a depth buffer stores the distance of the nearest surface found so far at each pixel.", "A new pixel is kept only if it is closer than what is already there, which is how a wall in front hides the room behind it."],
+      "scene": { "primitive": "grid", "state": { "rows": ["..........", "....#.....", "...###....", "...####...", "..######..", ".########.", ".........."], "lit": [[1,4],[2,3],[2,4],[2,5],[3,3],[3,4],[3,5],[3,6]], "kicker": "The pixels whose centres fall inside one triangle" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [3, 4] } },
+    { "title": "Shaders run on the GPU", "tag": "step",
+      "say": ["A shader is a small program the graphics card (GPU) runs for every vertex or every pixel. The vertex shader moves each corner to its screen position; the fragment shader works out each pixel's colour from textures and lights.", "The same short program runs millions of times per frame with different inputs, and a GPU has thousands of simple cores built to run it on many pixels at once, where a CPU has a few powerful ones."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"mesh","label":"mesh","col":0,"row":1}, {"id":"vs","label":"vertex shader","col":1,"row":1}, {"id":"rast","label":"rasterizer","col":2,"row":1}, {"id":"fs","label":"fragment shader","col":3,"row":1}, {"id":"depth","label":"depth test","col":3,"row":3}, {"id":"screen","label":"screen","col":4,"row":1}, {"id":"tex","label":"textures, lights","col":3,"row":0} ],
+        "edges": [ ["mesh","vs","vertices"], ["vs","rast","screen corners"], ["rast","fs","pixels"], ["tex","fs"], ["fs","depth"], ["depth","screen","nearest wins"] ],
+        "lit": ["vs","fs","mesh>vs","rast>fs"], "kicker": "The GPU pipeline · lit: the two programmable shaders" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [2, 5] } },
+    { "title": "Ray tracing follows the light", "tag": "step",
+      "say": ["Ray tracing works the other way round: for each pixel it shoots a ray from the camera, finds the nearest thing the ray hits, then sends more rays from there toward the lights and off shiny surfaces.", "Shadows, reflections and light bouncing between surfaces come out naturally, where a rasterizer has to fake each one with tricks."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"cam","label":"camera","col":0,"row":1}, {"id":"px","label":"pixel","col":1,"row":1}, {"id":"ball","label":"red ball","col":3,"row":1}, {"id":"light","label":"lamp","col":4,"row":0}, {"id":"floor","label":"floor","col":3,"row":3}, {"id":"mirror","label":"mirror","col":1,"row":3} ],
+        "edges": [ ["cam","px","ray"], ["px","ball","hits"], ["ball","light","shadow ray"], ["ball","floor","bounce"], ["floor","mirror","bounce"] ],
+        "lit": ["cam","px","ball","light","cam>px","px>ball","ball>light"], "kicker": "One pixel: a ray out, a ray to the light" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [6] } },
+    { "title": "Realism costs time", "tag": "catch",
+      "say": ["Good-looking ray tracing needs many rays per pixel and several bounces each, far too much for 16.7 ms. Animated films can spend hours of computer time on one frame.", "Games mix the two: rasterize most of the picture, trace a few rays for shadows or reflections, and use a denoising filter to clean up the grainy result."],
+      "scene": { "primitive": "bars", "state": { "items": [ {"label":"game frame","value":0.017}, {"label":"film frame","value":3600} ], "lit": ["film frame"], "kicker": "Seconds per frame, roughly: a game versus a film" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [3, 6] },
+      "callout": { "kicker": "THE CATCH", "text": "Rasterization is fast because it ignores how light really travels. Every realistic effect it shows is a trick added on top." } },
+    { "title": "Two ways to draw a world", "tag": "recap",
+      "say": ["Meshes of triangles go through shaders on the GPU; rasterization fills their pixels fast enough for 60 frames a second, and ray tracing follows light for realism at a much higher cost."],
+      "scene": { "primitive": "graph", "state": {
+        "nodes": [ {"id":"mesh","label":"mesh","col":0,"row":1}, {"id":"vs","label":"vertex shader","col":1,"row":1}, {"id":"rast","label":"rasterizer","col":2,"row":1}, {"id":"fs","label":"fragment shader","col":3,"row":1}, {"id":"depth","label":"depth test","col":3,"row":3}, {"id":"screen","label":"screen","col":4,"row":1}, {"id":"tex","label":"textures, lights","col":3,"row":0} ],
+        "edges": [ ["mesh","vs","vertices"], ["vs","rast","screen corners"], ["rast","fs","pixels"], ["tex","fs"], ["fs","depth"], ["depth","screen","nearest wins"] ],
+        "lit": ["mesh","vs","rast","fs","depth","screen"], "kicker": "Mesh in, pixels out" } },
+      "code": { "lines": ["1. model: a list of vertices and the triangles that join them", "2. vertex shader: move each vertex to its place on the screen", "3. rasterize: find the pixels each triangle covers", "4. depth test: keep only the nearest surface at each pixel", "5. fragment shader: work out each pixel's colour from the lights", "6. ray trace instead: per pixel, shoot a ray and find what it hits"], "lit": [1, 2, 3, 4, 5, 6] } }
+    ] }
+  ] } ]
+}
