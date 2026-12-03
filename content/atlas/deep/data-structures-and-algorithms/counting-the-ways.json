@@ -3,6 +3,7 @@
   "lesson": "counting-the-ways",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/climbing-one-or-two-at-a-time", "data-structures-and-algorithms/remember-smaller-answers"],
+  "names": [["the map of city blocks","a grid DP"],["the edges have one way","the base row and column"],["from above or from the left","ways(r−1, c) + ways(r, c−1)"],["the closed block","an obstacle (0)"],["the slanted diagonals","Pascal's triangle"],["choosing which moves go east","C(moves, east)"]],
   "steps": [
     {
       "title": "A bike ride across town",
@@ -32,6 +33,7 @@
         "Any other block is entered from the block above it or the block to its left. Those are the only two last moves.",
         "So its number is the number above plus the number to the left. Fill the map row by row: 2, 3, 3, and then 6 at the far corner."
       ],
+      "ask": {"q":"A block's left neighbour says 1 and the one above says 2. How many routes reach it?","choices":["2","3"],"answer":1,"why":"Every route arrives from above or from the left, so add them: 1 + 2 = 3."},
       "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "2", "3"], ["1", "3", "6"]], "lit": [[1, 2], [2, 1], [2, 2]], "kicker": "6 = 3 from above + 3 from the left" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now the middle block is closed for roadworks. Nobody can ride through it, so it gets a 0.",
         "Do the same additions again. The block to its right is 1 + 0 = 1. The block below it is 0 + 1 = 1. The corner is 1 + 1 = 2."
       ],
+      "ask": {"q":"The middle block is closed for roadworks. What number does it get?","choices":["0","1"],"answer":0,"why":"No route can pass through it, so it contributes nothing to its neighbours."},
       "scene": { "primitive": "grid", "state": { "rows": [["1", "1", "1"], ["1", "0", "1"], ["1", "1", "2"]], "lit": [[1, 1], [2, 2]], "kicker": "A closed block counts 0 · 2 routes left" } }
     },
     {
@@ -106,6 +109,7 @@
         "C(n, k) = n! ÷ (k! × (n − k)!), where n! means n × (n − 1) × … × 1. A map of R rows and C columns needs (R − 1) south moves and (C − 1) east moves.",
         "The counts grow fast. Listing routes by hand stops working long before the table does."
       ],
+      "live": {"vars":[{"name":"r","label":"Moves south","min":1,"max":30,"value":2,"int":true},{"name":"e","label":"Moves east","min":1,"max":30,"value":2,"int":true}],"lines":["routes = C(r + e, r): choose which of the {r + e} moves go south","table cells to fill = ({r} + 1) × ({e} + 1) = {(r + 1) * (e + 1)}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 × 3", "value": 6 }, { "label": "3 × 7", "value": 28 }, { "label": "5 × 5", "value": 70 }, { "label": "8 × 8", "value": 3432 }], "lit": ["8 × 8"], "kicker": "Routes on bigger maps" } },
       "math": { "lines": ["3 × 3: 4 moves, 2 east: C(4, 2) = 24 ÷ (2 × 2) = 6", "3 × 7: 2 south + 6 east = 8 moves: C(8, 2) = (8 × 7) ÷ 2 = 28", "5 × 5: 8 moves, 4 east: C(8, 4) = 40,320 ÷ (24 × 24) = 70", "8 × 8: 14 moves, 7 east: C(14, 7) = 3,432", "the table for 8 × 8 fills only 8 × 8 = 64 blocks"] }
     },

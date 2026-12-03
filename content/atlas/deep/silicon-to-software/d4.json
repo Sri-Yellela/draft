@@ -3,6 +3,7 @@
   "lesson": "d4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/d2", "silicon-to-software/d1", "silicon-to-software/d3"],
+  "names": [["higher or lower?","binary search"],["the left-and-right tree","a binary search tree"],["the tree that leans over","an unbalanced tree"],["the kid pyramid","a min-heap"],["words letter by letter","a trie"]],
   "steps": [
     {
       "title": "Higher or lower?",
@@ -24,6 +25,7 @@
         "Every number below does the same: smaller to the left, bigger to the right. To find 60, start at 50, go right to 70, then left to 60.",
         "A new number slides down the same way and hangs where it falls. Nobody else has to shuffle along."
       ],
+      "ask": {"q":"50 is at the top. Where does 30 hang?","choices":["On the left","On the right"],"answer":0,"why":"Smaller keys go left in a binary search tree, so 30 hangs on 50's left."},
       "scene": { "primitive": "tree", "state": { "nodes": [50, 30, 70, 20, 40, 60, 80], "lit": [0, 2, 5], "kicker": "Finding 60: right, then left" } }
     },
     {
@@ -34,6 +36,7 @@
         "Add 10, then 20, then 30, then 40. Each one is bigger, so each hangs to the right of the last.",
         "The tree has become one long line, and finding 40 means checking every number again. A good tree must stay bushy, not tall."
       ],
+      "ask": {"q":"Add 10, 20, 30, 40 in that order. What shape does the tree take?","choices":["Bushy and short","One long line"],"answer":1,"why":"Each key is bigger than the last, so each hangs right: an unbalanced tree is as slow as a list."},
       "scene": { "primitive": "tree", "state": { "nodes": [10, null, 20, null, null, null, 30, null, null, null, null, null, null, null, 40], "lit": [0, 2, 6, 14], "kicker": "Sorted input: a tree that is really a line" } }
     },
     {
@@ -89,6 +92,7 @@
         "A balanced tree doubles its width at each level, so h levels hold about 2ʰ items. Search costs h steps, so h ≈ log₂ n.",
         "The guessing game is the same sum: 100 numbers need 7 guesses, because 2⁷ = 128 ≥ 100."
       ],
+      "live": {"vars":[{"name":"n","label":"Numbers to guess from","min":2,"max":1000000000,"value":100,"log":true}],"lines":["guesses = ⌈log₂ n⌉","n = {n}: ⌈log₂ {n}⌉ = {ceil(log2(n))} guesses"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "balanced", "value": 20 }, { "label": "chain", "value": 1000000 }], "lit": ["balanced"], "kicker": "Steps to search 1,000,000 keys" } },
       "math": { "lines": ["items in h full levels = 2ʰ − 1", "1 to 100: 2⁶ = 64 < 100 ≤ 128 = 2⁷ → 7 guesses", "n = 1,000,000: 2²⁰ = 1,048,576 ≥ 1,000,000 → about 20 steps", "chain (sorted input, no balancing): up to 1,000,000 steps", "1,000,000 ÷ 20 = 50,000 × slower"] }
     },

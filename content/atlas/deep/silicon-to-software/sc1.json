@@ -3,6 +3,7 @@
   "lesson": "sc1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em3", "silicon-to-software/em4"],
+  "names": [["asking three friends","redundancy with voting"],["the guard with an egg timer","a watchdog timer"],["falling the safe way","a fail-safe state"],["the sticker too small","an overflow (Ariane 5)"],["every rule linked to a check","traceability"]],
   "steps": [
     {
       "title": "When a mistake can hurt someone",
@@ -25,6 +26,7 @@
         "You trust the two who agree, because one watch being wrong is far more likely than two being wrong the same way.",
         "Machines can do the same: keep three copies of an important part, and go with the answer at least two agree on."
       ],
+      "ask": {"q":"Two friends say ten past four and one says nine o'clock. Whom do you trust?","choices":["The one","The two who agree"],"answer":1,"why":"Majority voting: one failure is far likelier than two identical ones."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f1", "label": "friend 1: 4:10", "col": 0, "row": 0 }, { "id": "f2", "label": "friend 2: 4:10", "col": 0, "row": 1 }, { "id": "f3", "label": "friend 3: 9:00", "col": 0, "row": 2 }, { "id": "you", "label": "you pick 4:10", "col": 3, "row": 1 }], "edges": [["f1", "you", "agree"], ["f2", "you", "agree"], ["f3", "you", "ignored"]], "lit": ["f1", "f2", "you", "f1>you", "f2>you"], "kicker": "Two out of three wins" } }
     },
     {
@@ -45,6 +47,7 @@
         "When something goes wrong, a careful machine falls into the least dangerous position it has, like a toy car that stops when its battery dies.",
         "A train's brakes are held off by air pressure. If a pipe bursts, the air escapes and the brakes clamp on by themselves."
       ],
+      "ask": {"q":"A train's air pipe bursts. What do the brakes do?","choices":["Let go","Clamp on by themselves"],"answer":1,"why":"The brakes are held off by air, so losing air fails safe and stops the train."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "ok", "label": "air pipe: full", "col": 0, "row": 0 }, { "id": "off", "label": "brakes held off", "col": 3, "row": 0 }, { "id": "burst", "label": "air pipe: burst", "col": 0, "row": 2 }, { "id": "on", "label": "brakes clamp on", "col": 3, "row": 2 }], "edges": [["ok", "off", "pressure"], ["burst", "on", "no pressure"]], "lit": ["burst", "on"], "kicker": "Losing power means stopping, not speeding" } }
     },
     {
@@ -101,6 +104,7 @@
         "Say each computer fails during an hour with probability p = 0.001. A two-out-of-three voter fails only if at least two fail in that hour.",
         "That happens in three ways with exactly two failing, plus one way with all three. The chance drops from one in a thousand to about three in a million, if the failures are independent."
       ],
+      "live": {"vars":[{"name":"p","label":"One unit fails 1 in…","min":10,"max":1000000,"value":1000,"log":true}],"lines":["one unit fails: 1 in {p}","two or more of three fail ≈ 3 × p²: about 1 in {p^2 / 3}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one computer (per million)", "value": 1000 }, { "label": "2-of-3 voter (per million)", "value": 3 }], "lit": ["2-of-3 voter (per million)"], "kicker": "About 333 times less likely to fail" } },
       "math": { "lines": ["P(one fails) = p = 0.001", "P(exactly two fail) = 3 × p² × (1 − p) = 3 × 0.000001 × 0.999 = 0.000002997", "P(all three fail) = p³ = 0.000000001", "P(voter fails) = 0.000002997 + 0.000000001 = 0.000002998", "≈ 3 in a million, versus 1,000 in a million for one computer", "0.001 ÷ 0.000002998 ≈ 333 × safer"] }
     },

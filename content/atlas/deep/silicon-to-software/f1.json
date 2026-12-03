@@ -3,6 +3,7 @@
   "lesson": "f1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s4", "silicon-to-software/wav1", "silicon-to-software/s5"],
+  "names": [["sand","silicon dioxide"],["the stencil","a photomask"],["the shrinking projector","a lithography scanner"],["the light-sensitive film","photoresist"],["the round plate","a wafer"],["a thinner pen","a shorter wavelength (EUV)"]],
   "steps": [
     {
       "title": "Switches made from sand",
@@ -23,6 +24,7 @@
         "Have you ever used a stencil? You cut a shape out of card, lay it down and paint over it.",
         "When you lift the card, paint stays only where the holes were. Chip makers do the same thing, but their stencil is made with light."
       ],
+      "ask": {"q":"You paint over a stencil and lift it. Where does the paint stay?","choices":["Everywhere","Only where the holes were"],"answer":1,"why":"The mask lets light through only its openings, so only those parts of the film change."},
       "scene": { "primitive": "grid", "state": { "rows": [["card", "hole", "card", "hole", "card"], ["", "paint", "", "paint", ""]], "lit": [[0, 1], [0, 3], [1, 1], [1, 3]], "kicker": "Paint lands only through the holes" } }
     },
     {
@@ -54,6 +56,7 @@
         "You cannot draw a hair-thin line with a fat crayon. Light is the same: its wave size sets how small a line it can draw.",
         "So smaller switches need light with a smaller wave. Making that light, and the machine that aims it, is so hard that only one company can do it."
       ],
+      "ask": {"q":"To print smaller switches, the light needs…","choices":["A smaller wave","A brighter bulb"],"answer":0,"why":"The wavelength sets the finest line light can print, so smaller features need shorter-wavelength light."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "fat crayon", "value": 10 }, { "label": "thin pen", "value": 1 }], "lit": ["thin pen"], "kicker": "Thinner tool, finer line" } }
     },
     {
@@ -108,6 +111,7 @@
         "Intel's 4004 of 1971, the first commercial microprocessor, had about 2,300 transistors. Doubling every two years for 50 years means 25 doublings.",
         "That predicts about 77 billion transistors around 2021. Apple's M1 Max of that year has 57 billion, the same scale: the law held for half a century."
       ],
+      "live": {"vars":[{"name":"y","label":"Years of doubling","min":2,"max":60,"value":50,"int":true}],"lines":["doublings = {y} ÷ 2 = {y / 2}","2^{y / 2} = {2^(y / 2)}","2,300 × {2^(y / 2)} = {2300 * 2^(y / 2)} transistors"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1971: 4004", "value": 2300 }, { "label": "2021: predicted", "value": 77175193600 }, { "label": "2021: M1 Max", "value": 57000000000 }], "lit": ["2021: predicted", "2021: M1 Max"], "kicker": "2,300 × 2²⁵ ≈ 77 billion" } },
       "math": { "lines": ["doublings = 50 years ÷ 2 years = 25", "2²⁵ = 33,554,432", "2,300 × 33,554,432 = 77,175,193,600 ≈ 77 billion", "real 2021 chip (M1 Max): 57 billion ≈ 0.74 × the prediction"] }
     },

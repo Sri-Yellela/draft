@@ -3,6 +3,7 @@
   "lesson": "a1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s3", "silicon-to-software/s5", "silicon-to-software/f1"],
+  "names": [["the drummer","the clock"],["friends in a sandwich line","the pipeline"],["your desk","the cache"],["the library","main memory (DRAM)"],["guessing at the fork","branch prediction"],["another kitchen","another core"]],
   "steps": [
     {
       "title": "A drummer sets the beat",
@@ -24,6 +25,7 @@
         "Now five friends stand in a line, each doing one step. Every beat, each passes a sandwich along and starts the next one.",
         "Once the line is full, a finished sandwich comes out on every beat. Nobody works faster, yet the line makes five times as many."
       ],
+      "ask": {"q":"Five friends each do one sandwich step. Once the line is full, how often does a sandwich come out?","choices":["Every beat","Every five beats"],"answer":0,"why":"Each beat every friend finishes a step, so a finished sandwich leaves the line every beat."},
       "scene": { "primitive": "grid", "state": { "rows": [["beat", "bread", "butter", "fill", "close", "wrap"], ["1", "S1", "", "", "", ""], ["2", "S2", "S1", "", "", ""], ["3", "S3", "S2", "S1", "", ""], ["4", "S4", "S3", "S2", "S1", ""], ["5", "S5", "S4", "S3", "S2", "S1"]], "lit": [[5, 5]], "kicker": "Full line: one sandwich per beat" } }
     },
     {
@@ -46,6 +48,7 @@
         "Waiting would leave the sandwich line standing still. So the chip guesses the way it went last time and keeps walking.",
         "If the guess was right, no time was lost. If it was wrong, it throws away the half-made sandwiches and goes back."
       ],
+      "ask": {"q":"The answer at the fork is not ready yet. What does the chip do?","choices":["Stops and waits","Guesses the way it went last time and keeps going"],"answer":1,"why":"Branch prediction keeps the pipeline full; a wrong guess is thrown away and redone."},
       "scene": { "primitive": "tree", "state": { "nodes": ["fork: not ready", "guess: last time's way", "other way"], "lit": [1], "kicker": "Keep moving on a guess" } }
     },
     {
@@ -110,6 +113,7 @@
         "With k stages and n instructions, no pipeline takes n × k ticks. A pipeline takes k ticks to fill, then one per instruction: k + n − 1.",
         "For 1,000 instructions through 5 stages, that is almost exactly a 5-times speed-up. At 4 GHz each tick is 0.25 ns."
       ],
+      "live": {"vars":[{"name":"n","label":"Instructions","min":1,"max":10000,"value":1000,"log":true},{"name":"k","label":"Pipeline stages","min":1,"max":30,"value":5,"int":true}],"lines":["no pipeline: n × k = {n} × {k} = {n * k} ticks","pipeline: k + n − 1 = {k} + {n} − 1 = {k + n - 1} ticks","speed-up = {n * k} ÷ {k + n - 1} = {n * k / (k + n - 1)}×"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no pipeline (ticks)", "value": 5000 }, { "label": "pipeline (ticks)", "value": 1004 }], "lit": ["pipeline (ticks)"], "kicker": "5,000 vs 1,004 ticks" } },
       "math": { "lines": ["tick at 4 GHz = 1 ÷ 4,000,000,000 s = 0.25 ns", "no pipeline: n × k = 1,000 × 5 = 5,000 ticks", "pipeline: k + n − 1 = 5 + 1,000 − 1 = 1,004 ticks", "speed-up = 5,000 ÷ 1,004 ≈ 4.98 ×", "time: 1,004 × 0.25 ns = 251 ns"] }
     },
@@ -121,6 +125,7 @@
         "Average memory access time = hit time + miss rate × miss penalty. Take an L1 hit of 1 ns, DRAM at 100 ns, and 5 % of loads missing.",
         "Even 5 % misses make the average six times the hit time. One DRAM trip at 4 GHz is 400 ticks of waiting."
       ],
+      "live": {"vars":[{"name":"m","label":"Miss rate (%)","min":0,"max":50,"value":5,"int":true},{"name":"p","label":"Miss penalty (ns)","min":10,"max":300,"value":100,"int":true}],"lines":["AMAT = hit time + miss rate × miss penalty","AMAT = 1 ns + {m / 100} × {p} ns = {1 + m / 100 * p} ns"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "all hits (ns)", "value": 1 }, { "label": "5 % miss (ns)", "value": 6 }, { "label": "all miss (ns)", "value": 101 }], "lit": ["5 % miss (ns)"], "kicker": "1 + 0.05 × 100 = 6 ns" } },
       "math": { "lines": ["AMAT = hit time + miss rate × miss penalty", "AMAT = 1 ns + 0.05 × 100 ns = 1 + 5 = 6 ns", "6 ÷ 1 = 6 × the hit time", "one DRAM trip = 100 ns ÷ 0.25 ns = 400 ticks"] }
     },

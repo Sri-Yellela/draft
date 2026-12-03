@@ -3,6 +3,7 @@
   "lesson": "z3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s9", "silicon-to-software/h2", "silicon-to-software/z2"],
+  "names": [["the coloured dots","pixels"],["the sprinkled speckle","noise"],["the student who cleans","a denoising network"],["fuzz becoming a picture","diffusion sampling"],["telling it 'a red fox'","text conditioning (guidance)"],["the smaller grid","latent space"]],
   "steps": [
     {
       "title": "A picture is a lot of numbers",
@@ -22,6 +23,7 @@
         "Take a photo of a fox and sprinkle a little random speckle over it. You can still see the fox.",
         "Sprinkle more, and more again. In the end the photo is pure fuzz, like an old television with no signal."
       ],
+      "ask": {"q":"You keep adding speckle. What is left in the end?","choices":["The fox","Pure fuzz"],"answer":1,"why":"Enough noise destroys the picture; a diffusion model learns to run that backwards."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "clean", "value": 0 }, { "label": "a little", "value": 20 }, { "label": "half", "value": 50 }, { "label": "a lot", "value": 80 }, { "label": "all fuzz", "value": 100 }], "lit": ["half"], "kicker": "How much speckle is on the photo (percent)" } }
     },
     {
@@ -42,6 +44,7 @@
         "Here is the magic part. Start with fuzz that never was a photo at all, and let the learner clean it step by step.",
         "Tell it \"a red fox in snow\" while it cleans. Each wipe leans toward a fox, and a brand-new fox picture appears."
       ],
+      "ask": {"q":"Start from fuzz that was never a photo. Can cleaning it make a picture?","choices":["Yes","No"],"answer":0,"why":"A trained denoiser turns pure noise into a new image step by step, steered by the prompt."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "step 0", "value": 100 }, { "label": "step 10", "value": 70 }, { "label": "step 20", "value": 45 }, { "label": "step 30", "value": 25 }, { "label": "step 40", "value": 10 }, { "label": "step 50", "value": 0 }], "lit": ["step 50"], "kicker": "Fuzz left at each cleaning step (percent)" } }
     },
     {
@@ -85,6 +88,7 @@
         "A 512 × 512 colour image holds about 786,000 numbers, while Stable Diffusion's latent holds about 16,000, roughly 48 times fewer. Over 50 steps that saving is the difference between practical and painfully slow.",
         "Sound and video multiply the work: a CD-quality second of audio is 44,100 samples, and a 5-second clip at 24 frames a second is 120 whole pictures."
       ],
+      "live": {"vars":[{"name":"s","label":"Image side (pixels)","min":64,"max":2048,"value":512,"int":true},{"name":"f","label":"Squeeze factor","min":2,"max":16,"value":8,"int":true}],"lines":["pixels: {s} × {s} × 3 = {s * s * 3} numbers","latent: {s / f} × {s / f} × 4 = {(s / f)^2 * 4} numbers","ratio: {s * s * 3 / ((s / f)^2 * 4)}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels, thousands", "value": 786 }, { "label": "latent, thousands", "value": 16 }], "lit": ["latent, thousands"], "kicker": "Numbers to denoise per image" } },
       "math": { "lines": ["pixels: 512 × 512 × 3 = 262,144 × 3 = 786,432 numbers", "latent: 64 × 64 × 4 = 4,096 × 4 = 16,384 numbers", "ratio: 786,432 ÷ 16,384 = 48", "50 steps in pixels: 50 × 786,432 = 39,321,600", "50 steps in latent: 50 × 16,384 = 819,200", "video: 5 s × 24 frames/s = 120 frames × 786,432 = 94,371,840 numbers", "audio: 10 s × 44,100 samples/s = 441,000 numbers"] },
       "callout": { "kicker": "THE CATCH", "text": "Dozens of passes per image make diffusion slow; working in a compressed latent space makes it practical but can blur fine detail, such as lettering or fingers." }
@@ -97,6 +101,7 @@
         "Classifier-free guidance mixes the two guesses with a guidance scale w: start from the no-prompt guess and step w times the difference the prompt makes. A scale around 7.5 is a common default for Stable Diffusion.",
         "Take one number of the noise guess. Without the prompt the network says 0.20, with it 0.30, so the prompt's push is 0.10, and guidance stretches that push 7.5 times."
       ],
+      "live": {"vars":[{"name":"w","label":"Guidance w","min":0,"max":20,"value":7.5}],"lines":["guided = uncond + w × (cond − uncond)","= 0.20 + {w} × 0.10 = {0.20 + w * 0.10}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no prompt", "value": 0.2 }, { "label": "with prompt", "value": 0.3 }, { "label": "guided, w = 7.5", "value": 0.95 }], "lit": ["guided, w = 7.5"], "kicker": "One number of the noise guess" } },
       "math": { "lines": ["guided = uncond + w × (cond − uncond)", "uncond = 0.20, cond = 0.30, w = 7.5", "cond − uncond = 0.30 − 0.20 = 0.10", "w × 0.10 = 7.5 × 0.10 = 0.75", "guided = 0.20 + 0.75 = 0.95", "w = 1 gives 0.20 + 0.10 = 0.30: just the prompted guess"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "roots-children-and-leaves",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/the-dummy-head", "data-structures-and-algorithms/sets-keys-with-no-values"],
+  "names": [["the top person","the root"],["the people looked after","children"],["the person above you","the parent"],["the ends of the branches","leaves"],["a small chart inside the big one","a subtree"],["how far down","depth"]],
   "steps": [
     {
       "title": "A family tree, drawn upside down",
@@ -22,6 +23,7 @@
         "Each person points down to the people they look after. The boss here looks after two people: CTO and CFO.",
         "Every person except the top one has exactly one person above them. Nobody has two bosses, and nobody loops back up."
       ],
+      "ask": {"q":"How many people above them does everyone except the top one have?","choices":["Exactly one","Any number"],"answer":0,"why":"In a tree every node except the root has exactly one parent."},
       "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [0, 1, 2], "kicker": "The top points down to two" } }
     },
     {
@@ -32,6 +34,7 @@
         "Some people look after nobody. They sit at the very ends of the branches: Lead, Dev and Acct.",
         "Like the leaves at the tips of a real tree, nothing grows below them."
       ],
+      "ask": {"q":"Lead, Dev and Acct look after nobody. What are they?","choices":["Roots","Leaves"],"answer":1,"why":"A node with no children is a leaf."},
       "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [3, 4, 6], "kicker": "Nothing below these three" } }
     },
     {
@@ -83,6 +86,7 @@
         "Every node except the root has exactly one line up to its parent. So a tree with n nodes always has n − 1 edges.",
         "In a binary tree, each level can hold at most twice as many nodes as the level above."
       ],
+      "live": {"vars":[{"name":"n","label":"Nodes (n)","min":1,"max":1000000,"value":6,"log":true},{"name":"d","label":"Depth (d)","min":0,"max":40,"value":3,"int":true}],"lines":["edges = n − 1 = {n - 1}","level {d} holds at most 2^{d} = {2^d} nodes"]},
       "scene": { "primitive": "tree", "state": { "nodes": ["CEO", "CTO", "CFO", "Lead", "Dev", null, "Acct"], "lit": [0, 1, 2, 3, 4, 6], "kicker": "6 nodes, 5 edges" } },
       "math": { "lines": ["edges = n − 1 (one up-line per non-root node)", "our chart: 6 nodes → 6 − 1 = 5 edges", "level d holds at most 2ᵈ nodes: 1, 2, 4, 8, …", "levels 0 to 2 hold at most 1 + 2 + 4 = 7 = 2³ − 1", "our chart uses 6 of those 7 places"] }
     },

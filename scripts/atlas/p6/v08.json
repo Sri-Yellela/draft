@@ -1,0 +1,53 @@
+{
+  "silicon-to-software/opt1": {
+    "names": [["the glass thread", "an optical fibre"], ["very clear glass", "low loss (about 0.2 dB per km)"], ["many colours in one thread", "WDM"], ["the booster boxes", "erbium amplifiers"], ["more than on and off", "coherent modulation"]],
+    "steps": {
+      "2": { "ask": { "q": "A red and a green torch shine down one thread. Do the colours mix?", "choices": ["Yes", "No"], "answer": 1, "why": "Different wavelengths pass through each other; a prism-like filter sorts them at the far end." } },
+      "3": { "ask": { "q": "A booster box makes every colour bright again. Does it read the messages first?", "choices": ["Yes", "No, it boosts the light as it is"], "answer": 1, "why": "An erbium amplifier boosts every wavelength at once, in the light itself, without turning it into electricity." } },
+      "8": { "live": { "vars": [{ "name": "L", "label": "Distance (km)", "min": 1, "max": 300, "value": 100, "int": true }], "lines": ["loss = 0.2 × {L} = {0.2 * L} dB", "light left = {100 * 10^(-0.02 * L)} %"] } },
+      "9": { "live": { "vars": [{ "name": "M", "label": "Symbol choices (M)", "min": 2, "max": 256, "value": 16, "log": true }, { "name": "g", "label": "Gigasymbols a second", "min": 1, "max": 128, "value": 64, "int": true }], "lines": ["bits per symbol = log₂ {M} × 2 polarisations = {2 * log2(M)}", "{g} × 10⁹ × {2 * log2(M)} = {g * 2 * log2(M)} Gbit/s per colour"] } }
+    }
+  },
+  "silicon-to-software/b1": {
+    "names": [["the class register", "a table"], ["each child's number", "a primary key"], ["the number on the shop list", "a foreign key"], ["matching the lists up", "a join"], ["putting lines in piles", "GROUP BY"], ["ask for what, not how", "declarative SQL"]],
+    "steps": {
+      "1": { "ask": { "q": "Ana moves town. The shop list only writes her number. How many lines do you fix?", "choices": ["One, in the register", "Every shop line she appears on"], "answer": 0, "why": "Each fact is stored once and pointed at by its key, so one change updates everything." } },
+      "3": { "ask": { "q": "Which is easier: telling a helper every move, or saying what answer you want?", "choices": ["Every move", "The answer you want"], "answer": 1, "why": "SQL is declarative: you state the result and the query planner picks the fastest route." } },
+      "8": { "live": { "vars": [{ "name": "o", "label": "Orders", "min": 1000, "max": 100000000, "value": 1000000, "log": true }, { "name": "c", "label": "Customers", "min": 100, "max": 100000000, "value": 100000, "log": true }], "lines": ["every pair: {o} × {c} = {o * c} comparisons", "index: log₂ {c} ≈ {ceil(log2(c))} steps → {o} × {ceil(log2(c))} = {o * ceil(log2(c))} steps"] } }
+    }
+  },
+  "silicon-to-software/k1": {
+    "names": [["the one-key box", "symmetric encryption (AES)"], ["open padlocks for anyone", "a public key"], ["the only key that opens them", "the private key"], ["the smoothie", "a cryptographic hash"], ["your special seal", "a digital signature"]],
+    "steps": {
+      "2": { "ask": { "q": "Anyone can snap your friend's open padlock shut. Who can open it?", "choices": ["Anyone", "Only your friend, who kept the key"], "answer": 1, "why": "Public-key encryption: anyone locks with the public key; only the private key unlocks." } },
+      "3": { "ask": { "q": "Change one strawberry. What happens to the smoothie?", "choices": ["It tastes the same", "It tastes different"], "answer": 1, "why": "A tiny change to the input gives a completely different hash, and the hash cannot be undone." } },
+      "9": { "live": { "vars": [{ "name": "b", "label": "Key bits", "min": 32, "max": 256, "value": 128, "int": true }, { "name": "g", "label": "Guesses a second", "min": 1000000, "max": 1000000000000000, "value": 1000000000000, "log": true }], "lines": ["keys = 2^{b} = {2^b}", "at {g} guesses a second: {2^b / g} s ≈ {2^b / g / 31536000} years"] } }
+    }
+  },
+  "silicon-to-software/sec1": {
+    "names": [["the envelope", "the packet header"], ["the guard with a list", "a firewall"], ["the guard's notebook", "a stateful firewall"], ["one address for the house", "NAT"], ["the locked tunnel", "a VPN"]],
+    "steps": {
+      "1": { "ask": { "q": "The guard reads the list from the top. When does it stop?", "choices": ["At the first rule that fits", "After reading every rule"], "answer": 0, "why": "Firewall rules are first-match, so their order matters." } },
+      "3": { "ask": { "q": "The laptop's letter leaves the house. Whose address is on it outside?", "choices": ["The laptop's room number", "The house's one street address"], "answer": 1, "why": "NAT swaps the private address for the router's public one and remembers the swap for the reply." } },
+      "9": { "live": { "vars": [{ "name": "p", "label": "Prefix length (/p)", "min": 8, "max": 30, "value": 16, "int": true }], "lines": ["free bits = 32 − {p} = {32 - p}", "2^{32 - p} = {2^(32 - p)} addresses"] } },
+      "11": { "live": { "vars": [{ "name": "d", "label": "Devices", "min": 100, "max": 10000000, "value": 100000, "log": true }, { "name": "r", "label": "Each sends (Mbit/s)", "min": 1, "max": 100, "value": 10, "int": true }], "lines": ["flood = {d} × {r} Mbit/s = {d * r} Mbit/s", "= {d * r / 1000} Gbit/s = {d * r / 1000000} Tbit/s"] } }
+    }
+  },
+  "silicon-to-software/sec2": {
+    "names": [["the hitchhiker", "a virus"], ["the one that walks by itself", "a worm"], ["the fake teacher's note", "phishing"], ["the burglar's steps", "the attack stages (ATT&CK)"], ["the locked box of photos", "ransomware"], ["thousands of taken-over gadgets", "a botnet"]],
+    "steps": {
+      "1": { "ask": { "q": "Which one spreads without anyone opening a file?", "choices": ["The hitchhiker", "The one that walks by itself"], "answer": 1, "why": "A virus needs someone to run its host file; a worm copies itself across the network on its own." } },
+      "2": { "ask": { "q": "Most break-ins start by tricking…", "choices": ["A machine", "A person"], "answer": 1, "why": "Phishing aims at people: one convincing note gets a code no lock would give up." } },
+      "10": { "live": { "vars": [{ "name": "p", "label": "Chance one person clicks (%)", "min": 0, "max": 20, "value": 3 }, { "name": "N", "label": "People who get it", "min": 1, "max": 10000, "value": 100, "log": true }], "lines": ["P(nobody clicks) = (1 − p)ᴺ", "= (1 − {p / 100})^{N} = {100 * (1 - p / 100)^N} %", "P(someone clicks) = {100 - 100 * (1 - p / 100)^N} %"] } },
+      "11": { "live": { "vars": [{ "name": "k", "label": "Layers", "min": 1, "max": 8, "value": 4, "int": true }, { "name": "s", "label": "Each layer stops (%)", "min": 1, "max": 99, "value": 90, "int": true }], "lines": ["P(through one) = 1 − {s / 100} = {1 - s / 100}", "P(through {k}) = {1 - s / 100}^{k} = 1 in {1 / (1 - s / 100)^k}"] } }
+    }
+  },
+  "silicon-to-software/k2": {
+    "names": [["the teacher who obeys notes", "SQL injection"], ["the box marked name", "a parameterised query"], ["the notice-board trick", "cross-site scripting"], ["too many eggs", "a buffer overflow"], ["the smoothie of your word", "a salted, slow password hash"], ["the second, picky key", "a second factor (a passkey)"]],
+    "steps": {
+      "2": { "ask": { "q": "Fifteen eggs are squeezed into a 12-hole box. Where do the last 3 go?", "choices": ["Nowhere", "Into whatever sits next to the box"], "answer": 1, "why": "Copying past a buffer's end overwrites the memory beside it, such as a return address." } },
+      "3": { "ask": { "q": "Why keep a smoothie of the secret word instead of the word?", "choices": ["A thief cannot turn it back into the word", "It is shorter"], "answer": 0, "why": "A hash is one-way: the site checks a login by hashing again, without storing the password." } },
+      "9": { "live": { "vars": [{ "name": "L", "label": "Letters (a–z)", "min": 4, "max": 16, "value": 8, "int": true }, { "name": "g", "label": "Guesses a second", "min": 1000, "max": 10000000000, "value": 10000000000, "log": true }], "lines": ["passwords = 26^{L} = {26^L}", "at {g} guesses a second: {26^L / g} s ≈ {26^L / g / 86400} days"] } }
+    }
+  }
+}

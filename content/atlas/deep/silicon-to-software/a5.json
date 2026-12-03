@@ -3,6 +3,7 @@
   "lesson": "a5",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a4", "silicon-to-software/a1", "silicon-to-software/s5"],
+  "names": [["the copper city map","the motherboard (a PCB)"],["runners side by side","a parallel bus"],["single file","a serial lane (PCIe)"],["the tap","a voltage regulator"],["the tiny program kept with power off","firmware (BIOS, UEFI)"],["the relay race","the boot sequence"]],
   "steps": [
     {
       "title": "A city map made of copper",
@@ -22,6 +23,7 @@
         "Imagine thirty-two runners in a row, each carrying one letter of a message. Walking slowly, they stay neatly side by side.",
         "Sprint, and they fall out of line, because no two tracks are exactly the same length. So fast roads send letters one after another down a single lane, very quickly."
       ],
+      "ask": {"q":"Thirty-two runners sprint side by side, each with one letter. What goes wrong?","choices":["They fall out of line","Nothing"],"answer":0,"why":"No two tracks are exactly the same length, so at speed the bits arrive at different times; fast buses went serial."},
       "scene": { "primitive": "array", "state": { "items": ["1", "0", "1", "1", "0", "0", "1", "0"], "lit": [0], "kicker": "Single file: one bit after another" } }
     },
     {
@@ -42,6 +44,7 @@
         "When you press the power button, the main chip wakes up knowing nothing at all. It only knows one place to look first.",
         "That place holds a tiny program on a chip that keeps it with the power off. It checks the machine, then finds the next runner, who finds the next, until your desktop appears."
       ],
+      "ask": {"q":"You press the power button. Where does the main chip look first?","choices":["At one fixed place: a tiny program kept with the power off","Everywhere at once"],"answer":0,"why":"The CPU starts at a fixed address that points at firmware in flash, which hands on to the next stage."},
       "scene": { "primitive": "queue", "state": { "items": ["button", "first note", "check", "next runner", "big program", "desktop"], "lit": [1], "kicker": "Each runner hands on the baton" } }
     },
     {
@@ -97,6 +100,7 @@
         "A PCIe 4.0 lane signals 16 billion times a second and spends 2 of every 130 bits on bookkeeping. SATA III signals 6 billion times a second but uses 10 bits to send every 8.",
         "That gives about 2 GB/s per PCIe 4.0 lane each way, so an NVMe SSD on 4 lanes gets about 8 GB/s, while SATA tops out near 0.6 GB/s."
       ],
+      "live": {"vars":[{"name":"L","label":"PCIe 4.0 lanes","min":1,"max":16,"value":4,"int":true}],"lines":["one lane ≈ 1.97 GB/s","×{L} lanes: 1.97 × {L} ≈ {1.97 * L} GB/s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "SATA III", "value": 0.6 }, { "label": "PCIe 4.0 x1", "value": 1.97 }, { "label": "PCIe 4.0 x4", "value": 7.88 }, { "label": "PCIe 4.0 x16", "value": 31.5 }], "lit": ["PCIe 4.0 x4"], "kicker": "GB/s one way" } },
       "math": { "lines": ["PCIe 4.0 lane: 16 Gbit/s × 128 ÷ 130 ≈ 15.75 Gbit/s", "15.75 ÷ 8 bits per byte ≈ 1.97 GB/s per lane", "×4 lanes (NVMe): 1.97 × 4 ≈ 7.88 GB/s", "×16 lanes (graphics): 1.97 × 16 ≈ 31.5 GB/s", "SATA III: 6 Gbit/s × 8 ÷ 10 = 4.8 Gbit/s ÷ 8 = 0.6 GB/s"] }
     },
@@ -108,6 +112,7 @@
         "Power is volts times amps, P = V × I. Feed a 110-watt CPU at 1.1 volts and it needs 100 amps; at 12 volts the same power is only about 9 amps, which is why the conversion happens right beside the socket.",
         "The wide DDR bus moves 8 bytes per transfer. DDR4-3200 does 3,200 million transfers a second."
       ],
+      "live": {"vars":[{"name":"P","label":"Power (W)","min":10,"max":300,"value":110,"int":true},{"name":"V","label":"Voltage (V)","min":0.6,"max":12,"value":1.1}],"lines":["I = P ÷ V","I = {P} ÷ {V} = {P / V} A"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "amps at 12 V", "value": 9.2 }, { "label": "amps at 1.1 V", "value": 100 }], "lit": ["amps at 1.1 V"], "kicker": "Same 110 W, two voltages" } },
       "math": { "lines": ["I = P ÷ V", "at 1.1 V: 110 W ÷ 1.1 V = 100 A", "at 12 V: 110 W ÷ 12 V ≈ 9.2 A", "DDR4-3200: 3,200,000,000 transfers/s × 8 bytes = 25,600,000,000 B/s", "= 25.6 GB/s per channel; two channels = 51.2 GB/s"] }
     },

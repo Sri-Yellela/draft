@@ -3,6 +3,7 @@
   "lesson": "d0",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1", "silicon-to-software/cd2"],
+  "names": [["every handshake","the edges of a complete graph"],["the row of dominoes","proof by induction"],["asking the person in front","recursion"],["does the order matter?","permutations or combinations"],["dots, lines and loops","nodes, edges and cycles"],["a family tree","a tree: connected, no cycles"]],
   "steps": [
     {
       "title": "Five people, every handshake",
@@ -22,6 +23,7 @@
         "Stand dominoes in a long row. You want to be sure every single one will fall.",
         "You only need two facts. The first one falls. And whenever one falls, it knocks over the next. Then all of them fall, however long the row is."
       ],
+      "ask": {"q":"To be sure every domino falls, which two facts do you need?","choices":["The first falls, and each one knocks over the next","They are all the same colour"],"answer":0,"why":"That is induction: a base case, and a step from each case to the next."},
       "scene": { "primitive": "array", "state": { "items": ["falls", "falls", "falls", "falls", "…"], "lit": [0], "kicker": "First one falls · each one knocks the next" } }
     },
     {
@@ -42,6 +44,7 @@
         "Put 3 of your 5 books on a shelf. There are 5 choices for the first spot, then 4, then 3. Swapping two books gives a new shelf.",
         "Now just pick 3 books to pack in a bag. Order does not matter in a bag, so many shelves turn out to be the same bag."
       ],
+      "ask": {"q":"You put 3 of your 5 books on a shelf. Swapping two of them gives…","choices":["The same shelf","A new shelf"],"answer":1,"why":"Order matters on a shelf, so all 5 × 4 × 3 = 60 arrangements are different."},
       "scene": { "primitive": "array", "state": { "items": ["5 choices", "4 choices", "3 choices"], "lit": [0, 1, 2], "kicker": "Shelf spots: 5, then 4, then 3" } }
     },
     {
@@ -117,6 +120,7 @@
         "With n nodes, a graph has at most C(n, 2) edges, one per pair, but a tree has exactly n − 1. For 1,000 nodes that is 499,500 possible edges against 999.",
         "An induction proof whose step fails for even one n proves nothing, and a missing base case leaves nothing for the dominoes to start from. A recursion with no reachable base case is the same mistake in code: it calls itself until the program runs out of stack memory and crashes."
       ],
+      "live": {"vars":[{"name":"n","label":"People (dots)","min":2,"max":10000,"value":5,"log":true}],"lines":["most edges = n(n − 1) ÷ 2 = {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}","a tree on {n} dots has {n} − 1 = {n - 1} edges"]},
       "scene": { "primitive": "stack", "state": { "items": ["sum(1)", "sum(0)", "sum(−1)", "sum(−2)", "…"], "lit": [4], "kicker": "No base case: the calls never stop" } },
       "math": { "lines": ["most edges = C(n, 2) = n(n − 1) ÷ 2", "n = 5: 5 × 4 ÷ 2 = 10 (every handshake)   tree: 5 − 1 = 4", "n = 1,000: 1,000 × 999 ÷ 2 = 499,500   tree: 1,000 − 1 = 999", "sum(n) with no base case: sum(1) → sum(0) → sum(−1) → … never stops"] },
       "callout": { "kicker": "THE CATCH", "text": "Check the base case, and check that the step really works for every n, including the smallest ones." }

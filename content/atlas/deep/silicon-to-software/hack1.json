@@ -3,6 +3,7 @@
   "lesson": "hack1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sec1", "silicon-to-software/sec2", "silicon-to-software/k2"],
+  "names": [["the friend asked to break in","a penetration tester"],["the yes with edges","authorisation and scope"],["looking first","reconnaissance"],["knocking on every door","a port scan (nmap)"],["the spare key in the hallway","privilege escalation"],["the list of weak locks","the report"]],
   "steps": [
     {
       "title": "Checking the locks with a yes",
@@ -23,6 +24,7 @@
         "The yes says exactly what is allowed. Front door and back window, yes. The house next door, no. Tonight only, not next week.",
         "If the friend tries the neighbour's house, the yes does not cover it. Then they really are a burglar, even with good intentions."
       ],
+      "ask": {"q":"The yes covers the front door and the back window. May the tester try the house next door?","choices":["Yes, if it is easy","No"],"answer":1,"why":"Testing outside the written scope is breaking in, whatever the reason."},
       "scene": { "primitive": "grid", "state": { "rows": [["what", "allowed?"], ["front", "yes"], ["window", "yes"], ["next", "no"], ["week 2", "no"]], "lit": [[3, 1], [4, 1]], "kicker": "Inside the lines, and outside them" } }
     },
     {
@@ -43,6 +45,7 @@
         "Getting through the front door only gets you into the hallway. The safe is behind another locked door.",
         "Sometimes a spare key is left lying in the hallway. Using it to reach the safe is climbing from a little power to a lot."
       ],
+      "ask": {"q":"Getting through the front door gets you…","choices":["The safe","Only the hallway"],"answer":1,"why":"First access is usually an ordinary account; reaching admin needs privilege escalation."},
       "scene": { "primitive": "stack", "state": { "items": ["outside", "hallway", "safe room"], "lit": [2], "kicker": "Each floor needs more power" } }
     },
     {
@@ -118,6 +121,7 @@
         "A defender must close every door; an attacker needs one. Say each of 50 servers has just a 2% chance of an unpatched hole.",
         "The chance that all 50 are safe is 0.98 multiplied by itself 50 times, about 36%. So the chance at least one is open is about 64%."
       ],
+      "live": {"vars":[{"name":"p","label":"Chance one server has a hole (%)","min":0,"max":20,"value":2},{"name":"n","label":"Servers","min":1,"max":1000,"value":50,"log":true}],"lines":["P(all {n} safe) = (1 − {p / 100})^{n} = {100 * (1 - p / 100)^n} %","P(at least one hole) = {100 - 100 * (1 - p / 100)^n} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "all 50 safe %", "value": 36.4 }, { "label": "≥1 hole %", "value": 63.6 }], "lit": ["≥1 hole %"], "kicker": "50 servers, 2% risk each" } },
       "math": { "lines": ["P(one server safe) = 1 − 0.02 = 0.98", "P(all 50 safe) = 0.98⁵⁰ ≈ 0.364", "P(at least one hole) = 1 − 0.364 = 0.636 ≈ 64%", "halve the risk to 1%: 0.99⁵⁰ ≈ 0.605 → 1 − 0.605 ≈ 40%"] }
     },

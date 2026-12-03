@@ -3,6 +3,7 @@
   "lesson": "an-elevator-bank",
   "depth": "layered",
   "builds_on": ["object-oriented-design/state-machines-in-objects", "object-oriented-design/strategy", "object-oriented-design/a-cache-with-eviction"],
+  "names": [["keep going one way","the SCAN (elevator) algorithm"],["the nearest button","nearest-first (starves far floors)"],["the desk picking a lift","the dispatcher"],["each lift's own stops","an encapsulated stop set"],["the score for each lift","a dispatch cost"]],
   "steps": [
     {
       "title": "Three lifts, twelve floors",
@@ -32,6 +33,7 @@
         "Going to the nearest button sounds clever. But if people near the middle keep pressing, the lift keeps bouncing around the middle floors.",
         "The person on the top floor could then wait forever. Sweeping all the way one way, then back, means everyone is reached in time."
       ],
+      "ask": {"q":"The lift always goes to the nearest button. What can happen to someone on the top floor?","choices":["Nothing","They wait forever"],"answer":1,"why":"Nearest-first can starve far requests; sweeping one direction bounds the wait."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "floor 5 wait", "value": 1 }, { "label": "floor 6 wait", "value": 1 }, { "label": "floor 12 wait", "value": 20 }], "lit": ["floor 12 wait"], "kicker": "Nearest-first: the far floor is starved" } },
       "callout": { "kicker": "THE CATCH", "text": "The closest job first can leave a far job waiting forever." }
     },
@@ -43,6 +45,7 @@
         "Someone on floor 6 presses up. Lift B is at 7, very close, but it is going down to floor 2 first.",
         "Lift A is at 3 and going up, so it will pass floor 6 soon. The desk sends lift A, the one that gets there first going the right way."
       ],
+      "ask": {"q":"Floor 6 presses up. B is at 7 heading down to 2; A is at 3 heading up. Which should go?","choices":["B, it is closer","A, it will pass 6 on the way"],"answer":1,"why":"Distance alone is misleading; direction and stops decide the real wait."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "front desk", "col": 0, "row": 1 }, { "id": "e1", "label": "A: 3 ↑", "col": 3, "row": 0 }, { "id": "e2", "label": "B: 7 ↓", "col": 3, "row": 1 }, { "id": "e3", "label": "C: 9 ↑", "col": 3, "row": 2 }], "edges": [["c", "e1", "floor 6 ↑"]], "lit": ["e1", "c>e1"], "kicker": "Send the lift that will pass floor 6 going up soonest" } }
     },
     {
@@ -107,6 +110,7 @@
         "With a sweep, the worst case is a call just behind a lift going the other way. The lift must reach the end, turn and come back: at most about two sweeps.",
         "Nearest-first has no such bound. A busy middle can push a far call back forever."
       ],
+      "live": {"vars":[{"name":"f","label":"Floors","min":2,"max":200,"value":12,"int":true},{"name":"s","label":"Seconds per floor","min":1,"max":10,"value":2,"int":true}],"lines":["one sweep = {f} − 1 = {f - 1} floors","worst wait ≈ 2 sweeps = {2 * (f - 1)} floors × {s} s = {2 * (f - 1) * s} s, plus stops"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one sweep (floors)", "value": 11 }, { "label": "worst case (floors)", "value": 22 }], "lit": ["worst case (floors)"], "kicker": "12 floors: at most ~2 sweeps of travel" } },
       "math": { "lines": ["floors 1 to 12: one full sweep = 12 − 1 = 11 floors", "worst case ≈ 2 sweeps = 2 × 11 = 22 floors", "at 2 s a floor: 22 × 2 = 44 s of travel, plus stops", "nearest-first: no fixed bound"] }
     },

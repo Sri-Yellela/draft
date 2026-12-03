@@ -78,8 +78,33 @@
   - **verified:** NOT yet — these are real-Chrome checks; they run in the end-of-items browser tier (the 12-03 probe refill was stopped twice by Claude Code for low memory, 1.6 GB free of 7.7; pushed unrun on the owner's word: *"push it now and run the rest at the end"*). ⭐ New: **SCREENS.lesson210 + test/d210PresentP6Chrome.test.js** — P6 walked in real Chrome with motion on (the real lesson + the real map); the probe alone read every check right (ladder, Remember 3 cards, the question holding the words, Right + why, real names on the science step, the blank typed 1012 + Enter, the slider 1,012 → 3,000, the live bars, side by side 4 rows + the whole, the map 244 stations / 7 lines / 3 lines back, no sideways scroll); then the ladder and names got padding in the scene card (seen in the 1440 shot).
   - **unknown:** whether 8 px clears the d163 probe (the split's range, not its border, may be what touched the edge).
 
+- ✅ **D210 P6 (cont.) — names, questions and live numbers for all 233 lessons** (owner 12-03: *"cotinue"*, after *"build steps 1 through 6"*; the open item was "names / ask / live for the other 230 lessons"). TECH:
+  - **wrong:** only the three model lessons carried P6's written fields.
+    - The other 230 showed the zoom ladder without the plain-word → real-name strip.
+    - They had no question before the words.
+    - They had no slider.
+  - **mechanism:**
+    - The fields are written in A–Z order, one lesson at a time and no parallel agents (the owner's 12-03 rule).
+    - The source for each lesson's fields was a short digest of its own steps (`tmp/digest.mjs`: plain sentences, science openers, math lines). Each question is built from what the lesson's own plain step says, and each slider is built from its own worked math line.
+    - The batches are reviewable files: `scripts/atlas/p6/v01–v16.json` (Volume I), `d01–d12` (DSA), `o01–o02` (OOD + the first four system-design lessons), `s02–s04`, `x01–x02`.
+    - `scripts/atlas/addPresentationP6.mjs` merges them (`allSpecs()`) and inserts each field before its step's `"scene"`, with no re-formatting. It is idempotent.
+    - `names` now goes in just before `"steps"`, because a `builds_on` list can run over several lines (c2 broke the first insert).
+  - **change:** all 233 lessons now carry `names` (3–8 pairs each), 467 questions (`ask`, 2 per lesson on plain or science steps) and 280 live math steps (`live`).
+    - The checker gained one rule: a log-scale slider moves in whole numbers, so its min must be ≥ 1. Before the rule, wav1's 0.1 MHz minimum read 0, and two graph lessons had an E minimum of 0. All three were fixed.
+    - Three names were longer than 40 characters and were shortened (med2, climbing, elevator).
+    - `test/d210PresentP6.test.js` now holds every lesson to names + a question + live numbers, and checks that every spec is already applied.
+  - **verified:**
+    - `checkCourses` 233 all ok.
+    - Every live line was rendered at its start, min and max values: 1,779 lines, none shows "?", NaN or Infinity, and no slider drifts off its start value.
+    - The two lesson test files ran 11 / 11.
+    - Fast tier on this tree, Round 5 included: **6,419 — 6,417 / 1 + 1 skip → the 1 fixed**. `testTiers` R2's probe-caller floor moved 9 → 8 on purpose (the two deck walks retired, the lesson walk added); the file then ran 8 / 8. The browser tier and F5 run at the end (owner 12-03).
+  - **unknown:**
+    - No owner read of the 467 questions. Each answer comes from the lesson's own plain step, but a reader may find a choice ambiguous.
+    - Factorial-sized and Fibonacci lines use Stirling's and Binet's approximations, labelled ≈.
+    - Where a lesson's numbers are its own example rates, the slider moves those example numbers, not measured ones.
+
 **OPEN — still to do (nothing here is finished):**
-0. **D210 next:** ~~P4's walk-throughs~~ ✅ (97 written, see the P4 line above) · ~~the board's outline column → the drop-down~~ ✅ (canvas v89) · ~~coding problems for the regions with none~~ ✅ (Playground v12, 30 problems; 45 lessons list their practice) · still open: a read of the 97 walk-throughs by the owner (the agents' "less sure" figures are listed in the P4 line), the browser walk of a lesson + its walk-through + the bar's Courses menu, the F5 pair for the new page once the owner approves its board. · ⭐ 12-03: P5 (every lesson layered) ✅ `80d669eb` and P6 (the presentation, ideas 1–6) ✅ `fb5c3b1b`; still open: **names / ask / live for the other 230 lessons** (written content — the three model lessons carry them), the phone's short-video form showing P6's pieces, an owner read of the 233.
+0. **D210 next:** ~~P4's walk-throughs~~ ✅ (97 written, see the P4 line above) · ~~the board's outline column → the drop-down~~ ✅ (canvas v89) · ~~coding problems for the regions with none~~ ✅ (Playground v12, 30 problems; 45 lessons list their practice) · still open: a read of the 97 walk-throughs by the owner (the agents' "less sure" figures are listed in the P4 line), the browser walk of a lesson + its walk-through + the bar's Courses menu, the F5 pair for the new page once the owner approves its board. · ⭐ 12-03: P5 (every lesson layered) ✅ `80d669eb` and P6 (the presentation, ideas 1–6) ✅ `fb5c3b1b`; ~~names / ask / live for the other 230 lessons~~ ✅ (12-03, all 233: 467 questions, 280 live steps — see the P6 (cont.) line), still open: the phone's short-video form showing P6's pieces, an owner read of the 233.
 1. **Runs the owner skipped this session:** ~~the fast tier (whole)~~ ✅ (6,407 — 6,405 / 1 + 1 skip on P4's tree, the 1 fixed — see the v12 line), the browser tier batches 1–6, the F5 gate, the Home walk (47t item 3), the search re-walk (item 5), the D209 bar in real Chrome (hover / click / leave), then CLAUDE.md's count. · ⭐ 12-03: the fast tier ✅ twice (P5 6,410 / 1 → fixed; P6 6,412 / 5 → all cleared, see P6's TECH); browser batch 1 ✅ 40 / 0, batch 2 36 / 10 → the 10 fixed in Round 5 (below), batches 3–6 + F5 + the walks run at the end of the open items (owner 12-03: *"push it now and run the rest at the end of all open items"*).
 2. ~~**D209 (c) in full**~~ — ✅ built `58bd419c` + `52ed73df` (picks above); unwalked.
 3. **D209, not yet ticked by the owner:** merging the Atlas tabs as listed · removing market copies from Atlas. ⛔ Kept open on purpose: the owner's own D209 rule is *"nothing is built from D209 until the owner ticks them"* — the standing order covers reviews of agent picks, not a removal the owner left unticked.

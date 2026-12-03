@@ -3,6 +3,7 @@
   "lesson": "s3x",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s3", "silicon-to-software/c4", "silicon-to-software/c2"],
+  "names": [["the word cards","tokens"],["the sentence's shape","a parse tree"],["the pile of plates","the VM's stack"],["the fixed recipe","code generation"],["the toolbox of chores","the operating system"]],
   "steps": [
     {
       "title": "A machine that only takes tiny orders",
@@ -34,6 +35,7 @@
         "Write 5 on a plate and put it down. Write 3 on another and put it on top.",
         "The order add takes the top two plates, adds 5 and 3, and puts back one plate that says 8."
       ],
+      "ask": {"q":"Put a plate marked 5 on the pile, then one marked 3. Which can you take off first?","choices":["5","3"],"answer":1,"why":"You may only take the top plate, and 3 went on last."},
       "scene": { "primitive": "stack", "state": { "items": ["5", "3"], "lit": [1], "kicker": "Put 5, put 3, then add" } }
     },
     {
@@ -54,6 +56,7 @@
         "The bare machine cannot even multiply. It cannot draw a letter, read a key press, or keep track of borrowed memory.",
         "So we write a toolbox of small programs that do these chores. Every program you write can borrow them."
       ],
+      "ask": {"q":"The bare machine cannot multiply. Where does multiply come from?","choices":["A small program in the toolbox","A hidden chip"],"answer":0,"why":"The operating system supplies multiply as a small program built from adds and shifts."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "prog", "label": "your program", "col": 2, "row": 0 }, { "id": "times", "label": "multiply", "col": 0, "row": 2 }, { "id": "lend", "label": "lend memory", "col": 1, "row": 2 }, { "id": "draw", "label": "draw letters", "col": 3, "row": 2 }, { "id": "keys", "label": "read keys", "col": 4, "row": 2 }], "edges": [["prog", "times"], ["prog", "lend"], ["prog", "draw"], ["prog", "keys"]], "lit": ["times", "lend", "draw", "keys"], "kicker": "A toolbox of chores" } }
     },
     {
@@ -121,6 +124,7 @@
         "Each screen row is 512 pixels, and each word holds 16 of them, so a row takes 32 words. The whole screen fills exactly the space up to the keyboard's address.",
         "To light the pixel at row r, column c, Screen.drawPixel finds the word 16384 + 32r + c ÷ 16 and sets bit c mod 16."
       ],
+      "live": {"vars":[{"name":"w","label":"Screen width (pixels)","min":16,"max":2048,"value":512,"int":true},{"name":"h","label":"Screen height (pixels)","min":16,"max":2048,"value":256,"int":true}],"lines":["pixels: {w} × {h} = {w * h}","16-bit words: {w * h} ÷ 16 = {w * h / 16}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "screen start", "value": 16384 }, { "label": "pixel (100, 50)", "value": 19587 }, { "label": "keyboard", "value": 24576 }], "lit": ["pixel (100, 50)"], "kicker": "Addresses in Hack RAM" } },
       "math": { "lines": ["pixels: 512 × 256 = 131,072", "words: 131,072 ÷ 16 = 8,192", "screen ends: 16,384 + 8,192 = 24,576 = the keyboard word", "row length: 512 ÷ 16 = 32 words", "pixel (row 100, col 50): 16,384 + 32 × 100 + 50 ÷ 16", "= 16,384 + 3,200 + 3 = 19,587, bit 50 mod 16 = 2"] }
     },

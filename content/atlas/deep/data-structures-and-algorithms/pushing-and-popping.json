@@ -3,6 +3,7 @@
   "lesson": "pushing-and-popping",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/the-smallest-on-top", "data-structures-and-algorithms/how-deep-is-a-tree"],
+  "names": [["seating at the next free spot","append at the end"],["climbing past a bigger parent","sift up"],["filling the top with the last patient","move the last to the root"],["sinking to the smaller side","sift down"],["push all, then pop all","heapsort"]],
   "steps": [
     {
       "title": "A new patient arrives",
@@ -23,6 +24,7 @@
         "Now 0 sits under 2, and 0 is smaller, so the rule is broken. Fix it by swapping them: 0 moves up, 2 moves down.",
         "Moving 2 down is safe. It lands in the bottom spot with no children, and 0 is smaller than both its new children, 5 and 2."
       ],
+      "ask": {"q":"The new 0 sits under a 2. What happens?","choices":["Nothing","They swap: 0 moves up"],"answer":1,"why":"A child smaller than its parent breaks the heap rule, so it sifts up."},
       "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 0, 7, 4, 5, 2], "lit": [2, 6], "kicker": "0 and 2 swapped" } }
     },
     {
@@ -53,6 +55,7 @@
         "2 has children 3 and 1. Swap it with the smaller child, 1, so the new parent is smaller than its other child too.",
         "Now 2 sits above 5, and 2 is smaller, so it stops. 1 is on top again, and every parent is no bigger than its children."
       ],
+      "ask": {"q":"2 sinks and has children 3 and 1. Which does it swap with?","choices":["3","1, the smaller"],"answer":1,"why":"Swapping with the smaller child keeps the new parent no bigger than its other child."},
       "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 2, 7, 4, 5], "lit": [0, 2], "kicker": "after pop: 1 on top" } }
     },
     {
@@ -104,6 +107,7 @@
       "say": [
         "The path stays short as the heap grows. Compare n log n with n² for sorting a million items."
       ],
+      "live": {"vars":[{"name":"n","label":"Items in the heap","min":2,"max":1000000000,"value":1000000,"log":true}],"lines":["height = ⌊log₂ {n}⌋ = {floor(log2(n))}","push: at most {floor(log2(n))} swaps","pop: at most 2 × {floor(log2(n))} = {2 * floor(log2(n))} comparisons"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "push (swaps)", "value": 19 }, { "label": "pop (comparisons)", "value": 38 }], "lit": ["push (swaps)"], "kicker": "Worst case at n = 1,000,000" } },
       "math": { "lines": ["n = 1,000,000: height ⌊log₂ 1,000,000⌋ = ⌊19.93⌋ = 19", "push: at most 19 swaps", "pop: at most 2 × 19 = 38 comparisons", "heapsort: about n log₂ n ≈ 1,000,000 × 20 = 20,000,000 steps", "a simple n² sort: 1,000,000² = 1,000,000,000,000 steps → 50,000 × more"] }
     },

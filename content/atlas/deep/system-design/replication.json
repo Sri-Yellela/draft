@@ -3,6 +3,7 @@
   "lesson": "replication",
   "depth": "layered",
   "builds_on": ["system-design/databases-and-indexes", "system-design/load-balancers", "system-design/object-storage-and-cdns"],
+  "names": [["the teacher's answer sheet","the primary"],["the copies on each table","replicas"],["a helper a little behind","replication lag"],["only the teacher changes answers","single-leader writes"],["choosing a new teacher","failover"]],
   "steps": [
     {
       "title": "One answer sheet, a whole class asking",
@@ -32,6 +33,7 @@
         "Copying takes a moment. You fix your answer with the teacher, then run to your table and look at its copy.",
         "The helper has not copied your change yet, so the old answer is still there. You think your fix was lost."
       ],
+      "ask": {"q":"You fix your answer, then look at your table's copy at once. What might you see?","choices":["Your fix","The old answer"],"answer":1,"why":"Replicas lag, so reading your own write may need the primary."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "teacher: new answer", "col": 1, "row": 1, "kind": "store" }, { "id": "r1", "label": "table copy: old", "col": 3, "row": 1, "kind": "store" }], "edges": [["p", "r1", "not copied yet"]], "lit": ["r1"], "kicker": "The copy is a moment in the past" } }
     },
     {
@@ -42,6 +44,7 @@
         "One day the teacher goes home sick. A helper is chosen to become the new teacher, and the others now copy from them.",
         "But any change the old teacher made and nobody copied is gone. A careful teacher waits for one helper to copy before saying done."
       ],
+      "ask": {"q":"The teacher goes home before a change was copied. What happens to it?","choices":["It is safe","It is lost"],"answer":1,"why":"With asynchronous replication, unreplicated writes are lost on failover."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "teacher: away", "col": 1, "row": 1, "kind": "store" }, { "id": "r1", "label": "helper: new teacher", "col": 3, "row": 0, "kind": "store" }, { "id": "r2", "label": "helper", "col": 3, "row": 2, "kind": "store" }], "edges": [["r1", "r2", "list"]], "lit": ["r1"], "kicker": "A helper takes over" } }
     },
     {
@@ -97,6 +100,7 @@
         "Lag in time becomes lag in writes: multiply by the write rate. With asynchronous replication, that is also what a failover can lose. The 1 KB per change is an example size.",
         "The log itself is bytes on the network, sent once to every replica."
       ],
+      "live": {"vars":[{"name":"l","label":"Lag (s)","min":0,"max":10,"value":0.3},{"name":"w","label":"Writes a second","min":1,"max":100000,"value":200,"log":true}],"lines":["writes behind = {l} × {w} = {l * w}","async failover now: up to {l * w} confirmed writes lost"]},
       "scene": { "primitive": "grid", "state": { "rows": [["lag", "w/s", "behind"], ["0.1 s", "200", "20"], ["0.3 s", "200", "60"], ["2 s", "200", "400"]], "lit": [[2, 2]], "kicker": "Writes not yet on the replica" } },
       "math": { "lines": ["writes behind = lag × write rate = 0.3 s × 200 per second = 60 writes", "async failover at that moment: up to 60 confirmed writes lost", "log rate = 200 × 1 KB = 200 KB per second", "per day = 200 KB × 86,400 = 17,280,000 KB ≈ 17.3 GB per replica", "five replicas: 5 × 17.28 GB = 86.4 GB a day sent"] }
     },

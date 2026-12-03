@@ -3,6 +3,7 @@
   "lesson": "s2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1", "silicon-to-software/s1b"],
+  "names": [["the write column","the sum bit (XOR)"],["the carry note","the carry bit (AND)"],["children passing notes","a ripple-carry adder"],["the box with a dial","the ALU"]],
   "steps": [
     {
       "title": "Adding the way you learned at school",
@@ -22,6 +23,7 @@
         "Now pretend you only have the digits 0 and 1. Then 0 + 0 is 0, 0 + 1 is 1, and 1 + 0 is 1.",
         "But 1 + 1 makes two, and there is no digit for two. So you write 0 and carry 1 into the next column, just like 7 + 5."
       ],
+      "ask": {"q":"With only 0 and 1, what do you write in a column for 1 + 1?","choices":["2","0, and carry 1","1"],"answer":1,"why":"1 + 1 is two, which is 10 in binary: write 0 and pass a 1 to the next column."},
       "scene": { "primitive": "grid", "state": { "rows": [["a", "b", "carry", "write"], ["0", "0", "0", "0"], ["0", "1", "0", "1"], ["1", "0", "0", "1"], ["1", "1", "1", "0"]], "lit": [[4, 2], [4, 3]], "kicker": "1 + 1 = write 0, carry 1" } }
     },
     {
@@ -32,6 +34,7 @@
         "Look at the write column. It is 1 when exactly one of the two inputs is 1: one or the other, but not both.",
         "Look at the carry column. It is 1 only when both inputs are 1. That is the two-doors-in-a-row rule you met before."
       ],
+      "ask": {"q":"The write column is 1 when exactly one input is 1. What is it for 1 and 1?","choices":["1","0"],"answer":1,"why":"Both are 1, so it is not exactly one: the sum bit is 0 and the carry takes the 1."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "a", "col": 0, "row": 0 }, { "id": "b", "label": "b", "col": 0, "row": 2 }, { "id": "one", "label": "exactly one?", "col": 2, "row": 0 }, { "id": "both", "label": "both?", "col": 2, "row": 2 }, { "id": "w", "label": "write", "col": 4, "row": 0 }, { "id": "c", "label": "carry", "col": 4, "row": 2 }], "edges": [["a", "one"], ["b", "one"], ["a", "both"], ["b", "both"], ["one", "w"], ["both", "c"]], "lit": ["one", "both"], "kicker": "One rule writes, one rule carries" } }
     },
     {
@@ -117,6 +120,7 @@
         "A full adder is 5 gates: 2 XOR, 2 AND and 1 OR. The carry passes through 2 of them (an AND then the OR) in every column.",
         "In a 64-bit ripple adder the top bit waits for the carry through all 64 columns. Real processors use carry-lookahead logic that works out the carries in parallel, so the delay grows with roughly log₂64 = 6 levels instead of 64 stages."
       ],
+      "live": {"vars":[{"name":"n","label":"Bits in the adder","min":1,"max":128,"value":64,"int":true}],"lines":["full adder = 2 XOR + 2 AND + 1 OR = 5 gates","{n}-bit ripple adder = {n} × 5 = {n * 5} gates","the carry crosses 2 gates per column: {2 * n} gates to wait for"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "4-bit ripple", "value": 8 }, { "label": "64-bit ripple", "value": 128 }, { "label": "64-bit lookahead", "value": 6 }], "lit": ["64-bit ripple"], "kicker": "Gate delays on the carry path (lookahead: levels)" } },
       "math": { "lines": ["full adder = 2 XOR + 2 AND + 1 OR = 5 gates", "64-bit ripple adder = 64 × 5 = 320 gates", "carry path: 2 gates per column", "4 bits: 4 × 2 = 8 gate delays", "64 bits: 64 × 2 = 128 gate delays", "lookahead: about log₂64 = 6 levels (2⁶ = 64)"] },
       "callout": { "kicker": "THE CATCH", "text": "A design can be logically correct and still too slow. The longest chain of gates sets how fast the whole circuit can run." }

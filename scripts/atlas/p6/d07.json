@@ -1,0 +1,59 @@
+{
+  "data-structures-and-algorithms/pushing-and-popping": {
+    "names": [["seating at the next free spot", "append at the end"], ["climbing past a bigger parent", "sift up"], ["filling the top with the last patient", "move the last to the root"], ["sinking to the smaller side", "sift down"], ["push all, then pop all", "heapsort"]],
+    "steps": {
+      "1": { "ask": { "q": "The new 0 sits under a 2. What happens?", "choices": ["Nothing", "They swap: 0 moves up"], "answer": 1, "why": "A child smaller than its parent breaks the heap rule, so it sifts up." } },
+      "4": { "ask": { "q": "2 sinks and has children 3 and 1. Which does it swap with?", "choices": ["3", "1, the smaller"], "answer": 1, "why": "Swapping with the smaller child keeps the new parent no bigger than its other child." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items in the heap", "min": 2, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["height = ⌊log₂ {n}⌋ = {floor(log2(n))}", "push: at most {floor(log2(n))} swaps", "pop: at most 2 × {floor(log2(n))} = {2 * floor(log2(n))} comparisons"] } }
+    }
+  },
+  "data-structures-and-algorithms/a-heap-inside-an-array": {
+    "names": [["reading the tree like a book", "level order"], ["the seat numbers", "array indexes"], ["double it, add 1 and 2", "children at 2i + 1, 2i + 2"], ["subtract 1, halve, drop the half", "parent at (i − 1) // 2"], ["no gaps anywhere", "a complete binary tree"]],
+    "steps": {
+      "2": { "ask": { "q": "Seat 1's children are at which seats?", "choices": ["2 and 3", "3 and 4"], "answer": 1, "why": "2 × 1 + 1 = 3 and 2 × 1 + 2 = 4." } },
+      "3": { "ask": { "q": "Which seat is the parent of seat 5?", "choices": ["2", "3"], "answer": 0, "why": "(5 − 1) // 2 = 4 // 2 = 2." } },
+      "8": { "live": { "vars": [{ "name": "i", "label": "Seat (i)", "min": 0, "max": 1000, "value": 4, "int": true }], "lines": ["children: 2 × {i} + 1 = {2 * i + 1} and 2 × {i} + 2 = {2 * i + 2}", "parent: ({i} − 1) // 2 = {floor((i - 1) / 2)} (seat 0 has none)"] } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items", "min": 1, "max": 100000000, "value": 1000000, "log": true }], "lines": ["nodes with pointers: 24 × {n} = {24 * n / 1000000} MB", "array: 8 × {n} = {8 * n / 1000000} MB, a third"] } }
+    }
+  },
+  "data-structures-and-algorithms/the-top-k": {
+    "names": [["the three cards in your hand", "a heap of size k"], ["the weakest on top", "a min-heap"], ["beat the weakest or go home", "compare with the root"], ["the bin", "evicting the root"]],
+    "steps": {
+      "2": { "ask": { "q": "A new score does not beat your weakest card. Could it be in the best three?", "choices": ["Yes", "No"], "answer": 1, "why": "If it loses to the weakest of the best three, it loses to all three." } },
+      "3": { "ask": { "q": "A million scores flow past. How many cards do you ever hold?", "choices": ["A million", "Three"], "answer": 1, "why": "The heap is capped at k, so memory is O(k) however long the stream." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Scores (n)", "min": 100, "max": 1000000000, "value": 1000000, "log": true }, { "name": "k", "label": "Best k", "min": 1, "max": 10000, "value": 10, "log": true }], "lines": ["heap way: {n} × log₂ {k} = {n * log2(k)} steps", "sorting all: {n} × log₂ {n} = {n * log2(n)} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/merging-sorted-streams": {
+    "names": [["the sorted piles", "k sorted streams"], ["only the top cards matter", "the fronts"], ["the helper holding the tops", "a min-heap of fronts"], ["take one, show the next", "pop, then push the next from that stream"], ["a pile running dry", "the heap shrinks"]],
+    "steps": {
+      "1": { "ask": { "q": "Where must the next card in the answer come from?", "choices": ["Anywhere in any pile", "One of the top cards"], "answer": 1, "why": "Each pile is sorted, so everything underneath is bigger than its top." } },
+      "2": { "ask": { "q": "You take the 1 from pile A. What happens to pile A?", "choices": ["It is set aside", "It shows its next card, a 4"], "answer": 1, "why": "After popping a front, push the next entry from that same stream." } },
+      "8": { "live": { "vars": [{ "name": "N", "label": "Entries (N)", "min": 1000, "max": 1000000000, "value": 1000000, "log": true }, { "name": "k", "label": "Streams (k)", "min": 2, "max": 10000, "value": 8, "log": true }], "lines": ["heap: {N} × log₂ {k} = {N * log2(k)} steps", "scan the fronts: {N} × {k} = {N * k} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/a-running-median": {
+    "names": [["the middle, not the average", "the median"], ["the short team", "a max-heap of the lower half"], ["the tall team", "a min-heap of the upper half"], ["the teams the same size", "rebalancing"], ["the typical delivery time", "p50"]],
+    "steps": {
+      "1": { "ask": { "q": "One van takes 120 minutes. Which moves more: the average or the middle?", "choices": ["The average", "The middle"], "answer": 0, "why": "One extreme value drags the mean; the median barely moves." } },
+      "3": { "ask": { "q": "A new child is no taller than the short team's front. Where do they go?", "choices": ["The short team", "The tall team"], "answer": 0, "why": "Values at or below the lower half's top join the max-heap." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Values so far", "min": 2, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["each heap holds about {n / 2}", "levels per heap ≈ log₂ {n / 2} = {ceil(log2(n / 2))}", "an add costs at most 3 × {ceil(log2(n / 2))} = {3 * ceil(log2(n / 2))} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/things-joined-by-edges": {
+    "names": [["the places", "nodes (vertices)"], ["the roads", "edges"], ["one way or both ways", "directed or undirected"], ["numbers on the roads", "weights"], ["going round in circles", "a cycle"], ["roads out of a town", "its degree"]],
+    "steps": {
+      "2": { "ask": { "q": "Following someone online: one way or both ways?", "choices": ["One way", "Both ways"], "answer": 0, "why": "Following is a directed edge; friendship is undirected." } },
+      "3": { "ask": { "q": "With minutes written on the roads, is the route with the fewest roads always fastest?", "choices": ["Yes", "No"], "answer": 1, "why": "On a weighted graph the shortest path adds up the weights, not the number of edges." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "People (n)", "min": 10, "max": 10000000000, "value": 1000000, "log": true }, { "name": "d", "label": "Friends each", "min": 1, "max": 5000, "value": 200, "log": true }], "lines": ["edges = {n} × {d} ÷ 2 = {n * d / 2}", "possible pairs = {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}", "share used = {100 * d / (n - 1)} %"] } }
+    }
+  },
+  "data-structures-and-algorithms/storing-a-graph": {
+    "names": [["a card for every town", "an adjacency list"], ["the chart of ticks", "an adjacency matrix"], ["the pile of road slips", "an edge list"], ["where next from here?", "listing neighbours"], ["few roads per town", "a sparse graph"]],
+    "steps": {
+      "2": { "ask": { "q": "From A, where can you go? With cards, how do you find out?", "choices": ["Read A's card", "Read every card"], "answer": 0, "why": "An adjacency list answers 'neighbours of u' in time proportional to u's degree." } },
+      "3": { "ask": { "q": "Is there a road from A to C? With the chart, how many squares do you look at?", "choices": ["One", "A whole row"], "answer": 0, "why": "An adjacency matrix answers an edge question in O(1)." } },
+      "9": { "live": { "vars": [{ "name": "V", "label": "People (V)", "min": 10, "max": 100000000, "value": 1000000, "log": true }, { "name": "d", "label": "Friends each", "min": 1, "max": 1000, "value": 100, "log": true }], "lines": ["matrix: {V}² bits = {V^2 / 8 / 1000000000} GB", "list entries = {V} × {d} = {V * d}"] } }
+    }
+  }
+}

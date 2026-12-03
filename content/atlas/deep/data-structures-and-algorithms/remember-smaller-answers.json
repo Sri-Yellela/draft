@@ -3,6 +3,7 @@
   "lesson": "remember-smaller-answers",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/every-subset", "data-structures-and-algorithms/how-a-table-finds-anything"],
+  "names": [["the chain of numbers","the Fibonacci sequence"],["the same question again and again","overlapping sub-problems"],["the notepad","memoisation"],["starting from the bottom","tabulation"],["the whole idea","dynamic programming"]],
   "steps": [
     {
       "title": "A chain of numbers",
@@ -33,6 +34,7 @@
         "Draw all the questions and look closely. Place 3 is worked out twice, from scratch, by two different people.",
         "Place 2 is worked out three times. Nobody remembers anything, so the same work is done over and over."
       ],
+      "ask": {"q":"Drawing every question for place 5, how often is place 3 worked out?","choices":["Once","Twice"],"answer":1,"why":"Naive recursion recomputes the same sub-problem many times."},
       "scene": { "primitive": "tree", "state": { "nodes": ["f5", "f4", "f3", "f3", "f2", "f2", "f1", "f2", "f1", "f1", "f0", "f1", "f0", null, null], "lit": [2, 3, 4, 5, 7], "kicker": "f3 twice, f2 three times (last level cut)" } }
     },
     {
@@ -43,6 +45,7 @@
         "Keep a notepad with one line per place. The first time you work out a place, write the answer on its line.",
         "Next time anyone asks for that place, read the notepad instead of working it out again. Each place is worked out only once."
       ],
+      "ask": {"q":"Someone asks for place 3 again. With the notepad, what do you do?","choices":["Work it out again","Read the answer off the notepad"],"answer":1,"why":"Memoisation stores each answer once and reuses it."},
       "scene": { "primitive": "array", "state": { "items": [0, 1, 1, 2, 3, 5], "lit": [5], "kicker": "The notepad: places 0 to 5" } }
     },
     {
@@ -107,6 +110,7 @@
         "The counts follow a pattern: C(n) = 2 × fib(n + 1) − 1. Fibonacci numbers grow about 1.618 times per step, so the calls do too.",
         "With the memo, each fib(k) for k ≥ 2 is computed once and makes two calls, one of which is a quick lookup. That is 2n − 1 calls in all."
       ],
+      "live": {"vars":[{"name":"n","label":"Place (n)","min":2,"max":60,"value":30,"int":true}],"lines":["fib({n}) ≈ φⁿ ÷ √5 = {round(1.6180339887^n / sqrt(5))}","naive calls = 2 × fib({n + 1}) − 1 = {2 * round(1.6180339887^(n + 1) / sqrt(5)) - 1}","with a notepad: {n + 1} answers worked out"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "naive, n = 30", "value": 2692537 }, { "label": "memo, n = 30", "value": 59 }], "lit": ["memo, n = 30"], "kicker": "Calls to compute fib(30)" } },
       "math": { "lines": ["naive: C(n) = 2 × fib(n + 1) − 1", "n = 5:  2 × fib(6) − 1 = 2 × 8 − 1 = 15 ✓", "n = 30: 2 × fib(31) − 1 = 2 × 1,346,269 − 1 = 2,692,537 calls", "memo:  2n − 1 = 2 × 30 − 1 = 59 calls", "2,692,537 ÷ 59 ≈ 45,636 times fewer", "answer: fib(30) = 832,040"] }
     },

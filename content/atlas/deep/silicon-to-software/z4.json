@@ -3,6 +3,7 @@
   "lesson": "z4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1", "silicon-to-software/h2"],
+  "names": [["the dial with two arms","a qubit"],["the arms","amplitudes"],["the snap when you look","measurement"],["ripples that cancel","interference"],["two linked dials","entanglement"],["the house of cards","decoherence"]],
   "steps": [
     {
       "title": "A dial instead of a switch",
@@ -22,6 +23,7 @@
         "When you look at the dial, it snaps to a plain 0 or a plain 1. You never see both.",
         "After the snap, the dial stays on that answer. So it is wrong to think you get every answer at once and can read them all."
       ],
+      "ask": {"q":"You look at the dial. What do you see?","choices":["Both 0 and 1","A plain 0 or a plain 1"],"answer":1,"why":"Measurement gives one plain answer, with a chance equal to that arm's amplitude squared."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "dial: both arms", "col": 0, "row": 1 }, { "id": "l", "label": "look", "col": 2, "row": 1 }, { "id": "z", "label": "0", "col": 4, "row": 0 }, { "id": "o", "label": "1", "col": 4, "row": 2 }], "edges": [["d", "l"], ["l", "z", "half the time"], ["l", "o", "half the time"]], "lit": ["l"], "kicker": "One look, one answer" } }
     },
     {
@@ -42,6 +44,7 @@
         "Two dials can be linked so they always give the same answer. Each one alone still looks like a coin toss.",
         "Look at one and you know the other, however far apart they are. But nobody chooses the answer, so you cannot send a message this way."
       ],
+      "ask": {"q":"Two linked dials are far apart. You look at one and see 1. What about the other?","choices":["You know it is 1 too","Still a coin toss"],"answer":0,"why":"Entangled qubits give matching results, even though each one alone looks random."},
       "scene": { "primitive": "grid", "state": { "rows": [["pair", "chance"], ["0 0", "50%"], ["0 1", "0%"], ["1 0", "0%"], ["1 1", "50%"]], "lit": [[1, 0], [1, 1], [4, 0], [4, 1]], "kicker": "Linked: only same answers appear" } }
     },
     {
@@ -95,6 +98,7 @@
         "Chances are amplitudes squared. Equal amplitudes of 1/√2 ≈ 0.71 give exactly one half each.",
         "With n qubits there are 2ⁿ amplitudes to track, so an ordinary computer copying the state runs out of room fast: 300 qubits involve more numbers than there are atoms in the observable universe, about 10⁸⁰."
       ],
+      "live": {"vars":[{"name":"n","label":"Qubits","min":1,"max":60,"value":10,"int":true}],"lines":["amplitudes = 2^{n} = {2^n}","kept as 16-byte numbers: {2^n * 16 / 1000000000} GB"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 qubit", "value": 2 }, { "label": "2 qubits", "value": 4 }, { "label": "3 qubits", "value": 8 }, { "label": "4 qubits", "value": 16 }, { "label": "5 qubits", "value": 32 }], "lit": ["5 qubits"], "kicker": "Amplitudes to track: 2ⁿ" } },
       "math": { "lines": ["P(0) = a₀²,  P(1) = a₁²,  a₀² + a₁² = 1", "a₀ = a₁ = 1/√2 ≈ 0.71:  0.71² = 0.5041 ≈ 0.5 (exactly ½ with 1/√2)", "amplitudes for n qubits = 2ⁿ", "n = 10: 2¹⁰ = 1,024;  n = 50: 2⁵⁰ ≈ 1.1 × 10¹⁵", "n = 300: 2³⁰⁰ ≈ 2 × 10⁹⁰ > 10⁸⁰ atoms"] }
     },
@@ -106,6 +110,7 @@
         "Searching an unsorted list of N items takes about N ÷ 2 looks on average; Grover's algorithm needs about (π/4)√N. That is a real but modest gain, nothing like Shor's.",
         "Errors pile up as in an agent's steps: at 0.1 % failure per gate, a 1,000-gate program finishes cleanly only about 37 % of the time, which is why error correction matters."
       ],
+      "live": {"vars":[{"name":"N","label":"Items","min":100,"max":1000000000000,"value":1000000,"log":true}],"lines":["ordinary search: {N} ÷ 2 = {N / 2} looks","Grover: 0.785 × √{N} = {0.785 * sqrt(N)} looks"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "ordinary search", "value": 500000 }, { "label": "Grover", "value": 785 }], "lit": ["Grover"], "kicker": "Looks to search 1,000,000 items" } },
       "math": { "lines": ["ordinary: N ÷ 2 = 1,000,000 ÷ 2 = 500,000 looks on average", "Grover: (π/4) × √1,000,000 = 0.785 × 1,000 ≈ 785", "gate success 0.999, 1,000 gates: 0.999¹⁰⁰⁰ ≈ 0.368 → 37 %", "gate success 0.99, 1,000 gates: 0.99¹⁰⁰⁰ ≈ 0.000043 → almost never"] }
     },

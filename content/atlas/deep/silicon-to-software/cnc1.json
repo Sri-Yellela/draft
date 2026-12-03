@@ -3,6 +3,7 @@
   "lesson": "cnc1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em4", "silicon-to-software/em1"],
+  "names": [["the drawing","CAD"],["turning it into directions","CAM"],["the directions","G-code"],["the clicking motor","a stepper motor"],["speeding up bit by bit","acceleration ramps"],["the hot glue gun","a 3D printer's extruder"]],
   "steps": [
     {
       "title": "A drawing becomes directions",
@@ -35,6 +36,7 @@
         "The motor turns a long threaded rod, and the rod slides the tool along. So each click moves the tool a tiny, known distance.",
         "To move 40 millimetres, the brain simply counts out the right number of clicks. Counting is how it knows where the tool is."
       ],
+      "ask": {"q":"Each pulse turns the motor one click. How does the machine know where the tool is?","choices":["By counting the clicks","By looking"],"answer":0,"why":"A stepper moves a fixed step per pulse, so the pulse count gives the position, as long as no steps are missed."},
       "scene": { "primitive": "array", "state": { "items": ["click", "click", "click", "click", "click", "…", "click"], "lit": [0, 1, 2, 3, 4], "kicker": "Every pulse is one small, equal click" } }
     },
     {
@@ -46,6 +48,7 @@
         "A motor carrying a heavy tool is the same. Pulse it too fast too soon and it slips, missing clicks without anyone noticing.",
         "The brain still believes the tool is where it counted. So it speeds up gently, cruises, and slows down before each corner."
       ],
+      "ask": {"q":"Why not start the heavy tool at full speed?","choices":["The motor would miss steps","It saves paint"],"answer":0,"why":"A sudden start needs more torque than the stepper has, so motion planners ramp the speed up."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 0 }, { "label": "speed up", "value": 50 }, { "label": "cruise", "value": 100 }, { "label": "still cruising", "value": 100 }, { "label": "slow down", "value": 50 }, { "label": "stop", "value": 0 }], "lit": ["speed up", "slow down"], "kicker": "Speed along one move, gently up and down" } }
     },
     {
@@ -104,6 +107,7 @@
         "Distance per step = screw travel per turn ÷ steps per turn. On a lead screw that moves 8 mm per turn, one full step is 0.04 mm.",
         "So the firmware turns move 40 mm into 1,000 pulses, or 16,000 pulses with 16 microsteps."
       ],
+      "live": {"vars":[{"name":"l","label":"Rod lead (mm per turn)","min":1,"max":20,"value":8,"int":true},{"name":"m","label":"Microsteps","min":1,"max":64,"value":16,"int":true},{"name":"d","label":"Move (mm)","min":1,"max":500,"value":40,"int":true}],"lines":["one microstep = {l} ÷ 200 ÷ {m} = {1000 * l / 200 / m} µm","{d} mm = {d / (l / 200 / m)} pulses"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "full steps for 40 mm", "value": 1000 }, { "label": "microsteps for 40 mm", "value": 16000 }], "lit": ["full steps for 40 mm"], "kicker": "Pulses to move 40 mm" } },
       "math": { "lines": ["one full step = 8 mm ÷ 200 = 0.04 mm", "40 mm ÷ 0.04 mm = 1,000 pulses", "one microstep = 0.04 mm ÷ 16 = 0.0025 mm", "40 mm ÷ 0.0025 mm = 16,000 pulses"] },
       "code": { "lines": ["G21               ; units are millimetres", "G90               ; absolute positions", "G0 X10 Y10        ; rapid move to the start", "M3 S12000         ; spindle on at 12,000 rpm", "G1 Z-1 F100       ; plunge 1 mm into the material", "G1 X50 Y10 F600   ; cut a straight line at 600 mm/min", "G1 X50 Y40        ; cut up the side", "M5                ; spindle off", "M104 S210         ; printer: heat the nozzle to 210 °C", "G1 X60 E0.33      ; printer: move 10 mm while pushing 0.33 mm of filament"], "lit": [6] }

@@ -3,6 +3,7 @@
   "lesson": "dev7",
   "depth": "layered",
   "builds_on": ["silicon-to-software/w1", "silicon-to-software/eml", "silicon-to-software/sec2"],
+  "names": [["the shouters","Wi-Fi gadgets"],["passing notes hand to hand","a mesh (Zigbee, Thread)"],["one shared language","Matter"],["the notice board with headings","MQTT topics"],["signing up for a heading","subscribing"],["one key for a million doors","default passwords (Mirai)"]],
   "steps": [
     {
       "title": "Gadgets that shout or whisper",
@@ -24,6 +25,7 @@
         "Smart bulbs are plugged into the wall, so they never run out of energy. They can pass along whispers for a little battery sensor far away.",
         "At the end of the chain stands a helper who speaks both ways. It turns the whispered notes into messages the home router understands."
       ],
+      "ask": {"q":"Why do smart bulbs make good note-passers?","choices":["They are plugged in, so they never run out","They are bright"],"answer":0,"why":"Mains-powered devices can stay awake to relay mesh messages; battery sensors sleep."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "battery sensor", "col": 0, "row": 0 }, { "id": "b1", "label": "bulb 1", "col": 1, "row": 1 }, { "id": "b2", "label": "bulb 2", "col": 2, "row": 0 }, { "id": "hub", "label": "helper", "col": 3, "row": 1 }, { "id": "rt", "label": "home router", "col": 4, "row": 1 }], "edges": [["sen", "b1", "pass"], ["b1", "b2", "pass"], ["b2", "hub", "pass"], ["hub", "rt", "translate"]], "lit": ["sen>b1", "b1>b2", "b2>hub"], "kicker": "Plugged-in bulbs carry the notes" } }
     },
     {
@@ -46,6 +48,7 @@
         "Anyone who signed up for that heading gets a copy at once. The sensor never needs to know who is reading.",
         "The board keeper does all the delivering. That keeps each gadget's job tiny: pin a short note, or read the notes you asked for."
       ],
+      "ask": {"q":"The kitchen sensor pins a reading under 'kitchen temperature'. Who gets it?","choices":["Only the sensor's maker","Everyone who signed up for that heading"],"answer":1,"why":"MQTT is publish and subscribe: each message goes to every subscriber of its topic."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sen", "label": "kitchen sensor", "col": 0, "row": 1 }, { "id": "br", "label": "notice board", "col": 2, "row": 1 }, { "id": "dash", "label": "wall screen", "col": 4, "row": 0 }, { "id": "heat", "label": "heater", "col": 4, "row": 2 }], "edges": [["sen", "br", "pin: 21.5"], ["br", "dash", "copy"], ["br", "heat", "copy"]], "lit": ["sen>br", "br", "br>dash", "br>heat"], "kicker": "Pin once, everyone signed up gets it" } }
     },
     {
@@ -114,6 +117,7 @@
         "Battery life = battery capacity ÷ average current. A coin cell holds about 225 milliamp-hours.",
         "A mesh sensor that sleeps almost all the time might average 10 microamps. A radio that stays awake might average 1 milliamp, a hundred times more."
       ],
+      "live": {"vars":[{"name":"c","label":"Battery (mAh)","min":100,"max":5000,"value":225,"log":true},{"name":"i","label":"Average current (µA)","min":1,"max":10000,"value":10,"log":true}],"lines":["life = {c} mAh ÷ {i / 1000} mA = {c / (i / 1000)} h","= {c / (i / 1000) / 24} days ≈ {c / (i / 1000) / 24 / 365} years"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "always awake (days)", "value": 9.4 }, { "label": "mostly asleep (days)", "value": 938 }], "lit": ["mostly asleep (days)"], "kicker": "One 225 mAh coin cell" } },
       "math": { "lines": ["life = capacity ÷ average current", "asleep: 225 mAh ÷ 0.01 mA = 22,500 h", "22,500 h ÷ 24 = 937.5 days ≈ 2.6 years", "awake: 225 mAh ÷ 1 mA = 225 h ÷ 24 ≈ 9.4 days"] }
     },
@@ -125,6 +129,7 @@
         "Each hacked gadget only has a small home upload link. But a botnet multiplies it by every device it owns.",
         "Here is an example with round numbers: 100,000 devices sending 1 megabit per second each make a flood of 100 gigabits per second."
       ],
+      "live": {"vars":[{"name":"d","label":"Devices","min":1000,"max":10000000,"value":100000,"log":true},{"name":"u","label":"Upload each (Mbit/s)","min":1,"max":100,"value":1,"int":true}],"lines":["flood = {d} × {u} = {d * u} Mbit/s = {d * u / 1000} Gbit/s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 device (Mbit/s)", "value": 1 }, { "label": "100,000 devices (Gbit/s)", "value": 100 }], "lit": ["100,000 devices (Gbit/s)"], "kicker": "Small links, multiplied" } },
       "math": { "lines": ["flood = devices × upload each", "100,000 × 1 Mbit/s = 100,000 Mbit/s", "100,000 Mbit/s ÷ 1,000 = 100 Gbit/s", "a list of 60 default logins: at most 60 tries per device"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "a3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a1", "silicon-to-software/s5"],
+  "names": [["the desk","the L1 cache"],["the shelf","the L2 and L3 caches"],["the library","main memory"],["the whole box of crayons","a 64-byte cache line"],["shouting before you write","cache coherence"]],
   "steps": [
     {
       "title": "Desk, shelf and library",
@@ -22,6 +23,7 @@
         "When you go to the shelf for one crayon, you bring back the whole box. The crayon next to it is probably the one you want next.",
         "Now one long trip has paid for sixteen crayons. The next fifteen are already on your desk, so getting them takes no time at all."
       ],
+      "ask": {"q":"You go for one crayon and bring back the whole box. Why does that pay?","choices":["The next crayon you need is probably beside it","Boxes are lighter"],"answer":0,"why":"Neighbours are used next, so one 64-byte fetch serves sixteen 4-byte numbers."},
       "scene": { "primitive": "array", "state": { "items": ["red", "orange", "yellow", "green", "blue", "purple", "pink", "brown"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "Ask for one, get the whole box" } }
     },
     {
@@ -32,6 +34,7 @@
         "Picture a giant table of numbers written in a long notebook, one row after another. Adding along a row reads neighbours, so every box you fetch gets fully used.",
         "Adding down a column means jumping a whole row ahead each time. Every number needs a new trip, and the desk fills with boxes you only used once."
       ],
+      "ask": {"q":"Which is faster: adding along each row, or down each column?","choices":["Along each row","Down each column"],"answer":0,"why":"A row reads neighbours from the same line; a column jumps a whole row each time, a new fetch for every number."},
       "scene": { "primitive": "grid", "state": { "rows": [["r0c0", "r0c1", "r0c2", "r0c3"], ["r1c0", "r1c1", "r1c2", "r1c3"], ["r2c0", "r2c1", "r2c2", "r2c3"]], "lit": [[0, 0], [0, 1], [0, 2], [0, 3]], "kicker": "Along a row: neighbours, one trip" } }
     },
     {
@@ -99,6 +102,7 @@
         "The average time per read is the hit time plus the share of reads that miss times the cost of a miss.",
         "With L1 at 1 ns and RAM at 80 ns, row order averages 6 ns a read and column order 81 ns. Real chips narrow that gap, because they spot patterns and fetch ahead, so measured slowdowns are usually several times, not 13."
       ],
+      "live": {"vars":[{"name":"m","label":"Miss cost (ns)","min":10,"max":300,"value":80,"int":true}],"lines":["row order: 1 + (1 ÷ 16) × {m} = {1 + m / 16} ns","column order: 1 + 1 × {m} = {1 + m} ns","column ÷ row = {(1 + m) / (1 + m / 16)}× slower"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "row order", "value": 6 }, { "label": "column order", "value": 81 }], "lit": ["row order"], "kicker": "Average ns per read, simple model" } },
       "math": { "lines": ["average = hit time + miss rate × miss cost", "row order: 1 + (1 ÷ 16) × 80 = 1 + 5 = 6 ns", "column order: 1 + 1 × 80 = 81 ns", "81 ÷ 6 = 13.5 × slower in this simple model"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "a-news-feed",
   "depth": "layered",
   "builds_on": ["system-design/fan-out", "system-design/caching", "system-design/pagination"],
+  "names": [["the picture folder","the posts store"],["the notes in each cubby","per-user feed lists"],["dropping a note in every cubby","fan-out on write"],["the famous artist","a celebrity account (pulled)"],["mix, sort, then fetch","merge, then hydrate"]],
   "steps": [
     {
       "title": "Pictures in the cubbies",
@@ -22,6 +23,7 @@
         "Mia draws one picture a day. But each friend peeks into their cubby ten times a day to see what is new.",
         "So peeking must be quick. The slow work should happen once, when the picture is drawn, not every time someone peeks."
       ],
+      "ask": {"q":"Mia draws once a day; each friend peeks ten times a day. Which must be quick?","choices":["Drawing","Peeking"],"answer":1,"why":"Reads far outnumber writes, so a feed is built for fast reads."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pictures drawn", "value": 1 }, { "label": "peeks", "value": 10 }], "lit": ["peeks"], "kicker": "Peeks outnumber pictures" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now a famous artist visits, and the whole school of 1,000 children follows her. Dropping 1,000 notes for every drawing would take the helper all day.",
         "So for her we flip it. She pins her drawings on one big board, and each child glances at that board when they peek."
       ],
+      "ask": {"q":"A famous artist has 1,000 followers. What does the helper do for her drawings?","choices":["Drop 1,000 notes each time","Leave them on a big board to be pulled at read time"],"answer":1,"why":"Celebrity posts are pulled when a feed is read, avoiding huge write bursts."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "art", "label": "famous artist", "col": 0, "row": 0 }, { "id": "board", "label": "her big board", "col": 2, "row": 0, "kind": "store" }, { "id": "leo", "label": "Leo peeks", "col": 4, "row": 1 }, { "id": "cub", "label": "Leo's cubby", "col": 2, "row": 2 }], "edges": [["art", "board", "pin"], ["leo", "board", "look"], ["leo", "cub", "look"]], "lit": ["leo>board"], "kicker": "Too many friends? Let them come and look" } }
     },
     {
@@ -95,6 +98,7 @@
         "Example numbers, chosen to show the shape: 1,000 posts a second, 200 followers on average, and one celebrity with 10,000,000 followers."
       ],
       "math": { "lines": ["feed writes/s = posts/s × followers per post", "= 1,000 × 200 = 200,000 writes/s", "one celebrity post pushed = 10,000,000 writes", "at 200,000 writes/s that is 10,000,000 ÷ 200,000 = 50 s of all fan-out capacity", "pulled instead: 0 writes, 1 extra read per viewer's feed load"] },
+      "live": {"vars":[{"name":"p","label":"Posts a second","min":1,"max":100000,"value":1000,"log":true},{"name":"f","label":"Followers a post","min":1,"max":100000,"value":200,"log":true}],"lines":["feed writes a second = {p} × {f} = {p * f}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "normal post", "value": 200 }, { "label": "celebrity post", "value": 10000000 }], "lit": ["celebrity post"], "kicker": "Feed writes for one post" } }
     },
     {
@@ -117,6 +121,7 @@
         "Example numbers: 800 ids per list, 8 bytes per id, 100,000,000 users."
       ],
       "math": { "lines": ["one list = 800 ids × 8 bytes = 6,400 bytes", "all lists = 6,400 × 100,000,000 = 640,000,000,000 bytes", "= 640 GB, which fits in the memory of a few dozen machines", "the posts themselves are stored once, not 200 times"] },
+      "live": {"vars":[{"name":"u","label":"Users","min":1000,"max":2000000000,"value":100000000,"log":true},{"name":"k","label":"Ids kept per feed","min":10,"max":5000,"value":800,"log":true}],"lines":["one list = {k} × 8 bytes = {k * 8} bytes","all lists = {k * 8 * u / 1000000000} GB"]},
       "scene": { "primitive": "grid", "state": { "rows": [["ids", "bytes", "users"], ["800", "×8", "×100M"], ["=", "6.4KB", "640GB"]], "lit": [[2, 2]], "kicker": "Ids are small; copies of ids are cheap" } }
     },
     {

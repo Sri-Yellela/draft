@@ -3,6 +3,7 @@
   "lesson": "alerts-that-matter",
   "depth": "layered",
   "builds_on": ["operational-excellence/slos", "distributed-systems-basics/detecting-failure"],
+  "names": [["the alarm that beeps at toast","a noisy alert"],["somebody being hurt","a user-facing symptom"],["smoke for five minutes","a sustained window"],["the jar emptying fast","burn-rate alerting"],["the card of steps","a runbook"]],
   "steps": [
     {
       "title": "The alarm that beeps at toast",
@@ -22,6 +23,7 @@
         "A good alarm asks one question: is somebody being hurt right now? A warm oven is not a fire. A room full of smoke is.",
         "For a website, being hurt means people see errors or wait too long. A busy computer inside is only a possible reason, not the harm itself."
       ],
+      "ask": {"q":"A warm oven or a room full of smoke: which should ring?","choices":["The warm oven","The smoke"],"answer":1,"why":"Page on symptoms users feel, not on causes that may be harmless."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "oven", "label": "oven is warm", "col": 0, "row": 0 }, { "id": "busy", "label": "computer is busy", "col": 0, "row": 2 }, { "id": "smoke", "label": "room full of smoke", "col": 2, "row": 1 }, { "id": "ring", "label": "ring the alarm", "col": 4, "row": 1 }], "edges": [["oven", "smoke", "maybe"], ["busy", "smoke", "maybe"], ["smoke", "ring", "yes"]], "lit": ["smoke", "ring"], "kicker": "Ring for the harm, not every possible reason" } }
     },
     {
@@ -32,6 +34,7 @@
         "One puff of smoke from a candle blows away in a second. Smoke that keeps coming for five minutes is real trouble.",
         "So a good alarm waits a little. It rings only when the harm is big enough and has lasted long enough."
       ],
+      "ask": {"q":"One puff from a candle. Should the alarm ring?","choices":["Yes","No, wait to see if it lasts"],"answer":1,"why":"A short window over a threshold filters blips from real trouble."},
       "scene": { "primitive": "array", "state": { "items": ["puff", "clear", "clear", "smoke", "smoke", "smoke", "smoke", "smoke"], "lit": [3, 4, 5, 6, 7], "kicker": "Five minutes of smoke, then ring" } }
     },
     {
@@ -96,6 +99,7 @@
         "Fewer pages did not mean fewer real problems caught. Every real problem still paged; the noise went away."
       ],
       "math": { "lines": ["precision = true pages ÷ all pages", "Example month before: 40 pages, 6 were real problems", "6 ÷ 40 = 0.15 = 15 % (34 pages were noise)", "Example month after: 8 pages, the same 6 real", "6 ÷ 8 = 0.75 = 75 %", "Noise pages: 34 → 2, that is 34 ÷ 2 = 17 times fewer"] },
+      "live": {"vars":[{"name":"p","label":"Pages a month","min":1,"max":500,"value":40,"int":true},{"name":"r","label":"Real problems","min":0,"max":500,"value":6,"int":true}],"lines":["precision = {r} ÷ {p} = {100 * r / p} %","noise = {p - r} pages"]},
       "scene": { "primitive": "grid", "state": { "rows": [["", "pages", "real", "noise", "prec"], ["before", "40", "6", "34", "15 %"], ["after", "8", "6", "2", "75 %"]], "lit": [[2, 4]], "kicker": "Same real problems, far less noise" } }
     },
     {

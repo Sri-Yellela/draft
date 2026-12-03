@@ -3,6 +3,7 @@
   "lesson": "requirements-first",
   "depth": "layered",
   "builds_on": ["system-design/from-one-box-to-many", "system-design/numbers-worth-knowing"],
+  "names": [["the jobs it must do","functional requirements"],["how well it must do them","non-functional requirements"],["how many people","scale"],["what we will not do","out of scope"],["almost never shut","availability"]],
   "steps": [
     {
       "title": "Ask before you build",
@@ -42,6 +43,7 @@
         "A coat check for a birthday party is one rail and one helper. A coat check for a football stadium needs rooms, many helpers and a system.",
         "The jobs are the same, but the size changes everything. So you ask: how many people come, how many at once, and how many coats stay?"
       ],
+      "ask": {"q":"A party coat check and a stadium coat check do the same jobs. Is the design the same?","choices":["Yes","No, the size changes everything"],"answer":1,"why":"Scale picks the design: one rail versus rooms, many helpers and a system."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "party", "value": 30 }, { "label": "school hall", "value": 400 }, { "label": "stadium", "value": 60000 }], "lit": ["stadium"], "kicker": "Same jobs, very different sizes" } }
     },
     {
@@ -52,6 +54,7 @@
         "Our coat check will not clean coats or sell umbrellas. Saying that out loud stops people expecting it later.",
         "Now we have four lists: the jobs, how well, how many, and what is left out. Only then do we start drawing."
       ],
+      "ask": {"q":"Why say out loud what the coat check will not do?","choices":["So nobody expects it later","No reason"],"answer":0,"why":"Naming what is out of scope keeps the design focused and the trade-offs honest."},
       "scene": { "primitive": "array", "state": { "items": ["jobs", "how well", "how many", "left out"], "lit": [3], "kicker": "Four lists before any drawing" } }
     },
     {
@@ -95,6 +98,7 @@
         "An availability target is a downtime budget. Subtract it from 100 % and multiply by the length of the period.",
         "Each extra nine cuts the budget by ten, and usually makes the design much harder."
       ],
+      "live": {"vars":[{"name":"a","label":"Availability (%)","min":90,"max":99.999,"value":99.9}],"lines":["down = 100 % − {a} % = {100 - a} %","a year: {(100 - a) / 100} × 8,760 h = {(100 - a) / 100 * 8760} hours = {(100 - a) / 100 * 525600} minutes"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "99 %", "value": 87.6 }, { "label": "99.9 %", "value": 8.76 }, { "label": "99.99 %", "value": 0.876 }], "lit": ["99.9 %"], "kicker": "Hours of downtime allowed per year" } },
       "math": { "lines": ["One year = 365 × 24 = 8,760 hours", "99.9 % up → 100 % − 99.9 % = 0.1 % = 0.001 down", "0.001 × 8,760 = 8.76 hours down per year", "One 30-day month = 30 × 24 = 720 hours", "0.001 × 720 = 0.72 hours = 0.72 × 60 = 43.2 minutes per month", "99.99 %: 0.0001 × 8,760 = 0.876 hours ≈ 52.6 minutes per year"] }
     },

@@ -1,0 +1,51 @@
+{
+  "silicon-to-software/s4": {
+    "names": [["a child holding four hands", "a silicon atom's four bonds"], ["a visitor with five hands", "an n-type dopant"], ["a visitor with three hands", "a p-type dopant (a hole)"], ["the plate on thin glass", "the gate on its oxide"], ["the road under the glass", "the channel"], ["two kinds of switch", "CMOS (n and p MOSFETs)"]],
+    "steps": {
+      "1": { "ask": { "q": "A visitor with five hands joins a crowd where everyone holds four. What is left over?", "choices": ["Nothing", "One free hand that can wander and carry flow"], "answer": 1, "why": "Four hands bond; the fifth is a free electron. That is n-type doping." } },
+      "3": { "ask": { "q": "Give the plate a push. What happens under the glass?", "choices": ["Wanderers form a road and current flows", "The puddles dry up"], "answer": 0, "why": "The gate's push pulls carriers into a channel that joins the two puddles: the switch is on." } },
+      "9": { "live": { "vars": [{ "name": "r", "label": "One dopant atom in…", "min": 1000, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["atoms per cm³ ≈ 5 × 10²²", "dopant: 1 in {r}", "free electrons ≈ 5 × 10²² ÷ {r} = {5e22 / r} per cm³"] } }
+    }
+  },
+  "silicon-to-software/s5": {
+    "names": [["two friends holding on", "SRAM (two inverters)"], ["the bucket with a hole", "DRAM (a leaky capacitor)"], ["topping up the bucket", "refresh"], ["the sealed box", "flash (a floating gate)"], ["spreading the shoves", "wear levelling"]],
+    "steps": {
+      "1": { "ask": { "q": "The bucket has a tiny hole. What must happen to keep a yes?", "choices": ["Top it up again and again", "Nothing"], "answer": 0, "why": "A DRAM cell leaks, so it is refreshed many times a second." } },
+      "2": { "ask": { "q": "The power goes off. Which one still remembers?", "choices": ["The two friends", "The bucket", "The sealed box"], "answer": 2, "why": "SRAM and DRAM forget without power; flash keeps its electrons trapped behind thick walls." } },
+      "9": { "live": { "vars": [{ "name": "c", "label": "Write cycles per cell", "min": 100, "max": 100000, "value": 1000, "log": true }, { "name": "g", "label": "GB written a day", "min": 1, "max": 500, "value": 50, "int": true }], "lines": ["total writes = 1 TB × {c} = {c} TB = {c * 1000} GB", "days = {c * 1000} ÷ {g} = {c * 1000 / g} days ≈ {c * 1000 / g / 365} years"] } }
+    }
+  },
+  "silicon-to-software/f1": {
+    "names": [["sand", "silicon dioxide"], ["the stencil", "a photomask"], ["the shrinking projector", "a lithography scanner"], ["the light-sensitive film", "photoresist"], ["the round plate", "a wafer"], ["a thinner pen", "a shorter wavelength (EUV)"]],
+    "steps": {
+      "1": { "ask": { "q": "You paint over a stencil and lift it. Where does the paint stay?", "choices": ["Everywhere", "Only where the holes were"], "answer": 1, "why": "The mask lets light through only its openings, so only those parts of the film change." } },
+      "4": { "ask": { "q": "To print smaller switches, the light needs…", "choices": ["A smaller wave", "A brighter bulb"], "answer": 0, "why": "The wavelength sets the finest line light can print, so smaller features need shorter-wavelength light." } },
+      "9": { "live": { "vars": [{ "name": "y", "label": "Years of doubling", "min": 2, "max": 60, "value": 50, "int": true }], "lines": ["doublings = {y} ÷ 2 = {y / 2}", "2^{y / 2} = {2^(y / 2)}", "2,300 × {2^(y / 2)} = {2300 * 2^(y / 2)} transistors"] } }
+    }
+  },
+  "silicon-to-software/s6": {
+    "names": [["the shout across a field", "signal loss on copper"], ["the pond's mirror", "total internal reflection"], ["the slow glass in the middle", "the core"], ["the faster-glass coat", "the cladding"], ["the blinking light", "a laser diode"], ["many colours in one thread", "wavelength-division multiplexing"]],
+    "steps": {
+      "2": { "ask": { "q": "Why does the light stay inside the fibre?", "choices": ["It keeps meeting the coat at a shallow angle and bounces back", "The glass is painted black"], "answer": 0, "why": "Going from slower glass toward faster glass at a shallow angle, light is totally reflected back in." } },
+      "4": { "ask": { "q": "Can beams of different colours share one glass thread?", "choices": ["Yes, they pass through each other", "No, they would mix"], "answer": 0, "why": "Different wavelengths do not disturb each other, and a filter sorts them out at the far end." } },
+      "9": { "live": { "vars": [{ "name": "L", "label": "Fibre length (km)", "min": 1, "max": 200, "value": 100, "int": true }], "lines": ["loss = 0.2 dB × {L} km = {0.2 * L} dB", "light left = 10^(−{0.2 * L} ÷ 10) = {100 * 10^(-0.02 * L)} %"] } }
+    }
+  },
+  "silicon-to-software/a1": {
+    "names": [["the drummer", "the clock"], ["friends in a sandwich line", "the pipeline"], ["your desk", "the cache"], ["the library", "main memory (DRAM)"], ["guessing at the fork", "branch prediction"], ["another kitchen", "another core"]],
+    "steps": {
+      "1": { "ask": { "q": "Five friends each do one sandwich step. Once the line is full, how often does a sandwich come out?", "choices": ["Every beat", "Every five beats"], "answer": 0, "why": "Each beat every friend finishes a step, so a finished sandwich leaves the line every beat." } },
+      "3": { "ask": { "q": "The answer at the fork is not ready yet. What does the chip do?", "choices": ["Stops and waits", "Guesses the way it went last time and keeps going"], "answer": 1, "why": "Branch prediction keeps the pipeline full; a wrong guess is thrown away and redone." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Instructions", "min": 1, "max": 10000, "value": 1000, "log": true }, { "name": "k", "label": "Pipeline stages", "min": 1, "max": 30, "value": 5, "int": true }], "lines": ["no pipeline: n × k = {n} × {k} = {n * k} ticks", "pipeline: k + n − 1 = {k} + {n} − 1 = {k + n - 1} ticks", "speed-up = {n * k} ÷ {k + n - 1} = {n * k / (k + n - 1)}×"] } },
+      "10": { "live": { "vars": [{ "name": "m", "label": "Miss rate (%)", "min": 0, "max": 50, "value": 5, "int": true }, { "name": "p", "label": "Miss penalty (ns)", "min": 10, "max": 300, "value": 100, "int": true }], "lines": ["AMAT = hit time + miss rate × miss penalty", "AMAT = 1 ns + {m / 100} × {p} ns = {1 + m / 100 * p} ns"] } }
+    }
+  },
+  "silicon-to-software/a3": {
+    "names": [["the desk", "the L1 cache"], ["the shelf", "the L2 and L3 caches"], ["the library", "main memory"], ["the whole box of crayons", "a 64-byte cache line"], ["shouting before you write", "cache coherence"]],
+    "steps": {
+      "1": { "ask": { "q": "You go for one crayon and bring back the whole box. Why does that pay?", "choices": ["The next crayon you need is probably beside it", "Boxes are lighter"], "answer": 0, "why": "Neighbours are used next, so one 64-byte fetch serves sixteen 4-byte numbers." } },
+      "2": { "ask": { "q": "Which is faster: adding along each row, or down each column?", "choices": ["Along each row", "Down each column"], "answer": 0, "why": "A row reads neighbours from the same line; a column jumps a whole row each time, a new fetch for every number." } },
+      "8": { "live": { "vars": [{ "name": "m", "label": "Miss cost (ns)", "min": 10, "max": 300, "value": 80, "int": true }], "lines": ["row order: 1 + (1 ÷ 16) × {m} = {1 + m / 16} ns", "column order: 1 + 1 × {m} = {1 + m} ns", "column ÷ row = {(1 + m) / (1 + m / 16)}× slower"] } }
+    }
+  }
+}

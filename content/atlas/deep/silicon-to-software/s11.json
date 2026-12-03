@@ -3,6 +3,7 @@
   "lesson": "s11",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s10", "silicon-to-software/s8"],
+  "names": [["who is 'it'?","attention"],["the question card","the query"],["the label card","the key"],["the third card","the value"],["sharing out the marbles","softmax weights"],["everyone looks at once","the transformer"],["no peeking ahead","the causal mask"]],
   "steps": [
     {
       "title": "Who is \"it\"?",
@@ -32,6 +33,7 @@
         "\"it\" holds its question up against every other word's label. A good match gets a high score, a poor match a low one.",
         "Then \"it\" shares out 100 marbles by score. \"dog\" gets most of them, \"street\" a few. \"it\" fills up mostly from the dog's backpack."
       ],
+      "ask": {"q":"'it' matches 'dog' well and 'street' poorly. Who gets most of the 100 marbles?","choices":["dog","street","Shared equally"],"answer":0,"why":"Softmax turns the match scores into shares, so the best match gets the most weight."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "dog", "value": 62 }, { "label": "cross", "value": 4 }, { "label": "street", "value": 18 }, { "label": "because", "value": 3 }, { "label": "it", "value": 8 }, { "label": "tired", "value": 5 }], "lit": ["dog"], "kicker": "Marbles from \"it\" (out of 100)" } }
     },
     {
@@ -52,6 +54,7 @@
         "To write, the reader plays a game: guess the next word, write it down, then guess again. The story grows one word per round.",
         "One rule keeps it honest. While guessing, no word may peek at words that come after it."
       ],
+      "ask": {"q":"Guessing the next word, may the reader peek at words not written yet?","choices":["Yes","No"],"answer":1,"why":"The causal mask hides later positions, so each guess uses only earlier words."},
       "scene": { "primitive": "queue", "state": { "items": ["The", "cat", "sat", "on", "the", "mat"], "lit": [5], "kicker": "Guess, write it down, repeat" } }
     },
     {
@@ -107,6 +110,7 @@
         "Every word scores every word, so n tokens make n × n scores. Ten times the text costs about a hundred times the attention work.",
         "And while training runs all positions in parallel, generating cannot: 500 new tokens means 500 full passes of the model, one after another."
       ],
+      "live": {"vars":[{"name":"n","label":"Tokens","min":100,"max":1000000,"value":1000,"log":true}],"lines":["scores = n × n = {n} × {n} = {n^2}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1k tokens, M", "value": 1 }, { "label": "4k tokens, M", "value": 16 }, { "label": "10k tokens, M", "value": 100 }], "lit": ["10k tokens, M"], "kicker": "Attention scores per layer per head, millions" } },
       "math": { "lines": ["scores = n × n = n²", "n = 1,000:  1,000² = 1,000,000", "n = 4,000:  4,000² = 16,000,000", "n = 10,000: 10,000² = 100,000,000", "10× the text → 100,000,000 ÷ 1,000,000 = 100× the scores", "generation: 500 new tokens = 500 sequential passes"] },
       "code": { "lines": ["Q = X·Wq;  K = X·Wk;  V = X·Wv", "scores = Q·Kᵀ / sqrt(d)", "hide future positions (score = -infinity)", "weights = softmax(scores)   // each row sums to 1", "out = weights·V", "repeat in each of many layers, with a feed-forward step", "generate: p = model(tokens); t = sample(p); append t; repeat"], "lit": [2, 7] },

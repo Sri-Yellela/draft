@@ -3,6 +3,7 @@
   "lesson": "storing-a-graph",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/things-joined-by-edges", "data-structures-and-algorithms/walking-a-grid", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["a card for every town","an adjacency list"],["the chart of ticks","an adjacency matrix"],["the pile of road slips","an edge list"],["where next from here?","listing neighbours"],["few roads per town","a sparse graph"]],
   "steps": [
     {
       "title": "A map in a computer's memory",
@@ -32,6 +33,7 @@
         "Give every town a card. On A's card, write the towns one road away: B and C.",
         "To answer \"where next?\", pick up one card and read it. A town with two roads has a short card. Nothing is written for roads that do not exist."
       ],
+      "ask": {"q":"From A, where can you go? With cards, how do you find out?","choices":["Read A's card","Read every card"],"answer":0,"why":"An adjacency list answers 'neighbours of u' in time proportional to u's degree."},
       "scene": { "primitive": "array", "state": { "items": ["A: B C", "B: A C D", "C: A B E", "D: B F", "E: C F", "F: D E"], "lit": [0], "kicker": "One card per town" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now draw a chart with a row for each town and a column for each town. Put a 1 where two towns share a road and a 0 where they do not.",
         "To ask \"is there a road from A to C?\", look at one square. But the chart has a square for every pair, even the many pairs with no road."
       ],
+      "ask": {"q":"Is there a road from A to C? With the chart, how many squares do you look at?","choices":["One","A whole row"],"answer":0,"why":"An adjacency matrix answers an edge question in O(1)."},
       "scene": { "primitive": "grid", "state": { "rows": [["", "A", "B", "C", "D", "E", "F"], ["A", "0", "1", "1", "0", "0", "0"], ["B", "1", "0", "1", "1", "0", "0"], ["C", "1", "1", "0", "0", "1", "0"], ["D", "0", "1", "0", "0", "0", "1"], ["E", "0", "0", "1", "0", "0", "1"], ["F", "0", "0", "0", "1", "1", "0"]], "lit": [[1, 2], [1, 3]], "kicker": "Row A: roads to B and C" } }
     },
     {
@@ -107,6 +110,7 @@
         "Scale it up: a network of 1,000,000 people, each with 100 friends. Store each matrix square as a single bit, and each list entry as a 4-byte number.",
         "The matrix needs about 125 gigabytes. The lists need about 400 megabytes, over 300 times less."
       ],
+      "live": {"vars":[{"name":"V","label":"People (V)","min":10,"max":100000000,"value":1000000,"log":true},{"name":"d","label":"Friends each","min":1,"max":1000,"value":100,"log":true}],"lines":["matrix: {V}² bits = {V^2 / 8 / 1000000000} GB","list entries = {V} × {d} = {V * d}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "lists (MB)", "value": 400 }, { "label": "matrix (MB)", "value": 125000 }], "lit": ["lists (MB)"], "kicker": "400 MB vs 125,000 MB" } },
       "math": { "lines": ["matrix: V² = 1,000,000² = 10¹² squares", "10¹² bits ÷ 8 = 125,000,000,000 bytes = 125 GB", "list entries = 2E = 1,000,000 × 100 = 100,000,000", "100,000,000 × 4 bytes = 400,000,000 bytes = 400 MB", "125,000 MB ÷ 400 MB ≈ 312 × smaller"] }
     },

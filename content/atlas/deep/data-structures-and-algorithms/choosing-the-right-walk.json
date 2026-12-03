@@ -3,6 +3,7 @@
   "lesson": "choosing-the-right-walk",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/breadth-first", "data-structures-and-algorithms/shortest-paths-with-weights", "data-structures-and-algorithms/spanning-trees"],
+  "names": [["every step costs the same","an unweighted graph → BFS"],["prices, none below zero","Dijkstra"],["a limit on stops, or a payback","Bellman–Ford"],["join everything for the least","a minimum spanning tree"],["just ask: are they joined?","union-find"]],
   "steps": [
     {
       "title": "One map, many questions",
@@ -22,6 +23,7 @@
         "First ask: does every step cost the same? Counting stops on a train line is like that. Each stop is one stop.",
         "Then spread out in rings, one step at a time. The first ring that reaches the goal gives the fewest steps."
       ],
+      "ask": {"q":"Counting stops on a train line, every step costs the same. Which walk?","choices":["Breadth-first","Cheapest town first"],"answer":0,"why":"BFS finds the fewest edges in O(V + E) when every edge costs one."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "b", "label": "B: 1", "col": 1, "row": 0 }, { "id": "c", "label": "C: 1", "col": 1, "row": 2 }, { "id": "d", "label": "D: 2", "col": 3, "row": 0 }, { "id": "e", "label": "E: 2", "col": 3, "row": 2 }, { "id": "f", "label": "F: 3", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["f"], "kicker": "Rings: F is 3 steps away" } }
     },
     {
@@ -42,6 +44,7 @@
         "Sometimes the job is to join every place for the least money. Then take the cheapest cable that does not make a loop.",
         "Sometimes you only need to ask: are these two joined at all? Keep a list of groups, or just walk from one and see if you reach the other."
       ],
+      "ask": {"q":"You only need to know whether two places are joined at all. Which tool?","choices":["Dijkstra","Union-find"],"answer":1,"why":"Connectivity questions need no distances; union-find answers them almost instantly."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "f"], "kicker": "Connected? One walk answers" } }
     },
     {
@@ -85,6 +88,7 @@
         "Each walk has its own running time. BFS is O(V + E), Dijkstra O((V + E) log V), Bellman–Ford O(V × E), and Kruskal O(E log E).",
         "Here they are on a map with 10,000 places and 50,000 roads. The more general tool is slower, so use the simplest one that is correct."
       ],
+      "live": {"vars":[{"name":"V","label":"Nodes (V)","min":10,"max":100000000,"value":10000,"log":true},{"name":"E","label":"Edges (E)","min":10,"max":1000000000,"value":50000,"log":true}],"lines":["BFS: V + E = {V + E}","Dijkstra: (V + E) × log₂ V ≈ {(V + E) * log2(V)}","Bellman–Ford: V × E = {V * E}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "BFS", "value": 60000 }, { "label": "Kruskal", "value": 780000 }, { "label": "Dijkstra", "value": 798000 }, { "label": "Bellman–Ford", "value": 499950000 }], "lit": ["BFS"], "kicker": "V = 10,000 · E = 50,000" } },
       "math": { "lines": ["BFS: V + E = 10,000 + 50,000 = 60,000", "log₂ 10,000 ≈ 13.3, log₂ 50,000 ≈ 15.6", "Dijkstra: 60,000 × 13.3 ≈ 798,000", "Kruskal: 50,000 × 15.6 = 780,000", "Bellman–Ford: (V − 1) × E = 9,999 × 50,000 = 499,950,000", "499,950,000 ÷ 798,000 ≈ 626.5 times Dijkstra's work"] }
     },

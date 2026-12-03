@@ -1,0 +1,53 @@
+{
+  "silicon-to-software/a2": {
+    "names": [["the one great artist", "a CPU core"], ["the school with crayons", "a GPU"], ["the teacher's one shout", "SIMD: one instruction"], ["the seat number", "the thread index"], ["red waits for blue", "branch divergence"]],
+    "steps": {
+      "1": { "ask": { "q": "One artist paints one square at a time; a school gives every child a square. Which colours two million squares faster?", "choices": ["The one artist", "The school"], "answer": 1, "why": "Every square is independent, so thousands of simple workers at once beat one fast one." } },
+      "2": { "ask": { "q": "How does each child know which square is theirs?", "choices": ["The teacher tells each one", "From their seat number"], "answer": 1, "why": "Each thread works out its square from its own index; one instruction serves them all." } },
+      "10": { "live": { "vars": [{ "name": "s", "label": "Serial share (%)", "min": 0, "max": 100, "value": 5, "int": true }, { "name": "N", "label": "Workers", "min": 1, "max": 10000, "value": 1000, "log": true }], "lines": ["Amdahl: speed-up = 1 ÷ (s + (1 − s) ÷ N)", "s = {s / 100}, N = {N}: speed-up = {1 / (s / 100 + (1 - s / 100) / N)}×", "however big N gets, it stays under 1 ÷ s"] } }
+    }
+  },
+  "silicon-to-software/a4": {
+    "names": [["the town in one building", "a system on a chip (SoC)"], ["the shared kitchen", "shared memory"], ["the sprinters", "performance cores"], ["the walkers", "efficiency cores"], ["the garlic press", "an accelerator (NPU, TPU)"], ["many small biscuits", "chiplets"]],
+    "steps": {
+      "2": { "ask": { "q": "You only need to post a letter at the end of the road. Do you sprint?", "choices": ["Yes", "No, walking does it on far less energy"], "answer": 1, "why": "Small jobs go to efficiency cores, which do them on far less power than a performance core." } },
+      "4": { "ask": { "q": "Grit lands at random on the tray. Which loses less?", "choices": ["One giant biscuit", "Many small biscuits"], "answer": 1, "why": "A bigger die is likelier to catch a defect and be thrown away; small chiplets lose only the few that are hit." } },
+      "11": { "live": { "vars": [{ "name": "D", "label": "Defects per cm²", "min": 0.01, "max": 1, "value": 0.1 }, { "name": "A", "label": "Die area (cm²)", "min": 0.1, "max": 10, "value": 8 }], "lines": ["Y = e^(−D × A)", "Y = e^(−{D} × {A}) = {100 * 2.718281828^(-D * A)} % of dies work"] } }
+    }
+  },
+  "silicon-to-software/a5": {
+    "names": [["the copper city map", "the motherboard (a PCB)"], ["runners side by side", "a parallel bus"], ["single file", "a serial lane (PCIe)"], ["the tap", "a voltage regulator"], ["the tiny program kept with power off", "firmware (BIOS, UEFI)"], ["the relay race", "the boot sequence"]],
+    "steps": {
+      "1": { "ask": { "q": "Thirty-two runners sprint side by side, each with one letter. What goes wrong?", "choices": ["They fall out of line", "Nothing"], "answer": 0, "why": "No two tracks are exactly the same length, so at speed the bits arrive at different times; fast buses went serial." } },
+      "3": { "ask": { "q": "You press the power button. Where does the main chip look first?", "choices": ["At one fixed place: a tiny program kept with the power off", "Everywhere at once"], "answer": 0, "why": "The CPU starts at a fixed address that points at firmware in flash, which hands on to the next stage." } },
+      "8": { "live": { "vars": [{ "name": "L", "label": "PCIe 4.0 lanes", "min": 1, "max": 16, "value": 4, "int": true }], "lines": ["one lane ≈ 1.97 GB/s", "×{L} lanes: 1.97 × {L} ≈ {1.97 * L} GB/s"] } },
+      "9": { "live": { "vars": [{ "name": "P", "label": "Power (W)", "min": 10, "max": 300, "value": 110, "int": true }, { "name": "V", "label": "Voltage (V)", "min": 0.6, "max": 12, "value": 1.1 }], "lines": ["I = P ÷ V", "I = {P} ÷ {V} = {P / V} A"] } }
+    }
+  },
+  "silicon-to-software/s7": {
+    "names": [["the music box", "a microcontroller"], ["the one list", "firmware"], ["the office with a manager", "a Raspberry Pi running Linux"], ["the row of eight switches", "a register"], ["the card with no battery", "a passive RFID or NFC tag"], ["the invisible wobbling magnet", "induction"]],
+    "steps": {
+      "1": { "ask": { "q": "The tiny chip reads the start of its list once. What does it do with the rest?", "choices": ["Runs it once and stops", "Repeats it forever"], "answer": 1, "why": "Firmware runs its setup once, then its loop forever, like a music box." } },
+      "3": { "ask": { "q": "Flip switch number 5 in the row. What happens?", "choices": ["Leg 5 of the chip gets a push of electricity", "Every leg turns on"], "answer": 0, "why": "Each bit of the register drives one pin, so setting bit 5 drives that one leg high." } },
+      "10": { "live": { "vars": [{ "name": "b", "label": "Bit number", "min": 0, "max": 7, "value": 5, "int": true }], "lines": ["bit {b} alone = 1 << {b} = 2^{b} = {2^b}"] } }
+    }
+  },
+  "silicon-to-software/cd1": {
+    "names": [["a plan, not a to-do list", "a hardware description language"], ["the drumbeat", "the clock"], ["the answer card", "a lookup table (LUT)"], ["the re-pluggable pegboard", "an FPGA"], ["picking cards and plugs", "synthesis and place-and-route"]],
+    "steps": {
+      "1": { "ask": { "q": "A Lego plan shows which pieces join which. Does it say what to do first?", "choices": ["Yes", "No, the parts simply are, all at once"], "answer": 1, "why": "A hardware description says what is connected; every part works at the same time, not in order." } },
+      "3": { "ask": { "q": "An answer card has the answer for every pair of inputs. Write in AND's answers. What does the card do?", "choices": ["Behaves like AND", "Nothing until it is rebuilt"], "answer": 0, "why": "A LUT is a tiny memory of outputs, so storing AND's answers makes it act as AND." } },
+      "10": { "live": { "vars": [{ "name": "k", "label": "LUT inputs", "min": 1, "max": 6, "value": 2, "int": true }], "lines": ["rows (stored bits) = 2^{k} = {2^k}", "functions = 2^{2^k} = {2^(2^k)}"] } },
+      "11": { "live": { "vars": [{ "name": "N", "label": "Chips made", "min": 1000, "max": 10000000, "value": 100000, "log": true }], "lines": ["FPGA total = 50 × {N} = ${50 * N}", "ASIC total = 5,000,000 + 5 × {N} = ${5000000 + 5 * N}", "ASIC saves ${50 * N - (5000000 + 5 * N)} (below 0: the FPGA is cheaper)"] } }
+    }
+  },
+  "silicon-to-software/cd2": {
+    "names": [["pencil first, then ink", "an FPGA prototype, then an ASIC"], ["the parts list", "the netlist (synthesis)"], ["setting out the houses", "placement"], ["everyone hears the bell", "the clock tree"], ["the roads", "routing"], ["sending it to the printer", "tapeout"]],
+    "steps": {
+      "3": { "ask": { "q": "A bike lock with 4 dials has 10,000 codes. Add more dials. What happens?", "choices": ["The count grows a little", "It explodes past anything you could try"], "answer": 1, "why": "Each dial multiplies the count; a chip's millions of bits give far more states than can ever be tested." } },
+      "4": { "ask": { "q": "You find a mistake after the factory has printed the chip. What now?", "choices": ["Rub it out", "Make new stencils and print again"], "answer": 1, "why": "There is no rubber: a respin means new masks and months lost." } },
+      "9": { "live": { "vars": [{ "name": "f", "label": "Clock (GHz)", "min": 0.1, "max": 5, "value": 1 }], "lines": ["clock period = 1 ÷ {f} GHz = {1 / f} ns", "path = 0.95 ns: {1 / f - 0.95} ns to spare (below 0 fails timing)"] } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Bits of state", "min": 8, "max": 128, "value": 64, "int": true }], "lines": ["states = 2^{n} = {2^n}", "at 10⁹ tests a second: {2^n / 1e9} s ≈ {2^n / 1e9 / 31536000} years"] } }
+    }
+  }
+}

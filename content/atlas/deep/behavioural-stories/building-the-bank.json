@@ -3,6 +3,7 @@
   "lesson": "building-the-bank",
   "depth": "layered",
   "builds_on": ["behavioural-stories/two-minute-versions", "behavioural-stories/situation-task-action-result"],
+  "names": [["the list of true stories","a story bank"],["one raincoat, many jobs","one story, several themes"],["drawing the lines","a coverage table"],["the empty spot","a gap theme"],["saying it aloud","retrieval practice"]],
   "steps": [
     {
       "title": "Too many questions to prepare for",
@@ -23,6 +24,7 @@
         "Think of packing for a school trip. A raincoat keeps you dry, keeps you warm, and has pockets for snacks.",
         "A good story is like that raincoat. The time you moved a big system to a new home might show you owned it, beat a deadline and handled a disagreement."
       ],
+      "ask": {"q":"Why is a good story like a raincoat with pockets?","choices":["It answers several kinds of question","It is waterproof"],"answer":0,"why":"A strong story covers several themes, such as ownership and conflict."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "the migration", "col": 0, "row": 0 }, { "id": "s2", "label": "the outage", "col": 0, "row": 2 }, { "id": "t1", "label": "ownership", "col": 3, "row": 0 }, { "id": "t2", "label": "failure", "col": 3, "row": 1 }, { "id": "t3", "label": "deadline", "col": 3, "row": 2 }, { "id": "t4", "label": "conflict", "col": 4, "row": 1 }], "edges": [["s1", "t1"], ["s1", "t3"], ["s2", "t2"], ["s2", "t1"], ["s1", "t4"]], "lit": ["s1"], "kicker": "One story, several themes" } },
       "code": { "lines": ["story · themes it can answer · the number", "the migration · ownership, deadline, conflict · 3 weeks early", "the outage · failure, ownership · 40 min → 6 min"], "lit": [1] }
     },
@@ -45,6 +47,7 @@
         "Now count the lines arriving at each question type. Some will have three stories. One may have none at all.",
         "The empty one is your homework. Think back until you find a true story for it, before the interview day."
       ],
+      "ask": {"q":"One question type has no stories at all. What then?","choices":["Hope it is not asked","Find a true story for that gap"],"answer":1,"why":"The coverage table shows the gaps, so fill them before the interview."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "ownership", "value": 3 }, { "label": "customer", "value": 2 }, { "label": "details", "value": 2 }, { "label": "disagree", "value": 1 }, { "label": "failure", "value": 1 }, { "label": "ambiguity", "value": 0 }], "lit": ["ambiguity"], "kicker": "A theme with no story is the gap" } },
       "code": { "lines": ["a theme with 0 stories → find one before the loop"], "lit": [1] }
     },
@@ -102,6 +105,7 @@
         "Suppose (example) a loop asks about 8 themes and you want two stories per theme, so a follow-up interviewer gets a fresh one.",
         "If each story honestly answers about 2 themes, the bank needs 8 stories. Better stories, answering 3 themes, cut it to 6. That is why eight to ten is enough."
       ],
+      "live": {"vars":[{"name":"t","label":"Themes to cover","min":1,"max":20,"value":8,"int":true},{"name":"k","label":"Stories per theme","min":1,"max":5,"value":2,"int":true},{"name":"e","label":"Themes each story covers","min":1,"max":6,"value":2,"int":true}],"lines":["links wanted = {t} × {k} = {t * k}","stories needed = {t * k} ÷ {e} = {ceil(t * k / e)}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "2 themes each", "value": 8 }, { "label": "3 themes each", "value": 6 }, { "label": "1 theme each", "value": 16 }], "lit": ["2 themes each"], "kicker": "Stories needed for 16 story-theme links" } },
       "math": { "lines": ["links wanted = themes × stories per theme = 8 × 2 = 16", "stories needed = links ÷ themes per story", "2 themes each: 16 ÷ 2 = 8 stories", "3 themes each: 16 ÷ 3 = 5.33 → round up to 6 stories", "1 theme each: 16 ÷ 1 = 16 stories (the trap)"] }
     },

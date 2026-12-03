@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/counting-sort": {
+    "names": [["the boxes in a row", "the count array"], ["dropping each paper in its box", "counting"], ["emptying left to right", "writing out in order"], ["too many boxes", "a range k that is too big"], ["running totals", "prefix sums (stability)"]],
+    "steps": {
+      "1": { "ask": { "q": "Marks run from 0 to 10. Do you ever compare two papers?", "choices": ["Yes", "No"], "answer": 1, "why": "Counting sort uses each value as a box number, so it never compares items." } },
+      "4": { "ask": { "q": "Why not count-sort phone numbers?", "choices": ["Billions of mostly empty boxes", "Phones cannot be sorted"], "answer": 0, "why": "Counting sort costs O(n + k), so a huge range k swamps it." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 10, "max": 1000000000, "value": 10000, "log": true }, { "name": "k", "label": "Possible values (k)", "min": 2, "max": 1000000000, "value": 11, "log": true }], "lines": ["counting sort: n + k = {n + k} steps", "comparison sort: n × log₂ n = {n * log2(n)} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/binary-search": {
+    "names": [["opening the dictionary in the middle", "binary search"], ["throwing away the front part", "halving the range"], ["the middle card", "mid = (lo + hi) // 2"], ["the cards left to check", "the range [lo, hi]"], ["the sum that overflows", "lo + (hi − lo) // 2"]],
+    "steps": {
+      "1": { "ask": { "q": "Your word comes later in the alphabet than the middle page. What do you ignore?", "choices": ["The back part", "The whole front part"], "answer": 1, "why": "Sorted order means every word in the front half comes earlier, so it can be thrown away." } },
+      "3": { "ask": { "q": "Only 23 to 91 are left and the middle says 56, too big. Which part do you keep?", "choices": ["The left part", "The right part"], "answer": 0, "why": "The target is smaller than 56, so it can only be to the left." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Cards (n)", "min": 1, "max": 1000000000000, "value": 100, "log": true }], "lines": ["looks = ⌈log₂({n} + 1)⌉ = {ceil(log2(n + 1))}", "reading every card: up to {n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/searching-a-rotated-list": {
+    "names": [["the timetable started part-way down", "a rotated sorted array"], ["the one drop", "the rotation point (pivot)"], ["compare with the last card", "xs[mid] vs xs[hi]"], ["one side is always in order", "the sorted half"], ["mod back to the sorted list", "index (j + k) mod n"]],
+    "steps": {
+      "2": { "ask": { "q": "The middle card 22 is bigger than the last card 10. Where is the drop?", "choices": ["To the left of the middle", "To the right of the middle"], "answer": 1, "why": "In a sorted stretch the end is biggest, so a bigger middle means the drop lies to its right." } },
+      "3": { "ask": { "q": "Split at the middle. How many of the two sides are fully in order?", "choices": ["At least one", "Neither"], "answer": 0, "why": "A single rotation point can break only one side, so the other is sorted and easy to test." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 2, "max": 1000000000, "value": 1000, "log": true }], "lines": ["loops ≤ ⌈log₂ {n}⌉ = {ceil(log2(n))}", "reading every card: up to {n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/binary-search-on-the-answer": {
+    "names": [["searching the speeds", "binary search on the answer"], ["fast enough, then fine forever", "a monotone predicate"], ["trying one speed", "works(r)"], ["the biggest pile", "the upper bound"], ["halving to a tiny gap", "searching real numbers to ε"]],
+    "steps": {
+      "1": { "ask": { "q": "Piles of 3, 6, 7 and 11 crates at 4 an hour. How many hours?", "choices": ["7", "8"], "answer": 1, "why": "Each pile rounds up: 1 + 2 + 2 + 3 = 8 hours." } },
+      "2": { "ask": { "q": "Speed 6 is fast enough. Is speed 7 fast enough too?", "choices": ["Yes", "Not necessarily"], "answer": 0, "why": "Packing faster never takes longer, so the yes answers form one block, and that is what lets us halve." } },
+      "7": { "live": { "vars": [{ "name": "R", "label": "Biggest possible answer", "min": 2, "max": 1000000000, "value": 11, "log": true }, { "name": "n", "label": "Piles (n)", "min": 1, "max": 1000000, "value": 4, "log": true }], "lines": ["tests = ⌈log₂ {R}⌉ = {ceil(log2(R))}", "× {n} piles = {ceil(log2(R)) * n} pile reads", "trying every speed: {R} × {n} = {R * n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/intervals-sort-then-sweep": {
+    "names": [["the busy strips", "intervals (s, e)"], ["lining them up by start", "sorting by start"], ["stretching the held strip", "merging with max(end)"], ["starts and ends as events", "a sweep line"], ["the most at once", "the peak (rooms needed)"]],
+    "steps": {
+      "2": { "ask": { "q": "With strips sorted by start, which earlier strip can a new strip overlap?", "choices": ["Only the group just before it", "Any of them"], "answer": 0, "why": "Sorted starts mean anything further back already ended before the current group." } },
+      "3": { "ask": { "q": "You hold 1–3 and the next strip starts at 2 and ends at 6. What happens?", "choices": ["Start a new group", "Stretch the held strip to end at 6"], "answer": 1, "why": "It starts before the held end, so they overlap and merge to 1–6." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Intervals (n)", "min": 10, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["sort + sweep ≈ {n} × log₂ {n} + {n} = {n * log2(n) + n}", "every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}"] } }
+    }
+  },
+  "data-structures-and-algorithms/the-best-step-now": {
+    "names": [["grabbing the best thing now", "a greedy algorithm"], ["the right kind of best", "the greedy choice"], ["earliest finish first", "interval scheduling"], ["swapping a plan for the greedy one", "the exchange argument"]],
+    "steps": {
+      "2": { "ask": { "q": "Which group should get the room first?", "choices": ["The one that starts first", "The one that finishes earliest"], "answer": 1, "why": "Finishing earliest hands the room back soonest, leaving the most time for others." } },
+      "3": { "ask": { "q": "You said yes to 1–4. Can 3–5 have the room?", "choices": ["Yes", "No, it starts before 4"], "answer": 1, "why": "It overlaps the chosen 1–4, so greedy skips it." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Requests (n)", "min": 2, "max": 60, "value": 30, "int": true }], "lines": ["every mix: 2^{n} = {2^n} subsets", "greedy ≈ {n} × log₂ {n} + {n} = {n * log2(n) + n} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/when-greedy-fails": {
+    "names": [["biggest coin first", "the greedy pick"], ["the gap only small coins fill", "a bad greedy choice"], ["the row of boxes", "a DP table"], ["trying every coin once per box", "the recurrence"], ["the rule greedy needs", "the greedy-choice property"]],
+    "steps": {
+      "1": { "ask": { "q": "Coins are 1, 3 and 4 and you must pay 6. Biggest first gives 4 + 1 + 1. How many coins?", "choices": ["2", "3"], "answer": 1, "why": "Greedy takes 4, then can only fill the 2 with two 1s: three coins." } },
+      "2": { "ask": { "q": "Can 6 be paid with fewer coins?", "choices": ["Yes: 3 + 3", "No"], "answer": 0, "why": "3 + 3 uses two coins, so the greedy pick was wrong for these coins." } },
+      "8": { "live": { "vars": [{ "name": "a", "label": "Amount", "min": 1, "max": 100000, "value": 100, "log": true }, { "name": "c", "label": "Coin types", "min": 1, "max": 20, "value": 3, "int": true }], "lines": ["table: ({a} + 1) boxes × {c} coins = {(a + 1) * c} checks"] } }
+    }
+  }
+}

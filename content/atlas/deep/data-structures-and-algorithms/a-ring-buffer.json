@@ -3,6 +3,7 @@
   "lesson": "a-ring-buffer",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/first-in-first-out", "data-structures-and-algorithms/rotating-and-reversing"],
+  "names": [["the five painted spots","a fixed-size array"],["bending the line into a circle","a ring buffer"],["the finger on whoever is first","the head index"],["how many are seated","the count"],["carrying on from seat 0","wrapping with mod"],["the dash cam overwriting","overwrite-oldest mode"]],
   "steps": [
     {
       "title": "A line with only five spots",
@@ -22,6 +23,7 @@
         "When the person at the front leaves, everyone else steps forward one spot. With five people that is four steps.",
         "With a thousand people in line, one person leaving makes 999 people shuffle. That is a lot of work just to let one person go."
       ],
+      "ask": {"q":"With 1,000 people in line, the front one leaves. How many shuffle forward?","choices":["1","999"],"answer":1,"why":"A shifting array moves every remaining item, so each dequeue is O(n)."},
       "scene": { "primitive": "array", "state": { "items": ["", "Ben", "Cy", "Dee", "Eli"], "lit": [1, 2, 3, 4], "kicker": "Ana left: four people must step forward" } }
     },
     {
@@ -42,6 +44,7 @@
         "Keep two notes: which seat holds the oldest person, and how many people are seated. A newcomer sits that many seats after the oldest.",
         "If counting runs past the last seat, you carry on from seat 0. It works like a clock: one hour after 12 comes 1 again."
       ],
+      "ask": {"q":"Five seats, the oldest in seat 3, four people seated. Where does a newcomer sit?","choices":["Seat 7","Seat 2"],"answer":1,"why":"(3 + 4) mod 5 = 2: counting runs past seat 4 and carries on from seat 0."},
       "scene": { "primitive": "array", "state": { "items": ["Fay", "Ben", "Cy", "Dee", "Eli"], "lit": [0], "pointers": { "first": 1 }, "kicker": "Fay wrapped round into seat 0" } }
     },
     {
@@ -94,6 +97,7 @@
         "x mod n is the remainder after dividing x by n, so it is always between 0 and n − 1: always a real slot.",
         "When the size is a power of two, the remainder can be taken with a bit mask instead of a division, a common speed trick."
       ],
+      "live": {"vars":[{"name":"s","label":"Seats (size)","min":1,"max":20,"value":5,"int":true},{"name":"h","label":"head","min":0,"max":19,"value":3,"int":true},{"name":"c","label":"count","min":0,"max":20,"value":4,"int":true}],"lines":["next slot = (head + count) mod size","= ({h} + {c}) mod {s} = {h + c - s * floor((h + c) / s)}"]},
       "scene": { "primitive": "array", "state": { "items": ["a", "b", "", "c", "d"], "lit": [2], "pointers": { "head": 3 }, "kicker": "head = 3, count = 4 → next slot 2" } },
       "math": { "lines": ["size = 5, head = 3, count = 4", "next slot = (3 + 4) mod 5 = 7 mod 5 = 2", "after a pop: head = (3 + 1) mod 5 = 4", "after the next pop: head = (4 + 1) mod 5 = 0   (wrapped)", "size 8 = 2³, so i mod 8 = i AND 7", "13 = 1101₂, 7 = 0111₂ → 1101 AND 0111 = 0101₂ = 5", "check: 13 = 1 × 8 + 5 → 13 mod 8 = 5"] }
     },

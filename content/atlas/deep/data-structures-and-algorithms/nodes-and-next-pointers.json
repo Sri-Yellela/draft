@@ -3,6 +3,7 @@
   "lesson": "nodes-and-next-pointers",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/memory-and-pointers", "data-structures-and-algorithms/an-array-in-memory"],
+  "names": [["the clue card","a node"],["the thing you care about","the value (val)"],["where the next card is","the next pointer"],["the first card","the head"],["the last card's blank note","null"]],
   "steps": [
     {
       "title": "A treasure hunt",
@@ -32,6 +33,7 @@
         "To read the third card, you must start at the first one. Read it, go where it says, read the second, then go to the third.",
         "There is no shortcut, because only the card before tells you where a card is. Card number 100 takes 99 hops to reach."
       ],
+      "ask": {"q":"To read the third card, where must you start?","choices":["At the third card","At the first card"],"answer":1,"why":"Only the card before says where a card is, so reaching position i takes i hops."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "7", "col": 0, "row": 1 }, { "id": "b", "label": "3", "col": 1, "row": 1 }, { "id": "c", "label": "9", "col": 2, "row": 1 }, { "id": "d", "label": "2", "col": 3, "row": 1 }, { "id": "end", "label": "the end", "col": 4, "row": 1 }], "edges": [["a", "b", "hop 1"], ["b", "c", "hop 2"], ["c", "d"], ["d", "end"]], "lit": ["a>b", "b>c", "c"], "kicker": "The third card: two hops from the first" } }
     },
     {
@@ -42,6 +44,7 @@
         "Say you want a 5 between the 3 and the 9. Write a new card that says \"next: the 9\". Then change the 3's card to say \"next: the 5\".",
         "That is two small changes. Every other card stays exactly where it is hidden."
       ],
+      "ask": {"q":"To slip a 5 between the 3 and the 9, how many cards change?","choices":["Every card after the 3","The new card and the 3's card"],"answer":1,"why":"Inserting after a node you hold changes just two pointers."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "7", "col": 0, "row": 1 }, { "id": "b", "label": "3", "col": 1, "row": 1 }, { "id": "n", "label": "5 (new)", "col": 2, "row": 0 }, { "id": "c", "label": "9", "col": 3, "row": 1 }, { "id": "d", "label": "2", "col": 4, "row": 1 }], "edges": [["a", "b"], ["b", "n", "change 2"], ["n", "c", "change 1"], ["c", "d"]], "lit": ["n", "b>n", "n>c"], "kicker": "Two arrows change, nothing moves" } }
     },
     {
@@ -105,6 +108,7 @@
         "Every node carries its pointer as well as its value. On a 64-bit machine a pointer is 8 bytes, so a node of one 8-byte number needs at least 16 bytes.",
         "The array stores the same numbers side by side in half the room, and reading them in order is faster because neighbours share the memory cache."
       ],
+      "live": {"vars":[{"name":"n","label":"Items","min":1,"max":100000000,"value":1000000,"log":true}],"lines":["array: {n} × 8 bytes = {8 * n / 1000000} MB","list: {n} × 16 bytes = {16 * n / 1000000} MB (a value and a next pointer)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "array (MB)", "value": 8 }, { "label": "linked list (MB)", "value": 16 }], "lit": ["linked list (MB)"], "kicker": "1,000,000 eight-byte numbers" } },
       "math": { "lines": ["array: 1,000,000 × 8 bytes = 8,000,000 bytes = 8 MB", "node = 8 (value) + 8 (next) = 16 bytes", "list: 1,000,000 × 16 bytes = 16,000,000 bytes = 16 MB", "16 ÷ 8 = 2 × the memory (before any allocator overhead)"] },
       "callout": { "kicker": "THE CATCH", "text": "O(1) insertion only holds when you already have the node in hand. Finding the spot first still costs O(n) hops." }

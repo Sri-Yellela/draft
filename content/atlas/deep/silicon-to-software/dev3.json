@@ -3,6 +3,7 @@
   "lesson": "dev3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/m2", "silicon-to-software/em4"],
+  "names": [["air being pushed","sound (pressure waves)"],["shakes per second","frequency (Hz)"],["the coil and the paper cone","a voice coil and driver"],["numbers to a push","a DAC"],["making the push strong","a class-D amplifier"],["cancelling with a mirror","active noise cancellation"]],
   "steps": [
     {
       "title": "Sound is air being pushed",
@@ -22,6 +23,7 @@
         "A slow shake makes a low, rumbly note. A fast shake makes a high, squeaky note.",
         "The note an orchestra tunes to shakes the air 440 times every second. A bigger push makes the same note louder, not higher."
       ],
+      "ask": {"q":"Which shakes the air faster: a high squeaky note or a low rumble?","choices":["The high note","The low rumble"],"answer":0,"why":"Pitch is frequency: more shakes per second sound higher."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "low drum", "value": 60 }, { "label": "tuning A", "value": 440 }, { "label": "whistle", "value": 2000 }], "lit": ["tuning A"], "kicker": "Shakes per second: more shakes, higher note" } }
     },
     {
@@ -54,6 +56,7 @@
         "Two waves in the air add together. If one pushes exactly when the other pulls, they cancel out and you hear almost nothing.",
         "Noise-cancelling earbuds listen to the noise outside with a tiny microphone. Then they play its mirror image, so the noise and the mirror cancel."
       ],
+      "ask": {"q":"One wave pushes exactly when the other pulls. What do you hear?","choices":["Twice as loud","Almost nothing"],"answer":1,"why":"Opposite waves cancel; noise cancelling plays the mirror of the noise outside."},
       "scene": { "primitive": "grid", "state": { "rows": [["+3", "+1", "-2", "-3", "-1", "+2"], ["-3", "-1", "+2", "+3", "+1", "-2"], ["0", "0", "0", "0", "0", "0"]], "lit": [[2, 0], [2, 1], [2, 2], [2, 3], [2, 4], [2, 5]], "kicker": "Noise (top) + mirror (middle) = silence (bottom)" } }
     },
     {
@@ -99,6 +102,7 @@
         "CD audio is 44,100 samples a second, 16 bits each, in two channels. Multiply them for the data rate the DAC is fed.",
         "Sixteen bits give 2¹⁶ = 65,536 possible levels for each sample."
       ],
+      "live": {"vars":[{"name":"s","label":"Samples a second","min":8000,"max":192000,"value":44100,"log":true},{"name":"b","label":"Bits per sample","min":8,"max":32,"value":16,"int":true},{"name":"c","label":"Channels","min":1,"max":8,"value":2,"int":true}],"lines":["rate = {s} × {b} × {c} = {s * b * c} bits a second ≈ {s * b * c / 1000} kbit/s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "samples/s (k)", "value": 44.1 }, { "label": "bits/sample", "value": 16 }, { "label": "channels", "value": 2 }], "lit": ["samples/s (k)"], "kicker": "44,100 × 16 × 2" } },
       "math": { "lines": ["rate = samples per second × bits per sample × channels", "= 44,100 × 16 × 2", "44,100 × 16 = 705,600", "705,600 × 2 = 1,411,200 bits per second ≈ 1.41 Mbit/s", "levels per sample = 2¹⁶ = 65,536"] }
     },
@@ -110,6 +114,7 @@
         "A wave's length is the speed of sound divided by its frequency. Sound travels about 343 metres a second in room air.",
         "A 100 Hz drone is over 3 metres long, so a small timing slip barely matters. A 5 kHz hiss is about 7 cm long, so a tiny delay or a slightly different spot at the eardrum stops it cancelling."
       ],
+      "live": {"vars":[{"name":"f","label":"Frequency (Hz)","min":20,"max":20000,"value":100,"log":true}],"lines":["wavelength = 343 ÷ {f} = {343 / f} m = {34300 / f} cm"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "100 Hz (cm)", "value": 343 }, { "label": "1 kHz (cm)", "value": 34.3 }, { "label": "5 kHz (cm)", "value": 6.9 }], "lit": ["5 kHz (cm)"], "kicker": "Wavelength shrinks as the note rises" } },
       "math": { "lines": ["wavelength = speed of sound ÷ frequency", "100 Hz: 343 ÷ 100 = 3.43 m", "1,000 Hz: 343 ÷ 1,000 = 0.343 m = 34.3 cm", "5,000 Hz: 343 ÷ 5,000 = 0.0686 m ≈ 7 cm", "half a period at 5 kHz = 1 ÷ 5,000 ÷ 2 = 0.0001 s = 0.1 ms", "a 0.1 ms slip at 5 kHz turns cancelling into doubling"] },
       "callout": { "kicker": "THE CATCH", "text": "Cancellation needs the opposite wave at the right moment; the shorter the wave, the harder that gets. So ANC works best on low, steady sound like engine drone, and sudden noises like a dropped plate get through." }

@@ -3,6 +3,7 @@
   "lesson": "med1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sc1", "silicon-to-software/fl2"],
+  "names": [["the heart tapper","a pacemaker"],["the drip box","an infusion pump"],["feel, decide, act","a closed control loop"],["how bad could a mistake be?","the risk class"],["the helper who can only say stop","an independent interlock"],["showing your work","FDA review"]],
   "steps": [
     {
       "title": "A machine that touches a person",
@@ -35,6 +36,7 @@
         "Medical machines are sorted the same way. A step counter that is wrong does no harm. A medicine pump that is wrong could kill.",
         "So the most dangerous machines must be planned, written down and tested far more carefully than the gentle ones."
       ],
+      "ask": {"q":"Which needs more rules: safety scissors or a sharp kitchen knife?","choices":["Safety scissors","The kitchen knife"],"answer":1,"why":"Devices are classed by the harm they could do: more risk, more evidence."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no harm", "value": 1 }, { "label": "small harm", "value": 2 }, { "label": "could kill", "value": 3 }], "lit": ["could kill"], "kicker": "More possible harm, more care" } }
     },
     {
@@ -46,6 +48,7 @@
         "Good medical machines have a helper like that. It watches the machine with its own simple rules and its own off switch.",
         "If the medicine flows too fast, the helper stops the pump, even if the main computer thinks all is fine."
       ],
+      "ask": {"q":"The kettle's switch only knows one word. Which one?","choices":["Go","Stop"],"answer":1,"why":"A hardware interlock can only stop the machine, so a software bug cannot override it."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "feel", "label": "feel", "col": 0, "row": 1 }, { "id": "dec", "label": "decide", "col": 1, "row": 1 }, { "id": "act", "label": "act", "col": 3, "row": 1 }, { "id": "pt", "label": "person", "col": 4, "row": 1 }, { "id": "stop", "label": "stop helper", "col": 2, "row": 3 }], "edges": [["pt", "feel"], ["feel", "dec"], ["dec", "act"], ["act", "pt"], ["feel", "stop", "watches"], ["stop", "act", "cut off"]], "lit": ["stop", "feel>stop", "stop>act"], "kicker": "Its own rules, its own off switch" } }
     },
     {
@@ -103,6 +106,7 @@
         "A second Therac-25 bug was pure counting. A setup check used a one-byte counter that went up by one on each pass, instead of being set to a fixed value.",
         "One byte holds 2⁸ = 256 patterns, so after 255 it rolled back to 0, and 0 meant 'no check needed'. On one pass in every 256, the position check was skipped."
       ],
+      "live": {"vars":[{"name":"b","label":"Counter bits","min":4,"max":32,"value":8,"int":true}],"lines":["values = 2^{b} = {2^b} (0 to {2^b - 1})","{2^b - 1} + 1 rolls over to 0: the check is skipped once in {2^b} passes"]},
       "scene": { "primitive": "array", "state": { "items": ["253", "254", "255", "0", "1", "2"], "lit": [3], "kicker": "255 + 1 rolls over to 0: the check is skipped" } },
       "math": { "lines": ["one byte = 8 bits → 2⁸ = 256 values (0 to 255)", "255 + 1 = 256 → stored as 256 − 256 = 0", "check skipped on 1 pass in 256", "chance per press ≈ 1 ÷ 256 ≈ 0.0039 = 0.39%", "fix: set the flag to a fixed non-zero value, never count it up"] }
     },
@@ -125,6 +129,7 @@
         "Dose rate = drug strength × flow rate. A slipped decimal point turns 5.0 mL/h into 50 mL/h: ten times the dose, the very hazard in the risk file.",
         "A hard limit in the safety monitor catches it: any rate above the drug's maximum is refused, whatever was typed."
       ],
+      "live": {"vars":[{"name":"s","label":"Strength (mg/mL)","min":0.1,"max":10,"value":1},{"name":"f","label":"Flow (mL/h)","min":1,"max":200,"value":5,"int":true},{"name":"L","label":"Hard limit (mg/h)","min":1,"max":100,"value":10,"int":true}],"lines":["dose rate = {s} × {f} = {s * f} mg/h","against the {L} mg/h limit: {s * f - L} over (above 0, the pump refuses)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "ordered 5 mL/h", "value": 5 }, { "label": "limit 10 mL/h", "value": 10 }, { "label": "typed 50 mL/h", "value": 50 }], "lit": ["typed 50 mL/h"], "kicker": "50 > 10: the monitor refuses" } },
       "math": { "lines": ["dose rate = strength × flow", "ordered: 1 mg/mL × 5 mL/h = 5 mg/h", "slip:    1 mg/mL × 50 mL/h = 50 mg/h", "50 ÷ 5 = 10 × the intended dose", "hard limit 10 mL/h: 50 > 10 → pump stopped, alarm raised"] }
     },

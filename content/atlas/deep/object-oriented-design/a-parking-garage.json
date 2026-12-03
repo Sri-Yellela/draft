@@ -3,6 +3,7 @@
   "lesson": "a-parking-garage",
   "depth": "layered",
   "builds_on": ["object-oriented-design/one-reason-to-change", "object-oriented-design/strategy", "object-oriented-design/factories"],
+  "names": [["the car park's nouns","classes"],["a space its size or bigger","a fit rule"],["asking the floor helper","encapsulation"],["the piles of free tokens","free-space sets"],["the fee rule that keeps changing","a pricing strategy"]],
   "steps": [
     {
       "title": "A car park, piece by piece",
@@ -32,6 +33,7 @@
         "The gate keeper does not walk every floor looking for gaps. They phone each floor's helper and ask: any space for a car?",
         "Floor 1 says no. Floor 2 says yes, space 14. Only the floor's helper looks at that floor's spaces."
       ],
+      "ask": {"q":"Does the gate keeper walk every floor looking for a gap?","choices":["Yes","No, they ask each floor's helper"],"answer":1,"why":"Each floor owns its spaces and answers for them: encapsulation."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g", "label": "gate keeper", "col": 1, "row": 1 }, { "id": "f1", "label": "Floor 1: full", "col": 3, "row": 0 }, { "id": "f2", "label": "Floor 2: space 14", "col": 3, "row": 1 }, { "id": "f3", "label": "Floor 3", "col": 3, "row": 2 }], "edges": [["g", "f1", "any space?"], ["g", "f2", "any space?"], ["g", "f3"]], "lit": ["f2"], "kicker": "Ask, don't reach in" } }
     },
     {
@@ -42,6 +44,7 @@
         "Each floor helper keeps three piles of tokens, one per size. Each token names a free space.",
         "A car arrives: take a token off the middle pile. A car leaves: put its token back. Nobody walks the rows."
       ],
+      "ask": {"q":"A car arrives. With piles of free tokens, how is a space found?","choices":["Search every space","Take a token off the right pile"],"answer":1,"why":"Keeping free spaces in a set makes finding one O(1) instead of a scan."},
       "scene": { "primitive": "stack", "state": { "items": ["space 11", "space 12", "space 13", "space 14"], "lit": [3], "kicker": "Middle pile: take the top token" } }
     },
     {
@@ -98,6 +101,7 @@
         "Same ticket, same exit time, two FeeRule classes, two answers."
       ],
       "math": { "lines": ["entered 09:40, left 12:05 → 2 h 25 min", "every started hour counts: ⌈2 h 25 min⌉ = 3 hours", "Hourly at $4/hour: 3 × $4 = $12", "FirstHourFree: (3 − 1) × $4 = $8", "files touched to add FirstHourFree: 1 new class, 0 edits to Garage"] },
+      "live": {"vars":[{"name":"m","label":"Minutes parked","min":1,"max":1440,"value":145,"int":true},{"name":"r","label":"Rate ($ an hour)","min":1,"max":20,"value":4,"int":true}],"lines":["every started hour counts: ⌈{m} ÷ 60⌉ = {ceil(m / 60)} hours","fee = {ceil(m / 60)} × ${r} = ${ceil(m / 60) * r}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "Hourly", "value": 12 }, { "label": "FirstHourFree", "value": 8 }], "lit": ["FirstHourFree"], "kicker": "Fee in dollars, same ticket" } },
       "code": { "lines": ["Hourly.fee(t, out): ceil(hours(out − t.entered_at)) × rate", "FirstHourFree.fee(t, out): max(0, ceil(hours(...)) − 1) × rate"], "lit": [1, 2] }
     },

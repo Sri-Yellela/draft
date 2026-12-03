@@ -3,6 +3,7 @@
   "lesson": "breadth-first",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/storing-a-graph", "data-structures-and-algorithms/first-in-first-out", "data-structures-and-algorithms/level-by-level"],
+  "names": [["fewest stops","the unweighted shortest path"],["ripples in rings","breadth-first search"],["the line of stations to visit","a queue"],["never writing a station twice","a visited set"],["the number of stops","distance from the source"]],
   "steps": [
     {
       "title": "Fewest stops on the metro",
@@ -22,6 +23,7 @@
         "Drop a pebble in a pond. The ripples spread out in rings, the near ring first and the far rings later.",
         "Do the same from A. Ring 0 is A itself. Ring 1 is every station one stop away. Ring 2 is every new station one stop past ring 1."
       ],
+      "ask": {"q":"Ripples spread from A. Which stations are reached first?","choices":["The nearest ones","The farthest ones"],"answer":0,"why":"BFS covers every station one stop away before any two stops away."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a", "b", "c", "a>b", "a>c"], "kicker": "Ring 0: A · ring 1: B, C" } }
     },
     {
@@ -42,6 +44,7 @@
         "Visit B. Its card says A, C and D. A and C already have a number, so skip them. Only D is new: it gets 2 stops and joins the line.",
         "This rule matters. Without it, A and B would keep adding each other forever, and you would walk in circles."
       ],
+      "ask": {"q":"B's card lists A, which already has a number. What do you do?","choices":["Write it again","Skip it"],"answer":1,"why":"Each station gets its distance once, on first discovery, which is the shortest."},
       "scene": { "primitive": "queue", "state": { "items": ["C", "D"], "lit": [1], "kicker": "After visiting B: D is new" } }
     },
     {
@@ -107,6 +110,7 @@
         "In a friend network where each person has 100 friends, ring k can hold up to 100ᵏ people. Real rings are smaller, because friends share friends.",
         "Even so, the rings explode: three rings out can already reach a million people. That is why the queue can grow large in wide graphs."
       ],
+      "live": {"vars":[{"name":"d","label":"Links per node","min":2,"max":1000,"value":100,"log":true},{"name":"r","label":"Rings out","min":1,"max":8,"value":3,"int":true}],"lines":["ring {r} holds at most {d}^{r} = {d^r} nodes"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "ring 1", "value": 100 }, { "label": "ring 2", "value": 10000 }, { "label": "ring 3", "value": 1000000 }], "lit": ["ring 3"], "kicker": "Up to 100ᵏ people in ring k" } },
       "math": { "lines": ["ring 1 ≤ 100¹ = 100", "ring 2 ≤ 100² = 10,000", "ring 3 ≤ 100³ = 1,000,000", "rings 0–3 ≤ 1 + 100 + 10,000 + 1,000,000 = 1,010,101"] }
     },

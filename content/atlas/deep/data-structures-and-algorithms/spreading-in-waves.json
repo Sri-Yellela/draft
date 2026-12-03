@@ -3,6 +3,7 @@
   "lesson": "spreading-in-waves",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/breadth-first", "data-structures-and-algorithms/islands-in-a-grid"],
+  "names": [["ripples from one stone","BFS"],["the rotten apples","the sources"],["starting together","multi-source BFS"],["one wave a minute","one queue level"],["the apple nobody reaches","unreachable (−1)"]],
   "steps": [
     {
       "title": "Ripples from one stone",
@@ -32,6 +33,7 @@
         "This crate has two rotten apples, in opposite corners. They both start spreading at the same moment.",
         "So we do not handle one corner and then the other. In minute 1, both corners spoil their neighbours at once. Four more apples go bad."
       ],
+      "ask": {"q":"Two rotten apples sit in opposite corners. Which spreads first?","choices":["The top-left one","Both at the same moment"],"answer":1,"why":"Put every source in the queue at the start, so the waves begin together."},
       "scene": { "primitive": "grid", "state": { "rows": [["rot", "rot", "ok", "ok"], ["rot", "ok", ".", "rot"], ["ok", "ok", "rot", "rot"]], "lit": [[0, 1], [1, 0], [1, 3], [2, 2]], "kicker": "Minute 1 · four new rotten apples" } }
     },
     {
@@ -52,6 +54,7 @@
         "Now imagine an apple boxed in by empty spots on every side. No rot can ever reach it, however long you wait.",
         "When the waves stop and a fresh apple is still left, the honest answer is never. Programs often write never as −1."
       ],
+      "ask": {"q":"A fresh apple is boxed in by empty spots. What is the answer?","choices":["It rots eventually","Never: return −1"],"answer":1,"why":"If the queue empties with fresh cells left, they are unreachable."},
       "scene": { "primitive": "grid", "state": { "rows": [["rot", "ok", "."], [".", ".", "."], [".", ".", "ok"]], "lit": [[2, 2]], "kicker": "The bottom-right apple is cut off: answer −1" } }
     },
     {
@@ -132,6 +135,7 @@
         "Each cell joins the queue at most once and checks its 4 neighbours once. So the work grows with the number of cells: O(rows × columns).",
         "Running a separate BFS from each of k sources and keeping the smallest would cost k times as much. Starting them together costs the same as one."
       ],
+      "live": {"vars":[{"name":"n","label":"Cells","min":100,"max":100000000,"value":1000000,"log":true},{"name":"s","label":"Sources","min":1,"max":1000,"value":50,"log":true}],"lines":["one search per source: {s} × {n} = {s * n} visits","all at once: {n} visits"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one BFS each", "value": 50000000 }, { "label": "all at once", "value": 1000000 }], "lit": ["all at once"], "kicker": "1000 × 1000 grid, 50 sources: cell visits" } },
       "math": {
         "lines": [

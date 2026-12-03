@@ -3,6 +3,7 @@
   "lesson": "rate-limiting",
   "depth": "layered",
   "builds_on": ["system-design/load-balancers", "system-design/numbers-worth-knowing", "system-design/consistency-models"],
+  "names": [["the box of tickets","a token bucket"],["one sweet costs one ticket","one token per request"],["the grown-up refilling it","the refill rate"],["the box only holds ten","the capacity (the burst)"],["come back in two minutes","429 with Retry-After"],["many doors, one box","a shared (distributed) limit"]],
   "steps": [
     {
       "title": "One child grabs all the sweets",
@@ -32,6 +33,7 @@
         "A grown-up drops one new ticket into each box every few seconds. So everyone keeps getting sweets, just at a steady pace.",
         "The box only holds ten tickets. If you wait, you can save up for a quick burst, but never more than ten at once."
       ],
+      "ask": {"q":"The box holds ten tickets. Can a child save up a hundred?","choices":["Yes","No, ten at most"],"answer":1,"why":"Capacity caps the burst; the refill rate sets the long-run pace."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "box holds", "value": 10 }, { "label": "added per minute", "value": 6 }], "lit": ["box holds"], "kicker": "Save up a burst, keep a steady pace" } }
     },
     {
@@ -52,6 +54,7 @@
         "Now the sweet table has three doors, each with its own grown-up. If each door keeps its own box, a child can use all three.",
         "So the doors must share one box, or each door gives out only a third of the tickets."
       ],
+      "ask": {"q":"Three doors each keep their own box. What can a child do?","choices":["Nothing special","Use all three boxes and take three times the share"],"answer":1,"why":"Per-server limits multiply; a fair limit needs a shared counter or a split share."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kid", "label": "child", "col": 0, "row": 1 }, { "id": "d1", "label": "door 1", "col": 2, "row": 0 }, { "id": "d2", "label": "door 2", "col": 2, "row": 1 }, { "id": "d3", "label": "door 3", "col": 2, "row": 2 }, { "id": "box", "label": "one shared box", "col": 4, "row": 1 }], "edges": [["kid", "d1"], ["kid", "d2"], ["kid", "d3"], ["d1", "box"], ["d2", "box"], ["d3", "box"]], "lit": ["box"], "kicker": "Three doors, one box" } }
     },
     {
@@ -106,6 +109,7 @@
         "In any window of t seconds a token bucket lets through at most capacity + rate × t requests. That bound is a promise you can test.",
         "The noisy client from the example sends 3,000 in one second: at most 300 pass, and the rest are rejected."
       ],
+      "live": {"vars":[{"name":"c","label":"Capacity","min":1,"max":10000,"value":200,"log":true},{"name":"r","label":"Refill a second","min":1,"max":10000,"value":100,"log":true},{"name":"t","label":"Seconds","min":1,"max":3600,"value":10,"log":true}],"lines":["max in t seconds = capacity + rate × t","= {c} + {r} × {t} = {c + r * t}, about {(c + r * t) / t} a second on average"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "sent in 1 s", "value": 3000 }, { "label": "allowed", "value": 300 }, { "label": "rejected", "value": 2700 }], "lit": ["allowed"], "kicker": "200 + 100 × 1 = 300 of 3,000" } },
       "math": { "lines": ["max in t seconds = capacity + rate × t", "t = 1: 200 + 100 × 1 = 300 → rejected 3,000 − 300 = 2,700", "t = 10: 200 + 100 × 10 = 1,200 → 120 / s on average", "ten servers counting alone: 10 × 100 = 1,000 / s let through", "per-server share instead: 100 ÷ 10 = 10 / s each", "GitHub: 5,000 per hour ÷ 3,600 s ≈ 1.39 / s"] },
       "callout": { "kicker": "THE CATCH", "text": "A limit counted separately on each server is multiplied by the number of servers. Share the bucket, or split the rate." }

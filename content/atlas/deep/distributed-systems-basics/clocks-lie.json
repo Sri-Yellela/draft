@@ -3,6 +3,7 @@
   "lesson": "clocks-lie",
   "depth": "layered",
   "builds_on": ["distributed-systems-basics/timeouts-and-retries", "system-design/consistency-models"],
+  "names": [["the watch time on a note","a wall-clock timestamp"],["a watch that runs fast","clock skew"],["slipping a little each day","drift"],["turning a fast watch back","a backward jump (NTP)"],["counting instead of reading","a Lamport clock"],["could have caused","happened-before"]],
   "steps": [
     {
       "title": "Two notes, two watches",
@@ -22,6 +23,7 @@
         "Ann's watch is five minutes fast. She really wrote her note at 10:00, before Ben wrote his at 10:03.",
         "So your rule keeps Ann's old note and throws away Ben's newer one. Nobody lied on purpose. The watches simply did not agree."
       ],
+      "ask": {"q":"Ann's watch is five minutes fast. Keep the note with the later watch time, and what goes wrong?","choices":["Nothing","Ann's older note wins over Ben's newer one"],"answer":1,"why":"Skewed clocks make last-write-wins pick the wrong write."},
       "scene": { "primitive": "grid", "state": { "rows": [["who", "watch", "real"], ["Ann", "10:05", "10:00"], ["Ben", "10:03", "10:03"]], "lit": [[1, 1], [2, 2]], "kicker": "The watch says Ann last; really Ben was last" } }
     },
     {
@@ -52,6 +54,7 @@
         "If one thing could have caused another, the cause always gets the smaller number. A reply can never be numbered before the note it answers.",
         "The counter does not tell you the time of day. It only tells you a fair order that never puts an effect before its cause."
       ],
+      "ask": {"q":"Can a reply get a smaller counter than the note it answers?","choices":["Yes","Never"],"answer":1,"why":"On receive, a Lamport clock jumps past the sender's number, so causes always come first."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a1", "label": "Ann asks · 2", "col": 0, "row": 1 }, { "id": "b1", "label": "Ben reads · 3", "col": 2, "row": 1 }, { "id": "b2", "label": "Ben answers · 4", "col": 4, "row": 1 }], "edges": [["a1", "b1", "note"], ["b1", "b2"]], "lit": ["a1", "b2"], "kicker": "Cause gets the smaller number" } }
     },
     {
@@ -96,6 +99,7 @@
         "Drift is a rate: ppm means millionths of a second gained or lost per second. Multiply the rate by the time since the last correction.",
         "Take an example crystal rated at 50 ppm. Two such machines drifting in opposite directions move apart at 100 ppm."
       ],
+      "live": {"vars":[{"name":"p","label":"Drift (parts per million)","min":1,"max":200,"value":50,"int":true},{"name":"h","label":"Hours unsynced","min":1,"max":720,"value":1,"log":true}],"lines":["one clock drifts {p} × 10⁻⁶ × {h * 3600} s = {p * h * 3600 / 1000} ms","two clocks can be twice that apart: {2 * p * h * 3600 / 1000} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "64 s", "value": 6.4 }, { "label": "1 hour", "value": 360 }, { "label": "1 day", "value": 8640 }], "lit": ["64 s"], "kicker": "Gap between two clocks, ms (100 ppm apart)" } },
       "math": { "lines": ["drift = rate × elapsed time", "one clock, 1 hour: 50 × 10⁻⁶ × 3,600 s = 0.18 s", "two clocks apart: 100 × 10⁻⁶ × 3,600 s = 0.36 s = 360 ms", "one day: 100 × 10⁻⁶ × 86,400 s = 8.64 s", "corrected every 64 s: 100 × 10⁻⁶ × 64 s = 0.0064 s = 6.4 ms", "the 40 ms skew above is 0.04 ÷ 0.0001 = 400 s of drift"] }
     },

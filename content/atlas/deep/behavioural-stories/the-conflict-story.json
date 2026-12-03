@@ -3,6 +3,7 @@
   "lesson": "the-conflict-story",
   "depth": "layered",
   "builds_on": ["behavioural-stories/the-failure-story", "behavioural-stories/building-the-bank", "operational-excellence/feature-flags"],
+  "names": [["two friends, one sandcastle","a disagreement over approach"],["no villains","assuming good intent"],["asking what they can see","seeking their information"],["a fair test","an A/B test"],["saying they were right","disagree and commit"]],
   "steps": [
     {
       "title": "Two people, one problem",
@@ -35,6 +36,7 @@
         "Here is a made-up example. A designer wanted to rebuild a whole page. I wanted one small fix first.",
         "I asked why, and they showed me people giving up at one step. I had missed that."
       ],
+      "ask": {"q":"Before arguing, what should you do?","choices":["Argue louder","Ask what they are seeing"],"answer":1,"why":"They often have information you lack; interests before positions."},
       "scene": { "primitive": "array", "state": { "items": ["their view", "my view", "the shared goal"], "lit": [0, 2], "kicker": "Listen first" } },
       "code": { "lines": ["the disagreement: about what, with whom (no villains)", "how you understood their view", "how you decided: data, a test, an escalation", "the outcome and the relationship after"], "lit": [2] }
     },
@@ -57,6 +59,7 @@
         "When the test went their way, we shipped the rebuild, and I said so out loud. Then I helped build it.",
         "End the story with how you two worked together afterwards. That is what the listener really wants to hear."
       ],
+      "ask": {"q":"The test went their way. What do you do?","choices":["Keep arguing","Say so out loud and help build it"],"answer":1,"why":"Disagree and commit: once decided, support the decision fully."},
       "scene": { "primitive": "array", "state": { "items": ["listen", "shared goal", "evidence", "commit"], "lit": [3], "kicker": "Commit to the decision" } },
       "code": { "lines": ["the disagreement: about what, with whom (no villains)", "how you understood their view", "how you decided: data, a test, an escalation", "the outcome and the relationship after"], "lit": [4] }
     },
@@ -100,6 +103,7 @@
         "A 4-point gap could be chance, so check it against the noise. The standard error of a difference between two rates is √(p₁(1−p₁)/n + p₂(1−p₂)/n).",
         "Here the noise is about 0.59 points, and the gap is almost 7 times that. A common rule calls a gap over about 2 standard errors unlikely to be luck."
       ],
+      "live": {"vars":[{"name":"n","label":"Visitors per version","min":100,"max":1000000,"value":14000,"log":true},{"name":"a","label":"A completes (%)","min":1,"max":99,"value":58,"int":true},{"name":"b","label":"B completes (%)","min":1,"max":99,"value":62,"int":true}],"lines":["standard error ≈ √(a(1 − a) ÷ n + b(1 − b) ÷ n) = {100 * sqrt((a / 100) * (1 - a / 100) / n + (b / 100) * (1 - b / 100) / n)} points","the gap ÷ that = {(b - a) / (100 * sqrt((a / 100) * (1 - a / 100) / n + (b / 100) * (1 - b / 100) / n))} (above 2 is unlikely to be luck)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "noise (pts)", "value": 0.59 }, { "label": "2 × noise", "value": 1.17 }, { "label": "gap (pts)", "value": 4 }], "lit": ["gap (pts)"], "kicker": "The gap is ≈ 6.8 standard errors" } },
       "math": { "lines": ["A: 0.58 × 0.42 = 0.2436 · ÷ 14,000 ≈ 0.0000174", "B: 0.62 × 0.38 = 0.2356 · ÷ 14,000 ≈ 0.0000168", "sum ≈ 0.0000342 · √ ≈ 0.00585 = 0.585 points", "gap ÷ noise = 4 ÷ 0.585 ≈ 6.8 standard errors", "6.8 > 2 → the redesign's lead is very unlikely to be luck"] },
       "callout": { "kicker": "THE CATCH", "text": "The test settles the question only if you agreed on the measure (completion) before it ran. Picking the winning metric afterwards is just arguing with numbers." }

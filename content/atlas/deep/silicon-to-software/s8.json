@@ -3,6 +3,7 @@
   "lesson": "s8",
   "depth": "layered",
   "builds_on": ["silicon-to-software/m3", "silicon-to-software/d0"],
+  "names": [["the arrow to the treasure","a vector"],["the right-step and the up-step","basis vectors"],["the rule for the stretchy map","a matrix"],["two moves in a row","matrix multiplication"],["the agreement score","the dot product"]],
   "steps": [
     {
       "title": "Directions to the treasure",
@@ -24,6 +25,7 @@
         "The treasure arrow is just 3 right-steps plus 2 up-steps. Any spot on the map is some number of each.",
         "So if you know what the two tiny steps do, you know what happens to every arrow."
       ],
+      "ask": {"q":"The treasure is 3 right-steps plus 2 up-steps. Which arrow is that?","choices":["(3, 2)","(2, 3)","(5, 0)"],"answer":0,"why":"A vector lists how many of each basis step: (3, 2)."},
       "scene": { "primitive": "array", "state": { "items": ["right-step", "right-step", "right-step", "up-step", "up-step"], "lit": [0, 1, 2], "kicker": "3 right-steps + 2 up-steps = (3, 2)" } }
     },
     {
@@ -46,6 +48,7 @@
         "But doing them the other way round can land somewhere else. It is like socks then shoes, against shoes then socks.",
         "So when you chain moves, you must always say which one comes first."
       ],
+      "ask": {"q":"Turn then stretch, or stretch then turn. Do you land in the same place?","choices":["Always","Not always"],"answer":1,"why":"Matrix multiplication is not commutative: the order can change the result."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "v", "label": "start arrow", "col": 0, "row": 1 }, { "id": "t1", "label": "turn first", "col": 2, "row": 0 }, { "id": "s1", "label": "stretch first", "col": 2, "row": 2 }, { "id": "a", "label": "lands here", "col": 4, "row": 0 }, { "id": "b", "label": "lands somewhere else", "col": 4, "row": 2 }], "edges": [["v", "t1"], ["t1", "a", "then stretch"], ["v", "s1"], ["s1", "b", "then turn"]], "lit": ["a", "b"], "kicker": "Same two moves, different order, different place" } }
     },
     {
@@ -88,6 +91,7 @@
         "Take M with columns (2, 0) and (1, 1). The vector (3, 2) is 3 of the first basic arrow plus 2 of the second, so it lands on 3·(2, 0) + 2·(1, 1).",
         "That is all matrix-times-vector is: the same mix of the new columns. Reading it row by row gives the same answer."
       ],
+      "live": {"vars":[{"name":"x","label":"x","min":0,"max":10,"value":3,"int":true},{"name":"y","label":"y","min":0,"max":10,"value":2,"int":true}],"lines":["M · (x, y) = x·(2, 0) + y·(1, 1)","= ({2 * x}, 0) + ({y}, {y}) = ({2 * x + y}, {y})"]},
       "scene": { "primitive": "array", "state": { "items": ["3·(2, 0)", "+", "2·(1, 1)", "=", "(8, 2)"], "lit": [4], "kicker": "M · (3, 2) = (8, 2)" } },
       "math": { "lines": ["M · v = x · (column 1) + y · (column 2)", "M · (3, 2) = 3·(2, 0) + 2·(1, 1)", "= (6, 0) + (2, 2) = (8, 2)", "row check: top row (2, 1) · (3, 2) = 6 + 2 = 8", "bottom row (0, 1) · (3, 2) = 0 + 2 = 2"] },
       "code": { "lines": ["1. a vector is an arrow: v = (x, y)", "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land", "3. M · v = x · (column 1) + y · (column 2)", "4. A · B means: do B first, then A", "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"], "lit": [3] }
@@ -112,6 +116,7 @@
         "The dot product multiplies matching entries and adds them: (3, 2) · (1, 1) = 3 + 2 = 5. Divide by both lengths and you get the cosine of the angle between them.",
         "At right angles, such as (1, 0) · (0, 1) = 0, the score is zero; pointing apart, (3, 2) · (−1, −1) = −5."
       ],
+      "live": {"vars":[{"name":"a1","label":"a1","min":-5,"max":5,"value":3,"int":true},{"name":"a2","label":"a2","min":-5,"max":5,"value":2,"int":true}],"lines":["(a1, a2) · (1, 1) = {a1} + {a2} = {a1 + a2}","|a| = √({a1}² + {a2}²) = {sqrt(a1^2 + a2^2)}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "(1,1): 5", "value": 5 }, { "label": "(1,−1): 1", "value": 1 }, { "label": "(−2,3): 0", "value": 0 }, { "label": "(−1,−1): −5", "value": -5 }], "lit": ["(1,1): 5"], "kicker": "(3, 2) dotted with four other arrows" } },
       "math": { "lines": ["a · b = a1·b1 + a2·b2", "(3, 2) · (1, 1) = 3·1 + 2·1 = 5", "|a| = √(3² + 2²) = √13 ≈ 3.606;  |b| = √2 ≈ 1.414", "cos(angle) = 5 ÷ (3.606 × 1.414) = 5 ÷ 5.099 ≈ 0.981", "angle ≈ 11.3°: nearly the same direction", "(3, 2) · (−2, 3) = −6 + 6 = 0 → a right angle"] },
       "code": { "lines": ["1. a vector is an arrow: v = (x, y)", "2. a 2 × 2 matrix's columns say where (1, 0) and (0, 1) land", "3. M · v = x · (column 1) + y · (column 2)", "4. A · B means: do B first, then A", "5. a · b = a1·b1 + a2·b2 = |a| |b| cos(angle)"], "lit": [5] }

@@ -3,6 +3,7 @@
   "lesson": "reversing-a-list",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/rotating-and-reversing"],
+  "names": [["the notes between cards","next pointers"],["turning the queue around","reversing in place"],["the done finger","prev"],["the now finger","cur"],["the saved next card","nxt"]],
   "steps": [
     {
       "title": "A treasure hunt of notes",
@@ -32,6 +33,7 @@
         "Here is the trap. Card 1's note is the only way to find card 2. If you rub it out first, card 2 is lost.",
         "So before you rewrite a note, read it and keep a finger on the card it names. Then the rest of the trail is still safe."
       ],
+      "ask": {"q":"Card 1's note is the only way to find card 2. What must you do before rewriting it?","choices":["Nothing","Remember where card 2 is"],"answer":1,"why":"Save cur.next first, or the rest of the list is lost."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "card 1: note rubbed", "col": 0, "row": 1 }, { "id": "end", "label": "the end", "col": 0, "row": 3 }, { "id": "c2", "label": "card 2: lost?", "col": 2, "row": 1 }, { "id": "c3", "label": "card 3", "col": 3, "row": 1 }, { "id": "c4", "label": "card 4", "col": 4, "row": 1 }], "edges": [["c1", "end", "new note"], ["c2", "c3", "next"], ["c3", "c4", "next"]], "lit": ["c2"], "kicker": "Read the note before you change it" } }
     },
     {
@@ -52,6 +54,7 @@
         "Repeat: read, turn, slide. Each time, one more card faces backwards. After four turns, the now finger slides past card 4 onto nothing.",
         "That is the signal to stop. The done finger is resting on card 4, which is the new first card."
       ],
+      "ask": {"q":"The now finger slides past card 4 onto nothing. Where does the new list start?","choices":["Card 1","Card 4, under the done finger"],"answer":1,"why":"When cur is null, prev holds the new head."},
       "scene": { "primitive": "array", "state": { "items": [4, 3, 2, 1], "lit": [0], "pointers": { "done": 0 }, "kicker": "Done finger on card 4: the new front" } }
     },
     {
@@ -106,6 +109,7 @@
         "A copy would need a new node for every old one. In place, the only extra memory is the three pointers prev, cur and nxt, whatever the length: O(1) extra space.",
         "A recursive version is shorter to write but keeps one call on the stack per node, so it uses O(n) memory and can overflow on long lists."
       ],
+      "live": {"vars":[{"name":"n","label":"Nodes","min":1,"max":100000000,"value":1000000,"log":true}],"lines":["a copy: {n} × 16 bytes = {16 * n} bytes","in place: 3 pointers × 8 bytes = 24 bytes","passes = {n}, writes = 4 × {n} = {4 * n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "copy (MB)", "value": 16 }, { "label": "in place (MB)", "value": 0.000024 }], "lit": ["in place (MB)"], "kicker": "A million nodes: copy vs in place" } },
       "math": { "lines": ["assume 8-byte pointers and an 8-byte value: one node = 16 bytes", "copy of 1,000,000 nodes = 1,000,000 × 16 = 16,000,000 bytes = 16 MB", "in place = 3 pointers × 8 bytes = 24 bytes", "recursion = 1,000,000 stack calls (Python stops at 1,000 by default)"] },
       "callout": { "kicker": "THE CATCH", "text": "Read cur.next into nxt BEFORE you overwrite it. Swap those two lines and the rest of the list is lost after the first pass." }

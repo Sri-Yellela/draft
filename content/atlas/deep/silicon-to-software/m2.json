@@ -3,6 +3,7 @@
   "lesson": "m2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/m1", "silicon-to-software/wav1"],
+  "names": [["the flip book","video frames"],["the trick-doer","a codec"],["smooth parts and busy parts","frequencies (the DCT)"],["rounding off tiny wiggles","quantization"],["a shout hides a whisper","masking"],["only send what moved","keyframes and motion vectors"]],
   "steps": [
     {
       "title": "Too big to send",
@@ -33,6 +34,7 @@
         "Your eyes notice big shapes and colours well. They barely notice the tiniest wiggles of detail.",
         "So we round the tiny-wiggle notes down to zero, like rounding 0.3 to 0. Lots of zeros in a row are very easy to pack small."
       ],
+      "ask": {"q":"Your eyes barely notice the tiniest wiggles. What is done with them?","choices":["They are kept exactly","They are rounded down to zero"],"answer":1,"why":"Quantization throws away detail eyes barely see, which is where most of the saving comes from."},
       "scene": { "primitive": "array", "state": { "items": ["40", "-3", "1", "0", "0", "0", "0", "0"], "lit": [0], "kicker": "Big notes kept · tiny notes rounded to 0" } }
     },
     {
@@ -53,6 +55,7 @@
         "In a flip book, the next page is almost the same as this one. Maybe only the ball moved a little.",
         "So send one full page, then just notes like \"the ball moved four dots left\". Every so often, send a full page again to start fresh."
       ],
+      "ask": {"q":"Only the ball moved. What is sent for the next page?","choices":["A full new picture","A note: the ball moved four dots left"],"answer":1,"why":"Between keyframes a codec sends motion vectors and small differences."},
       "scene": { "primitive": "array", "state": { "items": ["full", "moved", "moved", "moved", "moved", "moved", "full", "moved"], "lit": [0, 6], "kicker": "A full page now and then, notes in between" } }
     },
     {
@@ -97,6 +100,7 @@
         "A 1080p frame is 1920 × 1080 pixels, each with 3 bytes (red, green, blue). Multiply, then multiply by 30 frames a second and by 8 bits per byte.",
         "A 1080p stream arrives at around 5 megabits per second, so the codec closes a gap of about 300 times."
       ],
+      "live": {"vars":[{"name":"w","label":"Width (pixels)","min":320,"max":3840,"value":1920,"int":true},{"name":"h","label":"Height (pixels)","min":240,"max":2160,"value":1080,"int":true},{"name":"f","label":"Frames a second","min":1,"max":120,"value":30,"int":true}],"lines":["bytes per frame = {w} × {h} × 3 = {w * h * 3}","bytes per second = {w * h * 3} × {f} = {w * h * 3 * f} ≈ {w * h * 3 * f / 1000000} MB/s raw"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "raw 1080p", "value": 1493 }, { "label": "streamed", "value": 5 }], "lit": ["raw 1080p"], "kicker": "Megabits per second for the same video" } },
       "math": { "lines": ["pixels per frame = 1920 × 1080 = 2,073,600", "bytes per frame = 2,073,600 × 3 = 6,220,800 ≈ 6.2 MB", "bytes per second = 6,220,800 × 30 = 186,624,000", "bits per second = 186,624,000 × 8 = 1,492,992,000 ≈ 1,500 Mbit/s", "ratio = 1,493 ÷ 5 ≈ 300 × smaller"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "load-balancers",
   "depth": "layered",
   "builds_on": ["system-design/from-one-box-to-many", "system-design/queues-and-async-work"],
+  "names": [["the helper at the door","a load balancer"],["taking turns","round robin"],["the shortest line","least connections"],["glancing at every till","a health check"],["any till can serve anyone","stateless servers"]],
   "steps": [
     {
       "title": "One till on a busy day",
@@ -32,6 +33,7 @@
         "The simplest helper takes turns: till 1, till 2, till 3, then till 1 again. That is fair if every shopper takes the same time.",
         "A smarter helper looks for the shortest line. A third helper always sends the same family to the same till, so that cashier remembers them."
       ],
+      "ask": {"q":"When is taking turns fair?","choices":["When every shopper takes the same time","Always"],"answer":0,"why":"Round robin ignores how long each request takes; least-connections adapts."},
       "scene": { "primitive": "grid", "state": { "rows": [["who", "turns", "short", "same"], ["Ann", "till1", "till2", "till3"], ["Bo", "till2", "till2", "till1"], ["Cy", "till3", "till1", "till2"], ["Ann", "till1", "till3", "till3"]], "lit": [[1, 3], [4, 3]], "kicker": "Turns · shortest line · same family, same till" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now till 2 breaks. If the helper keeps sending people there, they stand at a dead till and leave angry.",
         "So the helper glances at every till every few seconds. A till that stops answering gets no more shoppers until it works again."
       ],
+      "ask": {"q":"Till 2 breaks. What does a good helper do?","choices":["Keep sending people there","Notice on the next glance and stop sending them"],"answer":1,"why":"Health checks take failed servers out of the pool."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "shoppers", "col": 0, "row": 1 }, { "id": "lb", "label": "helper at the door", "col": 1, "row": 1 }, { "id": "a1", "label": "till 1", "col": 3, "row": 0 }, { "id": "a2", "label": "till 2: broken", "col": 3, "row": 1 }, { "id": "a3", "label": "till 3", "col": 3, "row": 2 }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a3"]], "lit": ["a2", "lb>a1", "lb>a3"], "kicker": "Check often, skip the broken one" } }
     },
     {
@@ -95,6 +98,7 @@
         "From the queues lesson: a request waits behind the ones ahead of it. In the simplest queue model, the time in the system is the work time divided by the share of time the server is idle.",
         "So waiting grows slowly at first and then explodes near 100 %. The balancer's real job is to keep every server below that knee."
       ],
+      "live": {"vars":[{"name":"p","label":"How busy (%)","min":1,"max":99,"value":70,"int":true},{"name":"s","label":"Work time (ms)","min":1,"max":1000,"value":10,"log":true}],"lines":["time in system = S ÷ (1 − ρ)","= {s} ÷ {1 - p / 100} = {s / (1 - p / 100)} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "50 % busy", "value": 20 }, { "label": "80 % busy", "value": 50 }, { "label": "90 % busy", "value": 100 }, { "label": "95 % busy", "value": 200 }], "lit": ["95 % busy"], "kicker": "Milliseconds per request as a server fills up" } },
       "math": { "lines": ["time in system = S ÷ (1 − ρ), S = work time, ρ = how busy (simple single-server queue)", "example S = 10 ms", "ρ = 0.5: 10 ÷ 0.5 = 20 ms", "ρ = 0.8: 10 ÷ 0.2 = 50 ms", "ρ = 0.9: 10 ÷ 0.1 = 100 ms", "ρ = 0.95: 10 ÷ 0.05 = 200 ms"] }
     },

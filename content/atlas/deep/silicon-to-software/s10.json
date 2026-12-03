@@ -3,6 +3,7 @@
   "lesson": "s10",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s9", "silicon-to-software/s8"],
+  "names": [["the row of lockers","a one-hot vector"],["a word's spot on the map","an embedding"],["neighbours on the map","cosine similarity"],["the notebook rewritten each word","an RNN's hidden state"],["the first words smudge away","vanishing gradients"]],
   "steps": [
     {
       "title": "A calculator cannot read",
@@ -22,6 +23,7 @@
         "The simplest trick is a giant row of lockers, one locker per word in the dictionary. For \"cat\", open its locker and leave every other one shut.",
         "That works, but it tells you nothing. The locker for \"cat\" is no nearer to \"kitten\" than to \"carburettor\". Every word is a stranger to every other word."
       ],
+      "ask": {"q":"You open only the 'cat' locker. What does that tell you about cats and kittens?","choices":["That they are alike","Nothing"],"answer":1,"why":"One-hot vectors are all equally far apart, so they carry no meaning; embeddings fix that."},
       "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "0", "0"], "lit": [2], "kicker": "\"cat\": one open locker, all the rest shut" } }
     },
     {
@@ -52,6 +54,7 @@
         "Rewrite a notebook a hundred times and the first word gets smudged away. Long stories lose their beginnings.",
         "Worse, you cannot hand the job to friends. Page 500 needs page 499 written first, so a hundred helpers still wait in one line."
       ],
+      "ask": {"q":"You rewrite the notebook a hundred times. What happens to the first word?","choices":["It stays sharp","It gets smudged away"],"answer":1,"why":"The signal shrinks by a factor each step, so early words fade: the vanishing gradient."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "word 1", "value": 5 }, { "label": "word 20", "value": 12 }, { "label": "word 40", "value": 25 }, { "label": "word 60", "value": 50 }, { "label": "word 80", "value": 80 }, { "label": "word 100", "value": 100 }], "lit": ["word 1"], "kicker": "How much each word still shapes the notebook at word 100" } }
     },
     {
@@ -106,6 +109,7 @@
         "If each step keeps a fraction r of an old word's signal, after n steps only rⁿ is left. With r = 0.9, a word 100 steps back keeps about 0.003 percent of its pull.",
         "The waiting is counting too: n words need n steps in a row, however many GPU cores you have. A 1,000-word text is 1,000 sequential steps, while a design that handles all words at once needs a handful."
       ],
+      "live": {"vars":[{"name":"r","label":"Kept each step (r)","min":0.5,"max":1,"value":0.9},{"name":"n","label":"Steps","min":1,"max":200,"value":10,"int":true}],"lines":["signal left after n steps = rⁿ","{r}^{n} = {100 * r^n} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "RNN, 1k words", "value": 1000 }, { "label": "parallel, 1k words", "value": 1 }], "lit": ["RNN, 1k words"], "kicker": "Steps that must run one after another" } },
       "math": { "lines": ["signal left after n steps = rⁿ", "r = 0.9, n = 10:  0.9¹⁰ ≈ 0.349  (about 35 %)", "r = 0.9, n = 100: 0.9¹⁰⁰ = (0.9¹⁰)¹⁰ ≈ 0.349¹⁰ ≈ 0.0000266  (about 0.003 %)", "sequential steps for an RNN = n = 1,000", "one-hot size for 50,000 words = 50,000 numbers; embedding ≈ 300 numbers", "50,000 ÷ 300 ≈ 167 × shorter"] },
       "code": { "lines": ["x_t = E[word_t]          // look up each word's embedding", "h = zeros                // the running memory starts empty", "for t in 1..n:", "  h = tanh(W·h + U·x_t)  // mix the memory with the new word", "predict the next word from h", "// step t needs step t-1 first: no parallel work"], "lit": [3, 6] },

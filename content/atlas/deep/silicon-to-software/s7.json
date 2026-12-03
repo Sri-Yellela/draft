@@ -3,6 +3,7 @@
   "lesson": "s7",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a4", "silicon-to-software/a5", "silicon-to-software/e1"],
+  "names": [["the music box","a microcontroller"],["the one list","firmware"],["the office with a manager","a Raspberry Pi running Linux"],["the row of eight switches","a register"],["the card with no battery","a passive RFID or NFC tag"],["the invisible wobbling magnet","induction"]],
   "steps": [
     {
       "title": "A music box and a tablet",
@@ -22,6 +23,7 @@
         "Some small boards hold one tiny chip that has everything inside: a thinker, a little memory and legs that touch the outside world.",
         "You give it one list of instructions. It reads the start once, then repeats the rest forever, like a music box. Nothing else ever runs."
       ],
+      "ask": {"q":"The tiny chip reads the start of its list once. What does it do with the rest?","choices":["Runs it once and stops","Repeats it forever"],"answer":1,"why":"Firmware runs its setup once, then its loop forever, like a music box."},
       "scene": { "primitive": "queue", "state": { "items": ["start once", "light on", "wait", "light off", "wait", "back to light on"], "lit": [1, 2, 3, 4], "kicker": "Do the start, then loop forever" } }
     },
     {
@@ -42,6 +44,7 @@
         "Inside the tiny chip sits a row of eight little switches. Each one is joined to one leg of the chip.",
         "Flip switch number 5 on, and that leg gets a push of electricity. A small light wired to that leg glows. Flip it off, and the light goes dark."
       ],
+      "ask": {"q":"Flip switch number 5 in the row. What happens?","choices":["Leg 5 of the chip gets a push of electricity","Every leg turns on"],"answer":0,"why":"Each bit of the register drives one pin, so setting bit 5 drives that one leg high."},
       "scene": { "primitive": "array", "state": { "items": ["7", "6", "5: ON", "4", "3", "2", "1", "0"], "lit": [2], "kicker": "Switch 5 on = the light on that leg glows" } }
     },
     {
@@ -117,6 +120,7 @@
         "Each bit in a register is worth a power of two, so bit 5 is worth 2⁵ = 32. Turning it on means writing a pattern with only that bit set.",
         "Firmware written without the Arduino library does this directly: PORTB |= (1 << 5) sets bit 5 and leaves the other seven pins alone."
       ],
+      "live": {"vars":[{"name":"b","label":"Bit number","min":0,"max":7,"value":5,"int":true}],"lines":["bit {b} alone = 1 << {b} = 2^{b} = {2^b}"]},
       "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "0", "0"], "lit": [2], "pointers": { "2⁵ = 32": 2 }, "kicker": "00100000 = 32 = 0x20" } },
       "math": { "lines": ["place values: 128  64  32  16   8   4   2   1", "bit 5 only :   0   0   1   0   0   0   0   0", "1 << 5 = 2⁵ = 32 = 0x20", "PORTB = 00000001 (pin 8 on); PORTB |= 00100000", "result = 00100001: pin 13 now on, pin 8 still on"] },
       "code": { "lines": ["DDRB  |= (1 << 5);   // pinMode(13, OUTPUT)", "PORTB |= (1 << 5);   // digitalWrite(13, HIGH)", "PORTB &= ~(1 << 5);  // digitalWrite(13, LOW)"], "lit": [2] }

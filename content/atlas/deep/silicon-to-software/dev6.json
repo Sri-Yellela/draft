@@ -3,6 +3,7 @@
   "lesson": "dev6",
   "depth": "layered",
   "builds_on": ["silicon-to-software/dev5", "silicon-to-software/o1", "silicon-to-software/k1"],
+  "names": [["the building with floors","the OS layers"],["the basement manager","the kernel"],["an app's locked room","a sandbox"],["the locked cupboards","permissions"],["guards checking badges","secure boot"],["the safe that stamps","the secure enclave"]],
   "steps": [
     {
       "title": "A building with floors",
@@ -24,6 +25,7 @@
         "The manager in the basement holds every key. If one app tries another app's door, the manager simply says no.",
         "To share a photo, an app hands it to the front desk. The front desk asks you which app should get it, then carries it across."
       ],
+      "ask": {"q":"Can the chat app open the bank app's room?","choices":["Yes","No"],"answer":1,"why":"Each app runs as its own user in a sandbox; only the kernel holds every key."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "chat app", "col": 0, "row": 0 }, { "id": "b", "label": "bank app", "col": 4, "row": 0 }, { "id": "da", "label": "chat's room", "col": 0, "row": 2 }, { "id": "db", "label": "bank's room", "col": 4, "row": 2 }, { "id": "k", "label": "manager", "col": 2, "row": 1 }, { "id": "desk", "label": "front desk", "col": 2, "row": 3 }], "edges": [["a", "da", "own key"], ["b", "db", "own key"], ["a", "k", "open bank's room?"], ["a", "desk", "share a photo"]], "lit": ["k", "a>k"], "kicker": "The manager refuses the wrong door" } }
     },
     {
@@ -57,6 +59,7 @@
         "The manager can slide a letter in and say: please stamp this. The safe stamps it and slides it back, but the key never leaves.",
         "The safe also counts wrong passcodes. After a few bad guesses it makes you wait longer and longer before the next try."
       ],
+      "ask": {"q":"The manager slides a letter into the safe. What comes back?","choices":["The secret key","The letter, stamped"],"answer":1,"why":"The secure enclave signs with the key but never lets the key out."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cpu", "label": "manager", "col": 0, "row": 1 }, { "id": "safe", "label": "tiny safe", "col": 3, "row": 1 }, { "id": "key", "label": "your keys", "col": 3, "row": 3 }], "edges": [["cpu", "safe", "stamp this"], ["safe", "cpu", "stamped"], ["safe", "key"]], "lit": ["safe", "key", "safe>key"], "kicker": "The key never leaves the safe" } }
     },
     {
@@ -114,6 +117,7 @@
         "Apple tunes the enclave's key-making step so one passcode try takes about 80 milliseconds, even before any waiting is added.",
         "A 4-digit code has 10⁴ possibilities and a 6-digit code has 10⁶. With the optional erase after 10 wrong tries, a random guesser almost never wins."
       ],
+      "live": {"vars":[{"name":"d","label":"Digits","min":4,"max":10,"value":6,"int":true},{"name":"t","label":"Seconds per guess","min":0,"max":1,"value":0.08}],"lines":["codes = 10^{d} = {10^d}","× {t} s = {10^d * t} s ≈ {10^d * t / 3600} hours"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "4 digits (min)", "value": 13.3 }, { "label": "6 digits (min)", "value": 1333 }], "lit": ["6 digits (min)"], "kicker": "Minutes to try every code at 80 ms each" } },
       "math": { "lines": ["4 digits: 10⁴ = 10,000 codes × 0.08 s = 800 s ≈ 13.3 min", "6 digits: 10⁶ = 1,000,000 codes × 0.08 s = 80,000 s ≈ 22.2 hours", "erase after 10 tries: chance = 10 ÷ 1,000,000 = 0.00001 = 0.001 %"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "state-machines-in-objects",
   "depth": "layered",
   "builds_on": ["object-oriented-design/strategy", "object-oriented-design/observer", "object-oriented-design/open-for-extension"],
+  "names": [["the stages of an order","states"],["one arrow on a dial","a single state field"],["the map of moves","the transition table"],["no arrow, so no","a refused transition"],["a desk for each stage","the State pattern"]],
   "steps": [
     {
       "title": "A toy order moves through stages",
@@ -22,6 +23,7 @@
         "Suppose the shop tracks the order with separate tick boxes: paid, shipped, cancelled. Nothing stops someone ticking shipped and cancelled together.",
         "Now the toy is on the truck and also called off. Nobody can say what that order really is."
       ],
+      "ask": {"q":"With separate tick boxes, can an order be shipped and cancelled at once?","choices":["No","Yes, nothing stops it"],"answer":1,"why":"Independent flags allow impossible combinations."},
       "scene": { "primitive": "grid", "state": { "rows": [["box", "ticked"], ["paid", "yes"], ["shipd", "yes"], ["cancel", "yes"]], "lit": [[2, 1], [3, 1]], "kicker": "Shipped AND cancelled: nonsense" } }
     },
     {
@@ -42,6 +44,7 @@
         "Once the toy is on the truck, you ask to cancel. The shop looks at its map and finds no cancel arrow leaving that stage.",
         "So it says no, clearly, and the order stays exactly as it was. Nothing gets half changed."
       ],
+      "ask": {"q":"The toy is on the truck and you ask to cancel. There is no cancel arrow. What happens?","choices":["It cancels anyway","A clear no; the order stays as it was"],"answer":1,"why":"A state machine refuses any transition its table does not list."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "d", "label": "in basket", "col": 0, "row": 1 }, { "id": "s", "label": "sent", "col": 1, "row": 1 }, { "id": "p", "label": "paid", "col": 2, "row": 1 }, { "id": "sh", "label": "on the truck", "col": 4, "row": 1 }, { "id": "c", "label": "called off", "col": 2, "row": 3 }], "edges": [["d", "s"], ["s", "p"], ["p", "sh"], ["s", "c"]], "lit": ["sh"], "kicker": "No path from the truck to called off" } }
     },
     {
@@ -96,6 +99,7 @@
         "Count how many combinations of four flags exist, and how many of them are real orders."
       ],
       "math": { "lines": ["4 flags, each yes or no: 2⁴ = 16 combinations", "legal orders: draft, submitted, paid, shipped, cancelled = 5", "impossible combinations the flags still allow: 16 − 5 = 11", "share of the flag space that is a bug: 11 ÷ 16 ≈ 69%", "one state field with 5 values: 5 storable, 5 legal, 0 bugs"] },
+      "live": {"vars":[{"name":"f","label":"Yes/no flags","min":1,"max":20,"value":4,"int":true},{"name":"s","label":"Legal states","min":1,"max":100,"value":5,"int":true}],"lines":["combinations the flags allow = 2^{f} = {2^f}","impossible ones = {2^f} − {s} = {2^f - s}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "flags: legal", "value": 5 }, { "label": "flags: impossible", "value": 11 }, { "label": "state field: legal", "value": 5 }, { "label": "state field: impossible", "value": 0 }], "lit": ["flags: impossible"], "kicker": "What each design lets you store" } }
     },
     {

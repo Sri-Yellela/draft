@@ -3,6 +3,7 @@
   "lesson": "numbers-worth-knowing",
   "depth": "layered",
   "builds_on": ["system-design/from-one-box-to-many", "silicon-to-software/a3", "silicon-to-software/w1"],
+  "names": [["counting before you build","back-of-the-envelope estimates"],["rounding on purpose","orders of magnitude"],["how far away the thing is","latency"],["the busy hour","peak traffic"],["how many inside at once","Little's law"]],
   "steps": [
     {
       "title": "Count before you build",
@@ -32,6 +33,7 @@
         "Pretend reaching into the computer's memory took one second. Then reading its fast storage drive would take about seventeen minutes.",
         "Asking a computer on another continent and hearing back would take about eleven days. Distance, not cleverness, makes most things slow."
       ],
+      "ask": {"q":"If a memory read took 1 second, about how long would a round trip to another continent take?","choices":["About a minute","About eleven days"],"answer":1,"why":"100 ms ÷ 100 ns = 1,000,000×, and a million seconds is about 11.6 days."},
       "scene": { "primitive": "grid", "state": { "rows": [["place", "real", "if 1 s"], ["memory", "100ns", "1 s"], ["drive", "100µs", "17 min"], ["nearby", "0.5ms", "83 min"], ["far", "100ms", "11.6 d"]], "lit": [[4, 2]], "kicker": "The same waits, stretched so memory = 1 second" } }
     },
     {
@@ -53,6 +55,7 @@
         "Three people walk into a café every minute, and each stays five minutes. How many are inside at any moment?",
         "Three a minute times five minutes is fifteen people. Arrivals times time spent tells you how many seats you need."
       ],
+      "ask": {"q":"Three people come in a minute and each stays five minutes. How many are inside at once?","choices":["8","15"],"answer":1,"why":"Little's law: L = λ × W = 3 × 5."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "in", "label": "3 arrive / minute", "col": 0, "row": 1 }, { "id": "cafe", "label": "inside: 15", "col": 2, "row": 1 }, { "id": "out", "label": "leave after 5 min", "col": 4, "row": 1 }], "edges": [["in", "cafe"], ["cafe", "out"]], "lit": ["cafe"], "kicker": "3 × 5 = 15 inside" } }
     },
     {
@@ -96,6 +99,7 @@
         "A photo app expects 10 million daily users, each uploading 2 photos of 2 MB. These inputs are an example.",
         "Work out the storage a day and a year, then the uploads a second, on average and at a peak of about three times."
       ],
+      "live": {"vars":[{"name":"u","label":"Users","min":1000,"max":1000000000,"value":10000000,"log":true},{"name":"p","label":"Photos each a day","min":1,"max":50,"value":2,"int":true},{"name":"s","label":"MB a photo","min":1,"max":20,"value":2,"int":true}],"lines":["a day: {u} × {p} × {s} MB = {u * p * s / 1000000} TB","a year: {u * p * s * 365 / 1000000000} PB"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "average uploads / s", "value": 231 }, { "label": "peak uploads / s", "value": 694 }], "lit": ["peak uploads / s"], "kicker": "Size for the peak" } },
       "math": { "lines": ["10,000,000 users × 2 photos × 2 MB = 40,000,000 MB = 40 TB a day", "a year: 40 TB × 365 = 14,600 TB ≈ 14.6 PB", "uploads: 10,000,000 × 2 = 20,000,000 a day", "average: 20,000,000 ÷ 86,400 s ≈ 231 / s   (rough: ÷ 100,000 = 200 / s)", "peak ≈ 3 × 231 ≈ 694 ≈ 700 / s"] }
     },

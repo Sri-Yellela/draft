@@ -3,6 +3,7 @@
   "lesson": "fast-and-slow-pointers",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/two-pointers-at-two-speeds", "data-structures-and-algorithms/nodes-and-next-pointers"],
+  "names": [["the stepping stones","nodes"],["the tortoise","the slow pointer"],["the hare","the fast pointer"],["when the hare reaches the bank","fast hits null"],["two speeds on one path","the fast and slow pattern"]],
   "steps": [
     {
       "title": "A path of stepping stones",
@@ -32,6 +33,7 @@
         "Instead, send two friends from the first stone at the same moment. The tortoise hops one stone each turn. The hare hops two stones each turn.",
         "They take their turns together, so the hare always covers twice as many stones as the tortoise."
       ],
+      "ask": {"q":"The tortoise hops one stone a turn and the hare two. When the hare reaches the end, where is the tortoise?","choices":["At the start","In the middle"],"answer":1,"why":"The hare covers twice the distance, so the tortoise has covered half."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [0], "pointers": { "tortoise": 0, "hare": 0 }, "kicker": "Both start on stone 1" } }
     },
     {
@@ -42,6 +44,7 @@
         "After one turn the tortoise is on stone 2 and the hare on stone 3. After two turns, the tortoise is on 3 and the hare on 5.",
         "The hare cannot hop any further. The tortoise has gone half as far, so it is standing on the middle stone."
       ],
+      "ask": {"q":"With 5 stones, which stone does the tortoise stop on?","choices":["Stone 2","Stone 3"],"answer":1,"why":"After 2 turns the hare is on stone 5 and the tortoise on stone 3, the exact middle."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5], "lit": [2], "pointers": { "tortoise": 2, "hare": 4 }, "kicker": "Half as far = the middle" } }
     },
     {
@@ -96,6 +99,7 @@
         "Here is the honest count: the two ways make about the same number of pointer moves, about 1.5 × n. The win is not fewer moves.",
         "The win is one walk instead of two, with no need to know the length first, and only two pointers of extra memory: O(n) time, O(1) space."
       ],
+      "live": {"vars":[{"name":"n","label":"Nodes","min":1,"max":10000000,"value":1000001,"log":true}],"lines":["middle node = ⌊{n} ÷ 2⌋ + 1 = {floor(n / 2) + 1}","two passes: {n - 1} + {floor(n / 2)} = {n - 1 + floor(n / 2)} moves","slow and fast: {floor(n / 2)} turns, and only one walk"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "count + walk", "value": 1500000 }, { "label": "slow + fast", "value": 1500000 }], "lit": ["slow + fast"], "kicker": "n = 1,000,001 nodes: same moves, one pass" } },
       "math": { "lines": ["count then walk, n = 5: 4 moves to the end + 2 moves to node 3 = 6", "slow and fast, n = 5: 2 turns × (1 + 2) moves = 6", "n = 1,000,001 two-pass: 1,000,000 + 500,000 = 1,500,000 moves", "n = 1,000,001 one-pass: 500,000 turns × 3 = 1,500,000 moves"] },
       "callout": { "kicker": "THE CATCH", "text": "Check fast AND fast.next before hopping. On an even-length list fast lands on null, and reading null.next crashes." }

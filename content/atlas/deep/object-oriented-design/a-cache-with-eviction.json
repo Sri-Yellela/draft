@@ -3,6 +3,7 @@
   "lesson": "a-cache-with-eviction",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a3", "data-structures-and-algorithms/how-a-table-finds-anything", "data-structures-and-algorithms/the-dummy-head"],
+  "names": [["the small desk","a cache (its capacity)"],["the far library","the slow backing store"],["the stalest book goes back","LRU eviction"],["the card box","a hash map"],["books holding hands","a doubly linked list"]],
   "steps": [
     {
       "title": "A small desk and a far library",
@@ -22,6 +23,7 @@
         "One day the desk is full and you need a fifth book. One book must go back to the library to make room.",
         "A good guess is the book you have not touched for the longest time. What you used a moment ago, you will probably use again soon."
       ],
+      "ask": {"q":"The desk is full and you need a fifth book. Which should go back?","choices":["The one untouched for longest","The newest"],"answer":0,"why":"Least recently used is a good guess at what you will not need soon."},
       "scene": { "primitive": "array", "state": { "items": ["t7", "t3", "t9", "t1"], "lit": [3], "kicker": "Newest touch first · t1 was touched longest ago" } }
     },
     {
@@ -52,6 +54,7 @@
         "With thousands of books, hunting along the line for one title is slow. So keep a card box: look up a title, and its card says where the book sits.",
         "Also, let each book hold hands with the book on each side. Moving a book is then just letting go and taking new hands, with no shuffling."
       ],
+      "ask": {"q":"Why both a card box and books holding hands?","choices":["To find any book and move it in one step","For show"],"answer":0,"why":"The map finds the node in O(1); the linked list moves it to the front in O(1)."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "box", "label": "card box: title → place", "col": 2, "row": 0 }, { "id": "a", "label": "t5", "col": 0, "row": 2 }, { "id": "b", "label": "t9", "col": 1, "row": 2 }, { "id": "c", "label": "t7", "col": 2, "row": 2 }, { "id": "d", "label": "t3", "col": 3, "row": 2 }], "edges": [["box", "c", "t7 is here"], ["a", "b", "hands"], ["b", "c", "hands"], ["c", "d", "hands"]], "lit": ["box", "c"], "kicker": "Find it with the card box, move it by changing hands" } },
       "callout": { "kicker": "THE CATCH", "text": "A line alone is slow to search; a card box alone cannot tell which book is stalest. You need both." }
     },
@@ -117,6 +120,7 @@
         "Average time = hit rate × hit time + miss rate × miss time. Take an example: a hit from memory costs 100 ns and a miss to a remote store costs 10 ms.",
         "Because a miss is 100,000 times slower, the misses decide everything. Raising the hit rate from 90 % to 99 % makes the average about ten times faster."
       ],
+      "live": {"vars":[{"name":"h","label":"Hit rate (%)","min":0,"max":100,"value":90},{"name":"m","label":"Miss cost (ms)","min":1,"max":100,"value":10,"int":true}],"lines":["average = {h / 100} × 100 ns + {1 - h / 100} × {m} ms","= {(h / 100 * 100 + (1 - h / 100) * m * 1000000) / 1000000} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "90 % hits (µs)", "value": 1000.09 }, { "label": "99 % hits (µs)", "value": 100.099 }], "lit": ["99 % hits (µs)"], "kicker": "Average time per request" } },
       "math": { "lines": ["example: hit = 100 ns, miss = 10 ms = 10,000,000 ns", "90 %: 0.9 × 100 + 0.1 × 10,000,000 = 90 + 1,000,000 = 1,000,090 ns ≈ 1.0 ms", "99 %: 0.99 × 100 + 0.01 × 10,000,000 = 99 + 100,000 = 100,099 ns ≈ 0.1 ms", "1,000,090 ÷ 100,099 ≈ 10 times faster"] }
     },

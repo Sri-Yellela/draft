@@ -1,0 +1,52 @@
+{
+  "silicon-to-software/sec3": {
+    "names": [["the label on the box", "metadata"], ["numbered stickers on your coat", "trackers"], ["three wrappers", "onion routing (Tor)"], ["the unlisted papers", "the deep web"], ["the secret room", "the dark web"]],
+    "steps": {
+      "1": { "ask": { "q": "The postman never opens a box. What can he still learn?", "choices": ["Nothing", "Who you send to, and when"], "answer": 1, "why": "Metadata (who, when, how big) tells a story without the contents." } },
+      "3": { "ask": { "q": "In pass-the-parcel, the first friend knows…", "choices": ["Who sent it, not where it ends", "Where it ends, not who sent it", "Both"], "answer": 0, "why": "Each relay sees only its neighbours, so no single one sees both ends." } },
+      "9": { "live": { "vars": [{ "name": "w", "label": "Share of relays watched (%)", "min": 1, "max": 50, "value": 10, "int": true }, { "name": "r", "label": "Routes used", "min": 1, "max": 100, "value": 10, "int": true }], "lines": ["P(both ends watched) = {w / 100} × {w / 100} = {(w / 100)^2}", "P(at least one of {r} routes watched) = 1 − (1 − {(w / 100)^2})^{r} = {100 * (1 - (1 - (w / 100)^2)^r)} %"] } },
+      "10": { "live": { "vars": [{ "name": "N", "label": "People to pick from", "min": 2, "max": 8000000000, "value": 330000000, "log": true }], "lines": ["bits to pick 1 of N = log₂ N", "N = {N}: log₂ {N} = {log2(N)} bits"] } }
+    }
+  },
+  "silicon-to-software/hack1": {
+    "names": [["the friend asked to break in", "a penetration tester"], ["the yes with edges", "authorisation and scope"], ["looking first", "reconnaissance"], ["knocking on every door", "a port scan (nmap)"], ["the spare key in the hallway", "privilege escalation"], ["the list of weak locks", "the report"]],
+    "steps": {
+      "1": { "ask": { "q": "The yes covers the front door and the back window. May the tester try the house next door?", "choices": ["Yes, if it is easy", "No"], "answer": 1, "why": "Testing outside the written scope is breaking in, whatever the reason." } },
+      "3": { "ask": { "q": "Getting through the front door gets you…", "choices": ["The safe", "Only the hallway"], "answer": 1, "why": "First access is usually an ordinary account; reaching admin needs privilege escalation." } },
+      "10": { "live": { "vars": [{ "name": "p", "label": "Chance one server has a hole (%)", "min": 0, "max": 20, "value": 2 }, { "name": "n", "label": "Servers", "min": 1, "max": 1000, "value": 50, "log": true }], "lines": ["P(all {n} safe) = (1 − {p / 100})^{n} = {100 * (1 - p / 100)^n} %", "P(at least one hole) = {100 - 100 * (1 - p / 100)^n} %"] } }
+    }
+  },
+  "silicon-to-software/fin1": {
+    "names": [["a line in the bank's notebook", "an account balance"], ["your bank", "the issuer"], ["the shop's bank", "the acquirer"], ["the big middle company", "the card network"], ["yes now, money later", "authorisation, then settlement"], ["writing it twice", "double-entry bookkeeping"]],
+    "steps": {
+      "2": { "ask": { "q": "Your bank says yes to the coffee. Has the money moved yet?", "choices": ["Yes", "No, it is held to one side until tonight"], "answer": 1, "why": "Authorisation reserves the money; settlement moves it later." } },
+      "3": { "ask": { "q": "Your line goes down by £3. What else must be written?", "choices": ["Nothing", "The shop's line goes up by £3"], "answer": 1, "why": "Double entry: every debit has an equal credit, so the books always balance." } },
+      "9": { "live": { "vars": [{ "name": "p", "label": "Price (£)", "min": 1, "max": 10000, "value": 3, "log": true }, { "name": "r", "label": "Fee rate (%)", "min": 0, "max": 5, "value": 1.5 }], "lines": ["fee = price × rate", "fee = £{p} × {r / 100} = £{p * r / 100}"] } }
+    }
+  },
+  "silicon-to-software/k3": {
+    "names": [["the shared notebook", "a blockchain"], ["a page of payments", "a block"], ["the stamp made from every word", "a hash"], ["the guessing puzzle", "proof of work"], ["the secret pen", "a private key"], ["spending the same sweet twice", "double spending"]],
+    "steps": {
+      "2": { "ask": { "q": "Someone changes one letter on an old page. What happens?", "choices": ["Nothing anyone can see", "Its stamp changes, and every later page's copy no longer matches"], "answer": 1, "why": "Each block holds the previous block's hash, so editing one breaks the chain after it." } },
+      "4": { "ask": { "q": "You lose your secret pen. What happens to your sweets?", "choices": ["The teacher gives them back", "They are stuck forever"], "answer": 1, "why": "Only the private key can sign; with no bank or owner, a lost key cannot be reset." } },
+      "8": { "live": { "vars": [{ "name": "k", "label": "Leading zero hex digits", "min": 1, "max": 20, "value": 2, "int": true }], "lines": ["P(a hash starts with k zero hex digits) = 1 ÷ 16^k", "k = {k}: about {16^k} guesses on average"] } }
+    }
+  },
+  "silicon-to-software/fin2": {
+    "names": [["the ticket number", "an idempotency key"], ["checking who you are", "KYC"], ["watching for odd habits", "AML monitoring"], ["the market stall queue", "an order book"], ["first shout wins", "price-time priority"]],
+    "steps": {
+      "1": { "ask": { "q": "The line dies and you ring again, saying ticket 81. What does the shop do?", "choices": ["Makes a second pizza", "Sees 81 is done and does not make it again"], "answer": 1, "why": "An idempotency key lets a retry be recognised, so it never charges twice." } },
+      "3": { "ask": { "q": "Two buyers offer the same price. Who gets the deal?", "choices": ["Whoever shouted first", "The bigger buyer"], "answer": 0, "why": "An order book matches the best price first, then by time: first come, first served." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Payments a day", "min": 1000, "max": 100000000, "value": 1000000, "log": true }, { "name": "r", "label": "Retried (%)", "min": 0, "max": 10, "value": 1 }, { "name": "a", "label": "Average payment (£)", "min": 1, "max": 1000, "value": 20, "log": true }], "lines": ["retries = {n} × {r / 100} = {n * r / 100} a day", "with no keys: {n * r / 100} double charges × £{a} = £{n * r / 100 * a} a day"] } }
+    }
+  },
+  "silicon-to-software/fin3": {
+    "names": [["the notebook that follows rules", "Ethereum"], ["a vending machine of instructions", "a smart contract"], ["written in pen", "code that cannot be changed"], ["arcade tokens", "gas"], ["bank pieces from rule boxes", "DeFi"]],
+    "steps": {
+      "2": { "ask": { "q": "A mistake is found in instructions already in the notebook. Can someone rub it out?", "choices": ["Yes", "No"], "answer": 1, "why": "Deployed contract code cannot be changed, so a bug stays unless the contract was built to be upgraded." } },
+      "3": { "ask": { "q": "Why pay tokens for every step?", "choices": ["To pay for the work, and to stop endless programs", "For decoration"], "answer": 0, "why": "Gas pays the computers that run the code, and the gas limit halts a program that never ends." } },
+      "9": { "live": { "vars": [{ "name": "g", "label": "Gas used", "min": 21000, "max": 1000000, "value": 21000, "log": true }, { "name": "p", "label": "Gas price (gwei)", "min": 1, "max": 200, "value": 20, "log": true }], "lines": ["fee = gas used × gas price", "fee = {g} × {p} gwei = {g * p} gwei = {g * p / 1000000000} ETH"] } },
+      "10": { "live": { "vars": [{ "name": "d", "label": "Coins swapped in (x)", "min": 1, "max": 50, "value": 1, "int": true }], "lines": ["k = 100 × 300,000 = 30,000,000", "x = 100 + {d} = {100 + d} → y = 30,000,000 ÷ {100 + d} = {30000000 / (100 + d)}", "you get 300,000 − y = {300000 - 30000000 / (100 + d)}"] } }
+    }
+  }
+}

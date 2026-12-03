@@ -3,6 +3,7 @@
   "lesson": "detecting-failure",
   "depth": "layered",
   "builds_on": ["distributed-systems-basics/timeouts-and-retries", "distributed-systems-basics/clocks-lie"],
+  "names": [["I am still here","a heartbeat"],["the waiting limit","the timeout"],["worry is only a guess","suspicion, not proof"],["two people doing one job","split brain"],["checking a container on a timer","a liveness probe"]],
   "steps": [
     {
       "title": "A friend stops answering",
@@ -32,6 +33,7 @@
         "One missing message might just be lost on the way. Five missing in a row is more worrying.",
         "So you pick a waiting limit, say five seconds. If nothing arrives for that long, you stop counting on that friend and ask someone else to help."
       ],
+      "ask": {"q":"One heartbeat is missing. Is your friend gone?","choices":["Yes","Probably not; it may just be lost"],"answer":1,"why":"Detectors wait for several missed heartbeats to avoid false alarms."},
       "scene": { "primitive": "array", "state": { "items": ["here", "here", "—", "—", "—", "—", "—"], "lit": [2, 3, 4, 5, 6], "kicker": "Five quiet seconds: now we worry" } }
     },
     {
@@ -42,6 +44,7 @@
         "Wait too briefly and you give up on a friend who was only busy. They come back, and now two people are doing the same job.",
         "Wait too long and the job sits undone. No waiting limit is perfect, so you plan for guessing wrong."
       ],
+      "ask": {"q":"You wait too little and give up on a busy friend. What can happen?","choices":["Nothing","Two people end up doing the same job"],"answer":1,"why":"A false suspicion can trigger a failover while the old node still works."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "short wait", "value": 2 }, { "label": "long wait", "value": 30 }], "lit": ["short wait"], "kicker": "Short: false alarms · long: slow to react" } }
     },
     {
@@ -96,6 +99,7 @@
         "Small odds add up over many checks. A cluster of 100 nodes, each checked once a second, makes 8.64 million checks a day.",
         "Sending cost grows too: if every node heartbeats every other node, the count grows with n²."
       ],
+      "live": {"vars":[{"name":"n","label":"Nodes","min":1,"max":100000,"value":100,"log":true},{"name":"k","label":"Missed in a row to suspect","min":1,"max":10,"value":2,"int":true}],"lines":["checks a day = {n} × 86,400 = {n * 86400}","with 1 % loss: false alarms ≈ {n * 86400} × 0.01^{k} = {n * 86400 * 0.01^k} a day"]},
       "scene": { "primitive": "grid", "state": { "rows": [["window", "odds", "a day"], ["2 s", "10⁻⁴", "864"], ["5 s", "10⁻¹⁰", "0.0009"]], "lit": [[1, 2]], "kicker": "False alarms a day, 100 nodes, 1% loss" } },
       "math": { "lines": ["checks a day: 100 × 86,400 = 8,640,000", "2-heartbeat window: 8,640,000 × 10⁻⁴ = 864 false alarms a day", "5-heartbeat window: 8,640,000 × 10⁻¹⁰ ≈ 0.00086 a day", "all-to-all heartbeats: n × (n − 1) = 100 × 99 = 9,900 a second", "one central monitor: 100 a second", "but losses are not really independent: one 6 s pause beats any odds"] }
     },

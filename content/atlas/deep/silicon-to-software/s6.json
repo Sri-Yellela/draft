@@ -3,6 +3,7 @@
   "lesson": "s6",
   "depth": "layered",
   "builds_on": ["silicon-to-software/wav1", "silicon-to-software/s4", "silicon-to-software/e1"],
+  "names": [["the shout across a field","signal loss on copper"],["the pond's mirror","total internal reflection"],["the slow glass in the middle","the core"],["the faster-glass coat","the cladding"],["the blinking light","a laser diode"],["many colours in one thread","wavelength-division multiplexing"]],
   "steps": [
     {
       "title": "Shouting gets lost, a torch does not",
@@ -33,6 +34,7 @@
         "Light moves a little slower in some glass than in others. The fibre has a slow-glass middle wrapped in a slightly faster-glass coat.",
         "Light in the middle keeps meeting the coat at a shallow angle, so it bounces back in every time. It zigzags along for kilometres, even round gentle bends."
       ],
+      "ask": {"q":"Why does the light stay inside the fibre?","choices":["It keeps meeting the coat at a shallow angle and bounces back","The glass is painted black"],"answer":0,"why":"Going from slower glass toward faster glass at a shallow angle, light is totally reflected back in."},
       "scene": { "primitive": "grid", "state": { "rows": [["coat", "coat", "coat", "coat", "coat", "coat"], ["\\", "", "/", "\\", "", "/"], ["", "\\/", "", "", "\\/", ""], ["coat", "coat", "coat", "coat", "coat", "coat"]], "lit": [[1, 0], [2, 1], [1, 2], [1, 3], [2, 4], [1, 5]], "kicker": "Bouncing off the coat, never escaping" } }
     },
     {
@@ -53,6 +55,7 @@
         "Beams of different colours pass straight through each other without mixing. So many tiny lights, each its own colour, can share one glass thread.",
         "At the far end, a prism-like filter sorts them back out by colour. It is like many cars sharing one road, each in its own lane."
       ],
+      "ask": {"q":"Can beams of different colours share one glass thread?","choices":["Yes, they pass through each other","No, they would mix"],"answer":0,"why":"Different wavelengths do not disturb each other, and a filter sorts them out at the far end."},
       "scene": { "primitive": "queue", "state": { "items": ["colour 1", "colour 2", "colour 3", "colour 4", "colour 5"], "lit": [2], "kicker": "One lane per colour, one thread" } }
     },
     {
@@ -108,6 +111,7 @@
         "Fibre loss is quoted in decibels: good fibre at 1550 nm loses about 0.2 dB per km. Every 10 dB divides the light by 10.",
         "That is about 4.5 % lost each kilometre, and it compounds. After 100 km only 1 % of the light is left, so long cables carry amplifiers along the way."
       ],
+      "live": {"vars":[{"name":"L","label":"Fibre length (km)","min":1,"max":200,"value":100,"int":true}],"lines":["loss = 0.2 dB × {L} km = {0.2 * L} dB","light left = 10^(−{0.2 * L} ÷ 10) = {100 * 10^(-0.02 * L)} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 km (%)", "value": 100 }, { "label": "50 km (%)", "value": 10 }, { "label": "100 km (%)", "value": 1 }], "lit": ["100 km (%)"], "kicker": "0.2 dB/km × 100 km = 20 dB" } },
       "math": { "lines": ["fraction left = 10^(−dB ÷ 10)", "1 km: 10^(−0.02) ≈ 0.955 → about 4.5 % lost", "100 km: 0.2 × 100 = 20 dB", "10^(−20 ÷ 10) = 10^(−2) = 0.01 = 1 % left", "50 km: 10 dB → 10^(−1) = 10 % left"] },
       "callout": { "kicker": "THE CATCH", "text": "Losing about 4.5 % per km compounds: after 100 km only around 1 % of the light is left, so long cables carry amplifiers along the way." }

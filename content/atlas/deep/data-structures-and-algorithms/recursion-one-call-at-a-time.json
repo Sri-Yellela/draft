@@ -3,6 +3,7 @@
   "lesson": "recursion-one-call-at-a-time",
   "depth": "layered",
   "builds_on": ["silicon-to-software/c4", "data-structures-and-algorithms/memory-and-pointers"],
+  "names": [["dolls inside dolls","recursion"],["asking the person ahead","the recursive case"],["the front person who knows","the base case"],["the pile of sticky notes","the call stack"],["too many waiting at once","a stack overflow"]],
   "steps": [
     {
       "title": "Dolls inside dolls",
@@ -23,6 +24,7 @@
         "You stand in a long queue and want to know your place. You cannot see the front, so you tap the person ahead and ask.",
         "They do not know either, so they ask the person ahead of them. The same question travels forward, one person at a time."
       ],
+      "ask": {"q":"Nobody can see the front of the queue. How do you learn your place?","choices":["Count everyone yourself","Ask the person ahead and add one"],"answer":1,"why":"Recursion solves a problem with a smaller copy of itself: my place = their place + 1."},
       "scene": { "primitive": "queue", "state": { "items": ["front", "2nd", "3rd", "you"], "lit": [3], "kicker": "The same question, passed forward" } }
     },
     {
@@ -44,6 +46,7 @@
         "Now the answers flow back. Each person adds one and tells the person behind: 2, then 3, then you are 4.",
         "Without someone who simply knows, the asking would never end, like a doll that always has another doll inside."
       ],
+      "ask": {"q":"What stops the asking?","choices":["The person at the front, who knows they are number 1","Nobody"],"answer":0,"why":"The base case answers directly, so the calls stop and the answers flow back."},
       "scene": { "primitive": "stack", "state": { "items": ["you: 3 + 1 = 4", "3rd: 2 + 1 = 3", "2nd: 1 + 1 = 2"], "lit": [2], "kicker": "Answers flow back, adding one each" } }
     },
     {
@@ -109,6 +112,7 @@
         "The depth is how many calls wait at once. Shrinking n by one each time gives depth n; halving it each time gives depth about log₂ n.",
         "So factorial(5,000) overflows CPython's default 1,000-frame limit, while a halving search over a million items is only about 20 calls deep."
       ],
+      "live": {"vars":[{"name":"n","label":"Problem size (n)","min":1,"max":1000000,"value":5000,"log":true}],"lines":["shrink by 1 each call: depth = {n} (Python stops at about 1,000)","halve each call: depth ≈ log₂ {n} = {ceil(log2(n))}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "halving, n=10⁶", "value": 20 }, { "label": "limit", "value": 1000 }, { "label": "n − 1, n=5,000", "value": 5000 }], "lit": ["n − 1, n=5,000"], "kicker": "Stack depth against the default limit" } },
       "math": { "lines": ["shrink by 1: depth = n", "factorial(5,000): depth 5,000 > 1,000 → RecursionError", "halve: depth ≈ log₂ n", "n = 1,000,000: 2²⁰ = 1,048,576 ≥ 1,000,000 → depth ≈ 20"] }
     },

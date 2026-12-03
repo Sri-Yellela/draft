@@ -3,6 +3,7 @@
   "lesson": "med2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/med1", "silicon-to-software/sig1"],
+  "names": [["seeing inside without opening","medical imaging"],["counts along rows and columns","CT projections"],["working back from the counts","back-projection"],["the choir where place sets the note","MRI (frequency encoding)"],["the singers","hydrogen nuclei"],["shout and wait for the echo","ultrasound"]],
   "steps": [
     {
       "title": "Seeing inside without opening",
@@ -24,6 +25,7 @@
         "Each count tells you a total, not which cup holds what. But counts from many directions overlap, and together they pin each cup down.",
         "A torch shone through your arm works the same way. Bone blocks more light than muscle, so each line shows how much was blocked."
       ],
+      "ask": {"q":"You know every row total and every column total. Do you know which cup holds what?","choices":["Always","Not from one direction alone"],"answer":1,"why":"Different slices can give the same sums, so CT measures from many angles to pin each one down."},
       "scene": { "primitive": "grid", "state": { "rows": [["?", "?", "?", "3"], ["?", "?", "?", "3"], ["?", "?", "?", "2"], ["2", "3", "3", "."]], "lit": [[0, 3], [1, 3], [2, 3], [3, 0], [3, 1], [3, 2]], "kicker": "Only the totals on the edges are measured" } }
     },
     {
@@ -46,6 +48,7 @@
         "A bat finds moths this way. A machine can too, with clicks too high for you to hear, bouncing off things inside you.",
         "Every picture is then saved with a label on the back: whose it is, which machine made it, and how big each dot is."
       ],
+      "ask": {"q":"You shout at a cliff. A longer wait for the echo means…","choices":["A closer cliff","A farther cliff"],"answer":1,"why":"Ultrasound times its echoes: depth = speed × time ÷ 2."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "click", "col": 0, "row": 1 }, { "id": "near", "label": "near: quick echo", "col": 2, "row": 0 }, { "id": "far", "label": "far: slow echo", "col": 4, "row": 2 }], "edges": [["you", "near", "there and back"], ["you", "far", "there and back"]], "lit": ["far", "you>far"], "kicker": "Longer wait, deeper thing" } }
     },
     {
@@ -101,6 +104,7 @@
         "Hydrogen wobbles at a frequency proportional to the magnetic field: f = 42.58 MHz per tesla × B. That gives the 64 MHz of a 1.5-tesla scanner.",
         "A gradient adds a little extra field per metre. Even a small gradient spreads positions a few kilohertz apart per centimetre, which the Fourier transform can easily separate."
       ],
+      "live": {"vars":[{"name":"B","label":"Magnet (tesla)","min":0.2,"max":7,"value":3}],"lines":["f = 42.58 MHz/T × {B} T = {42.58 * B} MHz"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1.5 T", "value": 63.87 }, { "label": "3 T", "value": 127.74 }], "lit": ["1.5 T"], "kicker": "Hydrogen's frequency in MHz" } },
       "math": { "lines": ["f = 42.58 MHz/T × B", "1.5 T: 42.58 × 1.5 = 63.87 MHz ≈ 64 MHz", "3 T: 42.58 × 3 = 127.74 MHz", "gradient 10 mT/m over 1 cm: 0.010 T/m × 0.01 m = 0.0001 T", "Δf = 42,580,000 Hz/T × 0.0001 T = 4,258 Hz ≈ 4.3 kHz per cm"] }
     },
@@ -112,6 +116,7 @@
         "Sound moves about 1540 metres per second in soft tissue and the echo goes there and back, so depth = speed × time ÷ 2. An echo after 65 microseconds came from about 5 cm deep.",
         "A CT slice is usually 512 × 512 pixels with 2 bytes each, so a 300-slice scan in DICOM is about 150 MiB of pixels before the tags."
       ],
+      "live": {"vars":[{"name":"t","label":"Echo time (µs)","min":1,"max":300,"value":65,"int":true}],"lines":["depth = 1540 m/s × {t} µs ÷ 2 = {1540 * t / 20000} cm"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 slice (KiB)", "value": 512 }, { "label": "300 slices (MiB)", "value": 150 }], "lit": ["300 slices (MiB)"], "kicker": "512 × 512 × 2 bytes per slice" } },
       "math": { "lines": ["depth = 1540 m/s × 65 µs ÷ 2", "1540 × 0.000065 = 0.1001 m (there and back)", "0.1001 ÷ 2 ≈ 0.05 m = 5 cm", "slice: 512 × 512 = 262,144 pixels × 2 bytes = 524,288 bytes = 512 KiB", "scan: 524,288 × 300 = 157,286,400 bytes ÷ 1,048,576 = 150 MiB"] }
     },

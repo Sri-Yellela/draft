@@ -3,6 +3,7 @@
   "lesson": "strategy",
   "depth": "layered",
   "builds_on": ["object-oriented-design/open-for-extension", "object-oriented-design/depend-on-the-shape"],
+  "names": [["the clerk with every rule","an if-chain of rules"],["the price card","a strategy object"],["one question for every card","a shared interface: cost(order)"],["swapping the card","choosing the strategy at run time"]],
   "steps": [
     {
       "title": "A clerk who remembers every country",
@@ -32,6 +33,7 @@
         "Look closely: every country's rule answers the same question. How much does it cost to send this parcel?",
         "So write each rule on its own price card. Every card has the same blank to fill: put the parcel in, get a price out."
       ],
+      "ask": {"q":"Every country's rule answers the same question. What can each rule become?","choices":["Its own price card","A longer if-chain"],"answer":0,"why":"Rules sharing one question become interchangeable strategies."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "how much to send?", "col": 2, "row": 1 }, { "id": "a", "label": "card A", "col": 0, "row": 3 }, { "id": "b", "label": "card B", "col": 2, "row": 3 }, { "id": "c", "label": "card C", "col": 4, "row": 3 }], "edges": [["a", "q", "answers"], ["b", "q", "answers"], ["c", "q", "answers"]], "lit": ["q"], "kicker": "Same question on every card" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now the clerk holds just the card for this parcel and reads it. For the next parcel, the clerk swaps cards in a second.",
         "A customer can even pick: the fast card or the cheap card. The clerk's own steps stay exactly the same either way."
       ],
+      "ask": {"q":"For the next parcel, how does the clerk change the rule?","choices":["Relearn everything","Swap cards in a second"],"answer":1,"why":"The caller holds a strategy and can replace it without changing its own code."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "clerk", "label": "clerk", "col": 0, "row": 1 }, { "id": "q", "label": "how much to send?", "col": 2, "row": 1 }, { "id": "b", "label": "card B (held)", "col": 4, "row": 1 }], "edges": [["clerk", "q", "asks"], ["b", "q", "answers"]], "lit": ["b"], "kicker": "One card held, swappable" } }
     },
     {
@@ -97,6 +100,7 @@
         "Suppose checkout also varies by payment, in 4 ways. Building a subclass of checkout for every pair of shipping rule and payment way multiplies the classes.",
         "Holding two strategies, one for shipping and one for payment, only adds them. The gap grows fast as either list grows."
       ],
+      "live": {"vars":[{"name":"n","label":"Shipping rules","min":1,"max":30,"value":3,"int":true},{"name":"m","label":"Payment rules","min":1,"max":30,"value":4,"int":true}],"lines":["a subclass per pair = {n} × {m} = {n * m} classes","two strategies = {n} + {m} = {n + m} classes"]},
       "scene": { "primitive": "grid", "state": { "rows": [["ship", "pay", "pairs", "strat"], ["3", "4", "12", "7"], ["5", "5", "25", "10"], ["10", "10", "100", "20"]], "lit": [[3, 3]], "kicker": "Subclasses for every pair vs strategies" } },
       "math": { "lines": ["a subclass per pair = n × m; two strategies = n + m", "3 shipping × 4 payment = 12 classes; 3 + 4 = 7", "5 × 5 = 25 classes; 5 + 5 = 10", "10 × 10 = 100 classes; 10 + 10 = 20", "a new country with strategies: +1 class, 0 edits to checkout"] }
     },

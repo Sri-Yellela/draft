@@ -3,6 +3,7 @@
   "lesson": "fl1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em4", "silicon-to-software/sc1"],
+  "names": [["balancing a broom","closed-loop stabilisation"],["the spin-feeler","a gyroscope"],["the down-feeler","an accelerometer"],["blending the two helpers","sensor fusion"],["push back, but not too hard","a PID loop"],["the list of places","waypoints (the autopilot)"]],
   "steps": [
     {
       "title": "Balancing a broom on your hand",
@@ -25,6 +26,7 @@
         "It also has a down-feeler that senses which way gravity pulls. It never piles up mistakes, but the motors' shaking makes it jumpy.",
         "So the drone listens mostly to the spin-feeler for quick changes, and lets the down-feeler gently pull the answer back to true."
       ],
+      "ask": {"q":"Adding up the spin-feeler's turns gives the tilt. What goes wrong over time?","choices":["Nothing","Small mistakes pile up"],"answer":1,"why":"Adding up a gyro's readings drifts; the accelerometer's sense of down corrects it."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "spin", "label": "spin-feeler: drifts", "col": 0, "row": 0 }, { "id": "down", "label": "down-feeler: jumpy", "col": 0, "row": 2 }, { "id": "mix", "label": "blend: 98% + 2%", "col": 2, "row": 1 }, { "id": "tilt", "label": "best tilt guess", "col": 4, "row": 1 }], "edges": [["spin", "mix", "fast"], ["down", "mix", "slow pull"], ["mix", "tilt"]], "lit": ["mix", "tilt"], "kicker": "Two imperfect helpers, one good answer" } }
     },
     {
@@ -45,6 +47,7 @@
         "Changing motor speeds steers it. All four faster means go up. Back pair faster tips the nose down, so it flies forward.",
         "Two propellers spin one way and two the other. Speed up one pair and slow the other, and the body twists around like a turning top."
       ],
+      "ask": {"q":"The back pair of motors spins faster. What does the drone do?","choices":["Climbs straight up","Tips its nose down and flies forward"],"answer":1,"why":"More thrust at the back tips the nose down, which tilts the thrust forward."},
       "scene": { "primitive": "grid", "state": { "rows": [["move", "FL", "FR", "BL", "BR"], ["up", "+", "+", "+", "+"], ["fwd", "−", "−", "+", "+"], ["right", "+", "−", "+", "−"]], "lit": [[2, 3], [2, 4]], "kicker": "Each move is a pattern of faster and slower" } }
     },
     {
@@ -101,6 +104,7 @@
         "A gyro with a tiny bias of 0.1 degrees per second looks harmless, but adding it up for a minute leaves the tilt 6 degrees wrong.",
         "The complementary filter fixes that. One step at 1,000 loops a second: the old angle is 10°, the gyro says 20°/s, and the accelerometer says 9°."
       ],
+      "live": {"vars":[{"name":"b","label":"Gyro bias (°/s)","min":0,"max":1,"value":0.1},{"name":"t","label":"Time (s)","min":1,"max":600,"value":60,"int":true}],"lines":["drift = bias × time = {b} × {t} = {b * t}°"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "gyro alone after 60 s", "value": 6 }, { "label": "fused after 60 s", "value": 0.1 }], "lit": ["fused after 60 s"], "kicker": "Degrees of error (fused value illustrative)" } },
       "math": { "lines": ["drift = bias × time = 0.1 °/s × 60 s = 6°", "dt = 1 ÷ 1000 s = 0.001 s", "gyro guess = 10 + 20 × 0.001 = 10.02°", "fused = 0.98 × 10.02 + 0.02 × 9", "      = 9.8196 + 0.18 = 9.9996°", "each step nudges the angle 2% of the way toward the accelerometer"] }
     },
@@ -112,6 +116,7 @@
         "With P = 2 and the drone leaning 5° from level, P asks for 10 units of correction. The mixer adds it on the low side and takes it off the high side.",
         "A common telemetry radio runs at 57,600 bits per second. A MAVLink 2 ATTITUDE message is a 28-byte payload plus 12 bytes of framing."
       ],
+      "live": {"vars":[{"name":"P","label":"P gain","min":0,"max":10,"value":2},{"name":"e","label":"Tilt error (°)","min":0,"max":30,"value":5,"int":true}],"lines":["P term = {P} × {e}° = {P * e}","low side: 50 + {P * e} = {50 + P * e} · high side: 50 − {P * e} = {50 - P * e}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "radio bytes/s", "value": 5760 }, { "label": "attitude at 10 Hz", "value": 400 }], "lit": ["attitude at 10 Hz"], "kicker": "Attitude reports use about 7% of the link" } },
       "math": { "lines": ["P term = P × error = 2 × 5° = 10", "low side: 50 + 10 = 60 · high side: 50 − 10 = 40", "radio: 57,600 bit/s ÷ 10 bits per byte = 5,760 bytes/s", "ATTITUDE frame = 28 + 12 = 40 bytes", "at 10 per second: 40 × 10 = 400 bytes/s", "400 ÷ 5,760 ≈ 0.069 ≈ 7% of the link"] }
     },

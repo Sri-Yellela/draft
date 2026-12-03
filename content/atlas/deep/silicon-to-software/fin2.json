@@ -3,6 +3,7 @@
   "lesson": "fin2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/fin1", "silicon-to-software/x1", "silicon-to-software/k1"],
+  "names": [["the ticket number","an idempotency key"],["checking who you are","KYC"],["watching for odd habits","AML monitoring"],["the market stall queue","an order book"],["first shout wins","price-time priority"]],
   "steps": [
     {
       "title": "Did my order go through?",
@@ -22,6 +23,7 @@
         "Fix it with a ticket number. Before you ring, you write ticket 81 on your order and say it every time.",
         "The shop keeps a list of tickets it has already made. If ticket 81 comes again, they say: already cooking, and make nothing new."
       ],
+      "ask": {"q":"The line dies and you ring again, saying ticket 81. What does the shop do?","choices":["Makes a second pizza","Sees 81 is done and does not make it again"],"answer":1,"why":"An idempotency key lets a retry be recognised, so it never charges twice."},
       "scene": { "primitive": "array", "state": { "items": ["ticket 79", "ticket 80", "ticket 81"], "lit": [2], "kicker": "Seen ticket 81? Then make nothing new" } }
     },
     {
@@ -42,6 +44,7 @@
         "At a busy market, buyers shout the most they will pay and sellers shout the least they will take. When the two prices meet, a deal happens.",
         "If two buyers offer the same price, whoever shouted first wins. So being even a tiny bit quicker matters."
       ],
+      "ask": {"q":"Two buyers offer the same price. Who gets the deal?","choices":["Whoever shouted first","The bigger buyer"],"answer":0,"why":"An order book matches the best price first, then by time: first come, first served."},
       "scene": { "primitive": "grid", "state": { "rows": [["buyers", "price", "sellers"], ["", "103p", "3 crates"], ["", "102p", "5 crates"], ["2 crates", "101p", ""], ["4 crates", "100p", ""]], "lit": [[2, 1], [3, 1]], "kicker": "Best buyer and best seller, nearly meeting" } }
     },
     {
@@ -96,6 +99,7 @@
         "Say an app takes a million £20 payments a day, and 1% of replies are lost, so the app retries.",
         "Without idempotency keys, every one of those retries is a second charge. With keys, the number is zero."
       ],
+      "live": {"vars":[{"name":"n","label":"Payments a day","min":1000,"max":100000000,"value":1000000,"log":true},{"name":"r","label":"Retried (%)","min":0,"max":10,"value":1},{"name":"a","label":"Average payment (£)","min":1,"max":1000,"value":20,"log":true}],"lines":["retries = {n} × {r / 100} = {n * r / 100} a day","with no keys: {n * r / 100} double charges × £{a} = £{n * r / 100 * a} a day"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no keys: doubles", "value": 10000 }, { "label": "with keys", "value": 0 }], "lit": ["with keys"], "kicker": "Double charges per day" } },
       "math": { "lines": ["retries = 1,000,000 × 0.01 = 10,000 a day", "no keys: 10,000 double charges", "money wrongly taken = 10,000 × £20 = £200,000 a day", "with keys: retry finds k-81 saved → 0 double charges"] }
     },

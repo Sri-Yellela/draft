@@ -3,6 +3,7 @@
   "lesson": "tries-trees-of-letters",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/roots-children-and-leaves", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/how-a-table-finds-anything"],
+  "names": [["the tree of letters","a trie (prefix tree)"],["shared beginnings","shared prefixes"],["the flag where a word ends","an end-of-word marker"],["a short walk to look up","O(L) search"],["everything under 'ca'","autocomplete suggestions"]],
   "steps": [
     {
       "title": "Autocomplete as you type",
@@ -32,6 +33,7 @@
         "Every word is a path from the start down the tree. We put a little flag on the letter where a real word stops.",
         "The path c, a exists, but 'ca' is not a word, so a has no flag. The letters r and t under it do have flags."
       ],
+      "ask": {"q":"The path c, a exists but has no flag. Is 'ca' a word in the trie?","choices":["Yes","No"],"answer":1,"why":"Only nodes marked as an end of word are words; a prefix alone is not."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 2, "row": 0 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "d", "label": "d", "col": 4, "row": 1 }, { "id": "ca", "label": "a (no flag)", "col": 0, "row": 2 }, { "id": "co", "label": "o", "col": 2, "row": 2 }, { "id": "do", "label": "o", "col": 4, "row": 2 }, { "id": "car", "label": "r ⚑ car", "col": 0, "row": 3 }, { "id": "cat", "label": "t ⚑ cat", "col": 1, "row": 3 }, { "id": "cot", "label": "t ⚑ cot", "col": 2, "row": 3 }, { "id": "dog", "label": "g ⚑ dog", "col": 4, "row": 3 }], "edges": [["root", "c"], ["root", "d"], ["c", "ca"], ["c", "co"], ["d", "do"], ["ca", "car"], ["ca", "cat"], ["co", "cot"], ["do", "dog"]], "lit": ["car", "cat", "cot", "dog"], "kicker": "A flag marks the end of a word" } }
     },
     {
@@ -42,6 +44,7 @@
         "Is 'cat' a word? Step to c, then a, then t, and look for the flag. Three letters, three steps.",
         "It takes three steps whether the tree holds four words or a million. The walk depends on the word, not on the dictionary."
       ],
+      "ask": {"q":"How many steps to check 'cat', however many words the trie holds?","choices":["3","It depends on the number of words"],"answer":0,"why":"A trie lookup takes one step per letter: O(length), not O(number of words)."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "root", "label": "start", "col": 2, "row": 0 }, { "id": "c", "label": "c", "col": 1, "row": 1 }, { "id": "d", "label": "d", "col": 4, "row": 1 }, { "id": "ca", "label": "a", "col": 0, "row": 2 }, { "id": "co", "label": "o", "col": 2, "row": 2 }, { "id": "do", "label": "o", "col": 4, "row": 2 }, { "id": "car", "label": "r ⚑", "col": 0, "row": 3 }, { "id": "cat", "label": "t ⚑", "col": 1, "row": 3 }, { "id": "cot", "label": "t ⚑", "col": 2, "row": 3 }, { "id": "dog", "label": "g ⚑", "col": 4, "row": 3 }], "edges": [["root", "c"], ["root", "d"], ["c", "ca"], ["c", "co"], ["d", "do"], ["ca", "car"], ["ca", "cat"], ["co", "cot"], ["do", "dog"]], "lit": ["root>c", "c>ca", "ca>cat", "cat"], "kicker": "c → a → t ⚑: found" } }
     },
     {
@@ -93,6 +96,7 @@
       "say": [
         "A trie look-up costs O(L), where L is the length of the key. Binary search in a sorted list of n words costs about log₂ n string comparisons, and each comparison can read up to L letters."
       ],
+      "live": {"vars":[{"name":"n","label":"Words (n)","min":10,"max":100000000,"value":100000,"log":true},{"name":"L","label":"Letters in the key","min":1,"max":30,"value":3,"int":true}],"lines":["sorted list: ⌈log₂ {n}⌉ = {ceil(log2(n))} comparisons, up to {ceil(log2(n)) * L} letter checks","trie: {L} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "sorted list", "value": 17 }, { "label": "trie", "value": 3 }], "lit": ["trie"], "kicker": "Finding 'cat' among 100,000 words" } },
       "math": { "lines": ["n = 100,000 words, key 'cat', L = 3", "sorted list: log₂ 100,000 ≈ 16.6 → about 17 comparisons", "each comparison reads up to 3 letters → up to 17 × 3 = 51 letter checks", "trie: 1 step per letter → 3 steps", "the trie's 3 steps stay 3 even at n = 1,000,000"] }
     },

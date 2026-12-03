@@ -1,0 +1,52 @@
+{
+  "silicon-to-software/l1": {
+    "names": [["cutting the line into words", "the scanner (lexer)"], ["the words", "tokens"], ["the family tree", "a syntax tree (the parser)"], ["reading it out as you go", "an interpreter"], ["translating the whole book", "a compiler"], ["strings tied to your toys", "references (garbage collection)"]],
+    "steps": {
+      "2": { "ask": { "q": "x = 1 + 2 * 3. Which part is worked out first?", "choices": ["1 + 2", "2 * 3"], "answer": 1, "why": "Times before plus: the tree hangs 2 × 3 lower, so x = 1 + 6 = 7." } },
+      "4": { "ask": { "q": "A toy has no string from you or from any toy you hold. What happens to it?", "choices": ["It stays forever", "The tidier puts it away"], "answer": 1, "why": "Mark and sweep keeps everything still reachable and frees the rest." } },
+      "9": { "live": { "vars": [{ "name": "N", "label": "Runs", "min": 1, "max": 100000000, "value": 100000, "log": true }], "lines": ["interpret: 20 ns × {N} = {20 * N} ns", "JIT: 5,000,000 ns + 1 ns × {N} = {5000000 + N} ns", "the JIT saves {20 * N - (5000000 + N)} ns (below 0: interpreting wins)"] } }
+    }
+  },
+  "silicon-to-software/l2": {
+    "names": [["the giant Lego city", "a codebase"], ["the diary of every brick", "version control"], ["checking one brick", "a unit test"], ["checking two parts together", "an integration test"], ["a friend looks before you glue", "code review"], ["sticky tape", "technical debt"]],
+    "steps": {
+      "2": { "ask": { "q": "Which check is quick enough to run all the time?", "choices": ["Does one brick snap on?", "Does the whole city work end to end?"], "answer": 0, "why": "Unit tests check one small piece in milliseconds, so you run many; end-to-end tests are slow." } },
+      "4": { "ask": { "q": "You hold a tower up with tape. What happens later?", "choices": ["Nothing", "Everyone building nearby has to work around it"], "answer": 1, "why": "Technical debt is a shortcut that makes every later change slower until it is fixed." } },
+      "9": { "live": { "vars": [{ "name": "t", "label": "Tests catch (%)", "min": 0, "max": 100, "value": 70, "int": true }, { "name": "r", "label": "Review catches (%)", "min": 0, "max": 100, "value": 60, "int": true }], "lines": ["past tests = 100 × (1 − {t / 100}) = {100 * (1 - t / 100)}", "past review = {100 * (1 - t / 100)} × (1 − {r / 100}) = {100 * (1 - t / 100) * (1 - r / 100)} bugs reach users"] } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Months left unfixed", "min": 0, "max": 24, "value": 3, "int": true }], "lines": ["days for the change = 2 × 1.2^{n} = {2 * 1.2^n} days"] } }
+    }
+  },
+  "silicon-to-software/m1": {
+    "names": [["a yes-or-no question", "a bit"], ["rare news tells you more", "information (surprise)"], ["the average surprise", "entropy"], ["short names for common things", "a variable-length code"], ["pairing the smallest piles", "Huffman coding"], ["fold neatly, or leave out", "lossless or lossy"]],
+    "steps": {
+      "0": { "ask": { "q": "I think of a number from 1 to 8. How many yes-or-no questions do you need?", "choices": ["3", "4", "8"], "answer": 0, "why": "Each answer halves the choices, 8 → 4 → 2 → 1, so log₂ 8 = 3 bits." } },
+      "1": { "ask": { "q": "Which news tells you more: 'the sun came up' or 'it snowed in July'?", "choices": ["The sun came up", "It snowed in July"], "answer": 1, "why": "Rare events carry more information: log₂(1/p) grows as p shrinks." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Chance of yes (%)", "min": 1, "max": 99, "value": 50, "int": true }], "lines": ["one yes-or-no with P(yes) = {p / 100}", "H = {p / 100} × log₂(1 ÷ {p / 100}) + {1 - p / 100} × log₂(1 ÷ {1 - p / 100}) = {(p / 100) * log2(100 / p) + (1 - p / 100) * log2(1 / (1 - p / 100))} bits"] } }
+    }
+  },
+  "silicon-to-software/m2": {
+    "names": [["the flip book", "video frames"], ["the trick-doer", "a codec"], ["smooth parts and busy parts", "frequencies (the DCT)"], ["rounding off tiny wiggles", "quantization"], ["a shout hides a whisper", "masking"], ["only send what moved", "keyframes and motion vectors"]],
+    "steps": {
+      "2": { "ask": { "q": "Your eyes barely notice the tiniest wiggles. What is done with them?", "choices": ["They are kept exactly", "They are rounded down to zero"], "answer": 1, "why": "Quantization throws away detail eyes barely see, which is where most of the saving comes from." } },
+      "4": { "ask": { "q": "Only the ball moved. What is sent for the next page?", "choices": ["A full new picture", "A note: the ball moved four dots left"], "answer": 1, "why": "Between keyframes a codec sends motion vectors and small differences." } },
+      "8": { "live": { "vars": [{ "name": "w", "label": "Width (pixels)", "min": 320, "max": 3840, "value": 1920, "int": true }, { "name": "h", "label": "Height (pixels)", "min": 240, "max": 2160, "value": 1080, "int": true }, { "name": "f", "label": "Frames a second", "min": 1, "max": 120, "value": 30, "int": true }], "lines": ["bytes per frame = {w} × {h} × 3 = {w * h * 3}", "bytes per second = {w * h * 3} × {f} = {w * h * 3 * f} ≈ {w * h * 3 * f / 1000000} MB/s raw"] } }
+    }
+  },
+  "silicon-to-software/m3": {
+    "names": [["the flip book drawn fast", "frames per second"], ["flat triangles", "a mesh"], ["the corners", "vertices"], ["colouring squares under the triangle", "rasterisation"], ["following the light backwards", "ray tracing"], ["the little programs", "shaders"]],
+    "steps": {
+      "2": { "ask": { "q": "Which squares do you colour for a triangle?", "choices": ["Every square it touches", "Every square whose middle sits inside it"], "answer": 1, "why": "Rasterisation tests each pixel's centre against the triangle." } },
+      "3": { "ask": { "q": "Point a laser from the camera through one square. What colours that square?", "choices": ["The first thing it hits", "The last thing it hits"], "answer": 0, "why": "Ray tracing finds the nearest surface along the ray, then follows the light from there." } },
+      "8": { "live": { "vars": [{ "name": "r", "label": "Rays per pixel", "min": 1, "max": 64, "value": 4, "int": true }, { "name": "b", "label": "Bounces", "min": 1, "max": 10, "value": 3, "int": true }], "lines": ["rays per frame = 2,073,600 × {r} × {b} = {2073600 * r * b}", "per second at 60 frames = {2073600 * r * b * 60}"] } }
+    }
+  },
+  "silicon-to-software/em1": {
+    "names": [["the metal legs", "pins (GPIO)"], ["the row of eight switches", "a register"], ["opening the door every second", "polling"], ["a tap on the shoulder", "an interrupt"], ["the kitchen timer", "a hardware timer"], ["blinking faster than the eye", "PWM"]],
+    "steps": {
+      "1": { "ask": { "q": "Flip switch 5 on. Which lamp glows?", "choices": ["The one on leg 5", "All of them"], "answer": 0, "why": "Each bit of the register drives its own pin." } },
+      "2": { "ask": { "q": "Which way never misses a quick knock and does not tire you out?", "choices": ["Opening the door every second", "A tap on the shoulder"], "answer": 1, "why": "An interrupt runs the code the moment the event happens; polling can miss it between checks." } },
+      "7": { "live": { "vars": [{ "name": "b", "label": "Bit to set", "min": 0, "max": 7, "value": 5, "int": true }, { "name": "v", "label": "Register before", "min": 0, "max": 255, "value": 3, "int": true }], "lines": ["mask = 1 << {b} = {2^b}", "set: {v} OR {2^b} = {v - (floor(v / 2^b) - 2 * floor(v / 2^(b + 1))) * 2^b + 2^b}"] } },
+      "8": { "live": { "vars": [{ "name": "t", "label": "Toggle every (ms)", "min": 1, "max": 1000, "value": 1, "int": true }], "lines": ["one blink = 2 × {t} = {2 * t} ms", "= 1 ÷ {2 * t / 1000} s = {1000 / (2 * t)} blinks a second"] } }
+    }
+  }
+}

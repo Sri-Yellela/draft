@@ -1,0 +1,42 @@
+{
+  "silicon-to-software/s1b": {
+    "names": [["the kitchen machine", "the Analytical Engine"], ["the cook", "the mill (processor)"], ["the shelves", "the store (memory)"], ["the list of cards", "a program"], ["the paper strip and pencil", "a Turing machine"]],
+    "steps": {
+      "2": { "ask": { "q": "A recipe says: if the dough is still sticky, add flour and check again. What does the cook do while it stays sticky?", "choices": ["Stops after one try", "Repeats the same step", "Skips to the end"], "answer": 1, "why": "The recipe loops: add flour, check again, until the answer changes." } },
+      "4": { "ask": { "q": "The pencil reads one box, follows its rule card, then moves. How many boxes does it read in one step?", "choices": ["One", "Two", "All of them"], "answer": 0, "why": "It reads only the box under it, writes, moves one box left or right, and turns to the next rule." } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Count up to n", "min": 1, "max": 1000, "value": 10, "int": true }], "lines": ["1 + 2 + … + n = n²/2 + n/2", "n = {n}: {n^2}/2 + {n}/2 = {n^2/2} + {n/2} = {n^2/2 + n/2}"] } }
+    }
+  },
+  "silicon-to-software/s2": {
+    "names": [["the write column", "the sum bit (XOR)"], ["the carry note", "the carry bit (AND)"], ["children passing notes", "a ripple-carry adder"], ["the box with a dial", "the ALU"]],
+    "steps": {
+      "1": { "ask": { "q": "With only 0 and 1, what do you write in a column for 1 + 1?", "choices": ["2", "0, and carry 1", "1"], "answer": 1, "why": "1 + 1 is two, which is 10 in binary: write 0 and pass a 1 to the next column." } },
+      "2": { "ask": { "q": "The write column is 1 when exactly one input is 1. What is it for 1 and 1?", "choices": ["1", "0"], "answer": 1, "why": "Both are 1, so it is not exactly one: the sum bit is 0 and the carry takes the 1." } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Bits in the adder", "min": 1, "max": 128, "value": 64, "int": true }], "lines": ["full adder = 2 XOR + 2 AND + 1 OR = 5 gates", "{n}-bit ripple adder = {n} × 5 = {n * 5} gates", "the carry crosses 2 gates per column: {2 * n} gates to wait for"] } }
+    }
+  },
+  "silicon-to-software/n1": {
+    "names": [["a row of lights", "bits and a byte"], ["the counter rolled back", "two's complement"], ["the counter running out", "integer overflow"], ["a fraction that never ends", "floating-point rounding"], ["the giant shared list", "Unicode"]],
+    "steps": {
+      "1": { "ask": { "q": "A four-wheel counter shows 0000. Roll it back by one. What does it show?", "choices": ["0001", "9999", "−1"], "answer": 1, "why": "Every wheel rolls back past 0 to 9, so 0000 becomes 9999, which can stand for one below zero." } },
+      "2": { "ask": { "q": "A six-wheel counter shows 999999. Add one more mile. What does it show?", "choices": ["1000000", "000000", "999999"], "answer": 1, "why": "There is no seventh wheel, so every wheel rolls over to 0: the counter has run out." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Bits", "min": 2, "max": 64, "value": 8, "int": true }], "lines": ["{n} bits unsigned: 0 to 2^{n} − 1 = {2^n - 1}", "{n} bits signed: −2^{n - 1} = {-(2^(n - 1))} to 2^{n - 1} − 1 = {2^(n - 1) - 1}"] } }
+    }
+  },
+  "silicon-to-software/c1": {
+    "names": [["the helper", "the CPU running your program"], ["a named box", "a variable"], ["the egg carton", "an array"], ["repeat, and choose", "a loop and an if"], ["the recipe's name", "a function"], ["the numbered street", "memory and addresses"]],
+    "steps": {
+      "2": { "ask": { "q": "The helper goes through every cup and asks at each one: is this 70 or more? Which two ideas is that?", "choices": ["A repeat and a choice", "Two repeats", "A name and a box"], "answer": 0, "why": "Going through every cup is a repeat (a loop); asking at each one is a choice (an if)." } },
+      "4": { "ask": { "q": "The street starts at 1000 and each house is 4 steps wide. Where does house 3 start, counting the first house as 0?", "choices": ["1003", "1012", "1004"], "answer": 1, "why": "Skip houses 0, 1 and 2: 1000 + 3 × 4 = 1012. One sum, no knocking on doors." } },
+      "11": { "live": { "vars": [{ "name": "n", "label": "Scores of 100", "min": 1000, "max": 100000000, "value": 5000000, "log": true }], "lines": ["int limit = 2³¹ − 1 = 2,147,483,647", "{n} scores of 100: {n} × 100 = {n * 100}", "room left: 2,147,483,647 − {n * 100} = {2147483647 - n * 100} (below 0 means the total overflows)"] } }
+    }
+  },
+  "silicon-to-software/c2": {
+    "names": [["the street of houses", "memory"], ["a house number", "an address"], ["the slip in your pocket", "a pointer"], ["the pile of plates", "the stack"], ["the rented locker", "the heap"], ["the treasure hunt", "a linked list"]],
+    "steps": {
+      "1": { "ask": { "q": "The slip in your pocket says 1000. Is the slip your friend?", "choices": ["Yes", "No, it only says where your friend lives"], "answer": 1, "why": "A pointer holds an address, not the thing at it; you follow it to reach the value." } },
+      "3": { "ask": { "q": "Books sit side by side; a treasure hunt hides each clue at the last one. Which reaches the fifth item in one go?", "choices": ["The shelf", "The treasure hunt"], "answer": 0, "why": "Side by side, the fifth is five spots along: one sum. The hunt must follow four clues first." } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Leaks a day (16 bytes each)", "min": 1000, "max": 100000000, "value": 1000000, "log": true }, { "name": "d", "label": "Days running", "min": 1, "max": 365, "value": 30, "int": true }], "lines": ["lost per day = 16 bytes × {n} = {16 * n} bytes = {16 * n / 1000000} MB", "after {d} days = {d} × {16 * n / 1000000} = {d * 16 * n / 1000000} MB"] } }
+    }
+  }
+}

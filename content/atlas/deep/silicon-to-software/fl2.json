@@ -3,6 +3,7 @@
   "lesson": "fl2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sc1", "silicon-to-software/fl1"],
+  "names": [["a stick that sends messages","fly-by-wire"],["the helper who says no","envelope protection"],["cooks with different recipes","dissimilar redundancy"],["one speaker, many listeners","a data bus (ARINC 429)"],["shouting where you are","ADS-B"]],
   "steps": [
     {
       "title": "A stick that sends messages",
@@ -24,6 +25,7 @@
         "Because a computer sits in the middle, it can refuse a dangerous request, like a parent holding your bike when you lean too far.",
         "If the pilot pulls the nose up so high the wings would stop lifting, the computers simply stop at the safe limit."
       ],
+      "ask": {"q":"The pilot pulls the nose up too far. What do the computers do?","choices":["Obey","Stop at the safe limit"],"answer":1,"why":"Envelope protection refuses commands that would stall the wing."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pilot asks (nose-up °)", "value": 30 }, { "label": "safe limit", "value": 15 }, { "label": "plane does", "value": 15 }], "lit": ["plane does"], "kicker": "Illustrative: the request is capped at the limit" } }
     },
     {
@@ -34,6 +36,7 @@
         "Several computers work out the same answer, and the odd one out is ignored, just like asking three friends the time.",
         "But three cooks with the same wrong recipe all burn the cake. So planes use cooks taught by different teachers, with different recipes."
       ],
+      "ask": {"q":"Three cooks follow the same wrong recipe. What happens?","choices":["The vote catches it","All three burn the cake"],"answer":1,"why":"Identical software fails identically; different teams and code avoid one shared mistake."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "computer 1: +5°", "col": 0, "row": 0 }, { "id": "c2", "label": "computer 2: +5°", "col": 0, "row": 1 }, { "id": "c3", "label": "computer 3: +19°", "col": 0, "row": 2 }, { "id": "vote", "label": "vote: +5°", "col": 3, "row": 1 }], "edges": [["c1", "vote"], ["c2", "vote"], ["c3", "vote", "outvoted"]], "lit": ["c1", "c2", "vote", "c1>vote", "c2>vote"], "kicker": "The odd one out is ignored" } }
     },
     {
@@ -111,6 +114,7 @@
         "An ADS-B extended squitter is 112 bits sent at one bit per microsecond, after an 8-microsecond preamble.",
         "Only 56 of those bits are the actual report; the rest are the message type, the plane's 24-bit address and 24 bits of error check. None of them is a signature."
       ],
+      "live": {"vars":[{"name":"n","label":"Address bits","min":8,"max":32,"value":24,"int":true}],"lines":["addresses = 2^{n} = {2^n} aircraft"]},
       "scene": { "primitive": "array", "state": { "items": ["type (5)", "cap (3)", "address (24)", "report (56)", "check (24)"], "lit": [3], "kicker": "112 bits, and no signature field" } },
       "math": { "lines": ["fields: 5 + 3 + 24 + 56 + 24 = 112 bits", "airtime = 8 µs preamble + 112 × 1 µs = 120 µs", "addresses = 2²⁴ = 16,777,216 aircraft", "two position reports a second = 2 × 120 µs = 240 µs of airtime per second"] }
     },

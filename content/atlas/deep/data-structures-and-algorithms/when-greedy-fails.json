@@ -3,6 +3,7 @@
   "lesson": "when-greedy-fails",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/the-best-step-now", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "names": [["biggest coin first","the greedy pick"],["the gap only small coins fill","a bad greedy choice"],["the row of boxes","a DP table"],["trying every coin once per box","the recurrence"],["the rule greedy needs","the greedy-choice property"]],
   "steps": [
     {
       "title": "A strange set of coins",
@@ -22,6 +23,7 @@
         "The grab-the-best habit says: take the biggest coin that fits. That is the 4, and 2 is still left to pay.",
         "The 4 and the 3 are too big for 2. So you take a 1, then another 1. That is three coins: 4, 1 and 1."
       ],
+      "ask": {"q":"Coins are 1, 3 and 4 and you must pay 6. Biggest first gives 4 + 1 + 1. How many coins?","choices":["2","3"],"answer":1,"why":"Greedy takes 4, then can only fill the 2 with two 1s: three coins."},
       "scene": { "primitive": "array", "state": { "items": [4, 1, 1], "lit": [0], "kicker": "4 + 1 + 1 = three coins" } }
     },
     {
@@ -32,6 +34,7 @@
         "Look again: 3 and 3 also make 6. That is only two coins.",
         "Grabbing the 4 felt smart, but it left a gap of 2 that only small coins fill. The first choice shut the door on the better answer."
       ],
+      "ask": {"q":"Can 6 be paid with fewer coins?","choices":["Yes: 3 + 3","No"],"answer":0,"why":"3 + 3 uses two coins, so the greedy pick was wrong for these coins."},
       "scene": { "primitive": "array", "state": { "items": [3, 3], "lit": [0, 1], "kicker": "3 + 3 = two coins" } }
     },
     {
@@ -95,6 +98,7 @@
         "Greedy looks at each coin it takes, and stops. The table fills amount + 1 boxes and tries every coin in each, so the work is O(amount × coins).",
         "That is still far less than listing every way to pay."
       ],
+      "live": {"vars":[{"name":"a","label":"Amount","min":1,"max":100000,"value":100,"log":true},{"name":"c","label":"Coin types","min":1,"max":20,"value":3,"int":true}],"lines":["table: ({a} + 1) boxes × {c} coins = {(a + 1) * c} checks"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "greedy picks, 6", "value": 3 }, { "label": "table checks, 6", "value": 21 }, { "label": "table checks, 100", "value": 303 }], "lit": ["table checks, 6"], "kicker": "O(amount × coins) checks" } },
       "math": { "lines": ["greedy for 6: 3 coins taken (4, 1, 1) — and wrong", "table for 6: (6 + 1) boxes × 3 coins = 21 checks — and right", "table for 100: (100 + 1) × 3 = 303 checks", "time O(amount × coins), space O(amount) boxes"] }
     },

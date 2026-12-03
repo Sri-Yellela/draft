@@ -3,6 +3,7 @@
   "lesson": "depth-first",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/storing-a-graph", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "names": [["exploring a maze","depth-first search"],["chalk on the walls","a visited set"],["the first unmarked door","the next unvisited neighbour"],["the string back out","the call stack"],["a door into a marked room","a back or cross edge"]],
   "steps": [
     {
       "title": "Explore a maze",
@@ -22,6 +23,7 @@
         "Carry a piece of chalk. Each time you reach a room, mark it. If a door leads to a marked room, do not go through it.",
         "The chalk stops you walking in circles, just like the numbers did in the ring-by-ring walk."
       ],
+      "ask": {"q":"A door leads to a room already marked with chalk. Do you go in?","choices":["Yes","No"],"answer":1,"why":"Marking visited nodes stops DFS looping forever and visits each node once."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A ✓", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"], ["b", "c"]], "lit": ["a"], "kicker": "A is marked" } }
     },
     {
@@ -42,6 +44,7 @@
         "Unroll a ball of string as you go, like the hero in the old Greek maze story. It shows the path you came by.",
         "At D, both doors lead to marked rooms: a dead end. Wind the string back to F and check its other doors, then E, then C, and so on."
       ],
+      "ask": {"q":"At D both doors lead to marked rooms. What now?","choices":["Stop the search","Follow the string back to the last room with a door left"],"answer":1,"why":"DFS backtracks: the call returns and the caller tries its next neighbour."},
       "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C", "E", "F", "D"], "lit": [5], "kicker": "The string: A to D" } }
     },
     {
@@ -106,6 +109,7 @@
         "In the worst case the graph is one long chain, and the stack holds every node at once: depth V.",
         "Python stops recursion at 1,000 calls by default, so a chain of 100,000 nodes crashes a recursive DFS. The fix is your own stack in a loop."
       ],
+      "live": {"vars":[{"name":"V","label":"Nodes in a chain","min":10,"max":10000000,"value":100000,"log":true}],"lines":["worst-case depth = V = {V} stack frames","= {V / 1000}× Python's default limit of 1,000"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "our graph", "value": 6 }, { "label": "Python limit", "value": 1000 }, { "label": "long chain", "value": 100000 }], "lit": ["long chain"], "kicker": "Stack depth can reach V" } },
       "math": { "lines": ["worst-case depth = V", "chain of 100,000 nodes → 100,000 frames", "100,000 ÷ 1,000 = 100 × Python's default limit"] },
       "callout": { "kicker": "THE CATCH", "text": "Recursive DFS is short to write but its depth is the longest path it follows. On big inputs, swap recursion for an explicit stack: push the start, then pop, mark and push unseen neighbours." }

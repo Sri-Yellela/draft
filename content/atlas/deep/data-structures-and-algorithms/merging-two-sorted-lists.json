@@ -3,6 +3,7 @@
   "lesson": "merging-two-sorted-lists",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/reversing-a-list"],
+  "names": [["two neat piles","two sorted linked lists"],["looking only at the two tops","comparing the fronts"],["the new pile's last card","the tail pointer"],["the start-here card","a placeholder (dummy) head"],["one pile runs out","attaching the rest"]],
   "steps": [
     {
       "title": "Two neat piles of cards",
@@ -22,6 +23,7 @@
         "We want one pile in order, smallest first. The trick is that you never need to look deep into a pile.",
         "The smallest card left anywhere is always one of the two top cards. So compare the tops, take the smaller one, and place it on the new pile."
       ],
+      "ask": {"q":"Where is the smallest card left anywhere?","choices":["Somewhere deep in a pile","On top of one of the two piles"],"answer":1,"why":"Each pile is sorted, so the smallest remaining card is one of the two fronts."},
       "scene": { "primitive": "array", "state": { "items": [1, 2], "lit": [0], "pointers": {}, "kicker": "1 beats 2, so 1 goes first" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now the first pile is empty. The other pile still holds 7, and it is already in order.",
         "So you do not compare any more. You set the whole leftover pile on the end in one move."
       ],
+      "ask": {"q":"One pile is empty and the other still holds 7. What now?","choices":["Keep comparing","Attach the rest of the other pile as it is"],"answer":1,"why":"The leftover pile is already in order, so it joins the end in one step."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 6, 7], "lit": [5], "pointers": {}, "kicker": "… 6, then the rest: 7" } }
     },
     {
@@ -106,6 +109,7 @@
         "Merge sort halves a list until pieces have one node, then merges back up. Each level of merging touches all n nodes, and there are log₂ n levels, so it costs about n × log₂ n.",
         "With k sorted lists of N nodes in total, scanning all k fronts each time costs N × k; a heap picks the smallest front in about log₂ k steps instead."
       ],
+      "live": {"vars":[{"name":"N","label":"Total items","min":10,"max":10000000,"value":1000,"log":true},{"name":"k","label":"Lists to merge","min":2,"max":1024,"value":8,"log":true}],"lines":["scanning all k fronts: {N} × {k} = {N * k} looks","with a heap: {N} × log₂ {k} = {N * log2(k)} looks"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "scan k fronts", "value": 8000 }, { "label": "heap", "value": 3000 }], "lit": ["heap"], "kicker": "N = 1,000 nodes in k = 8 lists" } },
       "math": { "lines": ["merge sort, n = 8: levels = log₂ 8 = 3", "work ≈ 8 nodes × 3 levels = 24 node moves", "k-way, N = 1,000, k = 8, scanning: 1,000 × 8 = 8,000 looks", "k-way with a heap: 1,000 × log₂ 8 = 1,000 × 3 = 3,000 steps"] },
       "callout": { "kicker": "THE CATCH", "text": "Do not keep comparing after one list runs out: the leftover list is already sorted, so one pointer write (tail.next = a or b) attaches all of it." }

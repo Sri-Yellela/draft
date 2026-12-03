@@ -3,6 +3,7 @@
   "lesson": "counting-sort",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/counting-with-a-table", "data-structures-and-algorithms/prefix-sums"],
+  "names": [["the boxes in a row","the count array"],["dropping each paper in its box","counting"],["emptying left to right","writing out in order"],["too many boxes","a range k that is too big"],["running totals","prefix sums (stability)"]],
   "steps": [
     {
       "title": "Exam marks out of 10",
@@ -22,6 +23,7 @@
         "There are only eleven possible marks. So put eleven empty boxes in a row, labelled 0, 1, 2, all the way to 10.",
         "Nobody needs to compare two papers. Each paper simply goes into the box with its own number on it."
       ],
+      "ask": {"q":"Marks run from 0 to 10. Do you ever compare two papers?","choices":["Yes","No"],"answer":1,"why":"Counting sort uses each value as a box number, so it never compares items."},
       "scene": { "primitive": "grid", "state": { "rows": [["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], ["", "", "", "", "", "", "", "", "", "", ""]], "lit": [], "kicker": "One box for every possible mark" } }
     },
     {
@@ -52,6 +54,7 @@
         "This only works when there are few possible values. Marks out of 10 need eleven boxes, which is easy.",
         "Sorting people's phone numbers would need billions of boxes, mostly empty. Then the boxes cost far more than the sorting saves."
       ],
+      "ask": {"q":"Why not count-sort phone numbers?","choices":["Billions of mostly empty boxes","Phones cannot be sorted"],"answer":0,"why":"Counting sort costs O(n + k), so a huge range k swamps it."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "marks 0–10", "value": 11 }, { "label": "bytes 0–255", "value": 256 }, { "label": "ages 0–120", "value": 121 }], "lit": ["marks 0–10"], "kicker": "Boxes needed = number of possible values" } }
     },
     {
@@ -95,6 +98,7 @@
         "Counting sort makes one pass over the n items and one pass over the k boxes, so it costs about n + k steps.",
         "For a school's 10,000 marks out of 10, that is about thirteen times less work than the best comparison sort can manage."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":10,"max":1000000000,"value":10000,"log":true},{"name":"k","label":"Possible values (k)","min":2,"max":1000000000,"value":11,"log":true}],"lines":["counting sort: n + k = {n + k} steps","comparison sort: n × log₂ n = {n * log2(n)} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "counting n + k", "value": 10011 }, { "label": "compare n log₂ n", "value": 132877 }], "lit": ["counting n + k"], "kicker": "10,000 marks, 11 possible values" } },
       "math": { "lines": ["counting sort: n + k steps", "n = 10,000, k = 11: 10,000 + 11 = 10,011", "comparison sort: n log₂ n, log₂ 10,000 ≈ 13.29", "10,000 × 13.29 ≈ 132,900", "132,900 ÷ 10,011 ≈ 13 times fewer steps"] }
     },

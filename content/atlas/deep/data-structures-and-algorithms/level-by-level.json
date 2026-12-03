@@ -3,6 +3,7 @@
   "lesson": "level-by-level",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/first-in-first-out", "data-structures-and-algorithms/depth-first-walks"],
+  "names": [["the family photo, row by row","level-order traversal"],["the waiting line","a queue"],["children join behind","enqueue the children"],["until the line is empty","the BFS loop"],["the shallowest comes first","breadth-first search"]],
   "steps": [
     {
       "title": "A family photo, row by row",
@@ -32,6 +33,7 @@
         "Use a waiting line, like the line at a shop. New people join at the back, and you serve from the front.",
         "Serve A, and send A's children B and C to the back. Now the line is B, C."
       ],
+      "ask": {"q":"You serve A and send A's children B and C to the back of the line. Who is served next?","choices":["B","D"],"answer":0,"why":"A queue serves in arrival order, so the whole row finishes before the next one starts."},
       "scene": { "primitive": "queue", "state": { "items": ["B", "C"], "lit": [0, 1], "kicker": "After serving A" } }
     },
     {
@@ -42,6 +44,7 @@
         "Serve B, and its children D and E join the back. The line is C, D, E.",
         "C is still ahead of D and E. So the whole of row 1 is served before row 2 begins."
       ],
+      "ask": {"q":"Serve B, and D and E join the back. The line is C, D, E. Who comes before D?","choices":["C","Nobody"],"answer":0,"why":"C joined earlier, so it is served first: level by level."},
       "scene": { "primitive": "queue", "state": { "items": ["C", "D", "E"], "lit": [0], "kicker": "C is still first in line" } }
     },
     {
@@ -95,6 +98,7 @@
         "The queue can hold a whole level at once. In a full tree, the bottom level is about half of all the nodes.",
         "A depth-first walk's stack only holds one path, about the height. For wide trees, BFS costs far more memory."
       ],
+      "live": {"vars":[{"name":"L","label":"Levels in a full tree","min":1,"max":40,"value":20,"int":true}],"lines":["nodes = 2^{L} − 1 = {2^L - 1}","bottom level = 2^{L - 1} = {2^(L - 1)} in the queue at once","share = {100 * 2^(L - 1) / (2^L - 1)} %, about half"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "BFS queue", "value": 524288 }, { "label": "DFS stack", "value": 20 }], "lit": ["DFS stack"], "kicker": "A full tree of 1,048,575 nodes" } },
       "math": { "lines": ["full tree with 20 levels (0 to 19): 2²⁰ − 1 = 1,048,575 nodes", "bottom level: 2¹⁹ = 524,288 nodes in the queue at once", "524,288 ÷ 1,048,575 ≈ 0.5, about half", "DFS stack: at most 20 nodes, one per level"] }
     },

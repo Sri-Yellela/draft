@@ -3,6 +3,7 @@
   "lesson": "wav1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/e1", "silicon-to-software/s1"],
+  "names": [["the ripples","electromagnetic waves"],["shakes per second","frequency (Hz)"],["hump to hump","wavelength"],["the two invisible pulls","electric and magnetic fields"],["one family, many speeds","the spectrum"]],
   "steps": [
     {
       "title": "Ripples in a pond",
@@ -22,6 +23,7 @@
         "Tie a rope to a door handle and shake the other end. Shake slowly and you get long, lazy humps.",
         "Shake fast and the humps get short and close together. Count two things: shakes each second, and the distance from one hump to the next."
       ],
+      "ask": {"q":"Shake the rope faster. What happens to the humps?","choices":["They get longer","They get shorter and closer together"],"answer":1,"why":"The wave travels at the same speed, so more shakes per second means shorter humps."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow: hump length", "value": 4 }, { "label": "medium: hump length", "value": 2 }, { "label": "fast: hump length", "value": 1 }], "lit": ["fast: hump length"], "kicker": "Faster shaking, shorter humps" } }
     },
     {
@@ -53,6 +55,7 @@
         "When a neighbour plays music, you hear the low thumps through the wall but not the high notes. Slow wiggles get around and through things better.",
         "Fast wiggles get stopped sooner by walls. But they leave more room for messages, so they can carry more at once over a short distance."
       ],
+      "ask": {"q":"Through a wall you hear a neighbour's low thumps but not the high notes. Which waves get through better?","choices":["Slow, low ones","Fast, high ones"],"answer":0,"why":"Slow wiggles bend around and pass through things better; fast ones are stopped sooner."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow: reach", "value": 5 }, { "label": "fast: reach", "value": 3 }, { "label": "slow: messages", "value": 3 }, { "label": "fast: messages", "value": 5 }], "lit": ["slow: reach", "fast: messages"], "kicker": "Reach or room: pick one" } }
     },
     {
@@ -97,6 +100,7 @@
         "Every wave moves at the same speed c, so frequency and wavelength trade off exactly: c = f × λ, and λ = c ÷ f.",
         "Double the frequency and the wavelength halves."
       ],
+      "live": {"vars":[{"name":"f","label":"Frequency (MHz)","min":1,"max":100000,"value":100,"log":true}],"lines":["λ = c ÷ f, with c ≈ 300,000,000 m/s","f = {f} MHz: λ = 300 ÷ {f} = {300 / f} m = {30000 / f} cm"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "FM 100 MHz: 300 cm", "value": 300 }, { "label": "Wi-Fi 2.4 GHz: 12.5 cm", "value": 12.5 }, { "label": "Wi-Fi 5 GHz: 6 cm", "value": 6 }], "lit": ["Wi-Fi 2.4 GHz: 12.5 cm"], "kicker": "Wavelength = c ÷ frequency" } },
       "math": { "lines": ["c ≈ 3 × 10⁸ m/s", "FM radio: λ = 3 × 10⁸ ÷ 1 × 10⁸ Hz = 3 m", "Wi-Fi 2.4 GHz: λ = 3 × 10⁸ ÷ 2.4 × 10⁹ = 0.125 m = 12.5 cm", "Wi-Fi 5 GHz: λ = 3 × 10⁸ ÷ 5 × 10⁹ = 0.06 m = 6 cm", "green light, λ = 550 nm: f = 3 × 10⁸ ÷ 5.5 × 10⁻⁷ ≈ 5.45 × 10¹⁴ Hz"] }
     },

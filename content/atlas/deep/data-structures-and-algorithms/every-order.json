@@ -3,6 +3,7 @@
   "lesson": "every-order",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/every-subset", "data-structures-and-algorithms/choose-explore-un-choose"],
+  "names": [["the running order","a permutation"],["any band can open","n choices for the first slot"],["only those left","the remaining items"],["take it back","un-choose"],["how fast the orders grow","n! (factorial)"]],
   "steps": [
     {
       "title": "Who plays first?",
@@ -33,6 +34,7 @@
         "Say A opens. A cannot play twice, so the second slot has only two bands left: B or C.",
         "Once the second band is chosen, only one band is left for the last slot. There is no choice there at all."
       ],
+      "ask": {"q":"A opens. How many bands can play second?","choices":["2","3"],"answer":0,"why":"A cannot play twice, so only B and C remain."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "start", "col": 0, "row": 1 }, { "id": "a", "label": "A", "col": 1, "row": 0 }, { "id": "b", "label": "B", "col": 1, "row": 2 }, { "id": "c", "label": "C", "col": 1, "row": 3 }, { "id": "ab", "label": "A B", "col": 2, "row": 0 }, { "id": "ac", "label": "A C", "col": 2, "row": 1 }, { "id": "abc", "label": "A B C", "col": 4, "row": 0 }, { "id": "acb", "label": "A C B", "col": 4, "row": 1 }], "edges": [["s", "a"], ["s", "b"], ["s", "c"], ["a", "ab"], ["a", "ac"], ["ab", "abc"], ["ac", "acb"]], "lit": ["a", "ab", "ac", "a>ab", "a>ac"], "kicker": "After A: two left, then one" } }
     },
     {
@@ -53,6 +55,7 @@
         "When nothing is left to try after A, take A back too. Now B opens, and the same steps run again.",
         "Then C opens. Each order is written down exactly once, because every path through the doors is walked exactly once."
       ],
+      "ask": {"q":"Three bands. How many running orders in all?","choices":["6","9"],"answer":0,"why":"3 × 2 × 1 = 6: three openers, two seconds, one last."},
       "scene": { "primitive": "array", "state": { "items": ["ABC", "ACB", "BAC", "BCA", "CAB", "CBA"], "lit": [0, 1], "kicker": "Six running orders" } }
     },
     {
@@ -117,6 +120,7 @@
         "Fix the travelling salesman's start city; the other n − 1 cities can come in (n − 1)! orders. Say a computer checks a million tours a second.",
         "Eleven cities take a few seconds. Twenty-one cities take tens of thousands of years, which is why pruning and dynamic programming exist."
       ],
+      "live": {"vars":[{"name":"c","label":"Cities","min":3,"max":30,"value":11,"int":true}],"lines":["tours = ({c} − 1)! ≈ √(2π(c − 1)) × ((c − 1) ÷ e)^(c − 1) ≈ {sqrt(2 * 3.14159265 * (c - 1)) * ((c - 1) / 2.718281828)^(c - 1)}","at a million a second ≈ {sqrt(2 * 3.14159265 * (c - 1)) * ((c - 1) / 2.718281828)^(c - 1) / 1000000} s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "11 cities: s", "value": 3.6 }, { "label": "21 cities: years", "value": 77094 }], "lit": ["21 cities: years"], "kicker": "At 10⁶ tours per second" } },
       "math": { "lines": ["11 cities: (11 − 1)! = 10! = 3,628,800 tours", "3,628,800 ÷ 1,000,000 ≈ 3.6 seconds", "21 cities: 20! ≈ 2.43 × 10¹⁸ tours", "2.43 × 10¹⁸ ÷ 10⁶ = 2.43 × 10¹² seconds", "1 year ≈ 3.16 × 10⁷ seconds", "2.43 × 10¹² ÷ 3.16 × 10⁷ ≈ 77,000 years"] }
     },

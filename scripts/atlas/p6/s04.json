@@ -1,0 +1,60 @@
+{
+  "system-design/a-news-feed": {
+    "names": [["the picture folder", "the posts store"], ["the notes in each cubby", "per-user feed lists"], ["dropping a note in every cubby", "fan-out on write"], ["the famous artist", "a celebrity account (pulled)"], ["mix, sort, then fetch", "merge, then hydrate"]],
+    "steps": {
+      "1": { "ask": { "q": "Mia draws once a day; each friend peeks ten times a day. Which must be quick?", "choices": ["Drawing", "Peeking"], "answer": 1, "why": "Reads far outnumber writes, so a feed is built for fast reads." } },
+      "3": { "ask": { "q": "A famous artist has 1,000 followers. What does the helper do for her drawings?", "choices": ["Drop 1,000 notes each time", "Leave them on a big board to be pulled at read time"], "answer": 1, "why": "Celebrity posts are pulled when a feed is read, avoiding huge write bursts." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Posts a second", "min": 1, "max": 100000, "value": 1000, "log": true }, { "name": "f", "label": "Followers a post", "min": 1, "max": 100000, "value": 200, "log": true }], "lines": ["feed writes a second = {p} × {f} = {p * f}"] } },
+      "10": { "live": { "vars": [{ "name": "u", "label": "Users", "min": 1000, "max": 2000000000, "value": 100000000, "log": true }, { "name": "k", "label": "Ids kept per feed", "min": 10, "max": 5000, "value": 800, "log": true }], "lines": ["one list = {k} × 8 bytes = {k * 8} bytes", "all lists = {k * 8 * u / 1000000000} GB"] } }
+    }
+  },
+  "system-design/a-chat-service": {
+    "names": [["are we there yet?", "polling"], ["the tin-can telephone kept tight", "a WebSocket"], ["the post office's line holders", "gateway servers"], ["numbering every note", "per-conversation sequence numbers"], ["file it first, then deliver", "store-then-deliver"], ["the doorbell", "a push notification"]],
+    "steps": {
+      "1": { "ask": { "q": "Ben's phone keeps asking 'any new notes?'. What do most answers say?", "choices": ["Yes", "No"], "answer": 1, "why": "Most polls find nothing, so polling wastes requests." } },
+      "4": { "ask": { "q": "Ben's phone is off. What does the post office do first?", "choices": ["Throw the note away", "File the note, then try to deliver"], "answer": 1, "why": "Messages are stored durably first, so an offline user gets them later." } },
+      "9": { "live": { "vars": [{ "name": "c", "label": "Connected users", "min": 1000, "max": 1000000000, "value": 1000000, "log": true }, { "name": "g", "label": "Connections a gateway", "min": 1000, "max": 1000000, "value": 50000, "log": true }], "lines": ["gateways = ⌈{c} ÷ {g}⌉ = {ceil(c / g)}", "memory each at 20 KB a connection = {g * 20 / 1000000} GB"] } }
+    }
+  },
+  "system-design/a-ride-matcher": {
+    "names": [["the chalk squares", "grid cells (geohash)"], ["calling out your square", "location updates"], ["the eight squares around", "the neighbour cells"], ["holding a rider's hand", "a lock (reservation)"], ["ten seconds to answer", "the offer timeout"]],
+    "steps": {
+      "1": { "ask": { "q": "With thousands of moving bikes, why not measure the distance to every one?", "choices": ["It is far too slow", "It is fine"], "answer": 0, "why": "A full scan is O(drivers) per request; a spatial index narrows it to nearby cells." } },
+      "3": { "ask": { "q": "Why read the eight squares around the girl's square too?", "choices": ["A close bike may be just over the line", "For fun"], "answer": 0, "why": "Cell boundaries split true neighbours, so search the 3 × 3 block." } },
+      "8": { "live": { "vars": [{ "name": "d", "label": "Drivers", "min": 100, "max": 10000000, "value": 10000, "log": true }, { "name": "s", "label": "Grid side (cells)", "min": 2, "max": 1000, "value": 20, "log": true }], "lines": ["drivers per cell = {d} ÷ {s}² = {d / s^2}", "checks with cells = 9 × {d / s^2} = {9 * d / s^2}, instead of {d}"] } }
+    }
+  },
+  "distributed-systems-basics/timeouts-and-retries": {
+    "names": [["silence over the fence", "a timeout (an unknown outcome)"], ["asking again", "a retry"], ["one sticker, not two", "an idempotent request"], ["waiting 1, 2, 4 seconds", "exponential backoff"], ["not all at the same moment", "jitter"], ["asks piling up down the chain", "retry amplification"]],
+    "steps": {
+      "1": { "ask": { "q": "You counted to three and heard nothing. Do you know whether your friend heard you?", "choices": ["Yes", "No"], "answer": 1, "why": "A timeout tells you nothing about whether the request ran." } },
+      "4": { "ask": { "q": "Three layers each try up to three times. How many calls can reach the bottom for one request?", "choices": ["9", "27"], "answer": 1, "why": "Retries multiply across layers: 3 × 3 × 3 = 27." } },
+      "8": { "live": { "vars": [{ "name": "b", "label": "First wait (s)", "min": 0, "max": 5, "value": 1 }, { "name": "n", "label": "Retries", "min": 1, "max": 10, "value": 3, "int": true }], "lines": ["waits = {b} × (2^{n} − 1) = {b * (2^n - 1)} s", "the last wait alone = {b} × 2^{n - 1} = {b * 2^(n - 1)} s"] } },
+      "10": { "live": { "vars": [{ "name": "a", "label": "Attempts a layer", "min": 1, "max": 10, "value": 3, "int": true }, { "name": "L", "label": "Layers", "min": 1, "max": 8, "value": 3, "int": true }], "lines": ["calls at the bottom = {a}^{L} = {a^L} per request"] } }
+    }
+  },
+  "distributed-systems-basics/clocks-lie": {
+    "names": [["the watch time on a note", "a wall-clock timestamp"], ["a watch that runs fast", "clock skew"], ["slipping a little each day", "drift"], ["turning a fast watch back", "a backward jump (NTP)"], ["counting instead of reading", "a Lamport clock"], ["could have caused", "happened-before"]],
+    "steps": {
+      "1": { "ask": { "q": "Ann's watch is five minutes fast. Keep the note with the later watch time, and what goes wrong?", "choices": ["Nothing", "Ann's older note wins over Ben's newer one"], "answer": 1, "why": "Skewed clocks make last-write-wins pick the wrong write." } },
+      "4": { "ask": { "q": "Can a reply get a smaller counter than the note it answers?", "choices": ["Yes", "Never"], "answer": 1, "why": "On receive, a Lamport clock jumps past the sender's number, so causes always come first." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Drift (parts per million)", "min": 1, "max": 200, "value": 50, "int": true }, { "name": "h", "label": "Hours unsynced", "min": 1, "max": 720, "value": 1, "log": true }], "lines": ["one clock drifts {p} × 10⁻⁶ × {h * 3600} s = {p * h * 3600 / 1000} ms", "two clocks can be twice that apart: {2 * p * h * 3600 / 1000} ms"] } }
+    }
+  },
+  "distributed-systems-basics/detecting-failure": {
+    "names": [["I am still here", "a heartbeat"], ["the waiting limit", "the timeout"], ["worry is only a guess", "suspicion, not proof"], ["two people doing one job", "split brain"], ["checking a container on a timer", "a liveness probe"]],
+    "steps": {
+      "2": { "ask": { "q": "One heartbeat is missing. Is your friend gone?", "choices": ["Yes", "Probably not; it may just be lost"], "answer": 1, "why": "Detectors wait for several missed heartbeats to avoid false alarms." } },
+      "3": { "ask": { "q": "You wait too little and give up on a busy friend. What can happen?", "choices": ["Nothing", "Two people end up doing the same job"], "answer": 1, "why": "A false suspicion can trigger a failover while the old node still works." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Nodes", "min": 1, "max": 100000, "value": 100, "log": true }, { "name": "k", "label": "Missed in a row to suspect", "min": 1, "max": 10, "value": 2, "int": true }], "lines": ["checks a day = {n} × 86,400 = {n * 86400}", "with 1 % loss: false alarms ≈ {n * 86400} × 0.01^{k} = {n * 86400 * 0.01^k} a day"] } }
+    }
+  },
+  "distributed-systems-basics/quorums": {
+    "names": [["three notebooks", "N replicas"], ["two friends write it", "the write quorum (W)"], ["ask two friends", "the read quorum (R)"], ["two and two always meet", "R + W > N"], ["the page number", "a version number"]],
+    "steps": {
+      "2": { "ask": { "q": "Two of three write the change and you ask two. Must one of them have it?", "choices": ["Yes", "No"], "answer": 0, "why": "2 + 2 > 3, so any two you ask share at least one with the two that wrote." } },
+      "3": { "ask": { "q": "One friend says Friday (page 7), another says Tuesday (page 5). Which do you trust?", "choices": ["Friday, the higher page", "Tuesday"], "answer": 0, "why": "The higher version number is the newer write." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Each copy up (%)", "min": 50, "max": 100, "value": 99 }], "lines": ["W = 3 needs all three: {p / 100}³ = {100 * (p / 100)^3} %", "W = 2 needs two of three: {100 * ((p / 100)^3 + 3 * (p / 100)^2 * (1 - p / 100))} %"] } }
+    }
+  }
+}

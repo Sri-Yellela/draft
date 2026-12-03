@@ -3,6 +3,7 @@
   "lesson": "l1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a1", "silicon-to-software/c2", "silicon-to-software/c3"],
+  "names": [["cutting the line into words","the scanner (lexer)"],["the words","tokens"],["the family tree","a syntax tree (the parser)"],["reading it out as you go","an interpreter"],["translating the whole book","a compiler"],["strings tied to your toys","references (garbage collection)"]],
   "steps": [
     {
       "title": "A recipe the cook can't read",
@@ -32,6 +33,7 @@
         "At school you learned to do times before plus. The second helper follows that rule by hanging the pieces on a tree, like a family tree.",
         "Each sign is a parent and its two numbers are its children. The 2 * 3 hangs lowest, so it gets worked out first. The answer is 7, not 9."
       ],
+      "ask": {"q":"x = 1 + 2 * 3. Which part is worked out first?","choices":["1 + 2","2 * 3"],"answer":1,"why":"Times before plus: the tree hangs 2 × 3 lower, so x = 1 + 6 = 7."},
       "scene": { "primitive": "tree", "state": { "nodes": ["=", "x", "+", null, null, "1", "*", null, null, null, null, null, null, "2", "3"], "lit": [6, 13, 14], "kicker": "Times hangs lower, so it goes first" } }
     },
     {
@@ -52,6 +54,7 @@
         "A running program keeps making things, like toys pulled out of a box. If nobody puts them away, the room fills up.",
         "Picture strings tied from your hand to each toy you still play with, and from those toys to others. Any toy with no string path to your hand gets put away."
       ],
+      "ask": {"q":"A toy has no string from you or from any toy you hold. What happens to it?","choices":["It stays forever","The tidier puts it away"],"answer":1,"why":"Mark and sweep keeps everything still reachable and frees the rest."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "hand", "label": "your hand", "col": 0, "row": 1 }, { "id": "a", "label": "toy car", "col": 1, "row": 0 }, { "id": "b", "label": "its trailer", "col": 3, "row": 0 }, { "id": "c", "label": "old ball", "col": 2, "row": 2 }, { "id": "d", "label": "old kite", "col": 4, "row": 2 }], "edges": [["hand", "a", "string"], ["a", "b", "string"], ["c", "d"], ["d", "c"]], "lit": ["hand", "a", "b", "hand>a", "a>b"], "kicker": "No string path to your hand = tidy it away" } }
     },
     {
@@ -108,6 +111,7 @@
         "Compiling costs time once; it saves time on every later run. Take illustrative numbers: interpreting a loop body costs 20 ns, compiled code 1 ns, and compiling it costs 5 ms.",
         "The JIT is worth it once the loop runs more than the break-even count. That is why JITs count runs and compile only hot code."
       ],
+      "live": {"vars":[{"name":"N","label":"Runs","min":1,"max":100000000,"value":100000,"log":true}],"lines":["interpret: 20 ns × {N} = {20 * N} ns","JIT: 5,000,000 ns + 1 ns × {N} = {5000000 + N} ns","the JIT saves {20 * N - (5000000 + N)} ns (below 0: interpreting wins)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "interpret 1M", "value": 20 }, { "label": "JIT 1M", "value": 6 }, { "label": "compile only", "value": 5 }], "lit": ["JIT 1M"], "kicker": "Milliseconds for a million runs" } },
       "math": { "lines": ["interpret N runs: 20 ns × N", "JIT N runs: 5,000,000 ns + 1 ns × N", "break-even: 20N = 5,000,000 + N → 19N = 5,000,000", "N = 5,000,000 ÷ 19 ≈ 263,158 runs", "N = 1,000,000: interpret = 20,000,000 ns = 20 ms", "               JIT = 5 ms + 1 ms = 6 ms"] }
     },

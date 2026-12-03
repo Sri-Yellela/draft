@@ -3,6 +3,7 @@
   "lesson": "rf1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sig1", "silicon-to-software/wav1"],
+  "names": [["the steady hum","the carrier wave"],["louder and softer","AM"],["higher and lower","FM"],["the clock hand's positions","symbols (PSK, QAM)"],["the noisy playground","noise (signal-to-noise)"],["a wider road","bandwidth"]],
   "steps": [
     {
       "title": "A steady hum says nothing",
@@ -34,6 +35,7 @@
         "Four positions give four patterns, so every point of the hand sends two bits at once.",
         "Now let the hand also be short or long. Four directions, each in four lengths, gives sixteen choices, and sixteen choices carry four bits."
       ],
+      "ask": {"q":"The clock hand can point up, right, down or left. How many bits does each point send?","choices":["1","2","4"],"answer":1,"why":"Four positions are four patterns, and 2 bits make 4 patterns: log₂ 4 = 2."},
       "scene": { "primitive": "grid", "state": { "rows": [["up", "00"], ["right", "01"], ["down", "11"], ["left", "10"]], "lit": [[1, 0], [1, 1]], "kicker": "Four positions, two bits each" } }
     },
     {
@@ -45,6 +47,7 @@
         "If the choices sit far apart, a small jiggle does not matter. Squeeze in too many choices and your friend picks the wrong neighbour.",
         "So there is a limit. You can only go faster with a wider road, a louder voice, or less noise."
       ],
+      "ask": {"q":"Noise jiggles the hand. Which choices survive better?","choices":["Positions far apart","Positions close together"],"answer":0,"why":"Far-apart symbols need a big jiggle to be misread; packing more in needs a cleaner signal."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "sent", "label": "sent: 0111", "col": 0, "row": 1 }, { "id": "noise", "label": "noise jiggles it", "col": 2, "row": 0 }, { "id": "air", "label": "the air", "col": 2, "row": 1 }, { "id": "got", "label": "read: 0110?", "col": 4, "row": 1 }], "edges": [["sent", "air"], ["noise", "air"], ["air", "got"]], "lit": ["noise", "got"], "kicker": "Choices too close: the friend guesses wrong" } }
     },
     {
@@ -89,6 +92,7 @@
         "With M points in the constellation, each symbol carries log₂ M bits, because M = 2ᵇ patterns need b bits.",
         "Speed is symbols per second times bits per symbol. Doubling the bits per symbol needs the square of the points, packed much closer."
       ],
+      "live": {"vars":[{"name":"M","label":"Positions (M)","min":2,"max":4096,"value":16,"log":true}],"lines":["bits per symbol = log₂ M","M = {M}: log₂ {M} = {log2(M)} bits"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "4 (QPSK)", "value": 2 }, { "label": "16-QAM", "value": 4 }, { "label": "64-QAM", "value": 6 }, { "label": "1024-QAM", "value": 10 }, { "label": "4096-QAM", "value": 12 }], "lit": ["16-QAM"], "kicker": "Bits per symbol = log₂ M" } },
       "math": { "lines": ["bits per symbol = log₂ M", "M = 4: log₂ 4 = 2;  M = 16: log₂ 16 = 4", "M = 1024 = 2¹⁰ → 10 bits;  M = 4096 = 2¹² → 12 bits", "rate = symbols/s × bits/symbol", "1,000,000 symbols/s × 4 bits (16-QAM) = 4,000,000 bit/s = 4 Mbit/s", "same symbols with 1024-QAM: 1,000,000 × 10 = 10 Mbit/s"] }
     },
@@ -100,6 +104,7 @@
         "Put real numbers into C = B × log₂(1 + S/N), with a 20 MHz channel, a common Wi-Fi width.",
         "Each tenfold rise in signal power adds only about the same step, because capacity grows with the log of S/N."
       ],
+      "live": {"vars":[{"name":"s","label":"Signal-to-noise (S/N)","min":1,"max":10000,"value":100,"log":true},{"name":"B","label":"Bandwidth (MHz)","min":1,"max":160,"value":20,"int":true}],"lines":["C = B × log₂(1 + S/N)","= {B} MHz × log₂(1 + {s}) = {B} × {log2(1 + s)} ≈ {B * log2(1 + s)} Mbit/s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "S/N 10x", "value": 69 }, { "label": "S/N 100x", "value": 133 }, { "label": "S/N 1000x", "value": 199 }], "lit": ["S/N 10x", "S/N 100x", "S/N 1000x"], "kicker": "About +66 Mbit/s per tenfold power" } },
       "math": { "lines": ["C = B × log₂(1 + S/N),  B = 20,000,000 Hz", "S/N = 10:   log₂ 11 ≈ 3.46 → C ≈ 20 M × 3.46 ≈ 69 Mbit/s", "S/N = 100:  log₂ 101 ≈ 6.66 → C ≈ 133 Mbit/s", "S/N = 1000: log₂ 1001 ≈ 9.97 → C ≈ 199 Mbit/s", "each ×10 in power adds ≈ 20 M × log₂ 10 ≈ 20 M × 3.32 ≈ 66 Mbit/s", "double B to 40 MHz at S/N 1000: ≈ 40 M × 9.97 ≈ 399 Mbit/s"] },
       "callout": { "kicker": "THE CATCH", "text": "Ten times more signal power adds only a fixed step of speed, about 66 Mbit/s in a 20 MHz channel, because capacity grows with the log of S/N. Doubling the bandwidth doubles it." }

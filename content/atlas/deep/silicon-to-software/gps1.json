@@ -3,6 +3,7 @@
   "lesson": "gps1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/w3", "silicon-to-software/rf1", "silicon-to-software/wav1"],
+  "names": [["the shouting friends","GPS satellites"],["the time they shout","the signal's timestamp"],["your slightly wrong watch","the receiver's clock error"],["the perfect clocks","atomic clocks"],["the cheat sheet","A-GPS"],["the friend at a known spot","RTK correction"]],
   "steps": [
     {
       "title": "Counting after the lightning",
@@ -24,6 +25,7 @@
         "Hearing one friend tells you how far away you are, but not which way. You could be anywhere on a circle around them.",
         "Two friends' circles cross at two spots, and a third friend picks one. Three distances pin you to one place on the map."
       ],
+      "ask": {"q":"You hear one friend shout. What do you know?","choices":["Exactly where you are","How far away you are, not which way"],"answer":1,"why":"One delay gives one distance: you are somewhere on a sphere around that satellite."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "friend 1", "col": 0, "row": 0 }, { "id": "b", "label": "friend 2", "col": 4, "row": 0 }, { "id": "c", "label": "friend 3", "col": 2, "row": 3 }, { "id": "you", "label": "you: where circles cross", "col": 2, "row": 1 }], "edges": [["a", "you", "far"], ["b", "you", "far"], ["c", "you", "near"]], "lit": ["you"], "kicker": "Three distances, one spot" } }
     },
     {
@@ -35,6 +37,7 @@
         "A watch only a tiny bit off makes every distance wrong by the same amount. So ask a fourth friend: their shout lets you work out your watch's error too.",
         "Four friends, four things to find: east-west, north-south, up-down, and how wrong your watch is."
       ],
+      "ask": {"q":"Your watch is slightly off. Why do you listen to a fourth friend?","choices":["To work out the watch's error too","As a spare"],"answer":0,"why":"Three distances fix where you are in space; the fourth solves for the receiver's clock error."},
       "scene": { "primitive": "grid", "state": { "rows": [["find", "from"], ["east-west", "friend 1"], ["north-south", "friend 2"], ["up-down", "friend 3"], ["my watch", "friend 4"]], "lit": [[4, 0], [4, 1]], "kicker": "Four unknowns need four shouts" } }
     },
     {
@@ -100,6 +103,7 @@
         "Light covers about 300,000 km every second, which is 300 km per millisecond and 30 cm per nanosecond.",
         "A GPS signal takes about 70 milliseconds to arrive. A cheap receiver clock off by one millisecond would put you 300 km out, which is why the clock error is solved for."
       ],
+      "live": {"vars":[{"name":"e","label":"Clock error (µs)","min":0,"max":1000,"value":1,"int":true}],"lines":["light goes 300 m in a microsecond","distance error = {e} µs × 300 m = {300 * e} m"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "70 ms delay km", "value": 21000 }, { "label": "1 ms error km", "value": 300 }, { "label": "1 µs error km", "value": 0.3 }], "lit": ["70 ms delay km"], "kicker": "distance = delay × c" } },
       "math": { "lines": ["c ≈ 300,000 km/s", "distance = 0.070 s × 300,000 km/s = 21,000 km", "1 ms clock error: 0.001 s × 300,000 km/s = 300 km", "1 µs clock error: 0.000001 s × 300,000,000 m/s = 300 m", "1 ns clock error: 0.000000001 s × 300,000,000 m/s = 0.3 m"] }
     },

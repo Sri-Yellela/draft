@@ -3,6 +3,7 @@
   "lesson": "intervals-sort-then-sweep",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/merge-sort", "data-structures-and-algorithms/binary-search"],
+  "names": [["the busy strips","intervals (s, e)"],["lining them up by start","sorting by start"],["stretching the held strip","merging with max(end)"],["starts and ends as events","a sweep line"],["the most at once","the peak (rooms needed)"]],
   "steps": [
     {
       "title": "Busy blocks on a calendar",
@@ -34,6 +35,7 @@
         "Slide the strips into order by where they start: 1–3, 2–6, 8–10, 15–18.",
         "Now a strip can only overlap the group just before it. You never need to look further back."
       ],
+      "ask": {"q":"With strips sorted by start, which earlier strip can a new strip overlap?","choices":["Only the group just before it","Any of them"],"answer":0,"why":"Sorted starts mean anything further back already ended before the current group."},
       "scene": { "primitive": "array", "state": { "items": ["1–3", "2–6", "8–10", "15–18"], "lit": [0, 1], "pointers": {}, "kicker": "Sorted: 1–3 and 2–6 overlap" } }
     },
     {
@@ -45,6 +47,7 @@
         "The next starts at 8, after 6. That is a gap, so put the held strip down and pick up 8–10. Then 15–18 is new too.",
         "One walk, and the busy times are 1–6, 8–10 and 15–18."
       ],
+      "ask": {"q":"You hold 1–3 and the next strip starts at 2 and ends at 6. What happens?","choices":["Start a new group","Stretch the held strip to end at 6"],"answer":1,"why":"It starts before the held end, so they overlap and merge to 1–6."},
       "scene": { "primitive": "array", "state": { "items": ["1–6", "8–10", "15–18"], "lit": [0], "pointers": {}, "kicker": "Merged" } }
     },
     {
@@ -107,6 +110,7 @@
       "say": [
         "Comparing every pair of n intervals costs n × (n − 1) ÷ 2 checks. Sorting costs about n log₂ n comparisons, and the sweep adds n more."
       ],
+      "live": {"vars":[{"name":"n","label":"Intervals (n)","min":10,"max":1000000000,"value":1000000,"log":true}],"lines":["sort + sweep ≈ {n} × log₂ {n} + {n} = {n * log2(n) + n}","every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "every pair", "value": 499999500000 }, { "label": "sort + sweep", "value": 21000000 }], "lit": ["sort + sweep"], "kicker": "Checks for n = 1,000,000" } },
       "math": { "lines": ["n = 1,000,000; log₂ 1,000,000 ≈ 19.93 ≈ 20", "sort ≈ 1,000,000 × 20 = 20,000,000; sweep = 1,000,000", "sort + sweep ≈ 21,000,000", "every pair = 1,000,000 × 999,999 ÷ 2 = 499,999,500,000", "499,999,500,000 ÷ 21,000,000 ≈ 23,810 × fewer"] }
     },

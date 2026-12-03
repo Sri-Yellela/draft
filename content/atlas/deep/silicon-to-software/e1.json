@@ -3,6 +3,7 @@
   "lesson": "e1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1", "silicon-to-software/c2"],
+  "names": [["the push","voltage (volts)"],["the flow","current (amperes)"],["the narrow bit","resistance (ohms)"],["the small light","an LED"],["the bucket","a capacitor"]],
   "steps": [
     {
       "title": "A loop for the specks to run around",
@@ -34,6 +35,7 @@
         "You have felt this with a garden hose. Put your thumb over the end and the flow drops.",
         "So there is a simple rule: flow equals push divided by how tight the squeeze is."
       ],
+      "ask": {"q":"Push twice as hard through the same pipe. How much flows?","choices":["Half as much","The same","Twice as much"],"answer":2,"why":"Flow grows with push: double the voltage, double the current (I = V ÷ R)."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "push 1, squeeze 1", "value": 1 }, { "label": "push 2, squeeze 1", "value": 2 }, { "label": "push 2, squeeze 2", "value": 1 }, { "label": "push 1, squeeze 2", "value": 0.5 }], "lit": ["push 2, squeeze 1"], "kicker": "Flow = push ÷ squeeze" } }
     },
     {
@@ -44,6 +46,7 @@
         "Some small lights barely hold the flow back at all. Wired straight to a battery, far too much rushes through and the light burns out.",
         "So we add a narrow bit on purpose. It squeezes the flow down to the amount the light can take."
       ],
+      "ask": {"q":"A small light wired straight to a battery burns out. What saves it?","choices":["A narrow bit in the loop","A bigger battery"],"answer":0,"why":"A resistor holds the flow back so the light gets only what it can take."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "with narrow bit", "value": 18 }, { "label": "without it", "value": 500 }], "lit": ["without it"], "kicker": "Too much flow burns the light" } }
     },
     {
@@ -97,6 +100,7 @@
         "Around a loop, the voltages add up to the battery's. The LED takes 2 V, so the resistor must take the other 7 V while 20 mA flows.",
         "R = V ÷ I gives 350 Ω. Resistors come in standard sizes, so pick the next one up, 390 Ω, and check the current again."
       ],
+      "live": {"vars":[{"name":"v","label":"Battery (volts)","min":3,"max":24,"value":9,"int":true},{"name":"i","label":"LED current (mA)","min":1,"max":50,"value":20,"int":true}],"lines":["resistor voltage = {v} V − 2 V = {v - 2} V","R = V ÷ I = {v - 2} ÷ {i / 1000} = {(v - 2) / (i / 1000)} Ω"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "350 Ω: mA", "value": 20 }, { "label": "390 Ω: mA", "value": 17.9 }], "lit": ["390 Ω: mA"], "kicker": "A slightly bigger resistor, a little less current" } },
       "math": { "lines": ["resistor voltage = 9 V − 2 V = 7 V", "R = V ÷ I = 7 ÷ 0.020 = 350 Ω", "next standard size up: 390 Ω", "I = 7 ÷ 390 ≈ 0.0179 A ≈ 18 mA", "resistor power: P = V × I = 7 × 0.018 ≈ 0.13 W", "LED power: 2 × 0.018 ≈ 0.036 W"] }
     },

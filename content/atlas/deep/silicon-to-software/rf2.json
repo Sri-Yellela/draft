@@ -3,6 +3,7 @@
   "lesson": "rf2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/rf1", "silicon-to-software/sig1", "silicon-to-software/w3"],
+  "names": [["the right-sized catcher","an antenna"],["the sieve","a band-pass filter"],["the megaphone","a low-noise amplifier"],["counting with tens","decibels (dB)"],["two ears, two voices","MIMO"]],
   "steps": [
     {
       "title": "A whisper across a field",
@@ -24,6 +25,7 @@
         "A metal rod that catches radio waves works the same way. If the rod is the right length for the wave, the push from each ripple arrives in step.",
         "Long, slow ripples need a long rod. Short, quick ripples need only a short one, short enough to hide inside a laptop lid."
       ],
+      "ask": {"q":"A swing goes highest when you push…","choices":["At just the right moment","As often as you can"],"answer":0,"why":"An antenna sized to the wave resonates with it, like a swing pushed in time."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow ripple: long rod", "value": 75 }, { "label": "quick ripple: short rod", "value": 3 }], "lit": ["quick ripple: short rod"], "kicker": "Rod length matches ripple length" } }
     },
     {
@@ -46,6 +48,7 @@
         "So engineers count how many times the signal was multiplied or divided by ten. Ten times stronger is one step, a hundred times is two steps.",
         "Now every gain and every loss on the trip is just a number you add or take away, like points in a game."
       ],
+      "ask": {"q":"The power is divided by ten 8 times on the way. How many dB weaker is it?","choices":["8 dB","80 dB","800 dB"],"answer":1,"why":"Each factor of ten in power is 10 dB, so 10⁸ weaker is 80 dB."},
       "scene": { "primitive": "array", "state": { "items": ["×10", "×10", "×10", "÷10", "÷10"], "lit": [0, 1, 2], "kicker": "Three steps up, two down: one step up overall" } }
     },
     {
@@ -102,6 +105,7 @@
         "Wavelength λ is the speed of light c (about 300,000,000 m/s) divided by frequency f. An antenna works best near half or a quarter of λ.",
         "FM radio at 100 MHz has a 3 m wavelength, so a 75 cm quarter-wave whip. Wi-Fi at 2.4 GHz has a 12.5 cm wavelength."
       ],
+      "live": {"vars":[{"name":"f","label":"Frequency (MHz)","min":1,"max":100000,"value":100,"log":true}],"lines":["λ = 300 ÷ {f} = {300 / f} m","quarter-wave antenna = {75 / f} m = {7500 / f} cm"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "FM 100 MHz cm", "value": 300 }, { "label": "phone 900 MHz cm", "value": 33 }, { "label": "Wi-Fi 2.4 GHz cm", "value": 12.5 }, { "label": "mmWave 28 GHz cm", "value": 1.1 }], "lit": ["FM 100 MHz cm", "Wi-Fi 2.4 GHz cm"], "kicker": "Wavelength in cm" } },
       "math": { "lines": ["λ = c ÷ f,  c ≈ 3 × 10⁸ m/s", "FM: 3 × 10⁸ ÷ 1 × 10⁸ = 3 m → quarter-wave = 3 ÷ 4 = 0.75 m", "phone: 3 × 10⁸ ÷ 9 × 10⁸ ≈ 0.333 m = 33.3 cm", "Wi-Fi: 3 × 10⁸ ÷ 2.4 × 10⁹ = 0.125 m = 12.5 cm", "mmWave: 3 × 10⁸ ÷ 2.8 × 10¹⁰ ≈ 0.0107 m ≈ 1.1 cm"] }
     },
@@ -124,6 +128,7 @@
         "Each 10 dB is a factor of ten, so 80 dB of path loss means the power is divided by 100,000,000. The 24 dB margin means the signal is about 250 times stronger than needed.",
         "Ideal MIMO multiplies capacity by the number of streams: 4 × 4 MIMO can carry up to four times one stream's rate on the same channel."
       ],
+      "live": {"vars":[{"name":"d","label":"Decibels","min":0,"max":120,"value":80,"int":true}],"lines":["{d} dB → 10^({d} ÷ 10) = {10^(d / 10)}× in power"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 stream", "value": 1 }, { "label": "2 × 2 MIMO", "value": 2 }, { "label": "4 × 4 MIMO", "value": 4 }], "lit": ["4 × 4 MIMO"], "kicker": "Up to one stream per antenna pair" } },
       "math": { "lines": ["80 dB → 10^(80 ÷ 10) = 10⁸ = 100,000,000 × weaker", "24 dB → 10^2.4 ≈ 251 × stronger than needed", "3 dB → 10^0.3 ≈ 2.0 × (double)", "streams ≤ min(transmit antennas, receive antennas)", "4 × 4: up to 4 streams → up to 4 × one stream's rate"] }
     },

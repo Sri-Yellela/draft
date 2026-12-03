@@ -3,6 +3,7 @@
   "lesson": "take-it-or-leave-it",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/counting-the-ways", "data-structures-and-algorithms/when-greedy-fails", "data-structures-and-algorithms/every-subset"],
+  "names": [["whole things only","0/1 choices"],["the row of smaller backpacks","best[w] for each capacity"],["take it or leave it","max(leave, value + best[w − weight])"],["walking the row downwards","reverse iteration"],["two stoves by mistake","the upward-walk bug"]],
   "steps": [
     {
       "title": "Packing for a hike",
@@ -22,6 +23,7 @@
         "You cannot pack half a tent. Each thing is either in the bag or out of it: take it or leave it.",
         "Three things, each in or out, make 2 × 2 × 2 = 8 possible bundles. Four of them are too heavy, and the best one that fits is the tent with the stove."
       ],
+      "ask": {"q":"Three things, each in or out. How many bundles?","choices":["6","8"],"answer":1,"why":"Each item doubles the choices: 2 × 2 × 2 = 8."},
       "scene": { "primitive": "grid", "state": { "rows": [["none", "0 kg", "0"], ["T", "3 kg", "4"], ["S", "2 kg", "3"], ["C", "4 kg", "5"], ["T+S", "5 kg", "7"], ["T+C", "7 kg", "heavy"], ["S+C", "6 kg", "heavy"], ["T+S+C", "9 kg", "heavy"]], "lit": [[4, 0], [4, 2]], "kicker": "8 bundles · tent + stove = 7 is best" } }
     },
     {
@@ -52,6 +54,7 @@
         "Last, the camera. For the 5 kg bag, taking it gives 5 plus the best for 1 kg, which is 0. That is 5, less than 7, so leave it.",
         "For the 4 kg bag, the camera alone is worth 5, more than 4. The final notes read 0, 0, 3, 4, 5, 7."
       ],
+      "ask": {"q":"Taking the camera gives 5, leaving it keeps 7. What do you do?","choices":["Take it","Leave it"],"answer":1,"why":"Each square keeps the better of take and leave: max(7, 5) = 7."},
       "scene": { "primitive": "array", "state": { "items": [0, 0, 3, 4, 5, 7], "lit": [4, 5], "kicker": "Final: the 5 kg bag is worth 7" } }
     },
     {
@@ -106,6 +109,7 @@
         "Trying every bundle costs 2ⁿ for n items. The table costs n × (W + 1) squares for capacity W, so its time is O(n · W).",
         "That is called pseudo-polynomial: it is small when W is a modest number, but grows with W's size, not with how many digits W has."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":1,"max":60,"value":30,"int":true},{"name":"W","label":"Capacity (W)","min":1,"max":100000,"value":1000,"log":true}],"lines":["every bundle: 2^{n} = {2^n}","table: {n} × ({W} + 1) = {n * (W + 1)} squares"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "bundles, 30 items", "value": 1073741824 }, { "label": "squares, W = 1,000", "value": 30030 }], "lit": ["squares, W = 1,000"], "kicker": "2³⁰ bundles vs 30,030 squares" } },
       "math": { "lines": ["hike: 2³ = 8 bundles; table 3 × (5 + 1) = 18 squares", "30 items: 2³⁰ = 1,073,741,824 bundles", "30 items, W = 1,000: 30 × 1,001 = 30,030 squares", "1,073,741,824 ÷ 30,030 ≈ 35,756 times less work", "memory: one row of W + 1 = 1,001 numbers"] }
     },

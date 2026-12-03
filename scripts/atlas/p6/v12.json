@@ -1,0 +1,53 @@
+{
+  "silicon-to-software/dev3": {
+    "names": [["air being pushed", "sound (pressure waves)"], ["shakes per second", "frequency (Hz)"], ["the coil and the paper cone", "a voice coil and driver"], ["numbers to a push", "a DAC"], ["making the push strong", "a class-D amplifier"], ["cancelling with a mirror", "active noise cancellation"]],
+    "steps": {
+      "1": { "ask": { "q": "Which shakes the air faster: a high squeaky note or a low rumble?", "choices": ["The high note", "The low rumble"], "answer": 0, "why": "Pitch is frequency: more shakes per second sound higher." } },
+      "4": { "ask": { "q": "One wave pushes exactly when the other pulls. What do you hear?", "choices": ["Twice as loud", "Almost nothing"], "answer": 1, "why": "Opposite waves cancel; noise cancelling plays the mirror of the noise outside." } },
+      "8": { "live": { "vars": [{ "name": "s", "label": "Samples a second", "min": 8000, "max": 192000, "value": 44100, "log": true }, { "name": "b", "label": "Bits per sample", "min": 8, "max": 32, "value": 16, "int": true }, { "name": "c", "label": "Channels", "min": 1, "max": 8, "value": 2, "int": true }], "lines": ["rate = {s} × {b} × {c} = {s * b * c} bits a second ≈ {s * b * c / 1000} kbit/s"] } },
+      "9": { "live": { "vars": [{ "name": "f", "label": "Frequency (Hz)", "min": 20, "max": 20000, "value": 100, "log": true }], "lines": ["wavelength = 343 ÷ {f} = {343 / f} m = {34300 / f} cm"] } }
+    }
+  },
+  "silicon-to-software/dev4": {
+    "names": [["balls at the top of a hill", "stored energy (voltage)"], ["carrying the balls back up", "charging (lithium ions move)"], ["pieces that get stuck", "capacity fade"], ["the guard chip", "the BMS"], ["the talking charger", "USB Power Delivery"]],
+    "steps": {
+      "2": { "ask": { "q": "What makes pieces get stuck faster?", "choices": ["Cold", "Heat"], "answer": 1, "why": "Heat speeds up the reactions that wear a lithium-ion cell." } },
+      "3": { "ask": { "q": "The battery gets too hot. What does the guard chip do?", "choices": ["Nothing", "Cuts the power off"], "answer": 1, "why": "The battery management system disconnects when the cell is too full, too empty, too hot or charged too fast." } },
+      "7": { "live": { "vars": [{ "name": "p", "label": "Power (W)", "min": 5, "max": 240, "value": 27, "int": true }, { "name": "v", "label": "Voltage (V)", "min": 5, "max": 48, "value": 9, "int": true }], "lines": ["I = P ÷ V = {p} ÷ {v} = {p / v} A", "cable heat grows with I² = {(p / v)^2}"] } },
+      "8": { "live": { "vars": [{ "name": "c", "label": "Battery (mAh)", "min": 1000, "max": 10000, "value": 4000, "int": true }, { "name": "p", "label": "Charger (W)", "min": 5, "max": 120, "value": 27, "int": true }], "lines": ["energy = {c} mAh × 3.85 V = {c * 3.85 / 1000} Wh", "ideal time = {c * 3.85 / 1000} ÷ {p} h ≈ {c * 3.85 / 1000 / p * 60} minutes"] } }
+    }
+  },
+  "silicon-to-software/dev5": {
+    "names": [["the brain chip", "the SoC"], ["the quick memory", "RAM"], ["the store for photos", "flash storage"], ["the ball on springs", "an accelerometer (MEMS)"], ["the shaking weight", "a gyroscope"], ["the second computer", "the baseband processor"]],
+    "steps": {
+      "2": { "ask": { "q": "You tip the box. Which way does the weight on the spring sag?", "choices": ["Towards the ground", "Wherever the box points"], "answer": 0, "why": "Gravity pulls it down, so the accelerometer can tell which way is down." } },
+      "4": { "ask": { "q": "Why can the radio chip not wait for your games?", "choices": ["Towers expect answers at exact moments", "It is lazy"], "answer": 0, "why": "The baseband runs its own real-time software so it never misses the network's timing." } },
+      "9": { "live": { "vars": [{ "name": "w", "label": "Turning speed (°/s)", "min": 1, "max": 360, "value": 90, "int": true }, { "name": "t", "label": "Time (s)", "min": 0, "max": 10, "value": 0.5 }, { "name": "e", "label": "Gyro error (°/s)", "min": 0, "max": 1, "value": 0.01 }], "lines": ["angle = {w}°/s × {t} s = {w * t}°", "drift after one hour = {e} × 3,600 = {e * 3600}°"] } }
+    }
+  },
+  "silicon-to-software/dev6": {
+    "names": [["the building with floors", "the OS layers"], ["the basement manager", "the kernel"], ["an app's locked room", "a sandbox"], ["the locked cupboards", "permissions"], ["guards checking badges", "secure boot"], ["the safe that stamps", "the secure enclave"]],
+    "steps": {
+      "1": { "ask": { "q": "Can the chat app open the bank app's room?", "choices": ["Yes", "No"], "answer": 1, "why": "Each app runs as its own user in a sandbox; only the kernel holds every key." } },
+      "4": { "ask": { "q": "The manager slides a letter into the safe. What comes back?", "choices": ["The secret key", "The letter, stamped"], "answer": 1, "why": "The secure enclave signs with the key but never lets the key out." } },
+      "9": { "live": { "vars": [{ "name": "d", "label": "Digits", "min": 4, "max": 10, "value": 6, "int": true }, { "name": "t", "label": "Seconds per guess", "min": 0, "max": 1, "value": 0.08 }], "lines": ["codes = 10^{d} = {10^d}", "× {t} s = {10^d * t} s ≈ {10^d * t / 3600} hours"] } }
+    }
+  },
+  "silicon-to-software/dev7": {
+    "names": [["the shouters", "Wi-Fi gadgets"], ["passing notes hand to hand", "a mesh (Zigbee, Thread)"], ["one shared language", "Matter"], ["the notice board with headings", "MQTT topics"], ["signing up for a heading", "subscribing"], ["one key for a million doors", "default passwords (Mirai)"]],
+    "steps": {
+      "1": { "ask": { "q": "Why do smart bulbs make good note-passers?", "choices": ["They are plugged in, so they never run out", "They are bright"], "answer": 0, "why": "Mains-powered devices can stay awake to relay mesh messages; battery sensors sleep." } },
+      "3": { "ask": { "q": "The kitchen sensor pins a reading under 'kitchen temperature'. Who gets it?", "choices": ["Only the sensor's maker", "Everyone who signed up for that heading"], "answer": 1, "why": "MQTT is publish and subscribe: each message goes to every subscriber of its topic." } },
+      "9": { "live": { "vars": [{ "name": "c", "label": "Battery (mAh)", "min": 100, "max": 5000, "value": 225, "log": true }, { "name": "i", "label": "Average current (µA)", "min": 1, "max": 10000, "value": 10, "log": true }], "lines": ["life = {c} mAh ÷ {i / 1000} mA = {c / (i / 1000)} h", "= {c / (i / 1000) / 24} days ≈ {c / (i / 1000) / 24 / 365} years"] } },
+      "10": { "live": { "vars": [{ "name": "d", "label": "Devices", "min": 1000, "max": 10000000, "value": 100000, "log": true }, { "name": "u", "label": "Upload each (Mbit/s)", "min": 1, "max": 100, "value": 1, "int": true }], "lines": ["flood = {d} × {u} = {d * u} Mbit/s = {d * u / 1000} Gbit/s"] } }
+    }
+  },
+  "silicon-to-software/cnc1": {
+    "names": [["the drawing", "CAD"], ["turning it into directions", "CAM"], ["the directions", "G-code"], ["the clicking motor", "a stepper motor"], ["speeding up bit by bit", "acceleration ramps"], ["the hot glue gun", "a 3D printer's extruder"]],
+    "steps": {
+      "2": { "ask": { "q": "Each pulse turns the motor one click. How does the machine know where the tool is?", "choices": ["By counting the clicks", "By looking"], "answer": 0, "why": "A stepper moves a fixed step per pulse, so the pulse count gives the position, as long as no steps are missed." } },
+      "3": { "ask": { "q": "Why not start the heavy tool at full speed?", "choices": ["The motor would miss steps", "It saves paint"], "answer": 0, "why": "A sudden start needs more torque than the stepper has, so motion planners ramp the speed up." } },
+      "8": { "live": { "vars": [{ "name": "l", "label": "Rod lead (mm per turn)", "min": 1, "max": 20, "value": 8, "int": true }, { "name": "m", "label": "Microsteps", "min": 1, "max": 64, "value": 16, "int": true }, { "name": "d", "label": "Move (mm)", "min": 1, "max": 500, "value": 40, "int": true }], "lines": ["one microstep = {l} ÷ 200 ÷ {m} = {1000 * l / 200 / m} µm", "{d} mm = {d / (l / 200 / m)} pulses"] } }
+    }
+  }
+}

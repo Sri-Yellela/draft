@@ -3,6 +3,7 @@
   "lesson": "l2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/l1", "silicon-to-software/c3"],
+  "names": [["the giant Lego city","a codebase"],["the diary of every brick","version control"],["checking one brick","a unit test"],["checking two parts together","an integration test"],["a friend looks before you glue","code review"],["sticky tape","technical debt"]],
   "steps": [
     {
       "title": "Hundreds of builders, one Lego city",
@@ -32,6 +33,7 @@
         "You can check one brick: does it snap on firmly? That is quick, so you do it a lot.",
         "You can check two parts together: does the road meet the bridge? Or you can walk a toy person across the whole city. That catches the most, but it is slow."
       ],
+      "ask": {"q":"Which check is quick enough to run all the time?","choices":["Does one brick snap on?","Does the whole city work end to end?"],"answer":0,"why":"Unit tests check one small piece in milliseconds, so you run many; end-to-end tests are slow."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one brick", "value": 1000 }, { "label": "two parts", "value": 150 }, { "label": "whole city walk", "value": 20 }], "lit": ["one brick"], "kicker": "Many quick checks, a few big ones" } }
     },
     {
@@ -52,6 +54,7 @@
         "Sometimes you are in a hurry and hold a tower up with sticky tape. It works today, and you move on.",
         "But next time someone builds near the tower, they must work around the tape. Each bit of tape makes every later change slower, until fixing it properly is cheaper."
       ],
+      "ask": {"q":"You hold a tower up with tape. What happens later?","choices":["Nothing","Everyone building nearby has to work around it"],"answer":1,"why":"Technical debt is a shortcut that makes every later change slower until it is fixed."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no tape", "value": 2 }, { "label": "some tape", "value": 5 }, { "label": "lots of tape", "value": 13 }], "lit": ["lots of tape"], "kicker": "Days to add one new thing" } }
     },
     {
@@ -107,6 +110,7 @@
         "Checks stack up. With illustrative rates, say tests catch 70 % of 100 bugs and review catches 60 % of what is left. Only the bugs that slip past both reach users.",
         "Slow tests also flake. If each end-to-end test fails at random 1 % of the time, a clean run of all 20 is far from certain."
       ],
+      "live": {"vars":[{"name":"t","label":"Tests catch (%)","min":0,"max":100,"value":70,"int":true},{"name":"r","label":"Review catches (%)","min":0,"max":100,"value":60,"int":true}],"lines":["past tests = 100 × (1 − {t / 100}) = {100 * (1 - t / 100)}","past review = {100 * (1 - t / 100)} × (1 − {r / 100}) = {100 * (1 - t / 100) * (1 - r / 100)} bugs reach users"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "bugs written", "value": 100 }, { "label": "past tests", "value": 30 }, { "label": "past review", "value": 12 }], "lit": ["past review"], "kicker": "Each layer catches part of the rest" } },
       "math": { "lines": ["past tests = 100 × (1 − 0.70) = 30", "past review = 30 × (1 − 0.60) = 12 bugs reach users", "clean run of 20 flaky tests = 0.99²⁰", "0.99²⁰ ≈ 0.818 → about 82 %", "so about 1 run in 5.5 fails for no real reason"] }
     },
@@ -118,6 +122,7 @@
         "Suppose, as an illustration, a feature takes 2 days and unpaid debt makes each month's features 20 % slower than the month before. The growth compounds, like interest on a loan.",
         "After a year the same feature takes almost 9 times as long."
       ],
+      "live": {"vars":[{"name":"n","label":"Months left unfixed","min":0,"max":24,"value":3,"int":true}],"lines":["days for the change = 2 × 1.2^{n} = {2 * 1.2^n} days"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "month 0", "value": 2 }, { "label": "month 3", "value": 3.5 }, { "label": "month 6", "value": 6 }, { "label": "month 9", "value": 10.3 }, { "label": "month 12", "value": 17.8 }], "lit": ["month 12"], "kicker": "Days per feature as unpaid debt piles up" } },
       "math": { "lines": ["days after n months = 2 × 1.2ⁿ", "n = 3: 2 × 1.728 ≈ 3.5 days", "n = 6: 2 × 2.986 ≈ 6.0 days", "n = 9: 2 × 5.160 ≈ 10.3 days", "n = 12: 2 × 8.916 ≈ 17.8 days", "17.8 ÷ 2 ≈ 8.9 × slower"] }
     },

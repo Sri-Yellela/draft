@@ -3,6 +3,7 @@
   "lesson": "memory-and-pointers",
   "depth": "layered",
   "builds_on": ["silicon-to-software/c2", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["the street of numbered boxes","memory"],["a box's number","an address"],["the slip with the unit number","a pointer (a reference)"],["two slips, one unit","aliasing"],["renting a second unit","copying"],["the treasure hunt of slips","a linked structure"]],
   "steps": [
     {
       "title": "A street of numbered boxes",
@@ -32,6 +33,7 @@
         "You copy the slip and give it to a friend. Now there are two slips, but still only one storage unit.",
         "Your friend goes there and adds a box. When you visit, you find the new box too, because you share one unit, not two."
       ],
+      "ask": {"q":"Your friend uses their copy of the slip to add a box. What do you find in your unit?","choices":["No change","The new box"],"answer":1,"why":"Both slips point at the same unit, so a change through one is seen through the other."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4], "lit": [3], "pointers": { "a, b": 0 }, "kicker": "Two slips (a and b), one unit; b added 4" } }
     },
     {
@@ -42,6 +44,7 @@
         "If you want your friend to have their own toys, a copied slip is not enough. You rent a second unit and put copies of every box inside.",
         "Now your friend can add or remove boxes, and your unit stays exactly as it was. That takes more work and more space."
       ],
+      "ask": {"q":"Your friend wants toys they can change without touching yours. What do they need?","choices":["A copied slip","A copied unit"],"answer":1,"why":"Only copying the contents gives an independent list."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "your slip", "col": 0, "row": 0 }, { "id": "u1", "label": "unit 104: 1 2 3 4", "col": 3, "row": 0 }, { "id": "c", "label": "friend's slip", "col": 0, "row": 2 }, { "id": "u2", "label": "unit 220: 1 2 3 4", "col": 3, "row": 2 }], "edges": [["a", "u1"], ["c", "u2"], ["u1", "u2", "copy each box"]], "lit": ["u2"], "kicker": "A real copy: two units" } }
     },
     {
@@ -105,6 +108,7 @@
         "On a 64-bit machine a pointer is 8 bytes. Passing a million-number list by pointer moves 8 bytes; copying it moves 8 million.",
         "Pointers cost space too: a linked-list node holds its value and a next pointer, so it is at least twice the size of an array slot."
       ],
+      "live": {"vars":[{"name":"n","label":"Numbers in the list","min":1,"max":1000000000,"value":1000000,"log":true}],"lines":["the list = {n} × 8 bytes = {8 * n} bytes","a pointer = 8 bytes → {n}× less to move"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pointer", "value": 8 }, { "label": "array slot", "value": 8 }, { "label": "list node", "value": 16 }], "lit": ["pointer"], "kicker": "Bytes, for 8-byte numbers" } },
       "math": { "lines": ["list of 1,000,000 numbers × 8 bytes = 8,000,000 bytes ≈ 8 MB", "pointer = 64 bits ÷ 8 = 8 bytes", "8,000,000 ÷ 8 = 1,000,000 × less to move", "list node = 8 (value) + 8 (next) = 16 bytes", "1,000,000 nodes = 16,000,000 bytes ≈ 16 MB, double the array"] }
     },

@@ -1,0 +1,58 @@
+{
+  "object-oriented-design/a-parking-garage": {
+    "names": [["the car park's nouns", "classes"], ["a space its size or bigger", "a fit rule"], ["asking the floor helper", "encapsulation"], ["the piles of free tokens", "free-space sets"], ["the fee rule that keeps changing", "a pricing strategy"]],
+    "steps": {
+      "2": { "ask": { "q": "Does the gate keeper walk every floor looking for a gap?", "choices": ["Yes", "No, they ask each floor's helper"], "answer": 1, "why": "Each floor owns its spaces and answers for them: encapsulation." } },
+      "3": { "ask": { "q": "A car arrives. With piles of free tokens, how is a space found?", "choices": ["Search every space", "Take a token off the right pile"], "answer": 1, "why": "Keeping free spaces in a set makes finding one O(1) instead of a scan." } },
+      "8": { "live": { "vars": [{ "name": "m", "label": "Minutes parked", "min": 1, "max": 1440, "value": 145, "int": true }, { "name": "r", "label": "Rate ($ an hour)", "min": 1, "max": 20, "value": 4, "int": true }], "lines": ["every started hour counts: ⌈{m} ÷ 60⌉ = {ceil(m / 60)} hours", "fee = {ceil(m / 60)} × ${r} = ${ceil(m / 60) * r}"] } }
+    }
+  },
+  "object-oriented-design/a-cache-with-eviction": {
+    "names": [["the small desk", "a cache (its capacity)"], ["the far library", "the slow backing store"], ["the stalest book goes back", "LRU eviction"], ["the card box", "a hash map"], ["books holding hands", "a doubly linked list"]],
+    "steps": {
+      "1": { "ask": { "q": "The desk is full and you need a fifth book. Which should go back?", "choices": ["The one untouched for longest", "The newest"], "answer": 0, "why": "Least recently used is a good guess at what you will not need soon." } },
+      "4": { "ask": { "q": "Why both a card box and books holding hands?", "choices": ["To find any book and move it in one step", "For show"], "answer": 0, "why": "The map finds the node in O(1); the linked list moves it to the front in O(1)." } },
+      "10": { "live": { "vars": [{ "name": "h", "label": "Hit rate (%)", "min": 0, "max": 100, "value": 90 }, { "name": "m", "label": "Miss cost (ms)", "min": 1, "max": 100, "value": 10, "int": true }], "lines": ["average = {h / 100} × 100 ns + {1 - h / 100} × {m} ms", "= {(h / 100 * 100 + (1 - h / 100) * m * 1000000) / 1000000} ms"] } }
+    }
+  },
+  "object-oriented-design/an-elevator-bank": {
+    "names": [["keep going one way", "the SCAN (elevator) algorithm"], ["the nearest button", "nearest-first (starves far floors)"], ["the desk picking a lift", "the dispatcher"], ["each lift's own stops", "an encapsulated stop set"], ["the score for each lift", "a dispatch cost"]],
+    "steps": {
+      "2": { "ask": { "q": "The lift always goes to the nearest button. What can happen to someone on the top floor?", "choices": ["Nothing", "They wait forever"], "answer": 1, "why": "Nearest-first can starve far requests; sweeping one direction bounds the wait." } },
+      "3": { "ask": { "q": "Floor 6 presses up. B is at 7 heading down to 2; A is at 3 heading up. Which should go?", "choices": ["B, it is closer", "A, it will pass 6 on the way"], "answer": 1, "why": "Distance alone is misleading; direction and stops decide the real wait." } },
+      "9": { "live": { "vars": [{ "name": "f", "label": "Floors", "min": 2, "max": 200, "value": 12, "int": true }, { "name": "s", "label": "Seconds per floor", "min": 1, "max": 10, "value": 2, "int": true }], "lines": ["one sweep = {f} − 1 = {f - 1} floors", "worst wait ≈ 2 sweeps = {2 * (f - 1)} floors × {s} s = {2 * (f - 1) * s} s, plus stops"] } }
+    }
+  },
+  "system-design/from-one-box-to-many": {
+    "names": [["the fastest server in town", "vertical scaling"], ["more stalls", "horizontal scaling"], ["the greeter at the gate", "a load balancer"], ["any stall serves anyone", "stateless servers"], ["the shared card board", "a shared session store"], ["the one fridge", "the next bottleneck (the database)"]],
+    "steps": {
+      "2": { "ask": { "q": "A stall's server goes home sick. What does the greeter do?", "choices": ["Closes the gate", "Stops sending people to that stall"], "answer": 1, "why": "Load balancers health-check servers and route around failed ones." } },
+      "3": { "ask": { "q": "Stall 1 keeps your loyalty card in its drawer. What goes wrong?", "choices": ["Nothing", "At stall 2 your card is missing"], "answer": 1, "why": "State kept on one server breaks when the next request lands elsewhere." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Part that can be shared out (%)", "min": 0, "max": 100, "value": 90, "int": true }, { "name": "n", "label": "Servers", "min": 1, "max": 1000, "value": 10, "log": true }], "lines": ["speed-up = 1 ÷ ((1 − p) + p ÷ n)", "= {1 / ((1 - p / 100) + p / 100 / n)}×, never above {1 / max(0.0001, 1 - p / 100)}×"] } }
+    }
+  },
+  "system-design/numbers-worth-knowing": {
+    "names": [["counting before you build", "back-of-the-envelope estimates"], ["rounding on purpose", "orders of magnitude"], ["how far away the thing is", "latency"], ["the busy hour", "peak traffic"], ["how many inside at once", "Little's law"]],
+    "steps": {
+      "2": { "ask": { "q": "If a memory read took 1 second, about how long would a round trip to another continent take?", "choices": ["About a minute", "About eleven days"], "answer": 1, "why": "100 ms ÷ 100 ns = 1,000,000×, and a million seconds is about 11.6 days." } },
+      "4": { "ask": { "q": "Three people come in a minute and each stays five minutes. How many are inside at once?", "choices": ["8", "15"], "answer": 1, "why": "Little's law: L = λ × W = 3 × 5." } },
+      "8": { "live": { "vars": [{ "name": "u", "label": "Users", "min": 1000, "max": 1000000000, "value": 10000000, "log": true }, { "name": "p", "label": "Photos each a day", "min": 1, "max": 50, "value": 2, "int": true }, { "name": "s", "label": "MB a photo", "min": 1, "max": 20, "value": 2, "int": true }], "lines": ["a day: {u} × {p} × {s} MB = {u * p * s / 1000000} TB", "a year: {u * p * s * 365 / 1000000000} PB"] } }
+    }
+  },
+  "system-design/requirements-first": {
+    "names": [["the jobs it must do", "functional requirements"], ["how well it must do them", "non-functional requirements"], ["how many people", "scale"], ["what we will not do", "out of scope"], ["almost never shut", "availability"]],
+    "steps": {
+      "3": { "ask": { "q": "A party coat check and a stadium coat check do the same jobs. Is the design the same?", "choices": ["Yes", "No, the size changes everything"], "answer": 1, "why": "Scale picks the design: one rail versus rooms, many helpers and a system." } },
+      "4": { "ask": { "q": "Why say out loud what the coat check will not do?", "choices": ["So nobody expects it later", "No reason"], "answer": 0, "why": "Naming what is out of scope keeps the design focused and the trade-offs honest." } },
+      "8": { "live": { "vars": [{ "name": "a", "label": "Availability (%)", "min": 90, "max": 99.999, "value": 99.9 }], "lines": ["down = 100 % − {a} % = {100 - a} %", "a year: {(100 - a) / 100} × 8,760 h = {(100 - a) / 100 * 8760} hours = {(100 - a) / 100 * 525600} minutes"] } }
+    }
+  },
+  "system-design/the-shape-of-an-answer": {
+    "names": [["the menu", "the API"], ["the pantry list", "the data model"], ["the simple kitchen end to end", "the high-level design"], ["the hard dish", "the deep dive"], ["what you gave up", "trade-offs"]],
+    "steps": {
+      "1": { "ask": { "q": "What does the menu say about how the kitchen works?", "choices": ["Everything", "Nothing; only what you can ask for and get back"], "answer": 1, "why": "An API is a contract: inputs and outputs, not implementation." } },
+      "4": { "ask": { "q": "Where should most of the time go?", "choices": ["Evenly everywhere", "The one truly hard dish"], "answer": 1, "why": "The deep dive on the hardest part is where a design is really tested." } },
+      "9": { "live": { "vars": [{ "name": "k", "label": "Code length", "min": 1, "max": 12, "value": 7, "int": true }], "lines": ["codes = 62^{k} = {62^k}", "at 100 million new links a year: {62^k / 100000000} years of codes"] } }
+    }
+  }
+}

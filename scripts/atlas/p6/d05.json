@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/how-a-table-finds-anything": {
+    "names": [["the name you look up", "the key"], ["what you store with it", "the value"], ["the rule that picks a locker", "a hash function"], ["the row of lockers", "the hash table's slots"], ["opening every locker", "linear search, O(n)"], ["two steps, whatever the size", "O(1) on average"]],
+    "steps": {
+      "1": { "ask": { "q": "Nobody tells you which locker holds the owl. How do you find it?", "choices": ["Open one locker", "Open them one by one until you find it"], "answer": 1, "why": "Without a number, you search linearly: on average about half the lockers." } },
+      "3": { "ask": { "q": "Why must the rule give owl the same locker every time?", "choices": ["Or you could never find it again", "To save paint"], "answer": 0, "why": "A hash function must be deterministic, or lookups would go to the wrong slot." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Lockers (n)", "min": 2, "max": 100000000, "value": 1000, "log": true }], "lines": ["linear search, average = ({n} + 1) ÷ 2 = {(n + 1) / 2} lockers", "hash: work out the number, open one locker = 2 steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/putting-a-key-away": {
+    "names": [["adding up the letters", "a hash function"], ["the total", "the hash code"], ["taking away eights", "mod the table size"], ["two words, one locker", "a collision"], ["sharing the locker in a line", "chaining"], ["how full the table is", "the load factor"]],
+    "steps": {
+      "2": { "ask": { "q": "cat adds up to 24 and there are 8 lockers. Which locker?", "choices": ["0", "3", "24"], "answer": 0, "why": "24 is exactly three eights, so 24 mod 8 = 0." } },
+      "3": { "ask": { "q": "owl adds to 50, which leaves 2, but dog is already in locker 2. What is that?", "choices": ["A collision", "An error"], "answer": 0, "why": "Two keys hashing to one slot is a collision; the table must handle it." } },
+      "9": { "live": { "vars": [{ "name": "k", "label": "Keys", "min": 1, "max": 1000000, "value": 3, "log": true }, { "name": "m", "label": "Slots", "min": 1, "max": 1000000, "value": 8, "log": true }], "lines": ["load factor α = {k} ÷ {m} = {k / m}", "grow when α passes 0.75: {m} × 0.75 = {m * 0.75} keys"] } }
+    }
+  },
+  "data-structures-and-algorithms/two-sums-in-one-pass": {
+    "names": [["the partner you need", "the complement (target − x)"], ["the notebook as you go", "a seen table"], ["ask first, then write", "check before you store"], ["trying every pair", "brute force, O(n²)"], ["one walk", "one pass, O(n)"]],
+    "steps": {
+      "2": { "ask": { "q": "You hold a 4 and want a total of 9. What partner do you need?", "choices": ["Any card", "Exactly a 5"], "answer": 1, "why": "The complement is fixed: 9 − 4 = 5, so there is nothing to guess." } },
+      "4": { "ask": { "q": "The last card is 2 and needs a 7, which the notebook has at place 2. What is the answer?", "choices": ["Places 2 and 3", "Places 0 and 3"], "answer": 0, "why": "The 7 was written down at place 2 and the 2 is at place 3." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Cards (n)", "min": 2, "max": 10000000, "value": 100, "log": true }], "lines": ["every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} tries", "one pass: {n} lookups"] } }
+    }
+  },
+  "data-structures-and-algorithms/counting-with-a-table": {
+    "names": [["the scoreboard", "a frequency table"], ["a new letter's new row", "inserting a key with count 1"], ["one more mark", "incrementing a count"], ["comparing two scoreboards", "an anagram check"]],
+    "steps": {
+      "1": { "ask": { "q": "The first letter is b and there is no row for it yet. What happens?", "choices": ["Skip it", "Start a row for b with one mark"], "answer": 1, "why": "A key not seen yet goes in with a count of 1." } },
+      "3": { "ask": { "q": "The scoreboard says b 1, a 3, n 2. What do the counts add up to?", "choices": ["3", "6"], "answer": 1, "why": "The counts always add up to the number of letters: banana has 6." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Letters in the text", "min": 1, "max": 100000000, "value": 1000000, "log": true }, { "name": "k", "label": "Different letters", "min": 1, "max": 100, "value": 26, "int": true }], "lines": ["rescanning once per letter: {k} × {n} = {k * n} reads", "one pass: {n} reads"] } }
+    }
+  },
+  "data-structures-and-algorithms/sets-keys-with-no-values": {
+    "names": [["the guest list at the door", "a set"], ["a name with nothing beside it", "a key with no value"], ["ask first, then drop it in", "membership test, then add"], ["sharing a box is not a match", "compare the real key"], ["the second 1", "a duplicate found"]],
+    "steps": {
+      "2": { "ask": { "q": "You check for repeats in 5, 1, 9, 1. What do you do with each number first?", "choices": ["Drop it in its box", "Look in its box first"], "answer": 1, "why": "Ask the set, then add: a hit on the ask means a repeat." } },
+      "3": { "ask": { "q": "9's box already holds 1. Is 9 a repeat?", "choices": ["Yes", "No, the box holds 1, not 9"], "answer": 1, "why": "A shared slot is a collision, not a match; compare what is really there." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Numbers (n)", "min": 2, "max": 10000000, "value": 1000, "log": true }], "lines": ["every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} comparisons", "set: {n} lookups (and at most {n} adds)"] } }
+    }
+  },
+  "data-structures-and-algorithms/roots-children-and-leaves": {
+    "names": [["the top person", "the root"], ["the people looked after", "children"], ["the person above you", "the parent"], ["the ends of the branches", "leaves"], ["a small chart inside the big one", "a subtree"], ["how far down", "depth"]],
+    "steps": {
+      "1": { "ask": { "q": "How many people above them does everyone except the top one have?", "choices": ["Exactly one", "Any number"], "answer": 0, "why": "In a tree every node except the root has exactly one parent." } },
+      "2": { "ask": { "q": "Lead, Dev and Acct look after nobody. What are they?", "choices": ["Roots", "Leaves"], "answer": 1, "why": "A node with no children is a leaf." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Nodes (n)", "min": 1, "max": 1000000, "value": 6, "log": true }, { "name": "d", "label": "Depth (d)", "min": 0, "max": 40, "value": 3, "int": true }], "lines": ["edges = n − 1 = {n - 1}", "level {d} holds at most 2^{d} = {2^d} nodes"] } }
+    }
+  },
+  "data-structures-and-algorithms/depth-first-walks": {
+    "names": [["exploring one tunnel at a time", "depth-first search"], ["the dead end", "a leaf"], ["the pile of the way back", "the call stack"], ["write it when you arrive", "preorder"], ["write it between the branches", "inorder"], ["write it as you leave", "postorder"]],
+    "steps": {
+      "1": { "ask": { "q": "From 1 you go left to 2, then left to 4, a dead end. What is that walk?", "choices": ["Down as far as you can", "One level at a time"], "answer": 0, "why": "Depth-first goes all the way down one branch before trying the next." } },
+      "3": { "ask": { "q": "How do you remember the way back out of the cave?", "choices": ["A pile: add places going in, take the top coming out", "You do not need to"], "answer": 0, "why": "DFS uses a stack, the call stack when written recursively." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Nodes (n)", "min": 1, "max": 1000000, "value": 5, "log": true }], "lines": ["child pointers = 2 × {n} = {2 * n}, edges = {n - 1}", "empty pointers = {2 * n} − {n - 1} = {n + 1}", "recursive calls = {n} + {n + 1} = {2 * n + 1}"] } }
+    }
+  }
+}

@@ -3,6 +3,7 @@
   "lesson": "quick-sort",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/merge-sort", "data-structures-and-algorithms/moving-things-in-place", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "names": [["the chosen child","the pivot"],["shorter left, taller right","partition"],["doing it again on each side","recursion"],["the bad pick","the worst case, O(n²)"],["a random pick","a randomised pivot"]],
   "steps": [
     {
       "title": "Line up by height around one child",
@@ -22,6 +23,7 @@
         "Every other child compares themselves with 5. Anyone shorter goes to the left side. Anyone taller stays on the right side.",
         "Then 5 steps into the gap between the two groups. Now 5 is standing exactly where it belongs in the final line."
       ],
+      "ask": {"q":"The chosen child is 5. Where does a child of height 3 go?","choices":["Left","Right"],"answer":0,"why":"Partition puts everything smaller than the pivot on its left."},
       "scene": { "primitive": "array", "state": { "items": [2, 4, 3, 5, 9, 8, 7], "lit": [3], "pointers": { "pick": 3 }, "kicker": "Shorter · 5 · taller" } }
     },
     {
@@ -42,6 +44,7 @@
         "What if the chosen child is always the shortest one? Then nobody goes left, and the right group is only one child smaller.",
         "Each round does almost the whole line again. Picking a child at random makes that bad luck very unlikely."
       ],
+      "ask": {"q":"The chosen child is always the shortest. What happens?","choices":["It is fastest","Each round does almost the whole line again"],"answer":1,"why":"A pivot that splits nothing off makes quick sort O(n²)."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 5, 6, 7], "lit": [0], "pointers": { "pick": 0 }, "kicker": "Smallest picked: one side is empty" } }
     },
     {
@@ -96,6 +99,7 @@
         "With the smallest item as pivot every time, the ranges shrink by one: n − 1, then n − 2, and so on, for n(n − 1) ÷ 2 comparisons.",
         "With random pivots the expected count is 2(n + 1)Hₙ − 4n, where Hₙ = 1 + 1/2 + … + 1/n ≈ ln n + 0.577. That grows like 2n ln n ≈ 1.39 n log₂ n."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":2,"max":1000000000,"value":1000000,"log":true}],"lines":["average ≈ 1.39 × {n} × log₂ {n} = {1.39 * n * log2(n)} comparisons","worst ≈ {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}"]},
       "scene": { "primitive": "grid", "state": { "rows": [["n", "worst", "average"], ["7", "21", "≈ 13.5"], ["1e6", "≈5e11", "≈2.5e7"]], "lit": [[2, 1], [2, 2]], "kicker": "A bad pivot costs n² ÷ 2" } },
       "math": { "lines": ["worst, sorted input [1..7], last item as pivot: 6 + 5 + 4 + 3 + 2 + 1 = 21", "= 7 × 6 ÷ 2 = 21", "n = 1,000,000 worst: 1,000,000 × 999,999 ÷ 2 ≈ 5 × 10¹¹", "average: 2(n + 1)Hₙ − 4n, with Hₙ ≈ ln n + 0.577", "n = 7: H₇ ≈ 2.593, so 2 × 8 × 2.593 − 28 ≈ 13.5 (our run took 11)", "n = 1,000,000: Hₙ ≈ 13.816 + 0.577 = 14.393", "2 × 1,000,001 × 14.393 − 4,000,000 ≈ 24,800,000", "5 × 10¹¹ ÷ 2.48 × 10⁷ ≈ 20,000 times worse"] },
       "callout": { "kicker": "THE CATCH", "text": "Taking the last item as pivot turns already-sorted input into the worst case. Real libraries pick random or median-of-three pivots, and some switch to heap sort if recursion gets too deep." }

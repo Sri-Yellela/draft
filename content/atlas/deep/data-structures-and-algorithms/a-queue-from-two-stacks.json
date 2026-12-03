@@ -3,6 +3,7 @@
   "lesson": "a-queue-from-two-stacks",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/first-in-first-out"],
+  "names": [["the in-tray","the inbox stack"],["the out-tray","the outbox stack"],["moving a pile flips it","pouring reverses the order"],["only pour into an empty tray","refill the outbox only when empty"],["one slow call, cheap on average","amortised O(1)"]],
   "steps": [
     {
       "title": "Only piles to work with",
@@ -22,6 +23,7 @@
         "Take cards off one pile, one at a time, and put each onto a second pile. Watch what happens to the order.",
         "The top card goes down first, so it ends up at the bottom. The card that was at the very bottom ends up on top."
       ],
+      "ask": {"q":"You move cards one at a time from one pile to another. What happens to the order?","choices":["It stays the same","It flips"],"answer":1,"why":"The top card goes down first and ends at the bottom, so the order reverses."},
       "scene": { "primitive": "stack", "state": { "items": ["3", "2", "1"], "lit": [2], "kicker": "Second pile: the oldest card, 1, is now on top" } }
     },
     {
@@ -42,6 +44,7 @@
         "Say letters 2 and 3 still wait in the out-tray, and letter 4 arrives. If you poured 4 across now, it would land on top.",
         "Then 4 would be handed out before 2 and 3, which is not fair. So letter 4 waits in the in-tray until the out-tray is empty."
       ],
+      "ask": {"q":"Letters 2 and 3 wait in the out-tray and letter 4 arrives. Do you pour it across now?","choices":["Yes","No, only when the out-tray is empty"],"answer":1,"why":"Pouring onto a non-empty outbox would put 4 ahead of 2 and 3, breaking first-in, first-out."},
       "scene": { "primitive": "stack", "state": { "items": ["3", "2"], "lit": [1], "kicker": "Out-tray still holds 2 and 3: letter 4 must wait" } }
     },
     {
@@ -96,6 +99,7 @@
         "Enqueue 1,000 items and then dequeue them all. The first dequeue does the whole pour; the other 999 are a single pop each.",
         "The slow call is real, but spread over all 2,000 operations it costs 2 stack operations each on average."
       ],
+      "live": {"vars":[{"name":"n","label":"Items","min":1,"max":10000000,"value":1000,"log":true}],"lines":["each item: push in, pop in, push out, pop out = 4 moves","{n} items: {4 * n} moves → {4 * n} ÷ {n} = 4 per item on average","the one slow dequeue moves {2 * n + 1}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "first dequeue", "value": 2001 }, { "label": "each later dequeue", "value": 1 }, { "label": "average op", "value": 2 }], "lit": ["average op"], "kicker": "1,000 items in, 1,000 out" } },
       "math": { "lines": ["1,000 enqueues = 1,000 pushes", "first dequeue = 1,000 pops + 1,000 pushes + 1 pop = 2,001", "other dequeues = 999 × 1 = 999", "total = 1,000 + 2,001 + 999 = 4,000 = 4 × 1,000", "operations = 1,000 + 1,000 = 2,000", "average = 4,000 ÷ 2,000 = 2 stack operations each → O(1)"] }
     },

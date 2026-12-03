@@ -3,6 +3,7 @@
   "lesson": "car1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sc1", "silicon-to-software/fl2"],
+  "names": [["the small brains","ECUs"],["the shared party line","the CAN bus"],["the number on each message","the CAN ID"],["the smaller number keeps talking","arbitration"],["new instructions by phone signal","an over-the-air update"],["the seal only the maker can make","a code signature"]],
   "steps": [
     {
       "title": "A car full of small brains",
@@ -24,6 +25,7 @@
         "All the boxes clip onto one pair of wires, like a group chat. Every message goes to everyone, and nobody's name is on it.",
         "Instead, each message carries a number saying what it is about, like wheel speed. Boxes that care read it, and the rest ignore it."
       ],
+      "ask": {"q":"Every message goes to everyone. How does a box know which ones it wants?","choices":["By the name on it","By the number saying what it is about"],"answer":1,"why":"A CAN frame carries an ID for its content, and each ECU listens for the IDs it needs."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "whl", "label": "wheel box sends", "col": 0, "row": 0 }, { "id": "bus", "label": "shared wires", "col": 2, "row": 1 }, { "id": "brk", "label": "brakes: reads it", "col": 4, "row": 0 }, { "id": "dash", "label": "dashboard: reads it", "col": 4, "row": 1 }, { "id": "win", "label": "windows: ignore", "col": 4, "row": 2 }], "edges": [["whl", "bus", "#wheel speed"], ["bus", "brk"], ["bus", "dash"], ["bus", "win"]], "lit": ["bus", "brk", "dash"], "kicker": "Everyone hears, only some care" } }
     },
     {
@@ -34,6 +36,7 @@
         "If two boxes start talking together, they compare their numbers one digit at a time. The smaller number keeps talking, and the other waits.",
         "So the most urgent messages, like brakes, are given the smallest numbers. They always get through first."
       ],
+      "ask": {"q":"Two boxes start talking together. Which one keeps talking?","choices":["The one with the smaller number","The louder one"],"answer":0,"why":"In arbitration the lower ID wins bit by bit, so urgent messages get small IDs."},
       "scene": { "primitive": "grid", "state": { "rows": [["box", "b1", "b2", "b3", "b4"], ["brake", "0", "0", "0", "0"], ["radio", "0", "0", "1", "–"]], "lit": [[2, 3]], "kicker": "The radio sends a 1 where brakes send 0, so it stops" } }
     },
     {
@@ -98,6 +101,7 @@
         "A classic CAN frame with an 11-bit ID and 8 data bytes is 108 bits, plus a 3-bit gap before the next frame.",
         "At 500 kilobits per second each bit lasts 2 microseconds, so the bus carries about 4,500 full frames a second (a little fewer once stuffing bits are added). Arbitration compares IDs from the left."
       ],
+      "live": {"vars":[{"name":"r","label":"Bus speed (kbit/s)","min":125,"max":1000,"value":500,"int":true},{"name":"n","label":"Frames a second","min":100,"max":10000,"value":1000,"log":true}],"lines":["one frame ≈ 111 bits = {111000 / r} µs","{n} frames a second fill {100 * n * 111 / (r * 1000)} % of the bus"]},
       "scene": { "primitive": "grid", "state": { "rows": [["ID", "b1", "b2", "b3", "b4", "b5", "b6", "b7", "b8", "b9", "b10", "b11"], ["0x0C4", "0", "0", "0", "1", "1", "0", "0", "0", "1", "0", "0"], ["0x1A0", "0", "0", "1", "1", "0", "1", "0", "0", "0", "0", "0"]], "lit": [[1, 3], [2, 3]], "kicker": "Bit 3: 0 beats 1, so 0x0C4 wins" } },
       "math": { "lines": ["frame = 1 + 11 + 1 + 1 + 1 + 4 + 64 + 15 + 1 + 2 + 7 = 108 bits", "with the 3-bit gap: 108 + 3 = 111 bits", "bit time at 500 kbit/s = 1 ÷ 500,000 s = 2 µs", "one frame = 111 × 2 µs = 222 µs", "1,000,000 µs ÷ 222 µs ≈ 4,505 frames per second", "0x0C4 = 000 1100 0100 · 0x1A0 = 001 1010 0000 → first difference at bit 3"] }
     },
@@ -109,6 +113,7 @@
         "Lidar and radar both time an echo. The signal goes out and back at the speed of light, so distance is half the round trip.",
         "Automatic braking then asks how long until impact: the gap divided by the closing speed."
       ],
+      "live": {"vars":[{"name":"d","label":"Distance (m)","min":1,"max":300,"value":150,"int":true},{"name":"v","label":"Speed (km/h)","min":10,"max":200,"value":100,"int":true}],"lines":["echo time = 2 × {d} ÷ 300,000,000 s = {2 * d / 300} µs","{v} km/h = {v / 3.6} m/s → time to reach it ≈ {d / (v / 3.6)} s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "gap (m)", "value": 50 }, { "label": "closing speed (m/s)", "value": 27.8 }, { "label": "seconds left", "value": 1.8 }], "lit": ["seconds left"], "kicker": "50 m at 100 km/h closing: 1.8 s" } },
       "math": { "lines": ["distance = c × t ÷ 2, with c = 300,000,000 m/s", "object at 150 m: t = 2 × 150 ÷ 300,000,000 = 0.000001 s = 1 µs", "100 km/h = 100,000 m ÷ 3,600 s ≈ 27.8 m/s", "time to collision = 50 m ÷ 27.8 m/s ≈ 1.8 s"] }
     },

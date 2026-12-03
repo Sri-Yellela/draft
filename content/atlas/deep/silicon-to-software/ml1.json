@@ -3,6 +3,7 @@
   "lesson": "ml1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/h2", "silicon-to-software/h1"],
+  "names": [["learning from examples","machine learning"],["fruit with name tags","supervised learning"],["no tags at all","unsupervised learning"],["the ruler through the dots","linear regression"],["twenty questions","a decision tree"],["the practice test by heart","overfitting"]],
   "steps": [
     {
       "title": "Learning from examples, not rules",
@@ -23,6 +24,7 @@
         "Sometimes every example comes with its answer, like fruit with a name tag. Then the program learns to guess the tag for new fruit.",
         "Sometimes there are no tags at all. Picture a jar of mixed buttons. You can still sort them into piles that look alike, without anyone naming the piles."
       ],
+      "ask": {"q":"Each fruit comes with a name tag, and the program learns to guess the tag. Which kind is that?","choices":["With answers (supervised)","Without answers (unsupervised)"],"answer":0,"why":"Labelled examples make it supervised learning."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lab", "label": "fruit + name tags", "col": 0, "row": 0 }, { "id": "g1", "label": "guess the tag", "col": 4, "row": 0 }, { "id": "raw", "label": "buttons, no tags", "col": 0, "row": 2 }, { "id": "g2", "label": "piles that match", "col": 4, "row": 2 }], "edges": [["lab", "g1", "learn"], ["raw", "g2", "sort"]], "lit": ["lab", "raw"], "kicker": "Two kinds of learning" } }
     },
     {
@@ -53,6 +55,7 @@
         "Imagine a pupil who memorises every answer on the practice test. They score full marks on it, but they never understood the subject.",
         "On a new test they do badly. So a fair teacher keeps some questions hidden and uses them only at the very end."
       ],
+      "ask": {"q":"A pupil memorised the practice test. How do they do on a new one?","choices":["Full marks","Badly"],"answer":1,"why":"Overfitting learns the noise in the training data, so it fails on new data: hence a held-out test set."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "practice test", "value": 100 }, { "label": "new test", "value": 55 }], "lit": ["new test"], "kicker": "Memorising is not understanding (marks %)" } }
     },
     {
@@ -130,6 +133,7 @@
         "With 10,000 labelled examples, a 70 / 15 / 15 split gives 7,000 to train on, 1,500 to choose settings with, and 1,500 for the final test.",
         "The warning sign is the gap. A deep tree scoring 99 % on training but 75 % on validation has a 24-point gap; a shallower tree at 88 % and 86 % generalises far better."
       ],
+      "live": {"vars":[{"name":"N","label":"Examples","min":100,"max":1000000,"value":10000,"log":true},{"name":"t","label":"Training share (%)","min":50,"max":90,"value":70,"int":true}],"lines":["train = {t / 100} × {N} = {t / 100 * N}","validation = test = {(1 - t / 100) / 2} × {N} = {(1 - t / 100) / 2 * N} each"]},
       "scene": { "primitive": "array", "state": { "items": ["train 7,000", "validation 1,500", "test 1,500"], "lit": [1], "kicker": "One dataset, three jobs" } },
       "math": { "lines": ["train = 0.70 × 10,000 = 7,000", "validation = 0.15 × 10,000 = 1,500", "test = 0.15 × 10,000 = 1,500   (7,000 + 1,500 + 1,500 = 10,000)", "deep tree gap = 99 % − 75 % = 24 points", "shallow tree gap = 88 % − 86 % = 2 points", "choose by validation: 86 % > 75 % → the shallow tree"] }
     },

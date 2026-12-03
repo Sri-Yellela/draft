@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/counting-the-ways": {
+    "names": [["the map of city blocks", "a grid DP"], ["the edges have one way", "the base row and column"], ["from above or from the left", "ways(r−1, c) + ways(r, c−1)"], ["the closed block", "an obstacle (0)"], ["the slanted diagonals", "Pascal's triangle"], ["choosing which moves go east", "C(moves, east)"]],
+    "steps": {
+      "2": { "ask": { "q": "A block's left neighbour says 1 and the one above says 2. How many routes reach it?", "choices": ["2", "3"], "answer": 1, "why": "Every route arrives from above or from the left, so add them: 1 + 2 = 3." } },
+      "3": { "ask": { "q": "The middle block is closed for roadworks. What number does it get?", "choices": ["0", "1"], "answer": 0, "why": "No route can pass through it, so it contributes nothing to its neighbours." } },
+      "9": { "live": { "vars": [{ "name": "r", "label": "Moves south", "min": 1, "max": 30, "value": 2, "int": true }, { "name": "e", "label": "Moves east", "min": 1, "max": 30, "value": 2, "int": true }], "lines": ["routes = C(r + e, r): choose which of the {r + e} moves go south", "table cells to fill = ({r} + 1) × ({e} + 1) = {(r + 1) * (e + 1)}"] } }
+    }
+  },
+  "data-structures-and-algorithms/take-it-or-leave-it": {
+    "names": [["whole things only", "0/1 choices"], ["the row of smaller backpacks", "best[w] for each capacity"], ["take it or leave it", "max(leave, value + best[w − weight])"], ["walking the row downwards", "reverse iteration"], ["two stoves by mistake", "the upward-walk bug"]],
+    "steps": {
+      "1": { "ask": { "q": "Three things, each in or out. How many bundles?", "choices": ["6", "8"], "answer": 1, "why": "Each item doubles the choices: 2 × 2 × 2 = 8." } },
+      "4": { "ask": { "q": "Taking the camera gives 5, leaving it keeps 7. What do you do?", "choices": ["Take it", "Leave it"], "answer": 1, "why": "Each square keeps the better of take and leave: max(7, 5) = 7." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 1, "max": 60, "value": 30, "int": true }, { "name": "W", "label": "Capacity (W)", "min": 1, "max": 100000, "value": 1000, "log": true }], "lines": ["every bundle: 2^{n} = {2^n}", "table: {n} × ({W} + 1) = {n * (W + 1)} squares"] } }
+    }
+  },
+  "data-structures-and-algorithms/making-change": {
+    "names": [["the till that never runs out", "unlimited coins (unbounded knapsack)"], ["the last coin", "the recurrence"], ["tiny amounts first", "bottom-up DP"], ["coins can repeat", "reading the same row"], ["no coins fit", "impossible (−1)"]],
+    "steps": {
+      "1": { "ask": { "q": "Coins are 1, 2 and 5. If the last coin paid toward 11 is a 5, what was paid before it?", "choices": ["6", "10"], "answer": 0, "why": "11 − 5 = 6, so fewest(11) can build on fewest(6)." } },
+      "4": { "ask": { "q": "Can 11 be paid with the same coin twice?", "choices": ["Yes: 5 + 5 + 1", "No"], "answer": 0, "why": "Coin change is unbounded: each coin may be used any number of times." } },
+      "9": { "live": { "vars": [{ "name": "a", "label": "Amount", "min": 1, "max": 1000000, "value": 11, "log": true }, { "name": "c", "label": "Coin types", "min": 1, "max": 20, "value": 3, "int": true }], "lines": ["at most {a} × {c} = {a * c} checks"] } }
+    }
+  },
+  "data-structures-and-algorithms/growing-a-subsequence": {
+    "names": [["cards that climb like stairs", "an increasing subsequence"], ["picked in order, skips allowed", "a subsequence"], ["the piles' top cards", "the tails list"], ["finding a pile by halving", "binary search"], ["low tops leave room", "keeping each tail minimal"]],
+    "steps": {
+      "1": { "ask": { "q": "Each of eight cards is picked or skipped. About how many picks?", "choices": ["16", "256"], "answer": 1, "why": "2⁸ = 256, doubling with every card." } },
+      "3": { "ask": { "q": "Two staircases of the same height end at 3 and at 5. Which is better to keep?", "choices": ["The one ending at 3", "The one ending at 5"], "answer": 0, "why": "A lower last card leaves more room for later cards to climb." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Cards (n)", "min": 2, "max": 100000000, "value": 1000000, "log": true }], "lines": ["slow table: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} pairs", "tails with halving: {n} × log₂ {n} = {n * log2(n)} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/two-strings-one-table": {
+    "names": [["what both copies kept", "a common subsequence"], ["the longest shared", "LCS"], ["tiny pieces first", "prefixes"], ["the last letters match", "the diagonal + 1"], ["they do not match", "max(up, left)"], ["the corner box", "the answer"]],
+    "steps": {
+      "2": { "ask": { "q": "The last letters of both pieces match. What goes in the box?", "choices": ["The diagonal box + 1", "The box above"], "answer": 0, "why": "Both kept that letter, so it extends the answer for the two shorter prefixes." } },
+      "3": { "ask": { "q": "The last letters differ. What goes in the box?", "choices": ["0", "The bigger of the box above and the box to the left"], "answer": 1, "why": "At least one of the two letters is not shared, so drop one and take the better answer." } },
+      "8": { "live": { "vars": [{ "name": "m", "label": "Length of the first", "min": 1, "max": 100000, "value": 1000, "log": true }, { "name": "n", "label": "Length of the second", "min": 1, "max": 100000, "value": 1000, "log": true }], "lines": ["cells = {m} × {n} = {m * n}", "brute force: 2^{m} subsequences of the first"] } }
+    }
+  },
+  "data-structures-and-algorithms/editing-one-word-into-another": {
+    "names": [["taking a tile away", "a deletion"], ["putting a tile in", "an insertion"], ["swapping a tile", "a substitution"], ["a tile that already matches", "a free match"], ["the corner box", "the edit distance"]],
+    "steps": {
+      "1": { "ask": { "q": "A tile already matches the letter it needs to be. What does it cost?", "choices": ["1 point", "Nothing"], "answer": 1, "why": "A match takes the diagonal at no cost; only edits cost a point." } },
+      "3": { "ask": { "q": "Coming into a box from the box above means you…", "choices": ["Took a tile away", "Put a tile in"], "answer": 0, "why": "Moving down uses one more letter of the source with none of the target: a deletion." } },
+      "8": { "live": { "vars": [{ "name": "m", "label": "Source length", "min": 1, "max": 10000, "value": 5, "log": true }, { "name": "n", "label": "Target length", "min": 1, "max": 10000, "value": 3, "log": true }], "lines": ["cells = {m} × {n} = {m * n}", "looks = 3 × {m * n} = {3 * m * n}", "the distance is at most max({m}, {n}) = {max(m, n)}"] } }
+    }
+  },
+  "data-structures-and-algorithms/reading-a-dp-table-backwards": {
+    "names": [["the best total on each square", "the DP table"], ["where did I come from?", "traceback"], ["toll subtracted from the total", "the predecessor test"], ["flipping the steps", "reversing the path"], ["keeping only two rows", "space saving (loses the path)"]],
+    "steps": {
+      "2": { "ask": { "q": "The exit holds 7 and its toll is 1. What did the square you came from hold?", "choices": ["6", "8"], "answer": 0, "why": "7 − 1 = 6, so step back to the neighbour that holds 6." } },
+      "3": { "ask": { "q": "On the top row, where can you have come from?", "choices": ["Above", "Only the left"], "answer": 1, "why": "There is no row above, so the only predecessor is to the left." } },
+      "8": { "live": { "vars": [{ "name": "R", "label": "Rows", "min": 2, "max": 10000, "value": 1000, "log": true }, { "name": "C", "label": "Columns", "min": 2, "max": 10000, "value": 1000, "log": true }], "lines": ["fill {R} × {C} = {R * C} cells", "walk back ({R} − 1) + ({C} − 1) = {R + C - 2} steps", "the number alone keeps 2 rows = {2 * C} numbers"] } }
+    }
+  }
+}

@@ -3,6 +3,7 @@
   "lesson": "pagination",
   "depth": "layered",
   "builds_on": ["system-design/databases-and-indexes", "system-design/fan-out"],
+  "names": [["counting from the front","offset pagination"],["new jokes push everything along","drift (repeats and skips)"],["the bookmark","a cursor"],["the number printed on each joke","a stable sort key"],["opening straight to it","a keyset seek (an index)"]],
   "steps": [
     {
       "title": "A book too long for one night",
@@ -22,6 +23,7 @@
         "One way: each night, count jokes from the very first one. On night 201 you count past 4,000 jokes before you read a single new one.",
         "The further you get, the longer the counting takes. All that counting is wasted work."
       ],
+      "ask": {"q":"On night 201, counting from the front, how many jokes do you pass first?","choices":["20","4,000"],"answer":1,"why":"OFFSET skips rows one by one, so deep pages get slower and slower."},
       "scene": { "primitive": "array", "state": { "items": ["joke 1", "joke 2", "joke 3", "…", "joke 4000", "joke 4001"], "lit": [5], "pointers": { "count from": 0 }, "kicker": "Skip 4,000 to reach joke 4,001" } }
     },
     {
@@ -32,6 +34,7 @@
         "Now someone glues 3 new jokes onto the front of the book. Every old joke moves 3 places further back.",
         "Counting 20 from the front now lands you 3 jokes too early. You read the last 3 jokes from last night all over again."
       ],
+      "ask": {"q":"3 new jokes are glued at the front. Counting 20 from the front now lands you…","choices":["In the right place","3 jokes too early, so you see repeats"],"answer":1,"why":"Offsets shift when rows are added; a cursor on a stable key does not."},
       "scene": { "primitive": "array", "state": { "items": ["new", "new", "new", "joke 1", "…", "joke 18", "joke 19", "joke 20"], "lit": [5, 6, 7], "kicker": "Three jokes you already read, again" } }
     },
     {
@@ -85,6 +88,7 @@
         "Page k with 20 per page skips 20 × (k − 1) rows, then reads 20, so it touches 20 × k rows. Scroll from page 1 to page n and the total grows like n².",
         "The cursor touches only the 20 rows it returns on every page."
       ],
+      "live": {"vars":[{"name":"k","label":"Page number","min":1,"max":100000,"value":201,"log":true},{"name":"s","label":"Page size","min":1,"max":1000,"value":20,"log":true}],"lines":["offset: skip {s} × ({k} − 1) = {s * (k - 1)} rows, then read {s}","cursor: about log₂ of the table to find the bookmark, then read {s}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "offset: 201 pages", "value": 406020 }, { "label": "cursor: 201 pages", "value": 4020 }], "lit": ["offset: 201 pages"], "kicker": "Rows touched scrolling to page 201" } },
       "math": { "lines": ["page k touches 20 × k rows (skip 20 × (k − 1), read 20)", "page 201: skip 20 × 200 = 4,000, read 20 → 4,020 rows", "pages 1 to n: 20 × (1 + 2 + … + n) = 20 × n(n + 1) ÷ 2", "n = 201: 20 × 201 × 202 ÷ 2 = 20 × 20,301 = 406,020 rows", "cursor: 201 pages × 20 rows = 4,020 rows", "406,020 ÷ 4,020 = 101 times more work for offset"] }
     },

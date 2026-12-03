@@ -3,6 +3,7 @@
   "lesson": "two-pointers-at-two-speeds",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["the reader finger","the read pointer (fast)"],["the writer finger","the write pointer (slow)"],["copy only what is new","overwriting in place"],["the front of the row","the de-duplicated prefix"],["the tortoise and the hare","fast and slow pointers"]],
   "steps": [
     {
       "title": "A row of sticker cards with repeats",
@@ -35,6 +36,7 @@
         "If they differ, the card is new. Copy it onto the writer's spot, then the writer takes one step forward.",
         "Here the reader meets 2, which differs from the kept 1. So 2 is copied into spot 1, and the writer moves to spot 2."
       ],
+      "ask": {"q":"The reader's card matches the last card the writer kept. What happens?","choices":["Copy it","The reader walks on alone"],"answer":1,"why":"A match is a repeat, so only the read pointer moves on."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 2, 3, 3, 3, 4], "lit": [0, 1], "pointers": { "write": 2, "read": 2 }, "kicker": "A new card: copy it, writer steps on" } }
     },
     {
@@ -46,6 +48,7 @@
         "The cards to the right of the writer are leftovers. We simply ignore them, because the writer tells us where the answer stops.",
         "One walk along the row did it all. The reader moved fast, the writer moved slowly, and nothing extra was needed."
       ],
+      "ask": {"q":"Where is the answer when the reader reaches the end?","choices":["Left of the writer","Right of the writer"],"answer":0,"why":"The slots before the writer hold each value once; the rest are leftovers."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 3, 3, 4], "lit": [0, 1, 2, 3], "pointers": { "write": 4 }, "kicker": "Left of the writer: each sticker once" } }
     },
     {
@@ -102,6 +105,7 @@
         "Deleting a slot from an array shifts every later value one place left. If almost everything repeats, each delete moves nearly the whole rest of the list.",
         "For a million values that is about n² ÷ 2 moves, against under a million for the two-pointer pass."
       ],
+      "live": {"vars":[{"name":"n","label":"Values (n)","min":10,"max":100000000,"value":1000000,"log":true}],"lines":["delete and shift ≈ {n}² ÷ 2 = {n^2 / 2} moves","two pointers: {n - 1} comparisons"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "delete + shift", "value": 500000000000 }, { "label": "two pointers", "value": 999999 }], "lit": ["two pointers"], "kicker": "n = 1,000,000, nearly all repeats" } },
       "math": { "lines": ["delete-and-shift, worst case ≈ n² ÷ 2 moves", "n = 1,000,000: (1,000,000)² ÷ 2 = 1,000,000,000,000 ÷ 2 = 500,000,000,000", "two pointers: n − 1 = 999,999 comparisons", "500,000,000,000 ÷ 999,999 ≈ 500,000 × less work"] },
       "callout": { "kicker": "THE CATCH", "text": "The pass needs sorted input. On an unsorted list, two equal ids can sit far apart, and comparing with the last kept value will not see them." }

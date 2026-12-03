@@ -3,6 +3,7 @@
   "lesson": "d5",
   "depth": "layered",
   "builds_on": ["silicon-to-software/d2", "silicon-to-software/d4", "silicon-to-software/d1"],
+  "names": [["the towns","vertices (nodes)"],["the roads","edges"],["the ripples","breadth-first search"],["one long corridor","depth-first search"],["settle the nearest town first","Dijkstra's algorithm"],["socks before shoes","a topological sort"]],
   "steps": [
     {
       "title": "Dots and lines",
@@ -24,6 +25,7 @@
         "Or explore a maze: follow one corridor as far as it goes. At a dead end, walk back to the last fork and try another way.",
         "Both visit every town. The ripple keeps a waiting line; the maze walker keeps a pile of forks to come back to."
       ],
+      "ask": {"q":"A ripple reaches one step away, then two, then three. What does it find first?","choices":["The closest things","The farthest things"],"answer":0,"why":"Breadth-first search visits everything one edge away before two, so it finds the fewest-roads path first."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A · ring 0", "col": 0, "row": 1 }, { "id": "b", "label": "B · ring 1", "col": 1, "row": 0 }, { "id": "c", "label": "C · ring 1", "col": 1, "row": 2 }, { "id": "d", "label": "D · ring 2", "col": 2, "row": 0 }, { "id": "e", "label": "E · ring 2", "col": 2, "row": 2 }, { "id": "f", "label": "F · ring 3", "col": 3, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "e"], ["d", "f"], ["e", "f"]], "lit": ["a", "b", "c", "a>b", "a>c"], "kicker": "The ripple: the first ring around A" } }
     },
     {
@@ -34,6 +36,7 @@
         "Now each road has a length. The straight road from A to B is 4 miles. Going A to C is 1, then C to B is 2.",
         "That longer-looking trip is only 3 miles. So always settle the nearest town first, then see if it gives a shortcut to others."
       ],
+      "ask": {"q":"A to B straight is 4 miles; A to C is 1 and C to B is 2. Which way is shorter?","choices":["The straight road","Through C"],"answer":1,"why":"1 + 2 = 3 miles beats 4: the fewest roads is not always the shortest, which is why lengths need Dijkstra."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 2, "row": 0 }, { "id": "c", "label": "C", "col": 2, "row": 2 }, { "id": "d", "label": "D", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "1"], ["c", "d", "5"]], "lit": ["a>c", "c>b"], "kicker": "1 + 2 = 3 beats the direct 4" } }
     },
     {
@@ -110,6 +113,7 @@
         "An adjacency matrix keeps a V × V table of yes-or-no cells; an adjacency list keeps 2E entries for an undirected graph. BFS and DFS touch each node and each edge once: O(V + E).",
         "For a million people with 100 friends each, the list is ten thousand times smaller than the matrix."
       ],
+      "live": {"vars":[{"name":"V","label":"People","min":10,"max":10000000,"value":1000000,"log":true},{"name":"d","label":"Friends each","min":1,"max":1000,"value":100,"log":true}],"lines":["edges E = {V} × {d} ÷ 2 = {V * d / 2}","adjacency list: V + E ≈ {V + V * d / 2} entries","matrix: V² = {V^2} cells"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "matrix cells", "value": 1000000000000 }, { "label": "list entries", "value": 100000000 }], "lit": ["list entries"], "kicker": "Storing 1,000,000 people with 100 friends each" } },
       "math": { "lines": ["small map: V = 6, E = 6 → BFS work ≈ V + E = 12", "V = 1,000,000; E = 1,000,000 × 100 ÷ 2 = 50,000,000 friendships", "matrix: V² = 1,000,000² = 1,000,000,000,000 cells", "list: 2E = 2 × 50,000,000 = 100,000,000 entries", "1,000,000,000,000 ÷ 100,000,000 = 10,000 × smaller"] }
     },

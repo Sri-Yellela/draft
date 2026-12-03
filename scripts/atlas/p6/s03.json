@@ -1,0 +1,58 @@
+{
+  "system-design/consistent-hashing": {
+    "names": [["dividing by the shelf count", "hash mod N"], ["the clock face", "the hash ring"], ["walking to the next helper", "the clockwise owner"], ["a helper joining or leaving", "adding or removing a node"], ["many spots each", "virtual nodes"]],
+    "steps": {
+      "2": { "ask": { "q": "Helper D steps onto the clock just after toy k3. Which toys move?", "choices": ["Nearly all of them", "Only k3"], "answer": 1, "why": "Only keys between the new node and its predecessor change owner." } },
+      "4": { "ask": { "q": "One helper guards a huge stretch, another a tiny one. What evens it out?", "choices": ["Fewer helpers", "Many spots for each helper"], "answer": 1, "why": "Virtual nodes spread each server around the ring and balance the load." } },
+      "8": { "live": { "vars": [{ "name": "N", "label": "Servers before", "min": 1, "max": 1000, "value": 3, "log": true }, { "name": "K", "label": "Keys", "min": 1000, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["mod N → N + 1: about {N} ÷ {N + 1} = {100 * N / (N + 1)} % move = {K * N / (N + 1)} keys", "ring: about 1 ÷ {N + 1} = {100 / (N + 1)} % move = {K / (N + 1)} keys"] } }
+    }
+  },
+  "system-design/consistency-models": {
+    "names": [["the main board", "the primary (leader)"], ["the classroom copies", "replicas"], ["the runner's delay", "replication lag"], ["wait for every board", "strong consistency"], ["later for everyone", "eventual consistency"], ["your own news from the main board", "read-your-writes"]],
+    "steps": {
+      "1": { "ask": { "q": "You change your nickname, then check class 2 at once. What may you see?", "choices": ["The new name", "The old name"], "answer": 1, "why": "A lagging replica can serve a stale read." } },
+      "4": { "ask": { "q": "Which needs the strict rule: your pocket-money total or a drawing's like count?", "choices": ["The pocket money", "The like count"], "answer": 0, "why": "Money must never read wrong; a like count can be a moment old. Pick consistency per kind of data." } },
+      "8": { "live": { "vars": [{ "name": "N", "label": "Copies (N)", "min": 1, "max": 9, "value": 3, "int": true }, { "name": "W", "label": "Write waits for (W)", "min": 1, "max": 9, "value": 2, "int": true }, { "name": "R", "label": "Read asks (R)", "min": 1, "max": 9, "value": 2, "int": true }], "lines": ["fresh read guaranteed when R + W > N", "{R} + {W} = {R + W} against {N}: overlap of {R + W - N} copies (1 or more is safe)"] } }
+    }
+  },
+  "system-design/rate-limiting": {
+    "names": [["the box of tickets", "a token bucket"], ["one sweet costs one ticket", "one token per request"], ["the grown-up refilling it", "the refill rate"], ["the box only holds ten", "the capacity (the burst)"], ["come back in two minutes", "429 with Retry-After"], ["many doors, one box", "a shared (distributed) limit"]],
+    "steps": {
+      "2": { "ask": { "q": "The box holds ten tickets. Can a child save up a hundred?", "choices": ["Yes", "No, ten at most"], "answer": 1, "why": "Capacity caps the burst; the refill rate sets the long-run pace." } },
+      "4": { "ask": { "q": "Three doors each keep their own box. What can a child do?", "choices": ["Nothing special", "Use all three boxes and take three times the share"], "answer": 1, "why": "Per-server limits multiply; a fair limit needs a shared counter or a split share." } },
+      "9": { "live": { "vars": [{ "name": "c", "label": "Capacity", "min": 1, "max": 10000, "value": 200, "log": true }, { "name": "r", "label": "Refill a second", "min": 1, "max": 10000, "value": 100, "log": true }, { "name": "t", "label": "Seconds", "min": 1, "max": 3600, "value": 10, "log": true }], "lines": ["max in t seconds = capacity + rate × t", "= {c} + {r} × {t} = {c + r * t}, about {(c + r * t) / t} a second on average"] } }
+    }
+  },
+  "system-design/idempotency-keys": {
+    "names": [["the same result however many presses", "idempotent"], ["the ticket number", "an idempotency key"], ["the shop's notebook", "a table with a unique key"], ["handing back the old receipt", "replaying the stored response"], ["'working on it' first", "claiming the key before the work"]],
+    "steps": {
+      "1": { "ask": { "q": "The shop took the money but the 'done' reply was lost. What does your phone do?", "choices": ["Nothing", "Asks again"], "answer": 1, "why": "A timeout looks like failure, so clients retry, and without a key that can charge twice." } },
+      "4": { "ask": { "q": "Two copies with the same number arrive at the same moment. What stops both taking money?", "choices": ["Luck", "Writing 'working on it' against the number first"], "answer": 1, "why": "Claim the key atomically (a unique insert) before doing the work." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Payments a day", "min": 1000, "max": 100000000, "value": 1000000, "log": true }, { "name": "t", "label": "Time out and retry (%)", "min": 0, "max": 5, "value": 0.5 }, { "name": "c", "label": "Had already charged (%)", "min": 0, "max": 100, "value": 40, "int": true }], "lines": ["retries = {n} × {t / 100} = {n * t / 100}", "double charges without keys = {n * t / 100} × {c / 100} = {n * t / 100 * c / 100}"] } }
+    }
+  },
+  "system-design/fan-out": {
+    "names": [["copying into every cubby", "fan-out on write (push)"], ["pinning on your own board", "fan-out on read (pull)"], ["the famous pupil", "a celebrity account"], ["mixing the two ways", "the hybrid"], ["helpers filling cubbies later", "a queue of feed writes"]],
+    "steps": {
+      "1": { "ask": { "q": "Mia copies her note into every follower's cubby. What is easy?", "choices": ["Sending", "Reading"], "answer": 1, "why": "Push does the work at write time, so each feed read is one look." } },
+      "3": { "ask": { "q": "A pupil has a million followers. Should every note be copied a million times?", "choices": ["Yes", "No, pull the famous accounts at read time"], "answer": 1, "why": "Hybrid fan-out avoids enormous write bursts for celebrity accounts." } },
+      "8": { "live": { "vars": [{ "name": "u", "label": "Users", "min": 1000, "max": 1000000000, "value": 1000000, "log": true }, { "name": "f", "label": "Followers each", "min": 1, "max": 5000, "value": 200, "log": true }], "lines": ["posts a day = {u} × 2 = {2 * u}", "push writes = {2 * u} × {f} = {2 * u * f} a day", "feed views a day = {u} × 20 = {20 * u}"] } }
+    }
+  },
+  "system-design/pagination": {
+    "names": [["counting from the front", "offset pagination"], ["new jokes push everything along", "drift (repeats and skips)"], ["the bookmark", "a cursor"], ["the number printed on each joke", "a stable sort key"], ["opening straight to it", "a keyset seek (an index)"]],
+    "steps": {
+      "1": { "ask": { "q": "On night 201, counting from the front, how many jokes do you pass first?", "choices": ["20", "4,000"], "answer": 1, "why": "OFFSET skips rows one by one, so deep pages get slower and slower." } },
+      "2": { "ask": { "q": "3 new jokes are glued at the front. Counting 20 from the front now lands you…", "choices": ["In the right place", "3 jokes too early, so you see repeats"], "answer": 1, "why": "Offsets shift when rows are added; a cursor on a stable key does not." } },
+      "7": { "live": { "vars": [{ "name": "k", "label": "Page number", "min": 1, "max": 100000, "value": 201, "log": true }, { "name": "s", "label": "Page size", "min": 1, "max": 1000, "value": 20, "log": true }], "lines": ["offset: skip {s} × ({k} − 1) = {s * (k - 1)} rows, then read {s}", "cursor: about log₂ of the table to find the bookmark, then read {s}"] } }
+    }
+  },
+  "system-design/a-link-shortener": {
+    "names": [["the cloakroom ticket", "a short code"], ["the line number", "an auto-increment id"], ["sixty-two symbols", "base 62"], ["ticket in, send them on", "a redirect (301 or 302)"], ["the sticky note of favourites", "a cache in front of the database"]],
+    "steps": {
+      "1": { "ask": { "q": "Every address goes on the next empty line. Can two tickets clash?", "choices": ["Yes", "No"], "answer": 1, "why": "A counter gives every link a unique id, so codes never collide." } },
+      "3": { "ask": { "q": "Which happens far more: handing in addresses or showing tickets?", "choices": ["Handing in addresses", "Showing tickets"], "answer": 1, "why": "Redirects outnumber creations about 100 to 1, so reads drive the design." } },
+      "8": { "live": { "vars": [{ "name": "k", "label": "Code length", "min": 1, "max": 10, "value": 7, "int": true }, { "name": "n", "label": "Links", "min": 1000, "max": 100000000000, "value": 100000000, "log": true }], "lines": ["codes = 62^{k} = {62^k}", "used: {n} ÷ {62^k} = {100 * n / 62^k} %"] } }
+    }
+  }
+}

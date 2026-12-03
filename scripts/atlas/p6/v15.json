@@ -1,0 +1,52 @@
+{
+  "silicon-to-software/h2": {
+    "names": [["the die's chances", "a probability distribution"], ["the long-run average", "the expected value"], ["the hall of 1,000", "Bayes' theorem"], ["same middle, different spread", "the mean and the variance"], ["a few tries fool you", "small samples"], ["asking the wrong people", "sampling bias"]],
+    "steps": {
+      "1": { "ask": { "q": "Roll a die a thousand times and average the numbers. About what do you get?", "choices": ["3", "3.5", "6"], "answer": 1, "why": "The expected value is (1 + 2 + … + 6) ÷ 6 = 3.5, even though no roll can show it." } },
+      "2": { "ask": { "q": "10 of 1,000 are ill. The test spots 9 of them but also flags 89 healthy people. You test positive. You are probably…", "choices": ["Ill", "Not ill"], "answer": 1, "why": "Only 9 of the 98 positives are ill, about 9 %: when an illness is rare, most positives are false." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Ill (%)", "min": 0.1, "max": 20, "value": 1 }, { "name": "s", "label": "Test spots the ill (%)", "min": 50, "max": 100, "value": 90, "int": true }, { "name": "f", "label": "False alarms (%)", "min": 0, "max": 30, "value": 9, "int": true }], "lines": ["P(+) = {s / 100} × {p / 100} + {f / 100} × {1 - p / 100} = {100 * (s / 100 * p / 100 + f / 100 * (1 - p / 100))} %", "P(ill | +) = {100 * (s / 100 * p / 100) / (s / 100 * p / 100 + f / 100 * (1 - p / 100))} %"] } }
+    }
+  },
+  "silicon-to-software/ml1": {
+    "names": [["learning from examples", "machine learning"], ["fruit with name tags", "supervised learning"], ["no tags at all", "unsupervised learning"], ["the ruler through the dots", "linear regression"], ["twenty questions", "a decision tree"], ["the practice test by heart", "overfitting"]],
+    "steps": {
+      "1": { "ask": { "q": "Each fruit comes with a name tag, and the program learns to guess the tag. Which kind is that?", "choices": ["With answers (supervised)", "Without answers (unsupervised)"], "answer": 0, "why": "Labelled examples make it supervised learning." } },
+      "4": { "ask": { "q": "A pupil memorised the practice test. How do they do on a new one?", "choices": ["Full marks", "Badly"], "answer": 1, "why": "Overfitting learns the noise in the training data, so it fails on new data: hence a held-out test set." } },
+      "11": { "live": { "vars": [{ "name": "N", "label": "Examples", "min": 100, "max": 1000000, "value": 10000, "log": true }, { "name": "t", "label": "Training share (%)", "min": 50, "max": 90, "value": 70, "int": true }], "lines": ["train = {t / 100} × {N} = {t / 100 * N}", "validation = test = {(1 - t / 100) / 2} × {N} = {(1 - t / 100) / 2 * N} each"] } }
+    }
+  },
+  "silicon-to-software/s9": {
+    "names": [["the tiny judge", "a neuron"], ["how much each clue counts", "weights"], ["the head start", "the bias"], ["the floor at zero", "ReLU"], ["the distance from the bullseye", "the cost function"], ["passing the blame back", "backpropagation"]],
+    "steps": {
+      "1": { "ask": { "q": "The score comes out below zero. What does the floor make it?", "choices": ["Zero", "It stays negative"], "answer": 0, "why": "ReLU outputs max(0, z)." } },
+      "2": { "ask": { "q": "Why square the distance from the bullseye?", "choices": ["So big misses cost far more than near ones", "To make it shorter"], "answer": 0, "why": "Squared error punishes large mistakes heavily and small ones lightly." } },
+      "8": { "live": { "vars": [{ "name": "w1", "label": "Weight w1", "min": -2, "max": 2, "value": 0.5 }, { "name": "x1", "label": "Clue x1", "min": 0, "max": 5, "value": 2, "int": true }, { "name": "b", "label": "Bias b", "min": -2, "max": 2, "value": 0.5 }], "lines": ["z = {w1} × {x1} + (−1) × 1 + {b} = {w1 * x1 - 1 + b}", "a = ReLU(z) = {max(0, w1 * x1 - 1 + b)}", "cost = (a − 1)² = {(max(0, w1 * x1 - 1 + b) - 1)^2}"] } }
+    }
+  },
+  "silicon-to-software/ml2": {
+    "names": [["the grid of numbers", "pixels"], ["the little sliding window", "a filter (kernel)"], ["sliding and summing", "a convolution"], ["learning to ride", "training"], ["riding once you know how", "inference"], ["covering random team members", "dropout"]],
+    "steps": {
+      "2": { "ask": { "q": "Left holes are −1 and right holes +1. Over plain brightness, what is the total?", "choices": ["Zero", "A big number"], "answer": 0, "why": "Equal values cancel; the total jumps only where dark meets bright, at an edge." } },
+      "3": { "ask": { "q": "Which takes more work: learning to ride, or riding once you know how?", "choices": ["Learning", "Riding"], "answer": 0, "why": "Training runs forward and backward over millions of examples; inference is one forward pass." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Image side (pixels)", "min": 3, "max": 1024, "value": 5, "int": true }, { "name": "k", "label": "Window side", "min": 1, "max": 11, "value": 3, "int": true }], "lines": ["map size = ({n} − {k} + 1) × ({n} − {k} + 1) = {n - k + 1} × {n - k + 1} = {(n - k + 1)^2} values"] } },
+      "9": { "live": { "vars": [{ "name": "i", "label": "Images", "min": 1000, "max": 100000000, "value": 1200000, "log": true }, { "name": "e", "label": "Epochs", "min": 1, "max": 200, "value": 90, "int": true }], "lines": ["image-steps = {i} × {e} = {i * e}", "at about 3 forward-pass units each = {3 * i * e} units"] } }
+    }
+  },
+  "silicon-to-software/ml3": {
+    "names": [["teaching the puppy", "reinforcement learning"], ["the puppy", "the agent"], ["the treat", "the reward"], ["counting the whole trip", "the return"], ["the notebook of moves", "a Q-table"], ["favourite or something new", "exploit or explore"]],
+    "steps": {
+      "1": { "ask": { "q": "Reaching the goal is +10 and every step is −1. Which path scores more?", "choices": ["The short one", "The wandering one"], "answer": 0, "why": "Every extra step costs a point, so the agent learns the shortest route." } },
+      "3": { "ask": { "q": "If you always pick your favourite flavour, what do you miss?", "choices": ["Nothing", "A better flavour you never tried"], "answer": 1, "why": "Pure exploitation never discovers better options, so agents explore some of the time." } },
+      "9": { "live": { "vars": [{ "name": "e", "label": "Explore (%)", "min": 0, "max": 100, "value": 10, "int": true }], "lines": ["P(pick B) = {1 - e / 100} + {e / 100} × ½ = {1 - e / 100 + e / 200}", "average = {1 - e / 100 + e / 200} × 0.6 + {e / 200} × 0.4 = {(1 - e / 100 + e / 200) * 0.6 + e / 200 * 0.4}"] } },
+      "10": { "live": { "vars": [{ "name": "b", "label": "Moves per turn (b)", "min": 2, "max": 400, "value": 250, "int": true }, { "name": "d", "label": "Turns (d)", "min": 10, "max": 300, "value": 150, "int": true }], "lines": ["game tree ≈ b^d = {b}^{d}", "= 10^{d * log10(b)}"] } }
+    }
+  },
+  "silicon-to-software/s10": {
+    "names": [["the row of lockers", "a one-hot vector"], ["a word's spot on the map", "an embedding"], ["neighbours on the map", "cosine similarity"], ["the notebook rewritten each word", "an RNN's hidden state"], ["the first words smudge away", "vanishing gradients"]],
+    "steps": {
+      "1": { "ask": { "q": "You open only the 'cat' locker. What does that tell you about cats and kittens?", "choices": ["That they are alike", "Nothing"], "answer": 1, "why": "One-hot vectors are all equally far apart, so they carry no meaning; embeddings fix that." } },
+      "4": { "ask": { "q": "You rewrite the notebook a hundred times. What happens to the first word?", "choices": ["It stays sharp", "It gets smudged away"], "answer": 1, "why": "The signal shrinks by a factor each step, so early words fade: the vanishing gradient." } },
+      "9": { "live": { "vars": [{ "name": "r", "label": "Kept each step (r)", "min": 0.5, "max": 1, "value": 0.9 }, { "name": "n", "label": "Steps", "min": 1, "max": 200, "value": 10, "int": true }], "lines": ["signal left after n steps = rⁿ", "{r}^{n} = {100 * r^n} %"] } }
+    }
+  }
+}

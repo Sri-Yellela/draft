@@ -3,6 +3,7 @@
   "lesson": "one-reason-to-change",
   "depth": "layered",
   "builds_on": ["silicon-to-software/l2"],
+  "names": [["the helper with four jobs","a class with four responsibilities"],["one job each","the single-responsibility principle"],["two people asking at once","two reasons to change"],["jobs that belong together","cohesion"],["helpers that disturb each other","coupling"],["too many helpers","over-splitting"]],
   "steps": [
     {
       "title": "One helper, four jobs",
@@ -22,6 +23,7 @@
         "The teacher wants a new price rule: two cakes for the price of one. The art club wants the posters in blue.",
         "Both requests land on Sam at the same time. While fixing the prices, Sam smudges the poster. The poster broke, and nobody even asked to touch it."
       ],
+      "ask": {"q":"The teacher and the art club both ask Sam for changes at once. What is the risk?","choices":["None","One change smudges the other"],"answer":1,"why":"A class with two reasons to change mixes unrelated edits, so they collide."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "t", "label": "teacher: prices", "col": 0, "row": 0 }, { "id": "a", "label": "art club: posters", "col": 4, "row": 0 }, { "id": "sam", "label": "Sam", "col": 2, "row": 2 }], "edges": [["t", "sam", "new rule"], ["a", "sam", "new colour"]], "lit": ["sam", "t>sam", "a>sam"], "kicker": "Two reasons to change, one person" } }
     },
     {
@@ -42,6 +44,7 @@
         "Could we go further? One helper for adding pennies, one for pounds, one for the tax, one for the change. Now every price question needs four people.",
         "Those four bits always change together, so splitting them only makes a maze. The test is not size. Things that change together belong together."
       ],
+      "ask": {"q":"One helper each for pennies, pounds, tax and change. Better?","choices":["Yes","No, every price question now needs four people"],"answer":1,"why":"Splitting past one coherent job spreads one change across many classes."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "pennies", "col": 0, "row": 1 }, { "id": "b", "label": "pounds", "col": 1, "row": 1 }, { "id": "c", "label": "tax", "col": 2, "row": 1 }, { "id": "d", "label": "change", "col": 3, "row": 1 }], "edges": [["a", "b"], ["b", "c"], ["c", "d"]], "lit": [], "kicker": "Over-split: one change, four helpers" } }
     },
     {
@@ -96,6 +99,7 @@
         "When n teams edit the same file, any two of them can clash. The number of pairs is n × (n − 1) ÷ 2.",
         "Four teams sharing Invoice give 6 pairs who can trip over each other. After the split each team owns its own class, and no pair shares a file."
       ],
+      "live": {"vars":[{"name":"t","label":"Teams sharing one class","min":1,"max":20,"value":4,"int":true}],"lines":["pairs that can collide = {t} × ({t} − 1) ÷ 2 = {t * (t - 1) / 2}","split into one class each: 0 shared pairs"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one big class", "value": 6 }, { "label": "four focused", "value": 0 }], "lit": ["four focused"], "kicker": "Team pairs sharing a file" } },
       "math": { "lines": ["pairs = n × (n − 1) ÷ 2", "one class, 4 teams: 4 × 3 ÷ 2 = 12 ÷ 2 = 6 pairs", "split: each team has its own class → 0 shared pairs", "edits that open the tax code's file: one class 13, split 6 (only the tax requests)"] }
     },

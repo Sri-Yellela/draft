@@ -3,6 +3,7 @@
   "lesson": "merge-sort",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/merging-two-sorted-lists", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "names": [["handing half to a helper","divide"],["one paper is already sorted","the base case"],["joining neat piles","merge"],["the pattern","divide and conquer"],["equal papers keep their order","a stable sort"]],
   "steps": [
     {
       "title": "A big pile of exam papers",
@@ -32,6 +33,7 @@
         "When does the splitting stop? When a helper is holding just one paper.",
         "A pile of one paper is already in order, so there is nothing left to do. That tiny job is the floor that every split reaches."
       ],
+      "ask": {"q":"A helper holds just one paper. What is left to do?","choices":["Split it again","Nothing: it is already sorted"],"answer":1,"why":"A list of one item is the base case, so the recursion stops."},
       "scene": { "primitive": "array", "state": { "items": [38, 27, 43, 3, 9, 82, 10], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Seven piles of one: each is sorted" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now the helpers pass piles back up. Two neat piles are joined by always taking the smaller top paper.",
         "27 and 43 join into 27, 43. Add 38 and you get 27, 38, 43. On the other side, 3, 9 and 10, 82 join into 3, 9, 10, 82."
       ],
+      "ask": {"q":"How are two neat piles joined?","choices":["Always take the smaller top paper","Shuffle them"],"answer":0,"why":"Merging compares the two fronts, giving one sorted pile in linear time."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "38", "col": 0, "row": 0 }, { "id": "b", "label": "27 43", "col": 1, "row": 0 }, { "id": "c", "label": "3 9", "col": 3, "row": 0 }, { "id": "d", "label": "10 82", "col": 4, "row": 0 }, { "id": "l", "label": "27 38 43", "col": 1, "row": 1 }, { "id": "r", "label": "3 9 10 82", "col": 3, "row": 1 }, { "id": "all", "label": "3 9 10 27 38 43 82", "col": 2, "row": 2 }], "edges": [["a", "l"], ["b", "l"], ["c", "r"], ["d", "r"], ["l", "all"], ["r", "all"]], "lit": ["l", "r"], "kicker": "Merge pairs of sorted piles" } }
     },
     {
@@ -84,6 +87,7 @@
         "Each split halves the pile, so after log₂ n levels every piece has one item. On each level, the merges together touch every item once, so a level costs about n.",
         "Multiply them: n items × log₂ n levels. Written as a recurrence, T(n) = 2T(n/2) + O(n), which the master theorem solves to O(n log n)."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":2,"max":1000000000,"value":8,"log":true}],"lines":["levels = ⌈log₂ {n}⌉ = {ceil(log2(n))}","each level moves all {n}: {n} × {ceil(log2(n))} = {n * ceil(log2(n))} moves"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "level 1", "value": 8 }, { "label": "level 2", "value": 8 }, { "label": "level 3", "value": 8 }], "lit": ["level 1", "level 2", "level 3"], "kicker": "n = 8: three levels, 8 moves each" } },
       "math": { "lines": ["levels = log₂ n", "n = 8: log₂ 8 = 3 levels (8 → 4 → 2 → 1)", "each level moves all 8 items: 3 × 8 = 24 moves", "n = 1,000,000: log₂ 1,000,000 ≈ 20 levels", "20 × 1,000,000 = 20,000,000 moves", "all pairs, for contrast: 1,000,000 × 999,999 ÷ 2 ≈ 5 × 10¹¹"] }
     },

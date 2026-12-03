@@ -3,6 +3,7 @@
   "lesson": "z1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s11", "silicon-to-software/t1"],
+  "names": [["reading the whole book for each word","a forward pass per token"],["the walk to the shelf","memory bandwidth"],["the sticky notes","the KV cache"],["rounding to a short ruler","quantization"],["specialist cooks","a mixture of experts"]],
   "steps": [
     {
       "title": "One giant book for every word",
@@ -22,6 +23,7 @@
         "The cook thinks lightning fast. What is slow is carrying the pages from the shelf to the table. Mostly, the cook stands waiting for pages.",
         "One trick helps a lot. Cook for many customers at once, so one trip with the pages serves everybody's next word."
       ],
+      "ask": {"q":"The cook thinks lightning fast. What is slow?","choices":["The thinking","Carrying the pages from the shelf"],"answer":1,"why":"Inference is memory-bound: moving the weights takes longer than the arithmetic."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "thinking", "value": 0.05 }, { "label": "fetching pages", "value": 7 }], "lit": ["fetching pages"], "kicker": "Time per word, roughly (ms)" } }
     },
     {
@@ -42,6 +44,7 @@
         "Every number in the book is written very precisely, with many digits. What if each one is rounded to the nearest mark on a short ruler?",
         "The book shrinks to a quarter of its size, so each trip carries it faster. The price is a little lost detail."
       ],
+      "ask": {"q":"Each number is rounded to a short ruler's marks. What happens to the book?","choices":["It gets bigger","It shrinks, so each trip is faster"],"answer":1,"why":"Fewer bits per weight means less to move, so each token comes faster."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "precise", "value": 14 }, { "label": "half-size", "value": 7 }, { "label": "quarter-size", "value": 3.5 }], "lit": ["quarter-size"], "kicker": "The same book, written shorter (GB)" } }
     },
     {
@@ -96,6 +99,7 @@
         "Time the two halves of one token for a 7B model at 16 bits on an A100. The math takes hundredths of a millisecond; the reading takes 7.",
         "So one conversation is capped near 140 tokens a second. Batch 32 users and one read serves 32 tokens, while the math still fits inside the read time."
       ],
+      "live": {"vars":[{"name":"P","label":"Parameters (billions)","min":1,"max":400,"value":7,"log":true},{"name":"b","label":"Bytes per weight","min":0.5,"max":4,"value":2},{"name":"B","label":"Memory speed (GB/s)","min":100,"max":8000,"value":2000,"log":true}],"lines":["weights = {P} × 10⁹ × {b} = {P * b} GB","one token reads them all: {P * b} ÷ {B} = {1000 * P * b / B} ms","at most ≈ {B / (P * b)} tokens a second"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 user, tok/s", "value": 143 }, { "label": "32 users, tok/s", "value": 4571 }], "lit": ["32 users, tok/s"], "kicker": "Batching shares one read of the weights" } },
       "math": { "lines": ["weights = 7,000,000,000 × 2 bytes = 14,000,000,000 bytes = 14 GB", "math = 2 × 7,000,000,000 = 14,000,000,000 operations", "math time = 14 × 10⁹ ÷ 312 × 10¹² ≈ 0.000045 s = 0.045 ms", "read time = 14 GB ÷ 2,000 GB/s = 0.007 s = 7 ms", "tokens per second ≈ 1 ÷ 0.007 ≈ 143", "batch of 32: math = 32 × 0.045 ≈ 1.44 ms < 7 ms → 32 ÷ 0.007 ≈ 4,571 tokens/s"] },
       "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [2] }
@@ -108,6 +112,7 @@
         "For each token, every layer stores one key and one value, each as wide as the layer. Take a 32-layer model with 4,096-wide layers at 16 bits, the shape of Llama 2 7B.",
         "That is about 0.5 MB per token, so a 4,000-token conversation holds about 2 GB, on top of the 14 GB of weights."
       ],
+      "live": {"vars":[{"name":"L","label":"Layers","min":1,"max":128,"value":32,"int":true},{"name":"d","label":"Width","min":512,"max":16384,"value":4096,"int":true},{"name":"t","label":"Tokens","min":1,"max":128000,"value":4000,"log":true}],"lines":["per token = 2 × {L} × {d} × 2 bytes = {4 * L * d} bytes","{t} tokens: {4 * L * d * t / 1000000000} GB"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1k tokens, GB", "value": 0.52 }, { "label": "4k tokens, GB", "value": 2.1 }, { "label": "16k tokens, GB", "value": 8.4 }], "lit": ["4k tokens, GB"], "kicker": "KV cache for one conversation, GB" } },
       "math": { "lines": ["per token = 2 (k and v) × layers × width × bytes", "= 2 × 32 × 4,096 × 2 = 524,288 bytes ≈ 0.5 MB", "4,000 tokens: 524,288 × 4,000 = 2,097,152,000 bytes ≈ 2.1 GB", "16,000 tokens: 524,288 × 16,000 = 8,388,608,000 bytes ≈ 8.4 GB", "it grows in a straight line: double the context, double the cache"] },
       "code": { "lines": ["for each new token:", "  read every weight from memory once     // ~14 GB at 16 bits", "  compute q, k, v for the new token only", "  append its k, v to the KV cache         // grows every token", "  attend over all cached k, v", "  sample the next token", "shrink: store weights in 4 bits, not 16  // quantization", "MoE: a router sends each token to 2 of 8 experts"], "lit": [4] }

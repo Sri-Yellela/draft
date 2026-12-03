@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/two-pointers-from-both-ends": {
+    "names": [["a finger at each end", "two pointers (l and r)"], ["the sorted price list", "a sorted array"], ["too much: move the right finger", "r − 1 when the sum is too big"], ["too little: move the left finger", "l + 1 when the sum is too small"], ["trying every pair", "brute force, O(n²)"]],
+    "steps": {
+      "2": { "ask": { "q": "1 + 11 = 12, but the budget is 10. Which finger moves?", "choices": ["Left, to 3", "Right, to 8"], "answer": 1, "why": "Even with the cheapest price, 11 is too dear, so 11 can never be in a pair: drop it." } },
+      "3": { "ask": { "q": "1 + 8 = 9, too little. Which finger moves?", "choices": ["Left", "Right"], "answer": 0, "why": "Even with the dearest price left, 1 is too cheap, so 1 can never work: move the left finger." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Prices (n)", "min": 2, "max": 1000000, "value": 6, "log": true }], "lines": ["every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}", "two pointers: at most {n - 1} moves"] } }
+    }
+  },
+  "data-structures-and-algorithms/two-pointers-at-two-speeds": {
+    "names": [["the reader finger", "the read pointer (fast)"], ["the writer finger", "the write pointer (slow)"], ["copy only what is new", "overwriting in place"], ["the front of the row", "the de-duplicated prefix"], ["the tortoise and the hare", "fast and slow pointers"]],
+    "steps": {
+      "2": { "ask": { "q": "The reader's card matches the last card the writer kept. What happens?", "choices": ["Copy it", "The reader walks on alone"], "answer": 1, "why": "A match is a repeat, so only the read pointer moves on." } },
+      "3": { "ask": { "q": "Where is the answer when the reader reaches the end?", "choices": ["Left of the writer", "Right of the writer"], "answer": 0, "why": "The slots before the writer hold each value once; the rest are leftovers." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Values (n)", "min": 10, "max": 100000000, "value": 1000000, "log": true }], "lines": ["delete and shift ≈ {n}² ÷ 2 = {n^2 / 2} moves", "two pointers: {n - 1} comparisons"] } }
+    }
+  },
+  "data-structures-and-algorithms/a-window-that-slides": {
+    "names": [["the cardboard frame", "a sliding window of size k"], ["one number in, one out", "the running-total update"], ["the best so far", "the running maximum"], ["the total ÷ k", "a moving average"]],
+    "steps": {
+      "2": { "ask": { "q": "The frame showed 2, 1, 5 (total 8) and slides to show 1, 5, 1. How do you get the new total?", "choices": ["Add all three again", "8 − 2 + 1 = 7"], "answer": 1, "why": "Take off the number that left and add the one that came in: one step per slide." } },
+      "3": { "ask": { "q": "The best so far is 8 and the new total is 9. What is the best now?", "choices": ["8", "9"], "answer": 1, "why": "At each slide, keep the bigger of the two." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Days (n)", "min": 10, "max": 10000000, "value": 1000000, "log": true }, { "name": "k", "label": "Window (k)", "min": 1, "max": 10000, "value": 1000, "log": true }], "lines": ["windows = {n} − {k} + 1 = {n - k + 1}", "from scratch: {n - k + 1} × {k} = {(n - k + 1) * k} reads", "sliding: about {n} reads"] } }
+    }
+  },
+  "data-structures-and-algorithms/a-window-that-grows-and-shrinks": {
+    "names": [["the stretchy frame", "a variable-size window"], ["the right hand", "the right pointer (grow)"], ["the left hand", "the left pointer (shrink)"], ["the notebook of where each letter was", "a last-seen map"], ["no letter twice", "the window's rule"]],
+    "steps": {
+      "2": { "ask": { "q": "A second a comes into the frame. What does the left hand do?", "choices": ["Stay put", "Move just past the old a"], "answer": 1, "why": "Shrinking from the left until the rule holds again keeps the window valid." } },
+      "3": { "ask": { "q": "The notebook says a was last seen at 0, but the left edge is already at 2. Does it move?", "choices": ["Yes, back to 1", "No, the old a is already outside"], "answer": 1, "why": "Only a last-seen place inside the window (at or after left) can break the rule." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Beads (n)", "min": 2, "max": 1000000, "value": 8, "log": true }], "lines": ["every stretch: {n} × ({n} + 1) ÷ 2 = {n * (n + 1) / 2}", "grow and shrink: at most 2 × {n} = {2 * n} moves"] } }
+    }
+  },
+  "data-structures-and-algorithms/prefix-sums": {
+    "names": [["the car's trip counter", "a running total"], ["the counter under the cakes", "a prefix-sum array"], ["one subtraction per question", "P[j] − P[i]"], ["the counter starting at 0", "the empty prefix"], ["the same trick in a grid", "2-D prefix sums"]],
+    "steps": {
+      "1": { "ask": { "q": "Your trip counter shows 120 km at town A and 175 km at town B. How far apart are they?", "choices": ["55 km", "295 km"], "answer": 0, "why": "Subtract the readings: 175 − 120 = 55, with no measuring of the road." } },
+      "3": { "ask": { "q": "The counter is 14 just after day 4 and 4 just before day 2. How many cakes from day 2 to day 4?", "choices": ["10", "18"], "answer": 0, "why": "14 − 4 = 10: one subtraction answers any range." } },
+      "7": { "live": { "vars": [{ "name": "q", "label": "Questions (q)", "min": 1, "max": 10000000, "value": 10000, "log": true }, { "name": "n", "label": "Days (n)", "min": 10, "max": 1000000, "value": 365, "log": true }], "lines": ["from scratch, worst case: {q} × {n} = {q * n} additions", "prefix sums: {n} + {q} = {n + q} operations"] } }
+    }
+  },
+  "data-structures-and-algorithms/moving-things-in-place": {
+    "names": [["the shelf of jars", "the array"], ["the reading finger", "the read pointer"], ["the writing finger", "the write pointer"], ["filling the rest with empties", "the zero fill"], ["never painting over an unread jar", "the invariant: write ≤ read"]],
+    "steps": {
+      "2": { "ask": { "q": "The reading finger finds a full jar. What happens?", "choices": ["Skip it", "Copy it to the writing spot, then move the writing finger"], "answer": 1, "why": "Each non-zero is written at the write pointer, which then moves on." } },
+      "4": { "ask": { "q": "Can the writing finger ever get ahead of the reading finger?", "choices": ["Yes", "No"], "answer": 1, "why": "write ≤ read always, so nothing unread is overwritten and the order is kept." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 10, "max": 10000000, "value": 10000, "log": true }, { "name": "z", "label": "Zeros (%)", "min": 0, "max": 100, "value": 50, "int": true }], "lines": ["zeros = {n} × {z / 100} = {n * z / 100}", "delete each: up to {n * z / 100} × {n} = {n * z / 100 * n} shifts", "two pointers: {2 * n} reads and writes"] } }
+    }
+  },
+  "data-structures-and-algorithms/rotating-and-reversing": {
+    "names": [["turning the row", "a rotation"], ["flipping the row", "a reversal"], ["three flips make a turn", "rotating by reversing"], ["throwing away full trips", "k mod n"], ["the carousel", "a circular buffer"]],
+    "steps": {
+      "2": { "ask": { "q": "You reverse seven cards with a finger at each end. How many swaps?", "choices": ["3", "7"], "answer": 0, "why": "Each swap fixes two cards and the middle one stays: ⌊7 ÷ 2⌋ = 3." } },
+      "4": { "ask": { "q": "Seven cards turned by 9 is the same as turning by…", "choices": ["2", "9"], "answer": 0, "why": "Every 7 is a full trip around, so 9 mod 7 = 2." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 2, "max": 10000000, "value": 1000000, "log": true }, { "name": "k", "label": "Turn by (k)", "min": 1, "max": 10000000, "value": 500000, "log": true }], "lines": ["k mod n = {k - n * floor(k / n)}", "slow way: {k - n * floor(k / n)} × {n} = {(k - n * floor(k / n)) * n} moves", "three reversals: about {n} swaps"] } }
+    }
+  }
+}

@@ -3,6 +3,7 @@
   "lesson": "object-storage-and-cdns",
   "depth": "layered",
   "builds_on": ["system-design/databases-and-indexes", "system-design/caching", "system-design/numbers-worth-knowing"],
+  "names": [["the warehouse of boxes","object storage"],["the label on a box","an object key"],["the corner shop near you","a CDN edge"],["keeping a copy on the shelf","edge caching"],["a new label for a new photo","versioned URLs (cache busting)"]],
   "steps": [
     {
       "title": "Photos glued into the notebook",
@@ -32,6 +33,7 @@
         "The warehouse is on the other side of the world, so every trip is slow. So shops open in every town, near the people.",
         "The first time someone asks for a box, the shop sends away for it and keeps a copy. Everyone after that gets it from the shelf at once."
       ],
+      "ask": {"q":"The first time someone asks the corner shop for a box, what happens?","choices":["It sends away for it and keeps a copy","It says no"],"answer":0,"why":"A CDN fetches from the origin on a miss and caches the object at the edge."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "you", "col": 0, "row": 1 }, { "id": "cdn", "label": "shop in your town", "col": 2, "row": 1 }, { "id": "s3", "label": "faraway warehouse", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "cdn", "near"], ["cdn", "s3", "first time only"]], "lit": ["cdn"], "kicker": "First ask: fetch and keep · later asks: off the shelf" } }
     },
     {
@@ -42,6 +44,7 @@
         "If you change a photo but keep the same label, the shops keep handing out the old copy from their shelves.",
         "So a changed photo gets a new label, like photo-123-v2.jpg. No shop has that one yet, so everyone gets the new picture."
       ],
+      "ask": {"q":"You change a photo but keep its label. What do the shops hand out?","choices":["The new photo","The old copy"],"answer":1,"why":"Edges keep serving the cached copy; a new key forces a fresh fetch."},
       "scene": { "primitive": "grid", "state": { "rows": [["label", "shelf", "gives"], ["v1", "old", "old"], ["v2", "none", "new"]], "lit": [[2, 2]], "kicker": "A new name skips the old copy" } }
     },
     {
@@ -84,6 +87,7 @@
         "Light in optical fibre travels at about 200,000 km per second, roughly two thirds of its speed in a vacuum. A request has to go there and back.",
         "Sydney to northern Virginia is about 15,700 km in a straight line, and real cables are longer. The edge distance below is an example."
       ],
+      "live": {"vars":[{"name":"d","label":"Distance (km)","min":1,"max":20000,"value":15700,"log":true}],"lines":["round trip ≥ 2 × {d} ÷ 200,000 km/s = {2 * d / 200} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "edge in town, ms", "value": 0.5 }, { "label": "origin, Virginia, ms", "value": 157 }], "lit": ["edge in town, ms"], "kicker": "Minimum round trip, before any work" } },
       "math": { "lines": ["round trip = 2 × distance ÷ speed in fibre", "to Virginia: 2 × 15,700 km ÷ 200,000 km/s = 0.157 s = 157 ms", "to an edge 50 km away: 2 × 50 ÷ 200,000 = 0.0005 s = 0.5 ms", "no faster server can beat the 157 ms; only a nearer copy can"] }
     },
@@ -95,6 +99,7 @@
         "Take an example app: 1 billion image views a day, 200 KB each, a 95 % CDN hit rate, 20 ms for a hit and 200 ms for a miss, and 1 million new 2 MB photos a day.",
         "The hit rate decides both the speed users feel and how much the origin has to send."
       ],
+      "live": {"vars":[{"name":"h","label":"Edge hit rate (%)","min":0,"max":100,"value":95}],"lines":["average wait = {h / 100} × 20 ms + {1 - h / 100} × 200 ms = {h / 100 * 20 + (1 - h / 100) * 200} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "served, TB/day", "value": 200 }, { "label": "from origin, TB/day", "value": 10 }, { "label": "stored, TB/year", "value": 730 }], "lit": ["from origin, TB/day"], "kicker": "95 % of the bytes never leave the edge" } },
       "math": { "lines": ["bytes served = 1,000,000,000 × 200 KB = 200 TB a day", "from the origin = 5 % × 200 TB = 10 TB a day", "average wait = 0.95 × 20 ms + 0.05 × 200 ms = 19 + 10 = 29 ms", "new storage = 1,000,000 × 2 MB = 2 TB a day; × 365 = 730 TB a year", "database keys = 1,000,000 × 100 bytes = 100 MB a day; × 365 = 36.5 GB a year"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "factories",
   "depth": "layered",
   "builds_on": ["object-oriented-design/depend-on-the-shape", "object-oriented-design/strategy", "object-oriented-design/one-reason-to-change"],
+  "names": [["everyone builds their own","constructors at every call site"],["the counter that hands out cars","a factory"],["the note on the wall","configuration"],["asking for a car","depending on an interface"],["the exact car built","the concrete class"]],
   "steps": [
     {
       "title": "Everyone builds their own",
@@ -22,6 +23,7 @@
         "Now the parent says: today we use the small wheels, not the big ones. Every child must be found and told, one by one.",
         "Miss one child and their car is built the old way. The more places the building happens, the more places can be wrong."
       ],
+      "ask": {"q":"The wheels change. With every child building their own car, who must be told?","choices":["One person","Every child, one by one"],"answer":1,"why":"Construction spread over many call sites means one change becomes many edits."},
       "scene": { "primitive": "array", "state": { "items": ["told ✓", "told ✓", "missed ✗", "told ✓", "told ✓"], "lit": [2], "kicker": "One change, five places to find" } }
     },
     {
@@ -42,6 +44,7 @@
         "A note on the wall says which wheels to use today. The counter reads the note before building each car.",
         "Change the note and every car changes, and no child was told anything. The choice lives in one place."
       ],
+      "ask": {"q":"The note on the wall changes. How many children are told?","choices":["None","All of them"],"answer":0,"why":"The factory reads the configuration, so callers never change."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "note: small wheels", "col": 0, "row": 1 }, { "id": "f", "label": "the counter", "col": 2, "row": 1 }, { "id": "b", "label": "big-wheel car", "col": 4, "row": 0 }, { "id": "s", "label": "small-wheel car", "col": 4, "row": 2 }], "edges": [["n", "f", "reads"], ["f", "s", "builds"]], "lit": ["n", "s"], "kicker": "Change the note, not the children" } }
     },
     {
@@ -85,6 +88,7 @@
         "With a factory, the call sites never change; one line of configuration does."
       ],
       "math": { "lines": ["say the app has 40 call sites doing new S3Storage(…)", "move to disk for development, no factory: 40 edits", "with a factory: 1 config line (kind = disk)", "add a retries argument, no factory: 40 edits", "with a factory: 1 edit inside createStorage", "two changes: 40 + 40 = 80 edits vs 1 + 1 = 2"] },
+      "live": {"vars":[{"name":"c","label":"Call sites","min":1,"max":1000,"value":40,"int":true}],"lines":["no factory: {c} edits to switch storage","with a factory: 1 config line"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no factory", "value": 80 }, { "label": "factory", "value": 2 }], "lit": ["factory"], "kicker": "Edits for two changes, 40 call sites" } }
     },
     {

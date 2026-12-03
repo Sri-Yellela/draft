@@ -3,6 +3,7 @@
   "lesson": "eml",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em3", "silicon-to-software/l1", "silicon-to-software/em2"],
+  "names": [["the computer in a box","an SoC running Embedded Linux"],["the one built-in note","the boot ROM"],["the treasure hunt","the boot chain (U-Boot, the kernel)"],["the map of the house","the device tree"],["the first helper","init (PID 1)"],["small and quick, or big and clever","an RTOS or Linux"]],
   "steps": [
     {
       "title": "A computer hiding in a box",
@@ -24,6 +25,7 @@
         "That note says only: fetch the next note from the storage chip. The next note is smarter, and it fetches the big main program.",
         "Each clue is small and only knows how to find the next, bigger clue. That is how a computer pulls itself up from nothing."
       ],
+      "ask": {"q":"Plugged in, the brain chip knows almost nothing. What does its one note say?","choices":["Fetch the next note from storage","Start the TV"],"answer":0,"why":"The boot ROM only loads the next stage from flash, and that stage loads the one after."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "built-in note", "col": 0, "row": 1 }, { "id": "b", "label": "second note", "col": 1, "row": 1 }, { "id": "c", "label": "main program", "col": 2, "row": 1 }, { "id": "d", "label": "toolbox", "col": 3, "row": 1 }, { "id": "e", "label": "the box works", "col": 4, "row": 1 }], "edges": [["a", "b", "finds"], ["b", "c", "finds"], ["c", "d", "opens"], ["d", "e", "starts"]], "lit": ["a", "b", "a>b"], "kicker": "Each clue finds the next, bigger clue" } }
     },
     {
@@ -35,6 +37,7 @@
         "So the box carries a written map: a thermometer is on this wire at door number 72, and a little light is on pin 12.",
         "With a different map, the same visitor can work in a different house. One main program can then serve many different boxes."
       ],
+      "ask": {"q":"Why does the box carry a map of where things are wired?","choices":["The main program cannot guess where the parts are","For decoration"],"answer":0,"why":"The device tree tells the kernel which hardware sits at which address and pin."},
       "scene": { "primitive": "tree", "state": { "nodes": ["house", "brain", "parts", "core 0", null, "wire 1", "lights", null, null, null, null, "door 72", null, "pin 12"], "lit": [2, 5, 11], "kicker": "A map: on wire 1, a thermometer at door 72" } }
     },
     {
@@ -119,6 +122,7 @@
         "Compare the two brains with the numbers in the chart: 64 KB of RAM for a small RTOS board and 32 MB for a small Linux one.",
         "Boot time is a budget too. For an example router, add up every stage of the treasure hunt."
       ],
+      "live": {"vars":[{"name":"r","label":"Linux board RAM (MB)","min":1,"max":4096,"value":32,"log":true}],"lines":["{r} MB = {r} × 1024 KB = {r * 1024} KB","{r * 1024} KB ÷ 64 KB = {r * 1024 / 64}× the microcontroller's RAM"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "boot ROM", "value": 0.1 }, { "label": "U-Boot", "value": 1 }, { "label": "kernel", "value": 2 }, { "label": "init + apps", "value": 3 }], "lit": ["init + apps"], "kicker": "Example boot budget, seconds" } },
       "math": { "lines": ["32 MB = 32 × 1024 KB = 32,768 KB", "32,768 KB ÷ 64 KB = 512 × more RAM", "example boot: 0.1 + 1 + 2 + 3 = 6.1 s", "RTOS boot ≈ 0.01 s (10 ms)", "6.1 ÷ 0.01 = 610 × longer to start"] }
     },

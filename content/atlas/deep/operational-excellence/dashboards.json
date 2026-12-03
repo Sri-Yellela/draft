@@ -3,6 +3,7 @@
   "lesson": "dashboards",
   "depth": "layered",
   "builds_on": ["operational-excellence/alerts-that-matter", "operational-excellence/slos"],
+  "names": [["the three numbers at the top","RED: rate, errors, duration"],["behind the counter","USE: utilisation, saturation, errors"],["forty dials","a cluttered dashboard"],["the average hides the slow one","percentiles (p50, p99)"],["following one order through","a trace"]],
   "steps": [
     {
       "title": "The alarm rang. Now look.",
@@ -32,6 +33,7 @@
         "Picture a sandwich shop. Three numbers tell you if customers are fine: how many come in, how many leave unhappy, and how long they wait.",
         "Put those three at the top, where your eyes land first. If they look good, customers are fine, whatever else is happening."
       ],
+      "ask": {"q":"Which goes at the top: the cook's busyness, or how long customers wait?","choices":["How long customers wait","The cook's busyness"],"answer":0,"why":"Start with the user-facing RED signals; resource USE metrics explain why."},
       "scene": { "primitive": "array", "state": { "items": ["arriving 20/min", "unhappy 1", "wait 2 min"], "lit": [0, 1, 2], "kicker": "Top row: what customers feel" } }
     },
     {
@@ -52,6 +54,7 @@
         "Ten children queue for lunch. Nine get their food in 1 minute, but one waits 30 minutes because their order was lost.",
         "Add the waits and share them out: 39 minutes over 10 children is about 4 minutes each. That sounds fine, yet one child waited half an hour."
       ],
+      "ask": {"q":"Nine get lunch in 1 minute, one in 30. Is the 4-minute average useful?","choices":["Yes","No, it hides the one waiting 30 minutes"],"answer":1,"why":"Tail percentiles show the slow cases an average hides."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "most children", "value": 1 }, { "label": "average", "value": 3.9 }, { "label": "slowest child", "value": 30 }], "lit": ["slowest child"], "kicker": "Minutes waited for lunch" } }
     },
     {
@@ -107,6 +110,7 @@
         "Jeff Dean and Luiz Barroso made this point in 'The Tail at Scale' (2013): the more calls a page fans out to, the more the p99 becomes everyone's experience."
       ],
       "math": { "lines": ["P(one call is fast) = 0.99", "P(all n calls fast) = 0.99ⁿ", "n = 1: 1 − 0.99 = 1 % of pages hit the tail", "n = 20: 0.99²⁰ ≈ 0.818 → 1 − 0.818 ≈ 18 % of pages", "n = 100: 0.99¹⁰⁰ ≈ 0.366 → 1 − 0.366 ≈ 63 % of pages"] },
+      "live": {"vars":[{"name":"n","label":"Calls behind one page","min":1,"max":200,"value":10,"int":true},{"name":"q","label":"Each call fast (%)","min":90,"max":100,"value":99}],"lines":["P(all fast) = {q / 100}^{n} = {100 * (q / 100)^n} %","pages that hit someone's tail = {100 - 100 * (q / 100)^n} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 call", "value": 1 }, { "label": "20 calls", "value": 18 }, { "label": "100 calls", "value": 63 }], "lit": ["100 calls"], "kicker": "% of page loads that hit a p99-slow call" } }
     },
     {

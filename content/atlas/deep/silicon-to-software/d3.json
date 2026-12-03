@@ -3,6 +3,7 @@
   "lesson": "d3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/d2", "silicon-to-software/d1", "silicon-to-software/d0"],
+  "names": [["the letter sum","a hash function"],["the cubbies","the slots (buckets)"],["divide and keep what is left","hash mod size"],["two words, one cubby","a collision"],["the cheap maybe","a Bloom filter"]],
   "steps": [
     {
       "title": "Looking for one name",
@@ -33,6 +34,7 @@
         "24 shared by 8 leaves 0, so cat goes in cubby 0. Dog's 26 leaves 2, so dog goes in cubby 2.",
         "To find cat later, do the same sum and walk straight to cubby 0. No searching at all."
       ],
+      "ask": {"q":"A word's letters add up to 24 and there are 8 cubbies. Which cubby does it go in?","choices":["0","3","24"],"answer":0,"why":"24 ÷ 8 leaves 0, so the word goes in cubby 0."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "dog", "slot": 2 }, { "key": "emu", "slot": 7 }, { "key": "cat", "slot": 0, "hover": true }], "tag": "24 → leftover 0 → cubby 0" } }
     },
     {
@@ -44,6 +46,7 @@
         "So both words share the cubby, one on top of the other. To find owl you check cubby 2, then look through its small pile.",
         "If the cubbies get too full, piles grow tall. Then you build a bigger set of cubbies and sort everything again."
       ],
+      "ask": {"q":"owl adds to 50, and 50 ÷ 8 leaves 2, but dog is already in cubby 2. What happens?","choices":["owl is thrown away","Both share cubby 2"],"answer":1,"why":"That is a collision: the slot holds both, and a lookup checks each one there."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "emu", "slot": 7 }, { "key": "owl", "slot": 2, "chain": 1 }] } }
     },
     {
@@ -100,6 +103,7 @@
         "Put 4 keys into 8 slots at random. The chance that no two share a slot is 8 × 7 × 6 × 5 out of 8⁴.",
         "That is the birthday problem: in a room of 23 people, two share a birthday more often than not (about 50.7%). So tables must handle collisions, not hope to avoid them."
       ],
+      "live": {"vars":[{"name":"k","label":"Keys","min":1,"max":100,"value":4,"int":true},{"name":"m","label":"Slots","min":2,"max":1000000,"value":8,"log":true}],"lines":["a quick estimate: P(no collision) ≈ e^(−k(k − 1) ÷ 2m)","k = {k}, m = {m}: ≈ {100 * 2.718281828^(-k * (k - 1) / (2 * m))} % chance of no collision"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no collision %", "value": 41 }, { "label": "collision %", "value": 59 }], "lit": ["collision %"], "kicker": "4 random keys in 8 slots" } },
       "math": { "lines": ["P(no collision) = (8 × 7 × 6 × 5) ÷ 8⁴", "8 × 7 × 6 × 5 = 1,680;  8⁴ = 4,096", "1,680 ÷ 4,096 ≈ 0.410", "P(at least one collision) = 1 − 0.410 = 0.590 ≈ 59%"] }
     },

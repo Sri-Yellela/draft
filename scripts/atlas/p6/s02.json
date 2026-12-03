@@ -1,0 +1,61 @@
+{
+  "system-design/caching": {
+    "names": [["the note on the fridge", "a cache"], ["reading the note", "a cache hit"], ["walking to the cinema", "a cache miss"], ["good until Friday", "a TTL"], ["everyone walks at once", "a cache stampede"], ["fridge first, then the cinema", "cache-aside"]],
+    "steps": {
+      "2": { "ask": { "q": "The film moved to eight, but the note says seven. What is that?", "choices": ["A stale cache", "A miss"], "answer": 0, "why": "A cached copy can go out of date until it expires or is deleted on write." } },
+      "3": { "ask": { "q": "Thirty friends find the note gone at once. What is the better plan?", "choices": ["All thirty walk to the cinema", "One walks, the rest wait or read the old note briefly"], "answer": 1, "why": "Letting one request rebuild the value prevents a stampede on the database." } },
+      "8": { "live": { "vars": [{ "name": "v", "label": "Views a minute", "min": 100, "max": 10000000, "value": 50000, "log": true }, { "name": "h", "label": "Hit rate (%)", "min": 0, "max": 100, "value": 95 }], "lines": ["database builds = {v} × (1 − {h / 100}) = {v * (1 - h / 100)} a minute", "= {v * (1 - h / 100) / 60} a second"] } },
+      "9": { "live": { "vars": [{ "name": "h", "label": "Hit rate (%)", "min": 0, "max": 100, "value": 95 }], "lines": ["average = {h / 100} × 0.5 ms + {1 - h / 100} × 20.5 ms = {h / 100 * 0.5 + (1 - h / 100) * 20.5} ms"] } }
+    }
+  },
+  "system-design/queues-and-async-work": {
+    "names": [["the slip on the rail", "a message in a queue"], ["the customer leaving at once", "an asynchronous request"], ["the bakers taking slips", "workers (consumers)"], ["sorry, come back tomorrow", "back-pressure"], ["the done list", "idempotency"]],
+    "steps": {
+      "1": { "ask": { "q": "The order goes on the rail. When can you leave?", "choices": ["When the cake is baked", "Straight away"], "answer": 1, "why": "Enqueueing returns at once; workers do the slow part later." } },
+      "4": { "ask": { "q": "A baker trips before ticking the slip, and another bakes the cake again. What stops a double cake?", "choices": ["A done list checked first", "Faster bakers"], "answer": 0, "why": "Queues deliver at least once, so jobs must be idempotent." } },
+      "9": { "live": { "vars": [{ "name": "p", "label": "How busy (%)", "min": 1, "max": 99, "value": 80, "int": true }, { "name": "s", "label": "Service time (ms)", "min": 1, "max": 1000, "value": 100, "log": true }], "lines": ["wait in line = ρ ÷ (1 − ρ) × service time", "= {p / 100} ÷ {1 - p / 100} × {s} = {p / 100 / (1 - p / 100) * s} ms"] } },
+      "10": { "live": { "vars": [{ "name": "l", "label": "Jobs a second", "min": 1, "max": 100000, "value": 200, "log": true }, { "name": "w", "label": "Seconds a job", "min": 0, "max": 10, "value": 0.5 }], "lines": ["busy workers L = {l} × {w} = {l * w}", "at 80 % busy: {l * w} ÷ 0.8 = {ceil(l * w / 0.8)} workers"] } }
+    }
+  },
+  "system-design/load-balancers": {
+    "names": [["the helper at the door", "a load balancer"], ["taking turns", "round robin"], ["the shortest line", "least connections"], ["glancing at every till", "a health check"], ["any till can serve anyone", "stateless servers"]],
+    "steps": {
+      "2": { "ask": { "q": "When is taking turns fair?", "choices": ["When every shopper takes the same time", "Always"], "answer": 0, "why": "Round robin ignores how long each request takes; least-connections adapts." } },
+      "3": { "ask": { "q": "Till 2 breaks. What does a good helper do?", "choices": ["Keep sending people there", "Notice on the next glance and stop sending them"], "answer": 1, "why": "Health checks take failed servers out of the pool." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "How busy (%)", "min": 1, "max": 99, "value": 70, "int": true }, { "name": "s", "label": "Work time (ms)", "min": 1, "max": 1000, "value": 10, "log": true }], "lines": ["time in system = S ÷ (1 − ρ)", "= {s} ÷ {1 - p / 100} = {s / (1 - p / 100)} ms"] } }
+    }
+  },
+  "system-design/databases-and-indexes": {
+    "names": [["the cookbook", "a table"], ["each recipe", "a row"], ["reading every page", "a full table scan"], ["the index at the back", "an index"], ["wide, shallow and sorted", "a B-tree"], ["updating the index too", "the write cost"]],
+    "steps": {
+      "2": { "ask": { "q": "Why do you never read the index top to bottom?", "choices": ["It is sorted, so you can halve it", "It is short"], "answer": 0, "why": "A sorted index supports logarithmic search." } },
+      "3": { "ask": { "q": "What does the index cost?", "choices": ["Nothing", "Slower adds and extra paper"], "answer": 1, "why": "Every insert updates each index, and indexes use storage." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Rows", "min": 1000, "max": 100000000000, "value": 50000000, "log": true }, { "name": "f", "label": "Keys per B-tree page", "min": 10, "max": 2000, "value": 500, "log": true }], "lines": ["scan at 100 bytes a row: {n * 100 / 1000000000} GB to read", "B-tree levels = ⌈log {n} ÷ log {f}⌉ = {ceil(log2(n) / log2(f))}"] } }
+    }
+  },
+  "system-design/object-storage-and-cdns": {
+    "names": [["the warehouse of boxes", "object storage"], ["the label on a box", "an object key"], ["the corner shop near you", "a CDN edge"], ["keeping a copy on the shelf", "edge caching"], ["a new label for a new photo", "versioned URLs (cache busting)"]],
+    "steps": {
+      "2": { "ask": { "q": "The first time someone asks the corner shop for a box, what happens?", "choices": ["It sends away for it and keeps a copy", "It says no"], "answer": 0, "why": "A CDN fetches from the origin on a miss and caches the object at the edge." } },
+      "3": { "ask": { "q": "You change a photo but keep its label. What do the shops hand out?", "choices": ["The new photo", "The old copy"], "answer": 1, "why": "Edges keep serving the cached copy; a new key forces a fresh fetch." } },
+      "7": { "live": { "vars": [{ "name": "d", "label": "Distance (km)", "min": 1, "max": 20000, "value": 15700, "log": true }], "lines": ["round trip ≥ 2 × {d} ÷ 200,000 km/s = {2 * d / 200} ms"] } },
+      "8": { "live": { "vars": [{ "name": "h", "label": "Edge hit rate (%)", "min": 0, "max": 100, "value": 95 }], "lines": ["average wait = {h / 100} × 20 ms + {1 - h / 100} × 200 ms = {h / 100 * 20 + (1 - h / 100) * 200} ms"] } }
+    }
+  },
+  "system-design/replication": {
+    "names": [["the teacher's answer sheet", "the primary"], ["the copies on each table", "replicas"], ["a helper a little behind", "replication lag"], ["only the teacher changes answers", "single-leader writes"], ["choosing a new teacher", "failover"]],
+    "steps": {
+      "2": { "ask": { "q": "You fix your answer, then look at your table's copy at once. What might you see?", "choices": ["Your fix", "The old answer"], "answer": 1, "why": "Replicas lag, so reading your own write may need the primary." } },
+      "3": { "ask": { "q": "The teacher goes home before a change was copied. What happens to it?", "choices": ["It is safe", "It is lost"], "answer": 1, "why": "With asynchronous replication, unreplicated writes are lost on failover." } },
+      "8": { "live": { "vars": [{ "name": "l", "label": "Lag (s)", "min": 0, "max": 10, "value": 0.3 }, { "name": "w", "label": "Writes a second", "min": 1, "max": 100000, "value": 200, "log": true }], "lines": ["writes behind = {l} × {w} = {l * w}", "async failover now: up to {l * w} confirmed writes lost"] } }
+    }
+  },
+  "system-design/sharding": {
+    "names": [["splitting the books across shelves", "sharding"], ["the number on the spine", "the shard key"], ["remainder after dividing", "hash mod N"], ["the crowded shelf", "a hot shard"], ["asking every librarian", "a scatter-gather query"]],
+    "steps": {
+      "3": { "ask": { "q": "All of one famous writer's books are on shelf 2. What happens?", "choices": ["Even load", "Shelf 2 is swamped while the others sit idle"], "answer": 1, "why": "A skewed key creates a hot shard." } },
+      "4": { "ask": { "q": "Which books came out in 1990? The rule uses book number, not year. Who must you ask?", "choices": ["One librarian", "All of them"], "answer": 1, "why": "A query not on the shard key must scatter to every shard and gather the answers." } },
+      "10": { "live": { "vars": [{ "name": "N", "label": "Shards asked", "min": 1, "max": 1000, "value": 10, "log": true }, { "name": "p", "label": "Chance one is slow (%)", "min": 0, "max": 10, "value": 1 }], "lines": ["P(no slow shard) = {1 - p / 100}^{N} = {100 * (1 - p / 100)^N} %", "P(at least one slow) = {100 - 100 * (1 - p / 100)^N} %"] } }
+    }
+  }
+}

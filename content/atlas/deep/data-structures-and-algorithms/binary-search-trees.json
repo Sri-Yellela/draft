@@ -3,6 +3,7 @@
   "lesson": "binary-search-trees",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/how-deep-is-a-tree", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/roots-children-and-leaves"],
+  "names": [["the signpost at every fork","the BST rule"],["smaller to the left","the left subtree"],["bigger to the right","the right subtree"],["adding by searching","insert"],["the tree grown crooked","a degenerate tree"]],
   "steps": [
     {
       "title": "Higher or lower?",
@@ -32,6 +33,7 @@
         "Is 6 here? Start at 8. Six is smaller, so go left to 3. Six is bigger than 3, so go right. There it is.",
         "Each turn throws away a whole side of the tree without looking at it. You checked three numbers, not all six."
       ],
+      "ask": {"q":"Looking for 6: start at 8. Which way?","choices":["Left","Right"],"answer":0,"why":"6 is smaller than 8, and smaller keys live to the left."},
       "scene": { "primitive": "tree", "state": { "nodes": [8, 3, 10, 1, 6, null, 14], "lit": [0, 1, 4], "kicker": "8 → 3 → 6, found" } }
     },
     {
@@ -52,6 +54,7 @@
         "Now start empty and add 1, then 2, then 3. Each one is bigger than all before it, so each goes to the right.",
         "The tree becomes one long line, like a queue of people. Finding the last one means walking past everyone."
       ],
+      "ask": {"q":"Start empty and add 1, then 2, then 3. What shape grows?","choices":["Bushy","One long line"],"answer":1,"why":"Each key is bigger than all before it, so each goes right: a chain as slow as a list."},
       "scene": { "primitive": "tree", "state": { "nodes": [1, null, 2, null, null, null, 3], "lit": [0, 2, 6], "kicker": "Added in order: a chain" } },
       "callout": { "kicker": "THE CATCH", "text": "The signposts only save time when the tree is bushy. Numbers added in sorted order build a chain, and a search then visits every node." }
     },
@@ -96,6 +99,7 @@
         "A full tree of height h holds 2ʰ − 1 keys, so a bushy tree of a million keys is only about 20 levels tall. A chain of a million keys is a million levels tall.",
         "That is O(log n) against O(n), and it is the whole reason the next lessons care about balance."
       ],
+      "live": {"vars":[{"name":"n","label":"Keys (n)","min":2,"max":1000000000,"value":1000000,"log":true}],"lines":["bushy tree: at most ⌈log₂({n} + 1)⌉ = {ceil(log2(n + 1))} comparisons","chain: up to {n} comparisons"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "bushy", "value": 20 }, { "label": "chain", "value": 1000000 }], "lit": ["bushy"], "kicker": "Worst-case comparisons, n = 1,000,000" } },
       "math": { "lines": ["full tree, height 20: 2²⁰ − 1 = 1,048,576 − 1 = 1,048,575 keys", "1,000,000 ≤ 1,048,575, so a bushy tree needs at most 20 comparisons", "height 19 holds 2¹⁹ − 1 = 524,287 keys: too few, so 20 is the minimum", "chain of 1,000,000 keys: up to 1,000,000 comparisons", "1,000,000 ÷ 20 = 50,000 times more work"] }
     },

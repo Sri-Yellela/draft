@@ -3,6 +3,7 @@
   "lesson": "a-window-that-slides",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/two-pointers-at-two-speeds", "data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["the cardboard frame","a sliding window of size k"],["one number in, one out","the running-total update"],["the best so far","the running maximum"],["the total ÷ k","a moving average"]],
   "steps": [
     {
       "title": "Which three days in a row?",
@@ -34,6 +35,7 @@
         "You do not need to add all three again. Take the old note, add the number that came in, and take away the one that left.",
         "So 8 + 1 − 2 = 7. Two small sums, however wide the frame is."
       ],
+      "ask": {"q":"The frame showed 2, 1, 5 (total 8) and slides to show 1, 5, 1. How do you get the new total?","choices":["Add all three again","8 − 2 + 1 = 7"],"answer":1,"why":"Take off the number that left and add the one that came in: one step per slide."},
       "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [1, 2, 3], "pointers": { "start": 1 }, "kicker": "8 + 1 − 2 = 7" } }
     },
     {
@@ -44,6 +46,7 @@
         "Keep a second note: the best total so far. Each time you slide, compare the new total with it and keep the bigger one.",
         "Slide again: 7 + 3 − 1 = 9, the new best. Slide once more: 9 + 2 − 5 = 6, which is smaller, so 9 stays."
       ],
+      "ask": {"q":"The best so far is 8 and the new total is 9. What is the best now?","choices":["8","9"],"answer":1,"why":"At each slide, keep the bigger of the two."},
       "scene": { "primitive": "array", "state": { "items": [2, 1, 5, 1, 3, 2], "lit": [2, 3, 4], "pointers": { "start": 2 }, "kicker": "5 + 1 + 3 = 9: the best" } }
     },
     {
@@ -98,6 +101,7 @@
         "Starting over for each window reads k numbers for each of the n − k + 1 windows: about n × k, which is O(n·k).",
         "The sliding window reads k numbers once, then 2 per slide: about 2n, which is O(n). For a million readings and a window of 1,000, that is about 500 times less work."
       ],
+      "live": {"vars":[{"name":"n","label":"Days (n)","min":10,"max":10000000,"value":1000000,"log":true},{"name":"k","label":"Window (k)","min":1,"max":10000,"value":1000,"log":true}],"lines":["windows = {n} − {k} + 1 = {n - k + 1}","from scratch: {n - k + 1} × {k} = {(n - k + 1) * k} reads","sliding: about {n} reads"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "from scratch", "value": 999001000 }, { "label": "sliding", "value": 1999000 }], "lit": ["sliding"], "kicker": "n = 1,000,000, k = 1,000" } },
       "math": { "lines": ["windows = n − k + 1", "from scratch: (n − k + 1) × k reads", "n = 1,000,000, k = 1,000: 999,001 × 1,000 = 999,001,000", "sliding: k + 2 × (n − k) = 1,000 + 2 × 999,000 = 1,999,000", "999,001,000 ÷ 1,999,000 ≈ 500 × less work"] },
       "callout": { "kicker": "THE CATCH", "text": "The trick needs an answer you can undo. A sum can take away what left the window; a maximum cannot, because removing the biggest value does not tell you the next biggest. A window maximum needs an extra structure, such as a double-ended queue." }

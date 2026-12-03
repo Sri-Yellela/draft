@@ -3,6 +3,7 @@
   "lesson": "big-o-acted-out",
   "depth": "layered",
   "builds_on": ["silicon-to-software/d1", "silicon-to-software/d2", "silicon-to-software/d3"],
+  "names": [["counting steps, not seconds","time complexity"],["knowing the locker number","array access, O(1)"],["looking for the red coat","a linear search, O(n)"],["squeezing into the line","an insert, O(n)"],["higher or lower","binary search, O(log n)"],["how the work grows","Big O"]],
   "steps": [
     {
       "title": "Count the steps, not the seconds",
@@ -23,6 +24,7 @@
         "Now the teacher says: find the red coat. You do not know where it is. You open locker 1, then 2, then 3, until you see red.",
         "If the red coat is in the last locker, you open all eight. Twice as many lockers means twice as many looks."
       ],
+      "ask": {"q":"You know the coat is in locker 4. There are 800 lockers. How many do you open?","choices":["1","800"],"answer":0,"why":"Knowing the index is O(1): one jump, however many lockers there are."},
       "scene": { "primitive": "array", "state": { "items": ["blue", "green", "grey", "black", "white", "pink", "brown", "red"], "lit": [7], "pointers": { "found, look 8": 7 }, "kicker": "Find by colour: check one by one" } }
     },
     {
@@ -45,6 +47,7 @@
         "Guess 50 first. Whatever they say, half the numbers are gone. Then guess the middle of what is left, again and again.",
         "You never need more than 7 guesses. A name hook in a cloakroom is even quicker: your name tells you exactly which hook."
       ],
+      "ask": {"q":"You guess 50 for a number from 1 to 100 and hear 'higher'. About how many numbers are left?","choices":["About 50","About 99"],"answer":0,"why":"Each guess halves the range, so about 7 guesses cover 100."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 100 }, { "label": "guess 1", "value": 50 }, { "label": "guess 2", "value": 25 }, { "label": "guess 3", "value": 13 }, { "label": "guess 4", "value": 7 }, { "label": "guess 7", "value": 1 }], "lit": ["guess 7"], "kicker": "Each guess throws away half" } }
     },
     {
@@ -111,6 +114,7 @@
         "Growth rates only feel different when n is large. Take n = 1,000,000 and say each step takes one microsecond (a millionth of a second).",
         "O(log n) finishes in 20 microseconds, O(n) in one second, O(n log n) in 20 seconds, and O(n²) in about eleven and a half days."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":10,"max":1000000000,"value":1000000,"log":true}],"lines":["one step = 1 µs","O(log n): {log2(n)} µs","O(n): {n} µs = {n / 1000000} s","O(n²): {n^2 / 1000000} s ≈ {n^2 / 1000000 / 86400} days"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "O(1)", "value": 1 }, { "label": "O(log n)", "value": 20 }, { "label": "O(n) ÷ 1000", "value": 1000 }], "lit": ["O(log n)"], "kicker": "n = 1,000,000 (O(n) drawn 1,000× smaller)" } },
       "math": { "lines": ["n = 1,000,000; 1 step = 1 µs", "O(log n): log₂ 1,000,000 ≈ 20 steps → 20 µs", "O(n): 1,000,000 µs = 1 s", "O(n log n): 1,000,000 × 20 = 20,000,000 µs = 20 s", "O(n²): 10⁶ × 10⁶ = 10¹² µs = 10⁶ s", "10⁶ s ÷ 86,400 s per day ≈ 11.6 days"] }
     },

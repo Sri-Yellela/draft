@@ -3,6 +3,7 @@
   "lesson": "binary-search-on-the-answer",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/binary-search", "data-structures-and-algorithms/searching-a-rotated-list"],
+  "names": [["searching the speeds","binary search on the answer"],["fast enough, then fine forever","a monotone predicate"],["trying one speed","works(r)"],["the biggest pile","the upper bound"],["halving to a tiny gap","searching real numbers to ε"]],
   "steps": [
     {
       "title": "Search the answers, not the list",
@@ -24,6 +25,7 @@
         "Try 4 crates an hour. The piles take 1, 2, 2 and 3 hours. That is 8 hours: just in time.",
         "Try 3 crates an hour. Now they take 1, 2, 3 and 4 hours, which is 10. Too slow, the truck has gone."
       ],
+      "ask": {"q":"Piles of 3, 6, 7 and 11 crates at 4 an hour. How many hours?","choices":["7","8"],"answer":1,"why":"Each pile rounds up: 1 + 2 + 2 + 3 = 8 hours."},
       "scene": { "primitive": "grid", "state": { "rows": [["speed", "A", "B", "C", "D", "total"], ["3", "1", "2", "3", "4", "10"], ["4", "1", "2", "2", "3", "8"]], "lit": [[2, 5]], "kicker": "Hours per pile" } }
     },
     {
@@ -35,6 +37,7 @@
         "So line up the speeds 1 to 11. They read fail, fail, fail, then works, works, works all the way to the end.",
         "The answer is the first works. Finding that one switch-over point is just like finding a card."
       ],
+      "ask": {"q":"Speed 6 is fast enough. Is speed 7 fast enough too?","choices":["Yes","Not necessarily"],"answer":0,"why":"Packing faster never takes longer, so the yes answers form one block, and that is what lets us halve."},
       "scene": { "primitive": "array", "state": { "items": ["✗", "✗", "✗", "✓", "✓", "✓", "✓", "✓", "✓", "✓", "✓"], "lit": [3], "pointers": {}, "kicker": "Speeds 1 … 11: the switch-over" } }
     },
     {
@@ -88,6 +91,7 @@
       "say": [
         "Halving a range of R candidates needs about ⌈log₂ R⌉ tests, and each test here reads all n piles. So the cost is O(n log R), against O(n × R) for trying every speed."
       ],
+      "live": {"vars":[{"name":"R","label":"Biggest possible answer","min":2,"max":1000000000,"value":11,"log":true},{"name":"n","label":"Piles (n)","min":1,"max":1000000,"value":4,"log":true}],"lines":["tests = ⌈log₂ {R}⌉ = {ceil(log2(R))}","× {n} piles = {ceil(log2(R)) * n} pile reads","trying every speed: {R} × {n} = {R * n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "every speed", "value": 100000000000000 }, { "label": "halving", "value": 3000000 }], "lit": ["halving"], "kicker": "Pile reads: n = 100,000, R = 10⁹" } },
       "math": { "lines": ["our example: R = 11, ⌈log₂ 11⌉ = 4 tests (2³ = 8 < 11 ≤ 16), × 4 piles = 16 pile reads", "trying every speed: 11 × 4 = 44 pile reads", "big case: n = 100,000 piles, speeds up to 10⁹", "⌈log₂ 10⁹⌉ = 30 (2³⁰ = 1,073,741,824), so 30 × 100,000 = 3,000,000 reads", "every speed: 10⁹ × 100,000 = 10¹⁴ reads"] }
     },

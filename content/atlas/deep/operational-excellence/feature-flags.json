@@ -3,6 +3,7 @@
   "lesson": "feature-flags",
   "depth": "layered",
   "builds_on": ["operational-excellence/canaries-and-rollbacks", "operational-excellence/dashboards"],
+  "names": [["the gate with a button","a feature flag"],["built is not open","deploy is not release"],["one child in ten","a percentage rollout"],["shutting it in a second","a kill switch"],["forgotten gates","flag debt"]],
   "steps": [
     {
       "title": "Built is not the same as open",
@@ -22,6 +23,7 @@
         "Now give the gate a button in the head teacher's office. Press it, and the gate opens. Press again, and it shuts.",
         "Nobody has to rebuild the slide to change who may use it. Building it and opening it are now two separate jobs."
       ],
+      "ask": {"q":"The slide is built but the gate is shut. Can children use it?","choices":["Yes","No"],"answer":1,"why":"Code can be deployed but switched off: release is a separate step."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "btn", "label": "office button", "col": 0, "row": 0 }, { "id": "kids", "label": "children", "col": 0, "row": 2 }, { "id": "gate", "label": "gate", "col": 2, "row": 2 }, { "id": "new", "label": "new slide", "col": 4, "row": 2 }], "edges": [["btn", "gate", "open / shut"], ["kids", "gate"], ["gate", "new"]], "lit": ["btn", "btn>gate"], "kicker": "Build once, open with a button" } }
     },
     {
@@ -42,6 +44,7 @@
         "If a child scrapes a knee on a loose bolt, the teacher presses the button and the gate shuts at once.",
         "Nobody has to take the slide apart. The children go back to the swings, and the bolt is fixed later."
       ],
+      "ask": {"q":"A child scrapes a knee on a loose bolt. What is fastest?","choices":["Take the slide apart","Press the button to shut the gate"],"answer":1,"why":"A kill switch turns a feature off at once, with no redeploy."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kids", "label": "children", "col": 0, "row": 1 }, { "id": "gate", "label": "gate: shut again", "col": 2, "row": 1 }, { "id": "old", "label": "old swings", "col": 4, "row": 0 }, { "id": "new", "label": "slide: loose bolt", "col": 4, "row": 2 }], "edges": [["kids", "gate"], ["gate", "old", "everyone"], ["gate", "new", "nobody"]], "lit": ["gate>old"], "kicker": "One press undoes the change" } }
     },
     {
@@ -115,6 +118,7 @@
         "Each on-or-off flag doubles the number of ways the code can behave. With n flags there are 2ⁿ combinations, and nobody can test them all."
       ],
       "math": { "lines": ["combinations = 2ⁿ for n independent on/off flags", "3 flags: 2³ = 8", "10 flags: 2¹⁰ = 1,024", "20 flags: 2²⁰ = 1,048,576", "Delete 5 of 10 finished flags: 2⁵ = 32, that is 1,024 ÷ 32 = 32 times fewer"] },
+      "live": {"vars":[{"name":"n","label":"Flags left in the code","min":1,"max":40,"value":10,"int":true}],"lines":["combinations = 2^{n} = {2^n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 flags", "value": 8 }, { "label": "5 flags", "value": 32 }, { "label": "10 flags", "value": 1024 }], "lit": ["10 flags"], "kicker": "Ways the code can behave" } }
     },
     {

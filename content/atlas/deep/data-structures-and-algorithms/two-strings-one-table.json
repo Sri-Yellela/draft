@@ -3,6 +3,7 @@
   "lesson": "two-strings-one-table",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/growing-a-subsequence", "data-structures-and-algorithms/remember-smaller-answers"],
+  "names": [["what both copies kept","a common subsequence"],["the longest shared","LCS"],["tiny pieces first","prefixes"],["the last letters match","the diagonal + 1"],["they do not match","max(up, left)"],["the corner box","the answer"]],
   "steps": [
     {
       "title": "Two copies of one story",
@@ -35,6 +36,7 @@
         "So the answer is one more than the box up and to the left, where both pieces are one letter shorter.",
         "Take AB against B. The last letters are both B. Up and left is A against nothing, which is 0, so this box is 1."
       ],
+      "ask": {"q":"The last letters of both pieces match. What goes in the box?","choices":["The diagonal box + 1","The box above"],"answer":0,"why":"Both kept that letter, so it extends the answer for the two shorter prefixes."},
       "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", "0", "0", "0", "1", "1"], ["B", "0", "1", ".", ".", ".", "."], ["C", "0", ".", ".", ".", ".", "."], ["B", "0", ".", ".", ".", ".", "."], ["D", "0", ".", ".", ".", ".", "."]], "lit": [[3, 2], [2, 1]], "kicker": "Match: 1 + the diagonal" } }
     },
     {
@@ -46,6 +48,7 @@
         "Those two answers sit in the box above and the box to the left. Copy whichever is bigger.",
         "Fill the chart row by row this way. Every box needs only boxes already filled."
       ],
+      "ask": {"q":"The last letters differ. What goes in the box?","choices":["0","The bigger of the box above and the box to the left"],"answer":1,"why":"At least one of the two letters is not shared, so drop one and take the better answer."},
       "scene": { "primitive": "grid", "state": { "rows": [["", "·", "B", "D", "C", "A", "B"], ["·", "0", "0", "0", "0", "0", "0"], ["A", "0", "0", "0", "0", "1", "1"], ["B", "0", "1", "1", "1", "1", "2"], ["C", "0", "1", "1", "2", "2", "2"], ["B", "0", ".", ".", ".", ".", "."], ["D", "0", ".", ".", ".", ".", "."]], "lit": [[4, 4], [3, 4], [4, 3]], "kicker": "No match: the bigger of up and left" } }
     },
     {
@@ -99,6 +102,7 @@
       "say": [
         "Each cell costs one comparison and a max, so the time is O(m × n). Checking every subsequence instead grows as 2ᵐ."
       ],
+      "live": {"vars":[{"name":"m","label":"Length of the first","min":1,"max":100000,"value":1000,"log":true},{"name":"n","label":"Length of the second","min":1,"max":100000,"value":1000,"log":true}],"lines":["cells = {m} × {n} = {m * n}","brute force: 2^{m} subsequences of the first"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "2⁵ subsequences", "value": 32 }, { "label": "5 × 5 cells", "value": 25 }, { "label": "2 rows kept", "value": 12 }], "lit": ["5 × 5 cells"], "kicker": "Work for ABCBD vs BDCAB" } },
       "math": { "lines": ["cells filled = m × n = 5 × 5 = 25 (plus the 0 row and column: 6 × 6 = 36)", "brute force: ABCBD has 2⁵ = 32 subsequences, each checked against BDCAB", "two 1,000-line files: 1,000 × 1,000 = 1,000,000 cells", "brute force there: 2¹⁰⁰⁰ ≈ 10³⁰¹ subsequences", "the length alone needs only two rows: 2 × (n + 1) = 2 × 6 = 12 numbers"] }
     },

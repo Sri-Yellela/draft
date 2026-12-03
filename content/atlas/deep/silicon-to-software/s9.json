@@ -3,6 +3,7 @@
   "lesson": "s9",
   "depth": "layered",
   "builds_on": ["silicon-to-software/ml1", "silicon-to-software/h1", "silicon-to-software/s8"],
+  "names": [["the tiny judge","a neuron"],["how much each clue counts","weights"],["the head start","the bias"],["the floor at zero","ReLU"],["the distance from the bullseye","the cost function"],["passing the blame back","backpropagation"]],
   "steps": [
     {
       "title": "Clues that count for more or less",
@@ -23,6 +24,7 @@
         "Some people love going out anyway, so add a little head start to the score before deciding. A big head start makes a yes come easily.",
         "Then add a floor: if the score is below zero, call it zero. A score of zero means this tiny judge stays quiet."
       ],
+      "ask": {"q":"The score comes out below zero. What does the floor make it?","choices":["Zero","It stays negative"],"answer":0,"why":"ReLU outputs max(0, z)."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "score −2", "value": 0 }, { "label": "score 0", "value": 0 }, { "label": "score 1", "value": 1 }, { "label": "score 3", "value": 3 }], "lit": ["score 1", "score 3"], "kicker": "Below zero becomes zero; above zero passes" } }
     },
     {
@@ -33,6 +35,7 @@
         "To learn, the judge needs to know how wrong it was. Think of throwing a dart and measuring how far it landed from the bullseye.",
         "We square that distance, so near misses cost a little and big misses cost a lot. One number now says how wrong we are."
       ],
+      "ask": {"q":"Why square the distance from the bullseye?","choices":["So big misses cost far more than near ones","To make it shorter"],"answer":0,"why":"Squared error punishes large mistakes heavily and small ones lightly."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "miss by 0.5", "value": 0.25 }, { "label": "miss by 1", "value": 1 }, { "label": "miss by 2", "value": 4 }], "lit": ["miss by 2"], "kicker": "Squaring makes big misses cost much more" } }
     },
     {
@@ -97,6 +100,7 @@
         "Inputs 2 and 1, weights 0.5 and −1, bias 0.5. The neuron adds up to z = 0.5, and ReLU passes 0.5 through.",
         "The right answer is 1, so the miss is 0.5 and the cost is 0.25."
       ],
+      "live": {"vars":[{"name":"w1","label":"Weight w1","min":-2,"max":2,"value":0.5},{"name":"x1","label":"Clue x1","min":0,"max":5,"value":2,"int":true},{"name":"b","label":"Bias b","min":-2,"max":2,"value":0.5}],"lines":["z = {w1} × {x1} + (−1) × 1 + {b} = {w1 * x1 - 1 + b}","a = ReLU(z) = {max(0, w1 * x1 - 1 + b)}","cost = (a − 1)² = {(max(0, w1 * x1 - 1 + b) - 1)^2}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "output", "value": 0.5 }, { "label": "target", "value": 1 }, { "label": "cost", "value": 0.25 }], "lit": ["cost"], "kicker": "Squared error for one example" } },
       "math": { "lines": ["z = w1·x1 + w2·x2 + b", "z = 0.5 × 2 + (−1) × 1 + 0.5 = 1 − 1 + 0.5 = 0.5", "a = ReLU(0.5) = max(0, 0.5) = 0.5", "cost = (a − target)² = (0.5 − 1)² = (−0.5)² = 0.25"] },
       "code": { "lines": ["1. z = w1·x1 + w2·x2 + b", "2. a = ReLU(z) = max(0, z)", "3. cost = (a − target)², averaged over examples", "4. backprop: ∂cost/∂w1 = 2(a − target) · ReLU′(z) · x1", "5. each w = w − rate · ∂cost/∂w", "6. repeat over many examples"], "lit": [1, 2, 3] }

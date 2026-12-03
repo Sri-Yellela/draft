@@ -3,6 +3,7 @@
   "lesson": "keeping-a-tree-balanced",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/binary-search-trees", "data-structures-and-algorithms/how-deep-is-a-tree", "data-structures-and-algorithms/checking-a-search-tree"],
+  "names": [["the tree that leans","an unbalanced BST"],["the middle on top","building from the median"],["the twist that fixes a lean","a rotation"],["fixing as you go","self-balancing (AVL, red-black)"],["wide nodes on disk","B-trees"]],
   "steps": [
     {
       "title": "A tree that leans over",
@@ -22,6 +23,7 @@
         "In the higher-or-lower game from 1 to 7, a smart first guess is 4, the middle. Whatever the answer, half the numbers are gone.",
         "So build the tree that way: put the middle number on top. The smaller half goes on the left, the bigger half on the right."
       ],
+      "ask": {"q":"In higher-or-lower from 1 to 7, what is the smart first guess?","choices":["1","4"],"answer":1,"why":"The middle halves the choices whatever the answer, so it goes at the root."},
       "scene": { "primitive": "tree", "state": { "nodes": [4, 2, 6, 1, 3, 5, 7], "lit": [0], "kicker": "4 on top" } }
     },
     {
@@ -42,6 +44,7 @@
         "But often numbers arrive one at a time, and you cannot rebuild everything each time. So you fix a small lean as soon as it appears.",
         "Picture the chain 1, 2, 3 as a hanging mobile. Pick it up by 2 instead. Now 1 hangs on the left, 3 on the right, and the signposts still hold."
       ],
+      "ask": {"q":"The chain 1, 2, 3 hangs like a mobile. Lift it by 2. What shape is it?","choices":["Still a chain","2 on top, 1 left, 3 right"],"answer":1,"why":"A rotation makes the middle key the parent and halves the height."},
       "scene": { "primitive": "tree", "state": { "nodes": [2, 1, 3], "lit": [0], "kicker": "Lifted by the middle: 2 on top" } },
       "callout": { "kicker": "THE CATCH", "text": "A twist must move nodes without breaking the signpost rule. Lifting the middle works because 1 < 2 < 3 still reads left to right." }
     },
@@ -96,6 +99,7 @@
         "The thinnest AVL tree of height h has a root, one subtree of height h − 1 and one of height h − 2. Count its nodes and they grow like the Fibonacci numbers, so the height can only grow like log n.",
         "The known bound is about 1.44 × log₂ n. For a million keys that is under 29 levels, against 1,000,000 for a chain."
       ],
+      "live": {"vars":[{"name":"n","label":"Keys (n)","min":2,"max":1000000000,"value":1000000,"log":true}],"lines":["balanced height ≈ log₂ {n} = {log2(n)}","AVL guarantee: height < 1.44 × log₂ {n} = {1.44 * log2(n)}","unbalanced worst case: {n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "h = 3", "value": 4 }, { "label": "h = 4", "value": 7 }, { "label": "h = 5", "value": 12 }, { "label": "h = 6", "value": 20 }], "lit": ["h = 6"], "kicker": "Fewest nodes in an AVL tree of height h" } },
       "math": { "lines": ["N(h) = N(h − 1) + N(h − 2) + 1, with N(1) = 1, N(2) = 2", "N(3) = 2 + 1 + 1 = 4; N(4) = 4 + 2 + 1 = 7", "N(5) = 7 + 4 + 1 = 12; N(6) = 12 + 7 + 1 = 20", "n = 1,000,000: log₂ n ≈ 19.93; 1.44 × 19.93 ≈ 28.7 levels at most", "perfectly balanced: 20 levels; chain: 1,000,000"] }
     },

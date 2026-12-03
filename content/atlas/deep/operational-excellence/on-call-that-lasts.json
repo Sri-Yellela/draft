@@ -3,6 +3,7 @@
   "lesson": "on-call-that-lasts",
   "depth": "layered",
   "builds_on": ["operational-excellence/running-an-incident", "operational-excellence/alerts-that-matter"],
+  "names": [["the night job","being on call"],["the chore wheel","a rotation"],["the backup buddy","the secondary"],["the note for the next one","a hand-off"],["oiling the squeaky gate","fixing the cause of each page"]],
   "steps": [
     {
       "title": "The same person, every night",
@@ -23,6 +24,7 @@
         "A chore wheel on the fridge fixes it. Each week the wheel turns, and a different person gets the night job.",
         "Now everyone learns how to let the dog out. Nobody carries the job alone, and everyone gets long stretches of proper sleep."
       ],
+      "ask": {"q":"Why turn the chore wheel every week?","choices":["So one person is not up every night, and everyone learns the job","For variety"],"answer":0,"why":"Rotations spread the load and the knowledge."},
       "scene": { "primitive": "queue", "state": { "items": ["Ana", "Ben", "Cy", "Dee", "Eli", "Fay"], "lit": [0], "kicker": "This week: Ana, then the wheel turns" } }
     },
     {
@@ -44,6 +46,7 @@
         "After each call, fix what caused it, or fix the alarm if it rang for nothing. Count the calls each shift. If there are too many, fixing comes before building new things."
       ],
       "callout": { "kicker": "THE CATCH", "text": "A rotation spreads the pain, but only fixing the causes shrinks it." },
+      "ask": {"q":"A squeaky gate wakes you every night. What do you do?","choices":["Keep getting up","Oil the gate"],"answer":1,"why":"After each page, fix the cause or the alert so it does not recur."},
       "scene": { "primitive": "queue", "state": { "items": ["call → fix cause", "call → tune alarm", "quiet", "quiet"], "lit": [2, 3], "kicker": "Fewer calls each week" } }
     },
     {
@@ -78,6 +81,7 @@
         "Take an example team that gets 14 pages a week, shared by 6 people taking turns as primary."
       ],
       "math": { "lines": ["Pages a year: 14 × 52 = 728 (example rate)", "One hero: 728 pages a year, all on one person", "Rotation of 6: 728 ÷ 6 ≈ 121.3 pages per person a year", "Weeks on primary each: 52 ÷ 6 ≈ 8.7 weeks a year", "Share of weeks free of primary duty: 5 ÷ 6 ≈ 83 %"] },
+      "live": {"vars":[{"name":"w","label":"Pages a week","min":1,"max":100,"value":14,"int":true},{"name":"n","label":"People in the rotation","min":1,"max":20,"value":6,"int":true}],"lines":["pages a year = {w} × 52 = {w * 52}","per person = {w * 52} ÷ {n} = {w * 52 / n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one hero", "value": 728 }, { "label": "each of 6", "value": 121.3 }], "lit": ["each of 6"], "kicker": "Pages per person per year (example)" } }
     },
     {

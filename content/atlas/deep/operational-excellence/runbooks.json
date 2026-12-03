@@ -3,6 +3,7 @@
   "lesson": "runbooks",
   "depth": "layered",
   "builds_on": ["operational-excellence/alerts-that-matter", "operational-excellence/running-an-incident", "operational-excellence/on-call-that-lasts"],
+  "names": [["the note on the fridge","a runbook (playbook)"],["one note for every alarm","a runbook linked from each alert"],["steps you can follow half-asleep","exact commands"],["the washing machine","automation"]],
   "steps": [
     {
       "title": "Woken up by something you have never touched",
@@ -23,6 +24,7 @@
         "It might say: if the baby cries, check the nappy, then try the bottle. If she is still crying after twenty minutes, phone us.",
         "The babysitter does not need to be an expert. They just need the note."
       ],
+      "ask": {"q":"What does the babysitter's note say?","choices":["What each sound means and what to try first","The family history"],"answer":0,"why":"A runbook maps a symptom to first checks and fixes."},
       "scene": { "primitive": "array", "state": { "items": ["what it means", "check", "try this", "call us if"], "lit": [0, 1, 2, 3], "kicker": "The note: four short parts" } }
     },
     {
@@ -54,6 +56,7 @@
         "Notes work the same way. If people follow the same note every week, turn it into a small program that does the steps itself."
       ],
       "callout": { "kicker": "THE CATCH", "text": "A note nobody updates goes stale and sends people the wrong way. Fix the note after every use." },
+      "ask": {"q":"You follow the same steps every week. What should they become?","choices":["A longer note","A button that does them"],"answer":1,"why":"Frequent manual runbooks are toil, worth turning into a script."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "note followed by hand", "col": 0, "row": 1 }, { "id": "o", "label": "followed every week", "col": 2, "row": 1 }, { "id": "s", "label": "a button does it", "col": 4, "row": 1 }], "edges": [["n", "o"], ["o", "s", "automate"]], "lit": ["s"], "kicker": "Often-used notes become scripts" } }
     },
     {
@@ -98,6 +101,7 @@
         "Use an example: the script takes 8 hours to write and test, and each manual run takes 20 minutes."
       ],
       "math": { "lines": ["Writing cost: 8 h × 60 = 480 min", "Break-even runs: 480 ÷ 20 = 24 runs", "If it runs 30 times a year: 30 × 20 = 600 min saved", "Net after year one: 600 − 480 = 120 min saved", "Every later year saves all 600 min (10 hours) of toil"] },
+      "live": {"vars":[{"name":"c","label":"Hours to script it","min":1,"max":200,"value":8,"int":true},{"name":"s","label":"Minutes saved a run","min":1,"max":240,"value":20,"int":true}],"lines":["writing cost = {c} × 60 = {c * 60} minutes","break-even after {c * 60} ÷ {s} = {ceil(c * 60 / s)} runs"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "cost to write (min)", "value": 480 }, { "label": "saved a year (min)", "value": 600 }], "lit": ["saved a year (min)"], "kicker": "Break-even at 24 runs (example)" } }
     },
     {

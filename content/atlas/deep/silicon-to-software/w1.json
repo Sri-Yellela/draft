@@ -3,6 +3,7 @@
   "lesson": "w1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/d5", "silicon-to-software/o1", "silicon-to-software/o4"],
+  "names": [["the postcards","packets"],["the street address","an IP address"],["the flat number","a port"],["the post offices","routers"],["the got-it notes","TCP acknowledgements"],["just keep talking","UDP"],["a wide pipe, a short pipe","bandwidth and latency"]],
   "steps": [
     {
       "title": "A puzzle sent by postcards",
@@ -33,6 +34,7 @@
         "No single postman walks all the way. Your local post office reads the address and sends the card to the next office closer to it.",
         "That office does the same, and so on, office after office. Two cards may travel different ways and arrive in a different order."
       ],
+      "ask": {"q":"Does one postman carry the card all the way?","choices":["Yes","No, each office passes it to the next one closer"],"answer":1,"why":"Routers forward packets hop by hop, each picking the next step toward the address."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "p1", "label": "local post office", "col": 1, "row": 1 }, { "id": "p2", "label": "city office", "col": 2, "row": 0 }, { "id": "p3", "label": "other city office", "col": 2, "row": 2 }, { "id": "p4", "label": "far office", "col": 3, "row": 1 }, { "id": "fr", "label": "friend", "col": 4, "row": 1 }], "edges": [["you", "p1"], ["p1", "p2"], ["p1", "p3"], ["p2", "p4"], ["p3", "p4"], ["p4", "fr"]], "lit": ["you>p1", "p1>p2", "p2>p4", "p4>fr"], "kicker": "Each office sends it one step closer" } }
     },
     {
@@ -53,6 +55,7 @@
         "Think of water in a garden hose. A wider hose fills a bucket faster, because more water flows each second.",
         "But a longer hose still takes time before the first drop comes out. Wide and short are two different things."
       ],
+      "ask": {"q":"A wider hose fills the bucket faster. Does it make the first drop arrive sooner?","choices":["Yes","No"],"answer":1,"why":"Width is bandwidth; the wait for the first drop is latency, set mostly by distance."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "how wide: amount", "value": 4 }, { "label": "how long: wait", "value": 2 }], "lit": ["how long: wait"], "kicker": "Width and length are different" } },
       "callout": { "kicker": "THE CATCH", "text": "A faster connection makes big downloads quicker, but cannot make the first byte arrive sooner than the speed of light allows." }
     },
@@ -108,6 +111,7 @@
         "Bandwidth is how much data per second a link carries, the width of the pipe. Latency is how long one bit takes to arrive, the length of the pipe.",
         "Light in glass fibre travels about 200,000 km per second, and London to Sydney is about 17,000 km in a straight line, longer by cable. So the first byte takes at least about 85 ms one way, however fast your plan is; real round trips are typically about 250 ms."
       ],
+      "live": {"vars":[{"name":"d","label":"Distance (km)","min":100,"max":20000,"value":17000,"log":true},{"name":"s","label":"Download (MB)","min":1,"max":1000,"value":3,"log":true},{"name":"b","label":"Bandwidth (Mbit/s)","min":1,"max":1000,"value":100,"log":true}],"lines":["latency ≥ {d} km ÷ 200,000 km/s = {1000 * d / 200000} ms one way","{s} MB = {s * 8} Mbit → at {b} Mbit/s: {1000 * s * 8 / b} ms to send","total ≈ {1000 * d / 200000 + 1000 * s * 8 / b} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "light one way, ms", "value": 85 }, { "label": "light round trip, ms", "value": 170 }, { "label": "typical round trip, ms", "value": 250 }, { "label": "3 MB at 100 Mbit/s, ms", "value": 240 }], "lit": ["light one way, ms"], "kicker": "Bandwidth is not latency" } },
       "math": { "lines": ["latency ≥ distance ÷ speed = 17,000 km ÷ 200,000 km/s", "= 0.085 s = 85 ms one way, 170 ms there and back", "3 MB = 3,000,000 × 8 = 24,000,000 bits = 24 Mbit", "at 100 Mbit/s: 24 ÷ 100 = 0.24 s = 240 ms", "total ≈ 85 ms + 240 ms = 325 ms (ignoring TCP's set-up and acks)", "at 1,000 Mbit/s: 24 ms + 85 ms = 109 ms: the 85 ms never shrinks"] }
     },

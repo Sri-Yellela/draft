@@ -3,6 +3,7 @@
   "lesson": "sharding",
   "depth": "layered",
   "builds_on": ["system-design/replication", "system-design/databases-and-indexes"],
+  "names": [["splitting the books across shelves","sharding"],["the number on the spine","the shard key"],["remainder after dividing","hash mod N"],["the crowded shelf","a hot shard"],["asking every librarian","a scatter-gather query"]],
   "steps": [
     {
       "title": "The shelf is full",
@@ -42,6 +43,7 @@
         "Now sort by the writer's name instead, and put one famous writer's books all on shelf 2. Every child wants those books.",
         "Shelf 2's librarian is swamped while the other two sit idle. A rule is only good if it spreads the work evenly."
       ],
+      "ask": {"q":"All of one famous writer's books are on shelf 2. What happens?","choices":["Even load","Shelf 2 is swamped while the others sit idle"],"answer":1,"why":"A skewed key creates a hot shard."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "shelf 0", "value": 5 }, { "label": "shelf 1", "value": 4 }, { "label": "shelf 2", "value": 40 }], "lit": ["shelf 2"], "kicker": "One busy shelf, two idle ones" } }
     },
     {
@@ -52,6 +54,7 @@
         "Someone asks: which books came out in 1990? The rule uses the book number, not the year, so no single shelf knows.",
         "You must ask all three librarians and add their answers together. That works, but it is the slowest kind of question."
       ],
+      "ask": {"q":"Which books came out in 1990? The rule uses book number, not year. Who must you ask?","choices":["One librarian","All of them"],"answer":1,"why":"A query not on the shard key must scatter to every shard and gather the answers."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "books from 1990?", "col": 0, "row": 1 }, { "id": "s0", "label": "shelf 0", "col": 3, "row": 0, "kind": "store" }, { "id": "s1", "label": "shelf 1", "col": 3, "row": 1, "kind": "store" }, { "id": "s2", "label": "shelf 2", "col": 3, "row": 2, "kind": "store" }], "edges": [["q", "s0", "ask"], ["q", "s1", "ask"], ["q", "s2", "ask"]], "lit": ["s0", "s1", "s2"], "kicker": "No rule helps: ask everyone" } }
     },
     {
@@ -117,6 +120,7 @@
         "A scatter-gather query finishes only when the last shard answers, so its speed is the slowest shard's speed.",
         "Example: each shard is slow 1 % of the time. With 10 shards, the chance at least one is slow is about 9.6 %."
       ],
+      "live": {"vars":[{"name":"N","label":"Shards asked","min":1,"max":1000,"value":10,"log":true},{"name":"p","label":"Chance one is slow (%)","min":0,"max":10,"value":1}],"lines":["P(no slow shard) = {1 - p / 100}^{N} = {100 * (1 - p / 100)^N} %","P(at least one slow) = {100 - 100 * (1 - p / 100)^N} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 shard", "value": 1 }, { "label": "10 shards", "value": 9.6 }, { "label": "50 shards", "value": 39.5 }], "lit": ["10 shards"], "kicker": "% of queries that hit a slow shard" } },
       "math": { "lines": ["P(no slow shard) = 0.99ᴺ", "N = 10: 0.99¹⁰ ≈ 0.904", "P(at least one slow) = 1 − 0.904 = 0.096 ≈ 9.6 %", "N = 50: 0.99⁵⁰ ≈ 0.605 → 1 − 0.605 ≈ 39.5 %"] }
     },

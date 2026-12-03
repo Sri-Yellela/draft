@@ -3,6 +3,7 @@
   "lesson": "islands-in-a-grid",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/walking-a-grid", "data-structures-and-algorithms/depth-first", "data-structures-and-algorithms/breadth-first"],
+  "names": [["land squares that share a side","4-connected cells"],["an island","a connected component"],["reading the map like a book","scanning every cell"],["pouring paint","flood fill (DFS or BFS)"],["counting a new island","a new component found"]],
   "steps": [
     {
       "title": "How many islands on the map?",
@@ -22,6 +23,7 @@
         "Two land squares belong to the same island if they share a side: up, down, left or right. Touching only at a corner does not count.",
         "So an island is every land square you can walk to from one square, never stepping into water."
       ],
+      "ask": {"q":"Two land squares touch only at a corner. Same island?","choices":["Yes","No"],"answer":1,"why":"Here only up, down, left and right count as touching."},
       "scene": { "primitive": "grid", "state": { "rows": [[".", "up", "."], ["left", "you", "right"], [".", "down", "."]], "lit": [[0, 1], [1, 0], [1, 2], [2, 1]], "kicker": "Four sides count · corners don't" } }
     },
     {
@@ -42,6 +44,7 @@
         "Before reading on, pour paint on that square and let it spread to every land square it touches. Water stops the paint.",
         "Four squares turn colour. Now they are marked, so when your reading reaches them, you skip them."
       ],
+      "ask": {"q":"Why paint the whole island before reading on?","choices":["So its other squares are not counted as new islands","For decoration"],"answer":0,"why":"Flood fill marks the whole component, so each island is counted exactly once."},
       "scene": { "primitive": "grid", "state": { "rows": [["1", "1", ".", ".", "."], ["1", "1", ".", ".", "#"], [".", ".", ".", "#", "#"], ["#", ".", ".", ".", "."]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1]], "kicker": "Island 1: four squares" } }
     },
     {
@@ -95,6 +98,7 @@
         "A 1,000 × 1,000 image has a million pixels. The count still takes only a few million steps.",
         "But if one region covers the whole image, a recursive DFS flood could go a million calls deep. Use BFS or an explicit stack instead."
       ],
+      "live": {"vars":[{"name":"R","label":"Rows","min":1,"max":10000,"value":1000,"log":true},{"name":"C","label":"Columns","min":1,"max":10000,"value":1000,"log":true}],"lines":["cells = {R} × {C} = {R * C}","neighbour checks ≤ 4 × {R * C} = {4 * R * C}","total ≤ {5 * R * C}: O(rows × columns)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels", "value": 1000000 }, { "label": "checks", "value": 4000000 }], "lit": ["checks"], "kicker": "About 5 million steps at most" } },
       "math": { "lines": ["pixels = 1,000 × 1,000 = 1,000,000", "neighbour checks ≤ 1,000,000 × 4 = 4,000,000", "total ≤ 1,000,000 + 4,000,000 = 5,000,000", "worst recursion depth ≈ 1,000,000 = 1,000 × Python's limit of 1,000"] },
       "callout": { "kicker": "THE CATCH", "text": "A grid looks small but one island can be huge. The recursion depth of a DFS flood is the size of the island, so big maps need a queue or an explicit stack." }

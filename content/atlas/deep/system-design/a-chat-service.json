@@ -3,6 +3,7 @@
   "lesson": "a-chat-service",
   "depth": "layered",
   "builds_on": ["system-design/a-news-feed", "system-design/idempotency-keys", "system-design/fan-out"],
+  "names": [["are we there yet?","polling"],["the tin-can telephone kept tight","a WebSocket"],["the post office's line holders","gateway servers"],["numbering every note","per-conversation sequence numbers"],["file it first, then deliver","store-then-deliver"],["the doorbell","a push notification"]],
   "steps": [
     {
       "title": "A feed can wait, a chat cannot",
@@ -22,6 +23,7 @@
         "One way is for Ben's phone to keep asking the post office: any new notes? Like a child in a car asking, are we there yet?",
         "Most answers are no, so most asking is wasted. And a note that lands just after a question waits until the next one."
       ],
+      "ask": {"q":"Ben's phone keeps asking 'any new notes?'. What do most answers say?","choices":["Yes","No"],"answer":1,"why":"Most polls find nothing, so polling wastes requests."},
       "scene": { "primitive": "array", "state": { "items": ["any? no", "any? no", "any? no", "any? yes", "any? no"], "lit": [3], "kicker": "Asking over and over, mostly for nothing" } }
     },
     {
@@ -52,6 +54,7 @@
         "If Ben's phone is off, his line is down. So the post office always files the note in its drawer first, then tries to deliver.",
         "It rings Ben's doorbell with a short alert. When his phone wakes, it asks: give me every note after 41."
       ],
+      "ask": {"q":"Ben's phone is off. What does the post office do first?","choices":["Throw the note away","File the note, then try to deliver"],"answer":1,"why":"Messages are stored durably first, so an offline user gets them later."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "x", "label": "Ana", "col": 0, "row": 0 }, { "id": "y", "label": "Ben: phone off", "col": 0, "row": 2 }, { "id": "gw", "label": "post office", "col": 2, "row": 1 }, { "id": "m", "label": "drawer: 42, 43", "col": 4, "row": 1, "kind": "store" }, { "id": "bell", "label": "doorbell alert", "col": 2, "row": 3 }], "edges": [["x", "gw", "send"], ["gw", "m", "file first"], ["gw", "bell"], ["bell", "y", "ring"]], "lit": ["gw>m", "bell>y"], "kicker": "File first, then deliver or ring" } }
     },
     {
@@ -106,6 +109,7 @@
         "Example numbers: 1,000,000 open sockets, 50,000 per gateway, about 20 KB of memory each, and a ping every 30 seconds."
       ],
       "math": { "lines": ["gateways = 1,000,000 ÷ 50,000 = 20", "memory per gateway = 50,000 × 20 KB = 1,000,000 KB ≈ 1 GB", "pings/s = 1,000,000 ÷ 30 ≈ 33,333 (tiny frames)", "a group of 100: 1 message → 99 deliveries", "10 messages/s in that group → 10 × 99 = 990 deliveries/s"] },
+      "live": {"vars":[{"name":"c","label":"Connected users","min":1000,"max":1000000000,"value":1000000,"log":true},{"name":"g","label":"Connections a gateway","min":1000,"max":1000000,"value":50000,"log":true}],"lines":["gateways = ⌈{c} ÷ {g}⌉ = {ceil(c / g)}","memory each at 20 KB a connection = {g * 20 / 1000000} GB"]},
       "scene": { "primitive": "grid", "state": { "rows": [["socks", "per gw", "gws"], ["1M", "50k", "20"], ["group", "msgs/s", "deliv"], ["100", "10", "990"]], "lit": [[1, 2], [3, 2]], "kicker": "Count sockets, then fan-out" } }
     },
     {

@@ -3,6 +3,7 @@
   "lesson": "em4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em1", "silicon-to-software/em3"],
+  "names": [["timer or watching","open or closed loop"],["measure, compare, act","feedback"],["push in proportion","P (proportional)"],["remember the past","I (integral)"],["the wobbling bath","overshoot and oscillation"],["three kinds of muscle","DC motor, stepper, servo"]],
   "steps": [
     {
       "title": "Timer or watching?",
@@ -34,6 +35,7 @@
         "Second, remember the past. If a small gap hangs around for ages, keep adding a little more push until it is gone.",
         "Third, watch the trend. If the gap is closing fast, ease off early, like braking before a stop line on a bike."
       ],
+      "ask": {"q":"The room is very cold. How hard does the proportional push go?","choices":["Gently","Hard, in proportion to the gap"],"answer":1,"why":"The P term is gain × error: a big gap gives a big push."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 min", "value": 5 }, { "label": "2 min", "value": 2.5 }, { "label": "4 min", "value": 1.2 }, { "label": "6 min", "value": 0.7 }, { "label": "8 min", "value": 0.5 }, { "label": "10 min", "value": 0.5 }], "lit": ["10 min"], "kicker": "The gap shrinks, then sticks at 0.5 °C" } }
     },
     {
@@ -44,6 +46,7 @@
         "Turn the tap too hard and the bath overflows past the line. Then you turn it down too far, and it swings back and forth.",
         "A shaky hand on the brake makes the bike jerk. Pushing well means settling quickly without wobbling."
       ],
+      "ask": {"q":"You turn the tap too hard. What happens to the bath?","choices":["It settles quickly","It overshoots and swings back and forth"],"answer":1,"why":"Too much gain overshoots the target and oscillates."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 s", "value": 0 }, { "label": "1 s", "value": 125 }, { "label": "2 s", "value": 80 }, { "label": "3 s", "value": 112 }, { "label": "4 s", "value": 94 }, { "label": "5 s", "value": 100 }], "lit": ["1 s", "3 s"], "kicker": "Target 100: over, under, over, settle" } }
     },
     {
@@ -108,6 +111,7 @@
         "Take the room at 19 °C with a 21 °C target. Say the gains are Kp = 20 % per °C, Ki = 1 % per °C·min and Kd = 30 % per (°C per min).",
         "The past errors add up to 6 °C·min, and the error fell from 2.2 to 2.0 in the last minute."
       ],
+      "live": {"vars":[{"name":"sp","label":"Wanted (°C)","min":15,"max":30,"value":21,"int":true},{"name":"t","label":"Measured (°C)","min":10,"max":30,"value":19},{"name":"kp","label":"P gain","min":0,"max":50,"value":20,"int":true}],"lines":["error = {sp} − {t} = {sp - t} °C","P = {kp} × {sp - t} = {kp * (sp - t)} %"]},
       "scene": { "primitive": "grid", "state": { "rows": [["term", "calc", "%"], ["P", "Kp×e", "+40"], ["I", "Ki×Σe", "+6"], ["D", "Kd×Δe", "−6"], ["out", "sum", "40"]], "lit": [[4, 2]], "kicker": "Heater power, %" } },
       "math": { "lines": ["error = 21 − 19 = 2.0 °C", "P = 20 × 2.0 = 40 %", "I = 1 × 6 = 6 %", "change in error = 2.0 − 2.2 = −0.2 °C per min", "D = 30 × (−0.2) = −6 %", "output = 40 + 6 − 6 = 40 % heater power"] }
     },
@@ -119,6 +123,7 @@
         "In the wobbly chart the target is 100 and the first peak is 125, so the loop overshoots by 25 %.",
         "A 200-step stepper turns 1.8° per step. A servo gets one pulse every 20 ms (50 times a second), and a 1.5 ms pulse usually means the middle position."
       ],
+      "live": {"vars":[{"name":"n","label":"Steps per turn","min":24,"max":400,"value":200,"int":true},{"name":"a","label":"Turn (degrees)","min":1,"max":360,"value":90,"int":true}],"lines":["one step = 360° ÷ {n} = {360 / n}°","{a}° = {a} ÷ {360 / n} = {a * n / 360} steps"]},
       "scene": { "primitive": "grid", "state": { "rows": [["what", "value"], ["over", "25 %"], ["step", "1.8°"], ["loop/s", "100"], ["servo", "7.5 %"]], "lit": [[1, 1], [2, 1]], "kicker": "The loop's numbers" } },
       "math": { "lines": ["overshoot = (125 − 100) ÷ 100 = 0.25 = 25 %", "stepper: 360° ÷ 200 steps = 1.8° per step", "90° turn = 90 ÷ 1.8 = 50 steps", "loop every 10 ms → 1000 ÷ 10 = 100 times a second", "servo: 1.5 ms pulse ÷ 20 ms period = 0.075 = 7.5 % on"] }
     },

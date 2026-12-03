@@ -3,6 +3,7 @@
   "lesson": "c1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/n1", "silicon-to-software/s1b"],
+  "names": [["the helper","the CPU running your program"],["a named box","a variable"],["the egg carton","an array"],["repeat, and choose","a loop and an if"],["the recipe's name","a function"],["the numbered street","memory and addresses"]],
   "steps": [
     {
       "title": "A helper who does exactly what you say",
@@ -32,6 +33,7 @@
         "Tell the helper: go through the cups one at a time, from the first to the last. That is a repeat.",
         "At each cup, ask: is this 70 or more? If yes, add it to total. If no, skip it. The 60 gets skipped."
       ],
+      "ask": {"q":"The helper goes through every cup and asks at each one: is this 70 or more? Which two ideas is that?","choices":["A repeat and a choice","Two repeats","A name and a box"],"answer":0,"why":"Going through every cup is a repeat (a loop); asking at each one is a choice (an if)."},
       "scene": { "primitive": "array", "state": { "items": ["70", "85", "90", "60", "75"], "lit": [3], "kicker": "Cup 3 holds 60: skip it", "pointers": { "i": 3 } } }
     },
     {
@@ -52,6 +54,7 @@
         "Picture a street where every house is the same width, and the first house is number 1000. Each house is 4 steps wide.",
         "To find house 3, you do not knock on every door. You walk 3 × 4 = 12 steps from the start, straight to 1012."
       ],
+      "ask": {"q":"The street starts at 1000 and each house is 4 steps wide. Where does house 3 start, counting the first house as 0?","choices":["1003","1012","1004"],"answer":1,"why":"Skip houses 0, 1 and 2: 1000 + 3 × 4 = 1012. One sum, no knocking on doors."},
       "scene": { "primitive": "array", "state": { "items": ["@1000: 70", "@1004: 85", "@1008: 90", "@1012: 60", "@1016: 75"], "lit": [3], "kicker": "Walk straight there, no knocking" } }
     },
     {
@@ -129,6 +132,7 @@
         "total is an int, and you learned a 32-bit signed int stops at 2,147,483,647. A big enough list makes the sum overflow.",
         "Using a 64-bit type, long long in C, pushes the limit to about 9.2 × 10¹⁸."
       ],
+      "live": {"vars":[{"name":"n","label":"Scores of 100","min":1000,"max":100000000,"value":5000000,"log":true}],"lines":["int limit = 2³¹ − 1 = 2,147,483,647","{n} scores of 100: {n} × 100 = {n * 100}","room left: 2,147,483,647 − {n * 100} = {2147483647 - n * 100} (below 0 means the total overflows)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "5 M scores × 100", "value": 0.5 }, { "label": "int limit", "value": 2.147 }, { "label": "30 M scores × 100", "value": 3 }], "lit": ["30 M scores × 100"], "kicker": "Billions: the third sum overflows" } },
       "math": { "lines": ["int limit = 2³¹ − 1 = 2,147,483,647", "5,000,000 scores of 100: 5,000,000 × 100 = 500,000,000 → fits", "30,000,000 scores of 100: 30,000,000 × 100 = 3,000,000,000 → too big", "3,000,000,000 − 2,147,483,647 = 852,516,353 over the limit", "long long limit = 2⁶³ − 1 ≈ 9.22 × 10¹⁸"] }
     },

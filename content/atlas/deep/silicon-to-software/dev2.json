@@ -3,6 +3,7 @@
   "lesson": "dev2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/m2", "silicon-to-software/em4"],
+  "names": [["the dots","pixels"],["red, green and blue dots","subpixels"],["a lamp behind shutters","an LCD with a backlight"],["the see-through wires","capacitive touch electrodes"],["the tray of buckets","an image sensor"],["guessing the missing colours","demosaicing (the ISP)"]],
   "steps": [
     {
       "title": "A picture made of dots",
@@ -23,6 +24,7 @@
         "In front of it, every tiny dot has its own little shutter and a coloured window. Open the shutter wide for bright, close it for dark.",
         "Another way: make every dot a tiny bulb of its own. Then black is easy, because a dark dot is simply switched off."
       ],
+      "ask": {"q":"The lamp behind the shutters stays on. How is a dot made dark?","choices":["Its own lamp turns off","Its shutter closes"],"answer":1,"why":"In an LCD each subpixel's shutter blocks the backlight; OLED dots make their own light instead."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lamp", "label": "big white lamp", "col": 0, "row": 0 }, { "id": "sh", "label": "shutter: half open", "col": 2, "row": 0 }, { "id": "eye1", "label": "your eye", "col": 4, "row": 0 }, { "id": "bulb", "label": "tiny bulb per dot", "col": 2, "row": 2 }, { "id": "eye2", "label": "your eye", "col": 4, "row": 2 }], "edges": [["lamp", "sh", "white light"], ["sh", "eye1", "some gets through"], ["bulb", "eye2", "its own light"]], "lit": ["sh", "bulb"], "kicker": "Block a lamp, or let each dot glow" } }
     },
     {
@@ -45,6 +47,7 @@
         "A camera chip works the same way, but it catches light instead of rain. Each bucket only knows how much light came, not what colour.",
         "So each bucket gets a tiny coloured window on top: red, green or blue. Now each one measures just one colour."
       ],
+      "ask": {"q":"Each bucket sits under one colour filter. What does a red-filtered bucket catch?","choices":["All colours","Only red"],"answer":1,"why":"Each photosite records one colour; the image processor estimates the other two from its neighbours."},
       "scene": { "primitive": "grid", "state": { "rows": [["R", "G", "R", "G", "R", "G"], ["G", "B", "G", "B", "G", "B"], ["R", "G", "R", "G", "R", "G"], ["G", "B", "G", "B", "G", "B"]], "lit": [[0, 0], [0, 1], [1, 0], [1, 1]], "kicker": "Each bucket sees one colour; the 2 × 2 pattern repeats" } }
     },
     {
@@ -102,6 +105,7 @@
         "A 1920 × 1080 screen has about 2 million pixels. Each has three subpixels, so about 6 million brightnesses must be set for one picture.",
         "At a 60 Hz refresh rate each picture lasts about 16.7 milliseconds; at 120 Hz, about 8.3."
       ],
+      "live": {"vars":[{"name":"w","label":"Width","min":640,"max":7680,"value":1920,"int":true},{"name":"h","label":"Height","min":480,"max":4320,"value":1080,"int":true},{"name":"f","label":"Refresh (Hz)","min":24,"max":240,"value":60,"int":true}],"lines":["subpixels = {w} × {h} × 3 = {w * h * 3}","at {f} Hz: {w * h * 3 * f} values a second"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pixels (M)", "value": 2.07 }, { "label": "subpixels (M)", "value": 6.22 }], "lit": ["subpixels (M)"], "kicker": "Millions of values per picture" } },
       "math": { "lines": ["pixels = 1920 × 1080 = 2,073,600 ≈ 2 million", "subpixels = 2,073,600 × 3 = 6,220,800 ≈ 6 million", "at 60 Hz: 6,220,800 × 60 = 373,248,000 values per second", "one picture at 60 Hz = 1000 ms ÷ 60 ≈ 16.7 ms", "one picture at 120 Hz = 1000 ms ÷ 120 ≈ 8.3 ms"] }
     },

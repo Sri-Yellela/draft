@@ -3,6 +3,7 @@
   "lesson": "k3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/fin1", "silicon-to-software/k1", "silicon-to-software/x1"],
+  "names": [["the shared notebook","a blockchain"],["a page of payments","a block"],["the stamp made from every word","a hash"],["the guessing puzzle","proof of work"],["the secret pen","a private key"],["spending the same sweet twice","double spending"]],
   "steps": [
     {
       "title": "A notebook with no owner",
@@ -32,6 +33,7 @@
         "Each page of payments gets a stamp made from every word on it. Change one letter and the stamp comes out completely different.",
         "Each new page copies the stamp of the page before it. Rub out an old payment and every later page's copied stamp stops matching."
       ],
+      "ask": {"q":"Someone changes one letter on an old page. What happens?","choices":["Nothing anyone can see","Its stamp changes, and every later page's copy no longer matches"],"answer":1,"why":"Each block holds the previous block's hash, so editing one breaks the chain after it."},
       "scene": { "primitive": "array", "state": { "items": ["page 1", "← stamp", "page 2", "← stamp", "page 3"], "lit": [1, 3], "kicker": "Each page carries the last page's stamp" } }
     },
     {
@@ -52,6 +54,7 @@
         "Only you can sign payments from your account, with a secret pen nobody else has. Everyone can check the signature, but nobody can copy it.",
         "Lose the pen and your sweets are stuck forever. If someone copies your pen, they can spend them."
       ],
+      "ask": {"q":"You lose your secret pen. What happens to your sweets?","choices":["The teacher gives them back","They are stuck forever"],"answer":1,"why":"Only the private key can sign; with no bank or owner, a lost key cannot be reset."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "your pocket", "col": 0, "row": 1 }, { "id": "k", "label": "secret pen", "col": 2, "row": 1 }, { "id": "tx", "label": "signed payment", "col": 4, "row": 1 }], "edges": [["w", "k", "holds"], ["k", "tx", "signs"]], "lit": ["k"], "kicker": "Whoever has the pen has the sweets" } }
     },
     {
@@ -94,6 +97,7 @@
         "A hash digit in hexadecimal is one of 16 symbols, each equally likely. The chance a guess starts with k zeros is 1 in 16ᵏ.",
         "Every extra zero makes the puzzle 16 times harder. That is the dial the network turns to keep blocks 10 minutes apart."
       ],
+      "live": {"vars":[{"name":"k","label":"Leading zero hex digits","min":1,"max":20,"value":2,"int":true}],"lines":["P(a hash starts with k zero hex digits) = 1 ÷ 16^k","k = {k}: about {16^k} guesses on average"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 zero", "value": 16 }, { "label": "2 zeros", "value": 256 }, { "label": "3 zeros", "value": 4096 }, { "label": "4 zeros", "value": 65536 }], "lit": ["4 zeros"], "kicker": "Average guesses needed" } },
       "math": { "lines": ["P(hash starts with k zero hex digits) = 1 ÷ 16ᵏ", "k = 1 → 16 guesses on average", "k = 2 → 16² = 256", "k = 4 → 16⁴ = 65,536", "each extra zero: × 16 work", "re-tune: 2,016 blocks × 10 min = 20,160 min = 14 days"] }
     },

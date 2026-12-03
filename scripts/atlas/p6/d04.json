@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/last-in-first-out": {
+    "names": [["the pile of plates", "a stack"], ["last on, first off", "LIFO"], ["putting a plate on", "push"], ["taking the top plate off", "pop"], ["looking at the top", "peek"], ["the pile of function calls", "the call stack"]],
+    "steps": {
+      "1": { "ask": { "q": "You put on plate A, then B, then C. Which comes off first?", "choices": ["A", "C"], "answer": 1, "why": "Last in, first out: the newest plate is on top." } },
+      "3": { "ask": { "q": "You press undo twice. Which changes come off?", "choices": ["The two oldest", "The newest, then the one before it"], "answer": 1, "why": "Undo pops the change stack, newest first." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Pushes", "min": 2, "max": 1000000, "value": 8, "log": true }], "lines": ["capacity doubles 1 → 2 → 4 → … until it holds n", "copies ≈ {2^ceil(log2(n)) - 1}, writes = {n}", "per push ≈ ({2^ceil(log2(n)) - 1} + {n}) ÷ {n} = {(2^ceil(log2(n)) - 1 + n) / n} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/matching-brackets": {
+    "names": [["boxes inside boxes", "nesting"], ["a bracket as a lid", "an opener and its closer"], ["the pile of open-box cards", "a stack"], ["a lid that fits its own shape", "a matching pair"], ["all lids on at the end", "an empty stack"]],
+    "steps": {
+      "1": { "ask": { "q": "Can a round lid ) close a square box [?", "choices": ["Yes", "No"], "answer": 1, "why": "A closer must match the shape of the most recent opener." } },
+      "3": { "ask": { "q": "The line ends and two cards are still on the pile. Is it balanced?", "choices": ["Yes", "No, two boxes were never shut"], "answer": 1, "why": "Balanced means every opener was closed: the stack must end empty." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Pairs (n)", "min": 1, "max": 15, "value": 3, "int": true }], "lines": ["strings of {2 * n} characters, each ( or ): 2^{2 * n} = {2^(2 * n)}", "the balanced ones are the Catalan number Cₙ, about 4ⁿ ÷ (n^1.5 × √π) ≈ {4^n / (n^1.5 * sqrt(3.14159265))}"] } }
+    }
+  },
+  "data-structures-and-algorithms/first-in-first-out": {
+    "names": [["the line at the counter", "a queue"], ["first come, first served", "FIFO"], ["joining the back", "enqueue"], ["leaving from the front", "dequeue"], ["how long the line is", "Little's law"]],
+    "steps": {
+      "1": { "ask": { "q": "Dee arrives after Ann, Bo and Cy. Where does she go?", "choices": ["The front", "The back, behind Cy"], "answer": 1, "why": "Enqueue adds at the back; nobody jumps the line." } },
+      "3": { "ask": { "q": "Put A, B, C into a line. Which leaves first?", "choices": ["A", "C"], "answer": 0, "why": "In a queue the oldest leaves first; in a pile it would be C." } },
+      "8": { "live": { "vars": [{ "name": "l", "label": "Arrivals a minute (λ)", "min": 0, "max": 20, "value": 2 }, { "name": "w", "label": "Minutes each waits (W)", "min": 0, "max": 60, "value": 5, "int": true }], "lines": ["L = λ × W", "L = {l} × {w} = {l * w} people in the line on average"] } }
+    }
+  },
+  "data-structures-and-algorithms/a-ring-buffer": {
+    "names": [["the five painted spots", "a fixed-size array"], ["bending the line into a circle", "a ring buffer"], ["the finger on whoever is first", "the head index"], ["how many are seated", "the count"], ["carrying on from seat 0", "wrapping with mod"], ["the dash cam overwriting", "overwrite-oldest mode"]],
+    "steps": {
+      "1": { "ask": { "q": "With 1,000 people in line, the front one leaves. How many shuffle forward?", "choices": ["1", "999"], "answer": 1, "why": "A shifting array moves every remaining item, so each dequeue is O(n)." } },
+      "3": { "ask": { "q": "Five seats, the oldest in seat 3, four people seated. Where does a newcomer sit?", "choices": ["Seat 7", "Seat 2"], "answer": 1, "why": "(3 + 4) mod 5 = 2: counting runs past seat 4 and carries on from seat 0." } },
+      "8": { "live": { "vars": [{ "name": "s", "label": "Seats (size)", "min": 1, "max": 20, "value": 5, "int": true }, { "name": "h", "label": "head", "min": 0, "max": 19, "value": 3, "int": true }, { "name": "c", "label": "count", "min": 0, "max": 20, "value": 4, "int": true }], "lines": ["next slot = (head + count) mod size", "= ({h} + {c}) mod {s} = {h + c - s * floor((h + c) / s)}"] } }
+    }
+  },
+  "data-structures-and-algorithms/a-queue-from-two-stacks": {
+    "names": [["the in-tray", "the inbox stack"], ["the out-tray", "the outbox stack"], ["moving a pile flips it", "pouring reverses the order"], ["only pour into an empty tray", "refill the outbox only when empty"], ["one slow call, cheap on average", "amortised O(1)"]],
+    "steps": {
+      "1": { "ask": { "q": "You move cards one at a time from one pile to another. What happens to the order?", "choices": ["It stays the same", "It flips"], "answer": 1, "why": "The top card goes down first and ends at the bottom, so the order reverses." } },
+      "3": { "ask": { "q": "Letters 2 and 3 wait in the out-tray and letter 4 arrives. Do you pour it across now?", "choices": ["Yes", "No, only when the out-tray is empty"], "answer": 1, "why": "Pouring onto a non-empty outbox would put 4 ahead of 2 and 3, breaking first-in, first-out." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Items", "min": 1, "max": 10000000, "value": 1000, "log": true }], "lines": ["each item: push in, pop in, push out, pop out = 4 moves", "{n} items: {4 * n} moves → {4 * n} ÷ {n} = 4 per item on average", "the one slow dequeue moves {2 * n + 1}"] } }
+    }
+  },
+  "data-structures-and-algorithms/the-monotonic-stack": {
+    "names": [["the sticky note on each day", "a stack of waiting indexes"], ["notes only ever going down", "a monotonic stack"], ["one warm day answers many", "popping while warmer"], ["checking only the top", "the stack's order"], ["how many days to wait", "the answer, i − j"]],
+    "steps": {
+      "3": { "ask": { "q": "Day 5 is 72 and the top note says 69. What happens?", "choices": ["Push 72 on top", "Peel off the 69: that day waited 1 day"], "answer": 1, "why": "A warmer day pops every cooler note, answering each one." } },
+      "4": { "ask": { "q": "Today cannot beat the top note. Could it beat a note further down?", "choices": ["Yes", "No"], "answer": 1, "why": "Notes go down from bottom to top, so anything below the top is even warmer." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Days (n)", "min": 2, "max": 10000000, "value": 100000, "log": true }], "lines": ["look ahead, worst case: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} checks", "stack: each day pushed once, popped at most once ≤ {2 * n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/next-greater-element": {
+    "names": [["the next taller building", "the next greater element"], ["walking the street backwards", "scanning right to left"], ["the pile of passed buildings", "a monotonic stack"], ["a tall building hides short ones", "popping the dominated"], ["same height is not taller", "strictly greater"]],
+    "steps": {
+      "2": { "ask": { "q": "A 4 comes after a shorter 3, walking backwards. Can the 3 ever be anyone's answer again?", "choices": ["Yes", "No"], "answer": 1, "why": "Anyone further left sees the taller 4 first, so the 3 is popped for good." } },
+      "4": { "ask": { "q": "The height is 2 and a 2 sits on the pile. Is that 2 the answer?", "choices": ["Yes", "No, equal is not taller"], "answer": 1, "why": "Next greater means strictly larger, so equal heights are popped too." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Buildings", "min": 2, "max": 100000000, "value": 1000000, "log": true }], "lines": ["look right: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} checks", "stack: ≤ 2 × {n} = {2 * n} operations", "about {n * (n - 1) / 2 / (2 * n)}× less work"] } }
+    }
+  }
+}

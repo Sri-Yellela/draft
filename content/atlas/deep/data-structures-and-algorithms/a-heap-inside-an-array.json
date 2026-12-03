@@ -3,6 +3,7 @@
   "lesson": "a-heap-inside-an-array",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/pushing-and-popping", "data-structures-and-algorithms/level-by-level", "data-structures-and-algorithms/an-array-in-memory"],
+  "names": [["reading the tree like a book","level order"],["the seat numbers","array indexes"],["double it, add 1 and 2","children at 2i + 1, 2i + 2"],["subtract 1, halve, drop the half","parent at (i − 1) // 2"],["no gaps anywhere","a complete binary tree"]],
   "steps": [
     {
       "title": "Read the tree like a book",
@@ -33,6 +34,7 @@
         "There are no arrows between the seats. Instead, a rule finds the children: double the seat number, then add 1 and add 2.",
         "Seat 1 holds 3. Double 1 is 2, so its children sit in seats 3 and 4: that is 7 and 4."
       ],
+      "ask": {"q":"Seat 1's children are at which seats?","choices":["2 and 3","3 and 4"],"answer":1,"why":"2 × 1 + 1 = 3 and 2 × 1 + 2 = 4."},
       "scene": { "primitive": "array", "state": { "items": [1, 3, 2, 7, 4, 5], "lit": [1, 3, 4], "pointers": { "i": 1 }, "kicker": "Seat 1's children: seats 3 and 4" } }
     },
     {
@@ -43,6 +45,7 @@
         "To go up, run the rule backwards: subtract 1, halve it, and drop any half left over.",
         "Seat 4: take 1 away to get 3, half of 3 is 1 and a half, drop the half: seat 1. Seat 5: 4, halved, is seat 2."
       ],
+      "ask": {"q":"Which seat is the parent of seat 5?","choices":["2","3"],"answer":0,"why":"(5 − 1) // 2 = 4 // 2 = 2."},
       "scene": { "primitive": "array", "state": { "items": [1, 3, 2, 7, 4, 5], "lit": [2, 5], "pointers": { "i": 5 }, "kicker": "Seat 5's parent: seat 2" } }
     },
     {
@@ -95,6 +98,7 @@
       "say": [
         "Each level starts where the levels above it end. Level d starts at index 2ᵈ − 1 and holds up to 2ᵈ slots."
       ],
+      "live": {"vars":[{"name":"i","label":"Seat (i)","min":0,"max":1000,"value":4,"int":true}],"lines":["children: 2 × {i} + 1 = {2 * i + 1} and 2 × {i} + 2 = {2 * i + 2}","parent: ({i} − 1) // 2 = {floor((i - 1) / 2)} (seat 0 has none)"]},
       "scene": { "primitive": "grid", "state": { "rows": [["level", "start", "slots"], ["0", "0", "1"], ["1", "1", "2"], ["2", "3", "4"], ["3", "7", "8"]], "lit": [[3, 1]], "kicker": "Level d starts at 2ᵈ − 1" } },
       "math": { "lines": ["i = 1: left = 2 × 1 + 1 = 3, right = 2 × 1 + 2 = 4 → values 7, 4", "i = 2: left = 2 × 2 + 1 = 5 → value 5; right = 6 (empty)", "parent(4) = (4 − 1) // 2 = 3 // 2 = 1", "parent(6) = (6 − 1) // 2 = 5 // 2 = 2", "level 2 starts at 2² − 1 = 3; level 3 at 2³ − 1 = 7"] }
     },
@@ -105,6 +109,7 @@
       "say": [
         "A tree built from nodes stores two child pointers beside each value. The array stores only the values."
       ],
+      "live": {"vars":[{"name":"n","label":"Items","min":1,"max":100000000,"value":1000000,"log":true}],"lines":["nodes with pointers: 24 × {n} = {24 * n / 1000000} MB","array: 8 × {n} = {8 * n / 1000000} MB, a third"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pointer nodes (MB)", "value": 24 }, { "label": "array (MB)", "value": 8 }], "lit": ["array (MB)"], "kicker": "1,000,000 values, 8 bytes each" } },
       "math": { "lines": ["node: 8-byte value + 2 pointers × 8 bytes = 24 bytes", "array slot: 8 bytes", "n = 1,000,000: 24 × 1,000,000 = 24,000,000 bytes ≈ 24 MB", "array: 8 × 1,000,000 = 8,000,000 bytes ≈ 8 MB", "saving: 24 − 8 = 16 MB, two thirds of the space (before any per-object overhead)"] }
     },

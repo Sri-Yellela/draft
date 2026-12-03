@@ -3,6 +3,7 @@
   "lesson": "sec2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sec1", "silicon-to-software/w1"],
+  "names": [["the hitchhiker","a virus"],["the one that walks by itself","a worm"],["the fake teacher's note","phishing"],["the burglar's steps","the attack stages (ATT&CK)"],["the locked box of photos","ransomware"],["thousands of taken-over gadgets","a botnet"]],
   "steps": [
     {
       "title": "Something gets past the door",
@@ -24,6 +25,7 @@
         "Another walks by itself. It hops from computer to computer down the wires, with nobody clicking anything.",
         "A third is a wrapped present that looks like a free game but carries something nasty inside. The fourth hides so well it makes the computer lie about it."
       ],
+      "ask": {"q":"Which one spreads without anyone opening a file?","choices":["The hitchhiker","The one that walks by itself"],"answer":1,"why":"A virus needs someone to run its host file; a worm copies itself across the network on its own."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "hh", "label": "hitchhiker", "col": 0, "row": 0 }, { "id": "wk", "label": "walks by itself", "col": 4, "row": 0 }, { "id": "gift", "label": "fake present", "col": 0, "row": 3 }, { "id": "hide", "label": "master of hiding", "col": 4, "row": 3 }, { "id": "pc", "label": "your computer", "col": 2, "row": 1 }], "edges": [["hh", "pc", "in a file"], ["wk", "pc", "down the wire"], ["gift", "pc", "a trick"], ["hide", "pc", "hides inside"]], "lit": ["pc"], "kicker": "Four ways in, four ways to behave" } }
     },
     {
@@ -35,6 +37,7 @@
         "Most break-ins start with a trick like that, aimed at a person, not a machine. Others use a broken lock nobody knew about yet.",
         "And some come hidden inside a delivery from a shop you trust, so you carry it in yourself."
       ],
+      "ask": {"q":"Most break-ins start by tricking…","choices":["A machine","A person"],"answer":1,"why":"Phishing aims at people: one convincing note gets a code no lock would give up."},
       "scene": { "primitive": "array", "state": { "items": ["fake note", "unknown broken lock", "poisoned delivery"], "lit": [0], "kicker": "Three ways to get in" } }
     },
     {
@@ -122,6 +125,7 @@
         "Say each person has a small chance p of clicking a fake email. The chance that nobody clicks is (1 − p) multiplied once per person.",
         "With 100 staff and a 3 % chance each, the chance that nobody clicks is under 5 %, so an attacker gets in about 95 times out of 100."
       ],
+      "live": {"vars":[{"name":"p","label":"Chance one person clicks (%)","min":0,"max":20,"value":3},{"name":"N","label":"People who get it","min":1,"max":10000,"value":100,"log":true}],"lines":["P(nobody clicks) = (1 − p)ᴺ","= (1 − {p / 100})^{N} = {100 * (1 - p / 100)^N} %","P(someone clicks) = {100 - 100 * (1 - p / 100)^N} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "nobody clicks %", "value": 4.8 }, { "label": "someone clicks %", "value": 95.2 }], "lit": ["someone clicks %"], "kicker": "100 staff, 3 % each" } },
       "math": { "lines": ["P(nobody clicks) = (1 − p)ᴺ", "p = 0.03, N = 100: 0.97¹⁰⁰", "ln 0.97 ≈ −0.03046; × 100 = −3.046", "e^(−3.046) ≈ 0.048 → 4.8 %", "P(at least one click) = 1 − 0.048 = 0.952 → 95.2 %"] }
     },
@@ -133,6 +137,7 @@
         "Turn the sum around for the defender. If each layer stops 90 % of attacks on its own, an attack must slip past every layer to succeed.",
         "Four independent layers let through only 1 in 10,000 attacks, even though each one alone misses 1 in 10."
       ],
+      "live": {"vars":[{"name":"k","label":"Layers","min":1,"max":8,"value":4,"int":true},{"name":"s","label":"Each layer stops (%)","min":1,"max":99,"value":90,"int":true}],"lines":["P(through one) = 1 − {s / 100} = {1 - s / 100}","P(through {k}) = {1 - s / 100}^{k} = 1 in {1 / (1 - s / 100)^k}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 layer", "value": 1000 }, { "label": "2 layers", "value": 100 }, { "label": "3 layers", "value": 10 }, { "label": "4 layers", "value": 1 }], "lit": ["4 layers"], "kicker": "Attacks through, per 10,000 tried" } },
       "math": { "lines": ["P(through one layer) = 1 − 0.9 = 0.1", "P(through four) = 0.1 × 0.1 × 0.1 × 0.1 = 0.1⁴", "0.1⁴ = 0.0001 = 1 in 10,000", "10,000 attacks × 0.0001 = 1 gets through"] }
     },

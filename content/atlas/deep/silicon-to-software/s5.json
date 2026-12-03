@@ -3,6 +3,7 @@
   "lesson": "s5",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s4", "silicon-to-software/s3", "silicon-to-software/e1"],
+  "names": [["two friends holding on","SRAM (two inverters)"],["the bucket with a hole","DRAM (a leaky capacitor)"],["topping up the bucket","refresh"],["the sealed box","flash (a floating gate)"],["spreading the shoves","wear levelling"]],
   "steps": [
     {
       "title": "Two friends who never let go",
@@ -24,6 +25,7 @@
         "The bucket has a tiny hole, so a full one slowly drains. Someone must walk along the row and top up every full bucket, again and again.",
         "One bucket and one tap is much less stuff than two friends, so you can fit far more of them in the same space."
       ],
+      "ask": {"q":"The bucket has a tiny hole. What must happen to keep a yes?","choices":["Top it up again and again","Nothing"],"answer":0,"why":"A DRAM cell leaks, so it is refreshed many times a second."},
       "scene": { "primitive": "grid", "state": { "rows": [["full", "empty", "full", "full", "empty", "full"], ["top up", "", "top up", "top up", "", "top up"]], "lit": [[1, 0], [1, 2], [1, 3], [1, 5]], "kicker": "Leaky buckets need topping up" } }
     },
     {
@@ -35,6 +37,7 @@
         "Now picture a tiny box with thick walls. A very hard shove pushes electric specks through the wall, and then they cannot get back out.",
         "Specks inside means one answer, no specks means the other. The specks stay locked in for years, even with no battery at all."
       ],
+      "ask": {"q":"The power goes off. Which one still remembers?","choices":["The two friends","The bucket","The sealed box"],"answer":2,"why":"SRAM and DRAM forget without power; flash keeps its electrons trapped behind thick walls."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "shove", "label": "a very hard shove", "col": 0, "row": 1 }, { "id": "wall", "label": "thick wall", "col": 2, "row": 1 }, { "id": "box", "label": "box: specks inside", "col": 4, "row": 1 }], "edges": [["shove", "wall", "specks pushed"], ["wall", "box", "trapped"]], "lit": ["box"], "kicker": "No power needed to stay locked in" } }
     },
     {
@@ -113,6 +116,7 @@
         "A flash cell can hold more than one bit by trapping different amounts of charge. To store n bits it must tell 2ⁿ levels apart: 2 for SLC, 4 for MLC, 8 for TLC, 16 for QLC. More levels pack more data but wear out sooner.",
         "Wear levelling turns a cell's limit into a drive's lifetime. Take an ideal 1 TB drive whose cells survive 1,000 erase cycles, written at 50 GB a day."
       ],
+      "live": {"vars":[{"name":"c","label":"Write cycles per cell","min":100,"max":100000,"value":1000,"log":true},{"name":"g","label":"GB written a day","min":1,"max":500,"value":50,"int":true}],"lines":["total writes = 1 TB × {c} = {c} TB = {c * 1000} GB","days = {c * 1000} ÷ {g} = {c * 1000 / g} days ≈ {c * 1000 / g / 365} years"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "SLC: 1 bit", "value": 2 }, { "label": "MLC: 2 bits", "value": 4 }, { "label": "TLC: 3 bits", "value": 8 }, { "label": "QLC: 4 bits", "value": 16 }], "lit": ["TLC: 3 bits"], "kicker": "Charge levels per cell = 2ⁿ" } },
       "math": { "lines": ["levels = 2ⁿ: 2¹ = 2, 2² = 4, 2³ = 8, 2⁴ = 16", "total writes = 1 TB × 1,000 cycles = 1,000 TB = 1,000,000 GB", "days = 1,000,000 GB ÷ 50 GB/day = 20,000 days", "years = 20,000 ÷ 365 ≈ 54.8 years (ideal, even wear)", "no levelling: one busy block takes every write and dies after 1,000"] }
     },

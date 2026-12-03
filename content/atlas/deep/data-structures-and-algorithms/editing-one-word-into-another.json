@@ -3,6 +3,7 @@
   "lesson": "editing-one-word-into-another",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/two-strings-one-table", "data-structures-and-algorithms/remember-smaller-answers"],
+  "names": [["taking a tile away","a deletion"],["putting a tile in","an insertion"],["swapping a tile","a substitution"],["a tile that already matches","a free match"],["the corner box","the edit distance"]],
   "steps": [
     {
       "title": "Fixing a word with letter tiles",
@@ -23,6 +24,7 @@
         "You may take a tile away, put a new tile in, or swap one tile for a different letter. Each move costs one point.",
         "Leaving a tile that already matches costs nothing. We want the fewest points."
       ],
+      "ask": {"q":"A tile already matches the letter it needs to be. What does it cost?","choices":["1 point","Nothing"],"answer":1,"why":"A match takes the diagonal at no cost; only edits cost a point."},
       "scene": { "primitive": "grid", "state": { "rows": [["move", "cost"], ["remove", "1"], ["add", "1"], ["swap", "1"], ["keep", "0"]], "lit": [[4, 1]], "kicker": "Matching tiles are free" } }
     },
     {
@@ -45,6 +47,7 @@
         "From the box up and to the left, you swapped the tile, or kept it free if the letters match. Write down the cheapest of the three.",
         "The first box is h against r. They differ, so swapping costs 1 plus the 0 diagonally above. That is the cheapest, so it holds 1."
       ],
+      "ask": {"q":"Coming into a box from the box above means you…","choices":["Took a tile away","Put a tile in"],"answer":0,"why":"Moving down uses one more letter of the source with none of the target: a deletion."},
       "scene": { "primitive": "grid", "state": { "rows": [["", "·", "r", "o", "s"], ["·", "0", "1", "2", "3"], ["h", "1", "1", "2", "3"], ["o", "2", ".", ".", "."], ["r", "3", ".", ".", "."], ["s", "4", ".", ".", "."], ["e", "5", ".", ".", "."]], "lit": [[2, 2], [1, 1]], "kicker": "h → r: swap" } }
     },
     {
@@ -97,6 +100,7 @@
       "say": [
         "There is one cell per pair of prefixes and three looks per cell, so the time is O(m × n)."
       ],
+      "live": {"vars":[{"name":"m","label":"Source length","min":1,"max":10000,"value":5,"log":true},{"name":"n","label":"Target length","min":1,"max":10000,"value":3,"log":true}],"lines":["cells = {m} × {n} = {m * n}","looks = 3 × {m * n} = {3 * m * n}","the distance is at most max({m}, {n}) = {max(m, n)}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "horse/ros", "value": 15 }, { "label": "kitten/sitting", "value": 42 }], "lit": ["kitten/sitting"], "kicker": "Cells to fill" } },
       "math": { "lines": ["horse → ros: 5 × 3 = 15 cells, 15 × 3 = 45 looks", "kitten → sitting: 6 × 7 = 42 cells, distance 3 (k→s, e→i, insert g)", "insert and delete only, horse → ros: LCS = os, length 2", "5 + 3 − 2 × 2 = 8 − 4 = 4 edits", "checking 100,000 dictionary words of 8 letters against an 8-letter typo: 100,000 × 64 = 6,400,000 cells"] }
     },

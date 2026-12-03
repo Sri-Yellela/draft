@@ -3,6 +3,7 @@
   "lesson": "k1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/w2", "silicon-to-software/w1"],
+  "names": [["the one-key box","symmetric encryption (AES)"],["open padlocks for anyone","a public key"],["the only key that opens them","the private key"],["the smoothie","a cryptographic hash"],["your special seal","a digital signature"]],
   "steps": [
     {
       "title": "Notes passed through the class",
@@ -34,6 +35,7 @@
         "You snap one of those padlocks shut on your box. Now even you cannot open it, and only your friend can.",
         "This is slower, so you use it once, to send a fresh shared key. After that you both use the quick one-key box."
       ],
+      "ask": {"q":"Anyone can snap your friend's open padlock shut. Who can open it?","choices":["Anyone","Only your friend, who kept the key"],"answer":1,"why":"Public-key encryption: anyone locks with the public key; only the private key unlocks."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "fr", "label": "friend: hands out locks", "col": 0, "row": 0 }, { "id": "you", "label": "you: snap one shut", "col": 2, "row": 0 }, { "id": "box", "label": "box with new key", "col": 2, "row": 2 }, { "id": "back", "label": "only friend opens", "col": 4, "row": 2 }], "edges": [["fr", "you", "open lock"], ["you", "box"], ["box", "back"]], "lit": ["box", "back"], "kicker": "Anyone can lock; only one can unlock" } }
     },
     {
@@ -44,6 +46,7 @@
         "Throw fruit in a blender and you get a smoothie. Change one strawberry and the smoothie tastes different, but you can never un-blend it.",
         "A computer can blend any message into a short code like this. The same message always gives the same code, and one changed letter gives a totally new one."
       ],
+      "ask": {"q":"Change one strawberry. What happens to the smoothie?","choices":["It tastes the same","It tastes different"],"answer":1,"why":"A tiny change to the input gives a completely different hash, and the hash cannot be undone."},
       "scene": { "primitive": "array", "state": { "items": ["hello", "→", "2c", "f2", "4d", "ba", "…"], "lit": [2, 3, 4, 5], "kicker": "Same message in, same short code out" } }
     },
     {
@@ -108,6 +111,7 @@
         "An AES-128 key is one of 2¹²⁸ possibilities. Even at a trillion guesses a second, trying them all takes about 10¹⁹ years.",
         "The universe is about 1.4 × 10¹⁰ years old, so that is about 800 million times its age. SHA-256 has 2²⁵⁶ outputs, about 10⁷⁷, more than there are atoms in the Earth."
       ],
+      "live": {"vars":[{"name":"b","label":"Key bits","min":32,"max":256,"value":128,"int":true},{"name":"g","label":"Guesses a second","min":1000000,"max":1000000000000000,"value":1000000000000,"log":true}],"lines":["keys = 2^{b} = {2^b}","at {g} guesses a second: {2^b / g} s ≈ {2^b / g / 31536000} years"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "universe age (log₁₀ yr)", "value": 10.1 }, { "label": "AES-128 search (log₁₀ yr)", "value": 19 }], "lit": ["AES-128 search (log₁₀ yr)"], "kicker": "Each bar step is ten times more" } },
       "math": { "lines": ["2¹²⁸ ≈ 3.4 × 10³⁸ keys", "at 10¹² guesses/s: 3.4 × 10³⁸ ÷ 10¹² = 3.4 × 10²⁶ s", "one year ≈ 3.15 × 10⁷ s", "3.4 × 10²⁶ ÷ 3.15 × 10⁷ ≈ 1.1 × 10¹⁹ years", "1.1 × 10¹⁹ ÷ 1.4 × 10¹⁰ ≈ 7.9 × 10⁸ ≈ 800 million × the universe's age", "2²⁵⁶ ≈ 1.2 × 10⁷⁷"] }
     },

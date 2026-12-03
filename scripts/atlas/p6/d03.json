@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/walking-a-grid": {
+    "names": [["the board of rows", "a 2-D array"], ["a cell's address", "grid[r][c]"], ["four ways to step", "direction vectors"], ["not stepping off the edge", "a bounds check"], ["cells joined to neighbours", "a grid graph"]],
+    "steps": {
+      "1": { "ask": { "q": "(1, 2) means row first, then column, both counted from 0. Where is it?", "choices": ["Second row down, third column across", "First row, second column"], "answer": 0, "why": "Row 1 is the second row and column 2 is the third column, counting from 0." } },
+      "3": { "ask": { "q": "From the corner (0, 0), how many of the four steps stay on the board?", "choices": ["2", "4"], "answer": 0, "why": "Up and left would be row −1 and column −1, which are off the board; only down and right stay on." } },
+      "9": { "live": { "vars": [{ "name": "R", "label": "Rows", "min": 2, "max": 4000, "value": 1080, "int": true }, { "name": "C", "label": "Columns", "min": 2, "max": 4000, "value": 1920, "int": true }], "lines": ["cells = {R} × {C} = {R * C}", "neighbour checks ≤ 4 × {R * C} = {4 * R * C}", "edges = R(C − 1) + C(R − 1) = {R * (C - 1) + C * (R - 1)}"] } }
+    }
+  },
+  "data-structures-and-algorithms/nodes-and-next-pointers": {
+    "names": [["the clue card", "a node"], ["the thing you care about", "the value (val)"], ["where the next card is", "the next pointer"], ["the first card", "the head"], ["the last card's blank note", "null"]],
+    "steps": {
+      "2": { "ask": { "q": "To read the third card, where must you start?", "choices": ["At the third card", "At the first card"], "answer": 1, "why": "Only the card before says where a card is, so reaching position i takes i hops." } },
+      "3": { "ask": { "q": "To slip a 5 between the 3 and the 9, how many cards change?", "choices": ["Every card after the 3", "The new card and the 3's card"], "answer": 1, "why": "Inserting after a node you hold changes just two pointers." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items", "min": 1, "max": 100000000, "value": 1000000, "log": true }], "lines": ["array: {n} × 8 bytes = {8 * n / 1000000} MB", "list: {n} × 16 bytes = {16 * n / 1000000} MB (a value and a next pointer)"] } }
+    }
+  },
+  "data-structures-and-algorithms/reversing-a-list": {
+    "names": [["the notes between cards", "next pointers"], ["turning the queue around", "reversing in place"], ["the done finger", "prev"], ["the now finger", "cur"], ["the saved next card", "nxt"]],
+    "steps": {
+      "2": { "ask": { "q": "Card 1's note is the only way to find card 2. What must you do before rewriting it?", "choices": ["Nothing", "Remember where card 2 is"], "answer": 1, "why": "Save cur.next first, or the rest of the list is lost." } },
+      "4": { "ask": { "q": "The now finger slides past card 4 onto nothing. Where does the new list start?", "choices": ["Card 1", "Card 4, under the done finger"], "answer": 1, "why": "When cur is null, prev holds the new head." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Nodes", "min": 1, "max": 100000000, "value": 1000000, "log": true }], "lines": ["a copy: {n} × 16 bytes = {16 * n} bytes", "in place: 3 pointers × 8 bytes = 24 bytes", "passes = {n}, writes = 4 × {n} = {4 * n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/merging-two-sorted-lists": {
+    "names": [["two neat piles", "two sorted linked lists"], ["looking only at the two tops", "comparing the fronts"], ["the new pile's last card", "the tail pointer"], ["the start-here card", "a placeholder (dummy) head"], ["one pile runs out", "attaching the rest"]],
+    "steps": {
+      "1": { "ask": { "q": "Where is the smallest card left anywhere?", "choices": ["Somewhere deep in a pile", "On top of one of the two piles"], "answer": 1, "why": "Each pile is sorted, so the smallest remaining card is one of the two fronts." } },
+      "3": { "ask": { "q": "One pile is empty and the other still holds 7. What now?", "choices": ["Keep comparing", "Attach the rest of the other pile as it is"], "answer": 1, "why": "The leftover pile is already in order, so it joins the end in one step." } },
+      "9": { "live": { "vars": [{ "name": "N", "label": "Total items", "min": 10, "max": 10000000, "value": 1000, "log": true }, { "name": "k", "label": "Lists to merge", "min": 2, "max": 1024, "value": 8, "log": true }], "lines": ["scanning all k fronts: {N} × {k} = {N * k} looks", "with a heap: {N} × log₂ {k} = {N * log2(k)} looks"] } }
+    }
+  },
+  "data-structures-and-algorithms/fast-and-slow-pointers": {
+    "names": [["the stepping stones", "nodes"], ["the tortoise", "the slow pointer"], ["the hare", "the fast pointer"], ["when the hare reaches the bank", "fast hits null"], ["two speeds on one path", "the fast and slow pattern"]],
+    "steps": {
+      "2": { "ask": { "q": "The tortoise hops one stone a turn and the hare two. When the hare reaches the end, where is the tortoise?", "choices": ["At the start", "In the middle"], "answer": 1, "why": "The hare covers twice the distance, so the tortoise has covered half." } },
+      "3": { "ask": { "q": "With 5 stones, which stone does the tortoise stop on?", "choices": ["Stone 2", "Stone 3"], "answer": 1, "why": "After 2 turns the hare is on stone 5 and the tortoise on stone 3, the exact middle." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Nodes", "min": 1, "max": 10000000, "value": 1000001, "log": true }], "lines": ["middle node = ⌊{n} ÷ 2⌋ + 1 = {floor(n / 2) + 1}", "two passes: {n - 1} + {floor(n / 2)} = {n - 1 + floor(n / 2)} moves", "slow and fast: {floor(n / 2)} turns, and only one walk"] } }
+    }
+  },
+  "data-structures-and-algorithms/finding-a-cycle": {
+    "names": [["a path that bends back", "a cycle"], ["a pebble on every stone", "a visited set, O(n) memory"], ["the hare laps the tortoise", "Floyd's cycle detection"], ["landing on the same stone", "slow == fast"], ["the stones before the loop", "the lead-in"]],
+    "steps": {
+      "2": { "ask": { "q": "The path has an end. What happens?", "choices": ["The hare reaches it and stops: no loop", "They meet"], "answer": 0, "why": "If fast reaches null, the list ends, so there is no cycle." } },
+      "3": { "ask": { "q": "On a loop, how much does the hare gain on the tortoise each turn?", "choices": ["One stone", "Two stones"], "answer": 0, "why": "It moves 2 while the tortoise moves 1, so the gap shrinks by exactly 1 and must reach 0." } },
+      "8": { "live": { "vars": [{ "name": "g", "label": "Starting gap on the loop", "min": 0, "max": 1000, "value": 2, "int": true }], "lines": ["the gap shrinks by 1 a move: {g} → 0 in {g} moves", "memory: 2 pointers, however long the path"] } }
+    }
+  },
+  "data-structures-and-algorithms/the-dummy-head": {
+    "names": [["the children holding hands", "nodes and next pointers"], ["the teacher's grip", "the head pointer"], ["standing at the child before", "the prev pointer"], ["the awkward first child", "the head special case"], ["the cardboard helper", "a sentinel (dummy) node"]],
+    "steps": {
+      "1": { "ask": { "q": "To take a child out of the middle, where do you stand?", "choices": ["At the child leaving", "At the child before them"], "answer": 1, "why": "Removal rewires prev.next past the node, so you must hold the node before it." } },
+      "3": { "ask": { "q": "With the cardboard cut-out at the front, is the first child special any more?", "choices": ["Yes", "No"], "answer": 1, "why": "The sentinel gives every real node a node before it, so one rule covers them all." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Nodes", "min": 1, "max": 1000000, "value": 4, "log": true }, { "name": "s", "label": "Wearing a 6 (%)", "min": 0, "max": 100, "value": 50, "int": true }], "lines": ["checks = n = {n}", "removed ≈ {round(n * s / 100)}, kept ≈ {n - round(n * s / 100)}", "one loop either way: O(n)"] } }
+    }
+  }
+}

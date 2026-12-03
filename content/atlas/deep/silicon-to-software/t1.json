@@ -3,6 +3,7 @@
   "lesson": "t1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s11", "silicon-to-software/ml3", "silicon-to-software/h2"],
+  "names": [["the bricks","tokens"],["the chopper","a tokenizer"],["the fill-in-the-blank game","pretraining"],["lessons with good answers","fine-tuning"],["the coach's gold stars","RLHF"],["sounding sure, being wrong","hallucination"],["the weighted die","sampling with a temperature"]],
   "steps": [
     {
       "title": "From a guesser to a helper",
@@ -22,6 +23,7 @@
         "The model cannot read letters. First, text is chopped into bricks, like Lego. A common word such as \"the\" is one brick.",
         "A rarer word is built from smaller bricks, so \"strawberry\" might become \"str\", \"aw\" and \"berry\". The model sees brick numbers, never letters. Ask it to count the r's and it struggles."
       ],
+      "ask": {"q":"Is a rare, long word always one brick?","choices":["Yes","No, it can be split into several"],"answer":1,"why":"Tokenizers keep common words whole and split rare ones into pieces."},
       "scene": { "primitive": "array", "state": { "items": ["str", "aw", "berry", " is", " red"], "lit": [0, 1, 2], "kicker": "One word, several bricks (an illustrative split)" } }
     },
     {
@@ -52,6 +54,7 @@
         "The model learned to sound likely, not to check facts. When it does not know, it can still write a smooth, confident answer that is made up.",
         "Picking each brick is like rolling a weighted die. You can turn a dial: low means always take the favourite, high means take more risks."
       ],
+      "ask": {"q":"The model sounds very sure. Does that mean it is right?","choices":["Yes","No"],"answer":1,"why":"It learned to sound likely, not to check facts, so a fluent answer can be made up."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "favourite", "value": 67 }, { "label": "2nd", "value": 24 }, { "label": "3rd", "value": 9 }], "lit": ["2nd", "3rd"], "kicker": "A weighted die for the next brick (percent)" } }
     },
     {
@@ -96,6 +99,7 @@
         "Say three candidate tokens score 2, 1 and 0. Divide by T, raise e to each, and divide by the total.",
         "At T = 0.5 the favourite gets 87 %; at T = 2 it gets only 51 %, and the long shot rises from 2 % to 19 %."
       ],
+      "live": {"vars":[{"name":"T","label":"Temperature","min":0.1,"max":2,"value":1}],"lines":["scores 2, 1, 0 → weights e^(s ÷ {T})","p(top brick) = {2.718281828^(2 / T) / (2.718281828^(2 / T) + 2.718281828^(1 / T) + 1)}","p(second) = {2.718281828^(1 / T) / (2.718281828^(2 / T) + 2.718281828^(1 / T) + 1)}"]},
       "scene": { "primitive": "grid", "state": { "rows": [["T", "top", "2nd", "3rd"], ["0.5", "86.7%", "11.7%", "1.6%"], ["1", "66.5%", "24.5%", "9.0%"], ["2", "50.6%", "30.7%", "18.6%"]], "lit": [[3, 3]], "kicker": "softmax(scores ÷ T) for scores 2, 1, 0" } },
       "math": { "lines": ["p_i = e^(s_i ÷ T) ÷ Σ e^(s_j ÷ T),  scores s = 2, 1, 0", "T = 1:   e² = 7.389, e¹ = 2.718, e⁰ = 1 → total 11.107 → 0.665, 0.245, 0.090", "T = 0.5: e⁴ = 54.598, e² = 7.389, e⁰ = 1 → total 62.987 → 0.867, 0.117, 0.016", "T = 2:   e¹ = 2.718, e^0.5 = 1.649, e⁰ = 1 → total 5.367 → 0.506, 0.307, 0.186", "check T = 2: 0.506 + 0.307 + 0.186 ≈ 1.000"] },
       "code": { "lines": ["tokens = tokenize(text)              // text -> integer ids", "pretrain: predict token i+1 from tokens 1..i, everywhere", "fine-tune: train on (request, good answer) examples", "RLHF: people rank answers; a reward model learns their taste", "       adjust the model toward higher-reward answers", "use: p = softmax(scores / temperature); sample a token"], "lit": [6] }
@@ -108,6 +112,7 @@
         "With about 0.75 words per token, a context window converts to words by multiplying. Llama 2's 4,096 tokens hold about 3,072 words.",
         "The same rule sizes pretraining: GPT-3's 300 billion tokens are about 225 billion words."
       ],
+      "live": {"vars":[{"name":"w","label":"Context window (tokens)","min":1000,"max":2000000,"value":4096,"log":true}],"lines":["words ≈ tokens × 0.75 = {w} × 0.75 = {w * 0.75}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "GPT-3 window", "value": 2048 }, { "label": "Llama 2 window", "value": 4096 }, { "label": "Llama 2, words", "value": 3072 }], "lit": ["Llama 2, words"], "kicker": "Context windows, tokens and words" } },
       "math": { "lines": ["words ≈ tokens × 0.75", "GPT-3 window: 2,048 × 0.75 = 1,536 words", "Llama 2 window: 4,096 × 0.75 = 3,072 words", "GPT-3 pretraining: 300,000,000,000 × 0.75 = 225,000,000,000 words", "tokens per word ≈ 1 ÷ 0.75 ≈ 1.33"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "caching",
   "depth": "layered",
   "builds_on": ["object-oriented-design/a-cache-with-eviction", "system-design/numbers-worth-knowing"],
+  "names": [["the note on the fridge","a cache"],["reading the note","a cache hit"],["walking to the cinema","a cache miss"],["good until Friday","a TTL"],["everyone walks at once","a cache stampede"],["fridge first, then the cinema","cache-aside"]],
   "steps": [
     {
       "title": "The same question, again and again",
@@ -32,6 +33,7 @@
         "The cinema moves the film to eight o'clock. Your note still says seven, and friends who read it arrive an hour early.",
         "Two fixes help. Write 'good until Friday' on the note and throw it away then. Or tear it up the moment you hear news."
       ],
+      "ask": {"q":"The film moved to eight, but the note says seven. What is that?","choices":["A stale cache","A miss"],"answer":0,"why":"A cached copy can go out of date until it expires or is deleted on write."},
       "scene": { "primitive": "grid", "state": { "rows": [["where", "time"], ["note", "7 pm"], ["cinema", "8 pm"]], "lit": [[1, 1]], "kicker": "An old note gives an old answer" } }
     },
     {
@@ -42,6 +44,7 @@
         "Suppose thirty friends find the note thrown away at the same moment. All thirty walk to the cinema together, and the doorway jams.",
         "Better: one friend walks while the rest wait, or they read the old note for a minute until the new one arrives."
       ],
+      "ask": {"q":"Thirty friends find the note gone at once. What is the better plan?","choices":["All thirty walk to the cinema","One walks, the rest wait or read the old note briefly"],"answer":1,"why":"Letting one request rebuild the value prevents a stampede on the database."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "friend 1", "col": 1, "row": 0 }, { "id": "b", "label": "friend 2", "col": 1, "row": 1 }, { "id": "d", "label": "friend 30", "col": 1, "row": 2 }, { "id": "c", "label": "the cinema", "col": 4, "row": 1 }], "edges": [["a", "c"], ["b", "c"], ["d", "c"]], "lit": ["c"], "kicker": "All the misses at the same moment" } }
     },
     {
@@ -95,6 +98,7 @@
         "Only misses reach the database. So the database load is the number of views times the fraction that miss.",
         "Going from 90 % hits to 99 % hits looks small, but it cuts the database load by ten."
       ],
+      "live": {"vars":[{"name":"v","label":"Views a minute","min":100,"max":10000000,"value":50000,"log":true},{"name":"h","label":"Hit rate (%)","min":0,"max":100,"value":95}],"lines":["database builds = {v} × (1 − {h / 100}) = {v * (1 - h / 100)} a minute","= {v * (1 - h / 100) / 60} a second"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no cache", "value": 50000 }, { "label": "90 % hits", "value": 5000 }, { "label": "99 % hits", "value": 500 }], "lit": ["99 % hits"], "kicker": "Database builds per minute" } },
       "math": { "lines": ["database load = misses = views × (1 − hit rate)", "50,000 views a minute ÷ 60 ≈ 833 a second", "No cache: 50,000 × 1 = 50,000 builds a minute", "90 % hits: 50,000 × 0.10 = 5,000 builds a minute", "99 % hits: 50,000 × 0.01 = 500 builds a minute", "5,000 ÷ 500 = 10 times less load"] },
       "code": { "lines": ["database load = misses", "= views × (1 − hit rate)"], "lit": [1, 2] }
@@ -107,6 +111,7 @@
         "A hit costs one trip to the cache. A miss costs the cache trip plus the database build. The average is weighted by how often each happens.",
         "The times here are example inputs; plug in your own measured ones."
       ],
+      "live": {"vars":[{"name":"h","label":"Hit rate (%)","min":0,"max":100,"value":95}],"lines":["average = {h / 100} × 0.5 ms + {1 - h / 100} × 20.5 ms = {h / 100 * 0.5 + (1 - h / 100) * 20.5} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no cache", "value": 20 }, { "label": "90 % hits", "value": 2.5 }, { "label": "99 % hits", "value": 0.7 }], "lit": ["99 % hits"], "kicker": "Average milliseconds per view" } },
       "math": { "lines": ["Example: cache trip 0.5 ms, database build 20 ms", "Hit = 0.5 ms; miss = 0.5 + 20 = 20.5 ms", "average = hit rate × 0.5 + (1 − hit rate) × 20.5", "90 %: 0.9 × 0.5 + 0.1 × 20.5 = 0.45 + 2.05 = 2.5 ms", "99 %: 0.99 × 0.5 + 0.01 × 20.5 = 0.495 + 0.205 = 0.7 ms", "No cache: 20 ms, so 99 % hits is 20 ÷ 0.7 ≈ 29 times faster"] }
     },

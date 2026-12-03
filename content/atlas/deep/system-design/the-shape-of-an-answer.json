@@ -3,6 +3,7 @@
   "lesson": "the-shape-of-an-answer",
   "depth": "layered",
   "builds_on": ["system-design/requirements-first", "object-oriented-design/depend-on-the-shape"],
+  "names": [["the menu","the API"],["the pantry list","the data model"],["the simple kitchen end to end","the high-level design"],["the hard dish","the deep dive"],["what you gave up","trade-offs"]],
   "steps": [
     {
       "title": "Time runs out",
@@ -22,6 +23,7 @@
         "A menu lists exactly what a customer can ask for and what they get back. It says nothing about how the kitchen works.",
         "Write the menu before anything else. Once everyone agrees on it, the kitchen can be built any way that serves it."
       ],
+      "ask": {"q":"What does the menu say about how the kitchen works?","choices":["Everything","Nothing; only what you can ask for and get back"],"answer":1,"why":"An API is a contract: inputs and outputs, not implementation."},
       "scene": { "primitive": "grid", "state": { "rows": [["ask", "get"], ["soup", "bowl"], ["cake", "slice"]], "lit": [[0, 0], [0, 1]], "kicker": "The menu: what you can ask for" } }
     },
     {
@@ -52,6 +54,7 @@
         "Every restaurant has one dish that is truly hard, like a soufflé that collapses if it waits. Spend most of your time there.",
         "Finish by saying what you gave up. A small menu means faster plates but fewer choices, and that was your choice to make."
       ],
+      "ask": {"q":"Where should most of the time go?","choices":["Evenly everywhere","The one truly hard dish"],"answer":1,"why":"The deep dive on the hardest part is where a design is really tested."},
       "scene": { "primitive": "array", "state": { "items": ["needs", "menu", "pantry", "kitchen", "hard dish", "choices"], "lit": [4, 5], "kicker": "Go deep, then name the trade" } }
     },
     {
@@ -106,6 +109,7 @@
         "Each character of a base-62 code has 62 choices, so a code of n characters has 62ⁿ possible values. Compare that with the links you must store.",
         "A random code can land on one already taken. The chance is the fraction of the space already used."
       ],
+      "live": {"vars":[{"name":"k","label":"Code length","min":1,"max":12,"value":7,"int":true}],"lines":["codes = 62^{k} = {62^k}","at 100 million new links a year: {62^k / 100000000} years of codes"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "links (M)", "value": 100 }, { "label": "6 chars (M)", "value": 56800 }], "lit": ["6 chars (M)"], "kicker": "Six characters give 568 times the room needed" } },
       "math": { "lines": ["62² = 3,844 · 62³ = 238,328 · 62⁴ = 14,776,336", "62⁵ = 916,132,832 · 62⁶ = 56,800,235,584 ≈ 56.8 billion", "62⁷ = 3,521,614,606,208 ≈ 3.5 trillion", "Example: 100,000,000 links already stored", "6 chars: chance a random code is taken = 100,000,000 ÷ 56,800,235,584 ≈ 0.18 %", "7 chars: 100,000,000 ÷ 3,521,614,606,208 ≈ 0.003 %"] }
     },

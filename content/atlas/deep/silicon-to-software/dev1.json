@@ -3,6 +3,7 @@
   "lesson": "dev1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em4", "silicon-to-software/em1"],
+  "names": [["the recipe card","a state machine"],["feeling the warmth","a thermistor"],["blowing through a straw","a pressure sensor"],["a small key opens a big gate","a relay or a triac"],["safety like a seatbelt","hardware interlocks"]],
   "steps": [
     {
       "title": "A washing machine follows a recipe",
@@ -34,6 +35,7 @@
         "The chip's pins can only send a trickle of electricity. The heater needs a flood, thousands of times more.",
         "So the trickle works a switch that controls the flood, like a small key opening a big gate. The motor is guided the same way, gently from tumble to spin."
       ],
+      "ask": {"q":"A chip pin sends a trickle; the heater needs a flood. How does the chip turn the heater on?","choices":["The pin powers it directly","The trickle works a switch for the flood"],"answer":1,"why":"A relay or triac lets milliamps at 3.3 V switch amps of mains power."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "chip", "label": "chip: a trickle", "col": 0, "row": 1 }, { "id": "sw", "label": "big switch", "col": 2, "row": 1 }, { "id": "wall", "label": "wall socket", "col": 2, "row": 3 }, { "id": "heat", "label": "heater: a flood", "col": 4, "row": 1 }], "edges": [["chip", "sw", "tiny signal"], ["wall", "sw", "big power"], ["sw", "heat", "big power"]], "lit": ["sw", "sw>heat"], "kicker": "Small signal, big load" } }
     },
     {
@@ -44,6 +46,7 @@
         "What if the chip makes a mistake and opens the door mid-spin, or heats an empty drum? Someone could be hurt, or a fire could start.",
         "So the most important guards are physical, like a seatbelt. A latch that cannot open while the drum turns works even if the chip has frozen."
       ],
+      "ask": {"q":"The chip crashes mid-spin. What keeps the door shut?","choices":["The software","A physical lock the software cannot override"],"answer":1,"why":"Safety interlocks work without the brain, so a bug cannot open the door."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "chip", "label": "chip (frozen?)", "col": 0, "row": 0 }, { "id": "latch", "label": "door latch", "col": 0, "row": 2 }, { "id": "power", "label": "power", "col": 2, "row": 2 }, { "id": "motor", "label": "drum motor", "col": 4, "row": 2 }], "edges": [["chip", "motor", "asks"], ["power", "latch"], ["latch", "motor", "only if shut"]], "lit": ["latch", "latch>motor"], "kicker": "The guard sits in the power path" } }
     },
     {
@@ -110,6 +113,7 @@
         "Warming water takes energy: mass × 4186 joules per kilogram per degree × the rise. A watt is one joule per second.",
         "Heat 10 litres from 15 °C to 40 °C with the 2 kW heater, and compare its current with a chip pin's."
       ],
+      "live": {"vars":[{"name":"m","label":"Water (kg)","min":1,"max":20,"value":10,"int":true},{"name":"d","label":"Warm by (°C)","min":1,"max":80,"value":25,"int":true},{"name":"p","label":"Heater (W)","min":500,"max":3000,"value":2000,"int":true}],"lines":["energy = {m} × 4186 × {d} = {m * 4186 * d} J","time = {m * 4186 * d} ÷ {p} ≈ {m * 4186 * d / p} s ≈ {m * 4186 * d / p / 60} min"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pin, W", "value": 0.033 }, { "label": "heater, kW", "value": 2 }], "lit": ["heater, kW"], "kicker": "About 60,000 × more power" } },
       "math": { "lines": ["energy = 10 kg × 4186 × (40 − 15) = 1,046,500 J", "time = 1,046,500 J ÷ 2000 W ≈ 523 s ≈ 8.7 min", "heater current at 230 V: 2000 ÷ 230 ≈ 8.7 A", "chip pin: 3.3 V × 0.01 A = 0.033 W", "2000 ÷ 0.033 ≈ 60,600 × more power"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "spotting-a-cycle",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/depth-first", "data-structures-and-algorithms/ordering-with-prerequisites"],
+  "names": [["the rooms and one-way doors","a directed graph"],["never visited","white"],["the ribbon: on my path now","grey"],["the tick: finished","black"],["a door into a ribbon room","a back edge: a cycle"]],
   "steps": [
     {
       "title": "A loop in the dependencies",
@@ -42,6 +43,7 @@
         "From A you reach B, then C. All three have ribbons. C has a door back into A, and A's ribbon is still there.",
         "That means you walked in a circle and came back to a room on your own path. You have found the loop: A, B, C, A."
       ],
+      "ask": {"q":"C has a door back into A, and A still has its ribbon. What does that mean?","choices":["A loop","Nothing"],"answer":0,"why":"An edge to a grey node is a back edge: the path loops back on itself."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: ribbon", "col": 0, "row": 1 }, { "id": "b", "label": "B: ribbon", "col": 2, "row": 0 }, { "id": "c", "label": "C: ribbon", "col": 2, "row": 2 }, { "id": "d", "label": "D", "col": 4, "row": 1 }], "edges": [["a", "b"], ["b", "c"], ["c", "a"], ["c", "d"]], "lit": ["c>a"], "kicker": "C → A closes the loop" } }
     },
     {
@@ -52,6 +54,7 @@
         "Now a diamond: A leads to B and C, and both lead to D. Go A, B, D. D has no doors, so it gets a tick. Back out to A.",
         "Then go A, C and find the door to D. D has a tick, not a ribbon. Two roads met, but nothing goes round, so there is no loop."
       ],
+      "ask": {"q":"From C you reach D, which already has a tick. Is that a loop?","choices":["Yes","No"],"answer":1,"why":"Black means finished, so reaching it again is a diamond, not a cycle."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: ribbon", "col": 0, "row": 1 }, { "id": "b", "label": "B: tick", "col": 2, "row": 0 }, { "id": "c", "label": "C: ribbon", "col": 2, "row": 2 }, { "id": "d", "label": "D: tick", "col": 4, "row": 1 }], "edges": [["a", "b"], ["a", "c"], ["b", "d"], ["c", "d"]], "lit": ["c>d", "d"], "kicker": "Reaching a ticked room twice is fine" } }
     },
     {
@@ -114,6 +117,7 @@
         "Each node turns grey once and black once, and each edge is looked at once. So the test costs O(V + E), the same as a plain depth-first walk.",
         "To check the whole graph, start hasCycle from every node that is still white, so no piece is missed."
       ],
+      "live": {"vars":[{"name":"V","label":"Nodes (V)","min":1,"max":10000000,"value":4,"log":true},{"name":"E","label":"Edges (E)","min":1,"max":100000000,"value":4,"log":true}],"lines":["colour changes = 2 × {V} = {2 * V}","work ≈ V + E = {V + E}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "nodes", "value": 10000 }, { "label": "edges", "value": 50000 }, { "label": "total", "value": 60000 }], "lit": ["total"], "kicker": "10,000 packages, 50,000 links" } },
       "math": {
         "lines": [

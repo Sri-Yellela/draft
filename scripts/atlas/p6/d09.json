@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/shortest-paths-with-weights": {
+    "names": [["roads with tolls", "weighted edges"], ["the price next to each town", "the distance estimate"], ["finish the cheapest town next", "settle the minimum (a heap)"], ["a better offer", "relaxing an edge"], ["tolls never below zero", "non-negative weights"]],
+    "steps": {
+      "1": { "ask": { "q": "A to B straight costs 4; A to C to B costs 1 + 2. Which is cheaper?", "choices": ["The straight road", "Through C"], "answer": 1, "why": "1 + 2 = 3 beats 4: fewer roads is not always cheaper." } },
+      "4": { "ask": { "q": "Why is it safe to fix the cheapest unfinished town for good?", "choices": ["Any other way goes through a town that already costs more", "Luck"], "answer": 0, "why": "With non-negative weights, a longer route can only add cost." } },
+      "10": { "live": { "vars": [{ "name": "V", "label": "Junctions (V)", "min": 10, "max": 100000000, "value": 1000000, "log": true }, { "name": "E", "label": "Roads (E)", "min": 10, "max": 1000000000, "value": 4000000, "log": true }], "lines": ["log₂ {V} ≈ {log2(V)}", "heap Dijkstra: ({V} + {E}) × {log2(V)} ≈ {(V + E) * log2(V)} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/paths-with-a-step-limit": {
+    "names": [["at most one change of plane", "at most k stops"], ["working in rounds", "Bellman–Ford rounds"], ["the note travels one desk a round", "one more edge per round"], ["reading last round's page", "relaxing from a copy"], ["a flight that pays you back", "a negative edge"]],
+    "steps": {
+      "1": { "ask": { "q": "The cheapest trip, A → C → E → F, uses three flights. Can she take it with at most two?", "choices": ["Yes", "No"], "answer": 1, "why": "Three flights is two changes of plane, which breaks her limit." } },
+      "3": { "ask": { "q": "Why read only last round's prices during a round?", "choices": ["Otherwise one round could chain several flights", "To save paper"], "answer": 0, "why": "Relaxing from a copy makes round r mean paths of at most r edges." } },
+      "8": { "live": { "vars": [{ "name": "k", "label": "Stops allowed (k)", "min": 0, "max": 20, "value": 3, "int": true }, { "name": "E", "label": "Flights (E)", "min": 10, "max": 10000000, "value": 20000, "log": true }], "lines": ["rounds = k + 1 = {k + 1}", "work = {k + 1} × {E} = {(k + 1) * E} relaxations"] } }
+    }
+  },
+  "data-structures-and-algorithms/spanning-trees": {
+    "names": [["wiring up every house", "a spanning tree"], ["the cheapest wiring", "a minimum spanning tree"], ["cheapest cable first", "Kruskal's algorithm"], ["skipping a cable that closes a loop", "union-find says already joined"], ["one fewer cable than houses", "n − 1 edges"]],
+    "steps": {
+      "1": { "ask": { "q": "A–C and C–B already join A, B and C. Do you also need A–B?", "choices": ["Yes", "No, it makes a loop"], "answer": 1, "why": "An extra edge between joined nodes only closes a cycle and wastes cable." } },
+      "4": { "ask": { "q": "Six houses, all joined, no loops. How many cables?", "choices": ["5", "6"], "answer": 0, "why": "Each cable merges two groups, and six groups need five merges to become one." } },
+      "9": { "live": { "vars": [{ "name": "E", "label": "Cables (E)", "min": 10, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["sort ≈ {E} × log₂ {E} = {E * log2(E)} comparisons", "union-find checks: {E}, each nearly O(1)"] } }
+    }
+  },
+  "data-structures-and-algorithms/choosing-the-right-walk": {
+    "names": [["every step costs the same", "an unweighted graph → BFS"], ["prices, none below zero", "Dijkstra"], ["a limit on stops, or a payback", "Bellman–Ford"], ["join everything for the least", "a minimum spanning tree"], ["just ask: are they joined?", "union-find"]],
+    "steps": {
+      "1": { "ask": { "q": "Counting stops on a train line, every step costs the same. Which walk?", "choices": ["Breadth-first", "Cheapest town first"], "answer": 0, "why": "BFS finds the fewest edges in O(V + E) when every edge costs one." } },
+      "3": { "ask": { "q": "You only need to know whether two places are joined at all. Which tool?", "choices": ["Dijkstra", "Union-find"], "answer": 1, "why": "Connectivity questions need no distances; union-find answers them almost instantly." } },
+      "7": { "live": { "vars": [{ "name": "V", "label": "Nodes (V)", "min": 10, "max": 100000000, "value": 10000, "log": true }, { "name": "E", "label": "Edges (E)", "min": 10, "max": 1000000000, "value": 50000, "log": true }], "lines": ["BFS: V + E = {V + E}", "Dijkstra: (V + E) × log₂ V ≈ {(V + E) * log2(V)}", "Bellman–Ford: V × E = {V * E}"] } }
+    }
+  },
+  "data-structures-and-algorithms/why-sorting-helps": {
+    "names": [["the messy pile", "unsorted data"], ["lining them up", "sorting"], ["twins standing together", "duplicates adjacent"], ["a finger at each end", "two pointers"], ["tidy once, ask many times", "paying the sort back"]],
+    "steps": {
+      "2": { "ask": { "q": "After tidying 7, 3, 9, 3, 1, 7 into order, where are the twins?", "choices": ["Anywhere", "Side by side"], "answer": 1, "why": "Sorted order puts equal values next to each other, so one pass finds them." } },
+      "4": { "ask": { "q": "Tidying takes work. When is it worth it?", "choices": ["Never", "When you will ask many questions afterwards"], "answer": 1, "why": "Sort once in O(n log n); every later search is O(log n) instead of O(n)." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 100, "max": 1000000000, "value": 1000000, "log": true }, { "name": "q", "label": "Searches (q)", "min": 1, "max": 10000000, "value": 1000, "log": true }], "lines": ["unsorted: {q} × {n} = {q * n} looks", "sort once + binary search: {n} × {ceil(log2(n))} + {q} × {ceil(log2(n))} = {(n + q) * ceil(log2(n))} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/merge-sort": {
+    "names": [["handing half to a helper", "divide"], ["one paper is already sorted", "the base case"], ["joining neat piles", "merge"], ["the pattern", "divide and conquer"], ["equal papers keep their order", "a stable sort"]],
+    "steps": {
+      "2": { "ask": { "q": "A helper holds just one paper. What is left to do?", "choices": ["Split it again", "Nothing: it is already sorted"], "answer": 1, "why": "A list of one item is the base case, so the recursion stops." } },
+      "3": { "ask": { "q": "How are two neat piles joined?", "choices": ["Always take the smaller top paper", "Shuffle them"], "answer": 0, "why": "Merging compares the two fronts, giving one sorted pile in linear time." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 2, "max": 1000000000, "value": 8, "log": true }], "lines": ["levels = ⌈log₂ {n}⌉ = {ceil(log2(n))}", "each level moves all {n}: {n} × {ceil(log2(n))} = {n * ceil(log2(n))} moves"] } }
+    }
+  },
+  "data-structures-and-algorithms/quick-sort": {
+    "names": [["the chosen child", "the pivot"], ["shorter left, taller right", "partition"], ["doing it again on each side", "recursion"], ["the bad pick", "the worst case, O(n²)"], ["a random pick", "a randomised pivot"]],
+    "steps": {
+      "1": { "ask": { "q": "The chosen child is 5. Where does a child of height 3 go?", "choices": ["Left", "Right"], "answer": 0, "why": "Partition puts everything smaller than the pivot on its left." } },
+      "3": { "ask": { "q": "The chosen child is always the shortest. What happens?", "choices": ["It is fastest", "Each round does almost the whole line again"], "answer": 1, "why": "A pivot that splits nothing off makes quick sort O(n²)." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 2, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["average ≈ 1.39 × {n} × log₂ {n} = {1.39 * n * log2(n)} comparisons", "worst ≈ {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}"] } }
+    }
+  }
+}

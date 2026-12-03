@@ -3,6 +3,7 @@
   "lesson": "last-in-first-out",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/nodes-and-next-pointers"],
+  "names": [["the pile of plates","a stack"],["last on, first off","LIFO"],["putting a plate on","push"],["taking the top plate off","pop"],["looking at the top","peek"],["the pile of function calls","the call stack"]],
   "steps": [
     {
       "title": "A pile of plates",
@@ -22,6 +23,7 @@
         "Put on plate A, then B, then C. Which plate comes off first? C, the last one you put on.",
         "Then B, then A. The plates come off in the opposite order to the way they went on."
       ],
+      "ask": {"q":"You put on plate A, then B, then C. Which comes off first?","choices":["A","C"],"answer":1,"why":"Last in, first out: the newest plate is on top."},
       "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C"], "lit": [2], "kicker": "C went on last, so C comes off first" } }
     },
     {
@@ -42,6 +44,7 @@
         "When you draw on a computer, every change you make goes on a pile. Pressing undo takes the newest change off and reverses it.",
         "Press undo again and the change before that comes off. That is why undo always rewinds the most recent thing first."
       ],
+      "ask": {"q":"You press undo twice. Which changes come off?","choices":["The two oldest","The newest, then the one before it"],"answer":1,"why":"Undo pops the change stack, newest first."},
       "scene": { "primitive": "stack", "state": { "items": ["A", "B", "C"], "lit": [2], "kicker": "D taken off: undone" } }
     },
     {
@@ -95,6 +98,7 @@
         "A growing array sometimes runs out of room. It then copies everything into an array twice as big, which costs one copy per item.",
         "Those copies are rare. Doubling from 1 slot, 8 pushes trigger copies of 1, 2 and 4 items: 7 copies plus 8 writes is 15 steps, under 2 per push. This is called amortised O(1)."
       ],
+      "live": {"vars":[{"name":"n","label":"Pushes","min":2,"max":1000000,"value":8,"log":true}],"lines":["capacity doubles 1 → 2 → 4 → … until it holds n","copies ≈ {2^ceil(log2(n)) - 1}, writes = {n}","per push ≈ ({2^ceil(log2(n)) - 1} + {n}) ÷ {n} = {(2^ceil(log2(n)) - 1 + n) / n} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "writes", "value": 8 }, { "label": "copies", "value": 7 }, { "label": "total", "value": 15 }], "lit": ["total"], "kicker": "8 pushes, 15 steps" } },
       "math": { "lines": ["capacity grows 1 → 2 → 4 → 8", "copies when full: 1 + 2 + 4 = 7", "writes: 8 (one per push)", "total = 8 + 7 = 15 steps", "per push = 15 ÷ 8 ≈ 1.9  (always under 2 for n a power of two)"] },
       "callout": { "kicker": "THE CATCH", "text": "A single push can be slow (the one that copies), but averaged over many pushes each costs under 2 steps. If you need every push fast, use a linked list instead." }

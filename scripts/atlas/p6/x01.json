@@ -1,0 +1,75 @@
+{
+  "distributed-systems-basics/leaders-and-consensus": {
+    "names": [["the one boss", "the leader"], ["holding a vote", "an election"], ["each round of voting", "a term"], ["the shopping list in one order", "the replicated log"], ["most have written it", "committed (a majority)"], ["getting everyone to agree", "consensus (Raft, Paxos)"]],
+    "steps": {
+      "2": { "ask": { "q": "Could two friends both win the same round with two votes each?", "choices": ["Yes", "No, that needs four votes and there are three"], "answer": 1, "why": "Two majorities of three must share a voter, and each votes once per term." } },
+      "3": { "ask": { "q": "When does item 7 count as on the list?", "choices": ["When the boss writes it", "When most of the group has written it"], "answer": 1, "why": "An entry is committed once a majority stores it, so it survives a minority failing." } },
+      "7": { "live": { "vars": [{ "name": "N", "label": "Nodes (N)", "min": 1, "max": 15, "value": 5, "int": true }], "lines": ["majority = ⌊{N} ÷ 2⌋ + 1 = {floor(N / 2) + 1}", "failures tolerated = {N} − {floor(N / 2) + 1} = {N - floor(N / 2) - 1}"] } }
+    }
+  },
+  "distributed-systems-basics/what-cap-says": {
+    "names": [["the cut phone line", "a network partition"], ["come back later", "choosing consistency (C)"], ["answer anyway", "choosing availability (A)"], ["the two books disagree", "divergent replicas"], ["wait and be sure on good days", "PACELC: latency or consistency"]],
+    "steps": {
+      "2": { "ask": { "q": "The line is cut and a friend refuses to answer. What does that keep?", "choices": ["Every answer given is right", "Nobody is turned away"], "answer": 0, "why": "Refusing during a partition preserves consistency at the cost of availability." } },
+      "4": { "ask": { "q": "The line works fine. Is there still a choice?", "choices": ["No", "Yes: wait to be sure, or answer quickly"], "answer": 1, "why": "PACELC: without a partition the trade-off is latency against consistency." } },
+      "9": { "live": { "vars": [{ "name": "l", "label": "Local write (ms)", "min": 1, "max": 20, "value": 2, "int": true }, { "name": "r", "label": "Extra wait for the far copy (ms)", "min": 0, "max": 300, "value": 80, "int": true }], "lines": ["waiting write = {l} + {r} = {l + r} ms, {(l + r) / l}× slower", "1,000 writes in a row: {l} s or {l + r} s"] } }
+    }
+  },
+  "distributed-systems-basics/idempotent-operations": {
+    "names": [["the note that came twice", "a duplicate delivery"], ["the lost slip", "a lost acknowledgement"], ["make it exactly 100", "an idempotent set"], ["add 10 more", "a non-idempotent add"], ["the list of numbers done", "a processed-ids table"], ["in the same breath", "one transaction"]],
+    "steps": {
+      "1": { "ask": { "q": "The jar had 100, and 'add 10' arrived twice. How many now?", "choices": ["110", "120"], "answer": 1, "why": "Adding is not idempotent, so a repeat changes the result." } },
+      "4": { "ask": { "q": "Sam adds the stickers but is called away before writing the number down. What then?", "choices": ["Safe", "The repeat adds again"], "answer": 1, "why": "The effect and the de-dup record must commit together, or a crash between them breaks it." } },
+      "9": { "live": { "vars": [{ "name": "m", "label": "Messages a day", "min": 1000, "max": 1000000000, "value": 1000000, "log": true }, { "name": "d", "label": "Days kept", "min": 1, "max": 90, "value": 7, "int": true }], "lines": ["ids kept = {m} × {d} = {m * d}", "at 16 bytes each = {m * d * 16 / 1000000} MB"] } }
+    }
+  },
+  "distributed-systems-basics/the-outbox": {
+    "names": [["two jobs after every sale", "the dual-write problem"], ["the outgoing calls column", "an outbox table"], ["one page, one stroke", "one transaction"], ["the helper making calls", "the relay"], ["phoning again after an interruption", "at-least-once publishing"]],
+    "steps": {
+      "1": { "ask": { "q": "She writes 'paid', then the power cuts before the phone call. What goes wrong?", "choices": ["Nothing", "The van never hears about the cake"], "answer": 1, "why": "Updating a database and publishing an event are two commits; a crash between them loses one." } },
+      "4": { "ask": { "q": "The helper phones, then is interrupted before ticking. What happens?", "choices": ["The call is lost", "He phones again later"], "answer": 1, "why": "The relay is at-least-once, so consumers must be idempotent." } },
+      "9": { "live": { "vars": [{ "name": "p", "label": "Poll every (ms)", "min": 10, "max": 10000, "value": 500, "log": true }, { "name": "b", "label": "Rows per poll", "min": 1, "max": 10000, "value": 100, "log": true }], "lines": ["average wait = {p} ÷ 2 = {p / 2} ms, worst {p} ms", "ceiling = {1000 / p} polls a second × {b} = {1000 / p * b} events a second"] } }
+    }
+  },
+  "operational-excellence/slos": {
+    "names": [["the trips the children feel", "an SLI"], ["at least 95 of every 100", "an SLO"], ["the pocket money for mistakes", "the error budget"], ["a promise with a penalty", "an SLA"], ["the child left waiting", "the tail (p99)"]],
+    "steps": {
+      "2": { "ask": { "q": "The target is 95 of 100 trips on time. How many late trips are allowed?", "choices": ["0", "5"], "answer": 1, "why": "The error budget is 1 − SLO: 5 % of trips may miss." } },
+      "4": { "ask": { "q": "Nine wait 1 minute and one waits 30. Does the 3.9-minute average describe anyone?", "choices": ["Yes", "No"], "answer": 1, "why": "Averages hide the tail; percentiles show the child who waited." } },
+      "8": { "live": { "vars": [{ "name": "s", "label": "SLO (%)", "min": 90, "max": 99.999, "value": 99.9 }], "lines": ["30 days = 43,200 minutes", "budget = 43,200 × (1 − {s / 100}) = {43200 * (1 - s / 100)} minutes"] } },
+      "9": { "live": { "vars": [{ "name": "e", "label": "Error rate now (%)", "min": 0, "max": 20, "value": 1.44 }, { "name": "s", "label": "SLO (%)", "min": 90, "max": 99.99, "value": 99.9 }], "lines": ["burn rate = {e / 100} ÷ {1 - s / 100} = {(e / 100) / (1 - s / 100)}", "a 30-day budget lasts 720 ÷ {(e / 100) / (1 - s / 100)} = {720 / max(0.000001, (e / 100) / (1 - s / 100))} hours"] } }
+    }
+  },
+  "operational-excellence/alerts-that-matter": {
+    "names": [["the alarm that beeps at toast", "a noisy alert"], ["somebody being hurt", "a user-facing symptom"], ["smoke for five minutes", "a sustained window"], ["the jar emptying fast", "burn-rate alerting"], ["the card of steps", "a runbook"]],
+    "steps": {
+      "1": { "ask": { "q": "A warm oven or a room full of smoke: which should ring?", "choices": ["The warm oven", "The smoke"], "answer": 1, "why": "Page on symptoms users feel, not on causes that may be harmless." } },
+      "2": { "ask": { "q": "One puff from a candle. Should the alarm ring?", "choices": ["Yes", "No, wait to see if it lasts"], "answer": 1, "why": "A short window over a threshold filters blips from real trouble." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Pages a month", "min": 1, "max": 500, "value": 40, "int": true }, { "name": "r", "label": "Real problems", "min": 0, "max": 500, "value": 6, "int": true }], "lines": ["precision = {r} ÷ {p} = {100 * r / p} %", "noise = {p - r} pages"] } }
+    }
+  },
+  "operational-excellence/dashboards": {
+    "names": [["the three numbers at the top", "RED: rate, errors, duration"], ["behind the counter", "USE: utilisation, saturation, errors"], ["forty dials", "a cluttered dashboard"], ["the average hides the slow one", "percentiles (p50, p99)"], ["following one order through", "a trace"]],
+    "steps": {
+      "2": { "ask": { "q": "Which goes at the top: the cook's busyness, or how long customers wait?", "choices": ["How long customers wait", "The cook's busyness"], "answer": 0, "why": "Start with the user-facing RED signals; resource USE metrics explain why." } },
+      "4": { "ask": { "q": "Nine get lunch in 1 minute, one in 30. Is the 4-minute average useful?", "choices": ["Yes", "No, it hides the one waiting 30 minutes"], "answer": 1, "why": "Tail percentiles show the slow cases an average hides." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Calls behind one page", "min": 1, "max": 200, "value": 10, "int": true }, { "name": "q", "label": "Each call fast (%)", "min": 90, "max": 100, "value": 99 }], "lines": ["P(all fast) = {q / 100}^{n} = {100 * (q / 100)^n} %", "pages that hit someone's tail = {100 - 100 * (q / 100)^n} %"] } }
+    }
+  },
+  "operational-excellence/canaries-and-rollbacks": {
+    "names": [["one table tastes first", "a canary release"], ["widening step by step", "progressive rollout"], ["putting the old recipe back", "a rollback"], ["one thing at a time", "small, frequent deploys"], ["how many get hurt", "the blast radius"]],
+    "steps": {
+      "1": { "ask": { "q": "One table tastes the new cookies while the rest get the old. Why both at once?", "choices": ["To compare like with like", "To save cookies"], "answer": 0, "why": "Comparing canary and baseline side by side shows whether the change caused a difference." } },
+      "3": { "ask": { "q": "The tasting table frowns. What first?", "choices": ["Work out which ingredient", "Switch back to the old cookies"], "answer": 1, "why": "Roll back first to stop the harm, then investigate." } },
+      "9": { "live": { "vars": [{ "name": "f", "label": "Bug failure rate (%)", "min": 0.1, "max": 20, "value": 6 }, { "name": "n", "label": "Canary requests", "min": 10, "max": 10000, "value": 200, "log": true }], "lines": ["P(bug unseen in the canary) = (1 − {f / 100})^{n} = {100 * (1 - f / 100)^n} %"] } }
+    }
+  },
+  "operational-excellence/feature-flags": {
+    "names": [["the gate with a button", "a feature flag"], ["built is not open", "deploy is not release"], ["one child in ten", "a percentage rollout"], ["shutting it in a second", "a kill switch"], ["forgotten gates", "flag debt"]],
+    "steps": {
+      "1": { "ask": { "q": "The slide is built but the gate is shut. Can children use it?", "choices": ["Yes", "No"], "answer": 1, "why": "Code can be deployed but switched off: release is a separate step." } },
+      "3": { "ask": { "q": "A child scrapes a knee on a loose bolt. What is fastest?", "choices": ["Take the slide apart", "Press the button to shut the gate"], "answer": 1, "why": "A kill switch turns a feature off at once, with no redeploy." } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Flags left in the code", "min": 1, "max": 40, "value": 10, "int": true }], "lines": ["combinations = 2^{n} = {2^n}"] } }
+    }
+  }
+}

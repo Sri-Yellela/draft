@@ -3,6 +3,7 @@
   "lesson": "paths-with-a-step-limit",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/shortest-paths-with-weights", "data-structures-and-algorithms/breadth-first"],
+  "names": [["at most one change of plane","at most k stops"],["working in rounds","Bellman–Ford rounds"],["the note travels one desk a round","one more edge per round"],["reading last round's page","relaxing from a copy"],["a flight that pays you back","a negative edge"]],
   "steps": [
     {
       "title": "At most one change of plane",
@@ -22,6 +23,7 @@
         "The cheapest way from A to F is A to C to E to F, for 1 + 8 + 1 = 10.",
         "Count the flights: there are three. So the cheapest answer is no use to her. We need a method that keeps count of flights as well as money."
       ],
+      "ask": {"q":"The cheapest trip, A → C → E → F, uses three flights. Can she take it with at most two?","choices":["Yes","No"],"answer":1,"why":"Three flights is two changes of plane, which breaks her limit."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a>c", "c>e", "e>f"], "kicker": "Costs 10, but takes 3 flights" } }
     },
     {
@@ -42,6 +44,7 @@
         "Here is the careful part. During a round, only use prices written at the end of the last round, as if copied onto a fresh page.",
         "If you used a price written a moment ago in the same round, one round could chain two or three flights together. Then the count would be wrong."
       ],
+      "ask": {"q":"Why read only last round's prices during a round?","choices":["Otherwise one round could chain several flights","To save paper"],"answer":0,"why":"Relaxing from a copy makes round r mean paths of at most r edges."},
       "scene": { "primitive": "array", "state": { "items": ["last page: A0 B4 C1", "new page: copy, then improve"], "lit": [0], "kicker": "Read the old page, write the new one" } }
     },
     {
@@ -96,6 +99,7 @@
         "Real route maps are larger, but a small stop limit keeps the work small. Compare it with running Bellman–Ford with no limit at all.",
         "The limit cuts the work because only k + 1 rounds are needed instead of V − 1."
       ],
+      "live": {"vars":[{"name":"k","label":"Stops allowed (k)","min":0,"max":20,"value":3,"int":true},{"name":"E","label":"Flights (E)","min":10,"max":10000000,"value":20000,"log":true}],"lines":["rounds = k + 1 = {k + 1}","work = {k + 1} × {E} = {(k + 1) * E} relaxations"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "k = 3", "value": 80000 }, { "label": "no limit", "value": 19980000 }], "lit": ["k = 3"], "kicker": "1,000 airports, 20,000 flights" } },
       "math": { "lines": ["V = 1,000 airports, E = 20,000 flights, k = 3 stops", "rounds = k + 1 = 4", "work = 4 × 20,000 = 80,000 relaxations", "no limit: (V − 1) × E = 999 × 20,000 = 19,980,000", "19,980,000 ÷ 80,000 ≈ 250 times more"] }
     },

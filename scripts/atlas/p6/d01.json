@@ -1,0 +1,50 @@
+{
+  "data-structures-and-algorithms/big-o-acted-out": {
+    "names": [["counting steps, not seconds", "time complexity"], ["knowing the locker number", "array access, O(1)"], ["looking for the red coat", "a linear search, O(n)"], ["squeezing into the line", "an insert, O(n)"], ["higher or lower", "binary search, O(log n)"], ["how the work grows", "Big O"]],
+    "steps": {
+      "1": { "ask": { "q": "You know the coat is in locker 4. There are 800 lockers. How many do you open?", "choices": ["1", "800"], "answer": 0, "why": "Knowing the index is O(1): one jump, however many lockers there are." } },
+      "3": { "ask": { "q": "You guess 50 for a number from 1 to 100 and hear 'higher'. About how many numbers are left?", "choices": ["About 50", "About 99"], "answer": 0, "why": "Each guess halves the range, so about 7 guesses cover 100." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 10, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["one step = 1 µs", "O(log n): {log2(n)} µs", "O(n): {n} µs = {n / 1000000} s", "O(n²): {n^2 / 1000000} s ≈ {n^2 / 1000000 / 86400} days"] } }
+    }
+  },
+  "data-structures-and-algorithms/memory-and-pointers": {
+    "names": [["the street of numbered boxes", "memory"], ["a box's number", "an address"], ["the slip with the unit number", "a pointer (a reference)"], ["two slips, one unit", "aliasing"], ["renting a second unit", "copying"], ["the treasure hunt of slips", "a linked structure"]],
+    "steps": {
+      "2": { "ask": { "q": "Your friend uses their copy of the slip to add a box. What do you find in your unit?", "choices": ["No change", "The new box"], "answer": 1, "why": "Both slips point at the same unit, so a change through one is seen through the other." } },
+      "3": { "ask": { "q": "Your friend wants toys they can change without touching yours. What do they need?", "choices": ["A copied slip", "A copied unit"], "answer": 1, "why": "Only copying the contents gives an independent list." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Numbers in the list", "min": 1, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["the list = {n} × 8 bytes = {8 * n} bytes", "a pointer = 8 bytes → {n}× less to move"] } }
+    }
+  },
+  "data-structures-and-algorithms/recursion-one-call-at-a-time": {
+    "names": [["dolls inside dolls", "recursion"], ["asking the person ahead", "the recursive case"], ["the front person who knows", "the base case"], ["the pile of sticky notes", "the call stack"], ["too many waiting at once", "a stack overflow"]],
+    "steps": {
+      "1": { "ask": { "q": "Nobody can see the front of the queue. How do you learn your place?", "choices": ["Count everyone yourself", "Ask the person ahead and add one"], "answer": 1, "why": "Recursion solves a problem with a smaller copy of itself: my place = their place + 1." } },
+      "3": { "ask": { "q": "What stops the asking?", "choices": ["The person at the front, who knows they are number 1", "Nobody"], "answer": 0, "why": "The base case answers directly, so the calls stop and the answers flow back." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Problem size (n)", "min": 1, "max": 1000000, "value": 5000, "log": true }], "lines": ["shrink by 1 each call: depth = {n} (Python stops at about 1,000)", "halve each call: depth ≈ log₂ {n} = {ceil(log2(n))}"] } }
+    }
+  },
+  "data-structures-and-algorithms/bits-and-bytes": {
+    "names": [["the panel of switches", "a byte"], ["what each switch is worth", "a bit's place value (2ⁿ)"], ["the card with one hole", "a mask"], ["flipping one switch", "OR, AND-NOT, XOR"], ["sliding the row", "a bit shift"]],
+    "steps": {
+      "1": { "ask": { "q": "The switches worth 32, 8, 4 and 1 are on. What number is that?", "choices": ["45", "15", "4"], "answer": 0, "why": "Add the place values of the on bits: 32 + 8 + 4 + 1 = 45." } },
+      "4": { "ask": { "q": "Slide every setting one place to the left. What happens to the number?", "choices": ["It halves", "It doubles"], "answer": 1, "why": "A left shift moves each bit to a place worth twice as much: x << 1 = 2x." } },
+      "8": { "live": { "vars": [{ "name": "x", "label": "Number", "min": 0, "max": 255, "value": 45, "int": true }, { "name": "k", "label": "Shift by", "min": 0, "max": 7, "value": 1, "int": true }], "lines": ["{x} << {k} = {x} × 2^{k} = {x * 2^k}", "{x} >> {k} = ⌊{x} ÷ 2^{k}⌋ = {floor(x / 2^k)}"] } }
+    }
+  },
+  "data-structures-and-algorithms/divisors-and-primes": {
+    "names": [["tiles that fit exactly", "common divisors"], ["the biggest tile", "the greatest common divisor"], ["cut off the biggest square", "Euclid's algorithm"], ["numbers that will not split", "primes"], ["crossing out the multiples", "the sieve of Eratosthenes"]],
+    "steps": {
+      "1": { "ask": { "q": "Which group sizes share 12 sweets with none left over?", "choices": ["1, 2, 3, 4, 6, 12", "1, 5, 7"], "answer": 0, "why": "Those are the divisors of 12: each leaves a remainder of 0." } },
+      "3": { "ask": { "q": "Is 7 a prime?", "choices": ["Yes", "No"], "answer": 0, "why": "7 splits evenly only as 1 × 7." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Number to test", "min": 2, "max": 1000000000, "value": 97, "log": true }], "lines": ["try divisors only up to √{n} = {sqrt(n)}", "at most {floor(sqrt(n))} trial divisions"] } }
+    }
+  },
+  "data-structures-and-algorithms/strings-are-arrays-of-characters": {
+    "names": [["letter tiles in a row", "a string"], ["each letter's number", "its character code"], ["the shared code", "an encoding (ASCII, Unicode)"], ["two fingers walking inwards", "two pointers"], ["tiles glued down", "an immutable string"]],
+    "steps": {
+      "1": { "ask": { "q": "In the shared code, l is 108. What does the computer actually store for l?", "choices": ["The letter's shape", "The number 108"], "answer": 1, "why": "Characters are stored as numbers from an agreed encoding." } },
+      "4": { "ask": { "q": "The tiles are glued down. How do you change one letter?", "choices": ["Swap it in place", "Lay out a whole new row"], "answer": 1, "why": "An immutable string means every change makes a new string." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Pieces added", "min": 1, "max": 100000, "value": 1000, "log": true }], "lines": ["one at a time: {n} × ({n} + 1) ÷ 2 = {n * (n + 1) / 2} copies", "join once: {n} copies"] } }
+    }
+  }
+}

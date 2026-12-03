@@ -3,6 +3,7 @@
   "lesson": "idempotent-operations",
   "depth": "layered",
   "builds_on": ["distributed-systems-basics/timeouts-and-retries", "system-design/idempotency-keys", "system-design/queues-and-async-work"],
+  "names": [["the note that came twice","a duplicate delivery"],["the lost slip","a lost acknowledgement"],["make it exactly 100","an idempotent set"],["add 10 more","a non-idempotent add"],["the list of numbers done","a processed-ids table"],["in the same breath","one transaction"]],
   "steps": [
     {
       "title": "The note that came twice",
@@ -22,6 +23,7 @@
         "The post office never got the slip, so it sends the same note again. Sam reads 'add 10 stickers' and adds ten more.",
         "The jar started with 100. It should hold 110, but it holds 120. Nobody did anything silly; the note simply arrived twice."
       ],
+      "ask": {"q":"The jar had 100, and 'add 10' arrived twice. How many now?","choices":["110","120"],"answer":1,"why":"Adding is not idempotent, so a repeat changes the result."},
       "scene": { "primitive": "queue", "state": { "items": ["note 41: +10", "note 41: +10"], "lit": [0, 1], "kicker": "Same note delivered twice: 100 → 110 → 120" } }
     },
     {
@@ -52,6 +54,7 @@
         "Suppose Sam adds the stickers, then gets called away before writing the number down. The repeat comes, the number is not on the list, and he adds again.",
         "So adding the stickers and writing the number must happen together, as one action. Either both happen or neither does."
       ],
+      "ask": {"q":"Sam adds the stickers but is called away before writing the number down. What then?","choices":["Safe","The repeat adds again"],"answer":1,"why":"The effect and the de-dup record must commit together, or a crash between them breaks it."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "add", "label": "add 10 stickers", "col": 0, "row": 1 }, { "id": "gap", "label": "called away!", "col": 2, "row": 1 }, { "id": "rec", "label": "write 41 on list", "col": 4, "row": 1 }], "edges": [["add", "gap"], ["gap", "rec", "never happens"]], "lit": ["gap"], "kicker": "Do the job and record it together" } }
     },
     {
@@ -106,6 +109,7 @@
         "The list of done ids costs space, so keep ids only as long as a repeat can still arrive. A random 128-bit id (a UUID) takes 16 bytes.",
         "Take, as an example, 1,000,000 messages a day, kept for 7 days."
       ],
+      "live": {"vars":[{"name":"m","label":"Messages a day","min":1000,"max":1000000000,"value":1000000,"log":true},{"name":"d","label":"Days kept","min":1,"max":90,"value":7,"int":true}],"lines":["ids kept = {m} × {d} = {m * d}","at 16 bytes each = {m * d * 16 / 1000000} MB"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 day", "value": 16 }, { "label": "7 days", "value": 112 }], "lit": ["7 days"], "kicker": "Megabytes of ids, before index overhead" } },
       "math": { "lines": ["128 bits ÷ 8 = 16 bytes per id", "ids kept = 1,000,000 × 7 = 7,000,000", "7,000,000 × 16 bytes = 112,000,000 bytes ≈ 112 MB", "one day alone: 1,000,000 × 16 = 16,000,000 bytes = 16 MB"] }
     },

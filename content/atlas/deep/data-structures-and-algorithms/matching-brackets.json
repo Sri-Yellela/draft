@@ -3,6 +3,7 @@
   "lesson": "matching-brackets",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/strings-are-arrays-of-characters"],
+  "names": [["boxes inside boxes","nesting"],["a bracket as a lid","an opener and its closer"],["the pile of open-box cards","a stack"],["a lid that fits its own shape","a matching pair"],["all lids on at the end","an empty stack"]],
   "steps": [
     {
       "title": "Boxes inside boxes",
@@ -22,6 +23,7 @@
         "In writing and in code, an opening bracket opens a box and a closing bracket shuts it. There are three shapes: round ( ), square [ ] and curly { }.",
         "A lid only fits its own shape. A round lid cannot shut a square box."
       ],
+      "ask": {"q":"Can a round lid ) close a square box [?","choices":["Yes","No"],"answer":1,"why":"A closer must match the shape of the most recent opener."},
       "scene": { "primitive": "grid", "state": { "rows": [["opens", "shuts"], ["(", ")"], ["[", "]"], ["{", "}"]], "lit": [[1, 0], [1, 1]], "kicker": "Each opener has one closer" } }
     },
     {
@@ -42,6 +44,7 @@
         "When a lid arrives, take the top card off. If its shape matches, good. If not, the line is wrong.",
         "It is also wrong if a lid arrives and the pile is empty. And it is wrong if cards are left on the pile at the end."
       ],
+      "ask": {"q":"The line ends and two cards are still on the pile. Is it balanced?","choices":["Yes","No, two boxes were never shut"],"answer":1,"why":"Balanced means every opener was closed: the stack must end empty."},
       "scene": { "primitive": "array", "state": { "items": ["(", "[", ")", "]"], "lit": [2], "pointers": {}, "kicker": "([)]: ) meets [ on top, so it fails" } }
     },
     {
@@ -95,6 +98,7 @@
         "With one shape and n pairs, the number of balanced strings is the Catalan number Cₙ = (2n)! ÷ ((n + 1)! × n!).",
         "For 3 pairs that is 5 strings: ((())), (()()), (())(), ()(()) and ()()(). Of all 64 strings of six round brackets, only 5 are balanced."
       ],
+      "live": {"vars":[{"name":"n","label":"Pairs (n)","min":1,"max":15,"value":3,"int":true}],"lines":["strings of {2 * n} characters, each ( or ): 2^{2 * n} = {2^(2 * n)}","the balanced ones are the Catalan number Cₙ, about 4ⁿ ÷ (n^1.5 × √π) ≈ {4^n / (n^1.5 * sqrt(3.14159265))}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 1", "value": 1 }, { "label": "n = 2", "value": 2 }, { "label": "n = 3", "value": 5 }, { "label": "n = 4", "value": 14 }], "lit": ["n = 3"], "kicker": "Catalan numbers: 1, 2, 5, 14" } },
       "math": { "lines": ["Cₙ = (2n)! ÷ ((n + 1)! × n!)", "n = 3: 6! = 720, 4! = 24, 3! = 6", "C₃ = 720 ÷ (24 × 6) = 720 ÷ 144 = 5", "strings of 6 round brackets = 2⁶ = 64", "balanced share = 5 ÷ 64 ≈ 7.8 %"] }
     },

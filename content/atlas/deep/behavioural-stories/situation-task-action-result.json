@@ -3,6 +3,7 @@
   "lesson": "situation-task-action-result",
   "depth": "layered",
   "builds_on": ["operational-excellence/running-an-incident", "operational-excellence/runbooks"],
+  "names": [["where it was","the Situation"],["your job in it","the Task"],["what you did","the Action"],["how it ended","the Result"],["saying I, with a number","ownership and measurable impact"]],
   "steps": [
     {
       "title": "\"Tell me about a time…\"",
@@ -34,6 +35,7 @@
         "The where and the job only need a sentence or two each. Your friend just needs enough to follow.",
         "Spend most of the time on what you did, step by step, and why. Then say how it ended."
       ],
+      "ask": {"q":"Where should most of the time go?","choices":["The background","What you did, step by step, and why"],"answer":1,"why":"Interviewers score your actions, so they get most of the answer."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "where + my job", "value": 15 }, { "label": "what I did", "value": 60 }, { "label": "how it ended", "value": 25 }], "lit": ["what I did"], "kicker": "Most of the time on the doing" } }
     },
     {
@@ -45,6 +47,7 @@
         "\"It went well\" is easy to forget. \"We finished two days early\" sticks, because it is a real thing someone can picture.",
         "If there is no number, say what changed for someone."
       ],
+      "ask": {"q":"'We fixed it' or 'I rebuilt the retry logic, and errors fell from 4 % to 0.5 %'?","choices":["The first","The second"],"answer":1,"why":"Saying I, with a number, shows your part and its impact."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "it went well", "value": 1 }, { "label": "two days early", "value": 5 }], "lit": ["two days early"], "kicker": "Specific endings are remembered" } }
     },
     {
@@ -89,6 +92,7 @@
         "Split it 15 % situation and task, 60 % action, 25 % result."
       ],
       "math": { "lines": ["Total words: 150 × 2 = 300", "Situation + task: 300 × 0.15 = 45 words → 45 ÷ 150 × 60 = 18 s", "Action: 300 × 0.60 = 180 words → 180 ÷ 150 × 60 = 72 s", "Result + lesson: 300 × 0.25 = 75 words → 75 ÷ 150 × 60 = 30 s", "Check: 18 + 72 + 30 = 120 s = 2 min"] },
+      "live": {"vars":[{"name":"m","label":"Minutes","min":1,"max":5,"value":2}],"lines":["words at 150 a minute = {150 * m}","situation + task (15 %) = {0.15 * 60 * m} s · action (60 %) = {0.6 * 60 * m} s · result (25 %) = {0.25 * 60 * m} s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "S + T (s)", "value": 18 }, { "label": "Action (s)", "value": 72 }, { "label": "Result (s)", "value": 30 }], "lit": ["Action (s)"], "kicker": "Seconds per part in a 2-minute answer" } }
     },
     {

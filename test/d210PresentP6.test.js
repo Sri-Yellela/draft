@@ -13,7 +13,7 @@ import { mathBlank, blankLineOf, sameAnswer, evalExpr, fillTemplate, liveProblem
 import { deepProblems } from "../scripts/atlas/checkCourses.mjs";
 import { atlasSequence, deepLessons, buildsOnOf, recallOf, DEEP_DIR, _resetDeep } from "../services/learn/deepLessons.js";
 import { atlasMap } from "../services/learn/atlasMap.js";
-import { P6, withP6 } from "../scripts/atlas/addPresentationP6.mjs";
+import { P6, withP6, allSpecs } from "../scripts/atlas/addPresentationP6.mjs";
 
 const read = (p) => fs.readFileSync(p, "utf8");
 
@@ -94,6 +94,17 @@ test("d210P6Content · the model lessons carry the new fields and pass; a bad fi
     assert.ok(doc.steps.some((s) => s.live), `${key} live`);
     assert.deepEqual(deepProblems(doc, { sequence: seq, base: { title: key } }), [], key);
     assert.equal(withP6(read(path.join(DEEP_DIR, `${key}.json`)), P6[key]), read(path.join(DEEP_DIR, `${key}.json`)), `${key}: writing again changes nothing`);
+  }
+  // ⭐ 12-03 (owner: "continue"): every layered lesson carries names, a question and live numbers, written in A–Z batches
+  // (scripts/atlas/p6/*.json); writing them again changes nothing
+  for (const [key, d] of deepLessons()) {
+    assert.ok(d.names?.length >= 3, `${key}: names`);
+    assert.ok(d.steps.some((s) => s.ask), `${key}: a question`);
+    assert.ok(d.steps.some((s) => s.live), `${key}: live numbers`);
+  }
+  for (const [key, spec] of Object.entries(allSpecs())) {
+    const text = read(path.join(DEEP_DIR, `${key}.json`));
+    assert.equal(withP6(text, spec), text, `${key}: the spec is already applied`);
   }
   const doc = JSON.parse(read(path.join(DEEP_DIR, "silicon-to-software/s1.json")));
   const bad = structuredClone(doc);

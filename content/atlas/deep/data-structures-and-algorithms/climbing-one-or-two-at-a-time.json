@@ -3,6 +3,7 @@
   "lesson": "climbing-one-or-two-at-a-time",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/remember-smaller-answers", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "names": [["ways to each step","the sub-problems"],["the last move","ways(n − 1) + ways(n − 2)"],["the sticky notes","a DP table"],["only two notes needed","O(1) space"],["1, 1, 2, 3, 5, 8","the Fibonacci numbers"]],
   "steps": [
     {
       "title": "A staircase with a choice",
@@ -32,6 +33,7 @@
         "Every climb to step 3 ends with one last move. Either it was a small step from step 2, or it was a jump from step 1.",
         "So the ways to step 3 are the ways to step 2 plus the ways to step 1. That is 2 + 1 = 3, without listing anything."
       ],
+      "ask": {"q":"Every climb to step 3 ends with one last move. From where?","choices":["Step 2 or step 1","Only step 2"],"answer":0,"why":"A small step from 2 or a jump from 1, so ways(3) = ways(2) + ways(1)."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s1", "label": "step 1: 1 way", "col": 0, "row": 2 }, { "id": "s2", "label": "step 2: 2 ways", "col": 2, "row": 1 }, { "id": "s3", "label": "step 3: 3 ways", "col": 4, "row": 0 }], "edges": [["s2", "s3", "small step"], ["s1", "s3", "jump"]], "lit": ["s3"], "kicker": "Ways in = ways from below added" } }
     },
     {
@@ -52,6 +54,7 @@
         "Look closely: each new note only reads the two notes just below it. Older notes are never read again.",
         "So you can hold just two numbers, one in each hand. Add them, drop the older one, and step up."
       ],
+      "ask": {"q":"Each note only reads the two below it. How many numbers must you keep?","choices":["All of them","Two"],"answer":1,"why":"Older notes are never read again, so two variables are enough."},
       "scene": { "primitive": "array", "state": { "items": [1, 1, 2, 3, 5, 8], "lit": [4, 5], "kicker": "Keep the last two, forget the rest" } },
       "callout": { "kicker": "THE CATCH", "text": "Counting each staircase from scratch repeats the same small counts again and again. Writing each answer down once is what makes it fast." }
     },
@@ -117,6 +120,7 @@
         "Each count is roughly 1.6 times the one before. The ratio settles on the golden ratio, φ = (1 + √5) ÷ 2 ≈ 1.618.",
         "So the answer grows exponentially, while the work to find it with a table grows only in a straight line: O(n) time."
       ],
+      "live": {"vars":[{"name":"n","label":"Steps (n)","min":1,"max":80,"value":5,"int":true}],"lines":["ways({n}) = fib({n + 1}) ≈ {round(1.6180339887^(n + 1) / sqrt(5))}","each new count ≈ 1.618 × the last"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 ÷ 2", "value": 1.5 }, { "label": "5 ÷ 3", "value": 1.667 }, { "label": "8 ÷ 5", "value": 1.6 }, { "label": "13 ÷ 8", "value": 1.625 }, { "label": "21 ÷ 13", "value": 1.615 }], "lit": ["21 ÷ 13"], "kicker": "The ratio closes in on 1.618" } },
       "math": { "lines": ["3 ÷ 2 = 1.5", "5 ÷ 3 ≈ 1.667", "8 ÷ 5 = 1.6", "13 ÷ 8 = 1.625", "21 ÷ 13 ≈ 1.615", "φ = (1 + 2.236) ÷ 2 ≈ 1.618"] }
     },

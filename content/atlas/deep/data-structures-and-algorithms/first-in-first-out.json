@@ -3,6 +3,7 @@
   "lesson": "first-in-first-out",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/an-array-in-memory"],
+  "names": [["the line at the counter","a queue"],["first come, first served","FIFO"],["joining the back","enqueue"],["leaving from the front","dequeue"],["how long the line is","Little's law"]],
   "steps": [
     {
       "title": "The line at the counter",
@@ -22,6 +23,7 @@
         "When Dee arrives, she does not push in. She joins the back of the line, behind Cy.",
         "So people enter at one end of the line and leave from the other end."
       ],
+      "ask": {"q":"Dee arrives after Ann, Bo and Cy. Where does she go?","choices":["The front","The back, behind Cy"],"answer":1,"why":"Enqueue adds at the back; nobody jumps the line."},
       "scene": { "primitive": "queue", "state": { "items": ["Ann", "Bo", "Cy", "Dee"], "lit": [3], "kicker": "Dee joins the back" } }
     },
     {
@@ -42,6 +44,7 @@
         "On a pile of plates, the newest comes off first. In a line, the oldest leaves first.",
         "Put A, B, C into each. The pile gives back C, B, A. The line gives back A, B, C, the same order they went in."
       ],
+      "ask": {"q":"Put A, B, C into a line. Which leaves first?","choices":["A","C"],"answer":0,"why":"In a queue the oldest leaves first; in a pile it would be C."},
       "scene": { "primitive": "grid", "state": { "rows": [["in", "pile out", "line out"], ["A", "C", "A"], ["B", "B", "B"], ["C", "A", "C"]], "lit": [[1, 2], [2, 2], [3, 2]], "kicker": "Pile reverses, line keeps order" } }
     },
     {
@@ -95,6 +98,7 @@
         "Queues have their own arithmetic. Little's law, proved by John Little in 1961, says the average number waiting equals the arrival rate times the average time each one spends: L = λ × W.",
         "If 2 people join per minute and each spends 5 minutes in line, there are about 10 people in the line on average."
       ],
+      "live": {"vars":[{"name":"l","label":"Arrivals a minute (λ)","min":0,"max":20,"value":2},{"name":"w","label":"Minutes each waits (W)","min":0,"max":60,"value":5,"int":true}],"lines":["L = λ × W","L = {l} × {w} = {l * w} people in the line on average"]},
       "scene": { "primitive": "queue", "state": { "items": ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"], "lit": [9], "kicker": "λ = 2 per min, W = 5 min → L = 10" } },
       "math": { "lines": ["L = λ × W", "ice-cream line: λ = 2 per minute, W = 5 minutes", "L = 2 × 5 = 10 people on average", "a job queue: λ = 50 jobs/s, W = 0.2 s → L = 50 × 0.2 = 10 jobs waiting"] }
     },

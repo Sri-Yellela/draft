@@ -3,6 +3,7 @@
   "lesson": "opt1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/rf2", "silicon-to-software/rf1", "silicon-to-software/w1"],
+  "names": [["the glass thread","an optical fibre"],["very clear glass","low loss (about 0.2 dB per km)"],["many colours in one thread","WDM"],["the booster boxes","erbium amplifiers"],["more than on and off","coherent modulation"]],
   "steps": [
     {
       "title": "A torch in a bendy straw",
@@ -35,6 +36,7 @@
         "At the far end, a sorter like a prism splits the colours apart again. Each colour can carry its own message.",
         "So one thread can carry dozens of messages side by side, like many lanes on one motorway."
       ],
+      "ask": {"q":"A red and a green torch shine down one thread. Do the colours mix?","choices":["Yes","No"],"answer":1,"why":"Different wavelengths pass through each other; a prism-like filter sorts them at the far end."},
       "scene": { "primitive": "array", "state": { "items": ["red", "orange", "yellow", "green", "blue", "violet"], "lit": [0, 3], "kicker": "Each colour is its own lane" } }
     },
     {
@@ -46,6 +48,7 @@
         "So every so often there is a booster box that makes all the colours bright again at once, without stopping to read them.",
         "Think of runners passing cheerleaders who give everyone energy, rather than stopping each runner to check their name."
       ],
+      "ask": {"q":"A booster box makes every colour bright again. Does it read the messages first?","choices":["Yes","No, it boosts the light as it is"],"answer":1,"why":"An erbium amplifier boosts every wavelength at once, in the light itself, without turning it into electricity."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "shore", "col": 0, "row": 1 }, { "id": "r1", "label": "booster", "col": 1, "row": 2 }, { "id": "r2", "label": "booster", "col": 2, "row": 2 }, { "id": "r3", "label": "booster", "col": 3, "row": 2 }, { "id": "b", "label": "far shore", "col": 4, "row": 1 }], "edges": [["a", "r1", "fading"], ["r1", "r2", "bright"], ["r2", "r3", "bright"], ["r3", "b", "bright"]], "lit": ["r1", "r2", "r3"], "kicker": "Boost every colour, read none" } }
     },
     {
@@ -102,6 +105,7 @@
         "Loss in decibels adds up with distance: 0.2 dB per km. After one kilometre about 95.5 % of the light is left, and after 80 km only about 2.5 %.",
         "A transatlantic cable of about 6,600 km with a repeater every 80 km needs roughly 80 of them."
       ],
+      "live": {"vars":[{"name":"L","label":"Distance (km)","min":1,"max":300,"value":100,"int":true}],"lines":["loss = 0.2 × {L} = {0.2 * L} dB","light left = {100 * 10^(-0.02 * L)} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "0 km %", "value": 100 }, { "label": "1 km %", "value": 95.5 }, { "label": "10 km %", "value": 63 }, { "label": "80 km %", "value": 2.5 }], "lit": ["80 km %"], "kicker": "0.2 dB/km: light left after each distance" } },
       "math": { "lines": ["loss (dB) = 0.2 × distance (km)", "1 km: 0.2 dB → 10^(−0.02) ≈ 0.955 → 95.5 % left", "10 km: 2 dB → 10^(−0.2) ≈ 0.63 → 63 % left", "80 km: 16 dB → 10^(−1.6) ≈ 0.025 → 2.5 % left", "repeaters ≈ 6,600 ÷ 80 = 82.5 → about 80"] }
     },
@@ -113,6 +117,7 @@
         "Coherent 16-QAM carries 4 bits per symbol on each of two polarisations, so 8 bits per symbol. At 64 billion symbols per second that is 512 Gbit/s raw on one colour.",
         "Eighty colours of 400 Gbit/s each give 32 Tbit/s in a single fibre. Light in glass moves at about 200,000 km/s, so crossing the Atlantic takes about 33 ms."
       ],
+      "live": {"vars":[{"name":"M","label":"Symbol choices (M)","min":2,"max":256,"value":16,"log":true},{"name":"g","label":"Gigasymbols a second","min":1,"max":128,"value":64,"int":true}],"lines":["bits per symbol = log₂ {M} × 2 polarisations = {2 * log2(M)}","{g} × 10⁹ × {2 * log2(M)} = {g * 2 * log2(M)} Gbit/s per colour"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "on/off: bits/symbol", "value": 1 }, { "label": "16-QAM", "value": 4 }, { "label": "16-QAM × 2 pol.", "value": 8 }], "lit": ["16-QAM × 2 pol."], "kicker": "Bits per symbol" } },
       "math": { "lines": ["16 symbols → log₂ 16 = 4 bits", "two polarisations: 4 × 2 = 8 bits per symbol", "64 × 10⁹ symbols/s × 8 = 512 Gbit/s raw per colour", "80 colours × 400 Gbit/s = 32,000 Gbit/s = 32 Tbit/s", "delay = 6,600 km ÷ 200,000 km/s = 0.033 s = 33 ms"] }
     },

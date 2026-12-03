@@ -3,6 +3,7 @@
   "lesson": "canaries-and-rollbacks",
   "depth": "layered",
   "builds_on": ["operational-excellence/dashboards", "operational-excellence/alerts-that-matter"],
+  "names": [["one table tastes first","a canary release"],["widening step by step","progressive rollout"],["putting the old recipe back","a rollback"],["one thing at a time","small, frequent deploys"],["how many get hurt","the blast radius"]],
   "steps": [
     {
       "title": "A new recipe for the whole class",
@@ -22,6 +23,7 @@
         "A safer plan: give the new cookies to one small table. Every other table gets the old cookies, at the same time.",
         "Then watch both. If the new table is as happy as the rest, the recipe is probably fine. If they frown, only one table had a bad snack."
       ],
+      "ask": {"q":"One table tastes the new cookies while the rest get the old. Why both at once?","choices":["To compare like with like","To save cookies"],"answer":0,"why":"Comparing canary and baseline side by side shows whether the change caused a difference."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "tray", "label": "cookie tray", "col": 0, "row": 1 }, { "id": "old", "label": "old cookies · 29 kids", "col": 3, "row": 0 }, { "id": "new", "label": "new cookies · 1 table", "col": 3, "row": 2 }], "edges": [["tray", "old", "most"], ["tray", "new", "a few"]], "lit": ["new"], "kicker": "Try it on a few first" } }
     },
     {
@@ -42,6 +44,7 @@
         "If the tasting table frowns, do not stand there working out which ingredient went wrong. Switch back to the old cookies right away.",
         "You can puzzle out the cause later, while everyone is eating happily. That only works if you kept the old recipe."
       ],
+      "ask": {"q":"The tasting table frowns. What first?","choices":["Work out which ingredient","Switch back to the old cookies"],"answer":1,"why":"Roll back first to stop the harm, then investigate."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "puzzle it out first", "value": 60 }, { "label": "switch back, then puzzle", "value": 5 }], "lit": ["switch back, then puzzle"], "kicker": "Minutes of unhappy children" } }
     },
     {
@@ -107,6 +110,7 @@
         "A loud bug is caught at once. A quiet one that fails 0.5 % of the time needs a bigger sample, so a longer watch."
       ],
       "math": { "lines": ["Canary sample: 20 a minute × 10 min = 200 requests", "Loud bug, f = 6 %: 0.94²⁰⁰ ≈ 0.000004 → slips past almost never", "Quiet bug, f = 0.5 %: 0.995²⁰⁰ ≈ 0.367 → slips past 37 % of the time", "To get slip chance ≤ 5 %: 0.995ⁿ ≤ 0.05", "n ≥ ln 0.05 ÷ ln 0.995 = −2.996 ÷ −0.00501 ≈ 598 requests", "At 20 a minute: 598 ÷ 20 ≈ 30 minutes of watching"] },
+      "live": {"vars":[{"name":"f","label":"Bug failure rate (%)","min":0.1,"max":20,"value":6},{"name":"n","label":"Canary requests","min":10,"max":10000,"value":200,"log":true}],"lines":["P(bug unseen in the canary) = (1 − {f / 100})^{n} = {100 * (1 - f / 100)^n} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "200 req: slip %", "value": 37 }, { "label": "598 req: slip %", "value": 5 }], "lit": ["598 req: slip %"], "kicker": "A quiet 0.5 % bug: bigger sample, smaller slip" } }
     },
     {

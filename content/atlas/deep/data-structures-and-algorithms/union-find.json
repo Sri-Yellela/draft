@@ -3,6 +3,7 @@
   "lesson": "union-find",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/islands-in-a-grid", "data-structures-and-algorithms/spotting-a-cycle"],
+  "names": [["the clubs","disjoint sets"],["the captain","the root (representative)"],["following the fingers","find"],["merging two clubs","union"],["pointing straight at the captain","path compression"],["smaller club under bigger","union by size"]],
   "steps": [
     {
       "title": "Who's in the same club?",
@@ -32,6 +33,7 @@
         "Are A and C friends of friends? Find A's captain: B. Find C's captain: D. Different captains, so they are in different clubs.",
         "You never need the whole friendship map. Two people are connected exactly when they reach the same captain."
       ],
+      "ask": {"q":"A's captain is B and C's captain is D. Same club?","choices":["Yes","No"],"answer":1,"why":"Two members share a club exactly when find gives the same root."},
       "scene": { "primitive": "grid", "state": { "rows": [["who", "captain"], ["A", "B"], ["B", "B"], ["C", "D"], ["D", "D"]], "lit": [[1, 1], [3, 1]], "kicker": "A reaches B, C reaches D: not connected" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now B–C arrives. Find B's captain, B, and C's captain, D. Tell captain B to point at captain D.",
         "That single change merges the clubs. A, B, C and D all now reach D, so they are one club."
       ],
+      "ask": {"q":"To merge B's club with D's, who changes where they point?","choices":["Every member","Only captain B, who points at D"],"answer":1,"why":"Union links one root under the other: one pointer change."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 1 }, { "id": "c", "label": "C", "col": 3, "row": 1 }, { "id": "d", "label": "D: captain", "col": 4, "row": 1 }], "edges": [["a", "b"], ["c", "d"], ["b", "d"]], "lit": ["d", "b>d"], "kicker": "One representative: D" } }
     },
     {
@@ -108,6 +111,7 @@
         "With smaller-under-bigger, a person sinks one level deeper only when their club merges into one at least as big. So each time they sink, their club at least doubles.",
         "A club cannot double more than log₂ n times before it holds everyone. So no chain is longer than log₂ n."
       ],
+      "live": {"vars":[{"name":"n","label":"People (n)","min":2,"max":10000000000,"value":1000000,"log":true}],"lines":["union by size: depth ≤ log₂ {n} = {floor(log2(n))}","with path compression too, nearly O(1) per operation"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "size 1", "value": 1 }, { "label": "size 2", "value": 2 }, { "label": "size 4", "value": 4 }, { "label": "size 8", "value": 8 }, { "label": "size 16", "value": 16 }], "lit": ["size 16"], "kicker": "Each level deeper, the club at least doubles" } },
       "math": {
         "lines": [

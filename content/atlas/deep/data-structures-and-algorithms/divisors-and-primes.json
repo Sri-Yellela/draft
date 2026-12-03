@@ -3,6 +3,7 @@
   "lesson": "divisors-and-primes",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/big-o-acted-out", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "names": [["tiles that fit exactly","common divisors"],["the biggest tile","the greatest common divisor"],["cut off the biggest square","Euclid's algorithm"],["numbers that will not split","primes"],["crossing out the multiples","the sieve of Eratosthenes"]],
   "steps": [
     {
       "title": "Tiles that fit a floor",
@@ -23,6 +24,7 @@
         "It is like sharing 12 sweets among friends. Groups of 1, 2, 3, 4, 6 or 12 come out even. Groups of 5 leave 2 sweets over.",
         "Sizes 1, 2, 3 and 6 fit both 12 and 18. The biggest, 6, uses the fewest tiles."
       ],
+      "ask": {"q":"Which group sizes share 12 sweets with none left over?","choices":["1, 2, 3, 4, 6, 12","1, 5, 7"],"answer":0,"why":"Those are the divisors of 12: each leaves a remainder of 0."},
       "scene": { "primitive": "array", "state": { "items": [1, 2, 3, 4, 6, 12], "lit": [0, 1, 2, 4], "pointers": {}, "kicker": "12 splits evenly into these; lit ones also split 18" } }
     },
     {
@@ -44,6 +46,7 @@
         "Some numbers refuse to share. Seven sweets only come out even as one group of 7, or 7 groups of 1.",
         "Numbers like 2, 3, 5, 7 and 11 are like that. They are the building blocks: every other number is made by multiplying them, like 12 = 2 × 2 × 3."
       ],
+      "ask": {"q":"Is 7 a prime?","choices":["Yes","No"],"answer":0,"why":"7 splits evenly only as 1 × 7."},
       "scene": { "primitive": "grid", "state": { "rows": [["n", "splits"], ["6", "1 2 3 6"], ["7", "1 7"], ["8", "1 2 4 8"], ["11", "1 11"]], "lit": [[2, 0], [4, 0]], "kicker": "7 and 11 only split as 1 or themselves" } }
     },
     {
@@ -110,6 +113,7 @@
         "To test whether 97 is prime, you only try primes up to √97. If 97 had a factor bigger than that, it would also need one smaller.",
         "So four divisions settle it, not 95."
       ],
+      "live": {"vars":[{"name":"n","label":"Number to test","min":2,"max":1000000000,"value":97,"log":true}],"lines":["try divisors only up to √{n} = {sqrt(n)}","at most {floor(sqrt(n))} trial divisions"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "÷2 r", "value": 1 }, { "label": "÷3 r", "value": 1 }, { "label": "÷5 r", "value": 2 }, { "label": "÷7 r", "value": 6 }], "lit": ["÷7 r"], "kicker": "No remainder is 0, so 97 is prime" } },
       "math": { "lines": ["√97 ≈ 9.85, so try the primes 2, 3, 5, 7", "97 = 48 × 2 + 1", "97 = 32 × 3 + 1", "97 = 19 × 5 + 2", "97 = 13 × 7 + 6", "no remainder is 0 → 97 is prime", "trial division costs about √n steps: O(√n)"] }
     },

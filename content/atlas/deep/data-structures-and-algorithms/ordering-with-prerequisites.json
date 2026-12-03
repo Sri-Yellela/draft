@@ -3,6 +3,7 @@
   "lesson": "ordering-with-prerequisites",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/storing-a-graph", "data-structures-and-algorithms/spreading-in-waves"],
+  "names": [["socks before shoes","a dependency"],["arrows with a direction","a directed graph"],["how many it waits for","in-degree"],["what is free to take","the ready queue (in-degree 0)"],["a good order","a topological sort"],["waiting forever in a loop","a cycle"]],
   "steps": [
     {
       "title": "Socks before shoes",
@@ -32,6 +33,7 @@
         "For each course, count the arrows pointing into it. That is how many courses it is still waiting for.",
         "Programming and Maths have no arrows coming in. They need nothing, so they are ready right now."
       ],
+      "ask": {"q":"Which courses can you take first?","choices":["Those with no arrows coming in","Those with the most arrows"],"answer":0,"why":"In-degree 0 means no prerequisites are left, so they go in the queue first."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "p", "label": "Programming · 0", "col": 0, "row": 0 }, { "id": "m", "label": "Maths · 0", "col": 0, "row": 2 }, { "id": "d", "label": "Data structures · 1", "col": 2, "row": 0 }, { "id": "al", "label": "Algorithms · 2", "col": 2, "row": 2 }, { "id": "ml", "label": "ML · 2", "col": 4, "row": 1 }], "edges": [["p", "d"], ["p", "al"], ["m", "al"], ["d", "ml"], ["al", "ml"]], "lit": ["p", "m"], "kicker": "Ready: Programming, Maths" } }
     },
     {
@@ -52,6 +54,7 @@
         "Imagine a silly rule: shoes before socks, and socks before shoes. Each one waits for the other forever.",
         "When everything left is still waiting, the rules go round in a loop. Then no order can work, and the honest answer is: impossible."
       ],
+      "ask": {"q":"Shoes before socks and socks before shoes. What happens?","choices":["Either order works","Nothing is ever free: no order exists"],"answer":1,"why":"A cycle leaves every remaining node waiting, so Kahn's algorithm outputs fewer than V nodes."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "so", "label": "socks · 1", "col": 0, "row": 1 }, { "id": "sh", "label": "shoes · 1", "col": 4, "row": 1 }], "edges": [["so", "sh"], ["sh", "so"]], "lit": ["so", "sh"], "kicker": "Both waiting: a loop" } }
     },
     {
@@ -125,6 +128,7 @@
         "Every node joins the queue once and leaves once. Every arrow is crossed out once, lowering one count by 1. So the work is O(V + E): nodes plus edges.",
         "The in-degrees always add up to the number of edges, because each arrow points into exactly one node."
       ],
+      "live": {"vars":[{"name":"V","label":"Packages (V)","min":1,"max":1000000,"value":2000,"log":true},{"name":"E","label":"Links (E)","min":1,"max":10000000,"value":8000,"log":true}],"lines":["Kahn's algorithm: V + E = {V} + {E} = {V + E} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "Prog", "value": 0 }, { "label": "Maths", "value": 0 }, { "label": "DS", "value": 1 }, { "label": "Algo", "value": 2 }, { "label": "ML", "value": 2 }], "lit": ["Algo", "ML"], "kicker": "In-degrees add up to E = 5" } },
       "math": {
         "lines": [

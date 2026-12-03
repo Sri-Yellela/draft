@@ -3,6 +3,7 @@
   "lesson": "running-an-incident",
   "depth": "layered",
   "builds_on": ["operational-excellence/slos", "operational-excellence/alerts-that-matter", "operational-excellence/canaries-and-rollbacks"],
+  "names": [["the broken bike","an incident"],["the one captain","the incident commander"],["shutting the tap first","mitigation"],["the shared notebook","the incident timeline"],["what made the slip easy","a blameless postmortem"]],
   "steps": [
     {
       "title": "Everyone grabs the same broken bike",
@@ -33,6 +34,7 @@
         "When a pipe bursts under the sink, you turn off the tap first. You find out why the pipe cracked later, once the floor is dry.",
         "Broken websites work the same way. First undo whatever stops the hurting, even before anyone knows the real cause."
       ],
+      "ask": {"q":"A pipe bursts under the sink. What first?","choices":["Find why it cracked","Turn off the tap"],"answer":1,"why":"Mitigate first (roll back, fail over, flag off); find the root cause later."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "find the crack first", "value": 90 }, { "label": "shut the tap first", "value": 12 }], "lit": ["shut the tap first"], "kicker": "Minutes of water on the floor (example)" } }
     },
     {
@@ -54,6 +56,7 @@
         "Ask a better question instead: what made the mistake easy to make and hard to spot? A wet floor needs a mat and a sign, not a telling-off."
       ],
       "callout": { "kicker": "THE CATCH", "text": "Blame stops the learning. The system let it happen, so fix the system." },
+      "ask": {"q":"Afterwards, which question stops it happening again?","choices":["Who did it?","What made the mistake easy and hard to spot?"],"answer":1,"why":"Blame makes people hide facts; blameless reviews fix the system."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "who did it?", "value": 1 }, { "label": "what let it happen?", "value": 5 }], "lit": ["what let it happen?"], "kicker": "Which question gets honest answers" } }
     },
     {
@@ -109,6 +112,7 @@
         "Use an example service that sees 10,000 login attempts a minute, with 30 % of them failing."
       ],
       "math": { "lines": ["Failed logins per minute: 10,000 × 0.30 = 3,000 (example traffic)", "Mitigate in 20 min: 3,000 × 20 = 60,000 failed logins", "Mitigate in 90 min: 3,000 × 90 = 270,000 failed logins", "Saved by mitigating first: 270,000 − 60,000 = 210,000 failed logins"] },
+      "live": {"vars":[{"name":"r","label":"Logins a minute","min":100,"max":1000000,"value":10000,"log":true},{"name":"f","label":"Failing (%)","min":1,"max":100,"value":30,"int":true},{"name":"m","label":"Minutes to mitigate","min":1,"max":600,"value":20,"log":true}],"lines":["failed a minute = {r} × {f / 100} = {r * f / 100}","failed in all = {r * f / 100} × {m} = {r * f / 100 * m}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "mitigate in 20 min", "value": 60000 }, { "label": "mitigate in 90 min", "value": 270000 }], "lit": ["mitigate in 20 min"], "kicker": "Failed logins (example traffic)" } }
     },
     {

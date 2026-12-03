@@ -3,6 +3,7 @@
   "lesson": "w3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/rf1", "silicon-to-software/sig1", "silicon-to-software/w1"],
+  "names": [["listen before you talk","CSMA/CA"],["speaking in a chorus","OFDM subcarriers"],["neighbourhoods with towers","cells"],["passing the baton","handover"],["hopping between 79 rooms","Bluetooth frequency hopping"],["the napping cat","Bluetooth Low Energy"],["ten kids, one slide","shared airtime"]],
   "steps": [
     {
       "title": "One room, many talkers",
@@ -24,6 +25,7 @@
         "In a big echoey hall, fast talk blurs. So instead of one fast talker, many kids each say their own word slowly, all at once, each on a different note.",
         "Slow words are long enough that a late echo off the walls cannot smear one word into the next."
       ],
+      "ask": {"q":"Two kids both hear silence. Why don't they usually start talking together?","choices":["Each waits a random small count first","They take turns by name"],"answer":0,"why":"Wi-Fi's random back-off makes two devices unlikely to transmit at the same instant."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "voice 1", "value": 5 }, { "label": "voice 2", "value": 5 }, { "label": "voice 3", "value": 5 }, { "label": "voice 4", "value": 5 }, { "label": "voice 5", "value": 5 }, { "label": "voice 6", "value": 5 }], "lit": ["voice 1", "voice 2", "voice 3", "voice 4", "voice 5", "voice 6"], "kicker": "Many slow voices side by side, not one fast one" } }
     },
     {
@@ -55,6 +57,7 @@
         "Ten kids share one slide. Each gets about a tenth of the turns, however fast the slide is.",
         "If one kid climbs very slowly, everyone waits through those slow turns too. A faster slide cannot add more turns to the playground."
       ],
+      "ask": {"q":"One kid climbs the slide very slowly. Who waits?","choices":["Only that kid","Everyone"],"answer":1,"why":"Airtime is shared, so a slow, far device takes long turns that everyone waits through."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 kid", "value": 100 }, { "label": "2 kids", "value": 50 }, { "label": "5 kids", "value": 20 }, { "label": "10 kids", "value": 10 }], "lit": ["10 kids"], "kicker": "Share of the turns, in percent" } }
     },
     {
@@ -122,6 +125,7 @@
         "Every device on a Wi-Fi channel shares its airtime, so ten busy devices each get roughly a tenth.",
         "A far-away laptop that can only manage 6 Mbit/s needs 50 times longer on the air than a nearby one at 300 Mbit/s to send the same megabyte, and everyone waits through it."
       ],
+      "live": {"vars":[{"name":"r","label":"Link rate (Mbit/s)","min":1,"max":1000,"value":6,"log":true}],"lines":["1 MB = 8,000,000 bits","at {r} Mbit/s: 8 ÷ {r} s = {8000 / r} ms of airtime"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "near, 300 Mbit/s ms", "value": 27 }, { "label": "far, 6 Mbit/s ms", "value": 1333 }], "lit": ["far, 6 Mbit/s ms"], "kicker": "Airtime to send 1 MB" } },
       "math": { "lines": ["1 MB = 8,000,000 bits", "near: 8,000,000 ÷ 300,000,000 bit/s ≈ 0.027 s = 27 ms", "far:  8,000,000 ÷ 6,000,000 bit/s ≈ 1.33 s = 1,333 ms", "ratio: 300 ÷ 6 = 50 × more airtime", "10 busy devices sharing 300 Mbit/s: 300 ÷ 10 = 30 Mbit/s each, at best"] },
       "callout": { "kicker": "THE CATCH", "text": "A faster router does not create more air: devices on one channel still take turns, and the slowest one costs everyone time." }

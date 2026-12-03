@@ -3,6 +3,7 @@
   "lesson": "searching-a-rotated-list",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/binary-search", "data-structures-and-algorithms/rotating-and-reversing"],
+  "names": [["the timetable started part-way down","a rotated sorted array"],["the one drop","the rotation point (pivot)"],["compare with the last card","xs[mid] vs xs[hi]"],["one side is always in order","the sorted half"],["mod back to the sorted list","index (j + k) mod n"]],
   "steps": [
     {
       "title": "A sorted list, turned",
@@ -35,6 +36,7 @@
         "In an ordered stretch the end is always biggest. So a fall must hide between the middle and the end: look right.",
         "When the middle is smaller than the end, that stretch is in order, so the smallest is at the middle or to its left."
       ],
+      "ask": {"q":"The middle card 22 is bigger than the last card 10. Where is the drop?","choices":["To the left of the middle","To the right of the middle"],"answer":1,"why":"In a sorted stretch the end is biggest, so a bigger middle means the drop lies to its right."},
       "scene": { "primitive": "array", "state": { "items": [14, 18, 22, 2, 6, 10], "lit": [2, 5], "pointers": { "mid": 2, "hi": 5 }, "kicker": "22 > 10: the fall is to the right" } }
     },
     {
@@ -46,6 +48,7 @@
         "The left side 14, 18, 22 climbs without a fall. 18 fits between 14 and 22, so it must be on that side.",
         "If the number did not fit the ordered side, it would be on the other side. Either way, half is gone."
       ],
+      "ask": {"q":"Split at the middle. How many of the two sides are fully in order?","choices":["At least one","Neither"],"answer":0,"why":"A single rotation point can break only one side, so the other is sorted and easy to test."},
       "scene": { "primitive": "array", "state": { "items": [14, 18, 22, 2, 6, 10], "lit": [0, 1, 2], "pointers": { "lo": 0, "mid": 2 }, "kicker": "Left side in order, 18 fits" } }
     },
     {
@@ -88,6 +91,7 @@
       "say": [
         "Each loop of smallest() keeps at most about half of the range, so it runs at most ⌈log₂ n⌉ times. The one-pass search needs at most ⌈log₂(n + 1)⌉ looks, like plain binary search."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":2,"max":1000000000,"value":1000,"log":true}],"lines":["loops ≤ ⌈log₂ {n}⌉ = {ceil(log2(n))}","reading every card: up to {n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 6", "value": 3 }, { "label": "n = 1,000", "value": 10 }, { "label": "n = 1,000,000", "value": 20 }], "lit": ["n = 6"], "kicker": "Loops to find the smallest" } },
       "math": { "lines": ["loops ≤ ⌈log₂ n⌉", "n = 6: 2² = 4 < 6 ≤ 8 = 2³ → 3 loops (the trace: lo=3, hi=4, hi=3)", "n = 1,000: 2⁹ = 512 < 1,000 ≤ 1,024 = 2¹⁰ → 10 loops", "n = 1,000,000: 2¹⁹ = 524,288 < 1,000,000 ≤ 1,048,576 = 2²⁰ → 20 loops", "a linear scan for the drop: up to n − 1 = 999,999 comparisons"] }
     },

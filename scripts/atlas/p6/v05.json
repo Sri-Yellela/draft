@@ -1,0 +1,50 @@
+{
+  "silicon-to-software/d0": {
+    "names": [["every handshake", "the edges of a complete graph"], ["the row of dominoes", "proof by induction"], ["asking the person in front", "recursion"], ["does the order matter?", "permutations or combinations"], ["dots, lines and loops", "nodes, edges and cycles"], ["a family tree", "a tree: connected, no cycles"]],
+    "steps": {
+      "1": { "ask": { "q": "To be sure every domino falls, which two facts do you need?", "choices": ["The first falls, and each one knocks over the next", "They are all the same colour"], "answer": 0, "why": "That is induction: a base case, and a step from each case to the next." } },
+      "3": { "ask": { "q": "You put 3 of your 5 books on a shelf. Swapping two of them gives…", "choices": ["The same shelf", "A new shelf"], "answer": 1, "why": "Order matters on a shelf, so all 5 × 4 × 3 = 60 arrangements are different." } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "People (dots)", "min": 2, "max": 10000, "value": 5, "log": true }], "lines": ["most edges = n(n − 1) ÷ 2 = {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}", "a tree on {n} dots has {n} − 1 = {n - 1} edges"] } }
+    }
+  },
+  "silicon-to-software/d2": {
+    "names": [["seats in a row", "an array"], ["everyone shuffles along", "an O(n) insert"], ["the treasure hunt of notes", "a linked list"], ["the pile of plates", "a stack (last in, first out)"], ["the line at the shop", "a queue (first in, first out)"]],
+    "steps": {
+      "1": { "ask": { "q": "Six people sit in seats 0 to 5. A friend wants seat 0. How many people move?", "choices": ["1", "6"], "answer": 1, "why": "Everyone shuffles one seat along to free seat 0: six moves." } },
+      "2": { "ask": { "q": "Each thing has a note saying where the next one is. How do you add a new thing at the start?", "choices": ["Move everything along", "Write one note pointing at the old first thing"], "answer": 1, "why": "A linked list adds at the front by changing one pointer: O(1)." } },
+      "9": { "live": { "vars": [{ "name": "f", "label": "front", "min": 0, "max": 7, "value": 6, "int": true }, { "name": "c", "label": "count", "min": 0, "max": 8, "value": 3, "int": true }], "lines": ["back = (front + count) mod 8", "back = ({f} + {c}) mod 8 = {f + c} mod 8 = {f + c - 8 * floor((f + c) / 8)}"] } }
+    }
+  },
+  "silicon-to-software/d3": {
+    "names": [["the letter sum", "a hash function"], ["the cubbies", "the slots (buckets)"], ["divide and keep what is left", "hash mod size"], ["two words, one cubby", "a collision"], ["the cheap maybe", "a Bloom filter"]],
+    "steps": {
+      "2": { "ask": { "q": "A word's letters add up to 24 and there are 8 cubbies. Which cubby does it go in?", "choices": ["0", "3", "24"], "answer": 0, "why": "24 ÷ 8 leaves 0, so the word goes in cubby 0." } },
+      "3": { "ask": { "q": "owl adds to 50, and 50 ÷ 8 leaves 2, but dog is already in cubby 2. What happens?", "choices": ["owl is thrown away", "Both share cubby 2"], "answer": 1, "why": "That is a collision: the slot holds both, and a lookup checks each one there." } },
+      "8": { "live": { "vars": [{ "name": "k", "label": "Keys", "min": 1, "max": 100, "value": 4, "int": true }, { "name": "m", "label": "Slots", "min": 2, "max": 1000000, "value": 8, "log": true }], "lines": ["a quick estimate: P(no collision) ≈ e^(−k(k − 1) ÷ 2m)", "k = {k}, m = {m}: ≈ {100 * 2.718281828^(-k * (k - 1) / (2 * m))} % chance of no collision"] } }
+    }
+  },
+  "silicon-to-software/d4": {
+    "names": [["higher or lower?", "binary search"], ["the left-and-right tree", "a binary search tree"], ["the tree that leans over", "an unbalanced tree"], ["the kid pyramid", "a min-heap"], ["words letter by letter", "a trie"]],
+    "steps": {
+      "1": { "ask": { "q": "50 is at the top. Where does 30 hang?", "choices": ["On the left", "On the right"], "answer": 0, "why": "Smaller keys go left in a binary search tree, so 30 hangs on 50's left." } },
+      "2": { "ask": { "q": "Add 10, 20, 30, 40 in that order. What shape does the tree take?", "choices": ["Bushy and short", "One long line"], "answer": 1, "why": "Each key is bigger than the last, so each hangs right: an unbalanced tree is as slow as a list." } },
+      "7": { "live": { "vars": [{ "name": "n", "label": "Numbers to guess from", "min": 2, "max": 1000000000, "value": 100, "log": true }], "lines": ["guesses = ⌈log₂ n⌉", "n = {n}: ⌈log₂ {n}⌉ = {ceil(log2(n))} guesses"] } }
+    }
+  },
+  "silicon-to-software/d5": {
+    "names": [["the towns", "vertices (nodes)"], ["the roads", "edges"], ["the ripples", "breadth-first search"], ["one long corridor", "depth-first search"], ["settle the nearest town first", "Dijkstra's algorithm"], ["socks before shoes", "a topological sort"]],
+    "steps": {
+      "1": { "ask": { "q": "A ripple reaches one step away, then two, then three. What does it find first?", "choices": ["The closest things", "The farthest things"], "answer": 0, "why": "Breadth-first search visits everything one edge away before two, so it finds the fewest-roads path first." } },
+      "2": { "ask": { "q": "A to B straight is 4 miles; A to C is 1 and C to B is 2. Which way is shorter?", "choices": ["The straight road", "Through C"], "answer": 1, "why": "1 + 2 = 3 miles beats 4: the fewest roads is not always the shortest, which is why lengths need Dijkstra." } },
+      "9": { "live": { "vars": [{ "name": "V", "label": "People", "min": 10, "max": 10000000, "value": 1000000, "log": true }, { "name": "d", "label": "Friends each", "min": 1, "max": 1000, "value": 100, "log": true }], "lines": ["edges E = {V} × {d} ÷ 2 = {V * d / 2}", "adjacency list: V + E ≈ {V + V * d / 2} entries", "matrix: V² = {V^2} cells"] } }
+    }
+  },
+  "silicon-to-software/g5": {
+    "names": [["checking is quick", "verifying an answer (NP)"], ["finding is slow", "searching every option"], ["the wise robot", "a halting decider"], ["the sneaky instructions", "the diagonal argument"], ["the nearest-stop rule", "a heuristic"]],
+    "steps": {
+      "1": { "ask": { "q": "20 friends, each invited or not. About how many guest lists are there?", "choices": ["40", "400", "About a million"], "answer": 2, "why": "Each friend doubles the count: 2²⁰ = 1,048,576." } },
+      "2": { "ask": { "q": "The sneaky instructions do the opposite of whatever the robot says. Can the robot be right?", "choices": ["Yes", "No"], "answer": 1, "why": "Whatever it answers, the program does the other, so no program can decide halting for every program." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Size n", "min": 1, "max": 200, "value": 20, "int": true }], "lines": ["n² = {n^2}", "2ⁿ = {2^n}", "2ⁿ ÷ n² = {2^n / n^2}"] } }
+    }
+  }
+}

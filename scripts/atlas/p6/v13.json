@@ -1,0 +1,54 @@
+{
+  "silicon-to-software/ind1": {
+    "names": [["the tough box", "a PLC"], ["look, think, act, repeat", "the scan cycle"], ["rules drawn like a ladder", "ladder logic"], ["switches in a row", "AND (contacts in series)"], ["the motor that holds itself on", "a seal-in rung"], ["one room watching a city", "SCADA"]],
+    "steps": {
+      "2": { "ask": { "q": "Two switches sit one after the other on a rung. When does power reach the end?", "choices": ["When either is closed", "Only when both are closed"], "answer": 1, "why": "Switches in a row are AND; side by side they are OR." } },
+      "3": { "ask": { "q": "You press start and let go. Why does the belt keep running?", "choices": ["A second path closes once the motor runs", "The button sticks"], "answer": 0, "why": "A seal-in contact beside the start button keeps the rung powered until stop breaks it." } },
+      "8": { "live": { "vars": [{ "name": "s", "label": "Scan time (ms)", "min": 1, "max": 100, "value": 10, "int": true }], "lines": ["missed by this scan: up to {s} ms", "the next scan reads, decides and writes: up to {s} ms more", "worst case = {2 * s} ms"] } },
+      "9": { "live": { "vars": [{ "name": "p", "label": "PLC reaction (ms)", "min": 1, "max": 100, "value": 20, "int": true }, { "name": "b", "label": "Press braking (ms)", "min": 10, "max": 1000, "value": 180, "int": true }], "lines": ["T = {p} + {b} = {p + b} ms = {(p + b) / 1000} s", "S = 2,000 mm/s × {(p + b) / 1000} s = {2 * (p + b)} mm"] } }
+    }
+  },
+  "silicon-to-software/sc1": {
+    "names": [["asking three friends", "redundancy with voting"], ["the guard with an egg timer", "a watchdog timer"], ["falling the safe way", "a fail-safe state"], ["the sticker too small", "an overflow (Ariane 5)"], ["every rule linked to a check", "traceability"]],
+    "steps": {
+      "1": { "ask": { "q": "Two friends say ten past four and one says nine o'clock. Whom do you trust?", "choices": ["The one", "The two who agree"], "answer": 1, "why": "Majority voting: one failure is far likelier than two identical ones." } },
+      "3": { "ask": { "q": "A train's air pipe bursts. What do the brakes do?", "choices": ["Let go", "Clamp on by themselves"], "answer": 1, "why": "The brakes are held off by air, so losing air fails safe and stops the train." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "One unit fails 1 in…", "min": 10, "max": 1000000, "value": 1000, "log": true }], "lines": ["one unit fails: 1 in {p}", "two or more of three fail ≈ 3 × p²: about 1 in {p^2 / 3}"] } }
+    }
+  },
+  "silicon-to-software/fl1": {
+    "names": [["balancing a broom", "closed-loop stabilisation"], ["the spin-feeler", "a gyroscope"], ["the down-feeler", "an accelerometer"], ["blending the two helpers", "sensor fusion"], ["push back, but not too hard", "a PID loop"], ["the list of places", "waypoints (the autopilot)"]],
+    "steps": {
+      "1": { "ask": { "q": "Adding up the spin-feeler's turns gives the tilt. What goes wrong over time?", "choices": ["Nothing", "Small mistakes pile up"], "answer": 1, "why": "Adding up a gyro's readings drifts; the accelerometer's sense of down corrects it." } },
+      "3": { "ask": { "q": "The back pair of motors spins faster. What does the drone do?", "choices": ["Climbs straight up", "Tips its nose down and flies forward"], "answer": 1, "why": "More thrust at the back tips the nose down, which tilts the thrust forward." } },
+      "8": { "live": { "vars": [{ "name": "b", "label": "Gyro bias (°/s)", "min": 0, "max": 1, "value": 0.1 }, { "name": "t", "label": "Time (s)", "min": 1, "max": 600, "value": 60, "int": true }], "lines": ["drift = bias × time = {b} × {t} = {b * t}°"] } },
+      "9": { "live": { "vars": [{ "name": "P", "label": "P gain", "min": 0, "max": 10, "value": 2 }, { "name": "e", "label": "Tilt error (°)", "min": 0, "max": 30, "value": 5, "int": true }], "lines": ["P term = {P} × {e}° = {P * e}", "low side: 50 + {P * e} = {50 + P * e} · high side: 50 − {P * e} = {50 - P * e}"] } }
+    }
+  },
+  "silicon-to-software/fl2": {
+    "names": [["a stick that sends messages", "fly-by-wire"], ["the helper who says no", "envelope protection"], ["cooks with different recipes", "dissimilar redundancy"], ["one speaker, many listeners", "a data bus (ARINC 429)"], ["shouting where you are", "ADS-B"]],
+    "steps": {
+      "1": { "ask": { "q": "The pilot pulls the nose up too far. What do the computers do?", "choices": ["Obey", "Stop at the safe limit"], "answer": 1, "why": "Envelope protection refuses commands that would stall the wing." } },
+      "2": { "ask": { "q": "Three cooks follow the same wrong recipe. What happens?", "choices": ["The vote catches it", "All three burn the cake"], "answer": 1, "why": "Identical software fails identically; different teams and code avoid one shared mistake." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Address bits", "min": 8, "max": 32, "value": 24, "int": true }], "lines": ["addresses = 2^{n} = {2^n} aircraft"] } }
+    }
+  },
+  "silicon-to-software/car1": {
+    "names": [["the small brains", "ECUs"], ["the shared party line", "the CAN bus"], ["the number on each message", "the CAN ID"], ["the smaller number keeps talking", "arbitration"], ["new instructions by phone signal", "an over-the-air update"], ["the seal only the maker can make", "a code signature"]],
+    "steps": {
+      "1": { "ask": { "q": "Every message goes to everyone. How does a box know which ones it wants?", "choices": ["By the name on it", "By the number saying what it is about"], "answer": 1, "why": "A CAN frame carries an ID for its content, and each ECU listens for the IDs it needs." } },
+      "2": { "ask": { "q": "Two boxes start talking together. Which one keeps talking?", "choices": ["The one with the smaller number", "The louder one"], "answer": 0, "why": "In arbitration the lower ID wins bit by bit, so urgent messages get small IDs." } },
+      "8": { "live": { "vars": [{ "name": "r", "label": "Bus speed (kbit/s)", "min": 125, "max": 1000, "value": 500, "int": true }, { "name": "n", "label": "Frames a second", "min": 100, "max": 10000, "value": 1000, "log": true }], "lines": ["one frame ≈ 111 bits = {111000 / r} µs", "{n} frames a second fill {100 * n * 111 / (r * 1000)} % of the bus"] } },
+      "9": { "live": { "vars": [{ "name": "d", "label": "Distance (m)", "min": 1, "max": 300, "value": 150, "int": true }, { "name": "v", "label": "Speed (km/h)", "min": 10, "max": 200, "value": 100, "int": true }], "lines": ["echo time = 2 × {d} ÷ 300,000,000 s = {2 * d / 300} µs", "{v} km/h = {v / 3.6} m/s → time to reach it ≈ {d / (v / 3.6)} s"] } }
+    }
+  },
+  "silicon-to-software/med1": {
+    "names": [["the heart tapper", "a pacemaker"], ["the drip box", "an infusion pump"], ["feel, decide, act", "a closed control loop"], ["how bad could a mistake be?", "the risk class"], ["the helper who can only say stop", "an independent interlock"], ["showing your work", "FDA review"]],
+    "steps": {
+      "2": { "ask": { "q": "Which needs more rules: safety scissors or a sharp kitchen knife?", "choices": ["Safety scissors", "The kitchen knife"], "answer": 1, "why": "Devices are classed by the harm they could do: more risk, more evidence." } },
+      "3": { "ask": { "q": "The kettle's switch only knows one word. Which one?", "choices": ["Go", "Stop"], "answer": 1, "why": "A hardware interlock can only stop the machine, so a software bug cannot override it." } },
+      "8": { "live": { "vars": [{ "name": "b", "label": "Counter bits", "min": 4, "max": 32, "value": 8, "int": true }], "lines": ["values = 2^{b} = {2^b} (0 to {2^b - 1})", "{2^b - 1} + 1 rolls over to 0: the check is skipped once in {2^b} passes"] } },
+      "10": { "live": { "vars": [{ "name": "s", "label": "Strength (mg/mL)", "min": 0.1, "max": 10, "value": 1 }, { "name": "f", "label": "Flow (mL/h)", "min": 1, "max": 200, "value": 5, "int": true }, { "name": "L", "label": "Hard limit (mg/h)", "min": 1, "max": 100, "value": 10, "int": true }], "lines": ["dose rate = {s} × {f} = {s * f} mg/h", "against the {L} mg/h limit: {s * f - L} over (above 0, the pump refuses)"] } }
+    }
+  }
+}

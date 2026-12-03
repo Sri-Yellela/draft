@@ -1,0 +1,62 @@
+{
+  "silicon-to-software/s11": {
+    "names": [["who is 'it'?", "attention"], ["the question card", "the query"], ["the label card", "the key"], ["the third card", "the value"], ["sharing out the marbles", "softmax weights"], ["everyone looks at once", "the transformer"], ["no peeking ahead", "the causal mask"]],
+    "steps": {
+      "2": { "ask": { "q": "'it' matches 'dog' well and 'street' poorly. Who gets most of the 100 marbles?", "choices": ["dog", "street", "Shared equally"], "answer": 0, "why": "Softmax turns the match scores into shares, so the best match gets the most weight." } },
+      "4": { "ask": { "q": "Guessing the next word, may the reader peek at words not written yet?", "choices": ["Yes", "No"], "answer": 1, "why": "The causal mask hides later positions, so each guess uses only earlier words." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Tokens", "min": 100, "max": 1000000, "value": 1000, "log": true }], "lines": ["scores = n × n = {n} × {n} = {n^2}"] } }
+    }
+  },
+  "silicon-to-software/t1": {
+    "names": [["the bricks", "tokens"], ["the chopper", "a tokenizer"], ["the fill-in-the-blank game", "pretraining"], ["lessons with good answers", "fine-tuning"], ["the coach's gold stars", "RLHF"], ["sounding sure, being wrong", "hallucination"], ["the weighted die", "sampling with a temperature"]],
+    "steps": {
+      "1": { "ask": { "q": "Is a rare, long word always one brick?", "choices": ["Yes", "No, it can be split into several"], "answer": 1, "why": "Tokenizers keep common words whole and split rare ones into pieces." } },
+      "4": { "ask": { "q": "The model sounds very sure. Does that mean it is right?", "choices": ["Yes", "No"], "answer": 1, "why": "It learned to sound likely, not to check facts, so a fluent answer can be made up." } },
+      "8": { "live": { "vars": [{ "name": "T", "label": "Temperature", "min": 0.1, "max": 2, "value": 1 }], "lines": ["scores 2, 1, 0 → weights e^(s ÷ {T})", "p(top brick) = {2.718281828^(2 / T) / (2.718281828^(2 / T) + 2.718281828^(1 / T) + 1)}", "p(second) = {2.718281828^(1 / T) / (2.718281828^(2 / T) + 2.718281828^(1 / T) + 1)}"] } },
+      "9": { "live": { "vars": [{ "name": "w", "label": "Context window (tokens)", "min": 1000, "max": 2000000, "value": 4096, "log": true }], "lines": ["words ≈ tokens × 0.75 = {w} × 0.75 = {w * 0.75}"] } }
+    }
+  },
+  "silicon-to-software/z1": {
+    "names": [["reading the whole book for each word", "a forward pass per token"], ["the walk to the shelf", "memory bandwidth"], ["the sticky notes", "the KV cache"], ["rounding to a short ruler", "quantization"], ["specialist cooks", "a mixture of experts"]],
+    "steps": {
+      "1": { "ask": { "q": "The cook thinks lightning fast. What is slow?", "choices": ["The thinking", "Carrying the pages from the shelf"], "answer": 1, "why": "Inference is memory-bound: moving the weights takes longer than the arithmetic." } },
+      "3": { "ask": { "q": "Each number is rounded to a short ruler's marks. What happens to the book?", "choices": ["It gets bigger", "It shrinks, so each trip is faster"], "answer": 1, "why": "Fewer bits per weight means less to move, so each token comes faster." } },
+      "8": { "live": { "vars": [{ "name": "P", "label": "Parameters (billions)", "min": 1, "max": 400, "value": 7, "log": true }, { "name": "b", "label": "Bytes per weight", "min": 0.5, "max": 4, "value": 2 }, { "name": "B", "label": "Memory speed (GB/s)", "min": 100, "max": 8000, "value": 2000, "log": true }], "lines": ["weights = {P} × 10⁹ × {b} = {P * b} GB", "one token reads them all: {P * b} ÷ {B} = {1000 * P * b / B} ms", "at most ≈ {B / (P * b)} tokens a second"] } },
+      "9": { "live": { "vars": [{ "name": "L", "label": "Layers", "min": 1, "max": 128, "value": 32, "int": true }, { "name": "d", "label": "Width", "min": 512, "max": 16384, "value": 4096, "int": true }, { "name": "t", "label": "Tokens", "min": 1, "max": 128000, "value": 4000, "log": true }], "lines": ["per token = 2 × {L} × {d} × 2 bytes = {4 * L * d} bytes", "{t} tokens: {4 * L * d * t / 1000000000} GB"] } }
+    }
+  },
+  "silicon-to-software/z2": {
+    "names": [["same meaning, different words", "semantic search"], ["the map where meanings live", "embeddings"], ["notes close together", "cosine similarity"], ["the open-book test", "RAG"], ["the helper that takes turns", "an AI agent"]],
+    "steps": {
+      "0": { "ask": { "q": "You search for 'fixing a flat tyre'. Should a note called 'repairing a puncture' come up?", "choices": ["Yes", "No, the words differ"], "answer": 0, "why": "Embedding search matches meaning, not exact words." } },
+      "2": { "ask": { "q": "The model never saw your school's rules. How can it answer about them?", "choices": ["It cannot", "Look them up first and put them in front of it"], "answer": 1, "why": "RAG retrieves the relevant text and adds it to the prompt." } },
+      "8": { "live": { "vars": [{ "name": "p", "label": "Each step right (%)", "min": 50, "max": 100, "value": 95, "int": true }, { "name": "n", "label": "Steps", "min": 1, "max": 50, "value": 5, "int": true }], "lines": ["P(all n steps right) = pⁿ", "{p / 100}^{n} = {100 * (p / 100)^n} %"] } }
+    }
+  },
+  "silicon-to-software/z3": {
+    "names": [["the coloured dots", "pixels"], ["the sprinkled speckle", "noise"], ["the student who cleans", "a denoising network"], ["fuzz becoming a picture", "diffusion sampling"], ["telling it 'a red fox'", "text conditioning (guidance)"], ["the smaller grid", "latent space"]],
+    "steps": {
+      "1": { "ask": { "q": "You keep adding speckle. What is left in the end?", "choices": ["The fox", "Pure fuzz"], "answer": 1, "why": "Enough noise destroys the picture; a diffusion model learns to run that backwards." } },
+      "3": { "ask": { "q": "Start from fuzz that was never a photo. Can cleaning it make a picture?", "choices": ["Yes", "No"], "answer": 0, "why": "A trained denoiser turns pure noise into a new image step by step, steered by the prompt." } },
+      "7": { "live": { "vars": [{ "name": "s", "label": "Image side (pixels)", "min": 64, "max": 2048, "value": 512, "int": true }, { "name": "f", "label": "Squeeze factor", "min": 2, "max": 16, "value": 8, "int": true }], "lines": ["pixels: {s} × {s} × 3 = {s * s * 3} numbers", "latent: {s / f} × {s / f} × 4 = {(s / f)^2 * 4} numbers", "ratio: {s * s * 3 / ((s / f)^2 * 4)}"] } },
+      "8": { "live": { "vars": [{ "name": "w", "label": "Guidance w", "min": 0, "max": 20, "value": 7.5 }], "lines": ["guided = uncond + w × (cond − uncond)", "= 0.20 + {w} × 0.10 = {0.20 + w * 0.10}"] } }
+    }
+  },
+  "silicon-to-software/z4": {
+    "names": [["the dial with two arms", "a qubit"], ["the arms", "amplitudes"], ["the snap when you look", "measurement"], ["ripples that cancel", "interference"], ["two linked dials", "entanglement"], ["the house of cards", "decoherence"]],
+    "steps": {
+      "1": { "ask": { "q": "You look at the dial. What do you see?", "choices": ["Both 0 and 1", "A plain 0 or a plain 1"], "answer": 1, "why": "Measurement gives one plain answer, with a chance equal to that arm's amplitude squared." } },
+      "3": { "ask": { "q": "Two linked dials are far apart. You look at one and see 1. What about the other?", "choices": ["You know it is 1 too", "Still a coin toss"], "answer": 0, "why": "Entangled qubits give matching results, even though each one alone looks random." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Qubits", "min": 1, "max": 60, "value": 10, "int": true }], "lines": ["amplitudes = 2^{n} = {2^n}", "kept as 16-byte numbers: {2^n * 16 / 1000000000} GB"] } },
+      "9": { "live": { "vars": [{ "name": "N", "label": "Items", "min": 100, "max": 1000000000000, "value": 1000000, "log": true }], "lines": ["ordinary search: {N} ÷ 2 = {N / 2} looks", "Grover: 0.785 × √{N} = {0.785 * sqrt(N)} looks"] } }
+    }
+  },
+  "silicon-to-software/z5": {
+    "names": [["every knob", "weights"], ["the numbers flowing through", "activations"], ["singers in many songs", "superposition"], ["splitting into ideas", "features (sparse autoencoders)"], ["learning to please the judge", "reward hacking"], ["what we want, not the score", "alignment"]],
+    "steps": {
+      "1": { "ask": { "q": "A recipe lists the position of every grain of flour. Can you see the cake?", "choices": ["Yes", "No"], "answer": 1, "why": "Having every weight is not understanding: the behaviour comes from billions of sums mixing." } },
+      "3": { "ask": { "q": "The puppy sits whenever it wants a treat. What did it learn?", "choices": ["The lesson", "How to get the treat"], "answer": 1, "why": "Pushing up a measurable score can miss what we actually want: the alignment problem." } },
+      "7": { "live": { "vars": [{ "name": "P", "label": "Weights (billions)", "min": 1, "max": 2000, "value": 7, "log": true }], "lines": ["read one a second: {P * 1000000000} ÷ 31,557,600 ≈ {P * 1000000000 / 31557600} years", "at 2 bytes each: {P * 2} GB"] } }
+    }
+  }
+}

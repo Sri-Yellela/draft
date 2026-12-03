@@ -3,6 +3,7 @@
   "lesson": "next-greater-element",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/the-monotonic-stack", "data-structures-and-algorithms/last-in-first-out"],
+  "names": [["the next taller building","the next greater element"],["walking the street backwards","scanning right to left"],["the pile of passed buildings","a monotonic stack"],["a tall building hides short ones","popping the dominated"],["same height is not taller","strictly greater"]],
   "steps": [
     {
       "title": "The next taller building",
@@ -32,6 +33,7 @@
         "Next comes the building of height 4. The 3 behind it is shorter, and from further left you would always see the 4 first.",
         "So the 3 can never be anyone's answer again. Throw it off the pile. The pile is now empty, so the 4 also gets −1."
       ],
+      "ask": {"q":"A 4 comes after a shorter 3, walking backwards. Can the 3 ever be anyone's answer again?","choices":["Yes","No"],"answer":1,"why":"Anyone further left sees the taller 4 first, so the 3 is popped for good."},
       "scene": { "primitive": "stack", "state": { "items": ["4"], "lit": [0], "kicker": "After position 3: 3 was thrown away" } }
     },
     {
@@ -52,6 +54,7 @@
         "At position 0 the height is 2. The pile holds 4, 2 and 1 on top. Throw away the 1, and the 2 as well.",
         "That 2 is the same height, and the same height does not count as taller. Now 4 is on top, so position 0's answer is 4."
       ],
+      "ask": {"q":"The height is 2 and a 2 sits on the pile. Is that 2 the answer?","choices":["Yes","No, equal is not taller"],"answer":1,"why":"Next greater means strictly larger, so equal heights are popped too."},
       "scene": { "primitive": "stack", "state": { "items": ["4", "2"], "lit": [0], "kicker": "Position 0: 1 and 2 thrown away, answer 4" } }
     },
     {
@@ -105,6 +108,7 @@
         "At five buildings the two ways look alike. At a million, they are not.",
         "Assume a machine doing about a billion simple steps a second: the look-right way takes minutes, the stack takes milliseconds."
       ],
+      "live": {"vars":[{"name":"n","label":"Buildings","min":2,"max":100000000,"value":1000000,"log":true}],"lines":["look right: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} checks","stack: ≤ 2 × {n} = {2 * n} operations","about {n * (n - 1) / 2 / (2 * n)}× less work"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "look right (s)", "value": 500 }, { "label": "stack (s)", "value": 0.002 }], "lit": ["stack (s)"], "kicker": "n = 1,000,000 at 10⁹ steps a second" } },
       "math": { "lines": ["look right: 1,000,000 × 999,999 ÷ 2 = 499,999,500,000 checks", "stack: ≤ 2 × 1,000,000 = 2,000,000 operations", "499,999,500,000 ÷ 2,000,000 ≈ 250,000 × less work", "time at 10⁹ steps/s: 499,999,500,000 ÷ 10⁹ ≈ 500 s ≈ 8.3 min", "stack: 2,000,000 ÷ 10⁹ = 0.002 s = 2 ms"] }
     },

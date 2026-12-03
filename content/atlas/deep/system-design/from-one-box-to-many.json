@@ -3,6 +3,7 @@
   "lesson": "from-one-box-to-many",
   "depth": "layered",
   "builds_on": ["silicon-to-software/w4", "silicon-to-software/o4", "object-oriented-design/an-elevator-bank"],
+  "names": [["the fastest server in town","vertical scaling"],["more stalls","horizontal scaling"],["the greeter at the gate","a load balancer"],["any stall serves anyone","stateless servers"],["the shared card board","a shared session store"],["the one fridge","the next bottleneck (the database)"]],
   "steps": [
     {
       "title": "One stall, one server",
@@ -32,6 +33,7 @@
         "With three stalls, someone at the gate points each customer to a stall. The greeter sends people in turn, or to the shortest queue.",
         "If a stall's server goes home sick, the greeter simply stops sending people there. Customers never notice."
       ],
+      "ask": {"q":"A stall's server goes home sick. What does the greeter do?","choices":["Closes the gate","Stops sending people to that stall"],"answer":1,"why":"Load balancers health-check servers and route around failed ones."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "customers", "col": 0, "row": 1 }, { "id": "lb", "label": "greeter", "col": 1, "row": 1 }, { "id": "a1", "label": "stall 1", "col": 3, "row": 0 }, { "id": "a2", "label": "stall 2", "col": 3, "row": 1 }, { "id": "a3", "label": "stall 3: closed", "col": 3, "row": 2 }], "edges": [["u", "lb"], ["lb", "a1"], ["lb", "a2"]], "lit": ["lb"], "kicker": "The greeter spreads people and skips a closed stall" } }
     },
     {
@@ -42,6 +44,7 @@
         "Say stall 1 keeps your loyalty card in its drawer. Next visit the greeter sends you to stall 2, and your card is missing.",
         "So keep every card on one shared board that all stalls read. Then the stalls remember nothing, and any stall can serve anyone."
       ],
+      "ask": {"q":"Stall 1 keeps your loyalty card in its drawer. What goes wrong?","choices":["Nothing","At stall 2 your card is missing"],"answer":1,"why":"State kept on one server breaks when the next request lands elsewhere."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "lb", "label": "greeter", "col": 0, "row": 1 }, { "id": "a1", "label": "stall 1", "col": 2, "row": 0 }, { "id": "a2", "label": "stall 2", "col": 2, "row": 2 }, { "id": "ss", "label": "shared card board", "col": 4, "row": 1, "kind": "store" }], "edges": [["lb", "a1"], ["lb", "a2"], ["a1", "ss"], ["a2", "ss"]], "lit": ["ss"], "kicker": "Stalls forget; the board remembers" } }
     },
     {
@@ -96,6 +99,7 @@
         "Copies only add up when they share nothing. Gene Amdahl's 1967 argument: if a fraction p of the work can be split across n workers and the rest cannot, the speed-up is 1 ÷ ((1 − p) + p ÷ n).",
         "With 90 % splittable, ten copies give about 5.3 times, not 10, and no number of copies can beat 10 times."
       ],
+      "live": {"vars":[{"name":"p","label":"Part that can be shared out (%)","min":0,"max":100,"value":90,"int":true},{"name":"n","label":"Servers","min":1,"max":1000,"value":10,"log":true}],"lines":["speed-up = 1 ÷ ((1 − p) + p ÷ n)","= {1 / ((1 - p / 100) + p / 100 / n)}×, never above {1 / max(0.0001, 1 - p / 100)}×"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 copy", "value": 1 }, { "label": "3 copies", "value": 2.5 }, { "label": "10 copies", "value": 5.26 }, { "label": "∞ copies", "value": 10 }], "lit": ["10 copies"], "kicker": "Speed-up when 10 % of the work is shared" } },
       "math": { "lines": ["speed-up = 1 ÷ ((1 − p) + p ÷ n), p = 0.9", "n = 3: 1 ÷ (0.1 + 0.3) = 1 ÷ 0.4 = 2.5", "n = 10: 1 ÷ (0.1 + 0.09) = 1 ÷ 0.19 ≈ 5.26", "n → ∞: 1 ÷ 0.1 = 10, the ceiling"] }
     },

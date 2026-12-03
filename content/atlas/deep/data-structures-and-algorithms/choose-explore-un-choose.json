@@ -3,6 +3,7 @@
   "lesson": "choose-explore-un-choose",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/when-greedy-fails"],
+  "names": [["trying a turn in the maze","choose"],["going deeper","explore (recurse)"],["walking back to the junction","un-choose"],["turning back when it is hopeless","pruning"],["the whole method","backtracking"]],
   "steps": [
     {
       "title": "Lost in a maze",
@@ -42,6 +43,7 @@
         "Take B back out of seat two. Seat two is empty again, clean, as if B was never there.",
         "Now try C in seat two. A and C get on, so A, C is a plan that works. Write it down and keep looking."
       ],
+      "ask": {"q":"B in seat two breaks the rule. What do you do before trying C?","choices":["Leave B there","Take B back out so seat two is clean"],"answer":1,"why":"Un-choosing restores the state, so the next option starts fresh."},
       "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [1, 4], "kicker": "Back to A, try C: it works" } }
     },
     {
@@ -52,6 +54,7 @@
         "The clever part is to check the rule as soon as you place someone. If a half-filled plan already breaks a rule, every plan grown from it will too.",
         "So you turn back at once and skip that whole part of the tree."
       ],
+      "ask": {"q":"A half-filled plan already breaks a rule. Will any plan grown from it work?","choices":["Maybe","No, so turn back now"],"answer":1,"why":"Pruning cuts the whole subtree as soon as one check fails."},
       "scene": { "primitive": "tree", "state": { "nodes": ["·", "A", "B", "AB", "AC", "BA", "BC"], "lit": [4, 6], "kicker": "AB and BA cut · AC and BC kept" } }
     },
     {
@@ -94,6 +97,7 @@
         "Backtracking visits the state-space tree, so its size is the cost. For orders of n items, level k has n × (n − 1) × … choices; for subsets, each item doubles the count.",
         "Here are the counts for three guests A, B and C."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":1,"max":30,"value":3,"int":true}],"lines":["subsets = 2^{n} = {2^n}","orders ≈ √(2πn) × (n ÷ e)ⁿ ≈ {sqrt(2 * 3.14159265 * n) * (n / 2.718281828)^n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "orders of 3", "value": 6 }, { "label": "subsets of 3", "value": 8 }, { "label": "order-tree nodes", "value": 16 }], "lit": ["order-tree nodes"], "kicker": "n! orders, 2ⁿ subsets" } },
       "math": { "lines": ["orders of 3 = 3! = 3 × 2 × 1 = 6", "subsets of 3 = 2³ = 8", "order-tree nodes: 1 (empty) + 3 + 3 × 2 + 3 × 2 × 1 = 1 + 3 + 6 + 6 = 16", "orders of 10 = 10! = 3,628,800"] }
     },

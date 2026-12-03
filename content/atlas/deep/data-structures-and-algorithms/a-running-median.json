@@ -3,6 +3,7 @@
   "lesson": "a-running-median",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/the-smallest-on-top", "data-structures-and-algorithms/pushing-and-popping", "data-structures-and-algorithms/the-top-k"],
+  "names": [["the middle, not the average","the median"],["the short team","a max-heap of the lower half"],["the tall team","a min-heap of the upper half"],["the teams the same size","rebalancing"],["the typical delivery time","p50"]],
   "steps": [
     {
       "title": "The typical delivery time",
@@ -22,6 +23,7 @@
         "Line the times up from smallest to largest and pick the one in the middle. That middle value is a fair picture of a normal delivery.",
         "Now one van gets stuck for 120 minutes. The average jumps up a lot. The middle value barely moves, because one odd van is just one place in the line."
       ],
+      "ask": {"q":"One van takes 120 minutes. Which moves more: the average or the middle?","choices":["The average","The middle"],"answer":0,"why":"One extreme value drags the mean; the median barely moves."},
       "scene": { "primitive": "array", "state": { "items": [1, 3, 5, 15, 120], "lit": [2], "kicker": "In order: the middle is 5, even with a 120" } }
     },
     {
@@ -42,6 +44,7 @@
         "A new child arrives. If they are no taller than the short team's front, they join the short team. Otherwise they join the tall team.",
         "If one team gets two bigger than the other, its front child walks over to the other team. Now the fronts still show the middle."
       ],
+      "ask": {"q":"A new child is no taller than the short team's front. Where do they go?","choices":["The short team","The tall team"],"answer":0,"why":"Values at or below the lower half's top join the max-heap."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "short: 1, 3, 5", "col": 0, "row": 1 }, { "id": "t", "label": "tall: 15", "col": 4, "row": 1 }, { "id": "mv", "label": "5 walks over", "col": 2, "row": 0 }], "edges": [["s", "mv", "too big"], ["mv", "t", "joins"]], "lit": ["mv"], "kicker": "3 against 1 is uneven, so 5 moves" } }
     },
     {
@@ -107,6 +110,7 @@
         "Each add does at most three heap operations: one push, and for a rebalance one pop and one push. Each costs O(log n). Reading the median just looks at the tops: O(1).",
         "Keeping one sorted list instead means shifting about half the list on every insert, which is O(n) per add."
       ],
+      "live": {"vars":[{"name":"n","label":"Values so far","min":2,"max":1000000000,"value":1000000,"log":true}],"lines":["each heap holds about {n / 2}","levels per heap ≈ log₂ {n / 2} = {ceil(log2(n / 2))}","an add costs at most 3 × {ceil(log2(n / 2))} = {3 * ceil(log2(n / 2))} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "sorted list", "value": 250000000000 }, { "label": "two heaps", "value": 60000000 }], "lit": ["two heaps"], "kicker": "1,000,000 values streamed in" } },
       "math": { "lines": ["n = 1,000,000 values; each heap holds about 500,000", "log₂ 500,000 ≈ 18.9, so at most 20 levels per heap operation", "two heaps: ≤ 3 operations × 20 = 60 steps per add", "total: 1,000,000 × 60 = 60,000,000 steps", "sorted list: about n² ÷ 4 shifts = 1,000,000² ÷ 4 = 250,000,000,000", "250,000,000,000 ÷ 60,000,000 ≈ 4,167 times more work"] }
     },

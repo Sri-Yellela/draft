@@ -3,6 +3,7 @@
   "lesson": "consistency-models",
   "depth": "layered",
   "builds_on": ["system-design/replication", "system-design/sharding", "system-design/caching"],
+  "names": [["the main board","the primary (leader)"],["the classroom copies","replicas"],["the runner's delay","replication lag"],["wait for every board","strong consistency"],["later for everyone","eventual consistency"],["your own news from the main board","read-your-writes"]],
   "steps": [
     {
       "title": "Notice boards in every classroom",
@@ -22,6 +23,7 @@
         "You write your new nickname on the main board, then dash into class 2 to check. The runner has not got there yet.",
         "Class 2's board still shows your old name. Nothing is broken; the copy is just a little behind. That old copy is called stale."
       ],
+      "ask": {"q":"You change your nickname, then check class 2 at once. What may you see?","choices":["The new name","The old name"],"answer":1,"why":"A lagging replica can serve a stale read."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "main", "label": "main: new name", "col": 2, "row": 0, "kind": "store" }, { "id": "c2", "label": "class 2: old name", "col": 2, "row": 2, "kind": "store" }], "edges": [["you", "main", "write"], ["you", "c2", "read"], ["main", "c2", "runner, later"]], "lit": ["c2"], "kicker": "The read hit a board that had not caught up" } }
     },
     {
@@ -52,6 +54,7 @@
         "Your pocket money total must never be wrong, so it is worth the wait. How many people liked a drawing can be a moment old.",
         "So you choose a rule for each kind of news, not one rule for the whole school."
       ],
+      "ask": {"q":"Which needs the strict rule: your pocket-money total or a drawing's like count?","choices":["The pocket money","The like count"],"answer":0,"why":"Money must never read wrong; a like count can be a moment old. Pick consistency per kind of data."},
       "scene": { "primitive": "grid", "state": { "rows": [["news", "rule"], ["money", "strict"], ["my name", "mine"], ["likes", "later"], ["feed", "later"]], "lit": [[1, 1]], "kicker": "One rule per kind of news" } }
     },
     {
@@ -94,6 +97,7 @@
         "With N copies, wait for W copies to confirm a write and ask R copies on a read. If R + W > N, every read group shares at least one copy with every write group, so a read finds the latest value.",
         "Dynamo-style stores often use N = 3, W = 2, R = 2. With W = 1 and R = 1 the groups may miss each other, so reads can be stale."
       ],
+      "live": {"vars":[{"name":"N","label":"Copies (N)","min":1,"max":9,"value":3,"int":true},{"name":"W","label":"Write waits for (W)","min":1,"max":9,"value":2,"int":true},{"name":"R","label":"Read asks (R)","min":1,"max":9,"value":2,"int":true}],"lines":["fresh read guaranteed when R + W > N","{R} + {W} = {R + W} against {N}: overlap of {R + W - N} copies (1 or more is safe)"]},
       "scene": { "primitive": "grid", "state": { "rows": [["copy", "1", "2", "3"], ["write", "W", "W", "·"], ["read", "·", "R", "R"]], "lit": [[1, 2], [2, 2]], "kicker": "N = 3, W = 2, R = 2: copy 2 is in both" } },
       "math": { "lines": ["fresh read guaranteed when R + W > N", "N = 3, W = 2, R = 2: 2 + 2 = 4 > 3 ✓ (overlap ≥ 4 − 3 = 1 copy)", "N = 3, W = 1, R = 1: 1 + 1 = 2 ≤ 3 ✗ (may miss)", "majority of N = 5: ⌊5 ÷ 2⌋ + 1 = 3", "N = 5 with W = 3 survives 5 − 3 = 2 copies down"] }
     },

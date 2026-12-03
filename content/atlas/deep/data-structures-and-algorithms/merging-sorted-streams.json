@@ -3,6 +3,7 @@
   "lesson": "merging-sorted-streams",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/merging-two-sorted-lists", "data-structures-and-algorithms/the-top-k", "data-structures-and-algorithms/pushing-and-popping"],
+  "names": [["the sorted piles","k sorted streams"],["only the top cards matter","the fronts"],["the helper holding the tops","a min-heap of fronts"],["take one, show the next","pop, then push the next from that stream"],["a pile running dry","the heap shrinks"]],
   "steps": [
     {
       "title": "Three sorted piles",
@@ -22,6 +23,7 @@
         "The very next card in the answer must be one of the three top cards. Every card underneath is bigger than the card above it.",
         "So you never need to look deep inside a pile. You only ever look at the cards on top."
       ],
+      "ask": {"q":"Where must the next card in the answer come from?","choices":["Anywhere in any pile","One of the top cards"],"answer":1,"why":"Each pile is sorted, so everything underneath is bigger than its top."},
       "scene": { "primitive": "array", "state": { "items": ["A top: 1", "B top: 2", "C top: 3"], "lit": [0], "kicker": "The smallest of the tops comes next" } }
     },
     {
@@ -32,6 +34,7 @@
         "Take the smallest top card, the 1 from pile A, and put it on the answer pile.",
         "Pile A now shows its next card, a 4. Again there are three top cards to choose from: 4, 2 and 3. Take the smallest again."
       ],
+      "ask": {"q":"You take the 1 from pile A. What happens to pile A?","choices":["It is set aside","It shows its next card, a 4"],"answer":1,"why":"After popping a front, push the next entry from that same stream."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "pile A: 4 7", "col": 0, "row": 0 }, { "id": "b", "label": "pile B: 2 5 8", "col": 0, "row": 1 }, { "id": "c", "label": "pile C: 3 6 9", "col": 0, "row": 2 }, { "id": "o", "label": "answer: 1", "col": 3, "row": 1 }], "edges": [["a", "o", "gave 1"]], "lit": ["a", "o"], "kicker": "A gave its 1 and now shows 4" } }
     },
     {
@@ -96,6 +99,7 @@
         "Each of the N entries is pushed once and popped once, on a heap of at most k entries. Each push or pop costs about log₂ k steps, so the total is O(N log k).",
         "Scanning all k fronts for every output costs about N × k instead, and gluing everything together then sorting costs about N × log₂ N."
       ],
+      "live": {"vars":[{"name":"N","label":"Entries (N)","min":1000,"max":1000000000,"value":1000000,"log":true},{"name":"k","label":"Streams (k)","min":2,"max":10000,"value":8,"log":true}],"lines":["heap: {N} × log₂ {k} = {N * log2(k)} steps","scan the fronts: {N} × {k} = {N * k} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "scan k fronts", "value": 8000000 }, { "label": "glue + sort", "value": 19930000 }, { "label": "heap", "value": 3000000 }], "lit": ["heap"], "kicker": "N = 1,000,000 · k = 8" } },
       "math": { "lines": ["k = 8 logs, N = 1,000,000 entries in all", "heap: N × log₂ k = 1,000,000 × 3 = 3,000,000 steps", "scan the fronts: N × k = 1,000,000 × 8 = 8,000,000 steps", "glue and sort: N × log₂ N ≈ 1,000,000 × 19.93 ≈ 19,930,000 steps", "heap vs scan: 8,000,000 ÷ 3,000,000 ≈ 2.7 times fewer"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "c3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/c1", "silicon-to-software/c2"],
+  "names": [["the shopping list","a Python list"],["spare lines at the bottom","spare capacity"],["the wall of pigeonholes","a dictionary (hash table)"],["the borrowed kit","a library"],["the note an error leaves","a traceback"]],
   "steps": [
     {
       "title": "Same jobs, less fuss",
@@ -22,6 +23,7 @@
         "A list on paper names things; it does not hold the fruit. Each line just says where to find one item.",
         "Leave a few empty lines at the bottom, and adding an item is quick. You can still jump straight to line three without reading lines one and two."
       ],
+      "ask": {"q":"The list has a few empty lines at the bottom. Adding one more item is…","choices":["Quick: write on the next empty line","Slow: copy the whole list first"],"answer":0,"why":"With spare lines an add just fills the next one; only when they run out is the list copied to a bigger one."},
       "scene": { "primitive": "array", "state": { "items": ["→ apple", "→ pear", "→ plum", "(spare)", "(spare)"], "lit": [3, 4], "kicker": "Names of things, plus spare lines" } }
     },
     {
@@ -32,6 +34,7 @@
         "In the phone's contacts you type a name and get a number. You do not read every contact from the top.",
         "Imagine a wall of numbered pigeonholes. A fixed rule turns the word pear into hole 5, so you walk straight to hole 5 and read its price."
       ],
+      "ask": {"q":"You want Ana's number from 2,000 contacts. What does the phone do?","choices":["Reads every contact from the top","Goes straight to Ana's pigeonhole"],"answer":1,"why":"The name points straight at its slot, so there is no reading from the top."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "apple", "slot": 2 }, { "key": "pear", "slot": 5, "hover": true }], "tag": "rule(\"pear\") → hole 5" } }
     },
     {
@@ -97,6 +100,7 @@
         "Searching a list of 2 million names from the top checks a million of them on average. A dictionary computes one hash and checks about one slot, whether it holds 2 items or 2 million.",
         "To stay fast, CPython's dictionary grows when it is about two-thirds full, so an 8-slot table holds at most 5 keys."
       ],
+      "live": {"vars":[{"name":"n","label":"Items stored","min":10,"max":100000000,"value":2000000,"log":true}],"lines":["scan: average checks = n ÷ 2","n = {n}: {n} ÷ 2 = {n / 2} checks","dict: 1 hash + about 1 slot check, whatever n is"],"bars":[{"label":"scan","expr":"n / 2"},{"label":"dict","expr":"2"}],"kicker":"Checks to find one item"},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "list scan", "value": 1000000 }, { "label": "dict lookup", "value": 1 }], "lit": ["dict lookup"], "kicker": "Average checks among 2,000,000 items" } },
       "math": { "lines": ["scan: average checks = n ÷ 2", "n = 2,000,000 → 2,000,000 ÷ 2 = 1,000,000 checks", "dict: 1 hash + about 1 slot check", "8 slots × 2/3 ≈ 5.3 → at most 5 keys before growing"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "the-top-k",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/the-smallest-on-top", "data-structures-and-algorithms/pushing-and-popping", "data-structures-and-algorithms/a-heap-inside-an-array"],
+  "names": [["the three cards in your hand","a heap of size k"],["the weakest on top","a min-heap"],["beat the weakest or go home","compare with the root"],["the bin","evicting the root"]],
   "steps": [
     {
       "title": "The three best scores today",
@@ -32,6 +33,7 @@
         "A new score arrives. If it beats your weakest card, it comes into your hand and the weakest card goes in the bin.",
         "If it does not beat the weakest, it cannot be one of the best three. You throw it away and never think about it again."
       ],
+      "ask": {"q":"A new score does not beat your weakest card. Could it be in the best three?","choices":["Yes","No"],"answer":1,"why":"If it loses to the weakest of the best three, it loses to all three."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "new score: 8", "col": 0, "row": 1 }, { "id": "weak", "label": "weakest kept: 5", "col": 2, "row": 1 }, { "id": "hand", "label": "hand: 7, 8, 9", "col": 4, "row": 0 }, { "id": "bin", "label": "bin: 5", "col": 4, "row": 2 }], "edges": [["new", "weak", "beats it?"], ["weak", "hand", "yes: 8 in"], ["weak", "bin", "5 out"]], "lit": ["new", "hand"], "kicker": "8 beats 5, so 8 comes in and 5 goes out" } }
     },
     {
@@ -42,6 +44,7 @@
         "You never hold more than three cards, even with a million scores flowing past.",
         "Each new score needs only one look at the weakest card, plus a little tidying of a tiny hand. The rest of the scores are never stored."
       ],
+      "ask": {"q":"A million scores flow past. How many cards do you ever hold?","choices":["A million","Three"],"answer":1,"why":"The heap is capped at k, so memory is O(k) however long the stream."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "scores seen", "value": 1000000 }, { "label": "cards held", "value": 3 }], "lit": ["cards held"], "kicker": "A million go past · only three stay" } }
     },
     {
@@ -95,6 +98,7 @@
         "Each of the n items costs one push and at most one pop on a heap of about k items, so about log₂ k steps each. The total is O(n log k).",
         "Sorting everything first costs O(n log n). The smaller k is next to n, the bigger the saving."
       ],
+      "live": {"vars":[{"name":"n","label":"Scores (n)","min":100,"max":1000000000,"value":1000000,"log":true},{"name":"k","label":"Best k","min":1,"max":10000,"value":10,"log":true}],"lines":["heap way: {n} × log₂ {k} = {n * log2(k)} steps","sorting all: {n} × log₂ {n} = {n * log2(n)} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "sort all", "value": 19930000 }, { "label": "heap of 10", "value": 3320000 }], "lit": ["heap of 10"], "kicker": "n = 1,000,000 · k = 10" } },
       "math": { "lines": ["n = 1,000,000 scores, k = 10", "log₂ 10 ≈ 3.32 · log₂ 1,000,000 ≈ 19.93", "heap way: n × log₂ k ≈ 1,000,000 × 3.32 = 3,320,000 steps", "sort way: n × log₂ n ≈ 1,000,000 × 19.93 = 19,930,000 steps", "19,930,000 ÷ 3,320,000 ≈ 6.0 times fewer steps"] }
     },

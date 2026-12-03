@@ -3,6 +3,7 @@
   "lesson": "queens-that-never-meet",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/every-order", "data-structures-and-algorithms/choose-explore-un-choose"],
+  "names": [["what a queen can reach","row, column and both diagonals"],["one queen in each row","placing row by row"],["no safe square","a dead end"],["backing up a row","backtracking"],["row + col and row − col","the diagonal checks"]],
   "steps": [
     {
       "title": "Four queens, one small board",
@@ -33,6 +34,7 @@
         "Two queens in one row would see each other. So each row gets exactly one queen, and you fill the rows from top to bottom.",
         "Put the first queen in the top-left corner. In the second row, the first two squares are reached, so try the third square."
       ],
+      "ask": {"q":"Why put exactly one queen in each row?","choices":["Two in a row would see each other","It looks neater"],"answer":0,"why":"A queen attacks along her row, so each row can hold only one."},
       "scene": { "primitive": "grid", "state": { "rows": [["Q", ".", ".", "."], ["x", "x", "Q", "."], [".", ".", ".", "."], [".", ".", ".", "."]], "lit": [[0, 0], [1, 2]], "kicker": "Rows 0 and 1 placed" } }
     },
     {
@@ -43,6 +45,7 @@
         "Look at the third row. The first queen reaches two of its squares, and the second queen reaches the other two.",
         "There is nowhere to stand. You do not need to look at the last row at all; this path is already broken."
       ],
+      "ask": {"q":"The third row has no safe square. What now?","choices":["Give up","Move the queen in the row above"],"answer":1,"why":"Backtrack to the last row with an untried square and continue from there."},
       "scene": { "primitive": "grid", "state": { "rows": [["Q", ".", ".", "."], [".", ".", "Q", "."], ["x", "x", "x", "x"], [".", ".", ".", "."]], "lit": [[2, 0], [2, 1], [2, 2], [2, 3]], "kicker": "Row 2: every square is reached" } }
     },
     {
@@ -107,6 +110,7 @@
         "Count the boards a blind search would try on the 8 × 8 board. Each rule you build into the choosing cuts the count.",
         "Any 8 of the 64 squares is billions of boards. One queen per row leaves 8⁸. One per row and column leaves 8!, the orders from the last lesson."
       ],
+      "live": {"vars":[{"name":"n","label":"Board size (n)","min":4,"max":20,"value":8,"int":true}],"lines":["one per row: {n}^{n} = {n^n}","one per row and column: n! ≈ {sqrt(2 * 3.14159265 * n) * (n / 2.718281828)^n}","diagonals per direction = 2n − 1 = {2 * n - 1}"]},
       "scene": { "primitive": "grid", "state": { "rows": [["rule", "boards"], ["any 8", "4.4 B"], ["per row", "16.8 M"], ["+ col", "40,320"], ["prune", "2,057"]], "lit": [[4, 1]], "kicker": "8 × 8: each rule cuts the search" } },
       "math": { "lines": ["any 8 of 64 squares: C(64, 8) = 4,426,165,368", "one per row: 8⁸ = 16,777,216", "one per row and column: 8! = 40,320", "backtracking with pruning: 2,057 calls of place", "40,320 ÷ 2,057 ≈ 19.6 times fewer than every order"] }
     },

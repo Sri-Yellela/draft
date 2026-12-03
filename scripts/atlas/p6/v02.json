@@ -1,0 +1,51 @@
+{
+  "silicon-to-software/c3": {
+    "names": [["the shopping list", "a Python list"], ["spare lines at the bottom", "spare capacity"], ["the wall of pigeonholes", "a dictionary (hash table)"], ["the borrowed kit", "a library"], ["the note an error leaves", "a traceback"]],
+    "steps": {
+      "1": { "ask": { "q": "The list has a few empty lines at the bottom. Adding one more item is…", "choices": ["Quick: write on the next empty line", "Slow: copy the whole list first"], "answer": 0, "why": "With spare lines an add just fills the next one; only when they run out is the list copied to a bigger one." } },
+      "2": { "ask": { "q": "You want Ana's number from 2,000 contacts. What does the phone do?", "choices": ["Reads every contact from the top", "Goes straight to Ana's pigeonhole"], "answer": 1, "why": "The name points straight at its slot, so there is no reading from the top." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Items stored", "min": 10, "max": 100000000, "value": 2000000, "log": true }], "lines": ["scan: average checks = n ÷ 2", "n = {n}: {n} ÷ 2 = {n / 2} checks", "dict: 1 hash + about 1 slot check, whatever n is"], "bars": [{ "label": "scan", "expr": "n / 2" }, { "label": "dict", "expr": "2" }], "kicker": "Checks to find one item" } }
+    }
+  },
+  "silicon-to-software/c5": {
+    "names": [["the text window", "the shell"], ["a photo of the build", "a commit"], ["the label on the photo", "the commit message"], ["your friend's run of photos", "a branch"], ["combining the runs", "a merge"], ["the bucket line", "a pipe"]],
+    "steps": {
+      "1": { "ask": { "q": "Every photo says which photo came just before it. What does that let you do?", "choices": ["Go back to any earlier version", "Nothing useful"], "answer": 0, "why": "Each commit points at its parent, so you can walk back through every saved version." } },
+      "3": { "ask": { "q": "One fills, one sorts, one counts, and each passes the bucket on. What does the big job?", "choices": ["One person doing everything", "Small jobs joined in a line"], "answer": 1, "why": "A pipe joins small programs: each does one job and passes its output to the next." } },
+      "8": { "live": { "vars": [{ "name": "d", "label": "Hex digits in the short name", "min": 1, "max": 40, "value": 7, "int": true }], "lines": ["one hex digit = 4 bits", "{d} hex digits = {d} × 4 = {4 * d} bits", "2^{4 * d} = {2^(4 * d)} different names"] } }
+    }
+  },
+  "silicon-to-software/s3": {
+    "names": [["the two-button door", "a NAND gate"], ["the whispering loop", "a flip-flop"], ["the finger on the cards", "the program counter"], ["read, work out, do", "fetch, decode, execute"], ["the drum beat", "the clock"]],
+    "steps": {
+      "1": { "ask": { "q": "Tie both buttons of the door together. What does the door do now?", "choices": ["The same as your press", "The opposite of your press"], "answer": 1, "why": "Both inputs get the same press, and NAND of a value with itself is its opposite: that is NOT." } },
+      "4": { "ask": { "q": "Why does everything change only on the drum beat?", "choices": ["So the slowest chain finishes before anything changes", "To save electricity"], "answer": 0, "why": "Signals take time through each door; changing only on the beat lets the slowest chain settle first." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Address bits", "min": 1, "max": 24, "value": 3, "int": true }], "lines": ["address bits n → 2ⁿ registers", "n = {n}: 2^{n} = {2^n} registers"] } },
+      "10": { "live": { "vars": [{ "name": "p", "label": "Slowest path (ns)", "min": 1, "max": 100, "value": 9, "int": true }], "lines": ["max clock = 1 ÷ slowest path", "{p} ns: 1 ÷ {p} ns ≈ {1000 / p} MHz"] } }
+    }
+  },
+  "silicon-to-software/s3x": {
+    "names": [["the word cards", "tokens"], ["the sentence's shape", "a parse tree"], ["the pile of plates", "the VM's stack"], ["the fixed recipe", "code generation"], ["the toolbox of chores", "the operating system"]],
+    "steps": {
+      "2": { "ask": { "q": "Put a plate marked 5 on the pile, then one marked 3. Which can you take off first?", "choices": ["5", "3"], "answer": 1, "why": "You may only take the top plate, and 3 went on last." } },
+      "4": { "ask": { "q": "The bare machine cannot multiply. Where does multiply come from?", "choices": ["A small program in the toolbox", "A hidden chip"], "answer": 0, "why": "The operating system supplies multiply as a small program built from adds and shifts." } },
+      "10": { "live": { "vars": [{ "name": "w", "label": "Screen width (pixels)", "min": 16, "max": 2048, "value": 512, "int": true }, { "name": "h", "label": "Screen height (pixels)", "min": 16, "max": 2048, "value": 256, "int": true }], "lines": ["pixels: {w} × {h} = {w * h}", "16-bit words: {w * h} ÷ 16 = {w * h / 16}"] } }
+    }
+  },
+  "silicon-to-software/e1": {
+    "names": [["the push", "voltage (volts)"], ["the flow", "current (amperes)"], ["the narrow bit", "resistance (ohms)"], ["the small light", "an LED"], ["the bucket", "a capacitor"]],
+    "steps": {
+      "2": { "ask": { "q": "Push twice as hard through the same pipe. How much flows?", "choices": ["Half as much", "The same", "Twice as much"], "answer": 2, "why": "Flow grows with push: double the voltage, double the current (I = V ÷ R)." } },
+      "3": { "ask": { "q": "A small light wired straight to a battery burns out. What saves it?", "choices": ["A narrow bit in the loop", "A bigger battery"], "answer": 0, "why": "A resistor holds the flow back so the light gets only what it can take." } },
+      "8": { "live": { "vars": [{ "name": "v", "label": "Battery (volts)", "min": 3, "max": 24, "value": 9, "int": true }, { "name": "i", "label": "LED current (mA)", "min": 1, "max": 50, "value": 20, "int": true }], "lines": ["resistor voltage = {v} V − 2 V = {v - 2} V", "R = V ÷ I = {v - 2} ÷ {i / 1000} = {(v - 2) / (i / 1000)} Ω"] } }
+    }
+  },
+  "silicon-to-software/wav1": {
+    "names": [["the ripples", "electromagnetic waves"], ["shakes per second", "frequency (Hz)"], ["hump to hump", "wavelength"], ["the two invisible pulls", "electric and magnetic fields"], ["one family, many speeds", "the spectrum"]],
+    "steps": {
+      "1": { "ask": { "q": "Shake the rope faster. What happens to the humps?", "choices": ["They get longer", "They get shorter and closer together"], "answer": 1, "why": "The wave travels at the same speed, so more shakes per second means shorter humps." } },
+      "4": { "ask": { "q": "Through a wall you hear a neighbour's low thumps but not the high notes. Which waves get through better?", "choices": ["Slow, low ones", "Fast, high ones"], "answer": 0, "why": "Slow wiggles bend around and pass through things better; fast ones are stopped sooner." } },
+      "8": { "live": { "vars": [{ "name": "f", "label": "Frequency (MHz)", "min": 1, "max": 100000, "value": 100, "log": true }], "lines": ["λ = c ÷ f, with c ≈ 300,000,000 m/s", "f = {f} MHz: λ = 300 ÷ {f} = {300 / f} m = {30000 / f} cm"] } }
+    }
+  }
+}

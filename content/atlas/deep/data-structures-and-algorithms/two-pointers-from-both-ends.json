@@ -3,6 +3,7 @@
   "lesson": "two-pointers-from-both-ends",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/strings-are-arrays-of-characters", "data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["a finger at each end","two pointers (l and r)"],["the sorted price list","a sorted array"],["too much: move the right finger","r − 1 when the sum is too big"],["too little: move the left finger","l + 1 when the sum is too small"],["trying every pair","brute force, O(n²)"]],
   "steps": [
     {
       "title": "Two prices that make the budget",
@@ -32,6 +33,7 @@
         "Put your left finger on the cheapest price and your right finger on the dearest. 1 + 11 = 12, which is too much.",
         "Even with the cheapest gift, 11 costs too much. So 11 can never be part of the answer. Move the right finger one step left."
       ],
+      "ask": {"q":"1 + 11 = 12, but the budget is 10. Which finger moves?","choices":["Left, to 3","Right, to 8"],"answer":1,"why":"Even with the cheapest price, 11 is too dear, so 11 can never be in a pair: drop it."},
       "scene": { "primitive": "array", "state": { "items": [1, 3, 4, 6, 8, 11], "lit": [0, 5], "pointers": { "l": 0, "r": 5 }, "kicker": "1 + 11 = 12: too much" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now 1 + 8 = 9, too little. Even with the dearest gift left, 1 is too cheap, so 1 can never work. Move the left finger right.",
         "Then 3 + 8 = 11 is too much, and 3 + 6 = 9 is too little. Finally 4 + 6 = 10. Found it, after only five checks."
       ],
+      "ask": {"q":"1 + 8 = 9, too little. Which finger moves?","choices":["Left","Right"],"answer":0,"why":"Even with the dearest price left, 1 is too cheap, so 1 can never work: move the left finger."},
       "scene": { "primitive": "array", "state": { "items": [1, 3, 4, 6, 8, 11], "lit": [2, 3], "pointers": { "l": 2, "r": 3 }, "kicker": "4 + 6 = 10" } }
     },
     {
@@ -84,6 +87,7 @@
       "say": [
         "Every pair of n items is n × (n − 1) ÷ 2 checks. The two pointers start n − 1 apart and close the gap by one each move, so they need at most n − 1 moves."
       ],
+      "live": {"vars":[{"name":"n","label":"Prices (n)","min":2,"max":1000000,"value":6,"log":true}],"lines":["every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}","two pointers: at most {n - 1} moves"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "every pair", "value": 15 }, { "label": "two pointers", "value": 5 }], "lit": ["two pointers"], "kicker": "Checks for the 6 prices" } },
       "math": { "lines": ["pairs = n × (n − 1) ÷ 2", "n = 6: 6 × 5 ÷ 2 = 15 pairs", "two pointers: at most n − 1 = 5 moves (here 5 sums: 12, 9, 11, 9, 10)", "n = 1,000,000: 1,000,000 × 999,999 ÷ 2 = 499,999,500,000 pairs", "two pointers: at most 999,999 moves"] }
     },

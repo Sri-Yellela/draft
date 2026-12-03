@@ -3,6 +3,7 @@
   "lesson": "k2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sec2", "silicon-to-software/b1", "silicon-to-software/k1"],
+  "names": [["the teacher who obeys notes","SQL injection"],["the box marked name","a parameterised query"],["the notice-board trick","cross-site scripting"],["too many eggs","a buffer overflow"],["the smoothie of your word","a salted, slow password hash"],["the second, picky key","a second factor (a passkey)"]],
   "steps": [
     {
       "title": "A note that gives orders",
@@ -35,6 +36,7 @@
         "Now imagine the thing next to it is a card saying where to go next. The spilled eggs cover the card, and someone else writes the directions.",
         "The fix is simple: count before you pour, and stop at 12."
       ],
+      "ask": {"q":"Fifteen eggs are squeezed into a 12-hole box. Where do the last 3 go?","choices":["Nowhere","Into whatever sits next to the box"],"answer":1,"why":"Copying past a buffer's end overwrites the memory beside it, such as a return address."},
       "scene": { "primitive": "array", "state": { "items": ["egg", "egg", "egg", "egg", "egg", "egg", "egg", "egg", "go next → ?"], "lit": [8], "kicker": "The overflow lands on the directions" } }
     },
     {
@@ -46,6 +48,7 @@
         "You can make the same smoothie again to check, but nobody can turn a smoothie back into fruit.",
         "Add a different pinch of spice for each person, and blend very slowly. Then a thief must blend every guess, one person at a time."
       ],
+      "ask": {"q":"Why keep a smoothie of the secret word instead of the word?","choices":["A thief cannot turn it back into the word","It is shorter"],"answer":0,"why":"A hash is one-way: the site checks a login by hashing again, without storing the password."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "pw", "label": "secret word", "col": 0, "row": 1 }, { "id": "sp", "label": "your own spice", "col": 0, "row": 3 }, { "id": "bl", "label": "slow blender", "col": 2, "row": 1 }, { "id": "sm", "label": "smoothie kept", "col": 4, "row": 1 }], "edges": [["pw", "bl"], ["sp", "bl"], ["bl", "sm", "one way only"]], "lit": ["bl", "sm"], "kicker": "Easy to make, impossible to unmake" } }
     },
     {
@@ -111,6 +114,7 @@
         "An 8-letter password made of lowercase letters has 26 choices for each place, so 26⁸ possibilities.",
         "Against a fast hash a graphics card tries them all in about 21 seconds. Against a slow hash at 2,000 guesses a second it takes over 3 years."
       ],
+      "live": {"vars":[{"name":"L","label":"Letters (a–z)","min":4,"max":16,"value":8,"int":true},{"name":"g","label":"Guesses a second","min":1000,"max":10000000000,"value":10000000000,"log":true}],"lines":["passwords = 26^{L} = {26^L}","at {g} guesses a second: {26^L / g} s ≈ {26^L / g / 86400} days"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "fast hash (s)", "value": 21 }, { "label": "slow hash (s)", "value": 104413532 }], "lit": ["slow hash (s)"], "kicker": "Seconds to try every 8-letter password" } },
       "math": { "lines": ["passwords = 26⁸ = 208,827,064,576 ≈ 2.09 × 10¹¹", "fast: 2.09 × 10¹¹ ÷ 10¹⁰ per s ≈ 21 s", "slow: 2.09 × 10¹¹ ÷ 2,000 per s ≈ 1.04 × 10⁸ s", "one year ≈ 31,536,000 s", "1.04 × 10⁸ ÷ 3.15 × 10⁷ ≈ 3.3 years"] }
     },

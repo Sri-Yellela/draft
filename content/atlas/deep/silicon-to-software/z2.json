@@ -3,6 +3,7 @@
   "lesson": "z2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s8", "silicon-to-software/s11", "silicon-to-software/t1"],
+  "names": [["same meaning, different words","semantic search"],["the map where meanings live","embeddings"],["notes close together","cosine similarity"],["the open-book test","RAG"],["the helper that takes turns","an AI agent"]],
   "steps": [
     {
       "title": "Same meaning, different words",
@@ -12,6 +13,7 @@
         "You already know a language model writes by guessing the next word. Now we teach it to find things and to do things.",
         "Say you search your notes for \"fixing a flat tyre\". The note you want says \"puncture repair\". Not one word matches, so a word-matching search finds nothing."
       ],
+      "ask": {"q":"You search for 'fixing a flat tyre'. Should a note called 'repairing a puncture' come up?","choices":["Yes","No, the words differ"],"answer":0,"why":"Embedding search matches meaning, not exact words."},
       "scene": { "primitive": "array", "state": { "items": ["fixing", "a", "flat", "tyre", "≠", "puncture", "repair"], "lit": [4], "kicker": "No shared words, same meaning" } }
     },
     {
@@ -32,6 +34,7 @@
         "A model only remembers what it read while it was learning. It has never seen your diary or your school's rules.",
         "So we do what you do in an open-book test. First find the right pages, then lay them in front of the model, then ask the question."
       ],
+      "ask": {"q":"The model never saw your school's rules. How can it answer about them?","choices":["It cannot","Look them up first and put them in front of it"],"answer":1,"why":"RAG retrieves the relevant text and adds it to the prompt."},
       "scene": { "primitive": "queue", "state": { "items": ["question", "find pages", "lay them out", "answer"], "lit": [1, 2], "kicker": "Look it up, then answer" } }
     },
     {
@@ -96,6 +99,7 @@
         "If retrieval brings back the wrong chunk, the model answers confidently from the wrong text. In an agent, small error rates multiply: if each step goes right 95 % of the time, ten steps in a row all go right only about 60 % of the time.",
         "And tool calls act on the real world, sending email or deleting files, so agents need limits on what they may do."
       ],
+      "live": {"vars":[{"name":"p","label":"Each step right (%)","min":50,"max":100,"value":95,"int":true},{"name":"n","label":"Steps","min":1,"max":50,"value":5,"int":true}],"lines":["P(all n steps right) = pⁿ","{p / 100}^{n} = {100 * (p / 100)^n} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 step", "value": 95 }, { "label": "3 steps", "value": 86 }, { "label": "5 steps", "value": 77 }, { "label": "10 steps", "value": 60 }, { "label": "20 steps", "value": 36 }], "lit": ["10 steps"], "kicker": "Chance every step goes right, at 95 % each (percent)" } },
       "math": { "lines": ["P(all n steps right) = pⁿ", "p = 0.95, n = 3:  0.95³ ≈ 0.857 → 86 %", "n = 5:  0.95⁵ ≈ 0.774 → 77 %", "n = 10: 0.95¹⁰ ≈ 0.599 → 60 %", "n = 20: 0.95²⁰ ≈ 0.358 → 36 %"] },
       "code": { "lines": ["hits = the 3 stored vectors nearest to q", "  if step is a tool call: history += run(tool)"], "lit": [1, 2] },

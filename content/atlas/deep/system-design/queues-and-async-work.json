@@ -3,6 +3,7 @@
   "lesson": "queues-and-async-work",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/first-in-first-out", "system-design/caching", "system-design/requirements-first"],
+  "names": [["the slip on the rail","a message in a queue"],["the customer leaving at once","an asynchronous request"],["the bakers taking slips","workers (consumers)"],["sorry, come back tomorrow","back-pressure"],["the done list","idempotency"]],
   "steps": [
     {
       "title": "Waiting at the counter",
@@ -22,6 +23,7 @@
         "A better bakery writes your order on a slip, clips it to a rail, and says 'done, see you Saturday'. You leave at once.",
         "The bakers take slips off the rail in order, at their own pace. If the oven breaks for an hour, the slips simply wait."
       ],
+      "ask": {"q":"The order goes on the rail. When can you leave?","choices":["When the cake is baked","Straight away"],"answer":1,"why":"Enqueueing returns at once; workers do the slow part later."},
       "scene": { "primitive": "queue", "state": { "items": ["cake 1", "cake 2", "cake 3", "cake 4"], "lit": [0], "kicker": "First slip in, first slip baked" } }
     },
     {
@@ -52,6 +54,7 @@
         "A baker finishes a cake, then trips before ticking the slip. Another baker sees the unticked slip and bakes the cake again.",
         "The fix is a 'done' list. Before baking, check the list; if the cake is already there, skip it."
       ],
+      "ask": {"q":"A baker trips before ticking the slip, and another bakes the cake again. What stops a double cake?","choices":["A done list checked first","Faster bakers"],"answer":0,"why":"Queues deliver at least once, so jobs must be idempotent."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "q", "label": "the rail", "col": 1, "row": 1 }, { "id": "w", "label": "baker", "col": 3, "row": 1 }, { "id": "log", "label": "done list", "col": 3, "row": 3 }], "edges": [["q", "w", "same slip again"], ["w", "log", "already done?"]], "lit": ["log"], "kicker": "Check before doing it twice" } }
     },
     {
@@ -106,6 +109,7 @@
         "Utilisation is how busy the workers are: arrival rate divided by service rate. In the simplest queueing model (M/M/1), the average wait in line is ρ ÷ (1 − ρ) service times.",
         "Near 100 % busy, waits explode, which is why you add workers long before the queue is full."
       ],
+      "live": {"vars":[{"name":"p","label":"How busy (%)","min":1,"max":99,"value":80,"int":true},{"name":"s","label":"Service time (ms)","min":1,"max":1000,"value":100,"log":true}],"lines":["wait in line = ρ ÷ (1 − ρ) × service time","= {p / 100} ÷ {1 - p / 100} × {s} = {p / 100 / (1 - p / 100) * s} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "50 % busy", "value": 1 }, { "label": "80 % busy", "value": 4 }, { "label": "95 % busy", "value": 19 }], "lit": ["95 % busy"], "kicker": "Wait in line, in service times" } },
       "math": { "lines": ["ρ = arrival rate ÷ service rate; wait in line = ρ ÷ (1 − ρ) × service time", "50 %: 0.5 ÷ 0.5 = 1", "80 %: 0.8 ÷ 0.2 = 4", "95 %: 0.95 ÷ 0.05 = 19", "Example service time 0.1 s: at 95 % the wait is 19 × 0.1 = 1.9 s"] },
       "code": { "lines": ["wait ∝ utilisation / (1 − utilisation)"], "lit": [1] }
@@ -118,6 +122,7 @@
         "Little's law again: jobs in progress equal the arrival rate times the time each job takes. That is how many workers are busy.",
         "Then divide by the utilisation you want, so the workers never run near 100 %."
       ],
+      "live": {"vars":[{"name":"l","label":"Jobs a second","min":1,"max":100000,"value":200,"log":true},{"name":"w","label":"Seconds a job","min":0,"max":10,"value":0.5}],"lines":["busy workers L = {l} × {w} = {l * w}","at 80 % busy: {l * w} ÷ 0.8 = {ceil(l * w / 0.8)} workers"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "busy workers", "value": 100 }, { "label": "at 80 % target", "value": 125 }], "lit": ["at 80 % target"], "kicker": "Workers to run at 80 % busy" } },
       "math": { "lines": ["Example: 200 jobs a second, 0.5 s each", "Busy workers L = λ × W = 200 × 0.5 = 100", "Target 80 % busy: 100 ÷ 0.8 = 125 workers", "At 125 workers ρ = 100 ÷ 125 = 0.8, wait in line = 0.8 ÷ 0.2 = 4 service times"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "s4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s3", "silicon-to-software/e1", "silicon-to-software/wav1"],
+  "names": [["a child holding four hands","a silicon atom's four bonds"],["a visitor with five hands","an n-type dopant"],["a visitor with three hands","a p-type dopant (a hole)"],["the plate on thin glass","the gate on its oxide"],["the road under the glass","the channel"],["two kinds of switch","CMOS (n and p MOSFETs)"]],
   "steps": [
     {
       "title": "A crowd where everyone holds hands",
@@ -23,6 +24,7 @@
         "Now swap in one visitor with five hands. Four hands join the crowd, and one is left over, free to wander off and carry flow.",
         "Or swap in a visitor with only three hands. That leaves a gap. A neighbour lets go to fill it, which makes a new gap, so the gap seems to move."
       ],
+      "ask": {"q":"A visitor with five hands joins a crowd where everyone holds four. What is left over?","choices":["Nothing","One free hand that can wander and carry flow"],"answer":1,"why":"Four hands bond; the fifth is a free electron. That is n-type doping."},
       "scene": { "primitive": "grid", "state": { "rows": [["kid", "kid", "kid", "kid"], ["kid", "+1", "kid", "kid"], ["kid", "kid", "gap", "kid"]], "lit": [[1, 1], [2, 2]], "kicker": "A spare hand, and a moving gap" } }
     },
     {
@@ -44,6 +46,7 @@
         "Give the plate a push and it pulls wanderers up into a thin road right under the glass. The road joins the puddles, and current flows: on.",
         "Take the push away and the road disappears. Nothing moved except electrons, so it can flip billions of times a second."
       ],
+      "ask": {"q":"Give the plate a push. What happens under the glass?","choices":["Wanderers form a road and current flows","The puddles dry up"],"answer":0,"why":"The gate's push pulls carriers into a channel that joins the two puddles: the switch is on."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "plate", "label": "plate: pushed", "col": 2, "row": 0 }, { "id": "left", "label": "left puddle", "col": 0, "row": 2 }, { "id": "road", "label": "road appears", "col": 2, "row": 2 }, { "id": "right", "label": "right puddle", "col": 4, "row": 2 }], "edges": [["plate", "road", "pulls"], ["left", "road", "flow"], ["road", "right", "flow"]], "lit": ["plate", "road", "left>road", "road>right"], "kicker": "On: a road opens under the plate" } }
     },
     {
@@ -110,6 +113,7 @@
         "Silicon packs about 5 × 10²² atoms into each cubic centimetre. Pure silicon at room temperature has only about 10¹⁰ free electrons in that space.",
         "Dope it at one phosphorus atom per million silicon atoms and count again."
       ],
+      "live": {"vars":[{"name":"r","label":"One dopant atom in…","min":1000,"max":1000000000,"value":1000000,"log":true}],"lines":["atoms per cm³ ≈ 5 × 10²²","dopant: 1 in {r}","free electrons ≈ 5 × 10²² ÷ {r} = {5e22 / r} per cm³"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pure: log₁₀ e/cm³", "value": 10 }, { "label": "doped: log₁₀ e/cm³", "value": 16.7 }], "lit": ["doped: log₁₀ e/cm³"], "kicker": "Free electrons per cm³ (powers of ten)" } },
       "math": { "lines": ["atoms per cm³ ≈ 5 × 10²²", "dopant: 1 in 1,000,000 = 10⁻⁶", "free electrons ≈ 5 × 10²² × 10⁻⁶ = 5 × 10¹⁶ per cm³", "pure silicon ≈ 1 × 10¹⁰ per cm³", "5 × 10¹⁶ ÷ 1 × 10¹⁰ = 5 × 10⁶ → about 5 million times more"] }
     },

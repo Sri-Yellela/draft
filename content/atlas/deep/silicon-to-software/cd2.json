@@ -3,6 +3,7 @@
   "lesson": "cd2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/f1", "silicon-to-software/cd1"],
+  "names": [["pencil first, then ink","an FPGA prototype, then an ASIC"],["the parts list","the netlist (synthesis)"],["setting out the houses","placement"],["everyone hears the bell","the clock tree"],["the roads","routing"],["sending it to the printer","tapeout"]],
   "steps": [
     {
       "title": "Pencil first, then ink",
@@ -42,6 +43,7 @@
         "A bike lock with 4 dials has 10,000 codes. Add more dials and the number explodes, faster than anyone could ever try.",
         "A chip remembers millions of tiny yes-or-no answers, so it has far more possible states. Checkers cannot try them all, so they try clever ones and prove some rules hold always."
       ],
+      "ask": {"q":"A bike lock with 4 dials has 10,000 codes. Add more dials. What happens?","choices":["The count grows a little","It explodes past anything you could try"],"answer":1,"why":"Each dial multiplies the count; a chip's millions of bits give far more states than can ever be tested."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "2 dials", "value": 100 }, { "label": "3 dials", "value": 1000 }, { "label": "4 dials", "value": 10000 }], "lit": ["4 dials"], "kicker": "Each dial multiplies the codes by 10" } }
     },
     {
@@ -52,6 +54,7 @@
         "When the drawing is finished, it is sent to the factory. The factory makes a stencil for each layer of the chip, and printing takes months.",
         "Find a mistake after that, and there is no rubber. You need new stencils and months more waiting."
       ],
+      "ask": {"q":"You find a mistake after the factory has printed the chip. What now?","choices":["Rub it out","Make new stencils and print again"],"answer":1,"why":"There is no rubber: a respin means new masks and months lost."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "draw", "label": "the drawing", "col": 0, "row": 1 }, { "id": "sten", "label": "stencils", "col": 2, "row": 0 }, { "id": "chip", "label": "chips: months", "col": 4, "row": 1 }, { "id": "oops", "label": "a mistake", "col": 2, "row": 3 }], "edges": [["draw", "sten", "send"], ["sten", "chip"], ["chip", "oops", "test"], ["oops", "draw", "start again"]], "lit": ["oops", "oops>draw"], "kicker": "No rubber after printing" } }
     },
     {
@@ -107,6 +110,7 @@
         "At 1 GHz the bell rings every nanosecond, so a signal leaving one flip-flop must cross its gates and wires and reach the next within 1 ns.",
         "The time left over is the slack. Positive slack passes; negative slack means the chip must run slower or the path must be redesigned."
       ],
+      "live": {"vars":[{"name":"f","label":"Clock (GHz)","min":0.1,"max":5,"value":1}],"lines":["clock period = 1 ÷ {f} GHz = {1 / f} ns","path = 0.95 ns: {1 / f - 0.95} ns to spare (below 0 fails timing)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "launch (ns)", "value": 0.25 }, { "label": "logic (ns)", "value": 0.4 }, { "label": "wires (ns)", "value": 0.3 }, { "label": "slack (ns)", "value": 0.05 }], "lit": ["slack (ns)"], "kicker": "0.25 + 0.40 + 0.30 + 0.05 = 1 ns" } },
       "math": { "lines": ["clock period = 1 ÷ frequency", "1 GHz → 1 ÷ 1,000,000,000 s = 1 ns", "path = 0.25 + 0.40 + 0.30 = 0.95 ns", "slack = 1.00 − 0.95 = +0.05 ns → passes", "at 1.25 GHz: period = 0.8 ns, slack = 0.80 − 0.95 = −0.15 ns → fails"] }
     },
@@ -118,6 +122,7 @@
         "n bits of memory give 2ⁿ states. Just 64 bits give about 18 billion billion.",
         "Even testing a billion states every second, 64 bits would take about 585 years. A real chip has millions of bits, so testing every state is impossible."
       ],
+      "live": {"vars":[{"name":"n","label":"Bits of state","min":8,"max":128,"value":64,"int":true}],"lines":["states = 2^{n} = {2^n}","at 10⁹ tests a second: {2^n / 1e9} s ≈ {2^n / 1e9 / 31536000} years"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "states of 8 bits", "value": 256 }, { "label": "states of 10 bits", "value": 1024 }, { "label": "states of 12 bits", "value": 4096 }], "lit": ["states of 12 bits"], "kicker": "Each extra bit doubles the states" } },
       "math": { "lines": ["states = 2ⁿ", "2⁶⁴ = 18,446,744,073,709,551,616 ≈ 1.8 × 10¹⁹", "at 10⁹ tests per second: 1.845 × 10¹⁹ ÷ 10⁹ ≈ 1.845 × 10¹⁰ s", "one year ≈ 3.156 × 10⁷ s → 1.845 × 10¹⁰ ÷ 3.156 × 10⁷ ≈ 585 years", "300 bits: 2³⁰⁰ ≈ 2 × 10⁹⁰, more than the ~10⁸⁰ atoms in the observable universe"] }
     },

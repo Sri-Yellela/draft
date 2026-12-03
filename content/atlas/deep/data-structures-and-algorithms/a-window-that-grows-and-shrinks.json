@@ -3,6 +3,7 @@
   "lesson": "a-window-that-grows-and-shrinks",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/a-window-that-slides", "data-structures-and-algorithms/strings-are-arrays-of-characters", "data-structures-and-algorithms/two-pointers-at-two-speeds"],
+  "names": [["the stretchy frame","a variable-size window"],["the right hand","the right pointer (grow)"],["the left hand","the left pointer (shrink)"],["the notebook of where each letter was","a last-seen map"],["no letter twice","the window's rule"]],
   "steps": [
     {
       "title": "Beads with no colour twice",
@@ -33,6 +34,7 @@
         "The right hand pulls in another a. Now a appears twice inside the frame, so the frame breaks the rule.",
         "The left hand moves just past the old a, letting it fall out. Now the frame holds b, c, a, and every letter is different again."
       ],
+      "ask": {"q":"A second a comes into the frame. What does the left hand do?","choices":["Stay put","Move just past the old a"],"answer":1,"why":"Shrinking from the left until the rule holds again keeps the window valid."},
       "scene": { "primitive": "array", "state": { "items": ["a", "b", "c", "a", "b", "c", "b", "b"], "lit": [1, 2, 3], "pointers": { "left": 1, "right": 3 }, "kicker": "The old a falls out: b, c, a" } }
     },
     {
@@ -44,6 +46,7 @@
         "When a letter comes in that is already inside the frame, look it up. The left hand jumps to the bead just after it.",
         "After each move, measure the frame. Write down the longest one you have ever had."
       ],
+      "ask": {"q":"The notebook says a was last seen at 0, but the left edge is already at 2. Does it move?","choices":["Yes, back to 1","No, the old a is already outside"],"answer":1,"why":"Only a last-seen place inside the window (at or after left) can break the rule."},
       "scene": { "primitive": "grid", "state": { "rows": [["letter", "last at"], ["a", "3"], ["b", "1"], ["c", "2"]], "lit": [[1, 0], [1, 1]], "kicker": "a was last seen at bead 3" } }
     },
     {
@@ -98,6 +101,7 @@
         "A string of n letters has n(n + 1) ÷ 2 stretches, one for each choice of start and end. Checking them all grows like n².",
         "For 10,000 letters that is over 50 million stretches, while the window makes at most 20,000 pointer moves."
       ],
+      "live": {"vars":[{"name":"n","label":"Beads (n)","min":2,"max":1000000,"value":8,"log":true}],"lines":["every stretch: {n} × ({n} + 1) ÷ 2 = {n * (n + 1) / 2}","grow and shrink: at most 2 × {n} = {2 * n} moves"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "every stretch", "value": 50005000 }, { "label": "window moves", "value": 20000 }], "lit": ["window moves"], "kicker": "n = 10,000 letters" } },
       "math": { "lines": ["stretches = n(n + 1) ÷ 2", "n = 8: 8 × 9 ÷ 2 = 36", "n = 10,000: 10,000 × 10,001 ÷ 2 = 50,005,000", "window: ≤ 2n = 2 × 10,000 = 20,000 moves", "50,005,000 ÷ 20,000 ≈ 2,500 × fewer"] }
     },

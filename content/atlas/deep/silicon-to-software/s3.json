@@ -3,6 +3,7 @@
   "lesson": "s3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1", "silicon-to-software/s2", "silicon-to-software/c2"],
+  "names": [["the two-button door","a NAND gate"],["the whispering loop","a flip-flop"],["the finger on the cards","the program counter"],["read, work out, do","fetch, decode, execute"],["the drum beat","the clock"]],
   "steps": [
     {
       "title": "One kind of brick",
@@ -22,6 +23,7 @@
         "Tie both buttons together so one press presses both. Now the door does the opposite of your press: that is NOT.",
         "Put a flipping door after the first door, and it opens only when both buttons are pressed: that is AND. With flips on both buttons first, you get OR."
       ],
+      "ask": {"q":"Tie both buttons of the door together. What does the door do now?","choices":["The same as your press","The opposite of your press"],"answer":1,"why":"Both inputs get the same press, and NAND of a value with itself is its opposite: that is NOT."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "button 1", "col": 0, "row": 0 }, { "id": "b", "label": "button 2", "col": 0, "row": 2 }, { "id": "d1", "label": "the brick", "col": 2, "row": 1 }, { "id": "d2", "label": "brick as a flip", "col": 3, "row": 1 }, { "id": "out", "label": "both pressed?", "col": 4, "row": 1 }], "edges": [["a", "d1"], ["b", "d1"], ["d1", "d2"], ["d2", "out"]], "lit": ["d1", "d2"], "kicker": "Two bricks make AND" } }
     },
     {
@@ -52,6 +54,7 @@
         "Signals take a moment to pass through each door. A long chain of doors is slower than a short one.",
         "So a drum beats, and everything changes only on the beat. The beat must wait for the slowest chain, or someone stores a half-finished answer."
       ],
+      "ask": {"q":"Why does everything change only on the drum beat?","choices":["So the slowest chain finishes before anything changes","To save electricity"],"answer":0,"why":"Signals take time through each door; changing only on the beat lets the slowest chain settle first."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "short chain", "value": 3 }, { "label": "long chain", "value": 9 }, { "label": "drum beat", "value": 10 }], "lit": ["drum beat"], "kicker": "The beat waits for the slowest" } }
     },
     {
@@ -106,6 +109,7 @@
         "To pick one of N registers you need n address bits with 2ⁿ = N. RAM8 needs 3 bits, so address 101 means 4 + 1 = 5.",
         "Hack's main RAM, RAM16K, holds 16,384 words, so it needs 14 address bits. At 16 bits a word, that is 262,144 flip-flops."
       ],
+      "live": {"vars":[{"name":"n","label":"Address bits","min":1,"max":24,"value":3,"int":true}],"lines":["address bits n → 2ⁿ registers","n = {n}: 2^{n} = {2^n} registers"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "RAM8", "value": 3 }, { "label": "RAM64", "value": 6 }, { "label": "RAM512", "value": 9 }, { "label": "RAM4K", "value": 12 }, { "label": "RAM16K", "value": 14 }], "lit": ["RAM16K"], "kicker": "Address bits for each RAM" } },
       "math": { "lines": ["address bits n: 2ⁿ = registers", "RAM8: 2³ = 8 → 3 bits; 101 = 4 + 0 + 1 = 5", "RAM64: 2⁶ = 64 → 6 bits", "RAM16K: 2¹⁴ = 16,384 → 14 bits", "bits stored = 16,384 × 16 = 262,144 flip-flops"] }
     },
@@ -117,6 +121,7 @@
         "D=A assembles to 1110110000010000. The first three 1s mark a compute instruction; then a = 0, the comp bits 110000 mean take A, the dest bits 010 mean write D, and jump bits 000 mean no jump.",
         "The clock must wait for the slowest path. If the ALU path takes 9 ns, the clock can tick at most about 111 million times a second; a 10 ns tick gives 100 MHz."
       ],
+      "live": {"vars":[{"name":"p","label":"Slowest path (ns)","min":1,"max":100,"value":9,"int":true}],"lines":["max clock = 1 ÷ slowest path","{p} ns: 1 ÷ {p} ns ≈ {1000 / p} MHz"]},
       "scene": { "primitive": "grid", "state": { "rows": [["prefix", "a", "comp", "dest", "jump"], ["111", "0", "110000", "010", "000"], ["C-inst", "use A", "A", "D", "none"]], "lit": [[1, 2], [1, 3]], "kicker": "D=A as 16 bits" } },
       "math": { "lines": ["111 + 0 + 110000 + 010 + 000 = 3 + 1 + 6 + 3 + 3 = 16 bits", "D=A → 1110110000010000", "max clock = 1 ÷ slowest path = 1 ÷ 9 ns ≈ 111 MHz", "a 10 ns period → 1 ÷ 10 ns = 100 MHz", "the 6-line program: 6 instructions → 6 clock ticks"] },
       "callout": { "kicker": "THE CATCH", "text": "Without a clock, feedback loops race and memory becomes unpredictable. Timing is part of correctness." }

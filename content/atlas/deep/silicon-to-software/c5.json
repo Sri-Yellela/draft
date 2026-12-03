@@ -3,6 +3,7 @@
   "lesson": "c5",
   "depth": "layered",
   "builds_on": ["silicon-to-software/c1", "silicon-to-software/c3"],
+  "names": [["the text window","the shell"],["a photo of the build","a commit"],["the label on the photo","the commit message"],["your friend's run of photos","a branch"],["combining the runs","a merge"],["the bucket line","a pipe"]],
   "steps": [
     {
       "title": "Typing instead of pointing",
@@ -22,6 +23,7 @@
         "Building a big Lego castle, you take a photo after each change. You write a label on each photo, like added the tower.",
         "Every photo also says which photo came just before it. If you break the castle, you can look back and rebuild it from any earlier photo."
       ],
+      "ask": {"q":"Every photo says which photo came just before it. What does that let you do?","choices":["Go back to any earlier version","Nothing useful"],"answer":0,"why":"Each commit points at its parent, so you can walk back through every saved version."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "photo 1: walls", "col": 0, "row": 1 }, { "id": "b", "label": "photo 2: gate", "col": 2, "row": 1 }, { "id": "c", "label": "photo 3: tower", "col": 4, "row": 1 }], "edges": [["b", "a", "came after"], ["c", "b", "came after"]], "lit": ["c", "c>b"], "kicker": "Each photo points to the one before" } }
     },
     {
@@ -42,6 +44,7 @@
         "In a bucket line, each person does one job and passes the bucket on. One fills, one sorts, one counts. Small jobs joined make a big one.",
         "When a film confuses you, you press pause and look closely at one frame. You can do that to a running program too, then step ahead one frame at a time."
       ],
+      "ask": {"q":"One fills, one sorts, one counts, and each passes the bucket on. What does the big job?","choices":["One person doing everything","Small jobs joined in a line"],"answer":1,"why":"A pipe joins small programs: each does one job and passes its output to the next."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f", "label": "big pile", "col": 0, "row": 1 }, { "id": "pick", "label": "pick the bad ones", "col": 1, "row": 1 }, { "id": "sort", "label": "put alike together", "col": 2, "row": 1 }, { "id": "cnt", "label": "count each kind", "col": 3, "row": 1 }, { "id": "out", "label": "answer", "col": 4, "row": 1 }], "edges": [["f", "pick"], ["pick", "sort", "pass"], ["sort", "cnt", "pass"], ["cnt", "out"]], "lit": ["pick>sort", "sort>cnt"], "kicker": "Each person does one job" } }
     },
     {
@@ -97,6 +100,7 @@
         "Git names each commit by a SHA-1 hash: 40 hexadecimal digits, each worth 4 bits, so 160 bits. People usually type just the first 7 digits, which already give over 268 million names.",
         "When a bug appeared somewhere in 1,000 commits, git bisect tests the middle one and throws away the half without the change. Ten tests find it, because 2¹⁰ = 1,024."
       ],
+      "live": {"vars":[{"name":"d","label":"Hex digits in the short name","min":1,"max":40,"value":7,"int":true}],"lines":["one hex digit = 4 bits","{d} hex digits = {d} × 4 = {4 * d} bits","2^{4 * d} = {2^(4 * d)} different names"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 1000 }, { "label": "test 1", "value": 500 }, { "label": "test 2", "value": 250 }, { "label": "test 3", "value": 125 }, { "label": "test 10", "value": 1 }], "lit": ["test 10"], "kicker": "Each test halves the suspects" } },
       "math": { "lines": ["one hex digit = 4 bits", "full hash: 40 × 4 = 160 bits", "short hash: 7 × 4 = 28 bits → 2²⁸ = 268,435,456 names", "bisect: 1,000 → 500 → 250 → 125 → … → 1", "tests needed = smallest n with 2ⁿ ≥ 1,000 → 2¹⁰ = 1,024 → 10 tests"] }
     },

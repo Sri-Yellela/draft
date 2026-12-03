@@ -3,6 +3,7 @@
   "lesson": "o4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/lx1", "silicon-to-software/o1"],
+  "names": [["the building","one big server"],["the building manager","a hypervisor"],["a flat with its own kitchen","a virtual machine"],["a room sharing the kitchen","a container"],["keep five stalls open","Kubernetes (desired state)"],["just take a taxi","serverless"]],
   "steps": [
     {
       "title": "One big building, many families",
@@ -22,6 +23,7 @@
         "One way is to build complete flats. Each flat has its own front door, its own kitchen, its own pipes and its own fuse box.",
         "A family inside cannot tell it is in a shared building. A building manager sits underneath, handing each flat its share of water and power."
       ],
+      "ask": {"q":"A family lives in a complete flat. Can it tell it is in a shared building?","choices":["Yes","No"],"answer":1,"why":"A VM has its own kernel and virtual hardware, so it behaves like a machine of its own."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "f1", "label": "flat A + kitchen", "col": 0, "row": 1 }, { "id": "f2", "label": "flat B + kitchen", "col": 4, "row": 1 }, { "id": "mgr", "label": "building manager", "col": 2, "row": 2 }, { "id": "b", "label": "the building", "col": 2, "row": 3 }], "edges": [["f1", "mgr"], ["f2", "mgr"], ["mgr", "b"]], "lit": ["f1", "f2", "mgr"], "kicker": "Each flat is a whole home" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now imagine you run lemonade stalls in a park. You tell a manager one wish: always keep five stalls open.",
         "The manager picks the spots. If a stall blows over, the manager sets up a new one somewhere else, without asking you."
       ],
+      "ask": {"q":"One stall closes. What does the manager do?","choices":["Nothing","Opens another to get back to five"],"answer":1,"why":"Kubernetes keeps the desired state: it replaces what failed until the count matches."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "want", "label": "wish: 5 stalls", "col": 0, "row": 0 }, { "id": "m", "label": "manager", "col": 2, "row": 0 }, { "id": "p1", "label": "spot 1: 3 stalls", "col": 0, "row": 2 }, { "id": "p2", "label": "spot 2: 2 stalls", "col": 2, "row": 2 }, { "id": "p3", "label": "spot 3: blown over", "col": 4, "row": 2 }], "edges": [["want", "m"], ["m", "p1"], ["m", "p2"], ["m", "p3", "moved away"]], "lit": ["m", "m>p1", "m>p2"], "kicker": "Say what you want, not how" } }
     },
     {
@@ -96,6 +99,7 @@
         "Take a server with 512 GB of memory and an app that needs 2 GB. Suppose, for the example, each VM's own operating system costs another 2 GB, while a container costs only the app.",
         "Sharing the kernel doubles how many copies fit. Start-up time differs even more: roughly 30 seconds against roughly 1."
       ],
+      "live": {"vars":[{"name":"a","label":"App memory (GB)","min":1,"max":64,"value":2,"int":true},{"name":"R","label":"Server memory (GB)","min":64,"max":2048,"value":512,"int":true}],"lines":["VM = {a} + 2 GB guest OS = {a + 2} GB → {R} ÷ {a + 2} = {floor(R / (a + 2))} VMs","container = {a} GB (kernel shared) → {R} ÷ {a} = {floor(R / a)} containers"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "VMs that fit", "value": 128 }, { "label": "containers that fit", "value": 256 }], "lit": ["containers that fit"], "kicker": "Same server, twice the copies" } },
       "math": { "lines": ["VM        = 2 GB app + 2 GB guest OS = 4 GB", "container = 2 GB app (kernel shared)   = 2 GB", "VMs:        512 ÷ 4 = 128", "containers: 512 ÷ 2 = 256   → 2 × as many", "start-up: about 30 s ÷ about 1 s ≈ 30 × faster"] }
     },

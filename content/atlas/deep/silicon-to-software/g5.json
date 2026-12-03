@@ -3,6 +3,7 @@
   "lesson": "g5",
   "depth": "layered",
   "builds_on": ["silicon-to-software/d1", "silicon-to-software/g2", "silicon-to-software/g3"],
+  "names": [["checking is quick","verifying an answer (NP)"],["finding is slow","searching every option"],["the wise robot","a halting decider"],["the sneaky instructions","the diagonal argument"],["the nearest-stop rule","a heuristic"]],
   "steps": [
     {
       "title": "Checking is quick, finding is slow",
@@ -23,6 +24,7 @@
         "You are planning a party and have 20 friends. Each friend is either invited or not, so every friend doubles the number of possible guest lists.",
         "With 20 friends there are about a million guest lists. With 100 friends, even the fastest computer could not look at them all before the Sun burns out."
       ],
+      "ask": {"q":"20 friends, each invited or not. About how many guest lists are there?","choices":["40","400","About a million"],"answer":2,"why":"Each friend doubles the count: 2²⁰ = 1,048,576."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 friend", "value": 2 }, { "label": "2 friends", "value": 4 }, { "label": "3 friends", "value": 8 }, { "label": "10 friends", "value": 1024 }], "lit": ["10 friends"], "kicker": "Each friend doubles the guest lists" } }
     },
     {
@@ -34,6 +36,7 @@
         "Now a sneaky set of instructions says: ask the robot about me, then do the opposite. If the robot says finish, it loops; if it says loop, it finishes.",
         "Whatever the robot answers is wrong. So a robot that always gets this right cannot exist, however clever we make it."
       ],
+      "ask": {"q":"The sneaky instructions do the opposite of whatever the robot says. Can the robot be right?","choices":["Yes","No"],"answer":1,"why":"Whatever it answers, the program does the other, so no program can decide halting for every program."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "sneaky instructions", "col": 0, "row": 1 }, { "id": "r", "label": "robot: finishes?", "col": 2, "row": 1 }, { "id": "loop", "label": "then go round forever", "col": 4, "row": 0 }, { "id": "stop", "label": "then stop at once", "col": 4, "row": 2 }], "edges": [["s", "r", "asks about itself"], ["r", "loop", "yes"], ["r", "stop", "no"]], "lit": ["r", "loop", "stop"], "kicker": "Do the opposite of the answer" } }
     },
     {
@@ -99,6 +102,7 @@
         "Compare n² steps with 2ⁿ steps. For small n they look alike; then 2ⁿ runs away.",
         "At 20 items, n² is 400 while 2ⁿ is about a million. At 100 items, n² is only 10,000, but 2ⁿ is about 10³⁰."
       ],
+      "live": {"vars":[{"name":"n","label":"Size n","min":1,"max":200,"value":20,"int":true}],"lines":["n² = {n^2}","2ⁿ = {2^n}","2ⁿ ÷ n² = {2^n / n^2}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n² (n = 10)", "value": 100 }, { "label": "2ⁿ (n = 10)", "value": 1024 }, { "label": "n² (n = 20)", "value": 400 }, { "label": "2ⁿ (n = 20)", "value": 1048576 }], "lit": ["2ⁿ (n = 20)"], "kicker": "Polynomial vs exponential" } },
       "math": { "lines": ["n = 10:  n² = 100        2ⁿ = 1,024", "n = 20:  n² = 400        2ⁿ = 1,048,576", "n = 100: n² = 10,000     2ⁿ ≈ 1.27 × 10³⁰", "adding 1 to n: n² grows a little, 2ⁿ doubles"] }
     },

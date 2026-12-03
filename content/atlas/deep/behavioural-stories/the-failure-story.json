@@ -3,6 +3,7 @@
   "lesson": "the-failure-story",
   "depth": "layered",
   "builds_on": ["behavioural-stories/building-the-bank", "operational-excellence/running-an-incident", "operational-excellence/canaries-and-rollbacks"],
+  "names": [["the fake failure","a disguised strength"],["blaming someone else","deflection"],["saying your part plainly","ownership"],["the fix, then the change","recovery, then prevention"],["the review without blame","a blameless postmortem"]],
   "steps": [
     {
       "title": "The question everyone dreads",
@@ -22,6 +23,7 @@
         "The first bad answer is a fake failure, like saying I work too hard. It is really a boast wearing a costume.",
         "The second bad answer blames someone else. Both tell the listener the same thing: this person does not learn from mistakes."
       ],
+      "ask": {"q":"'I work too hard' as a failure. What is wrong with it?","choices":["Nothing","It is a boast dressed up as a failure"],"answer":1,"why":"Interviewers want a real mistake and what you learned from it."},
       "scene": { "primitive": "array", "state": { "items": ["fake", "blame", "real + learned"], "lit": [2], "kicker": "Pick a real one" } },
       "code": { "lines": ["what went wrong — plainly, your part in it", "what you did when you noticed", "what changed after (a process, a habit)", "evidence it worked"], "lit": [1] }
     },
@@ -45,6 +47,7 @@
         "Then say what you changed so it would not happen again. A new habit is the real point of the story.",
         "Finish with proof the habit works: since then, every change of that kind has had a tested undo, and the last 30 ran clean."
       ],
+      "ask": {"q":"After the fix, what comes next?","choices":["Move on","Say what you changed so it would not happen again"],"answer":1,"why":"Prevention shows learning, the main thing a failure question looks for."},
       "scene": { "primitive": "array", "state": { "items": ["what happened", "my part", "what I did", "what changed", "evidence"], "lit": [3, 4], "kicker": "The change is the point" } },
       "code": { "lines": ["what went wrong — plainly, your part in it", "what you did when you noticed", "what changed after (a process, a habit)", "evidence it worked"], "lit": [2, 3, 4] }
     },
@@ -88,6 +91,7 @@
         "Evidence should be honest about what it proves. Suppose (example) migrations used to fail 1 time in 20, which is 5 %.",
         "If nothing had changed, 30 clean runs in a row would still happen about 21 % of the time. So 30 clean runs is good evidence, not proof, and you can say so."
       ],
+      "live": {"vars":[{"name":"f","label":"Old failure rate (1 in…)","min":2,"max":1000,"value":20,"log":true},{"name":"n","label":"Clean runs since","min":1,"max":1000,"value":30,"log":true}],"lines":["chance of {n} clean runs if nothing changed = (1 − 1 ÷ {f})^{n} = {100 * (1 - 1 / f)^n} %","so {n} clean runs is {100 - 100 * (1 - 1 / f)^n} % convincing"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "30 clean by luck %", "value": 21 }, { "label": "≥1 failure %", "value": 79 }], "lit": ["≥1 failure %"], "kicker": "Old habit: 79 % chance of a failure in 30" } },
       "math": { "lines": ["old failure rate (example) = 1 ÷ 20 = 0.05", "chance one run is clean = 1 − 0.05 = 0.95", "chance 30 in a row are clean = 0.95³⁰", "ln 0.95 ≈ −0.0513 · × 30 ≈ −1.539 · e^−1.539 ≈ 0.215", "≈ 21 % by luck alone · so ≈ 79 % the old way would have failed at least once"] },
       "callout": { "kicker": "THE CATCH", "text": "Don't oversell the evidence. 'The last 30 ran clean' is strong; 'it can never happen again' is a claim a follow-up will break." }

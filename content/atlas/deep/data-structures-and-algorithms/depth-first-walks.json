@@ -3,6 +3,7 @@
   "lesson": "depth-first-walks",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/roots-children-and-leaves", "data-structures-and-algorithms/last-in-first-out"],
+  "names": [["exploring one tunnel at a time","depth-first search"],["the dead end","a leaf"],["the pile of the way back","the call stack"],["write it when you arrive","preorder"],["write it between the branches","inorder"],["write it as you leave","postorder"]],
   "steps": [
     {
       "title": "Exploring a cave, one tunnel at a time",
@@ -22,6 +23,7 @@
         "Start at 1. Take the left tunnel to 2, then its left tunnel to 4.",
         "4 is a dead end, a leaf. Nothing is below it, so you cannot go any deeper."
       ],
+      "ask": {"q":"From 1 you go left to 2, then left to 4, a dead end. What is that walk?","choices":["Down as far as you can","One level at a time"],"answer":0,"why":"Depth-first goes all the way down one branch before trying the next."},
       "scene": { "primitive": "tree", "state": { "nodes": [1, 2, 3, 4, 5], "lit": [0, 1, 3], "kicker": "1 → 2 → 4, all the way down" } }
     },
     {
@@ -42,6 +44,7 @@
         "To walk back, you must remember where you came from. Keep a pile: put a place on top as you go in.",
         "Take it off the top as you come back out. The last place you entered is the first one you leave."
       ],
+      "ask": {"q":"How do you remember the way back out of the cave?","choices":["A pile: add places going in, take the top coming out","You do not need to"],"answer":0,"why":"DFS uses a stack, the call stack when written recursively."},
       "scene": { "primitive": "stack", "state": { "items": ["1", "2", "4"], "lit": [2], "kicker": "At 4: the pile is 1, 2, 4" } }
     },
     {
@@ -85,6 +88,7 @@
         "Each of the n nodes is visited once, so the walk is O(n). The code also calls itself on every empty child pointer, and a binary tree with n nodes has n + 1 of those.",
         "The stack never holds more nodes at once than the height of the tree plus one (an empty-pointer call adds one short-lived frame on top)."
       ],
+      "live": {"vars":[{"name":"n","label":"Nodes (n)","min":1,"max":1000000,"value":5,"log":true}],"lines":["child pointers = 2 × {n} = {2 * n}, edges = {n - 1}","empty pointers = {2 * n} − {n - 1} = {n + 1}","recursive calls = {n} + {n + 1} = {2 * n + 1}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "node calls", "value": 5 }, { "label": "empty calls", "value": 6 }, { "label": "max stack", "value": 3 }], "lit": ["max stack"], "kicker": "Our 5-node tree" } },
       "math": { "lines": ["pointers: 5 nodes × 2 = 10", "used by edges: 5 − 1 = 4, so empty = 10 − 4 = 6 = n + 1", "total calls: 5 + 6 = 11 = 2n + 1", "deepest path 1 → 2 → 4: 3 nodes on the stack at once (height 2, plus 1)"] }
     },

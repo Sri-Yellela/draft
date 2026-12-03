@@ -6,6 +6,7 @@
     "silicon-to-software/n1",
     "silicon-to-software/c1"
   ],
+  "names": [["the street of houses","memory"],["a house number","an address"],["the slip in your pocket","a pointer"],["the pile of plates","the stack"],["the rented locker","the heap"],["the treasure hunt","a linked list"]],
   "steps": [
     {
       "title": "A street of numbered houses",
@@ -39,6 +40,7 @@
         "Your friend lives at house 1000. You write 1000 on a slip of paper and keep the slip in your pocket.",
         "The slip is not your friend. It only tells you where to go. Walk to house 1000 and knock, and you find what is really there: 42."
       ],
+      "ask": {"q":"The slip in your pocket says 1000. Is the slip your friend?","choices":["Yes","No, it only says where your friend lives"],"answer":1,"why":"A pointer holds an address, not the thing at it; you follow it to reach the value."},
       "scene": {
         "primitive": "graph",
         "state": {
@@ -103,6 +105,7 @@
         "A treasure hunt is different. Each clue says where the next clue is hidden. To reach the fifth clue you must visit the first four.",
         "The good part: adding a new clue in the middle only means rewriting two notes. Nothing else has to move."
       ],
+      "ask": {"q":"Books sit side by side; a treasure hunt hides each clue at the last one. Which reaches the fifth item in one go?","choices":["The shelf","The treasure hunt"],"answer":0,"why":"Side by side, the fifth is five spots along: one sum. The hunt must follow four clues first."},
       "scene": {
         "primitive": "graph",
         "state": {
@@ -485,6 +488,7 @@
         "A leak is small each time and huge in total. Forget to free one 16-byte node per request, and a server handling a million requests a day loses 16 MB a day.",
         "Nothing breaks at once. After a few weeks the memory is gone and the program is killed, which is why leaks are hard to spot."
       ],
+      "live": {"vars":[{"name":"n","label":"Leaks a day (16 bytes each)","min":1000,"max":100000000,"value":1000000,"log":true},{"name":"d","label":"Days running","min":1,"max":365,"value":30,"int":true}],"lines":["lost per day = 16 bytes × {n} = {16 * n} bytes = {16 * n / 1000000} MB","after {d} days = {d} × {16 * n / 1000000} = {d * 16 * n / 1000000} MB"]},
       "scene": {
         "primitive": "bars",
         "state": {

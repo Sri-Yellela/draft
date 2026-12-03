@@ -3,6 +3,7 @@
   "lesson": "the-outbox",
   "depth": "layered",
   "builds_on": ["distributed-systems-basics/idempotent-operations", "system-design/queues-and-async-work", "system-design/databases-and-indexes"],
+  "names": [["two jobs after every sale","the dual-write problem"],["the outgoing calls column","an outbox table"],["one page, one stroke","one transaction"],["the helper making calls","the relay"],["phoning again after an interruption","at-least-once publishing"]],
   "steps": [
     {
       "title": "Two jobs after every sale",
@@ -22,6 +23,7 @@
         "She writes 'paid' in the book. Then the shop's power cuts out before she can phone.",
         "The book says the cake is paid for, but the van never hears about it. The customer waits for a cake that nobody is coming to fetch."
       ],
+      "ask": {"q":"She writes 'paid', then the power cuts before the phone call. What goes wrong?","choices":["Nothing","The van never hears about the cake"],"answer":1,"why":"Updating a database and publishing an event are two commits; a crash between them loses one."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b", "label": "baker", "col": 0, "row": 1 }, { "id": "book", "label": "order book: paid", "col": 2, "row": 0, "kind": "store" }, { "id": "van", "label": "delivery van", "col": 4, "row": 1 }], "edges": [["b", "book", "saved"], ["b", "van", "power cut first"]], "lit": ["b>van"], "kicker": "Saved, but never announced" } }
     },
     {
@@ -52,6 +54,7 @@
         "A helper checks the 'outgoing calls' column every few minutes. For each line not yet ticked, he phones the van and then ticks it.",
         "If he is interrupted after phoning but before ticking, he phones again later. The van sees cake 7 twice and, using the number, ignores the repeat."
       ],
+      "ask": {"q":"The helper phones, then is interrupted before ticking. What happens?","choices":["The call is lost","He phones again later"],"answer":1,"why":"The relay is at-least-once, so consumers must be idempotent."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "book", "label": "order book", "col": 2, "row": 0, "kind": "store" }, { "id": "h", "label": "helper", "col": 2, "row": 2 }, { "id": "van", "label": "van: skips repeats", "col": 4, "row": 2 }], "edges": [["h", "book", "read unticked"], ["h", "van", "phone"]], "lit": ["h", "h>van"], "kicker": "Phoned at least once, acted on once" } }
     },
     {
@@ -105,6 +108,7 @@
         "A polling relay adds a delay and has a ceiling. Take, as an example, a poll every 500 ms that reads at most 100 rows each time.",
         "An event lands at a random moment between polls, so on average it waits half the gap."
       ],
+      "live": {"vars":[{"name":"p","label":"Poll every (ms)","min":10,"max":10000,"value":500,"log":true},{"name":"b","label":"Rows per poll","min":1,"max":10000,"value":100,"log":true}],"lines":["average wait = {p} ÷ 2 = {p / 2} ms, worst {p} ms","ceiling = {1000 / p} polls a second × {b} = {1000 / p * b} events a second"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "average need /s", "value": 23 }, { "label": "relay ceiling /s", "value": 200 }], "lit": ["relay ceiling /s"], "kicker": "Plenty of headroom in this example" } },
       "math": { "lines": ["average wait = 500 ms ÷ 2 = 250 ms; worst case = 500 ms", "polls per second = 1,000 ms ÷ 500 ms = 2", "ceiling = 2 × 100 rows = 200 events per second", "need = 2,000,000 ÷ 86,400 s ≈ 23.1 events per second", "headroom = 200 ÷ 23.1 ≈ 8.7 ×"] }
     },

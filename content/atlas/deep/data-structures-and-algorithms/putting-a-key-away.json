@@ -3,6 +3,7 @@
   "lesson": "putting-a-key-away",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/how-a-table-finds-anything", "data-structures-and-algorithms/nodes-and-next-pointers"],
+  "names": [["adding up the letters","a hash function"],["the total","the hash code"],["taking away eights","mod the table size"],["two words, one locker","a collision"],["sharing the locker in a line","chaining"],["how full the table is","the load factor"]],
   "steps": [
     {
       "title": "Three words to put away",
@@ -32,6 +33,7 @@
         "But 24 is bigger than our row of 8 lockers. So we take away eights until less than 8 is left.",
         "24 is exactly three eights, with 0 left over, so cat goes in locker 0. Dog is 4 + 15 + 7 = 26: three eights and 2 left, so locker 2."
       ],
+      "ask": {"q":"cat adds up to 24 and there are 8 lockers. Which locker?","choices":["0","3","24"],"answer":0,"why":"24 is exactly three eights, so 24 mod 8 = 0."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2, "hover": true }], "tag": "dog: 26 → 2 left" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now owl: 15 + 23 + 12 = 50. Six eights make 48, and 2 is left over. So owl wants locker 2, where dog already lives.",
         "Nobody did anything wrong. With more words than lockers, sharing is certain. The table just needs a plan for it."
       ],
+      "ask": {"q":"owl adds to 50, which leaves 2, but dog is already in locker 2. What is that?","choices":["A collision","An error"],"answer":0,"why":"Two keys hashing to one slot is a collision; the table must handle it."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 2, "hover": true }], "tag": "owl: 50 → 2 left" } }
     },
     {
@@ -107,6 +110,7 @@
         "The load factor is keys ÷ slots, and it is the average chain length. Lookups stay fast while it stays small, so tables grow when they fill up.",
         "Java’s HashMap starts with 16 slots and a load factor limit of 0.75, and doubles its slots when it passes 12 keys. Growing changes the mod, so every key is re-hashed into a new slot."
       ],
+      "live": {"vars":[{"name":"k","label":"Keys","min":1,"max":1000000,"value":3,"log":true},{"name":"m","label":"Slots","min":1,"max":1000000,"value":8,"log":true}],"lines":["load factor α = {k} ÷ {m} = {k / m}","grow when α passes 0.75: {m} × 0.75 = {m * 0.75} keys"]},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 2, "chain": 1 }], "tag": "load 3 ÷ 8 = 0.375" } },
       "math": { "lines": ["load factor α = keys ÷ slots", "our table: 3 ÷ 8 = 0.375", "Java limit: 16 × 0.75 = 12 keys, then grow to 32 slots", "after the 13th key: 13 ÷ 32 ≈ 0.41", "re-hash into 16 slots: cat 24 mod 16 = 8, dog 26 mod 16 = 10, owl 50 mod 16 = 2", "dog and owl no longer collide"] }
     },

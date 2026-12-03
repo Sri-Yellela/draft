@@ -3,6 +3,7 @@
   "lesson": "d2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/d1", "silicon-to-software/a3"],
+  "names": [["seats in a row","an array"],["everyone shuffles along","an O(n) insert"],["the treasure hunt of notes","a linked list"],["the pile of plates","a stack (last in, first out)"],["the line at the shop","a queue (first in, first out)"]],
   "steps": [
     {
       "title": "Seats in a row",
@@ -22,6 +23,7 @@
         "Now a late friend wants seat 0. Everyone must stand up and shuffle one seat along, starting from the far end.",
         "Six people means six moves. A thousand people means a thousand moves. The longer the row, the longer the shuffle."
       ],
+      "ask": {"q":"Six people sit in seats 0 to 5. A friend wants seat 0. How many people move?","choices":["1","6"],"answer":1,"why":"Everyone shuffles one seat along to free seat 0: six moves."},
       "scene": { "primitive": "array", "state": { "items": ["New", "Hey", "Yes", "Run", "Go", "Up", "Oh"], "lit": [1, 2, 3, 4, 5, 6], "kicker": "Every song shifts one seat right" } }
     },
     {
@@ -33,6 +35,7 @@
         "To add a new thing at the start, write one note pointing at the old first thing. Nobody else moves, so it is one step.",
         "The price: to find the fifth thing, you must follow four notes first. You cannot jump straight there."
       ],
+      "ask": {"q":"Each thing has a note saying where the next one is. How do you add a new thing at the start?","choices":["Move everything along","Write one note pointing at the old first thing"],"answer":1,"why":"A linked list adds at the front by changing one pointer: O(1)."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "New", "col": 0, "row": 0 }, { "id": "a", "label": "Hey", "col": 1, "row": 1 }, { "id": "b", "label": "Yes", "col": 2, "row": 1 }, { "id": "c", "label": "Run", "col": 3, "row": 1 }, { "id": "z", "label": "end", "col": 4, "row": 1 }], "edges": [["new", "a", "note"], ["a", "b", "note"], ["b", "c", "note"], ["c", "z"]], "lit": ["new", "new>a"], "kicker": "Each thing holds a note to the next" } }
     },
     {
@@ -110,6 +113,7 @@
         "A ring-buffer queue keeps a front index and a count. The back slot is (front + count) mod capacity, so the array is reused in a circle.",
         "With capacity 8, front at 6 and 3 jobs waiting, the next job goes into slot (6 + 3) mod 8 = 1."
       ],
+      "live": {"vars":[{"name":"f","label":"front","min":0,"max":7,"value":6,"int":true},{"name":"c","label":"count","min":0,"max":8,"value":3,"int":true}],"lines":["back = (front + count) mod 8","back = ({f} + {c}) mod 8 = {f + c} mod 8 = {f + c - 8 * floor((f + c) / 8)}"]},
       "scene": { "primitive": "array", "state": { "items": ["job C", "new", "·", "·", "·", "·", "job A", "job B"], "lit": [1, 6], "kicker": "front = 6 · back wraps to slot 1" } },
       "math": { "lines": ["back = (front + count) mod capacity", "front = 6, count = 3, capacity = 8", "back = (6 + 3) mod 8 = 9 mod 8 = 1", "dequeue: front = (6 + 1) mod 8 = 7, count = 3 − 1 = 2", "both ends: one add and one mod → O(1)"] }
     },

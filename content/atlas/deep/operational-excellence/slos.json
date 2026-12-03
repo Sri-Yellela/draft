@@ -3,6 +3,7 @@
   "lesson": "slos",
   "depth": "layered",
   "builds_on": ["distributed-systems-basics/detecting-failure", "distributed-systems-basics/timeouts-and-retries", "system-design/numbers-worth-knowing"],
+  "names": [["the trips the children feel","an SLI"],["at least 95 of every 100","an SLO"],["the pocket money for mistakes","the error budget"],["a promise with a penalty","an SLA"],["the child left waiting","the tail (p99)"]],
   "steps": [
     {
       "title": "Is the school bus good?",
@@ -32,6 +33,7 @@
         "Now promise a target: at least 95 of every 100 trips on time. That promise leaves 5 late trips that are allowed.",
         "Those 5 are like pocket money for mistakes. Being late is never wanted, but a few late trips do not break the promise."
       ],
+      "ask": {"q":"The target is 95 of 100 trips on time. How many late trips are allowed?","choices":["0","5"],"answer":1,"why":"The error budget is 1 − SLO: 5 % of trips may miss."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "must be on time", "value": 95 }, { "label": "allowed late", "value": 5 }], "lit": ["allowed late"], "kicker": "The gap below 100 is the allowance" } }
     },
     {
@@ -52,6 +54,7 @@
         "Nine children wait 1 minute for the bus. One child waits 30 minutes and misses the start of school.",
         "Add the waits and share them out: 39 minutes ÷ 10 children is 3.9 minutes each. That sounds fine, but nobody waited 3.9 minutes."
       ],
+      "ask": {"q":"Nine wait 1 minute and one waits 30. Does the 3.9-minute average describe anyone?","choices":["Yes","No"],"answer":1,"why":"Averages hide the tail; percentiles show the child who waited."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "most children", "value": 1 }, { "label": "average", "value": 3.9 }, { "label": "unlucky child", "value": 30 }], "lit": ["unlucky child"], "kicker": "No one experiences the average" } }
     },
     {
@@ -96,6 +99,7 @@
         "Turn the SLO into minutes of allowed failure. A 30-day month has 30 × 24 × 60 minutes; a 28-day window has 28 × 24 × 60.",
         "Then spend some. Take, as an example, a 32-minute outage inside the 28-day window, under the 25 % freeze policy."
       ],
+      "live": {"vars":[{"name":"s","label":"SLO (%)","min":90,"max":99.999,"value":99.9}],"lines":["30 days = 43,200 minutes","budget = 43,200 × (1 − {s / 100}) = {43200 * (1 - s / 100)} minutes"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "99 %", "value": 432 }, { "label": "99.9 %", "value": 43.2 }, { "label": "99.99 %", "value": 4.32 }], "lit": ["99.9 %"], "kicker": "Allowed minutes in a 30-day month" } },
       "math": { "lines": ["30 days = 30 × 24 × 60 = 43,200 minutes", "99 %: 43,200 × 0.01 = 432 min = 7.2 h", "99.9 %: 43,200 × 0.001 = 43.2 min", "99.99 %: 43,200 × 0.0001 = 4.32 min", "28 days = 40,320 min; budget = 40,320 × 0.001 = 40.32 min", "after a 32-min outage: 40.32 − 32 = 8.32 min left", "8.32 ÷ 40.32 ≈ 20.6 % left, below 25 %, so freeze risky changes"] }
     },
@@ -107,6 +111,7 @@
         "Burn rate compares today's error rate with the rate the budget allows. A burn rate of 1 spends exactly the whole budget by the end of the window.",
         "Take, as an example, a 99.9 % SLO over 30 days and a bad hour where 1.44 % of requests fail."
       ],
+      "live": {"vars":[{"name":"e","label":"Error rate now (%)","min":0,"max":20,"value":1.44},{"name":"s","label":"SLO (%)","min":90,"max":99.99,"value":99.9}],"lines":["burn rate = {e / 100} ÷ {1 - s / 100} = {(e / 100) / (1 - s / 100)}","a 30-day budget lasts 720 ÷ {(e / 100) / (1 - s / 100)} = {720 / max(0.000001, (e / 100) / (1 - s / 100))} hours"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "allowed error %", "value": 0.1 }, { "label": "observed error %", "value": 1.44 }], "lit": ["observed error %"], "kicker": "Burn rate 14.4: about 2 % of the budget per hour" } },
       "math": { "lines": ["burn rate = error rate ÷ (1 − SLO)", "1.44 % ÷ 0.1 % = 14.4", "30 days = 30 × 24 = 720 hours", "budget spent in one hour = 14.4 × (1 ÷ 720) = 0.02 = 2 %", "whole budget gone in 720 ÷ 14.4 = 50 hours"] }
     },

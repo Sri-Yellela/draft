@@ -3,6 +3,7 @@
   "lesson": "growing-a-subsequence",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/remember-smaller-answers", "data-structures-and-algorithms/binary-search"],
+  "names": [["cards that climb like stairs","an increasing subsequence"],["picked in order, skips allowed","a subsequence"],["the piles' top cards","the tails list"],["finding a pile by halving","binary search"],["low tops leave room","keeping each tail minimal"]],
   "steps": [
     {
       "title": "Cards that climb like stairs",
@@ -23,6 +24,7 @@
         "Each card is either picked or skipped. With eight cards that is already hundreds of different picks to test.",
         "Add a few more cards and the number of picks doubles with every card. We need a smarter way to keep score as we walk along the row."
       ],
+      "ask": {"q":"Each of eight cards is picked or skipped. About how many picks?","choices":["16","256"],"answer":1,"why":"2⁸ = 256, doubling with every card."},
       "scene": { "primitive": "grid", "state": { "rows": [["cards", "picks"], ["1", "2"], ["2", "4"], ["3", "8"], ["8", "256"]], "lit": [[4, 1]], "kicker": "Every card doubles the picks" } }
     },
     {
@@ -45,6 +47,7 @@
         "Next comes 101. It beats every top, so it starts pile 4. Last comes 18. It is too small for a new pile, but lower than 101, so it replaces 101.",
         "We end with four piles, so the longest staircase has four cards. One such staircase is 2, 3, 7, 18."
       ],
+      "ask": {"q":"Two staircases of the same height end at 3 and at 5. Which is better to keep?","choices":["The one ending at 3","The one ending at 5"],"answer":0,"why":"A lower last card leaves more room for later cards to climb."},
       "scene": { "primitive": "array", "state": { "items": [2, 3, 7, 18], "lit": [3], "kicker": "18 replaces 101: four piles" } }
     },
     {
@@ -109,6 +112,7 @@
       "say": [
         "Trying every pick costs 2ⁿ, the table costs about n² ÷ 2 comparisons, and the tails list costs about n × log₂ n."
       ],
+      "live": {"vars":[{"name":"n","label":"Cards (n)","min":2,"max":100000000,"value":1000000,"log":true}],"lines":["slow table: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} pairs","tails with halving: {n} × log₂ {n} = {n * log2(n)} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "2ⁿ (n = 20)", "value": 1048576 }, { "label": "n²÷2 (n = 20)", "value": 200 }, { "label": "n log₂ n (n = 20)", "value": 86 }], "lit": ["n log₂ n (n = 20)"], "kicker": "Steps for 20 cards" } },
       "math": { "lines": ["n = 8:  2⁸ = 256 picks;  8 × 7 ÷ 2 = 28 pairs;  8 × log₂ 8 = 8 × 3 = 24", "n = 20: 2²⁰ = 1,048,576;  20 × 19 ÷ 2 = 190 pairs;  20 × log₂ 20 ≈ 20 × 4.32 ≈ 86", "n = 1,000,000: n² ÷ 2 = 5 × 10¹¹ pairs", "n = 1,000,000: n × log₂ n ≈ 10⁶ × 20 = 2 × 10⁷ steps", "(5 × 10¹¹) ÷ (2 × 10⁷) = 25,000 times fewer steps"] }
     },

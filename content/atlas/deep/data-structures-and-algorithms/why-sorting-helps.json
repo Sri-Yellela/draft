@@ -3,6 +3,7 @@
   "lesson": "why-sorting-helps",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/big-o-acted-out", "data-structures-and-algorithms/counting-with-a-table"],
+  "names": [["the messy pile","unsorted data"],["lining them up","sorting"],["twins standing together","duplicates adjacent"],["a finger at each end","two pointers"],["tidy once, ask many times","paying the sort back"]],
   "steps": [
     {
       "title": "A messy pile of cards",
@@ -32,6 +33,7 @@
         "Now tidy the pile into a row from smallest to biggest: 1, 3, 3, 7, 7, 9.",
         "Look what happened. The twins are standing next to each other. One walk along the row, peeking at each next-door pair, finds them all."
       ],
+      "ask": {"q":"After tidying 7, 3, 9, 3, 1, 7 into order, where are the twins?","choices":["Anywhere","Side by side"],"answer":1,"why":"Sorted order puts equal values next to each other, so one pass finds them."},
       "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [1, 2, 3, 4], "pointers": {}, "kicker": "Twins sit side by side" } }
     },
     {
@@ -52,6 +54,7 @@
         "Tidying is not free. It takes some work to put the cards in order.",
         "But you tidy once, and then every question after that is quick. That is why tidying first is often the smartest opening move."
       ],
+      "ask": {"q":"Tidying takes work. When is it worth it?","choices":["Never","When you will ask many questions afterwards"],"answer":1,"why":"Sort once in O(n log n); every later search is O(log n) instead of O(n)."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mess", "label": "messy pile", "col": 0, "row": 1 }, { "id": "tidy", "label": "tidy once", "col": 2, "row": 1 }, { "id": "q1", "label": "twins? one walk", "col": 4, "row": 0 }, { "id": "q2", "label": "pair to 12? fingers", "col": 4, "row": 1 }, { "id": "q3", "label": "is 7 there? halve", "col": 4, "row": 2 }], "edges": [["mess", "tidy", "some work"], ["tidy", "q1"], ["tidy", "q2"], ["tidy", "q3"]], "lit": ["tidy"], "kicker": "Pay once, answer many questions cheaply" } }
     },
     {
@@ -107,6 +110,7 @@
         "Once a million items are sorted, binary search halves the range on every look. Twenty looks are enough, because 2²⁰ is just over a million.",
         "Searching a messy million could take a million looks each time. After about 20 searches, the one-time sort has already paid for itself."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":100,"max":1000000000,"value":1000000,"log":true},{"name":"q","label":"Searches (q)","min":1,"max":10000000,"value":1000,"log":true}],"lines":["unsorted: {q} × {n} = {q * n} looks","sort once + binary search: {n} × {ceil(log2(n))} + {q} × {ceil(log2(n))} = {(n + q) * ceil(log2(n))} steps"]},
       "scene": { "primitive": "array", "state": { "items": [1, 3, 3, 7, 7, 9], "lit": [3], "pointers": { "lo": 0, "mid": 3, "hi": 5 }, "kicker": "Look in the middle, keep one half" } },
       "math": { "lines": ["2²⁰ = 1,048,576 ≥ 1,000,000, so ≤ 20 looks per search", "unsorted search: up to 1,000,000 looks each", "sort once: ≈ 1,000,000 × 20 = 20,000,000 steps", "20 messy searches: 20 × 1,000,000 = 20,000,000 looks, the same cost", "every search after that saves ≈ 999,980 looks"] }
     },

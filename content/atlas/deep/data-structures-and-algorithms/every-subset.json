@@ -3,6 +3,7 @@
   "lesson": "every-subset",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/choose-explore-un-choose", "data-structures-and-algorithms/recursion-one-call-at-a-time", "data-structures-and-algorithms/bits-and-bytes"],
+  "names": [["off or on for each topping","the include / exclude choice"],["the fork in the road","a branch of the recursion"],["a finished pizza","a subset (a leaf)"],["the list of every pizza","the power set"],["1 for on, 0 for off","a bitmask"]],
   "steps": [
     {
       "title": "Every pizza you could make",
@@ -33,6 +34,7 @@
         "On each path, now ask about ham: off or on? Each of the two paths splits again, so you have four paths.",
         "Nobody gets lost, because every path remembers its own answers so far. Only the newest question is being asked."
       ],
+      "ask": {"q":"Cheese then ham, each off or on. How many paths now?","choices":["3","4"],"answer":1,"why":"Each item doubles the paths: 2 × 2 = 4."},
       "scene": { "primitive": "tree", "state": { "nodes": ["{}", "{}", "c", "{}", "h", "c", "ch"], "lit": [3, 4, 5, 6], "kicker": "After cheese and ham: four paths" } }
     },
     {
@@ -53,6 +55,7 @@
         "When you reach the end of a path, you write that pizza on your list. Then you step back to the last fork.",
         "Stepping back means taking the last topping off again. Then you try the other way at that fork, until every way is tried."
       ],
+      "ask": {"q":"At the end of a path you write the pizza down. Then what?","choices":["Stop","Step back and take the last topping off"],"answer":1,"why":"Backtracking undoes the last choice so the other branch can be explored."},
       "scene": { "primitive": "stack", "state": { "items": ["cheese: on", "ham: on", "mushroom: on"], "lit": [2], "kicker": "Written down; now take mushroom off" } }
     },
     {
@@ -96,6 +99,7 @@
         "Every item is a free yes-or-no choice, and the choices multiply. So n items give 2 × 2 × … × 2 = 2ⁿ subsets.",
         "That doubles with every item you add, which is why a full subset search is only practical for small n."
       ],
+      "live": {"vars":[{"name":"n","label":"Toppings (n)","min":1,"max":40,"value":3,"int":true}],"lines":["subsets = 2^{n} = {2^n}","calls = 2^{n + 1} − 1 = {2^(n + 1) - 1}","items written = {n} × 2^{n - 1} = {n * 2^(n - 1)}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 3", "value": 8 }, { "label": "n = 5", "value": 32 }, { "label": "n = 8", "value": 256 }, { "label": "n = 10", "value": 1024 }], "lit": ["n = 10"], "kicker": "2ⁿ subsets" } },
       "math": { "lines": ["subsets = 2ⁿ", "n = 3:  2 × 2 × 2 = 8  (the eight pizzas)", "n = 10: 2¹⁰ = 1,024", "n = 20: 2²⁰ = 1,048,576", "n = 30: 2³⁰ = 1,073,741,824  (over a billion)"] }
     },

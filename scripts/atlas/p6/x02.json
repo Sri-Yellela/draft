@@ -1,0 +1,66 @@
+{
+  "operational-excellence/running-an-incident": {
+    "names": [["the broken bike", "an incident"], ["the one captain", "the incident commander"], ["shutting the tap first", "mitigation"], ["the shared notebook", "the incident timeline"], ["what made the slip easy", "a blameless postmortem"]],
+    "steps": {
+      "2": { "ask": { "q": "A pipe bursts under the sink. What first?", "choices": ["Find why it cracked", "Turn off the tap"], "answer": 1, "why": "Mitigate first (roll back, fail over, flag off); find the root cause later." } },
+      "4": { "ask": { "q": "Afterwards, which question stops it happening again?", "choices": ["Who did it?", "What made the mistake easy and hard to spot?"], "answer": 1, "why": "Blame makes people hide facts; blameless reviews fix the system." } },
+      "9": { "live": { "vars": [{ "name": "r", "label": "Logins a minute", "min": 100, "max": 1000000, "value": 10000, "log": true }, { "name": "f", "label": "Failing (%)", "min": 1, "max": 100, "value": 30, "int": true }, { "name": "m", "label": "Minutes to mitigate", "min": 1, "max": 600, "value": 20, "log": true }], "lines": ["failed a minute = {r} × {f / 100} = {r * f / 100}", "failed in all = {r * f / 100} × {m} = {r * f / 100 * m}"] } }
+    }
+  },
+  "operational-excellence/on-call-that-lasts": {
+    "names": [["the night job", "being on call"], ["the chore wheel", "a rotation"], ["the backup buddy", "the secondary"], ["the note for the next one", "a hand-off"], ["oiling the squeaky gate", "fixing the cause of each page"]],
+    "steps": {
+      "1": { "ask": { "q": "Why turn the chore wheel every week?", "choices": ["So one person is not up every night, and everyone learns the job", "For variety"], "answer": 0, "why": "Rotations spread the load and the knowledge." } },
+      "3": { "ask": { "q": "A squeaky gate wakes you every night. What do you do?", "choices": ["Keep getting up", "Oil the gate"], "answer": 1, "why": "After each page, fix the cause or the alert so it does not recur." } },
+      "6": { "live": { "vars": [{ "name": "w", "label": "Pages a week", "min": 1, "max": 100, "value": 14, "int": true }, { "name": "n", "label": "People in the rotation", "min": 1, "max": 20, "value": 6, "int": true }], "lines": ["pages a year = {w} × 52 = {w * 52}", "per person = {w * 52} ÷ {n} = {w * 52 / n}"] } }
+    }
+  },
+  "operational-excellence/runbooks": {
+    "names": [["the note on the fridge", "a runbook (playbook)"], ["one note for every alarm", "a runbook linked from each alert"], ["steps you can follow half-asleep", "exact commands"], ["the washing machine", "automation"]],
+    "steps": {
+      "1": { "ask": { "q": "What does the babysitter's note say?", "choices": ["What each sound means and what to try first", "The family history"], "answer": 0, "why": "A runbook maps a symptom to first checks and fixes." } },
+      "4": { "ask": { "q": "You follow the same steps every week. What should they become?", "choices": ["A longer note", "A button that does them"], "answer": 1, "why": "Frequent manual runbooks are toil, worth turning into a script." } },
+      "8": { "live": { "vars": [{ "name": "c", "label": "Hours to script it", "min": 1, "max": 200, "value": 8, "int": true }, { "name": "s", "label": "Minutes saved a run", "min": 1, "max": 240, "value": 20, "int": true }], "lines": ["writing cost = {c} × 60 = {c * 60} minutes", "break-even after {c * 60} ÷ {s} = {ceil(c * 60 / s)} runs"] } }
+    }
+  },
+  "behavioural-stories/situation-task-action-result": {
+    "names": [["where it was", "the Situation"], ["your job in it", "the Task"], ["what you did", "the Action"], ["how it ended", "the Result"], ["saying I, with a number", "ownership and measurable impact"]],
+    "steps": {
+      "2": { "ask": { "q": "Where should most of the time go?", "choices": ["The background", "What you did, step by step, and why"], "answer": 1, "why": "Interviewers score your actions, so they get most of the answer." } },
+      "3": { "ask": { "q": "'We fixed it' or 'I rebuilt the retry logic, and errors fell from 4 % to 0.5 %'?", "choices": ["The first", "The second"], "answer": 1, "why": "Saying I, with a number, shows your part and its impact." } },
+      "7": { "live": { "vars": [{ "name": "m", "label": "Minutes", "min": 1, "max": 5, "value": 2 }], "lines": ["words at 150 a minute = {150 * m}", "situation + task (15 %) = {0.15 * 60 * m} s · action (60 %) = {0.6 * 60 * m} s · result (25 %) = {0.25 * 60 * m} s"] } }
+    }
+  },
+  "behavioural-stories/two-minute-versions": {
+    "names": [["the four pizza slices", "STAR"], ["the biggest slice", "the Action"], ["a number and a lesson", "the Result"], ["the rest in your pocket", "depth held back for follow-ups"]],
+    "steps": {
+      "2": { "ask": { "q": "Which piece gets the most time?", "choices": ["Where you were", "What you did and why"], "answer": 1, "why": "The action is what is being assessed." } },
+      "4": { "ask": { "q": "Is a two-minute story the whole story?", "choices": ["Yes", "No, the short version, with more ready if asked"], "answer": 1, "why": "Keep the detail for follow-up questions instead of front-loading it." } },
+      "7": { "live": { "vars": [{ "name": "s", "label": "Seconds", "min": 30, "max": 300, "value": 100, "int": true }], "lines": ["words at 2.5 a second = {2.5 * s}", "action at 60 % = {0.6 * s} s = {0.6 * s * 2.5} words"] } }
+    }
+  },
+  "behavioural-stories/building-the-bank": {
+    "names": [["the list of true stories", "a story bank"], ["one raincoat, many jobs", "one story, several themes"], ["drawing the lines", "a coverage table"], ["the empty spot", "a gap theme"], ["saying it aloud", "retrieval practice"]],
+    "steps": {
+      "1": { "ask": { "q": "Why is a good story like a raincoat with pockets?", "choices": ["It answers several kinds of question", "It is waterproof"], "answer": 0, "why": "A strong story covers several themes, such as ownership and conflict." } },
+      "3": { "ask": { "q": "One question type has no stories at all. What then?", "choices": ["Hope it is not asked", "Find a true story for that gap"], "answer": 1, "why": "The coverage table shows the gaps, so fill them before the interview." } },
+      "8": { "live": { "vars": [{ "name": "t", "label": "Themes to cover", "min": 1, "max": 20, "value": 8, "int": true }, { "name": "k", "label": "Stories per theme", "min": 1, "max": 5, "value": 2, "int": true }, { "name": "e", "label": "Themes each story covers", "min": 1, "max": 6, "value": 2, "int": true }], "lines": ["links wanted = {t} × {k} = {t * k}", "stories needed = {t * k} ÷ {e} = {ceil(t * k / e)}"] } }
+    }
+  },
+  "behavioural-stories/the-failure-story": {
+    "names": [["the fake failure", "a disguised strength"], ["blaming someone else", "deflection"], ["saying your part plainly", "ownership"], ["the fix, then the change", "recovery, then prevention"], ["the review without blame", "a blameless postmortem"]],
+    "steps": {
+      "1": { "ask": { "q": "'I work too hard' as a failure. What is wrong with it?", "choices": ["Nothing", "It is a boast dressed up as a failure"], "answer": 1, "why": "Interviewers want a real mistake and what you learned from it." } },
+      "3": { "ask": { "q": "After the fix, what comes next?", "choices": ["Move on", "Say what you changed so it would not happen again"], "answer": 1, "why": "Prevention shows learning, the main thing a failure question looks for." } },
+      "7": { "live": { "vars": [{ "name": "f", "label": "Old failure rate (1 in…)", "min": 2, "max": 1000, "value": 20, "log": true }, { "name": "n", "label": "Clean runs since", "min": 1, "max": 1000, "value": 30, "log": true }], "lines": ["chance of {n} clean runs if nothing changed = (1 − 1 ÷ {f})^{n} = {100 * (1 - 1 / f)^n} %", "so {n} clean runs is {100 - 100 * (1 - 1 / f)^n} % convincing"] } }
+    }
+  },
+  "behavioural-stories/the-conflict-story": {
+    "names": [["two friends, one sandcastle", "a disagreement over approach"], ["no villains", "assuming good intent"], ["asking what they can see", "seeking their information"], ["a fair test", "an A/B test"], ["saying they were right", "disagree and commit"]],
+    "steps": {
+      "2": { "ask": { "q": "Before arguing, what should you do?", "choices": ["Argue louder", "Ask what they are seeing"], "answer": 1, "why": "They often have information you lack; interests before positions." } },
+      "4": { "ask": { "q": "The test went their way. What do you do?", "choices": ["Keep arguing", "Say so out loud and help build it"], "answer": 1, "why": "Disagree and commit: once decided, support the decision fully." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Visitors per version", "min": 100, "max": 1000000, "value": 14000, "log": true }, { "name": "a", "label": "A completes (%)", "min": 1, "max": 99, "value": 58, "int": true }, { "name": "b", "label": "B completes (%)", "min": 1, "max": 99, "value": 62, "int": true }], "lines": ["standard error ≈ √(a(1 − a) ÷ n + b(1 − b) ÷ n) = {100 * sqrt((a / 100) * (1 - a / 100) / n + (b / 100) * (1 - b / 100) / n)} points", "the gap ÷ that = {(b - a) / (100 * sqrt((a / 100) * (1 - a / 100) / n + (b / 100) * (1 - b / 100) / n))} (above 2 is unlikely to be luck)"] } }
+    }
+  }
+}

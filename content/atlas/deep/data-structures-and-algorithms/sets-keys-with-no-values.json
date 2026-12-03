@@ -3,6 +3,7 @@
   "lesson": "sets-keys-with-no-values",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/counting-with-a-table", "data-structures-and-algorithms/putting-a-key-away"],
+  "names": [["the guest list at the door","a set"],["a name with nothing beside it","a key with no value"],["ask first, then drop it in","membership test, then add"],["sharing a box is not a match","compare the real key"],["the second 1","a duplicate found"]],
   "steps": [
     {
       "title": "A guest list at the door",
@@ -32,6 +33,7 @@
         "Is there a repeat in the numbers 5, 1, 9, 1? Take them one at a time.",
         "For each number, look in its box first. If it is not there, drop it in. 5 goes to box 5, and 1 goes to box 1."
       ],
+      "ask": {"q":"You check for repeats in 5, 1, 9, 1. What do you do with each number first?","choices":["Drop it in its box","Look in its box first"],"answer":1,"why":"Ask the set, then add: a hit on the ask means a repeat."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1, "hover": true }] } }
     },
     {
@@ -42,6 +44,7 @@
         "The rule sends 9 to box 1 as well. Box 1 already holds something, but it holds 1, not 9.",
         "So we read what is really in the box. It is a different number, and 9 stacks on top of 1."
       ],
+      "ask": {"q":"9's box already holds 1. Is 9 a repeat?","choices":["Yes","No, the box holds 1, not 9"],"answer":1,"why":"A shared slot is a collision, not a match; compare what is really there."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "5", "slot": 5 }, { "key": "1", "slot": 1 }, { "key": "9", "slot": 1, "chain": 1, "hover": true }] } },
       "callout": { "kicker": "THE CATCH", "text": "A busy box only means two names share a home. You still compare the names themselves before you say yes." }
     },
@@ -84,6 +87,7 @@
         "Without a set, you would compare every number with every other number. For n numbers that is n(n − 1) ÷ 2 pairs.",
         "With a set, it is about one lookup and one add per number."
       ],
+      "live": {"vars":[{"name":"n","label":"Numbers (n)","min":2,"max":10000000,"value":1000,"log":true}],"lines":["every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} comparisons","set: {n} lookups (and at most {n} adds)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "every pair", "value": 499500 }, { "label": "set lookups", "value": 1000 }], "lit": ["set lookups"], "kicker": "n = 1,000 numbers" } },
       "math": { "lines": ["pairs = n(n − 1) ÷ 2", "n = 1,000: 1,000 × 999 ÷ 2 = 999,000 ÷ 2 = 499,500 comparisons", "set: 1,000 lookups (plus at most 1,000 adds)", "499,500 ÷ 1,000 ≈ 500 times less work"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "quorums",
   "depth": "layered",
   "builds_on": ["distributed-systems-basics/detecting-failure", "system-design/consistency-models", "distributed-systems-basics/clocks-lie"],
+  "names": [["three notebooks","N replicas"],["two friends write it","the write quorum (W)"],["ask two friends","the read quorum (R)"],["two and two always meet","R + W > N"],["the page number","a version number"]],
   "steps": [
     {
       "title": "Three notebooks, one fact",
@@ -32,6 +33,7 @@
         "Here is the trick. When the day changes, make sure two of the three friends write it down. When you ask, ask two friends.",
         "Any two friends you ask must include at least one who wrote it. There are only three friends, so two plus two cannot avoid each other."
       ],
+      "ask": {"q":"Two of three write the change and you ask two. Must one of them have it?","choices":["Yes","No"],"answer":0,"why":"2 + 2 > 3, so any two you ask share at least one with the two that wrote."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "r1", "label": "friend 1: wrote, asked", "col": 1, "row": 1, "kind": "store" }, { "id": "r2", "label": "friend 2: wrote", "col": 3, "row": 0, "kind": "store" }, { "id": "r3", "label": "friend 3: asked", "col": 3, "row": 2, "kind": "store" }], "edges": [], "lit": ["r1"], "kicker": "The overlap: friend 1 knows" } }
     },
     {
@@ -42,6 +44,7 @@
         "The two friends you ask may disagree: one says Friday, one says Tuesday. So every change gets a number, like page 7 of the notebook.",
         "You trust the higher number. Then you kindly tell the friend with the old page to copy the new one."
       ],
+      "ask": {"q":"One friend says Friday (page 7), another says Tuesday (page 5). Which do you trust?","choices":["Friday, the higher page","Tuesday"],"answer":0,"why":"The higher version number is the newer write."},
       "scene": { "primitive": "array", "state": { "items": ["friend 1: Fri, page 7", "friend 3: Tue, page 6", "keep page 7"], "lit": [0, 2], "kicker": "Higher page number wins" } }
     },
     {
@@ -97,6 +100,7 @@
         "A write succeeds only if at least W replicas are up. Take an example where each replica is up 99% of the time, independently.",
         "Waiting for 2 of 3 is far more available than waiting for all 3, and a write can lose N − W replicas and still finish."
       ],
+      "live": {"vars":[{"name":"p","label":"Each copy up (%)","min":50,"max":100,"value":99}],"lines":["W = 3 needs all three: {p / 100}³ = {100 * (p / 100)^3} %","W = 2 needs two of three: {100 * ((p / 100)^3 + 3 * (p / 100)^2 * (1 - p / 100))} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "W=3 of 3", "value": 97.03 }, { "label": "W=2 of 3", "value": 99.97 }], "lit": ["W=2 of 3"], "kicker": "Write availability %, replicas up 99% (example)" } },
       "math": { "lines": ["p = 0.99 up (example)", "W = 3: p³ = 0.99³ = 0.970299 ≈ 97.03%", "W = 2: p³ + 3 × p² × (1 − p)", "= 0.970299 + 3 × 0.9801 × 0.01", "= 0.970299 + 0.029403 = 0.999702 ≈ 99.97%", "failures a write survives: N − W = 3 − 2 = 1"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "observer",
   "depth": "layered",
   "builds_on": ["object-oriented-design/strategy", "object-oriented-design/open-for-extension", "object-oriented-design/depend-on-the-shape"],
+  "names": [["the shelf","the subject"],["the people who care","observers"],["the sign-up sheet","the subscriber list"],["writing your name","subscribe"],["crossing yourself off","unsubscribe"],["telling an empty desk","a leaked listener"]],
   "steps": [
     {
       "title": "The shop runs low on apples",
@@ -22,6 +23,7 @@
         "One way is to make the shelf keep every phone number and ring each person by name. That works until a fourth person wants to know.",
         "Then you must open up the shelf and teach it a new number. The shelf ends up knowing far too much about people it should not care about."
       ],
+      "ask": {"q":"A fourth person wants to know when apples run low. With the shelf phoning everyone itself, what happens?","choices":["Nothing changes","The shelf must be opened up and taught a new number"],"answer":1,"why":"Direct calls couple the subject to every listener."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s", "label": "shelf knows everyone", "col": 0, "row": 1 }, { "id": "r", "label": "orderer", "col": 4, "row": 0 }, { "id": "d", "label": "office screen", "col": 4, "row": 1 }, { "id": "a", "label": "manager's phone", "col": 4, "row": 2 }, { "id": "x", "label": "new: the counter", "col": 4, "row": 3 }], "edges": [["s", "r", "rings"], ["s", "d", "rings"], ["s", "a", "rings"], ["s", "x", "edit the shelf"]], "lit": ["s>x"], "kicker": "Every new listener means editing the shelf" } }
     },
     {
@@ -42,6 +44,7 @@
         "A new helper who counts sales can sign up today, and nobody touches the shelf. Someone who leaves crosses their name off.",
         "If a leaver forgets to cross off, the shelf keeps telling an empty desk. The sheet grows and the shelf wastes time on nobody."
       ],
+      "ask": {"q":"Someone leaves but forgets to cross off their name. What happens?","choices":["Nothing","The shelf keeps telling an empty desk"],"answer":1,"why":"Forgotten subscriptions keep objects alive and called: a memory leak."},
       "scene": { "primitive": "queue", "state": { "items": ["orderer", "office screen", "manager", "counter (new)", "left job ✗"], "lit": [3], "kicker": "Add a name freely · cross off when you go" } }
     },
     {
@@ -98,6 +101,7 @@
         "A dashboard page that subscribes each time it opens, and never unsubscribes, grows n by one per visit."
       ],
       "math": { "lines": ["one emit = n calls; n = 3 (Reorder, Dashboard, Alert) → 3 calls", "page opened 50 times, open once now, never unsubscribed:", "n = 2 + 50 = 52 subscribers", "one emit → 52 calls; 52 − 3 = 49 of them to closed pages", "100 stock changes a day → 100 × 52 = 5,200 calls", "with unsubscribe: 100 × 3 = 300 calls"] },
+      "live": {"vars":[{"name":"o","label":"Page opened (times)","min":0,"max":1000,"value":50,"int":true}],"lines":["never unsubscribed: 2 + {o} = {2 + o} subscribers","each stock event makes {2 + o} calls instead of 3"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "correct: 300", "value": 300 }, { "label": "leaking: 5,200", "value": 5200 }], "lit": ["leaking: 5,200"], "kicker": "Calls per day, 100 changes" } }
     },
     {

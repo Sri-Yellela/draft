@@ -1,0 +1,58 @@
+{
+  "object-oriented-design/one-reason-to-change": {
+    "names": [["the helper with four jobs", "a class with four responsibilities"], ["one job each", "the single-responsibility principle"], ["two people asking at once", "two reasons to change"], ["jobs that belong together", "cohesion"], ["helpers that disturb each other", "coupling"], ["too many helpers", "over-splitting"]],
+    "steps": {
+      "1": { "ask": { "q": "The teacher and the art club both ask Sam for changes at once. What is the risk?", "choices": ["None", "One change smudges the other"], "answer": 1, "why": "A class with two reasons to change mixes unrelated edits, so they collide." } },
+      "3": { "ask": { "q": "One helper each for pennies, pounds, tax and change. Better?", "choices": ["Yes", "No, every price question now needs four people"], "answer": 1, "why": "Splitting past one coherent job spreads one change across many classes." } },
+      "8": { "live": { "vars": [{ "name": "t", "label": "Teams sharing one class", "min": 1, "max": 20, "value": 4, "int": true }], "lines": ["pairs that can collide = {t} × ({t} − 1) ÷ 2 = {t * (t - 1) / 2}", "split into one class each: 0 shared pairs"] } }
+    }
+  },
+  "object-oriented-design/depend-on-the-shape": {
+    "names": [["the lamp wired into the wall", "a hard-wired dependency"], ["the socket", "an interface"], ["anything with matching prongs", "an implementation"], ["whoever sets up the room picks", "dependency injection"], ["the tiny tester", "a fake for tests"], ["both sides face the socket", "dependency inversion"]],
+    "steps": {
+      "1": { "ask": { "q": "A socket promises a shape. What can plug into it?", "choices": ["Only the lamp", "Anything with matching prongs"], "answer": 1, "why": "Code that depends on an interface works with any implementation of it." } },
+      "2": { "ask": { "q": "To check the socket, you plug in a tiny tester that writes down what it got. Why?", "choices": ["To test without the real lamp", "It is prettier"], "answer": 0, "why": "Injecting a fake lets tests run fast and without side effects such as real emails." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Callers (n)", "min": 1, "max": 50, "value": 3, "int": true }, { "name": "m", "label": "Channels (m)", "min": 1, "max": 50, "value": 3, "int": true }], "lines": ["hard-wired links = {n} × {m} = {n * m}", "through one interface = {n} + {m} = {n + m}"] } }
+    }
+  },
+  "object-oriented-design/open-for-extension": {
+    "names": [["the long page of deals", "an if/elif chain"], ["rubbing out breaks old deals", "modifying working code"], ["a card for each deal", "a class per rule"], ["sliding in a new card", "extension"], ["the binder the cashier flips through", "a shared interface"]],
+    "steps": {
+      "1": { "ask": { "q": "After rewriting the long page for a new deal, what must the cashier do?", "choices": ["Nothing", "Re-check every old deal"], "answer": 1, "why": "Editing shared code puts every existing branch at risk." } },
+      "3": { "ask": { "q": "A summer sale arrives. With the binder, what changes?", "choices": ["Every card", "One new card is slid in"], "answer": 1, "why": "Open for extension, closed for modification: new behaviour arrives as new code." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Deals added over time", "min": 1, "max": 200, "value": 10, "int": true }], "lines": ["if-chain: 1 + 2 + … + {n} = {n * (n + 1) / 2} branch re-tests", "one class each: {n} new tests"] } }
+    }
+  },
+  "object-oriented-design/strategy": {
+    "names": [["the clerk with every rule", "an if-chain of rules"], ["the price card", "a strategy object"], ["one question for every card", "a shared interface: cost(order)"], ["swapping the card", "choosing the strategy at run time"]],
+    "steps": {
+      "2": { "ask": { "q": "Every country's rule answers the same question. What can each rule become?", "choices": ["Its own price card", "A longer if-chain"], "answer": 0, "why": "Rules sharing one question become interchangeable strategies." } },
+      "3": { "ask": { "q": "For the next parcel, how does the clerk change the rule?", "choices": ["Relearn everything", "Swap cards in a second"], "answer": 1, "why": "The caller holds a strategy and can replace it without changing its own code." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Shipping rules", "min": 1, "max": 30, "value": 3, "int": true }, { "name": "m", "label": "Payment rules", "min": 1, "max": 30, "value": 4, "int": true }], "lines": ["a subclass per pair = {n} × {m} = {n * m} classes", "two strategies = {n} + {m} = {n + m} classes"] } }
+    }
+  },
+  "object-oriented-design/observer": {
+    "names": [["the shelf", "the subject"], ["the people who care", "observers"], ["the sign-up sheet", "the subscriber list"], ["writing your name", "subscribe"], ["crossing yourself off", "unsubscribe"], ["telling an empty desk", "a leaked listener"]],
+    "steps": {
+      "1": { "ask": { "q": "A fourth person wants to know when apples run low. With the shelf phoning everyone itself, what happens?", "choices": ["Nothing changes", "The shelf must be opened up and taught a new number"], "answer": 1, "why": "Direct calls couple the subject to every listener." } },
+      "3": { "ask": { "q": "Someone leaves but forgets to cross off their name. What happens?", "choices": ["Nothing", "The shelf keeps telling an empty desk"], "answer": 1, "why": "Forgotten subscriptions keep objects alive and called: a memory leak." } },
+      "8": { "live": { "vars": [{ "name": "o", "label": "Page opened (times)", "min": 0, "max": 1000, "value": 50, "int": true }], "lines": ["never unsubscribed: 2 + {o} = {2 + o} subscribers", "each stock event makes {2 + o} calls instead of 3"] } }
+    }
+  },
+  "object-oriented-design/state-machines-in-objects": {
+    "names": [["the stages of an order", "states"], ["one arrow on a dial", "a single state field"], ["the map of moves", "the transition table"], ["no arrow, so no", "a refused transition"], ["a desk for each stage", "the State pattern"]],
+    "steps": {
+      "1": { "ask": { "q": "With separate tick boxes, can an order be shipped and cancelled at once?", "choices": ["No", "Yes, nothing stops it"], "answer": 1, "why": "Independent flags allow impossible combinations." } },
+      "3": { "ask": { "q": "The toy is on the truck and you ask to cancel. There is no cancel arrow. What happens?", "choices": ["It cancels anyway", "A clear no; the order stays as it was"], "answer": 1, "why": "A state machine refuses any transition its table does not list." } },
+      "8": { "live": { "vars": [{ "name": "f", "label": "Yes/no flags", "min": 1, "max": 20, "value": 4, "int": true }, { "name": "s", "label": "Legal states", "min": 1, "max": 100, "value": 5, "int": true }], "lines": ["combinations the flags allow = 2^{f} = {2^f}", "impossible ones = {2^f} − {s} = {2^f - s}"] } }
+    }
+  },
+  "object-oriented-design/factories": {
+    "names": [["everyone builds their own", "constructors at every call site"], ["the counter that hands out cars", "a factory"], ["the note on the wall", "configuration"], ["asking for a car", "depending on an interface"], ["the exact car built", "the concrete class"]],
+    "steps": {
+      "1": { "ask": { "q": "The wheels change. With every child building their own car, who must be told?", "choices": ["One person", "Every child, one by one"], "answer": 1, "why": "Construction spread over many call sites means one change becomes many edits." } },
+      "3": { "ask": { "q": "The note on the wall changes. How many children are told?", "choices": ["None", "All of them"], "answer": 0, "why": "The factory reads the configuration, so callers never change." } },
+      "7": { "live": { "vars": [{ "name": "c", "label": "Call sites", "min": 1, "max": 1000, "value": 40, "int": true }], "lines": ["no factory: {c} edits to switch storage", "with a factory: 1 config line"] } }
+    }
+  }
+}

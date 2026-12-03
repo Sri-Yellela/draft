@@ -3,6 +3,7 @@
   "lesson": "the-monotonic-stack",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/last-in-first-out", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["the sticky note on each day","a stack of waiting indexes"],["notes only ever going down","a monotonic stack"],["one warm day answers many","popping while warmer"],["checking only the top","the stack's order"],["how many days to wait","the answer, i − j"]],
   "steps": [
     {
       "title": "How long until it is warmer?",
@@ -42,6 +43,7 @@
         "Day 5 is 72. It is warmer than the top note, 69, so peel that note off: day 4 waited 1 day.",
         "Now 71 is on top, and 72 beats it too. Peel it off: day 3 waited 2 days. The 75 note stays, because 72 is not warmer."
       ],
+      "ask": {"q":"Day 5 is 72 and the top note says 69. What happens?","choices":["Push 72 on top","Peel off the 69: that day waited 1 day"],"answer":1,"why":"A warmer day pops every cooler note, answering each one."},
       "scene": { "primitive": "stack", "state": { "items": ["day 2: 75", "day 5: 72"], "lit": [1], "kicker": "After day 5: two notes answered, day 5 added" } }
     },
     {
@@ -52,6 +54,7 @@
         "Look at the pile from bottom to top: the temperatures only ever go down. A warmer note can never sit on a cooler one.",
         "So if today cannot beat the top note, it cannot beat any note below it either. We stop looking straight away."
       ],
+      "ask": {"q":"Today cannot beat the top note. Could it beat a note further down?","choices":["Yes","No"],"answer":1,"why":"Notes go down from bottom to top, so anything below the top is even warmer."},
       "scene": { "primitive": "stack", "state": { "items": ["75", "71", "69"], "lit": [0, 1, 2], "kicker": "Bottom to top: 75 ≥ 71 ≥ 69" } }
     },
     {
@@ -94,6 +97,7 @@
         "The slow way's worst case is a week that only gets colder: day 0 looks at n − 1 days, day 1 at n − 2, and so on. That adds up to n(n − 1) ÷ 2, which is O(n²).",
         "The stack does at most n pushes and n pops, so at most 2n operations: O(n)."
       ],
+      "live": {"vars":[{"name":"n","label":"Days (n)","min":2,"max":10000000,"value":100000,"log":true}],"lines":["look ahead, worst case: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2} checks","stack: each day pushed once, popped at most once ≤ {2 * n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "look ahead, n = 7", "value": 21 }, { "label": "stack, n = 7", "value": 14 }], "lit": ["stack, n = 7"], "kicker": "Worst-case steps for 7 days" } },
       "math": { "lines": ["look ahead (worst): (n − 1) + (n − 2) + … + 0 = n(n − 1) ÷ 2", "n = 7: 7 × 6 ÷ 2 = 21 checks", "n = 100,000: 100,000 × 99,999 ÷ 2 = 4,999,950,000 checks", "stack: ≤ n pushes + n pops = 2n", "n = 100,000: 2 × 100,000 = 200,000 operations", "4,999,950,000 ÷ 200,000 ≈ 25,000 × less work"] }
     },

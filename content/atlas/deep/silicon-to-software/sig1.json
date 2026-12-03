@@ -3,6 +3,7 @@
   "lesson": "sig1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/wav1", "silicon-to-software/g2"],
+  "names": [["air that wiggles","a sound wave"],["the snapshots","samples"],["snapshots per second","the sampling rate (Hz)"],["too few snapshots tell a lie","aliasing"],["notes added together","a spectrum (Fourier)"],["the row of volume knobs","a filter"]],
   "steps": [
     {
       "title": "A sound is air that wiggles",
@@ -34,6 +35,7 @@
         "You may have seen this in a video, where a car's wheels seem to spin slowly backwards. The camera snapped too rarely to follow them.",
         "The rule of thumb: catch each swing at least twice, once near the top and once near the bottom. Fewer than that, and fast wiggles fool you."
       ],
+      "ask": {"q":"You take a snapshot exactly once per swing. What does the swing seem to do?","choices":["Swing normally","Stand still"],"answer":1,"why":"Sampling at the motion's own rate catches it in the same place every time: aliasing."},
       "scene": { "primitive": "array", "state": { "items": [0, 10, 0, -10, 0, 10, 0, -10], "lit": [0, 4], "kicker": "Keep only every 4th snapshot: it looks flat" } }
     },
     {
@@ -56,6 +58,7 @@
         "Turn the hiss knob to nearly zero and leave the music knobs alone. Add what is left back together and the sound comes out clean.",
         "A sieve works the same way. It lets the small things through and holds back the rest."
       ],
+      "ask": {"q":"You turn the hiss knob to nearly zero. What happens to the music?","choices":["It goes too","It stays"],"answer":1,"why":"A filter turns down one band of frequencies and leaves the others alone."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "low note", "value": 9 }, { "label": "middle note", "value": 6 }, { "label": "higher note", "value": 7 }, { "label": "top note", "value": 3 }, { "label": "hiss", "value": 0.1 }], "lit": ["hiss"], "kicker": "One knob turned down: the hiss is gone" } }
     },
     {
@@ -103,6 +106,7 @@
         "The Nyquist rule is one inequality: the sampling rate fₛ must be more than 2 × f_max.",
         "CD audio stores each sample as a 16-bit number, for two channels (left and right). Multiply to get the bits every second."
       ],
+      "live": {"vars":[{"name":"f","label":"Highest frequency (Hz)","min":100,"max":100000,"value":20000,"log":true}],"lines":["rule: sample faster than 2 × f_max","f_max = {f} Hz → more than {2 * f} samples a second"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "2 × 20 kHz", "value": 40000 }, { "label": "CD rate", "value": 44100 }], "lit": ["CD rate"], "kicker": "44,100 > 40,000: the rule holds" } },
       "math": { "lines": ["rule: fₛ > 2 × f_max", "f_max = 20,000 Hz → 2 × 20,000 = 40,000 Hz", "CD: fₛ = 44,100 Hz > 40,000 Hz ✓", "data = 44,100 samples/s × 16 bits × 2 channels", "     = 1,411,200 bits/s ≈ 1.41 Mbit/s", "one minute = 1,411,200 × 60 = 84,672,000 bits ≈ 10.6 MB"] }
     },
@@ -125,6 +129,7 @@
         "Comparing n samples directly with n frequencies takes about n × n = n² steps. The FFT halves the problem log₂ n times, so it needs about n × log₂ n steps.",
         "With 1,024 samples the bars sit 44,100 ÷ 1,024 ≈ 43 Hz apart, and the FFT does the job about 100 times faster."
       ],
+      "live": {"vars":[{"name":"p","label":"n = 2^p, p =","min":4,"max":24,"value":10,"int":true}],"lines":["n = 2^{p} = {2^p}","direct: n² = {(2^p)^2} steps","FFT: n × log₂ n = {2^p * p} steps, {(2^p)^2 / (2^p * p)}× fewer"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "direct n²", "value": 1048576 }, { "label": "FFT n log₂ n", "value": 10240 }], "lit": ["FFT n log₂ n"], "kicker": "1,024 samples: about 100 × less work" } },
       "math": { "lines": ["n = 1,024 = 2¹⁰ → log₂ n = 10", "direct: n² = 1,024 × 1,024 = 1,048,576 steps", "FFT: n × log₂ n = 1,024 × 10 = 10,240 steps", "speed-up: 1,048,576 ÷ 10,240 = 102.4 ×", "bar spacing: 44,100 Hz ÷ 1,024 ≈ 43.07 Hz"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "em1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1", "silicon-to-software/a1", "silicon-to-software/l1"],
+  "names": [["the metal legs","pins (GPIO)"],["the row of eight switches","a register"],["opening the door every second","polling"],["a tap on the shoulder","an interrupt"],["the kitchen timer","a hardware timer"],["blinking faster than the eye","PWM"]],
   "steps": [
     {
       "title": "A wall of light switches",
@@ -24,6 +25,7 @@
         "Flip switch 5 on and leg 5 gets power, so its lamp glows. Flip it off and the lamp goes dark.",
         "The trick is to touch only switch 5. Its seven neighbours must stay exactly as they were."
       ],
+      "ask": {"q":"Flip switch 5 on. Which lamp glows?","choices":["The one on leg 5","All of them"],"answer":0,"why":"Each bit of the register drives its own pin."},
       "scene": { "primitive": "array", "state": { "items": ["0", "0", "0", "0", "0", "1", "0", "0"], "lit": [5], "kicker": "Switches 0 to 7: only switch 5 is on" } }
     },
     {
@@ -34,6 +36,7 @@
         "Waiting for a friend? You could open the front door every second to check. That is tiring, and you might miss a quick knock.",
         "Or you can read your book until the doorbell rings. The bell taps you on the shoulder; you mark your page, answer the door, then go back to reading."
       ],
+      "ask": {"q":"Which way never misses a quick knock and does not tire you out?","choices":["Opening the door every second","A tap on the shoulder"],"answer":1,"why":"An interrupt runs the code the moment the event happens; polling can miss it between checks."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you, reading", "col": 0, "row": 1 }, { "id": "page", "label": "bookmark", "col": 1, "row": 3 }, { "id": "bell", "label": "doorbell", "col": 3, "row": 1 }, { "id": "door", "label": "answer the door", "col": 3, "row": 3 }], "edges": [["bell", "you", "ring!"], ["you", "page", "mark place"], ["page", "door"], ["door", "you", "back to book"]], "lit": ["bell", "bell>you"], "kicker": "The bell calls you; you do not keep checking" } }
     },
     {
@@ -90,6 +93,7 @@
         "The mask 1 << 5 is a 1 shifted five places left: 32 in decimal. OR copies its 1 into bit 5 and leaves every other bit alone.",
         "To clear bit 5, flip the mask (every bit except bit 5 is 1) and AND with it. Here pins 0 and 1 are already on and must stay on."
       ],
+      "live": {"vars":[{"name":"b","label":"Bit to set","min":0,"max":7,"value":5,"int":true},{"name":"v","label":"Register before","min":0,"max":255,"value":3,"int":true}],"lines":["mask = 1 << {b} = {2^b}","set: {v} OR {2^b} = {v - (floor(v / 2^b) - 2 * floor(v / 2^(b + 1))) * 2^b + 2^b}"]},
       "scene": { "primitive": "array", "state": { "items": ["0", "0", "1", "0", "0", "0", "1", "1"], "lit": [2], "kicker": "Bits 7 to 0: 00100011 after setting bit 5" } },
       "math": { "lines": ["mask = 1 << 5 = 2⁵ = 32 = 00100000", "before:  00000011 = 3", "set:     00000011 OR 00100000 = 00100011 = 35", "~mask  = 11011111", "clear:   00100011 AND 11011111 = 00000011 = 3", "pins 0 and 1 never changed"] }
     },
@@ -101,6 +105,7 @@
         "Say the timer counts at 1 MHz, one tick every microsecond. A period of 1000 ticks fires every millisecond; toggling the LED each time gives a full on-off blink every 2 ms.",
         "A 25 % PWM on a 3.3 V pin averages a quarter of the voltage. A 12-bit ADC splits 3.3 V into 4096 steps, so one step is about 0.8 mV."
       ],
+      "live": {"vars":[{"name":"t","label":"Toggle every (ms)","min":1,"max":1000,"value":1,"int":true}],"lines":["one blink = 2 × {t} = {2 * t} ms","= 1 ÷ {2 * t / 1000} s = {1000 / (2 * t)} blinks a second"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "100 % on", "value": 3.3 }, { "label": "25 % PWM", "value": 0.825 }, { "label": "ADC 2048", "value": 1.65 }], "lit": ["25 % PWM"], "kicker": "Average volts on the pin" } },
       "math": { "lines": ["tick = 1 ÷ 1,000,000 s = 1 µs", "interrupt every 1000 × 1 µs = 1000 µs = 1 ms", "toggle each 1 ms → one blink = 2 ms → 1 ÷ 0.002 = 500 blinks a second", "PWM average = 3.3 V × 0.25 = 0.825 V", "ADC step = 3.3 V ÷ 4096 ≈ 0.000806 V ≈ 0.8 mV", "reading 2048 → 2048 × 0.000806 ≈ 1.65 V"] },
       "callout": { "kicker": "THE CATCH", "text": "An interrupt can arrive between any two instructions, even while the main loop is reading a variable the handler is changing. Mark shared variables volatile and read them with interrupts briefly disabled, or the value can be half-updated. Keep handlers short: while one runs, other interrupts may wait. And registers do exactly what the bits say: one wrong bit can silently put a pin in the wrong mode, so the datasheet, not the forum post, is the truth." }

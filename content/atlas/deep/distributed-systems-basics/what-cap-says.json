@@ -3,6 +3,7 @@
   "lesson": "what-cap-says",
   "depth": "layered",
   "builds_on": ["distributed-systems-basics/quorums", "distributed-systems-basics/leaders-and-consensus", "system-design/consistency-models"],
+  "names": [["the cut phone line","a network partition"],["come back later","choosing consistency (C)"],["answer anyway","choosing availability (A)"],["the two books disagree","divergent replicas"],["wait and be sure on good days","PACELC: latency or consistency"]],
   "steps": [
     {
       "title": "Two copies of one score book",
@@ -32,6 +33,7 @@
         "The first choice is to refuse. 'I cannot check with my friend, so I will not answer yet.'",
         "Every answer that is given is right, because nothing out of date is ever handed out. The price is that some children are turned away."
       ],
+      "ask": {"q":"The line is cut and a friend refuses to answer. What does that keep?","choices":["Every answer given is right","Nobody is turned away"],"answer":0,"why":"Refusing during a partition preserves consistency at the cost of availability."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "k", "label": "child asks", "col": 0, "row": 1 }, { "id": "a", "label": "room A", "col": 2, "row": 1, "kind": "store" }, { "id": "no", "label": "sorry, come back", "col": 4, "row": 1 }], "edges": [["k", "a", "what's my score?"], ["a", "no", "can't check"]], "lit": ["no"], "kicker": "Always right, sometimes no answer" } }
     },
     {
@@ -52,6 +54,7 @@
         "Most days the line works. Still, if a friend waits for the other to say 'got it' before saying 'done', every change takes longer.",
         "So there is a choice even on good days: wait and be sure, or answer quickly and copy across a moment later."
       ],
+      "ask": {"q":"The line works fine. Is there still a choice?","choices":["No","Yes: wait to be sure, or answer quickly"],"answer":1,"why":"PACELC: without a partition the trade-off is latency against consistency."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "room A", "col": 0, "row": 1, "kind": "store" }, { "id": "b", "label": "room B", "col": 4, "row": 1, "kind": "store" }], "edges": [["a", "b", "copy it"], ["b", "a", "got it"]], "lit": ["a>b", "b>a"], "kicker": "Waiting for 'got it' is the slow part" } }
     },
     {
@@ -107,6 +110,7 @@
         "Put numbers on PACELC's latency side. Take, as an example, a local write of 2 ms and a Europe to US round trip of 80 ms.",
         "Then put numbers on CAP's availability side: if a partition cuts off a minority side for 1 hour in a 30-day month (an example), that side refuses for that hour."
       ],
+      "live": {"vars":[{"name":"l","label":"Local write (ms)","min":1,"max":20,"value":2,"int":true},{"name":"r","label":"Extra wait for the far copy (ms)","min":0,"max":300,"value":80,"int":true}],"lines":["waiting write = {l} + {r} = {l + r} ms, {(l + r) / l}× slower","1,000 writes in a row: {l} s or {l + r} s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "local only", "value": 2 }, { "label": "wait for US", "value": 82 }], "lit": ["wait for US"], "kicker": "Consistency across an ocean costs a round trip" } },
       "math": { "lines": ["local write = 2 ms; waiting for the US copy = 2 + 80 = 82 ms", "82 ÷ 2 = 41 × slower per write", "1,000 writes one after another: 1,000 × 2 ms = 2 s, or 1,000 × 82 ms = 82 s", "30-day month = 30 × 24 × 60 = 43,200 minutes", "minority side refuses 60 minutes: 60 ÷ 43,200 ≈ 0.14 %", "its availability that month ≈ 100 % − 0.14 % = 99.86 %"] }
     },

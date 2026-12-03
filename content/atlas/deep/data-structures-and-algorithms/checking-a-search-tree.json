@@ -3,6 +3,7 @@
   "lesson": "checking-a-search-tree",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/binary-search-trees", "data-structures-and-algorithms/depth-first-walks", "data-structures-and-algorithms/recursion-one-call-at-a-time"],
+  "names": [["is the tree telling the truth?","validating a BST"],["checking only your parent","the local check (not enough)"],["the promise a turn makes","an ancestor's bound"],["the fence you carry down","the interval (lo, hi)"],["reading it in order","an inorder check"]],
   "steps": [
     {
       "title": "Is this tree telling the truth?",
@@ -22,6 +23,7 @@
         "A quick idea: look at each parent and its children. 1 is left of 5 and smaller. 6 is right of 5 and bigger. 4 is left of 6 and smaller. 7 is right of 6 and bigger.",
         "Every pair looks fine. So the tree must be fine, right?"
       ],
+      "ask": {"q":"Every child obeys its own parent. Is the whole tree then valid?","choices":["Yes","Not necessarily"],"answer":1,"why":"A node must also respect every ancestor's promise, not just its parent's."},
       "scene": { "primitive": "tree", "state": { "nodes": [5, 1, 6, null, null, 4, 7], "lit": [2, 5], "kicker": "4 < 6: the pair looks fine" } }
     },
     {
@@ -32,6 +34,7 @@
         "Look again at 4. To reach it you turned right at 5. Turning right promised that everything down there is bigger than 5.",
         "But 4 is smaller than 5. Search for 4 and you would go left at 5 and never find it. The tree is broken."
       ],
+      "ask": {"q":"You turned right at 5 to reach 4. Is 4 allowed there?","choices":["Yes","No, everything right of 5 must be bigger than 5"],"answer":1,"why":"Turning right at 5 set a lower bound of 5 for the whole subtree."},
       "scene": { "primitive": "tree", "state": { "nodes": [5, 1, 6, null, null, 4, 7], "lit": [0, 5], "kicker": "4 sits in 5's right side" } },
       "callout": { "kicker": "THE CATCH", "text": "Checking only parent and child is not enough. Every turn on the way down makes a promise, and a node must keep the promises of all its ancestors." }
     },
@@ -97,6 +100,7 @@
         "A brute-force check could compare every node with every ancestor or every other node. The number of pairs grows as n², while the fence check grows as n.",
         "For a million keys the difference is enormous."
       ],
+      "live": {"vars":[{"name":"n","label":"Nodes (n)","min":2,"max":100000000,"value":1000000,"log":true}],"lines":["comparing every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}","carrying the fence: {n} checks"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "fence, n = 5", "value": 5 }, { "label": "all pairs, n = 5", "value": 10 }], "lit": ["fence, n = 5"], "kicker": "Node checks versus pair checks" } },
       "math": { "lines": ["pairs among n nodes: n(n − 1) ÷ 2", "n = 5: 5 × 4 ÷ 2 = 10 pairs, against 5 node checks", "n = 1,000,000: 1,000,000 × 999,999 ÷ 2 = 499,999,500,000 pairs", "fence check: 1,000,000 node checks, 2 comparisons each = 2,000,000 comparisons"] }
     },

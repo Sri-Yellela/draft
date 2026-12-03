@@ -3,6 +3,7 @@
   "lesson": "s1b",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1"],
+  "names": [["the kitchen machine","the Analytical Engine"],["the cook","the mill (processor)"],["the shelves","the store (memory)"],["the list of cards","a program"],["the paper strip and pencil","a Turing machine"]],
   "steps": [
     {
       "title": "Before any electric switch",
@@ -32,6 +33,7 @@
         "A good recipe can say: if the dough is still sticky, add flour and check again. The cook repeats a step until the answer changes.",
         "Babbage's machine could do the same. A result could pick which card came next, so the machine could repeat steps or take a different path."
       ],
+      "ask": {"q":"A recipe says: if the dough is still sticky, add flour and check again. What does the cook do while it stays sticky?","choices":["Stops after one try","Repeats the same step","Skips to the end"],"answer":1,"why":"The recipe loops: add flour, check again, until the answer changes."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "mix", "label": "add flour", "col": 0, "row": 1 }, { "id": "test", "label": "still sticky?", "col": 2, "row": 1 }, { "id": "bake", "label": "bake it", "col": 4, "row": 1 }], "edges": [["mix", "test"], ["test", "mix", "yes: again"], ["test", "bake", "no: go on"]], "lit": ["test", "test>mix"], "kicker": "Repeat, or take another path" } }
     },
     {
@@ -52,6 +54,7 @@
         "Picture a very long strip of paper split into boxes, and a pencil that looks at just one box at a time.",
         "A small rule card says: if you see this mark, write that mark and step one box left or right. Then turn to the page it names."
       ],
+      "ask": {"q":"The pencil reads one box, follows its rule card, then moves. How many boxes does it read in one step?","choices":["One","Two","All of them"],"answer":0,"why":"It reads only the box under it, writes, moves one box left or right, and turns to the next rule."},
       "scene": { "primitive": "grid", "state": { "rows": [["_", "1", "0", "1", "1", "_"], [".", ".", ".", ".", "^", "."]], "lit": [[0, 4], [1, 4]], "kicker": "Look at one box, write, step, turn the page" } }
     },
     {
@@ -117,6 +120,7 @@
         "Bernoulli numbers turn up in the formulas for adding up powers. The sum 1² + 2² + … + n² has a neat formula, and its last coefficient, 1/6, is the Bernoulli number B₂.",
         "Note G aimed at a later one, B₈ = −1/30 in today's numbering (Lovelace labelled it B₇). Working such numbers out by hand is exactly the error-prone work Babbage wanted machines to do."
       ],
+      "live": {"vars":[{"name":"n","label":"Count up to n","min":1,"max":1000,"value":10,"int":true}],"lines":["1 + 2 + … + n = n²/2 + n/2","n = {n}: {n^2}/2 + {n}/2 = {n^2/2} + {n/2} = {n^2/2 + n/2}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n=1", "value": 1 }, { "label": "n=2", "value": 5 }, { "label": "n=4", "value": 30 }, { "label": "n=6", "value": 91 }, { "label": "n=8", "value": 204 }, { "label": "n=10", "value": 385 }], "lit": ["n=10"], "kicker": "1² + 2² + … + n²" } },
       "math": { "lines": ["1 + 2 + … + n = n²/2 + n/2", "n = 10: 100/2 + 10/2 = 50 + 5 = 55", "1² + 2² + … + n² = n³/3 + n²/2 + n/6", "n = 10: 1000/3 + 100/2 + 10/6 = 1000/3 + 5/3 + 50 = 335 + 50 = 385", "check: 1 + 4 + 9 + 16 + 25 + 36 + 49 + 64 + 81 + 100 = 385 ✓", "the last coefficient 1/6 is B₂; Note G's target was B₈ = −1/30"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "dev5",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em3", "silicon-to-software/em4", "silicon-to-software/dev4"],
+  "names": [["the brain chip","the SoC"],["the quick memory","RAM"],["the store for photos","flash storage"],["the ball on springs","an accelerometer (MEMS)"],["the shaking weight","a gyroscope"],["the second computer","the baseband processor"]],
   "steps": [
     {
       "title": "A tiny city on one board",
@@ -32,6 +33,7 @@
         "Hang a small weight from a spring and tip the box it is in. The weight sags towards the ground, and you can see which way is down.",
         "A phone has a weight like that, far smaller than a grain of sand, held by tiny springs. When you turn the phone, the weight shifts, and the phone turns the picture."
       ],
+      "ask": {"q":"You tip the box. Which way does the weight on the spring sag?","choices":["Towards the ground","Wherever the box points"],"answer":0,"why":"Gravity pulls it down, so the accelerometer can tell which way is down."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "side to side", "value": 0 }, { "label": "top to bottom", "value": 9.8 }, { "label": "front to back", "value": 0 }], "lit": ["top to bottom"], "kicker": "Held upright: all the pull is top to bottom" } }
     },
     {
@@ -52,6 +54,7 @@
         "The radio chip is really a whole little computer of its own. It has its own rules and programs, apart from the apps you see.",
         "Phone towers expect answers at exact moments, so it cannot wait for your games. It also hears from any transmitter nearby, so it is kept behind a wall."
       ],
+      "ask": {"q":"Why can the radio chip not wait for your games?","choices":["Towers expect answers at exact moments","It is lazy"],"answer":0,"why":"The baseband runs its own real-time software so it never misses the network's timing."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "apps", "label": "your apps", "col": 0, "row": 1 }, { "id": "wall", "label": "a wall", "col": 2, "row": 1 }, { "id": "radio", "label": "radio computer", "col": 3, "row": 1 }, { "id": "tower", "label": "phone tower", "col": 4, "row": 0 }], "edges": [["apps", "wall"], ["wall", "radio", "only messages"], ["radio", "tower", "on time"]], "lit": ["radio", "wall"], "kicker": "Two computers in one phone" } }
     },
     {
@@ -110,6 +113,7 @@
         "A gyroscope reports turning speed, so the phone adds it up over time to get the angle turned. A tiny steady error adds up too, which is why the accelerometer keeps correcting it.",
         "The modem's clock is stricter still: an LTE radio frame lasts 10 ms and is cut into ten 1 ms subframes."
       ],
+      "live": {"vars":[{"name":"w","label":"Turning speed (°/s)","min":1,"max":360,"value":90,"int":true},{"name":"t","label":"Time (s)","min":0,"max":10,"value":0.5},{"name":"e","label":"Gyro error (°/s)","min":0,"max":1,"value":0.01}],"lines":["angle = {w}°/s × {t} s = {w * t}°","drift after one hour = {e} × 3,600 = {e * 3600}°"]},
       "scene": { "primitive": "array", "state": { "items": ["1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms", "1 ms"], "lit": [0], "kicker": "One 10 ms LTE frame = ten 1 ms subframes" } },
       "math": { "lines": ["angle = turning speed × time", "90°/s for 0.5 s → 90 × 0.5 = 45°", "an example error of 0.01°/s for 1 hour → 0.01 × 3,600 = 36°", "LTE frame = 10 ms = 10 subframes × 1 ms", "subframes per second = 1,000 ms ÷ 1 ms = 1,000"] }
     },

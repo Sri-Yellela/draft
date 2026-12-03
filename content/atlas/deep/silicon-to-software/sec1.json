@@ -3,6 +3,7 @@
   "lesson": "sec1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/w1", "silicon-to-software/w2", "silicon-to-software/k1"],
+  "names": [["the envelope","the packet header"],["the guard with a list","a firewall"],["the guard's notebook","a stateful firewall"],["one address for the house","NAT"],["the locked tunnel","a VPN"]],
   "steps": [
     {
       "title": "Letters with envelopes",
@@ -24,6 +25,7 @@
         "Rule one: letters for the shop room may come in from anyone. Rule two: letters for the office room only from the boss. Last rule: nothing else gets in.",
         "That last rule is the most important. Anything you forgot to think about is turned away, because nobody wrote a rule letting it in."
       ],
+      "ask": {"q":"The guard reads the list from the top. When does it stop?","choices":["At the first rule that fits","After reading every rule"],"answer":0,"why":"Firewall rules are first-match, so their order matters."},
       "scene": { "primitive": "array", "state": { "items": ["shop room: anyone", "office room: boss only", "anything else: no"], "lit": [0, 2], "kicker": "Read from the top; the first fit wins" } }
     },
     {
@@ -46,6 +48,7 @@
         "When the laptop sends a letter, the door crosses out its room number and writes the house address. It adds a ticket number and notes it down.",
         "When the answer comes back with that ticket number, the door looks it up and carries the letter to the right room."
       ],
+      "ask": {"q":"The laptop's letter leaves the house. Whose address is on it outside?","choices":["The laptop's room number","The house's one street address"],"answer":1,"why":"NAT swaps the private address for the router's public one and remembers the swap for the reply."},
       "scene": { "primitive": "grid", "state": { "rows": [["room", "ticket"], ["laptop", "1"], ["camera", "2"], ["tablet", "3"]], "lit": [[1, 0], [1, 1]], "kicker": "The door's ticket list" } }
     },
     {
@@ -111,6 +114,7 @@
         "An IPv4 address is 32 bits, so there are 2³² of them: about 4.3 billion, fewer than the devices on Earth. NAT lets a whole home share one.",
         "The private range 192.168.x.x alone holds 2¹⁶ addresses, and every home can reuse it, because those addresses never appear on the public internet."
       ],
+      "live": {"vars":[{"name":"p","label":"Prefix length (/p)","min":8,"max":30,"value":16,"int":true}],"lines":["free bits = 32 − {p} = {32 - p}","2^{32 - p} = {2^(32 - p)} addresses"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "IPv4 total (bn)", "value": 4.29 }, { "label": "192.168/16 (bn)", "value": 0.000065536 }], "lit": ["IPv4 total (bn)"], "kicker": "2³² public slots for the whole world" } },
       "math": { "lines": ["IPv4 addresses = 2³² = 4,294,967,296 ≈ 4.3 billion", "192.168.0.0/16: 32 − 16 = 16 free bits", "2¹⁶ = 65,536 private addresses, reusable in every home", "a home with 1 public address and 12 devices: 12 share 1"] }
     },
@@ -133,6 +137,7 @@
         "Why can a DDoS beat a good firewall? Because the flood fills the wire before the firewall even reads the headers.",
         "If 100,000 hijacked devices each send 10 megabits a second, the total is a terabit a second, a thousand times what a 1 gigabit server link can carry."
       ],
+      "live": {"vars":[{"name":"d","label":"Devices","min":100,"max":10000000,"value":100000,"log":true},{"name":"r","label":"Each sends (Mbit/s)","min":1,"max":100,"value":10,"int":true}],"lines":["flood = {d} × {r} Mbit/s = {d * r} Mbit/s","= {d * r / 1000} Gbit/s = {d * r / 1000000} Tbit/s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "server link Gbit/s", "value": 1 }, { "label": "flood Gbit/s", "value": 1000 }], "lit": ["flood Gbit/s"], "kicker": "1,000 × more than the pipe holds" } },
       "math": { "lines": ["flood = devices × rate each", "100,000 × 10 Mbit/s = 1,000,000 Mbit/s", "1,000,000 Mbit/s ÷ 1,000 = 1,000 Gbit/s = 1 Tbit/s", "1,000 Gbit/s ÷ 1 Gbit/s link = 1,000 × too much"] }
     },

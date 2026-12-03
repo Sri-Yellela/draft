@@ -3,6 +3,7 @@
   "lesson": "spanning-trees",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/union-find", "data-structures-and-algorithms/spotting-a-cycle", "data-structures-and-algorithms/shortest-paths-with-weights"],
+  "names": [["wiring up every house","a spanning tree"],["the cheapest wiring","a minimum spanning tree"],["cheapest cable first","Kruskal's algorithm"],["skipping a cable that closes a loop","union-find says already joined"],["one fewer cable than houses","n − 1 edges"]],
   "steps": [
     {
       "title": "Wire up every house",
@@ -22,6 +23,7 @@
         "Look at houses A, B and C. Cables A–C and C–B already join all three.",
         "Adding A–B as well makes a loop. The signal could already get from A to B, so that cable is paid for and never needed."
       ],
+      "ask": {"q":"A–C and C–B already join A, B and C. Do you also need A–B?","choices":["Yes","No, it makes a loop"],"answer":1,"why":"An extra edge between joined nodes only closes a cycle and wastes cable."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 2, "row": 0 }, { "id": "c", "label": "C", "col": 2, "row": 2 }], "edges": [["a", "c", "1"], ["c", "b", "2"], ["a", "b", "4 (wasted)"]], "lit": ["a>c", "c>b"], "kicker": "Two cables join three houses" } }
     },
     {
@@ -52,6 +54,7 @@
         "Start with six houses, each alone: six groups. Every cable you take joins two groups into one.",
         "To get from six groups down to one, you need exactly five cables. Any network that joins n houses with no loop uses n − 1 cables."
       ],
+      "ask": {"q":"Six houses, all joined, no loops. How many cables?","choices":["5","6"],"answer":0,"why":"Each cable merges two groups, and six groups need five merges to become one."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "start", "value": 6 }, { "label": "A–C", "value": 5 }, { "label": "E–F", "value": 4 }, { "label": "C–B", "value": 3 }, { "label": "D–F", "value": 2 }, { "label": "B–D", "value": 1 }], "lit": ["B–D"], "kicker": "Groups left after each cable" } }
     },
     {
@@ -104,6 +107,7 @@
         "Sorting the E edges costs about E × log₂ E comparisons. Each find or union then costs almost nothing, so sorting dominates: O(E log E).",
         "That turns 'try every tree' into a few million steps, even for a million edges."
       ],
+      "live": {"vars":[{"name":"E","label":"Cables (E)","min":10,"max":1000000000,"value":1000000,"log":true}],"lines":["sort ≈ {E} × log₂ {E} = {E * log2(E)} comparisons","union-find checks: {E}, each nearly O(1)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "sort", "value": 20000000 }, { "label": "union-find", "value": 2000000 }], "lit": ["sort"], "kicker": "1 million edges: sorting dominates" } },
       "math": { "lines": ["E = 1,000,000 edges", "log₂ 1,000,000 ≈ 20", "sort ≈ 1,000,000 × 20 = 20,000,000 comparisons", "union-find: about 2 finds per edge ≈ 2,000,000 near-constant steps"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "binary-search",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["opening the dictionary in the middle","binary search"],["throwing away the front part","halving the range"],["the middle card","mid = (lo + hi) // 2"],["the cards left to check","the range [lo, hi]"],["the sum that overflows","lo + (hi − lo) // 2"]],
   "steps": [
     {
       "title": "Guess the number",
@@ -24,6 +25,7 @@
         "If your word comes later in the alphabet, you ignore the whole front part. Then you open the back part in its middle.",
         "This only works because the words are in order. In a jumbled pile, a peek tells you nothing about the rest."
       ],
+      "ask": {"q":"Your word comes later in the alphabet than the middle page. What do you ignore?","choices":["The back part","The whole front part"],"answer":1,"why":"Sorted order means every word in the front half comes earlier, so it can be thrown away."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "all", "label": "whole book", "col": 0, "row": 1 }, { "id": "peek", "label": "peek in the middle", "col": 2, "row": 1 }, { "id": "front", "label": "front half: skip", "col": 4, "row": 0 }, { "id": "back", "label": "back half: keep", "col": 4, "row": 2 }], "edges": [["all", "peek"], ["peek", "front", "too early"], ["peek", "back", "word is later"]], "lit": ["peek", "back"], "kicker": "One peek throws away half the book" } }
     },
     {
@@ -46,6 +48,7 @@
         "That leaves just 23 and 38. The middle one is 23. Found it, in 3 looks instead of 6.",
         "If the card were missing, the group of cards left would shrink to nothing. Then you know it is not there."
       ],
+      "ask": {"q":"Only 23 to 91 are left and the middle says 56, too big. Which part do you keep?","choices":["The left part","The right part"],"answer":0,"why":"The target is smaller than 56, so it can only be to the left."},
       "scene": { "primitive": "array", "state": { "items": [2, 5, 8, 12, 16, 23, 38, 56, 72, 91], "lit": [5], "pointers": { "lo": 5, "mid": 5, "hi": 6 }, "kicker": "Found 23 on the third look" } }
     },
     {
@@ -88,6 +91,7 @@
       "say": [
         "Each look cuts the range roughly in half, so k looks can tell apart up to 2ᵏ − 1 items. The worst case is the smallest k with 2ᵏ ≥ n + 1, that is ⌈log₂(n + 1)⌉ comparisons: O(log n)."
       ],
+      "live": {"vars":[{"name":"n","label":"Cards (n)","min":1,"max":1000000000000,"value":100,"log":true}],"lines":["looks = ⌈log₂({n} + 1)⌉ = {ceil(log2(n + 1))}","reading every card: up to {n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 10", "value": 4 }, { "label": "n = 100", "value": 7 }, { "label": "n = 1,000,000", "value": 20 }, { "label": "n = 1 billion", "value": 30 }], "lit": ["n = 1 billion"], "kicker": "Worst-case looks" } },
       "math": { "lines": ["looks = ⌈log₂(n + 1)⌉", "n = 10: 2³ = 8 < 11 ≤ 16 = 2⁴ → 4 looks", "n = 100 (guess the number): 2⁶ = 64 < 101 ≤ 128 = 2⁷ → 7 guesses", "n = 1,000,000: 2²⁰ = 1,048,576 ≥ 1,000,001 → 20 looks", "n = 1,000,000,000: 2³⁰ = 1,073,741,824 ≥ 1,000,000,001 → 30 looks"] }
     },

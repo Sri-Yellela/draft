@@ -3,6 +3,7 @@
   "lesson": "ind1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em4", "silicon-to-software/em3", "silicon-to-software/dev7"],
+  "names": [["the tough box","a PLC"],["look, think, act, repeat","the scan cycle"],["rules drawn like a ladder","ladder logic"],["switches in a row","AND (contacts in series)"],["the motor that holds itself on","a seal-in rung"],["one room watching a city","SCADA"]],
   "steps": [
     {
       "title": "A tough box that runs the factory",
@@ -35,6 +36,7 @@
         "Switches in a row on one rung mean all must be closed: AND. Switches side by side mean either one will do: OR.",
         "At the right end of the rung is the thing being switched, like a motor. If power gets across, the motor runs."
       ],
+      "ask": {"q":"Two switches sit one after the other on a rung. When does power reach the end?","choices":["When either is closed","Only when both are closed"],"answer":1,"why":"Switches in a row are AND; side by side they are OR."},
       "scene": { "primitive": "grid", "state": { "rows": [["Start", "Stop", "Motor"], ["off", "off", "off"], ["on", "off", "on"], ["on", "on", "off"]], "lit": [[2, 2]], "kicker": "Start pressed, Stop not pressed → motor runs" } }
     },
     {
@@ -46,6 +48,7 @@
         "So the rung has a second path beside the start button: a switch that is closed whenever the motor is already running.",
         "Once running, the motor keeps its own path open. Only pressing Stop breaks the rung and lets it stop."
       ],
+      "ask": {"q":"You press start and let go. Why does the belt keep running?","choices":["A second path closes once the motor runs","The button sticks"],"answer":0,"why":"A seal-in contact beside the start button keeps the rung powered until stop breaks it."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "left", "label": "left pole", "col": 0, "row": 1 }, { "id": "start", "label": "Start", "col": 1, "row": 0 }, { "id": "seal", "label": "motor is on", "col": 1, "row": 2 }, { "id": "stop", "label": "Stop not pressed", "col": 2, "row": 1 }, { "id": "coil", "label": "motor", "col": 3, "row": 1 }, { "id": "right", "label": "right pole", "col": 4, "row": 1 }], "edges": [["left", "start"], ["left", "seal"], ["start", "stop"], ["seal", "stop"], ["stop", "coil"], ["coil", "right"]], "lit": ["seal", "left>seal", "seal>stop", "stop>coil", "coil"], "kicker": "Let go of Start: the motor's own path keeps it on" } }
     },
     {
@@ -104,6 +107,7 @@
         "If an input changes just after the PLC has read it, the change waits for the next scan's read, and the output is written at the end of that scan.",
         "So the worst-case reaction is about two scan times, not one. With a 10 ms scan that is 20 ms."
       ],
+      "live": {"vars":[{"name":"s","label":"Scan time (ms)","min":1,"max":100,"value":10,"int":true}],"lines":["missed by this scan: up to {s} ms","the next scan reads, decides and writes: up to {s} ms more","worst case = {2 * s} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "best case (ms)", "value": 10 }, { "label": "worst case (ms)", "value": 20 }], "lit": ["worst case (ms)"], "kicker": "Reaction time with a 10 ms scan" } },
       "math": { "lines": ["scan time = 10 ms", "input changes just after the read → missed by this scan (up to 10 ms lost)", "next scan reads it, decides, writes at its end (up to 10 ms more)", "worst case ≈ 2 × 10 ms = 20 ms"] }
     },
@@ -115,6 +119,7 @@
         "A light curtain in front of a press must be far enough away that a hand cannot reach the press before it stops.",
         "Machine-safety standards assume a hand moves at up to about 2,000 mm per second. Distance = hand speed × total stopping time (a simplified form of the rule)."
       ],
+      "live": {"vars":[{"name":"p","label":"PLC reaction (ms)","min":1,"max":100,"value":20,"int":true},{"name":"b","label":"Press braking (ms)","min":10,"max":1000,"value":180,"int":true}],"lines":["T = {p} + {b} = {p + b} ms = {(p + b) / 1000} s","S = 2,000 mm/s × {(p + b) / 1000} s = {2 * (p + b)} mm"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "PLC worst case (ms)", "value": 20 }, { "label": "press stopping (ms)", "value": 180 }, { "label": "total (ms)", "value": 200 }], "lit": ["total (ms)"], "kicker": "Every millisecond costs 2 mm of distance" } },
       "math": { "lines": ["total time T = 20 ms (PLC) + 180 ms (press brakes) = 200 ms = 0.2 s", "hand speed K = 2,000 mm/s", "distance S = K × T = 2,000 × 0.2 = 400 mm", "a 50 ms scan instead: T = 100 + 180 = 280 ms → S = 2,000 × 0.28 = 560 mm"] }
     },

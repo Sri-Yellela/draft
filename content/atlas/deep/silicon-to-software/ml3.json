@@ -3,6 +3,7 @@
   "lesson": "ml3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s9", "silicon-to-software/ml2", "silicon-to-software/h2"],
+  "names": [["teaching the puppy","reinforcement learning"],["the puppy","the agent"],["the treat","the reward"],["counting the whole trip","the return"],["the notebook of moves","a Q-table"],["favourite or something new","exploit or explore"]],
   "steps": [
     {
       "title": "Learning with no answer sheet",
@@ -23,6 +24,7 @@
         "Now a maze game. Reaching the goal wins 10 points, but every step costs 1 point. You want the most points by the end.",
         "A step that looks dull can still be good if it leads to the goal sooner. So judge each step by all the points that come after it."
       ],
+      "ask": {"q":"Reaching the goal is +10 and every step is −1. Which path scores more?","choices":["The short one","The wandering one"],"answer":0,"why":"Every extra step costs a point, so the agent learns the shortest route."},
       "scene": { "primitive": "grid", "state": { "rows": [["S", ".", ".", "#"], [".", "#", ".", "."], [".", ".", ".", "G"]], "lit": [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [2, 3]], "kicker": "S start, G goal (+10), # wall; each move −1" } }
     },
     {
@@ -43,6 +45,7 @@
         "At the ice-cream shop you can pick your favourite, or try a new flavour that might be even better.",
         "Always picking the favourite means you never find a better one. Always trying new ones means you rarely enjoy the best. Mostly favourite, sometimes new, works well."
       ],
+      "ask": {"q":"If you always pick your favourite flavour, what do you miss?","choices":["Nothing","A better flavour you never tried"],"answer":1,"why":"Pure exploitation never discovers better options, so agents explore some of the time."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "favourite", "value": 9 }, { "label": "something new", "value": 1 }], "lit": ["something new"], "kicker": "Nine times the favourite, one time something new" } }
     },
     {
@@ -109,6 +112,7 @@
         "With ε = 0.1 and two machines, the agent picks at random 10 % of the time, and a random pick lands on the best machine half of those times.",
         "If it already knows B pays 0.6 and A pays 0.4, its average payout is 0.59 a pull instead of 0.6. One hundredth a pull is the price of never getting stuck."
       ],
+      "live": {"vars":[{"name":"e","label":"Explore (%)","min":0,"max":100,"value":10,"int":true}],"lines":["P(pick B) = {1 - e / 100} + {e / 100} × ½ = {1 - e / 100 + e / 200}","average = {1 - e / 100 + e / 200} × 0.6 + {e / 200} × 0.4 = {(1 - e / 100 + e / 200) * 0.6 + e / 200 * 0.4}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "always B", "value": 0.6 }, { "label": "ε-greedy", "value": 0.59 }, { "label": "always A", "value": 0.4 }], "lit": ["ε-greedy"], "kicker": "Average payout per pull" } },
       "math": { "lines": ["P(pick B) = 0.9 + 0.1 × ½ = 0.95", "P(pick A) = 0.1 × ½ = 0.05", "average = 0.95 × 0.6 + 0.05 × 0.4", "        = 0.57 + 0.02 = 0.59", "cost of exploring = 0.6 − 0.59 = 0.01 per pull"] }
     },
@@ -120,6 +124,7 @@
         "The AlphaGo paper puts Go at about 250 legal moves per turn over about 150 moves a game, and chess at about 35 over 80.",
         "Every possible game is roughly breadth to the power of depth: about 10³⁶⁰ for Go against 10¹²³ for chess. That is why the policy network narrows the breadth and the value network cuts the depth."
       ],
+      "live": {"vars":[{"name":"b","label":"Moves per turn (b)","min":2,"max":400,"value":250,"int":true},{"name":"d","label":"Turns (d)","min":10,"max":300,"value":150,"int":true}],"lines":["game tree ≈ b^d = {b}^{d}","= 10^{d * log10(b)}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "chess: 10^123", "value": 123 }, { "label": "Go: 10^360", "value": 360 }], "lit": ["Go: 10^360"], "kicker": "Size of the game tree, as a power of ten" } },
       "math": { "lines": ["game tree ≈ bᵈ   (b = moves per turn, d = turns)", "Go: 250¹⁵⁰ → 150 × log₁₀ 250 = 150 × 2.398 ≈ 360 → 10³⁶⁰", "chess: 35⁸⁰ → 80 × log₁₀ 35 = 80 × 1.544 ≈ 123 → 10¹²³", "Go ÷ chess ≈ 10³⁶⁰⁻¹²³ = 10²³⁷"] }
     },

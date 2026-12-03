@@ -58,7 +58,8 @@ const FIELD_ORDER = ["pairs_with", "ask", "live"];
 /** The file's text with the fields added (a step key k.1 is a second field set for step k, kept apart only to read clearly). */
 export function withP6(text, spec) {
   let out = text;
-  if (spec.names && !/"names":/.test(out)) out = out.replace(/(\n  "builds_on": [^\n]*\n)/, `$1  "names": ${JSON.stringify(spec.names)},\n`);
+  // just before "steps" (a builds_on list may run over several lines)
+  if (spec.names && !/"names":/.test(out)) out = out.replace(/(\r?\n)  "steps": \[/, (m, nl) => `${nl}  "names": ${JSON.stringify(spec.names)},${nl}  "steps": [`);
   const doc = JSON.parse(out), per = {};
   for (const [k, f] of Object.entries(spec.steps || {})) Object.assign((per[Math.floor(Number(k))] ||= {}), f);
   for (const [k, f] of Object.entries(per)) {
@@ -75,8 +76,17 @@ export function withP6(text, spec) {
   return out;
 }
 
+// ⭐ D210 P6 (12-03, owner: "continue"): the other lessons' fields, written in batches in A–Z order — scripts/atlas/p6/*.json,
+// each { "<course>/<lesson>": { names, steps: { "<step index>": { ask | live | pairs_with } } } }
+export const P6_DIR = path.resolve("scripts/atlas/p6");
+export function allSpecs() {
+  const out = { ...P6 };
+  for (const f of fs.existsSync(P6_DIR) ? fs.readdirSync(P6_DIR).filter((x) => x.endsWith(".json")).sort() : []) Object.assign(out, JSON.parse(fs.readFileSync(path.join(P6_DIR, f), "utf8")));
+  return out;
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve("scripts/atlas/addPresentationP6.mjs")) {
-  for (const [key, spec] of Object.entries(P6)) {
+  for (const [key, spec] of Object.entries(allSpecs())) {
     const f = path.join(DIR, `${key}.json`);
     const before = fs.readFileSync(f, "utf8"), after = withP6(before, spec);
     if (after !== before) fs.writeFileSync(f, after);

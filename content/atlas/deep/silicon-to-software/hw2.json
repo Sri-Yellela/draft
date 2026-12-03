@@ -3,6 +3,7 @@
   "lesson": "hw2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/hack3", "silicon-to-software/k1"],
+  "names": [["the burglar with every key","malware that owns the OS"],["the guard carved in stone","the boot ROM (root of trust)"],["checking each badge","secure boot"],["the add-only diary","the TPM's measurements"],["the window that stamps","a trusted execution environment"],["listening through the wall","a side-channel attack"]],
   "steps": [
     {
       "title": "The burglar already has the house keys",
@@ -24,6 +25,7 @@
         "He checks the second guard's badge and only then lets him in. The second guard checks the third, and so on down the line.",
         "If anyone in the line has a forged badge, the line stops right there. A tampered helper never gets to start work."
       ],
+      "ask": {"q":"Why is the first guard carved into stone?","choices":["So nobody can swap him for a fake","It is cheaper"],"answer":0,"why":"The root of trust is read-only, so the chain of checks starts from something an attacker cannot change."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "g1", "label": "guard in stone", "col": 0, "row": 1 }, { "id": "g2", "label": "second guard", "col": 2, "row": 1 }, { "id": "g3", "label": "caretaker", "col": 4, "row": 1 }, { "id": "fake", "label": "forged badge: stop", "col": 2, "row": 3 }], "edges": [["g1", "g2", "checks badge"], ["g2", "g3", "checks badge"], ["g1", "fake", "refuses"]], "lit": ["g1", "g2", "g1>g2", "g2>g3"], "kicker": "Each one checks the next before it starts" } }
     },
     {
@@ -57,6 +59,7 @@
         "A wrong first letter beeps at once. A right first letter beeps a tiny bit later, because the lock moved on to check the second.",
         "With a stopwatch, a thief can find the code one letter at a time. Nothing was opened; the thief only listened to how long it took."
       ],
+      "ask": {"q":"The lock beeps at once on a wrong first letter, later on a right one. What does the wait tell you?","choices":["Nothing","How many letters you have right"],"answer":1,"why":"Timing leaks progress, so the secret can be guessed one letter at a time."},
       "scene": { "primitive": "array", "state": { "items": ["guess A: 40 ns", "guess B: 40 ns", "guess C: 52 ns", "guess D: 40 ns"], "lit": [2], "kicker": "C takes longer: the first letter is C" } }
     },
     {
@@ -101,6 +104,7 @@
         "A 16-byte secret has 256 choices per byte. Guessing it whole means 256¹⁶ = 2¹²⁸ tries, far beyond any computer.",
         "A timing leak lets the attacker solve each byte on its own: at most 256 guesses per byte, 16 bytes in turn."
       ],
+      "live": {"vars":[{"name":"n","label":"Secret length (bytes)","min":1,"max":32,"value":16,"int":true}],"lines":["whole secret: 256^{n} = {256^n} tries","byte by byte: {n} × 256 = {256 * n} tries at most"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "log₂ tries: whole", "value": 128 }, { "label": "log₂ tries: by byte", "value": 12 }], "lit": ["log₂ tries: by byte"], "kicker": "2¹²⁸ tries shrink to 2¹²" } },
       "math": { "lines": ["whole secret: 256¹⁶ = (2⁸)¹⁶ = 2¹²⁸ ≈ 3.4 × 10³⁸ tries", "byte by byte: 16 × 256 = 4,096 tries at most", "4,096 = 2¹²", "saving: 2¹²⁸ ÷ 2¹² = 2¹¹⁶ times fewer tries"] }
     },
@@ -112,6 +116,7 @@
         "A single timing is noisy. Averaging n timings shrinks the noise by √n, so a small gap eventually stands out.",
         "Say the gap is 12 ns and one reading wobbles by 100 ns. To get the wobble down to 4 ns you need √n = 25."
       ],
+      "live": {"vars":[{"name":"s","label":"Noise (ns)","min":10,"max":1000,"value":100,"log":true},{"name":"w","label":"Signal to see (ns)","min":1,"max":50,"value":4,"int":true}],"lines":["√n = {s} ÷ {w} = {s / w} → n = {(s / w)^2} readings per guess","whole attack: {(s / w)^2} × 4,096 = {4096 * (s / w)^2} readings"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 1", "value": 100 }, { "label": "n = 25", "value": 20 }, { "label": "n = 100", "value": 10 }, { "label": "n = 625", "value": 4 }], "lit": ["n = 625"], "kicker": "Noise in ns after averaging n readings" } },
       "math": { "lines": ["noise after n readings = 100 ns ÷ √n", "want 4 ns: √n = 100 ÷ 4 = 25 → n = 25² = 625 readings per guess", "whole attack: 625 × 4,096 = 2,560,000 readings", "at 1 ms per reading: 2,560,000 × 0.001 s = 2,560 s ≈ 43 minutes"] }
     },

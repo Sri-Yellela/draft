@@ -3,6 +3,7 @@
   "lesson": "how-a-table-finds-anything",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/an-array-in-memory", "data-structures-and-algorithms/big-o-acted-out"],
+  "names": [["the name you look up","the key"],["what you store with it","the value"],["the rule that picks a locker","a hash function"],["the row of lockers","the hash table's slots"],["opening every locker","linear search, O(n)"],["two steps, whatever the size","O(1) on average"]],
   "steps": [
     {
       "title": "A row of lockers",
@@ -23,6 +24,7 @@
         "Now someone asks a harder question: which locker holds the owl? Nobody tells you a number.",
         "So you open locker 0, then 1, then 2, and keep going until you find it. On a long row, that is a long walk."
       ],
+      "ask": {"q":"Nobody tells you which locker holds the owl. How do you find it?","choices":["Open one locker","Open them one by one until you find it"],"answer":1,"why":"Without a number, you search linearly: on average about half the lockers."},
       "scene": { "primitive": "slots", "state": { "size": 8, "keys": [{ "key": "cat", "slot": 0 }, { "key": "dog", "slot": 2 }, { "key": "owl", "slot": 5, "hover": true }], "probe": 0 } }
     },
     {
@@ -43,6 +45,7 @@
         "The trick only works if the rule never changes its mind. Owl must give 2 today, tomorrow and every time after.",
         "A library does something like this. Books by an author called Moss go on the M shelf, so you look on the M shelf to find them."
       ],
+      "ask": {"q":"Why must the rule give owl the same locker every time?","choices":["Or you could never find it again","To save paint"],"answer":0,"why":"A hash function must be deterministic, or lookups would go to the wrong slot."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "name", "label": "name: owl", "col": 0, "row": 1 }, { "id": "rule", "label": "the fixed rule", "col": 2, "row": 1 }, { "id": "box", "label": "locker 2", "col": 4, "row": 1 }], "edges": [["name", "rule", "goes in"], ["rule", "box", "always 2"]], "lit": ["rule", "box"], "kicker": "Same name in, same locker out" } }
     },
     {
@@ -85,6 +88,7 @@
         "If the key is equally likely to be in any of n slots, linear search opens (n + 1) ÷ 2 slots on average and n in the worst case.",
         "The hash table does two steps, work out the slot and open it, whatever n is."
       ],
+      "live": {"vars":[{"name":"n","label":"Lockers (n)","min":2,"max":100000000,"value":1000,"log":true}],"lines":["linear search, average = ({n} + 1) ÷ 2 = {(n + 1) / 2} lockers","hash: work out the number, open one locker = 2 steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "search, 8", "value": 4.5 }, { "label": "hash, 8", "value": 2 }, { "label": "search, 1,000", "value": 500.5 }, { "label": "hash, 1,000", "value": 2 }], "lit": ["hash, 1,000"], "kicker": "Average slots opened per lookup" } },
       "math": { "lines": ["linear search, average = (n + 1) ÷ 2", "n = 8:         (8 + 1) ÷ 2 = 4.5 slots", "n = 1,000:     (1,000 + 1) ÷ 2 = 500.5 slots", "n = 1,000,000: (1,000,000 + 1) ÷ 2 = 500,000.5 slots", "hash lookup:   2 steps for every n", "at n = 1,000,000: 500,000.5 ÷ 2 ≈ 250,000 × less work"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "h2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/h1", "silicon-to-software/d0"],
+  "names": [["the die's chances","a probability distribution"],["the long-run average","the expected value"],["the hall of 1,000","Bayes' theorem"],["same middle, different spread","the mean and the variance"],["a few tries fool you","small samples"],["asking the wrong people","sampling bias"]],
   "steps": [
     {
       "title": "Rolling a die",
@@ -23,6 +24,7 @@
         "Roll the die a thousand times and average all the numbers you got. The answer lands very close to three and a half.",
         "That is strange, because no roll can ever show three and a half. It is a long-run middle, not a roll you will see."
       ],
+      "ask": {"q":"Roll a die a thousand times and average the numbers. About what do you get?","choices":["3","3.5","6"],"answer":1,"why":"The expected value is (1 + 2 + … + 6) ÷ 6 = 3.5, even though no roll can show it."},
       "scene": { "primitive": "array", "state": { "items": ["1", "2", "3", "4", "5", "6", "→ 3.5"], "lit": [6], "kicker": "The long-run middle of a die" } }
     },
     {
@@ -34,6 +36,7 @@
         "A test spots 9 of those 10. But it also wrongly beeps for about 89 of the 990 healthy people.",
         "So 98 people hear a beep, and only 9 of them are really ill. A beep alone is far from sure."
       ],
+      "ask": {"q":"10 of 1,000 are ill. The test spots 9 of them but also flags 89 healthy people. You test positive. You are probably…","choices":["Ill","Not ill"],"answer":1,"why":"Only 9 of the 98 positives are ill, about 9 %: when an illness is rare, most positives are false."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "ill, beep", "value": 9 }, { "label": "healthy, beep", "value": 89 }], "lit": ["ill, beep"], "kicker": "Beeps among 1000 people" } }
     },
     {
@@ -97,6 +100,7 @@
         "Put the hall's numbers into the formula. The chance of any positive is the sick positives plus the healthy positives.",
         "The posterior comes out near 0.09, the same 9 of about 98 we counted by hand."
       ],
+      "live": {"vars":[{"name":"p","label":"Ill (%)","min":0.1,"max":20,"value":1},{"name":"s","label":"Test spots the ill (%)","min":50,"max":100,"value":90,"int":true},{"name":"f","label":"False alarms (%)","min":0,"max":30,"value":9,"int":true}],"lines":["P(+) = {s / 100} × {p / 100} + {f / 100} × {1 - p / 100} = {100 * (s / 100 * p / 100 + f / 100 * (1 - p / 100))} %","P(ill | +) = {100 * (s / 100 * p / 100) / (s / 100 * p / 100 + f / 100 * (1 - p / 100))} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "prior", "value": 1 }, { "label": "posterior", "value": 9.2 }, { "label": "after 2nd test", "value": 50.3 }], "lit": ["posterior"], "kicker": "P(sick) in %, before and after positive tests" } },
       "math": { "lines": ["P(sick | +) = P(+ | sick) · P(sick) ÷ P(+)", "P(+) = 0.9 × 0.01 + 0.09 × 0.99 = 0.009 + 0.0891 = 0.0981", "P(sick | +) = 0.009 ÷ 0.0981 ≈ 0.092 ≈ 9 %", "counted: 9 sick of 9 + 89 = 98 positives → 9 ÷ 98 ≈ 9 %", "second positive, prior 0.092: 0.9 × 0.092 = 0.0828", "÷ (0.0828 + 0.09 × 0.908 = 0.0828 + 0.0817 = 0.1645) ≈ 0.503"] },
       "callout": { "kicker": "THE CATCH", "text": "The base rate matters: when a condition is rare, most positives from a good test can still be false alarms." }

@@ -3,6 +3,7 @@
   "lesson": "making-change",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/take-it-or-leave-it", "data-structures-and-algorithms/when-greedy-fails", "data-structures-and-algorithms/climbing-one-or-two-at-a-time"],
+  "names": [["the till that never runs out","unlimited coins (unbounded knapsack)"],["the last coin","the recurrence"],["tiny amounts first","bottom-up DP"],["coins can repeat","reading the same row"],["no coins fit","impossible (−1)"]],
   "steps": [
     {
       "title": "Paying at the shop",
@@ -22,6 +23,7 @@
         "However you pay 11, one coin goes down last. It is a 1, a 2 or a 5.",
         "Before that last coin you had paid 10, 9 or 6. So the best way to pay 11 is one coin plus the best way to pay one of those."
       ],
+      "ask": {"q":"Coins are 1, 2 and 5. If the last coin paid toward 11 is a 5, what was paid before it?","choices":["6","10"],"answer":0,"why":"11 − 5 = 6, so fewest(11) can build on fewest(6)."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a10", "label": "pay 10", "col": 0, "row": 0 }, { "id": "a9", "label": "pay 9", "col": 0, "row": 1 }, { "id": "a6", "label": "pay 6", "col": 0, "row": 2 }, { "id": "a11", "label": "pay 11", "col": 4, "row": 1 }], "edges": [["a10", "a11", "+1"], ["a9", "a11", "+2"], ["a6", "a11", "+5"]], "lit": ["a11"], "kicker": "The last coin is 1, 2 or 5" } }
     },
     {
@@ -52,6 +54,7 @@
         "Here is the big difference from the backpack. You may use the same coin again and again, like the two 5s in 11.",
         "So when you work out an amount, you are allowed to read an answer that already used the same coin."
       ],
+      "ask": {"q":"Can 11 be paid with the same coin twice?","choices":["Yes: 5 + 5 + 1","No"],"answer":0,"why":"Coin change is unbounded: each coin may be used any number of times."},
       "scene": { "primitive": "array", "state": { "items": [5, 5, 1], "lit": [0, 1], "kicker": "11 = 5 + 5 + 1: the 5 is used twice" } }
     },
     {
@@ -105,6 +108,7 @@
         "Each amount tries each coin once, so the work is at most amount × coins checks: O(amount × coins) time and O(amount) memory.",
         "A coin is skipped when it is bigger than the amount, so small amounts cost a little less."
       ],
+      "live": {"vars":[{"name":"a","label":"Amount","min":1,"max":1000000,"value":11,"log":true},{"name":"c","label":"Coin types","min":1,"max":20,"value":3,"int":true}],"lines":["at most {a} × {c} = {a * c} checks"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "pay 11, 3 coins", "value": 28 }, { "label": "pay 1,000, 8 coins", "value": 8000 }], "lit": ["pay 11, 3 coins"], "kicker": "O(amount × coins) checks" } },
       "math": { "lines": ["at most 11 × 3 = 33 checks", "a = 1: 1 coin fits; a = 2 … 4: 2 coins × 3 = 6; a = 5 … 11: 3 coins × 7 = 21", "exact: 1 + 6 + 21 = 28 checks", "UK coins 1, 2, 5, 10, 20, 50, 100, 200 pence, pay 1,000: ≤ 1,000 × 8 = 8,000 checks", "memory: 1,000 + 1 = 1,001 boxes"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "two-minute-versions",
   "depth": "layered",
   "builds_on": ["behavioural-stories/situation-task-action-result", "operational-excellence/running-an-incident"],
+  "names": [["the four pizza slices","STAR"],["the biggest slice","the Action"],["a number and a lesson","the Result"],["the rest in your pocket","depth held back for follow-ups"]],
   "steps": [
     {
       "title": "The story that never gets going",
@@ -35,6 +36,7 @@
         "Say where you were and your job quickly, in a sentence or two each. Then spend most of your time on your choices.",
         "Use the word I, not we. The listener is trying to learn about you, not your whole team."
       ],
+      "ask": {"q":"Which piece gets the most time?","choices":["Where you were","What you did and why"],"answer":1,"why":"The action is what is being assessed."},
       "scene": { "primitive": "array", "state": { "items": ["S", "T", "A", "A", "A", "R"], "lit": [2, 3, 4], "kicker": "Weighted to the action" } },
       "code": { "lines": ["situation: 1–2 sentences", "task: your part, 1 sentence", "action: 3–4 sentences, 'I', the decisions", "result: a number, and what you learned"], "lit": [3] }
     },
@@ -57,6 +59,7 @@
         "A two-minute story is not the whole story. It is the short version, with the rest kept ready in your pocket.",
         "If the listener wants more, they will ask. Then you can open the pocket and give the detail they asked for."
       ],
+      "ask": {"q":"Is a two-minute story the whole story?","choices":["Yes","No, the short version, with more ready if asked"],"answer":1,"why":"Keep the detail for follow-up questions instead of front-loading it."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "short", "label": "2-minute version", "col": 0, "row": 1 }, { "id": "q", "label": "their question", "col": 2, "row": 1 }, { "id": "d1", "label": "detail: why", "col": 4, "row": 0 }, { "id": "d2", "label": "detail: how", "col": 4, "row": 2 }], "edges": [["short", "q", "they ask"], ["q", "d1"], ["q", "d2"]], "lit": ["short"], "kicker": "Point first, detail on request" } }
     },
     {
@@ -89,6 +92,7 @@
         "People speak at roughly 150 words a minute in a calm interview voice, which is 2.5 words a second. That turns time into a word budget.",
         "Aim for about 100 seconds: 20 for situation and task, 60 for action, 20 for result. That leaves 20 seconds of slack inside two minutes."
       ],
+      "live": {"vars":[{"name":"s","label":"Seconds","min":30,"max":300,"value":100,"int":true}],"lines":["words at 2.5 a second = {2.5 * s}","action at 60 % = {0.6 * s} s = {0.6 * s * 2.5} words"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "S + T", "value": 50 }, { "label": "Action", "value": 150 }, { "label": "Result", "value": 50 }], "lit": ["Action"], "kicker": "250 words, 150 of them on the action" } },
       "math": { "lines": ["rate ≈ 150 words/min ÷ 60 s = 2.5 words/s", "S + T: 20 s × 2.5 = 50 words", "Action: 60 s × 2.5 = 150 words", "Result: 20 s × 2.5 = 50 words", "total: 50 + 150 + 50 = 250 words in 100 s", "slack: 120 s − 100 s = 20 s for a pause or a breath"] }
     },

@@ -1,0 +1,52 @@
+{
+  "silicon-to-software/o1": {
+    "names": [["the one cook", "a CPU core"], ["each order", "a process"], ["the sticky note on the pot", "saved registers (a context switch)"], ["the kitchen timer", "a timer interrupt"], ["the manager", "the scheduler"], ["the little window", "a system call"], ["everyone's page 1", "virtual memory"]],
+    "steps": {
+      "1": { "ask": { "q": "The cook leaves the soup to make toast. How does she carry on with the soup exactly where she stopped?", "choices": ["She just remembers", "She reads the sticky note she left on the pot"], "answer": 1, "why": "Before switching, the kernel saves the thread's registers; restoring them resumes it exactly." } },
+      "3": { "ask": { "q": "An order needs the oven. Can it grab it?", "choices": ["Yes", "No, it asks at the window and the manager does it"], "answer": 1, "why": "A program reaches the hardware only through system calls; the kernel checks the request and does the job." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Threads sharing the core", "min": 1, "max": 100, "value": 5, "int": true }, { "name": "q", "label": "Time slice (ms)", "min": 1, "max": 100, "value": 4, "int": true }], "lines": ["share of the core = 1 ÷ {n} = {100 / n} %", "longest wait = {n - 1} × {q} ms = {(n - 1) * q} ms", "switches per second = 1,000 ÷ {q} = {1000 / q}"] } },
+      "11": { "live": { "vars": [{ "name": "p", "label": "Page-fault rate (%)", "min": 0, "max": 5, "value": 0.1 }], "lines": ["average = (1 − p) × 100 ns + p × 50,000 ns", "p = {p / 100}: {(1 - p / 100) * 100} + {p / 100 * 50000} = {(1 - p / 100) * 100 + p / 100 * 50000} ns"] } }
+    }
+  },
+  "silicon-to-software/o2": {
+    "names": [["the numbered drawers", "blocks"], ["the index card", "an inode"], ["the list of names", "a directory"], ["lists inside lists", "a path"], ["the plan notebook", "the journal"], ["the outbox tray", "the page cache"]],
+    "steps": {
+      "3": { "ask": { "q": "The lights go out halfway through saving. How do you know what to finish?", "choices": ["Guess", "Read the notebook: a plan marked DONE is redone, one without DONE is ignored"], "answer": 1, "why": "A journal writes the plan first; after a crash, complete plans are replayed and half-written ones dropped." } },
+      "4": { "ask": { "q": "The clerk says thanks as soon as the page is in the tray. Is it safe yet?", "choices": ["Yes, it is filed", "Not until she carries the tray to the cupboard"], "answer": 1, "why": "A write sits in the page cache first; only fsync forces it onto the disk." } },
+      "9": { "live": { "vars": [{ "name": "s", "label": "File size (MiB)", "min": 1, "max": 10000, "value": 10, "log": true }], "lines": ["blocks = ⌈ size ÷ 4,096 ⌉", "{s} MiB = {s * 1048576} bytes → {ceil(s * 1048576 / 4096)} blocks"] } }
+    }
+  },
+  "silicon-to-software/o3": {
+    "names": [["Ana and Ben", "two threads"], ["the scoreboard", "a shared variable"], ["the marble that goes missing", "a race condition"], ["the key on the hook", "a mutex"], ["two keys, both stuck", "a deadlock"], ["chopping while the water boils", "async"]],
+    "steps": {
+      "1": { "ask": { "q": "The board says 5. Ana reads 5, Ben reads 5, each adds 1 and writes. What does the board say?", "choices": ["7", "6"], "answer": 1, "why": "Both wrote 5 + 1 = 6, so one marble's update is lost: a race condition." } },
+      "3": { "ask": { "q": "Ana holds the marker key and waits for the eraser; Ben holds the eraser and waits for the marker. What happens?", "choices": ["One gives up after a while", "Both wait forever"], "answer": 1, "why": "Each holds what the other needs: a deadlock. Taking keys in one fixed order prevents it." } },
+      "10": { "live": { "vars": [{ "name": "s", "label": "Share under the lock (%)", "min": 0, "max": 100, "value": 10, "int": true }, { "name": "n", "label": "Threads", "min": 1, "max": 64, "value": 8, "int": true }], "lines": ["speed-up = 1 ÷ (s + (1 − s) ÷ n)", "s = {s / 100}, n = {n}: {1 / (s / 100 + (1 - s / 100) / n)}×"] } },
+      "11": { "live": { "vars": [{ "name": "r", "label": "Requests", "min": 1, "max": 10000, "value": 100, "log": true }], "lines": ["one by one: {r} × (1 ms + 200 ms) = {r * 201} ms", "async: {r} × 1 ms + one 200 ms wait ≈ {r + 200} ms"] } }
+    }
+  },
+  "silicon-to-software/lx1": {
+    "names": [["the head office", "the kernel"], ["the front desk", "the shell"], ["the starter box", "a distribution"], ["the catalogue", "a package manager"], ["the locker sign", "file permissions"], ["the caretaker", "systemd (PID 1)"], ["one letterbox shape", "everything is a file"]],
+    "steps": {
+      "2": { "ask": { "q": "The sign says: the owner may look and change, the class may only look, everyone else nothing. Can a classmate change it?", "choices": ["Yes", "No"], "answer": 1, "why": "The group has read but not write: rw- r-- --- is 640." } },
+      "3": { "ask": { "q": "Who calls in the cook, the gatekeeper and the cleaner?", "choices": ["They come in by themselves", "The caretaker, who arrived first"], "answer": 1, "why": "PID 1 (systemd) starts first and launches the other services; every process has a parent." } },
+      "8": { "live": { "vars": [{ "name": "o", "label": "Owner (r 4 + w 2 + x 1)", "min": 0, "max": 7, "value": 6, "int": true }, { "name": "g", "label": "Group", "min": 0, "max": 7, "value": 4, "int": true }, { "name": "x", "label": "Others", "min": 0, "max": 7, "value": 0, "int": true }], "lines": ["r = 4, w = 2, x = 1", "owner {o} · group {g} · others {x} → chmod {o}{g}{x}", "as one number: {o} × 64 + {g} × 8 + {x} = {o * 64 + g * 8 + x}"] } }
+    }
+  },
+  "silicon-to-software/o4": {
+    "names": [["the building", "one big server"], ["the building manager", "a hypervisor"], ["a flat with its own kitchen", "a virtual machine"], ["a room sharing the kitchen", "a container"], ["keep five stalls open", "Kubernetes (desired state)"], ["just take a taxi", "serverless"]],
+    "steps": {
+      "1": { "ask": { "q": "A family lives in a complete flat. Can it tell it is in a shared building?", "choices": ["Yes", "No"], "answer": 1, "why": "A VM has its own kernel and virtual hardware, so it behaves like a machine of its own." } },
+      "3": { "ask": { "q": "One stall closes. What does the manager do?", "choices": ["Nothing", "Opens another to get back to five"], "answer": 1, "why": "Kubernetes keeps the desired state: it replaces what failed until the count matches." } },
+      "8": { "live": { "vars": [{ "name": "a", "label": "App memory (GB)", "min": 1, "max": 64, "value": 2, "int": true }, { "name": "R", "label": "Server memory (GB)", "min": 64, "max": 2048, "value": 512, "int": true }], "lines": ["VM = {a} + 2 GB guest OS = {a + 2} GB → {R} ÷ {a + 2} = {floor(R / (a + 2))} VMs", "container = {a} GB (kernel shared) → {R} ÷ {a} = {floor(R / a)} containers"] } }
+    }
+  },
+  "silicon-to-software/w1": {
+    "names": [["the postcards", "packets"], ["the street address", "an IP address"], ["the flat number", "a port"], ["the post offices", "routers"], ["the got-it notes", "TCP acknowledgements"], ["just keep talking", "UDP"], ["a wide pipe, a short pipe", "bandwidth and latency"]],
+    "steps": {
+      "2": { "ask": { "q": "Does one postman carry the card all the way?", "choices": ["Yes", "No, each office passes it to the next one closer"], "answer": 1, "why": "Routers forward packets hop by hop, each picking the next step toward the address." } },
+      "4": { "ask": { "q": "A wider hose fills the bucket faster. Does it make the first drop arrive sooner?", "choices": ["Yes", "No"], "answer": 1, "why": "Width is bandwidth; the wait for the first drop is latency, set mostly by distance." } },
+      "9": { "live": { "vars": [{ "name": "d", "label": "Distance (km)", "min": 100, "max": 20000, "value": 17000, "log": true }, { "name": "s", "label": "Download (MB)", "min": 1, "max": 1000, "value": 3, "log": true }, { "name": "b", "label": "Bandwidth (Mbit/s)", "min": 1, "max": 1000, "value": 100, "log": true }], "lines": ["latency ≥ {d} km ÷ 200,000 km/s = {1000 * d / 200000} ms one way", "{s} MB = {s * 8} Mbit → at {b} Mbit/s: {1000 * s * 8 / b} ms to send", "total ≈ {1000 * d / 200000 + 1000 * s * 8 / b} ms"] } }
+    }
+  }
+}

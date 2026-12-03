@@ -3,6 +3,7 @@
   "lesson": "idempotency-keys",
   "depth": "layered",
   "builds_on": ["system-design/queues-and-async-work", "system-design/databases-and-indexes"],
+  "names": [["the same result however many presses","idempotent"],["the ticket number","an idempotency key"],["the shop's notebook","a table with a unique key"],["handing back the old receipt","replaying the stored response"],["'working on it' first","claiming the key before the work"]],
   "steps": [
     {
       "title": "Pressing the button twice",
@@ -22,6 +23,7 @@
         "You tap Pay in an app. The shop takes the money, but the reply saying 'done' gets lost on the way back.",
         "Your phone waits, hears nothing, and asks again. The shop cannot tell this is the same tap, so it takes the money a second time."
       ],
+      "ask": {"q":"The shop took the money but the 'done' reply was lost. What does your phone do?","choices":["Nothing","Asks again"],"answer":1,"why":"A timeout looks like failure, so clients retry, and without a key that can charge twice."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "your phone", "col": 0, "row": 1 }, { "id": "a1", "label": "the shop", "col": 2, "row": 1 }, { "id": "db", "label": "money taken: 2×", "col": 4, "row": 1, "kind": "store" }], "edges": [["u", "a1", "pay"], ["u", "a1", "pay again"], ["a1", "db", "charge"]], "lit": ["db"], "kicker": "Two requests, one wish" } }
     },
     {
@@ -52,6 +54,7 @@
         "What if both copies arrive at the very same moment? Both could look in the notebook, find nothing, and both take the money.",
         "So the shop writes 'working on it' next to the number first, before any work. The second copy sees that note and waits instead."
       ],
+      "ask": {"q":"Two copies with the same number arrive at the same moment. What stops both taking money?","choices":["Luck","Writing 'working on it' against the number first"],"answer":1,"why":"Claim the key atomically (a unique insert) before doing the work."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c1", "label": "copy 1", "col": 0, "row": 0 }, { "id": "c2", "label": "copy 2", "col": 0, "row": 2 }, { "id": "nb", "label": "abc123: working", "col": 2, "row": 1, "kind": "store" }, { "id": "pay", "label": "charge once", "col": 4, "row": 0 }, { "id": "wait", "label": "wait, then reuse", "col": 4, "row": 2 }], "edges": [["c1", "nb", "first: claims it"], ["c2", "nb", "second: sees it"], ["c1", "pay"], ["c2", "wait"]], "lit": ["nb"], "kicker": "Claim the number before doing the job" } }
     },
     {
@@ -94,6 +97,7 @@
         "Without a key, every retry of a request that already succeeded is a second charge. Take an example shop and count.",
         "The rates below are assumed for the example, not measured; the point is that a small percentage of a big number is still a lot of angry customers."
       ],
+      "live": {"vars":[{"name":"n","label":"Payments a day","min":1000,"max":100000000,"value":1000000,"log":true},{"name":"t","label":"Time out and retry (%)","min":0,"max":5,"value":0.5},{"name":"c","label":"Had already charged (%)","min":0,"max":100,"value":40,"int":true}],"lines":["retries = {n} × {t / 100} = {n * t / 100}","double charges without keys = {n * t / 100} × {c / 100} = {n * t / 100 * c / 100}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no key", "value": 2000 }, { "label": "with key", "value": 0 }], "lit": ["no key"], "kicker": "Double charges per day (example)" } },
       "math": { "lines": ["example: 1,000,000 payments a day", "assume 0.5 % time out and are retried: 1,000,000 × 0.005 = 5,000 retries", "assume 40 % of those had already charged: 5,000 × 0.40 = 2,000 double charges", "at $30 each: 2,000 × $30 = $60,000 charged twice, every day", "with a key: each retry finds its key → 0 double charges"] }
     },

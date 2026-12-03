@@ -3,6 +3,7 @@
   "lesson": "databases-and-indexes",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/binary-search", "data-structures-and-algorithms/keeping-a-tree-balanced", "system-design/numbers-worth-knowing"],
+  "names": [["the cookbook","a table"],["each recipe","a row"],["reading every page","a full table scan"],["the index at the back","an index"],["wide, shallow and sorted","a B-tree"],["updating the index too","the write cost"]],
   "steps": [
     {
       "title": "A huge book with no index",
@@ -32,6 +33,7 @@
         "Because the index is sorted, you never read it top to bottom. You open it near the middle and see whether eggs comes before or after.",
         "Each look throws away half of what is left. Even a list of a million words is found in about twenty looks."
       ],
+      "ask": {"q":"Why do you never read the index top to bottom?","choices":["It is sorted, so you can halve it","It is short"],"answer":0,"why":"A sorted index supports logarithmic search."},
       "scene": { "primitive": "array", "state": { "items": ["apple", "bread", "cake", "eggs", "milk", "rice", "soup"], "lit": [3], "kicker": "Open the middle: eggs is right here" } }
     },
     {
@@ -42,6 +44,7 @@
         "Every time a new recipe is added, someone must also update the index. That makes adding a recipe slower.",
         "The index also uses up paper. So a book indexes the words people look up, not every single word on every page."
       ],
+      "ask": {"q":"What does the index cost?","choices":["Nothing","Slower adds and extra paper"],"answer":1,"why":"Every insert updates each index, and indexes use storage."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "new", "label": "new recipe", "col": 0, "row": 1 }, { "id": "pages", "label": "the pages", "col": 2, "row": 0 }, { "id": "idx", "label": "the index", "col": 2, "row": 2 }], "edges": [["new", "pages", "write 1"], ["new", "idx", "write 2"]], "lit": ["idx"], "kicker": "Adding means writing twice" } }
     },
     {
@@ -84,6 +87,7 @@
         "A scan reads the whole table. A B-tree reads one page per level. The row size, disk speed and keys per page below are example figures.",
         "With about 500 keys per page, each level multiplies what the tree can hold by 500."
       ],
+      "live": {"vars":[{"name":"n","label":"Rows","min":1000,"max":100000000000,"value":50000000,"log":true},{"name":"f","label":"Keys per B-tree page","min":10,"max":2000,"value":500,"log":true}],"lines":["scan at 100 bytes a row: {n * 100 / 1000000000} GB to read","B-tree levels = ⌈log {n} ÷ log {f}⌉ = {ceil(log2(n) / log2(f))}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "full scan, ms", "value": 10000 }, { "label": "index, ms", "value": 0.4 }], "lit": ["index, ms"], "kicker": "10 seconds against 0.4 milliseconds" } },
       "math": { "lines": ["scan: 50,000,000 rows × 100 bytes = 5,000,000,000 bytes = 5 GB", "at 500 MB per second: 5,000 MB ÷ 500 = 10 s", "B-tree levels: 500² = 250,000 < 50,000,000 ≤ 500³ = 125,000,000 → 3 levels", "reads = 3 index pages + 1 row page = 4", "at 0.1 ms per SSD read: 4 × 0.1 = 0.4 ms", "speed-up = 10,000 ms ÷ 0.4 ms = 25,000×", "compare a binary search: log₂ 50,000,000 ≈ 25.6 → 26 steps"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "reach-as-far-as-you-can",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/the-best-step-now", "data-structures-and-algorithms/when-greedy-fails"],
+  "names": [["the stepping stones","an array of jump lengths"],["the farthest stone so far","far, the greedy reach"],["a stone past your reach","i > far: stuck"],["can always jump short","every index up to far is reachable"]],
   "steps": [
     {
       "title": "Stepping stones across a stream",
@@ -22,6 +23,7 @@
         "From each stone you could jump 1, 2 or more. Every choice splits into new choices, so the routes pile up fast.",
         "But you do not need the route. You only need to know if the last stone can be reached at all."
       ],
+      "ask": {"q":"To know whether you can cross, do you need the exact route?","choices":["Yes","No, only how far you can reach"],"answer":1,"why":"Tracking the farthest reachable index is enough, with no routes to enumerate."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "s0", "label": "stone 0", "col": 0, "row": 1 }, { "id": "s1", "label": "stone 1", "col": 1, "row": 0 }, { "id": "s2", "label": "stone 2", "col": 2, "row": 2 }, { "id": "s3", "label": "stone 3", "col": 3, "row": 2 }, { "id": "s4", "label": "stone 4", "col": 4, "row": 1 }], "edges": [["s0", "s1"], ["s0", "s2"], ["s1", "s2"], ["s1", "s3"], ["s1", "s4"], ["s2", "s3"], ["s3", "s4"]], "lit": ["s0"], "kicker": "Every jump you could make" } }
     },
     {
@@ -52,6 +54,7 @@
         "Now the stones say 3, 2, 1, 0, 4. Every route lands on the stone with 0, and nothing jumps past it.",
         "The farthest stays at 3. When you arrive at a stone beyond the farthest, you know it is impossible, and you stop."
       ],
+      "ask": {"q":"Stones 3, 2, 1, 0, 4: every route lands on the 0. Can you cross?","choices":["Yes","No"],"answer":1,"why":"far stays at 3, and index 4 is beyond it, so the last stone is out of reach."},
       "scene": { "primitive": "array", "state": { "items": [3, 2, 1, 0, 4], "lit": [3], "pointers": { "far": 3 }, "kicker": "Stone 4 > far 3: stuck" } }
     },
     {
@@ -106,6 +109,7 @@
         "The greedy pass looks at each stone once. Trying routes can branch at every stone, so the count of routes can grow like 2ⁿ.",
         "If every stone may be landed on or skipped, n stones give up to 2ⁿ possible routes."
       ],
+      "live": {"vars":[{"name":"n","label":"Stones (n)","min":2,"max":60,"value":20,"int":true}],"lines":["greedy: {n} checks","routes (each stone landed on or skipped): up to 2^{n} = {2^n}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "routes, n = 20", "value": 1048576 }, { "label": "greedy, n = 20", "value": 20 }], "lit": ["greedy, n = 20"], "kicker": "2ⁿ routes versus n checks" } },
       "math": { "lines": ["greedy: n stones → n checks, so 20 stones = 20 checks", "routes: each of 20 stones landed on or skipped → up to 2²⁰ = 1,048,576", "1,048,576 ÷ 20 = 52,428.8 times more work", "one million stones: greedy = 1,000,000 checks, still O(n)"] }
     },

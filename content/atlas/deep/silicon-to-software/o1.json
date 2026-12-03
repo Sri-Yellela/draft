@@ -3,6 +3,7 @@
   "lesson": "o1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a1", "silicon-to-software/a3", "silicon-to-software/d2"],
+  "names": [["the one cook","a CPU core"],["each order","a process"],["the sticky note on the pot","saved registers (a context switch)"],["the kitchen timer","a timer interrupt"],["the manager","the scheduler"],["the little window","a system call"],["everyone's page 1","virtual memory"]],
   "steps": [
     {
       "title": "One cook, many orders",
@@ -23,6 +24,7 @@
         "Before leaving the soup, the cook writes a sticky note: stirred twice, add salt next. She sticks it on the pot.",
         "When the soup's turn comes back, she reads the note and carries on exactly where she stopped. Nothing is forgotten, and nothing is done twice."
       ],
+      "ask": {"q":"The cook leaves the soup to make toast. How does she carry on with the soup exactly where she stopped?","choices":["She just remembers","She reads the sticky note she left on the pot"],"answer":1,"why":"Before switching, the kernel saves the thread's registers; restoring them resumes it exactly."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "soup", "label": "soup: paused", "col": 0, "row": 1 }, { "id": "note", "label": "note: add salt next", "col": 2, "row": 0 }, { "id": "toast", "label": "toast: cooking", "col": 4, "row": 1 }], "edges": [["soup", "note", "write"], ["soup", "toast", "switch"]], "lit": ["note", "toast"], "kicker": "Save your place, then switch" } }
     },
     {
@@ -43,6 +45,7 @@
         "The knives, the oven and the fridge belong to the manager. An order cannot grab them; it must ask at a little window.",
         "The manager checks the request is allowed, does the job, and hands back the result. That keeps one order from spoiling another."
       ],
+      "ask": {"q":"An order needs the oven. Can it grab it?","choices":["Yes","No, it asks at the window and the manager does it"],"answer":1,"why":"A program reaches the hardware only through system calls; the kernel checks the request and does the job."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "o1", "label": "soup", "col": 0, "row": 0 }, { "id": "o2", "label": "toast", "col": 2, "row": 0 }, { "id": "o3", "label": "cake", "col": 4, "row": 0 }, { "id": "m", "label": "manager's window", "col": 2, "row": 1 }, { "id": "oven", "label": "oven", "col": 0, "row": 3 }, { "id": "fridge", "label": "fridge", "col": 2, "row": 3 }, { "id": "knife", "label": "knives", "col": 4, "row": 3 }], "edges": [["o1", "m", "please"], ["o2", "m"], ["o3", "m"], ["m", "oven"], ["m", "fridge"], ["m", "knife"]], "lit": ["m", "o1>m"], "kicker": "Orders ask; the manager touches the tools" } }
     },
     {
@@ -108,6 +111,7 @@
         "Suppose the timer gives each thread a 4 ms slice, five threads are ready, and a context switch costs about 5 µs.",
         "Each thread gets a fifth of the core, waits at most 16 ms for its next turn, and switching wastes only about a tenth of a percent."
       ],
+      "live": {"vars":[{"name":"n","label":"Threads sharing the core","min":1,"max":100,"value":5,"int":true},{"name":"q","label":"Time slice (ms)","min":1,"max":100,"value":4,"int":true}],"lines":["share of the core = 1 ÷ {n} = {100 / n} %","longest wait = {n - 1} × {q} ms = {(n - 1) * q} ms","switches per second = 1,000 ÷ {q} = {1000 / q}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "useful work (µs)", "value": 4000 }, { "label": "switch cost (µs)", "value": 5 }], "lit": ["switch cost (µs)"], "kicker": "One slice: work vs switching" } },
       "math": { "lines": ["share of the core = 1 ÷ 5 = 20 %", "longest wait = 4 other threads × 4 ms = 16 ms", "switches per second = 1,000 ms ÷ 4 ms = 250", "overhead = 5 µs ÷ (4,000 µs + 5 µs) ≈ 0.12 %"] }
     },
@@ -130,6 +134,7 @@
         "A RAM read takes about 0.1 µs (100 ns); fetching a page from even a fast SSD takes tens of microseconds, hundreds of times longer. Say a fault costs 50 µs.",
         "Average the two by how often faults happen. One fault in a thousand accesses already makes memory 1.5 times slower; one in a hundred makes it 6 times slower."
       ],
+      "live": {"vars":[{"name":"p","label":"Page-fault rate (%)","min":0,"max":5,"value":0.1}],"lines":["average = (1 − p) × 100 ns + p × 50,000 ns","p = {p / 100}: {(1 - p / 100) * 100} + {p / 100 * 50000} = {(1 - p / 100) * 100 + p / 100 * 50000} ns"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "no faults (ns)", "value": 100 }, { "label": "1 in 1,000 (ns)", "value": 149.9 }, { "label": "1 in 100 (ns)", "value": 599 }], "lit": ["1 in 100 (ns)"], "kicker": "Average access time" } },
       "math": { "lines": ["average = (1 − p) × 100 ns + p × 50,000 ns", "p = 0.001: 0.999 × 100 + 0.001 × 50,000 = 99.9 + 50 = 149.9 ns", "p = 0.01:  0.99 × 100 + 0.01 × 50,000 = 99 + 500 = 599 ns", "599 ÷ 100 ≈ 6 × slower than RAM alone"] }
     },

@@ -1,0 +1,52 @@
+{
+  "silicon-to-software/em2": {
+    "names": [["chips passing notes", "a protocol"], ["torches at an agreed speed", "UART (the baud rate)"], ["the teacher calling names", "I2C (addresses)"], ["the teacher who skips names", "SPI (chip select)"], ["the car's party line", "CAN bus"]],
+    "steps": {
+      "1": { "ask": { "q": "Nobody counts aloud. How do the friends keep the blinks in step?", "choices": ["They agreed the speed first", "They guess"], "answer": 0, "why": "UART has no shared clock; both ends agree the baud rate and line up again on each start bit." } },
+      "3": { "ask": { "q": "A car message says 'engine speed'. Who is it for?", "choices": ["One named computer", "Any computer that cares about engine speed"], "answer": 1, "why": "A CAN message carries an ID for what it is about, and every node that needs it listens." } },
+      "7": { "live": { "vars": [{ "name": "b", "label": "Baud rate", "min": 300, "max": 1000000, "value": 9600, "log": true }], "lines": ["frame = 1 start + 8 data + 1 stop = 10 bits", "{b} baud ÷ 10 = {b / 10} characters a second"] } },
+      "8": { "live": { "vars": [{ "name": "w", "label": "Screen width", "min": 64, "max": 1920, "value": 240, "int": true }, { "name": "h", "label": "Screen height", "min": 64, "max": 1080, "value": 320, "int": true }, { "name": "c", "label": "SPI clock (MHz)", "min": 1, "max": 80, "value": 20, "int": true }], "lines": ["screen bits = {w} × {h} × 16 = {w * h * 16}", "SPI time = {w * h * 16} ÷ {c * 1000000} s ≈ {w * h * 16 / (c * 1000)} ms"] } }
+    }
+  },
+  "silicon-to-software/em3": {
+    "names": [["the one cook", "the CPU"], ["the orders", "tasks"], ["late once is too late", "hard real-time"], ["the importance number", "a priority"], ["the only bathroom key", "a lock (mutex)"], ["the mailbox", "a queue"]],
+    "steps": {
+      "2": { "ask": { "q": "The cook is icing a cake when a more important order arrives. What happens?", "choices": ["The cake is finished first", "The icing waits"], "answer": 1, "why": "Preemptive scheduling switches straight to the most important task that is ready." } },
+      "3": { "ask": { "q": "The youngest holds the key and the oldest needs it. Who is the oldest stuck waiting for?", "choices": ["Nobody", "The youngest to finish"], "answer": 1, "why": "A low-priority task holding a lock blocks a high one: priority inversion, unless the holder is boosted." } },
+      "9": { "live": { "vars": [{ "name": "c", "label": "Brake time every 1 ms (ms)", "min": 0, "max": 1, "value": 0.2 }, { "name": "s", "label": "Sensor time every 10 ms (ms)", "min": 0, "max": 10, "value": 1 }], "lines": ["U = C₁/T₁ + C₂/T₂", "brake + sensor: {c} / 1 + {s} / 10 = {c + s / 10} of the CPU"] } }
+    }
+  },
+  "silicon-to-software/eml": {
+    "names": [["the computer in a box", "an SoC running Embedded Linux"], ["the one built-in note", "the boot ROM"], ["the treasure hunt", "the boot chain (U-Boot, the kernel)"], ["the map of the house", "the device tree"], ["the first helper", "init (PID 1)"], ["small and quick, or big and clever", "an RTOS or Linux"]],
+    "steps": {
+      "1": { "ask": { "q": "Plugged in, the brain chip knows almost nothing. What does its one note say?", "choices": ["Fetch the next note from storage", "Start the TV"], "answer": 0, "why": "The boot ROM only loads the next stage from flash, and that stage loads the one after." } },
+      "2": { "ask": { "q": "Why does the box carry a map of where things are wired?", "choices": ["The main program cannot guess where the parts are", "For decoration"], "answer": 0, "why": "The device tree tells the kernel which hardware sits at which address and pin." } },
+      "10": { "live": { "vars": [{ "name": "r", "label": "Linux board RAM (MB)", "min": 1, "max": 4096, "value": 32, "log": true }], "lines": ["{r} MB = {r} × 1024 KB = {r * 1024} KB", "{r * 1024} KB ÷ 64 KB = {r * 1024 / 64}× the microcontroller's RAM"] } }
+    }
+  },
+  "silicon-to-software/em4": {
+    "names": [["timer or watching", "open or closed loop"], ["measure, compare, act", "feedback"], ["push in proportion", "P (proportional)"], ["remember the past", "I (integral)"], ["the wobbling bath", "overshoot and oscillation"], ["three kinds of muscle", "DC motor, stepper, servo"]],
+    "steps": {
+      "2": { "ask": { "q": "The room is very cold. How hard does the proportional push go?", "choices": ["Gently", "Hard, in proportion to the gap"], "answer": 1, "why": "The P term is gain × error: a big gap gives a big push." } },
+      "3": { "ask": { "q": "You turn the tap too hard. What happens to the bath?", "choices": ["It settles quickly", "It overshoots and swings back and forth"], "answer": 1, "why": "Too much gain overshoots the target and oscillates." } },
+      "9": { "live": { "vars": [{ "name": "sp", "label": "Wanted (°C)", "min": 15, "max": 30, "value": 21, "int": true }, { "name": "t", "label": "Measured (°C)", "min": 10, "max": 30, "value": 19 }, { "name": "kp", "label": "P gain", "min": 0, "max": 50, "value": 20, "int": true }], "lines": ["error = {sp} − {t} = {sp - t} °C", "P = {kp} × {sp - t} = {kp * (sp - t)} %"] } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Steps per turn", "min": 24, "max": 400, "value": 200, "int": true }, { "name": "a", "label": "Turn (degrees)", "min": 1, "max": 360, "value": 90, "int": true }], "lines": ["one step = 360° ÷ {n} = {360 / n}°", "{a}° = {a} ÷ {360 / n} = {a * n / 360} steps"] } }
+    }
+  },
+  "silicon-to-software/dev1": {
+    "names": [["the recipe card", "a state machine"], ["feeling the warmth", "a thermistor"], ["blowing through a straw", "a pressure sensor"], ["a small key opens a big gate", "a relay or a triac"], ["safety like a seatbelt", "hardware interlocks"]],
+    "steps": {
+      "2": { "ask": { "q": "A chip pin sends a trickle; the heater needs a flood. How does the chip turn the heater on?", "choices": ["The pin powers it directly", "The trickle works a switch for the flood"], "answer": 1, "why": "A relay or triac lets milliamps at 3.3 V switch amps of mains power." } },
+      "3": { "ask": { "q": "The chip crashes mid-spin. What keeps the door shut?", "choices": ["The software", "A physical lock the software cannot override"], "answer": 1, "why": "Safety interlocks work without the brain, so a bug cannot open the door." } },
+      "9": { "live": { "vars": [{ "name": "m", "label": "Water (kg)", "min": 1, "max": 20, "value": 10, "int": true }, { "name": "d", "label": "Warm by (°C)", "min": 1, "max": 80, "value": 25, "int": true }, { "name": "p", "label": "Heater (W)", "min": 500, "max": 3000, "value": 2000, "int": true }], "lines": ["energy = {m} × 4186 × {d} = {m * 4186 * d} J", "time = {m * 4186 * d} ÷ {p} ≈ {m * 4186 * d / p} s ≈ {m * 4186 * d / p / 60} min"] } }
+    }
+  },
+  "silicon-to-software/dev2": {
+    "names": [["the dots", "pixels"], ["red, green and blue dots", "subpixels"], ["a lamp behind shutters", "an LCD with a backlight"], ["the see-through wires", "capacitive touch electrodes"], ["the tray of buckets", "an image sensor"], ["guessing the missing colours", "demosaicing (the ISP)"]],
+    "steps": {
+      "1": { "ask": { "q": "The lamp behind the shutters stays on. How is a dot made dark?", "choices": ["Its own lamp turns off", "Its shutter closes"], "answer": 1, "why": "In an LCD each subpixel's shutter blocks the backlight; OLED dots make their own light instead." } },
+      "3": { "ask": { "q": "Each bucket sits under one colour filter. What does a red-filtered bucket catch?", "choices": ["All colours", "Only red"], "answer": 1, "why": "Each photosite records one colour; the image processor estimates the other two from its neighbours." } },
+      "8": { "live": { "vars": [{ "name": "w", "label": "Width", "min": 640, "max": 7680, "value": 1920, "int": true }, { "name": "h", "label": "Height", "min": 480, "max": 4320, "value": 1080, "int": true }, { "name": "f", "label": "Refresh (Hz)", "min": 24, "max": 240, "value": 60, "int": true }], "lines": ["subpixels = {w} × {h} × 3 = {w * h * 3}", "at {f} Hz: {w * h * 3 * f} values a second"] } }
+    }
+  }
+}

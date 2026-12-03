@@ -1,0 +1,50 @@
+{
+  "data-structures-and-algorithms/level-by-level": {
+    "names": [["the family photo, row by row", "level-order traversal"], ["the waiting line", "a queue"], ["children join behind", "enqueue the children"], ["until the line is empty", "the BFS loop"], ["the shallowest comes first", "breadth-first search"]],
+    "steps": {
+      "2": { "ask": { "q": "You serve A and send A's children B and C to the back of the line. Who is served next?", "choices": ["B", "D"], "answer": 0, "why": "A queue serves in arrival order, so the whole row finishes before the next one starts." } },
+      "3": { "ask": { "q": "Serve B, and D and E join the back. The line is C, D, E. Who comes before D?", "choices": ["C", "Nobody"], "answer": 0, "why": "C joined earlier, so it is served first: level by level." } },
+      "8": { "live": { "vars": [{ "name": "L", "label": "Levels in a full tree", "min": 1, "max": 40, "value": 20, "int": true }], "lines": ["nodes = 2^{L} − 1 = {2^L - 1}", "bottom level = 2^{L - 1} = {2^(L - 1)} in the queue at once", "share = {100 * 2^(L - 1) / (2^L - 1)} %, about half"] } }
+    }
+  },
+  "data-structures-and-algorithms/how-deep-is-a-tree": {
+    "names": [["counting the longest chain", "maximum depth (height)"], ["asking each child", "recursion"], ["someone with no children", "a leaf, depth 1"], ["an empty spot is zero", "the base case"], ["answers coming back up", "a postorder walk"]],
+    "steps": {
+      "3": { "ask": { "q": "20 hears 1 from each child. What does it answer?", "choices": ["1", "2"], "answer": 1, "why": "depth = 1 + max(left, right) = 1 + max(1, 1) = 2." } },
+      "4": { "ask": { "q": "You ask a spot where nobody stands. How tall is it?", "choices": ["0", "1"], "answer": 0, "why": "An empty tree has depth 0, which stops the recursion." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Nodes (n)", "min": 1, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["best depth (bushy) = ⌈log₂({n} + 1)⌉ = {ceil(log2(n + 1))}", "worst depth (a chain) = {n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/binary-search-trees": {
+    "names": [["the signpost at every fork", "the BST rule"], ["smaller to the left", "the left subtree"], ["bigger to the right", "the right subtree"], ["adding by searching", "insert"], ["the tree grown crooked", "a degenerate tree"]],
+    "steps": {
+      "2": { "ask": { "q": "Looking for 6: start at 8. Which way?", "choices": ["Left", "Right"], "answer": 0, "why": "6 is smaller than 8, and smaller keys live to the left." } },
+      "4": { "ask": { "q": "Start empty and add 1, then 2, then 3. What shape grows?", "choices": ["Bushy", "One long line"], "answer": 1, "why": "Each key is bigger than all before it, so each goes right: a chain as slow as a list." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Keys (n)", "min": 2, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["bushy tree: at most ⌈log₂({n} + 1)⌉ = {ceil(log2(n + 1))} comparisons", "chain: up to {n} comparisons"] } }
+    }
+  },
+  "data-structures-and-algorithms/checking-a-search-tree": {
+    "names": [["is the tree telling the truth?", "validating a BST"], ["checking only your parent", "the local check (not enough)"], ["the promise a turn makes", "an ancestor's bound"], ["the fence you carry down", "the interval (lo, hi)"], ["reading it in order", "an inorder check"]],
+    "steps": {
+      "1": { "ask": { "q": "Every child obeys its own parent. Is the whole tree then valid?", "choices": ["Yes", "Not necessarily"], "answer": 1, "why": "A node must also respect every ancestor's promise, not just its parent's." } },
+      "2": { "ask": { "q": "You turned right at 5 to reach 4. Is 4 allowed there?", "choices": ["Yes", "No, everything right of 5 must be bigger than 5"], "answer": 1, "why": "Turning right at 5 set a lower bound of 5 for the whole subtree." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Nodes (n)", "min": 2, "max": 100000000, "value": 1000000, "log": true }], "lines": ["comparing every pair: {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}", "carrying the fence: {n} checks"] } }
+    }
+  },
+  "data-structures-and-algorithms/keeping-a-tree-balanced": {
+    "names": [["the tree that leans", "an unbalanced BST"], ["the middle on top", "building from the median"], ["the twist that fixes a lean", "a rotation"], ["fixing as you go", "self-balancing (AVL, red-black)"], ["wide nodes on disk", "B-trees"]],
+    "steps": {
+      "1": { "ask": { "q": "In higher-or-lower from 1 to 7, what is the smart first guess?", "choices": ["1", "4"], "answer": 1, "why": "The middle halves the choices whatever the answer, so it goes at the root." } },
+      "3": { "ask": { "q": "The chain 1, 2, 3 hangs like a mobile. Lift it by 2. What shape is it?", "choices": ["Still a chain", "2 on top, 1 left, 3 right"], "answer": 1, "why": "A rotation makes the middle key the parent and halves the height." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Keys (n)", "min": 2, "max": 1000000000, "value": 1000000, "log": true }], "lines": ["balanced height ≈ log₂ {n} = {log2(n)}", "AVL guarantee: height < 1.44 × log₂ {n} = {1.44 * log2(n)}", "unbalanced worst case: {n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/tries-trees-of-letters": {
+    "names": [["the tree of letters", "a trie (prefix tree)"], ["shared beginnings", "shared prefixes"], ["the flag where a word ends", "an end-of-word marker"], ["a short walk to look up", "O(L) search"], ["everything under 'ca'", "autocomplete suggestions"]],
+    "steps": {
+      "2": { "ask": { "q": "The path c, a exists but has no flag. Is 'ca' a word in the trie?", "choices": ["Yes", "No"], "answer": 1, "why": "Only nodes marked as an end of word are words; a prefix alone is not." } },
+      "3": { "ask": { "q": "How many steps to check 'cat', however many words the trie holds?", "choices": ["3", "It depends on the number of words"], "answer": 0, "why": "A trie lookup takes one step per letter: O(length), not O(number of words)." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Words (n)", "min": 10, "max": 100000000, "value": 100000, "log": true }, { "name": "L", "label": "Letters in the key", "min": 1, "max": 30, "value": 3, "int": true }], "lines": ["sorted list: ⌈log₂ {n}⌉ = {ceil(log2(n))} comparisons, up to {ceil(log2(n)) * L} letter checks", "trie: {L} steps"] } }
+    }
+  }
+}

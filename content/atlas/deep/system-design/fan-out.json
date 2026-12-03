@@ -3,6 +3,7 @@
   "lesson": "fan-out",
   "depth": "layered",
   "builds_on": ["system-design/queues-and-async-work", "system-design/caching"],
+  "names": [["copying into every cubby","fan-out on write (push)"],["pinning on your own board","fan-out on read (pull)"],["the famous pupil","a celebrity account"],["mixing the two ways","the hybrid"],["helpers filling cubbies later","a queue of feed writes"]],
   "steps": [
     {
       "title": "One note, a whole class",
@@ -22,6 +23,7 @@
         "Mia photocopies her note once for each follower and drops a copy in every cubby. That is a lot of copying, all at once.",
         "But reading is easy. Sam just opens his own cubby, and every note from everyone he follows is already there, in order."
       ],
+      "ask": {"q":"Mia copies her note into every follower's cubby. What is easy?","choices":["Sending","Reading"],"answer":1,"why":"Push does the work at write time, so each feed read is one look."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "Mia's note", "col": 0, "row": 1 }, { "id": "cp", "label": "photocopier", "col": 2, "row": 1 }, { "id": "f1", "label": "Sam's cubby", "col": 4, "row": 0, "kind": "store" }, { "id": "f2", "label": "Ava's cubby", "col": 4, "row": 1, "kind": "store" }, { "id": "f3", "label": "Leo's cubby", "col": 4, "row": 2, "kind": "store" }], "edges": [["a", "cp"], ["cp", "f1", "copy"], ["cp", "f2", "copy"], ["cp", "f3", "copy"]], "lit": ["cp>f1", "cp>f2", "cp>f3"], "kicker": "Hard to send, easy to read" } }
     },
     {
@@ -42,6 +44,7 @@
         "Now imagine a pupil with a million followers. Photocopying a million notes for every message would keep the photocopier busy for ages.",
         "So mix the two ways. Ordinary pupils copy into cubbies. The famous one just pins on a board, and readers glance at that one board too."
       ],
+      "ask": {"q":"A pupil has a million followers. Should every note be copied a million times?","choices":["Yes","No, pull the famous accounts at read time"],"answer":1,"why":"Hybrid fan-out avoids enormous write bursts for celebrity accounts."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "n", "label": "ordinary pupil", "col": 0, "row": 0 }, { "id": "c", "label": "famous pupil", "col": 0, "row": 2 }, { "id": "cub", "label": "Sam's cubby", "col": 2, "row": 0, "kind": "store" }, { "id": "brd", "label": "famous board", "col": 2, "row": 2, "kind": "store" }, { "id": "v", "label": "Sam reads both", "col": 4, "row": 1 }], "edges": [["n", "cub", "copy"], ["c", "brd", "pin"], ["v", "cub"], ["v", "brd"]], "lit": ["c>brd", "v>brd"], "kicker": "Copy for most, pin for the famous" } }
     },
     {
@@ -95,6 +98,7 @@
         "Cost moves between write time (posts × followers) and read time (views × followees). Count both for an example site.",
         "All the inputs are example numbers: 1,000,000 users, each following 200 accounts, posting 2 times and opening the feed 20 times a day."
       ],
+      "live": {"vars":[{"name":"u","label":"Users","min":1000,"max":1000000000,"value":1000000,"log":true},{"name":"f","label":"Followers each","min":1,"max":5000,"value":200,"log":true}],"lines":["posts a day = {u} × 2 = {2 * u}","push writes = {2 * u} × {f} = {2 * u * f} a day","feed views a day = {u} × 20 = {20 * u}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "push: writes", "value": 400 }, { "label": "push: reads", "value": 20 }, { "label": "pull: writes", "value": 2 }, { "label": "pull: reads", "value": 4000 }], "lit": ["pull: reads"], "kicker": "Millions of operations a day (example)" } },
       "math": { "lines": ["posts a day = 1,000,000 × 2 = 2,000,000", "feed views a day = 1,000,000 × 20 = 20,000,000", "push writes = 2,000,000 posts × 200 followers = 400,000,000", "push reads = 20,000,000 views × 1 feed = 20,000,000", "pull writes = 2,000,000 (each post saved once)", "pull reads = 20,000,000 views × 200 followees = 4,000,000,000", "reads outnumber posts 10 to 1, so push does 420 M operations against pull's 4,002 M"] }
     },

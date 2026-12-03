@@ -3,6 +3,7 @@
   "lesson": "a-link-shortener",
   "depth": "layered",
   "builds_on": ["system-design/requirements-first", "system-design/databases-and-indexes", "system-design/caching"],
+  "names": [["the cloakroom ticket","a short code"],["the line number","an auto-increment id"],["sixty-two symbols","base 62"],["ticket in, send them on","a redirect (301 or 302)"],["the sticky note of favourites","a cache in front of the database"]],
   "steps": [
     {
       "title": "A cloakroom ticket for a long address",
@@ -22,6 +23,7 @@
         "The desk keeps a notebook. Each new address goes on the next empty line, and the line number becomes the ticket.",
         "No two addresses ever share a line, so no two tickets can clash. Nobody has to check."
       ],
+      "ask": {"q":"Every address goes on the next empty line. Can two tickets clash?","choices":["Yes","No"],"answer":1,"why":"A counter gives every link a unique id, so codes never collide."},
       "scene": { "primitive": "grid", "state": { "rows": [["line", "address"], ["123", "shop…"], ["124", "news…"], ["125", "maps…"]], "lit": [[3, 0]], "kicker": "Next line, next ticket" } }
     },
     {
@@ -42,6 +44,7 @@
         "Someone shows ticket cb. The desk turns cb back into line 125, reads the address there, and points them to it.",
         "This happens far more often than handing in new addresses. A hundred people may show tickets for every one new address."
       ],
+      "ask": {"q":"Which happens far more: handing in addresses or showing tickets?","choices":["Handing in addresses","Showing tickets"],"answer":1,"why":"Redirects outnumber creations about 100 to 1, so reads drive the design."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "u", "label": "ticket: cb", "col": 0, "row": 1 }, { "id": "desk", "label": "cb → line 125", "col": 2, "row": 1 }, { "id": "go", "label": "go to maps…", "col": 4, "row": 1 }], "edges": [["u", "desk", "show"], ["desk", "go", "send on"]], "lit": ["desk"], "kicker": "Looking up is the busy job" } }
     },
     {
@@ -95,6 +98,7 @@
         "Each character has 62 choices, so k characters give 62ᵏ codes. Find the shortest k that covers the links, then check how long seven lasts.",
         "Worked with the requirements above: 100 million links now, and 100 new links a second."
       ],
+      "live": {"vars":[{"name":"k","label":"Code length","min":1,"max":10,"value":7,"int":true},{"name":"n","label":"Links","min":1000,"max":100000000000,"value":100000000,"log":true}],"lines":["codes = 62^{k} = {62^k}","used: {n} ÷ {62^k} = {100 * n / 62^k} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "62⁴", "value": 14776336 }, { "label": "62⁵", "value": 916132832 }, { "label": "100 M links", "value": 100000000 }], "lit": ["62⁵"], "kicker": "Five characters already cover 100 M" } },
       "math": { "lines": ["62⁴ = 14,776,336 → too few for 100,000,000", "62⁵ = 916,132,832 → enough for 100 M links", "62⁷ = 3,521,614,606,208 ≈ 3.5 × 10¹²", "100 links/s × 86,400 s = 8,640,000 a day", "× 365 = 3,153,600,000 ≈ 3.15 × 10⁹ a year", "3.52 × 10¹² ÷ 3.15 × 10⁹ ≈ 1,117 years before 7 characters run out"] }
     },

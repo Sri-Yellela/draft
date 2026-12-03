@@ -3,6 +3,7 @@
   "lesson": "open-for-extension",
   "depth": "layered",
   "builds_on": ["object-oriented-design/depend-on-the-shape", "object-oriented-design/one-reason-to-change"],
+  "names": [["the long page of deals","an if/elif chain"],["rubbing out breaks old deals","modifying working code"],["a card for each deal","a class per rule"],["sliding in a new card","extension"],["the binder the cashier flips through","a shared interface"]],
   "steps": [
     {
       "title": "One long page of deals",
@@ -22,6 +23,7 @@
         "Every rewrite risks smudging a deal that already worked. Yesterday the student deal was right; today a stray line makes it wrong.",
         "So after each new deal, the cashier must re-check every old deal on the page. The page is never finished."
       ],
+      "ask": {"q":"After rewriting the long page for a new deal, what must the cashier do?","choices":["Nothing","Re-check every old deal"],"answer":1,"why":"Editing shared code puts every existing branch at risk."},
       "scene": { "primitive": "array", "state": { "items": ["if student", "elif bulk", "elif seasonal", "elif new deal"], "lit": [0, 1, 2, 3], "kicker": "Every change, re-check everything" } }
     },
     {
@@ -42,6 +44,7 @@
         "A summer sale arrives. The owner writes one new card and slides it in. The old cards are not touched, so they stay right.",
         "The binder is open for new cards and closed to scribbling on the old ones. That is the whole idea of this lesson."
       ],
+      "ask": {"q":"A summer sale arrives. With the binder, what changes?","choices":["Every card","One new card is slid in"],"answer":1,"why":"Open for extension, closed for modification: new behaviour arrives as new code."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "c", "label": "cashier", "col": 0, "row": 1 }, { "id": "q", "label": "how much off?", "col": 2, "row": 1 }, { "id": "s", "label": "student card", "col": 4, "row": 0 }, { "id": "b", "label": "bulk card", "col": 4, "row": 1 }, { "id": "x", "label": "summer card", "col": 4, "row": 2 }], "edges": [["c", "q", "asks"], ["s", "q"], ["b", "q"], ["x", "q", "new"]], "lit": ["x"], "kicker": "Add a card, edit nothing" } }
     },
     {
@@ -107,6 +110,7 @@
         "With the if-chain, adding the k-th discount edits the function, so all k branches must be re-tested. Add ten discounts one by one and sum the re-tests.",
         "With one class per discount, each addition tests only the new class, and pricing is edited zero times."
       ],
+      "live": {"vars":[{"name":"n","label":"Deals added over time","min":1,"max":200,"value":10,"int":true}],"lines":["if-chain: 1 + 2 + … + {n} = {n * (n + 1) / 2} branch re-tests","one class each: {n} new tests"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "if-chain re-tests", "value": 55 }, { "label": "class tests", "value": 10 }], "lit": ["class tests"], "kicker": "Tests run while adding 10 discounts" } },
       "math": { "lines": ["if-chain: 1 + 2 + 3 + … + 10 branch re-tests", "= 10 × 11 ÷ 2 = 55", "classes: 1 new class tested each time → 10 × 1 = 10", "edits to the pricing function: 10 against 0", "55 ÷ 10 = 5.5 times the testing"] }
     },

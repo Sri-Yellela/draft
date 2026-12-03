@@ -3,6 +3,7 @@
   "lesson": "dev4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/em2", "silicon-to-software/em4", "silicon-to-software/dev3"],
+  "names": [["balls at the top of a hill","stored energy (voltage)"],["carrying the balls back up","charging (lithium ions move)"],["pieces that get stuck","capacity fade"],["the guard chip","the BMS"],["the talking charger","USB Power Delivery"]],
   "steps": [
     {
       "title": "Where a phone keeps its push",
@@ -34,6 +35,7 @@
         "Heat makes pieces get stuck faster. So does keeping the battery completely full for hours, like a balloon kept blown up tight.",
         "That is why some phones offer to stop at 80 %, or finish filling just before you wake up."
       ],
+      "ask": {"q":"What makes pieces get stuck faster?","choices":["Cold","Heat"],"answer":1,"why":"Heat speeds up the reactions that wear a lithium-ion cell."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "new", "value": 100 }, { "label": "after a while", "value": 90 }, { "label": "well used", "value": 80 }], "lit": ["well used"], "kicker": "How much a battery holds, as it ages" } }
     },
     {
@@ -45,6 +47,7 @@
         "A charger and a phone also talk before they share power. They start gently, the charger lists what it can do, and the phone picks one.",
         "A charging pad needs no plug at all. A wire loop in the pad makes an invisible magnetic push that a loop in the phone catches."
       ],
+      "ask": {"q":"The battery gets too hot. What does the guard chip do?","choices":["Nothing","Cuts the power off"],"answer":1,"why":"The battery management system disconnects when the cell is too full, too empty, too hot or charged too fast."},
       "scene": { "primitive": "queue", "state": { "items": ["start gently", "charger: I can do…", "phone: this one, please", "charger: OK", "full power"], "lit": [1, 2], "kicker": "Ask first, then deliver" } }
     },
     {
@@ -91,6 +94,7 @@
         "Power is voltage times current: P = V × I. A cable's wire heats by I² × R, so for the same power, more voltage means less current and far less heat in the cable.",
         "Take 27 W through a cable with 0.1 Ω of resistance, once at 5 V and once at 9 V."
       ],
+      "live": {"vars":[{"name":"p","label":"Power (W)","min":5,"max":240,"value":27,"int":true},{"name":"v","label":"Voltage (V)","min":5,"max":48,"value":9,"int":true}],"lines":["I = P ÷ V = {p} ÷ {v} = {p / v} A","cable heat grows with I² = {(p / v)^2}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "cable loss @5 V (W)", "value": 2.92 }, { "label": "cable loss @9 V (W)", "value": 0.9 }], "lit": ["cable loss @9 V (W)"], "kicker": "Same 27 W, less heat at higher voltage" } },
       "math": { "lines": ["P = V × I   →   9 V × 3 A = 27 W", "same 27 W at 5 V: I = 27 ÷ 5 = 5.4 A", "cable heat = I² × R", "at 5 V: 5.4² × 0.1 = 29.16 × 0.1 ≈ 2.92 W", "at 9 V: 3² × 0.1 = 9 × 0.1 = 0.9 W", "2.92 ÷ 0.9 ≈ 3.2 × less heat at 9 V"] }
     },
@@ -102,6 +106,7 @@
         "A battery's energy is its charge times its voltage. A 4,000 mAh cell at a typical 3.85 V holds about 15.4 watt-hours.",
         "At 27 W with no losses that would fill in about 34 minutes. Real charging slows near full, and about a tenth of the power becomes heat."
       ],
+      "live": {"vars":[{"name":"c","label":"Battery (mAh)","min":1000,"max":10000,"value":4000,"int":true},{"name":"p","label":"Charger (W)","min":5,"max":120,"value":27,"int":true}],"lines":["energy = {c} mAh × 3.85 V = {c * 3.85 / 1000} Wh","ideal time = {c * 3.85 / 1000} ÷ {p} h ≈ {c * 3.85 / 1000 / p * 60} minutes"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "energy (Wh)", "value": 15.4 }, { "label": "ideal minutes @27 W", "value": 34 }, { "label": "heat W @90 %", "value": 2.7 }], "lit": ["energy (Wh)"], "kicker": "Energy, time and heat for one phone" } },
       "math": { "lines": ["energy = 4,000 mAh × 3.85 V = 4 Ah × 3.85 V = 15.4 Wh", "ideal time = 15.4 Wh ÷ 27 W ≈ 0.57 h", "0.57 h × 60 ≈ 34 minutes", "at 90 % efficiency: heat = 27 W × 0.10 = 2.7 W", "capacity after wear: 15.4 Wh × 0.80 ≈ 12.3 Wh"] }
     },

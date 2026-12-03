@@ -115,7 +115,7 @@ export function liveProblems(live) {
     if (!/^[a-z][a-z0-9_]*$/i.test(v?.name || "") || FNS[v.name]) out.push(`live var "${v?.name}" needs a plain name`);
     if (!(Number.isFinite(v?.min) && Number.isFinite(v?.max) && v.min < v.max)) out.push(`live var "${v?.name}" needs min < max`);
     else if (!(Number.isFinite(v.value) && v.value >= v.min && v.value <= v.max)) out.push(`live var "${v.name}" value is outside min–max`);
-    else if (v.log && v.min <= 0) out.push(`live var "${v.name}" is on a log slider, so min must be above 0`);
+    else if (v.log && v.min < 1) out.push(`live var "${v.name}" is on a log slider, which moves in whole numbers, so min must be at least 1`);
     if (!String(v?.label || "").trim()) out.push(`live var "${v?.name}" needs a label`);
     at[v?.name] = v?.value;
   }

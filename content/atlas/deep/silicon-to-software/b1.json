@@ -3,6 +3,7 @@
   "lesson": "b1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/o2", "silicon-to-software/w1"],
+  "names": [["the class register","a table"],["each child's number","a primary key"],["the number on the shop list","a foreign key"],["matching the lists up","a join"],["putting lines in piles","GROUP BY"],["ask for what, not how","declarative SQL"]],
   "steps": [
     {
       "title": "A class register",
@@ -23,6 +24,7 @@
         "Now the school shop keeps a list of what was bought. Instead of writing each child's name and town again, it writes only their number.",
         "If Ana moves town, you fix one line in the register. Every shop line still points to the right child, because the number never changed."
       ],
+      "ask": {"q":"Ana moves town. The shop list only writes her number. How many lines do you fix?","choices":["One, in the register","Every shop line she appears on"],"answer":0,"why":"Each fact is stored once and pointed at by its key, so one change updates everything."},
       "scene": { "primitive": "grid", "state": { "rows": [["order", "child", "total"], ["101", "1", "30"], ["102", "2", "12"], ["103", "1", "45"], ["104", "3", "20"]], "lit": [[1, 1], [3, 1]], "kicker": "Shop lines point to a child by number" } }
     },
     {
@@ -43,6 +45,7 @@
         "You could tell a helper every move: open the register, start at line one, and so on. Or you could just say what answer you want.",
         "Asking for the answer is easier, and a clever helper can find the quickest route. If the lists grow huge, the same question still works."
       ],
+      "ask": {"q":"Which is easier: telling a helper every move, or saying what answer you want?","choices":["Every move","The answer you want"],"answer":1,"why":"SQL is declarative: you state the result and the query planner picks the fastest route."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you: the question", "col": 0, "row": 1 }, { "id": "help", "label": "clever helper", "col": 2, "row": 1 }, { "id": "fast", "label": "quick route", "col": 4, "row": 0 }, { "id": "slow", "label": "read every line", "col": 4, "row": 2 }], "edges": [["you", "help", "what"], ["help", "fast", "picks"], ["help", "slow"]], "lit": ["help", "help>fast"], "kicker": "You say what; the helper decides how" } }
     },
     {
@@ -98,6 +101,7 @@
         "Say there are 1,000,000 orders and 100,000 customers. Comparing every order with every customer is 100 billion checks.",
         "With an index on customers.id, each order needs about 17 steps to find its customer, so the planner's choice is roughly 6,000 times less work."
       ],
+      "live": {"vars":[{"name":"o","label":"Orders","min":1000,"max":100000000,"value":1000000,"log":true},{"name":"c","label":"Customers","min":100,"max":100000000,"value":100000,"log":true}],"lines":["every pair: {o} × {c} = {o * c} comparisons","index: log₂ {c} ≈ {ceil(log2(c))} steps → {o} × {ceil(log2(c))} = {o * ceil(log2(c))} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "compare all (millions)", "value": 100000 }, { "label": "index lookup (millions)", "value": 17 }], "lit": ["index lookup (millions)"], "kicker": "Same query, two plans" } },
       "math": { "lines": ["compare every pair: 1,000,000 × 100,000 = 100,000,000,000", "index lookup: log₂ 100,000 ≈ 16.6 → about 17 steps", "1,000,000 orders × 17 = 17,000,000 steps", "100,000,000,000 ÷ 17,000,000 ≈ 5,900 × less work"] }
     },

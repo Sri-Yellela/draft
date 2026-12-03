@@ -1,0 +1,55 @@
+{
+  "silicon-to-software/med2": {
+    "names": [["seeing inside without opening", "medical imaging"], ["counts along rows and columns", "CT projections"], ["working back from the counts", "back-projection"], ["the choir where place sets the note", "MRI (frequency encoding)"], ["the singers", "hydrogen nuclei"], ["shout and wait for the echo", "ultrasound"]],
+    "steps": {
+      "1": { "ask": { "q": "You know every row total and every column total. Do you know which cup holds what?", "choices": ["Always", "Not from one direction alone"], "answer": 1, "why": "Different slices can give the same sums, so CT measures from many angles to pin each one down." } },
+      "3": { "ask": { "q": "You shout at a cliff. A longer wait for the echo means…", "choices": ["A closer cliff", "A farther cliff"], "answer": 1, "why": "Ultrasound times its echoes: depth = speed × time ÷ 2." } },
+      "8": { "live": { "vars": [{ "name": "B", "label": "Magnet (tesla)", "min": 0.2, "max": 7, "value": 3 }], "lines": ["f = 42.58 MHz/T × {B} T = {42.58 * B} MHz"] } },
+      "9": { "live": { "vars": [{ "name": "t", "label": "Echo time (µs)", "min": 1, "max": 300, "value": 65, "int": true }], "lines": ["depth = 1540 m/s × {t} µs ÷ 2 = {1540 * t / 20000} cm"] } }
+    }
+  },
+  "silicon-to-software/med3": {
+    "names": [["the heart's tingle", "the ECG signal"], ["the big spike", "the R peak"], ["a whisper at a noisy party", "signal in noise"], ["two torches through a fingertip", "a pulse oximeter"], ["one form for every hospital", "HL7 FHIR"]],
+    "steps": {
+      "1": { "ask": { "q": "The heart's tingle at the skin is tiny. What else do the pads catch?", "choices": ["Nothing", "Lots of noise from muscles and the mains"], "answer": 1, "why": "An ECG is about a millivolt; filters dig it out of much bigger noise." } },
+      "2": { "ask": { "q": "Why two torches, red and infrared?", "choices": ["Blood with and without oxygen soaks them up differently", "For colour"], "answer": 0, "why": "Oxygen-rich haemoglobin absorbs more infrared and less red; the ratio gives the oxygen level." } },
+      "7": { "live": { "vars": [{ "name": "g", "label": "Gap between beats (s)", "min": 0.3, "max": 2, "value": 1 }], "lines": ["heart rate = 60 ÷ {g} = {60 / g} beats a minute"] } },
+      "9": { "live": { "vars": [{ "name": "f", "label": "Sample rate (Hz)", "min": 100, "max": 2000, "value": 500, "log": true }, { "name": "d", "label": "Recording (s)", "min": 1, "max": 60, "value": 10, "int": true }, { "name": "l", "label": "Leads", "min": 1, "max": 12, "value": 12, "int": true }], "lines": ["{f} × {d} = {f * d} samples per lead", "× {l} leads = {f * d * l} samples"] } }
+    }
+  },
+  "silicon-to-software/hack3": {
+    "names": [["the hidden panel", "debug pads"], ["two tubes for notes", "UART (TX, RX, GND)"], ["the pause button for the brain", "JTAG"], ["photocopying the diary", "firmware extraction"], ["the key that shouts", "radio replay and relay"]],
+    "steps": {
+      "1": { "ask": { "q": "Besides sending and receiving, what does the third wire do?", "choices": ["Carries power to the toy", "Keeps both sides agreeing on 'nothing' (ground)"], "answer": 1, "why": "UART needs a shared ground so both ends read the same voltage levels." } },
+      "4": { "ask": { "q": "The key shouts the same password every time. What can a stranger do?", "choices": ["Nothing", "Record it and play it back"], "answer": 1, "why": "A fixed code allows a replay attack; rolling codes change on every press." } },
+      "8": { "live": { "vars": [{ "name": "b", "label": "Baud rate", "min": 9600, "max": 3000000, "value": 115200, "log": true }, { "name": "m", "label": "Flash (MiB)", "min": 1, "max": 64, "value": 16, "int": true }], "lines": ["{b} ÷ 10 = {b / 10} bytes a second", "{m} MiB = {m * 1048576} bytes → {m * 1048576 / (b / 10)} s ≈ {m * 1048576 / (b / 10) / 60} min"] } },
+      "10": { "live": { "vars": [{ "name": "k", "label": "Key bits", "min": 8, "max": 128, "value": 48, "int": true }, { "name": "r", "label": "Tries a second", "min": 1, "max": 1000000000000, "value": 1000000000, "log": true }], "lines": ["keys = 2^{k} = {2^k}", "at {r} tries a second: {2^k / r} s ≈ {2^k / r / 31536000} years"] } }
+    }
+  },
+  "silicon-to-software/hw2": {
+    "names": [["the burglar with every key", "malware that owns the OS"], ["the guard carved in stone", "the boot ROM (root of trust)"], ["checking each badge", "secure boot"], ["the add-only diary", "the TPM's measurements"], ["the window that stamps", "a trusted execution environment"], ["listening through the wall", "a side-channel attack"]],
+    "steps": {
+      "1": { "ask": { "q": "Why is the first guard carved into stone?", "choices": ["So nobody can swap him for a fake", "It is cheaper"], "answer": 0, "why": "The root of trust is read-only, so the chain of checks starts from something an attacker cannot change." } },
+      "4": { "ask": { "q": "The lock beeps at once on a wrong first letter, later on a right one. What does the wait tell you?", "choices": ["Nothing", "How many letters you have right"], "answer": 1, "why": "Timing leaks progress, so the secret can be guessed one letter at a time." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Secret length (bytes)", "min": 1, "max": 32, "value": 16, "int": true }], "lines": ["whole secret: 256^{n} = {256^n} tries", "byte by byte: {n} × 256 = {256 * n} tries at most"] } },
+      "9": { "live": { "vars": [{ "name": "s", "label": "Noise (ns)", "min": 10, "max": 1000, "value": 100, "log": true }, { "name": "w", "label": "Signal to see (ns)", "min": 1, "max": 50, "value": 4, "int": true }], "lines": ["√n = {s} ÷ {w} = {s / w} → n = {(s / w)^2} readings per guess", "whole attack: {(s / w)^2} × 4,096 = {4096 * (s / w)^2} readings"] } }
+    }
+  },
+  "silicon-to-software/s8": {
+    "names": [["the arrow to the treasure", "a vector"], ["the right-step and the up-step", "basis vectors"], ["the rule for the stretchy map", "a matrix"], ["two moves in a row", "matrix multiplication"], ["the agreement score", "the dot product"]],
+    "steps": {
+      "1": { "ask": { "q": "The treasure is 3 right-steps plus 2 up-steps. Which arrow is that?", "choices": ["(3, 2)", "(2, 3)", "(5, 0)"], "answer": 0, "why": "A vector lists how many of each basis step: (3, 2)." } },
+      "3": { "ask": { "q": "Turn then stretch, or stretch then turn. Do you land in the same place?", "choices": ["Always", "Not always"], "answer": 1, "why": "Matrix multiplication is not commutative: the order can change the result." } },
+      "7": { "live": { "vars": [{ "name": "x", "label": "x", "min": 0, "max": 10, "value": 3, "int": true }, { "name": "y", "label": "y", "min": 0, "max": 10, "value": 2, "int": true }], "lines": ["M · (x, y) = x·(2, 0) + y·(1, 1)", "= ({2 * x}, 0) + ({y}, {y}) = ({2 * x + y}, {y})"] } },
+      "9": { "live": { "vars": [{ "name": "a1", "label": "a1", "min": -5, "max": 5, "value": 3, "int": true }, { "name": "a2", "label": "a2", "min": -5, "max": 5, "value": 2, "int": true }], "lines": ["(a1, a2) · (1, 1) = {a1} + {a2} = {a1 + a2}", "|a| = √({a1}² + {a2}²) = {sqrt(a1^2 + a2^2)}"] } }
+    }
+  },
+  "silicon-to-software/h1": {
+    "names": [["the hill in the fog", "the error (loss)"], ["feeling the slope", "the derivative"], ["stepping the way that goes down", "gradient descent"], ["gears in a row", "the chain rule"], ["the size of your step", "the learning rate"], ["giant leaps miss the bottom", "overshooting"]],
+    "steps": {
+      "2": { "ask": { "q": "The ground tilts down to your right. Which way do you step?", "choices": ["Left", "Right"], "answer": 1, "why": "Gradient descent steps against the slope, the way the error goes down." } },
+      "3": { "ask": { "q": "Gear one turns once, gear two turns 3 times, and each turn of gear two turns gear three twice. How many turns for gear three?", "choices": ["5", "6"], "answer": 1, "why": "Rates multiply along the chain: 3 × 2 = 6. That is the chain rule." } },
+      "9": { "live": { "vars": [{ "name": "r", "label": "Learning rate", "min": 0, "max": 1.2, "value": 0.1 }, { "name": "k", "label": "Steps", "min": 1, "max": 20, "value": 2, "int": true }], "lines": ["each step multiplies x and y by 1 − 2 × {r} = {1 - 2 * r}", "after {k} steps from (3, 4): error = 25 × {(1 - 2 * r)^2}^{k} = {25 * (1 - 2 * r)^(2 * k)}", "a rate above 1 makes every step overshoot further"] } }
+    }
+  }
+}

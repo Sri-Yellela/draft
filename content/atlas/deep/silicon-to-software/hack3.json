@@ -3,6 +3,7 @@
   "lesson": "hack3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/hack1", "silicon-to-software/dev7", "silicon-to-software/car1"],
+  "names": [["the hidden panel","debug pads"],["two tubes for notes","UART (TX, RX, GND)"],["the pause button for the brain","JTAG"],["photocopying the diary","firmware extraction"],["the key that shouts","radio replay and relay"]],
   "steps": [
     {
       "title": "The attacker is holding the device",
@@ -24,6 +25,7 @@
         "You both agree how fast to tap out each letter. Tap too fast or too slow and the note turns to nonsense.",
         "Plug into these three spots and the gadget chats about what it is doing. Sometimes it even lets you type orders."
       ],
+      "ask": {"q":"Besides sending and receiving, what does the third wire do?","choices":["Carries power to the toy","Keeps both sides agreeing on 'nothing' (ground)"],"answer":1,"why":"UART needs a shared ground so both ends read the same voltage levels."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "your laptop", "col": 0, "row": 1 }, { "id": "send", "label": "send tube", "col": 2, "row": 0 }, { "id": "recv", "label": "receive tube", "col": 2, "row": 2 }, { "id": "gad", "label": "gadget's chip", "col": 4, "row": 1 }], "edges": [["you", "send"], ["send", "gad"], ["gad", "recv"], ["recv", "you"]], "lit": ["send", "recv"], "kicker": "One wire each way, at an agreed speed" } }
     },
     {
@@ -57,6 +59,7 @@
         "If the key shouts the same password every time, someone can record it and play it back later.",
         "The fix is a password that changes every time, or a puzzle that only the real key can answer."
       ],
+      "ask": {"q":"The key shouts the same password every time. What can a stranger do?","choices":["Nothing","Record it and play it back"],"answer":1,"why":"A fixed code allows a replay attack; rolling codes change on every press."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "key", "label": "car key", "col": 0, "row": 1 }, { "id": "rec", "label": "hidden recorder", "col": 2, "row": 0 }, { "id": "car", "label": "car", "col": 4, "row": 1 }], "edges": [["key", "car", "same code"], ["key", "rec", "overheard"], ["rec", "car", "played back"]], "lit": ["rec", "rec>car"], "kicker": "The air is a door too" } }
     },
     {
@@ -101,6 +104,7 @@
         "At 115200 baud a UART sends 115,200 bits a second. Each byte travels as 10 bits (a start bit, 8 data bits and a stop bit), so about 11,520 bytes a second get through.",
         "Dumping a 16 MiB flash chip that way takes about 24 minutes: slow, but well within one afternoon on the desk."
       ],
+      "live": {"vars":[{"name":"b","label":"Baud rate","min":9600,"max":3000000,"value":115200,"log":true},{"name":"m","label":"Flash (MiB)","min":1,"max":64,"value":16,"int":true}],"lines":["{b} ÷ 10 = {b / 10} bytes a second","{m} MiB = {m * 1048576} bytes → {m * 1048576 / (b / 10)} s ≈ {m * 1048576 / (b / 10) / 60} min"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "bits/s", "value": 115200 }, { "label": "bytes/s", "value": 11520 }], "lit": ["bytes/s"], "kicker": "10 bits on the wire per byte" } },
       "math": { "lines": ["115,200 bits/s ÷ 10 bits per byte = 11,520 bytes/s", "one bit lasts 1 ÷ 115,200 s ≈ 8.68 µs", "16 MiB = 16 × 1,048,576 = 16,777,216 bytes", "16,777,216 ÷ 11,520 ≈ 1,456 s", "1,456 ÷ 60 ≈ 24 minutes"] }
     },
@@ -123,6 +127,7 @@
         "Each extra key bit doubles the work, so key size is a power of two. Crypto-1's 48 bits were small, and its weaknesses let attackers skip most of even that.",
         "A fixed code is worse: a remote with 12 on-off switches has only 2¹² codes, and a recorder needs just one press to copy it. A rolling code makes the recording worthless after one use."
       ],
+      "live": {"vars":[{"name":"k","label":"Key bits","min":8,"max":128,"value":48,"int":true},{"name":"r","label":"Tries a second","min":1,"max":1000000000000,"value":1000000000,"log":true}],"lines":["keys = 2^{k} = {2^k}","at {r} tries a second: {2^k / r} s ≈ {2^k / r / 31536000} years"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "12-bit code", "value": 12 }, { "label": "48-bit key", "value": 48 }, { "label": "128-bit key", "value": 128 }], "lit": ["128-bit key"], "kicker": "Key length in bits: each bit doubles the guesses" } },
       "math": { "lines": ["12 switches: 2¹² = 4,096 codes · at 10 tries/s: 4,096 ÷ 10 ≈ 410 s ≈ 7 min", "48-bit key: 2⁴⁸ = 281,474,976,710,656 ≈ 2.8 × 10¹⁴", "128-bit key: 2¹²⁸ ≈ 3.4 × 10³⁸", "2¹²⁸ ÷ 2⁴⁸ = 2⁸⁰ ≈ 1.2 × 10²⁴ times more keys"] }
     },

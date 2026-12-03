@@ -3,6 +3,7 @@
   "lesson": "rotating-and-reversing",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/two-pointers-from-both-ends", "data-structures-and-algorithms/moving-things-in-place", "data-structures-and-algorithms/divisors-and-primes"],
+  "names": [["turning the row","a rotation"],["flipping the row","a reversal"],["three flips make a turn","rotating by reversing"],["throwing away full trips","k mod n"],["the carousel","a circular buffer"]],
   "steps": [
     {
       "title": "Turn the line of cards",
@@ -32,6 +33,7 @@
         "Here is a trick. Put one finger on each end card and swap them. Then step both fingers inward and swap again.",
         "Stop when the fingers meet. The row is now backwards: 7 6 5 4 3 2 1. The two cards we wanted are at the front, but in the wrong order."
       ],
+      "ask": {"q":"You reverse seven cards with a finger at each end. How many swaps?","choices":["3","7"],"answer":0,"why":"Each swap fixes two cards and the middle one stays: ⌊7 ÷ 2⌋ = 3."},
       "scene": { "primitive": "array", "state": { "items": ["7", "6", "5", "4", "3", "2", "1"], "lit": [0, 1, 2, 3, 4, 5, 6], "pointers": {}, "kicker": "Swap the ends, step in, repeat" } }
     },
     {
@@ -52,6 +54,7 @@
         "Turning seven cards by 7 puts every card back where it started. So turning by 9 is the same as turning by 2.",
         "Before we start, we throw away the full trips around. Only the leftover part of the turn matters."
       ],
+      "ask": {"q":"Seven cards turned by 9 is the same as turning by…","choices":["2","9"],"answer":0,"why":"Every 7 is a full trip around, so 9 mod 7 = 2."},
       "scene": { "primitive": "array", "state": { "items": ["1", "2", "3", "4", "5", "6", "7"], "lit": [], "pointers": {}, "kicker": "Turn by 7 = no change · by 9 = by 2" } }
     },
     {
@@ -105,6 +108,7 @@
         "First reduce k with mod. Then compare the two ways on a list of a million items turned halfway round.",
         "The gap is huge: about a million swaps against five hundred billion moves."
       ],
+      "live": {"vars":[{"name":"n","label":"Items (n)","min":2,"max":10000000,"value":1000000,"log":true},{"name":"k","label":"Turn by (k)","min":1,"max":10000000,"value":500000,"log":true}],"lines":["k mod n = {k - n * floor(k / n)}","slow way: {k - n * floor(k / n)} × {n} = {(k - n * floor(k / n)) * n} moves","three reversals: about {n} swaps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "slow (×10⁹)", "value": 500 }, { "label": "flips (×10⁹)", "value": 0.001 }], "lit": ["flips (×10⁹)"], "kicker": "n = 1,000,000, k = 500,000" } },
       "math": { "lines": ["k = 9, n = 7 → 9 mod 7 = 9 − 7 = 2", "n = 1,000,000, k = 500,000", "slow way = k × n = 500,000 × 1,000,000 = 500,000,000,000 moves", "flips ≈ n/2 + k/2 + (n − k)/2 = 500,000 + 250,000 + 250,000", "      = 1,000,000 swaps", "500,000,000,000 ÷ 1,000,000 = 500,000 × less work"] },
       "callout": { "kicker": "THE CATCH", "text": "Always take k mod n first. If k = n the list must not change, and if k > n the reversal of the first k items would run off the end." }

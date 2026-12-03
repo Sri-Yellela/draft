@@ -3,6 +3,7 @@
   "lesson": "n1",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s1", "silicon-to-software/s2"],
+  "names": [["a row of lights","bits and a byte"],["the counter rolled back","two's complement"],["the counter running out","integer overflow"],["a fraction that never ends","floating-point rounding"],["the giant shared list","Unicode"]],
   "steps": [
     {
       "title": "Everything is a row of lights",
@@ -22,6 +23,7 @@
         "Picture a car's mileage counter showing 0000. Roll it back by one and it shows 9999. So 9999 could mean one below zero.",
         "Bits work the same way. Take 00000000, go back by one, and you get 11111111. We agree that pattern means minus one."
       ],
+      "ask": {"q":"A four-wheel counter shows 0000. Roll it back by one. What does it show?","choices":["0001","9999","−1"],"answer":1,"why":"Every wheel rolls back past 0 to 9, so 0000 becomes 9999, which can stand for one below zero."},
       "scene": { "primitive": "array", "state": { "items": ["1", "1", "1", "1", "1", "1", "1", "1"], "lit": [0, 1, 2, 3, 4, 5, 6, 7], "kicker": "0 minus 1 rolls round to all ones = −1" } }
     },
     {
@@ -32,6 +34,7 @@
         "An old counter with six wheels can only reach 999999. Add one more mile and every wheel rolls over, back to 000000.",
         "A row of lights has the same limit. Go past the biggest number it can show, and it quietly wraps round to a wrong one."
       ],
+      "ask": {"q":"A six-wheel counter shows 999999. Add one more mile. What does it show?","choices":["1000000","000000","999999"],"answer":1,"why":"There is no seventh wheel, so every wheel rolls over to 0: the counter has run out."},
       "scene": { "primitive": "array", "state": { "items": ["9", "9", "9", "9", "9", "9", "→", "0", "0", "0"], "lit": [7, 8, 9], "kicker": "One past the top wraps round" } }
     },
     {
@@ -107,6 +110,7 @@
         "n bits give 2ⁿ patterns. Unsigned, they count 0 to 2ⁿ − 1; in two's complement they run from −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1.",
         "Work −5 out by hand, then watch 127 + 1 cross the top."
       ],
+      "live": {"vars":[{"name":"n","label":"Bits","min":2,"max":64,"value":8,"int":true}],"lines":["{n} bits unsigned: 0 to 2^{n} − 1 = {2^n - 1}","{n} bits signed: −2^{n - 1} = {-(2^(n - 1))} to 2^{n - 1} − 1 = {2^(n - 1) - 1}"]},
       "scene": { "primitive": "grid", "state": { "rows": [["", "bits", "value"], ["max", "0111…1", "127"], ["+ 1", "", ""], ["wraps", "1000…0", "-128"]], "lit": [[3, 1], [3, 2]], "kicker": "127 + 1 lands on −128" } },
       "math": { "lines": ["8 bits unsigned: 0 to 2⁸ − 1 = 255; hex FF = 15 × 16 + 15 = 255", "8 bits signed: −2⁷ = −128 to 2⁷ − 1 = 127", "5 = 00000101 → flip → 11111010 → add 1 → 11111011", "check: −128 + 64 + 32 + 16 + 8 + 2 + 1 = −5 ✓", "127 + 1: 01111111 + 1 = 10000000 = −128", "32 bits signed max: 2³¹ − 1 = 2,147,483,648 − 1 = 2,147,483,647"] }
     },

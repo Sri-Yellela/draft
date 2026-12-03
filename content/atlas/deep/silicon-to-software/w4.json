@@ -3,6 +3,7 @@
   "lesson": "w4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/w1", "silicon-to-software/w2", "silicon-to-software/d4"],
+  "names": [["phoning the shop","an HTTP request"],["the building booklet","HTML"],["the colour and position sheet","CSS"],["the built model","the DOM"],["the brick-swapping helper","JavaScript"],["the dining room and the kitchen","the front end and the back end"],["the menu","an API"],["the wristband","a cookie"]],
   "steps": [
     {
       "title": "Asking a shop for its building booklet",
@@ -42,6 +43,7 @@
         "Think of a restaurant. You sit in the dining room, and the food is made in the kitchen behind a wall.",
         "You can only order what is on the menu. The waiter brings back a neat slip saying what is in your basket and the total."
       ],
+      "ask": {"q":"In a restaurant, can you walk into the kitchen and cook?","choices":["Yes","No, you order from the menu"],"answer":1,"why":"The browser can only call the server's API; the database and code stay behind the wall."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "room", "label": "dining room", "col": 0, "row": 1 }, { "id": "menu", "label": "the menu", "col": 2, "row": 1 }, { "id": "kit", "label": "kitchen + pantry", "col": 4, "row": 1 }], "edges": [["room", "menu", "order"], ["menu", "kit"], ["menu", "room", "slip"]], "lit": ["menu"], "kicker": "Order only from the menu" } }
     },
     {
@@ -52,6 +54,7 @@
         "Now picture a shop assistant who forgets you the moment you turn away. Every question you ask feels like meeting for the first time.",
         "So at the door they give you a wristband with a number. You show it every time, and they know who you are. Anyone wearing your wristband looks like you."
       ],
+      "ask": {"q":"The assistant forgets you the moment you turn away. How do they know you next time?","choices":["They recognise your face","The number on your wristband"],"answer":1,"why":"HTTP is stateless; the browser sends its cookie with each request so the server can tell it is you."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "kid", "label": "you", "col": 0, "row": 1 }, { "id": "shop", "label": "forgetful shop", "col": 4, "row": 1 }, { "id": "band", "label": "wristband: 4821", "col": 2, "row": 3 }], "edges": [["shop", "kid", "gives band"], ["kid", "shop", "shows band"], ["kid", "band"]], "lit": ["band", "kid>shop"], "kicker": "Show the band every time" } }
     },
     {
@@ -107,6 +110,7 @@
         "Each step before the HTML arrives costs at least one round trip: there and back. With TLS 1.3, a fresh visit needs about four: DNS, TCP, TLS and the GET itself.",
         "Then the CSS and JavaScript the HTML names cost at least one more round trip. This is why a site far away feels slow even on a fast line."
       ],
+      "live": {"vars":[{"name":"r","label":"Round trip (ms)","min":1,"max":300,"value":50,"int":true}],"lines":["DNS + TCP + TLS 1.3 + GET = 4 × {r} = {4 * r} ms to the HTML","+ 1 round trip for CSS and JS = {5 * r} ms"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "DNS", "value": 50 }, { "label": "TCP", "value": 50 }, { "label": "TLS 1.3", "value": 50 }, { "label": "GET /", "value": 50 }, { "label": "CSS + JS", "value": 50 }], "lit": ["GET /"], "kicker": "Five round trips of 50 ms" } },
       "math": { "lines": ["round trip time (RTT) = 50 ms (a nearby server)", "DNS + TCP + TLS 1.3 + GET = 4 × 50 = 200 ms to the HTML", "+ 1 round trip for CSS and JS = 250 ms", "same visit to a server 250 ms away: 5 × 250 = 1,250 ms", "the JSON slip {\"items\": 2, \"total\": 18.5} is just 27 bytes"] }
     },
@@ -118,6 +122,7 @@
         "A screen usually redraws 60 times a second. To feel smooth, a click's JavaScript, the layout and the paint must all fit inside one frame.",
         "If a script runs for 100 ms, the page misses about six frames, and you feel it stutter."
       ],
+      "live": {"vars":[{"name":"s","label":"Script time per frame (ms)","min":1,"max":200,"value":8,"int":true}],"lines":["frame budget = 1,000 ÷ 60 ≈ 16.7 ms","script {s} + layout 4 + paint 3 = {s + 7} ms","frames it spans ≈ {ceil((s + 7) / 16.7)} (1 = smooth)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one frame, ms", "value": 16.7 }, { "label": "slow script, ms", "value": 100 }], "lit": ["one frame, ms"], "kicker": "Fit the work in one frame" } },
       "math": { "lines": ["frame budget = 1,000 ms ÷ 60 ≈ 16.7 ms", "script 8 ms + layout 4 ms + paint 3 ms = 15 ms ≤ 16.7 ms  → smooth", "a 100 ms script: 100 ÷ 16.7 ≈ 6 frames missed"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "timeouts-and-retries",
   "depth": "layered",
   "builds_on": ["system-design/idempotency-keys", "system-design/a-ride-matcher", "system-design/rate-limiting"],
+  "names": [["silence over the fence","a timeout (an unknown outcome)"],["asking again","a retry"],["one sticker, not two","an idempotent request"],["waiting 1, 2, 4 seconds","exponential backoff"],["not all at the same moment","jitter"],["asks piling up down the chain","retry amplification"]],
   "steps": [
     {
       "title": "A shout over the fence",
@@ -22,6 +23,7 @@
         "You cannot wait forever, so you pick a time. Your friend usually answers in two seconds, so you count to three.",
         "When you reach three, you still do not know what happened. You only know you have stopped waiting."
       ],
+      "ask": {"q":"You counted to three and heard nothing. Do you know whether your friend heard you?","choices":["Yes","No"],"answer":1,"why":"A timeout tells you nothing about whether the request ran."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "usual answer", "value": 2 }, { "label": "you stop at", "value": 3 }], "lit": ["you stop at"], "kicker": "Wait a little longer than usual" } }
     },
     {
@@ -52,6 +54,7 @@
         "Now picture a chain: you ask Mo, Mo asks Kai, Kai asks Lu. Each of them will try up to three times before giving up.",
         "If Lu is stuck, Kai asks Lu three times for every one of Mo's tries. Lu ends up hearing the same question 27 times."
       ],
+      "ask": {"q":"Three layers each try up to three times. How many calls can reach the bottom for one request?","choices":["9","27"],"answer":1,"why":"Retries multiply across layers: 3 × 3 × 3 = 27."},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "Mo hears", "value": 3 }, { "label": "Kai hears", "value": 9 }, { "label": "Lu hears", "value": 27 }], "lit": ["Lu hears"], "kicker": "3 × 3 × 3 = 27" } }
     },
     {
@@ -97,6 +100,7 @@
         "Example: the loop above, 4 attempts each timing out at 2 s, so 3 waits between them."
       ],
       "math": { "lines": ["waits = 1 + 2 + 4 = 7 s = 2³ − 1", "worst case = 4 attempts × 2 s + 7 s = 8 + 7 = 15 s", "jitter × 0.5: 0.5 + 1 + 2 = 3.5 s of waiting", "jitter × 1.5: 1.5 + 3 + 6 = 10.5 s of waiting", "so the worst case lands between 11.5 s and 18.5 s"] },
+      "live": {"vars":[{"name":"b","label":"First wait (s)","min":0,"max":5,"value":1},{"name":"n","label":"Retries","min":1,"max":10,"value":3,"int":true}],"lines":["waits = {b} × (2^{n} − 1) = {b * (2^n - 1)} s","the last wait alone = {b} × 2^{n - 1} = {b * 2^(n - 1)} s"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "try 1", "value": 2 }, { "label": "wait 1", "value": 1 }, { "label": "try 2", "value": 2 }, { "label": "wait 2", "value": 2 }, { "label": "try 3", "value": 2 }, { "label": "wait 3", "value": 4 }], "lit": ["wait 3"], "kicker": "Seconds, before the 4th try" } }
     },
     {
@@ -119,6 +123,7 @@
         "Example numbers: 3 attempts, 3 layers, and a service taking 1,000 requests a second while its dependency is down."
       ],
       "math": { "lines": ["calls at the bottom = 3³ = 3 × 3 × 3 = 27 per request", "one layer, 3 attempts: up to 1,000 × 3 = 3,000 calls/s", "budget 10 %: retries ≤ 1,000 × 0.10 = 100/s", "load with the budget ≤ 1,000 + 100 = 1,100 calls/s"] },
+      "live": {"vars":[{"name":"a","label":"Attempts a layer","min":1,"max":10,"value":3,"int":true},{"name":"L","label":"Layers","min":1,"max":8,"value":3,"int":true}],"lines":["calls at the bottom = {a}^{L} = {a^L} per request"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "3 layers, per call", "value": 27 }, { "label": "no budget /s", "value": 3000 }, { "label": "10 % budget /s", "value": 1100 }], "lit": ["10 % budget /s"], "kicker": "A budget caps the pile-up" } }
     },
     {

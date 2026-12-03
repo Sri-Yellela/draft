@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/reach-as-far-as-you-can": {
+    "names": [["the stepping stones", "an array of jump lengths"], ["the farthest stone so far", "far, the greedy reach"], ["a stone past your reach", "i > far: stuck"], ["can always jump short", "every index up to far is reachable"]],
+    "steps": {
+      "1": { "ask": { "q": "To know whether you can cross, do you need the exact route?", "choices": ["Yes", "No, only how far you can reach"], "answer": 1, "why": "Tracking the farthest reachable index is enough, with no routes to enumerate." } },
+      "4": { "ask": { "q": "Stones 3, 2, 1, 0, 4: every route lands on the 0. Can you cross?", "choices": ["Yes", "No"], "answer": 1, "why": "far stays at 3, and index 4 is beyond it, so the last stone is out of reach." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Stones (n)", "min": 2, "max": 60, "value": 20, "int": true }], "lines": ["greedy: {n} checks", "routes (each stone landed on or skipped): up to 2^{n} = {2^n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/choose-explore-un-choose": {
+    "names": [["trying a turn in the maze", "choose"], ["going deeper", "explore (recurse)"], ["walking back to the junction", "un-choose"], ["turning back when it is hopeless", "pruning"], ["the whole method", "backtracking"]],
+    "steps": {
+      "3": { "ask": { "q": "B in seat two breaks the rule. What do you do before trying C?", "choices": ["Leave B there", "Take B back out so seat two is clean"], "answer": 1, "why": "Un-choosing restores the state, so the next option starts fresh." } },
+      "4": { "ask": { "q": "A half-filled plan already breaks a rule. Will any plan grown from it work?", "choices": ["Maybe", "No, so turn back now"], "answer": 1, "why": "Pruning cuts the whole subtree as soon as one check fails." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Items (n)", "min": 1, "max": 30, "value": 3, "int": true }], "lines": ["subsets = 2^{n} = {2^n}", "orders ≈ √(2πn) × (n ÷ e)ⁿ ≈ {sqrt(2 * 3.14159265 * n) * (n / 2.718281828)^n}"] } }
+    }
+  },
+  "data-structures-and-algorithms/every-subset": {
+    "names": [["off or on for each topping", "the include / exclude choice"], ["the fork in the road", "a branch of the recursion"], ["a finished pizza", "a subset (a leaf)"], ["the list of every pizza", "the power set"], ["1 for on, 0 for off", "a bitmask"]],
+    "steps": {
+      "2": { "ask": { "q": "Cheese then ham, each off or on. How many paths now?", "choices": ["3", "4"], "answer": 1, "why": "Each item doubles the paths: 2 × 2 = 4." } },
+      "4": { "ask": { "q": "At the end of a path you write the pizza down. Then what?", "choices": ["Stop", "Step back and take the last topping off"], "answer": 1, "why": "Backtracking undoes the last choice so the other branch can be explored." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "Toppings (n)", "min": 1, "max": 40, "value": 3, "int": true }], "lines": ["subsets = 2^{n} = {2^n}", "calls = 2^{n + 1} − 1 = {2^(n + 1) - 1}", "items written = {n} × 2^{n - 1} = {n * 2^(n - 1)}"] } }
+    }
+  },
+  "data-structures-and-algorithms/every-order": {
+    "names": [["the running order", "a permutation"], ["any band can open", "n choices for the first slot"], ["only those left", "the remaining items"], ["take it back", "un-choose"], ["how fast the orders grow", "n! (factorial)"]],
+    "steps": {
+      "2": { "ask": { "q": "A opens. How many bands can play second?", "choices": ["2", "3"], "answer": 0, "why": "A cannot play twice, so only B and C remain." } },
+      "4": { "ask": { "q": "Three bands. How many running orders in all?", "choices": ["6", "9"], "answer": 0, "why": "3 × 2 × 1 = 6: three openers, two seconds, one last." } },
+      "10": { "live": { "vars": [{ "name": "c", "label": "Cities", "min": 3, "max": 30, "value": 11, "int": true }], "lines": ["tours = ({c} − 1)! ≈ √(2π(c − 1)) × ((c − 1) ÷ e)^(c − 1) ≈ {sqrt(2 * 3.14159265 * (c - 1)) * ((c - 1) / 2.718281828)^(c - 1)}", "at a million a second ≈ {sqrt(2 * 3.14159265 * (c - 1)) * ((c - 1) / 2.718281828)^(c - 1) / 1000000} s"] } }
+    }
+  },
+  "data-structures-and-algorithms/queens-that-never-meet": {
+    "names": [["what a queen can reach", "row, column and both diagonals"], ["one queen in each row", "placing row by row"], ["no safe square", "a dead end"], ["backing up a row", "backtracking"], ["row + col and row − col", "the diagonal checks"]],
+    "steps": {
+      "2": { "ask": { "q": "Why put exactly one queen in each row?", "choices": ["Two in a row would see each other", "It looks neater"], "answer": 0, "why": "A queen attacks along her row, so each row can hold only one." } },
+      "3": { "ask": { "q": "The third row has no safe square. What now?", "choices": ["Give up", "Move the queen in the row above"], "answer": 1, "why": "Backtrack to the last row with an untried square and continue from there." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Board size (n)", "min": 4, "max": 20, "value": 8, "int": true }], "lines": ["one per row: {n}^{n} = {n^n}", "one per row and column: n! ≈ {sqrt(2 * 3.14159265 * n) * (n / 2.718281828)^n}", "diagonals per direction = 2n − 1 = {2 * n - 1}"] } }
+    }
+  },
+  "data-structures-and-algorithms/remember-smaller-answers": {
+    "names": [["the chain of numbers", "the Fibonacci sequence"], ["the same question again and again", "overlapping sub-problems"], ["the notepad", "memoisation"], ["starting from the bottom", "tabulation"], ["the whole idea", "dynamic programming"]],
+    "steps": {
+      "2": { "ask": { "q": "Drawing every question for place 5, how often is place 3 worked out?", "choices": ["Once", "Twice"], "answer": 1, "why": "Naive recursion recomputes the same sub-problem many times." } },
+      "3": { "ask": { "q": "Someone asks for place 3 again. With the notepad, what do you do?", "choices": ["Work it out again", "Read the answer off the notepad"], "answer": 1, "why": "Memoisation stores each answer once and reuses it." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Place (n)", "min": 2, "max": 60, "value": 30, "int": true }], "lines": ["fib({n}) ≈ φⁿ ÷ √5 = {round(1.6180339887^n / sqrt(5))}", "naive calls = 2 × fib({n + 1}) − 1 = {2 * round(1.6180339887^(n + 1) / sqrt(5)) - 1}", "with a notepad: {n + 1} answers worked out"] } }
+    }
+  },
+  "data-structures-and-algorithms/climbing-one-or-two-at-a-time": {
+    "names": [["ways to each step", "the sub-problems"], ["the last move", "ways(n − 1) + ways(n − 2)"], ["the sticky notes", "a DP table"], ["only two notes needed", "O(1) space"], ["1, 1, 2, 3, 5, 8", "the Fibonacci numbers"]],
+    "steps": {
+      "2": { "ask": { "q": "Every climb to step 3 ends with one last move. From where?", "choices": ["Step 2 or step 1", "Only step 2"], "answer": 0, "why": "A small step from 2 or a jump from 1, so ways(3) = ways(2) + ways(1)." } },
+      "4": { "ask": { "q": "Each note only reads the two below it. How many numbers must you keep?", "choices": ["All of them", "Two"], "answer": 1, "why": "Older notes are never read again, so two variables are enough." } },
+      "10": { "live": { "vars": [{ "name": "n", "label": "Steps (n)", "min": 1, "max": 80, "value": 5, "int": true }], "lines": ["ways({n}) = fib({n + 1}) ≈ {round(1.6180339887^(n + 1) / sqrt(5))}", "each new count ≈ 1.618 × the last"] } }
+    }
+  }
+}

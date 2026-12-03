@@ -3,6 +3,7 @@
   "lesson": "the-dummy-head",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/merging-two-sorted-lists"],
+  "names": [["the children holding hands","nodes and next pointers"],["the teacher's grip","the head pointer"],["standing at the child before","the prev pointer"],["the awkward first child","the head special case"],["the cardboard helper","a sentinel (dummy) node"]],
   "steps": [
     {
       "title": "A line of children holding hands",
@@ -22,6 +23,7 @@
         "Every child wearing a 6 has to leave. To take out a child in the middle, the child before them lets go and grabs the next hand.",
         "So you always stand at the child BEFORE the one leaving. The one leaving is skipped, and the line stays joined."
       ],
+      "ask": {"q":"To take a child out of the middle, where do you stand?","choices":["At the child leaving","At the child before them"],"answer":1,"why":"Removal rewires prev.next past the node, so you must hold the node before it."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "b", "label": "child 1", "col": 0, "row": 1 }, { "id": "c", "label": "child 6: leaving", "col": 2, "row": 0 }, { "id": "d", "label": "child 2", "col": 4, "row": 1 }], "edges": [["b", "d", "new grip"], ["c", "d"]], "lit": ["b", "b>d"], "kicker": "The child before reaches past" } }
     },
     {
@@ -43,6 +45,7 @@
         "Now every real child has someone before them, even the first. One rule works for all: the one before reaches past.",
         "When you are done, the real line starts at whoever the cut-out is holding."
       ],
+      "ask": {"q":"With the cardboard cut-out at the front, is the first child special any more?","choices":["Yes","No"],"answer":1,"why":"The sentinel gives every real node a node before it, so one rule covers them all."},
       "scene": { "primitive": "array", "state": { "items": ["·", 6, 1, 6, 2], "lit": [0], "pointers": { "start": 0 }, "kicker": "A placeholder in front of the head" } }
     },
     {
@@ -96,6 +99,7 @@
         "Without a sentinel, the head needs its own loop: keep moving head forward while it holds a 6, and only then start the prev walk. That is two loops and an empty-list check.",
         "With a sentinel, the code is a single 3-line loop. The running time is the same O(n); what you save is the places where a bug can hide."
       ],
+      "live": {"vars":[{"name":"n","label":"Nodes","min":1,"max":1000000,"value":4,"log":true},{"name":"s","label":"Wearing a 6 (%)","min":0,"max":100,"value":50,"int":true}],"lines":["checks = n = {n}","removed ≈ {round(n * s / 100)}, kept ≈ {n - round(n * s / 100)}","one loop either way: O(n)"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "loops, no sentinel", "value": 2 }, { "label": "loops, sentinel", "value": 1 }], "lit": ["loops, sentinel"], "kicker": "Same speed, fewer special cases" } },
       "math": { "lines": ["no sentinel: loop 1 removes leading 6s, loop 2 removes the rest", "with sentinel: 1 loop for every node", "time both ways = O(n)", "list of all 6s, n = 3: without, loop 1 runs 3 times and head = none", "with: 3 skips, start.next = none, same answer"] },
       "callout": { "kicker": "THE CATCH", "text": "Return start.next, never the old head pointer. If the first node was removed, the old head still points at a node that is no longer in the list." }

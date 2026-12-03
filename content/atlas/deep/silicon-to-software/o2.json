@@ -3,6 +3,7 @@
   "lesson": "o2",
   "depth": "layered",
   "builds_on": ["silicon-to-software/o1", "silicon-to-software/s5", "silicon-to-software/d4"],
+  "names": [["the numbered drawers","blocks"],["the index card","an inode"],["the list of names","a directory"],["lists inside lists","a path"],["the plan notebook","the journal"],["the outbox tray","the page cache"]],
   "steps": [
     {
       "title": "A cupboard of numbered drawers",
@@ -45,6 +46,7 @@
         "If the lights go out halfway, they disagree. So first you write the whole plan in a notebook, then write DONE under it, and only then make the changes.",
         "After a blackout, you read the notebook. A plan with DONE gets finished; a plan without DONE is thrown away."
       ],
+      "ask": {"q":"The lights go out halfway through saving. How do you know what to finish?","choices":["Guess","Read the notebook: a plan marked DONE is redone, one without DONE is ignored"],"answer":1,"why":"A journal writes the plan first; after a crash, complete plans are replayed and half-written ones dropped."},
       "scene": { "primitive": "queue", "state": { "items": ["drawers", "card", "name list", "empty chart", "DONE"], "lit": [4], "kicker": "The notebook · DONE makes it count" } }
     },
     {
@@ -55,6 +57,7 @@
         "When you hand the clerk a page to file, she drops it in an outbox tray and says thanks right away. She carries the tray to the cupboard later.",
         "If the lights go out before that trip, the page in the tray is lost. For something precious, you ask her to wait until it is truly in the drawer."
       ],
+      "ask": {"q":"The clerk says thanks as soon as the page is in the tray. Is it safe yet?","choices":["Yes, it is filed","Not until she carries the tray to the cupboard"],"answer":1,"why":"A write sits in the page cache first; only fsync forces it onto the disk."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "tray", "label": "outbox tray", "col": 2, "row": 1 }, { "id": "cup", "label": "cupboard", "col": 4, "row": 1, "kind": "store" }], "edges": [["you", "tray", "thanks!"], ["tray", "cup", "later"]], "lit": ["tray"], "kicker": "Accepted is not yet filed" } }
     },
     {
@@ -109,6 +112,7 @@
         "A file always takes whole blocks, so divide its size by the block size and round up.",
         "A 10 MiB photo fills 2,560 blocks exactly. A 5,000-byte note needs 2 blocks, and the second is mostly empty."
       ],
+      "live": {"vars":[{"name":"s","label":"File size (MiB)","min":1,"max":10000,"value":10,"log":true}],"lines":["blocks = ⌈ size ÷ 4,096 ⌉","{s} MiB = {s * 1048576} bytes → {ceil(s * 1048576 / 4096)} blocks"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "note: bytes used", "value": 5000 }, { "label": "note: bytes taken", "value": 8192 }], "lit": ["note: bytes taken"], "kicker": "Rounded up to whole 4 KB blocks" } },
       "math": { "lines": ["blocks = ⌈ size ÷ 4,096 ⌉", "10 MiB = 10 × 1,048,576 = 10,485,760 bytes", "10,485,760 ÷ 4,096 = 2,560 blocks", "5,000 ÷ 4,096 ≈ 1.22 → 2 blocks = 8,192 bytes", "unused = 8,192 − 5,000 = 3,192 bytes"] }
     },

@@ -3,6 +3,7 @@
   "lesson": "shortest-paths-with-weights",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/breadth-first", "data-structures-and-algorithms/storing-a-graph", "data-structures-and-algorithms/the-top-k"],
+  "names": [["roads with tolls","weighted edges"],["the price next to each town","the distance estimate"],["finish the cheapest town next","settle the minimum (a heap)"],["a better offer","relaxing an edge"],["tolls never below zero","non-negative weights"]],
   "steps": [
     {
       "title": "Roads that cost money",
@@ -22,6 +23,7 @@
         "Going straight from A to B is one road and costs 4. Going A to C, then C to B, is two roads.",
         "But those two roads cost 1 and 2, which is only 3. The longer-looking trip is cheaper, so counting roads gives the wrong answer."
       ],
+      "ask": {"q":"A to B straight costs 4; A to C to B costs 1 + 2. Which is cheaper?","choices":["The straight road","Through C"],"answer":1,"why":"1 + 2 = 3 beats 4: fewer roads is not always cheaper."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 2, "row": 0 }, { "id": "c", "label": "C", "col": 2, "row": 2 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"]], "lit": ["a>c", "c>b"], "kicker": "One road costs 4 · two roads cost 3" } }
     },
     {
@@ -52,6 +54,7 @@
         "Why can we fix the cheapest town for good? Any other way to reach it passes through a town that already costs more.",
         "Tolls are never below zero, so adding more roads can only add cost. A detour can never come back cheaper. This only works because no road pays you."
       ],
+      "ask": {"q":"Why is it safe to fix the cheapest unfinished town for good?","choices":["Any other way goes through a town that already costs more","Luck"],"answer":0,"why":"With non-negative weights, a longer route can only add cost."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A: 0", "col": 0, "row": 1 }, { "id": "c", "label": "C: 1 (lowest)", "col": 2, "row": 2 }, { "id": "b", "label": "B: 4", "col": 2, "row": 0 }, { "id": "x", "label": "C via B ≥ 4", "col": 4, "row": 1 }], "edges": [["a", "c", "1"], ["a", "b", "4"], ["b", "x", "≥ 0"]], "lit": ["c"], "kicker": "A detour starts dearer and can only grow" } }
     },
     {
@@ -117,6 +120,7 @@
         "Each node is settled once and each edge is relaxed at most once per direction. Each heap push or pop costs about log₂ V steps, so the total is O((V + E) log V).",
         "Without a heap, finding the smallest by scanning all V nodes each time costs O(V²). For a big road map, the heap wins by a factor of thousands."
       ],
+      "live": {"vars":[{"name":"V","label":"Junctions (V)","min":10,"max":100000000,"value":1000000,"log":true},{"name":"E","label":"Roads (E)","min":10,"max":1000000000,"value":4000000,"log":true}],"lines":["log₂ {V} ≈ {log2(V)}","heap Dijkstra: ({V} + {E}) × {log2(V)} ≈ {(V + E) * log2(V)} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "heap", "value": 100000000 }, { "label": "scan, V²", "value": 1000000000000 }], "lit": ["heap"], "kicker": "1 million junctions, 4 million roads" } },
       "math": { "lines": ["V = 1,000,000 junctions, E = 4,000,000 roads", "log₂ 1,000,000 ≈ 20", "heap: (V + E) × log₂ V ≈ 5,000,000 × 20 = 100,000,000", "scan: V² = 1,000,000 × 1,000,000 = 1,000,000,000,000", "1,000,000,000,000 ÷ 100,000,000 = 10,000 times more work"] }
     },

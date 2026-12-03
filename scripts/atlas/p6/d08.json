@@ -1,0 +1,58 @@
+{
+  "data-structures-and-algorithms/breadth-first": {
+    "names": [["fewest stops", "the unweighted shortest path"], ["ripples in rings", "breadth-first search"], ["the line of stations to visit", "a queue"], ["never writing a station twice", "a visited set"], ["the number of stops", "distance from the source"]],
+    "steps": {
+      "1": { "ask": { "q": "Ripples spread from A. Which stations are reached first?", "choices": ["The nearest ones", "The farthest ones"], "answer": 0, "why": "BFS covers every station one stop away before any two stops away." } },
+      "3": { "ask": { "q": "B's card lists A, which already has a number. What do you do?", "choices": ["Write it again", "Skip it"], "answer": 1, "why": "Each station gets its distance once, on first discovery, which is the shortest." } },
+      "9": { "live": { "vars": [{ "name": "d", "label": "Links per node", "min": 2, "max": 1000, "value": 100, "log": true }, { "name": "r", "label": "Rings out", "min": 1, "max": 8, "value": 3, "int": true }], "lines": ["ring {r} holds at most {d}^{r} = {d^r} nodes"] } }
+    }
+  },
+  "data-structures-and-algorithms/depth-first": {
+    "names": [["exploring a maze", "depth-first search"], ["chalk on the walls", "a visited set"], ["the first unmarked door", "the next unvisited neighbour"], ["the string back out", "the call stack"], ["a door into a marked room", "a back or cross edge"]],
+    "steps": {
+      "1": { "ask": { "q": "A door leads to a room already marked with chalk. Do you go in?", "choices": ["Yes", "No"], "answer": 1, "why": "Marking visited nodes stops DFS looping forever and visits each node once." } },
+      "3": { "ask": { "q": "At D both doors lead to marked rooms. What now?", "choices": ["Stop the search", "Follow the string back to the last room with a door left"], "answer": 1, "why": "DFS backtracks: the call returns and the caller tries its next neighbour." } },
+      "9": { "live": { "vars": [{ "name": "V", "label": "Nodes in a chain", "min": 10, "max": 10000000, "value": 100000, "log": true }], "lines": ["worst-case depth = V = {V} stack frames", "= {V / 1000}× Python's default limit of 1,000"] } }
+    }
+  },
+  "data-structures-and-algorithms/islands-in-a-grid": {
+    "names": [["land squares that share a side", "4-connected cells"], ["an island", "a connected component"], ["reading the map like a book", "scanning every cell"], ["pouring paint", "flood fill (DFS or BFS)"], ["counting a new island", "a new component found"]],
+    "steps": {
+      "1": { "ask": { "q": "Two land squares touch only at a corner. Same island?", "choices": ["Yes", "No"], "answer": 1, "why": "Here only up, down, left and right count as touching." } },
+      "3": { "ask": { "q": "Why paint the whole island before reading on?", "choices": ["So its other squares are not counted as new islands", "For decoration"], "answer": 0, "why": "Flood fill marks the whole component, so each island is counted exactly once." } },
+      "8": { "live": { "vars": [{ "name": "R", "label": "Rows", "min": 1, "max": 10000, "value": 1000, "log": true }, { "name": "C", "label": "Columns", "min": 1, "max": 10000, "value": 1000, "log": true }], "lines": ["cells = {R} × {C} = {R * C}", "neighbour checks ≤ 4 × {R * C} = {4 * R * C}", "total ≤ {5 * R * C}: O(rows × columns)"] } }
+    }
+  },
+  "data-structures-and-algorithms/spreading-in-waves": {
+    "names": [["ripples from one stone", "BFS"], ["the rotten apples", "the sources"], ["starting together", "multi-source BFS"], ["one wave a minute", "one queue level"], ["the apple nobody reaches", "unreachable (−1)"]],
+    "steps": {
+      "2": { "ask": { "q": "Two rotten apples sit in opposite corners. Which spreads first?", "choices": ["The top-left one", "Both at the same moment"], "answer": 1, "why": "Put every source in the queue at the start, so the waves begin together." } },
+      "4": { "ask": { "q": "A fresh apple is boxed in by empty spots. What is the answer?", "choices": ["It rots eventually", "Never: return −1"], "answer": 1, "why": "If the queue empties with fresh cells left, they are unreachable." } },
+      "9": { "live": { "vars": [{ "name": "n", "label": "Cells", "min": 100, "max": 100000000, "value": 1000000, "log": true }, { "name": "s", "label": "Sources", "min": 1, "max": 1000, "value": 50, "log": true }], "lines": ["one search per source: {s} × {n} = {s * n} visits", "all at once: {n} visits"] } }
+    }
+  },
+  "data-structures-and-algorithms/ordering-with-prerequisites": {
+    "names": [["socks before shoes", "a dependency"], ["arrows with a direction", "a directed graph"], ["how many it waits for", "in-degree"], ["what is free to take", "the ready queue (in-degree 0)"], ["a good order", "a topological sort"], ["waiting forever in a loop", "a cycle"]],
+    "steps": {
+      "2": { "ask": { "q": "Which courses can you take first?", "choices": ["Those with no arrows coming in", "Those with the most arrows"], "answer": 0, "why": "In-degree 0 means no prerequisites are left, so they go in the queue first." } },
+      "4": { "ask": { "q": "Shoes before socks and socks before shoes. What happens?", "choices": ["Either order works", "Nothing is ever free: no order exists"], "answer": 1, "why": "A cycle leaves every remaining node waiting, so Kahn's algorithm outputs fewer than V nodes." } },
+      "8": { "live": { "vars": [{ "name": "V", "label": "Packages (V)", "min": 1, "max": 1000000, "value": 2000, "log": true }, { "name": "E", "label": "Links (E)", "min": 1, "max": 10000000, "value": 8000, "log": true }], "lines": ["Kahn's algorithm: V + E = {V} + {E} = {V + E} steps"] } }
+    }
+  },
+  "data-structures-and-algorithms/spotting-a-cycle": {
+    "names": [["the rooms and one-way doors", "a directed graph"], ["never visited", "white"], ["the ribbon: on my path now", "grey"], ["the tick: finished", "black"], ["a door into a ribbon room", "a back edge: a cycle"]],
+    "steps": {
+      "3": { "ask": { "q": "C has a door back into A, and A still has its ribbon. What does that mean?", "choices": ["A loop", "Nothing"], "answer": 0, "why": "An edge to a grey node is a back edge: the path loops back on itself." } },
+      "4": { "ask": { "q": "From C you reach D, which already has a tick. Is that a loop?", "choices": ["Yes", "No"], "answer": 1, "why": "Black means finished, so reaching it again is a diamond, not a cycle." } },
+      "8": { "live": { "vars": [{ "name": "V", "label": "Nodes (V)", "min": 1, "max": 10000000, "value": 4, "log": true }, { "name": "E", "label": "Edges (E)", "min": 1, "max": 100000000, "value": 4, "log": true }], "lines": ["colour changes = 2 × {V} = {2 * V}", "work ≈ V + E = {V + E}"] } }
+    }
+  },
+  "data-structures-and-algorithms/union-find": {
+    "names": [["the clubs", "disjoint sets"], ["the captain", "the root (representative)"], ["following the fingers", "find"], ["merging two clubs", "union"], ["pointing straight at the captain", "path compression"], ["smaller club under bigger", "union by size"]],
+    "steps": {
+      "2": { "ask": { "q": "A's captain is B and C's captain is D. Same club?", "choices": ["Yes", "No"], "answer": 1, "why": "Two members share a club exactly when find gives the same root." } },
+      "3": { "ask": { "q": "To merge B's club with D's, who changes where they point?", "choices": ["Every member", "Only captain B, who points at D"], "answer": 1, "why": "Union links one root under the other: one pointer change." } },
+      "8": { "live": { "vars": [{ "name": "n", "label": "People (n)", "min": 2, "max": 10000000000, "value": 1000000, "log": true }], "lines": ["union by size: depth ≤ log₂ {n} = {floor(log2(n))}", "with path compression too, nearly O(1) per operation"] } }
+    }
+  }
+}

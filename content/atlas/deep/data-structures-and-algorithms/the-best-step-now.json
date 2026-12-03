@@ -3,6 +3,7 @@
   "lesson": "the-best-step-now",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/intervals-sort-then-sweep", "data-structures-and-algorithms/why-sorting-helps", "data-structures-and-algorithms/spanning-trees"],
+  "names": [["grabbing the best thing now","a greedy algorithm"],["the right kind of best","the greedy choice"],["earliest finish first","interval scheduling"],["swapping a plan for the greedy one","the exchange argument"]],
   "steps": [
     {
       "title": "One room, many requests",
@@ -34,6 +35,7 @@
         "A group that leaves early hands the room back sooner. That leaves the most time for everyone after it.",
         "So we line the requests up by finishing time, earliest first."
       ],
+      "ask": {"q":"Which group should get the room first?","choices":["The one that starts first","The one that finishes earliest"],"answer":1,"why":"Finishing earliest hands the room back soonest, leaving the most time for others."},
       "scene": { "primitive": "array", "state": { "items": ["1–4", "3–5", "0–6", "5–7", "5–9", "8–9"], "lit": [0], "kicker": "Sorted by end time: 1–4 ends first" } }
     },
     {
@@ -44,6 +46,7 @@
         "Say yes to 1–4. The room is free again at 4. Now 3–5 starts at 3, too early, so no. 0–6 starts at 0, also no.",
         "5–7 starts at 5, after 4, so yes. The room is free at 7. 5–9 starts too early, so no. 8–9 starts at 8, so yes."
       ],
+      "ask": {"q":"You said yes to 1–4. Can 3–5 have the room?","choices":["Yes","No, it starts before 4"],"answer":1,"why":"It overlaps the chosen 1–4, so greedy skips it."},
       "scene": { "primitive": "array", "state": { "items": ["1–4", "3–5", "0–6", "5–7", "5–9", "8–9"], "lit": [0, 3, 5], "kicker": "Yes to 1–4, 5–7, 8–9" } }
     },
     {
@@ -95,6 +98,7 @@
         "Trying every mix of meetings means checking every subset: each meeting is in or out, so n meetings give 2ⁿ mixes. Greedy sorts once and sweeps once.",
         "The gap is small at 6 meetings and enormous at 30."
       ],
+      "live": {"vars":[{"name":"n","label":"Requests (n)","min":2,"max":60,"value":30,"int":true}],"lines":["every mix: 2^{n} = {2^n} subsets","greedy ≈ {n} × log₂ {n} + {n} = {n * log2(n) + n} steps"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "all mixes, n=6", "value": 64 }, { "label": "greedy, n=6", "value": 21 }], "lit": ["greedy, n=6"], "kicker": "2ⁿ mixes versus n log₂ n + n" } },
       "math": { "lines": ["n = 6: every mix = 2⁶ = 64 subsets", "greedy ≈ n × log₂ n + n = 6 × 2.58 + 6 ≈ 15.5 + 6 ≈ 21 steps", "n = 30: every mix = 2³⁰ = 1,073,741,824 subsets", "greedy ≈ 30 × log₂ 30 + 30 ≈ 30 × 4.91 + 30 ≈ 147 + 30 = 177 steps", "1,073,741,824 ÷ 177 ≈ 6 million times less work"] }
     },

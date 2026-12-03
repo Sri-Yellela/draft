@@ -1,0 +1,54 @@
+{
+  "silicon-to-software/w4": {
+    "names": [["phoning the shop", "an HTTP request"], ["the building booklet", "HTML"], ["the colour and position sheet", "CSS"], ["the built model", "the DOM"], ["the brick-swapping helper", "JavaScript"], ["the dining room and the kitchen", "the front end and the back end"], ["the menu", "an API"], ["the wristband", "a cookie"]],
+    "steps": {
+      "3": { "ask": { "q": "In a restaurant, can you walk into the kitchen and cook?", "choices": ["Yes", "No, you order from the menu"], "answer": 1, "why": "The browser can only call the server's API; the database and code stay behind the wall." } },
+      "4": { "ask": { "q": "The assistant forgets you the moment you turn away. How do they know you next time?", "choices": ["They recognise your face", "The number on your wristband"], "answer": 1, "why": "HTTP is stateless; the browser sends its cookie with each request so the server can tell it is you." } },
+      "9": { "live": { "vars": [{ "name": "r", "label": "Round trip (ms)", "min": 1, "max": 300, "value": 50, "int": true }], "lines": ["DNS + TCP + TLS 1.3 + GET = 4 × {r} = {4 * r} ms to the HTML", "+ 1 round trip for CSS and JS = {5 * r} ms"] } },
+      "10": { "live": { "vars": [{ "name": "s", "label": "Script time per frame (ms)", "min": 1, "max": 200, "value": 8, "int": true }], "lines": ["frame budget = 1,000 ÷ 60 ≈ 16.7 ms", "script {s} + layout 4 + paint 3 = {s + 7} ms", "frames it spans ≈ {ceil((s + 7) / 16.7)} (1 = smooth)"] } }
+    }
+  },
+  "silicon-to-software/sig1": {
+    "names": [["air that wiggles", "a sound wave"], ["the snapshots", "samples"], ["snapshots per second", "the sampling rate (Hz)"], ["too few snapshots tell a lie", "aliasing"], ["notes added together", "a spectrum (Fourier)"], ["the row of volume knobs", "a filter"]],
+    "steps": {
+      "2": { "ask": { "q": "You take a snapshot exactly once per swing. What does the swing seem to do?", "choices": ["Swing normally", "Stand still"], "answer": 1, "why": "Sampling at the motion's own rate catches it in the same place every time: aliasing." } },
+      "4": { "ask": { "q": "You turn the hiss knob to nearly zero. What happens to the music?", "choices": ["It goes too", "It stays"], "answer": 1, "why": "A filter turns down one band of frequencies and leaves the others alone." } },
+      "8": { "live": { "vars": [{ "name": "f", "label": "Highest frequency (Hz)", "min": 100, "max": 100000, "value": 20000, "log": true }], "lines": ["rule: sample faster than 2 × f_max", "f_max = {f} Hz → more than {2 * f} samples a second"] } },
+      "10": { "live": { "vars": [{ "name": "p", "label": "n = 2^p, p =", "min": 4, "max": 24, "value": 10, "int": true }], "lines": ["n = 2^{p} = {2^p}", "direct: n² = {(2^p)^2} steps", "FFT: n × log₂ n = {2^p * p} steps, {(2^p)^2 / (2^p * p)}× fewer"] } }
+    }
+  },
+  "silicon-to-software/rf1": {
+    "names": [["the steady hum", "the carrier wave"], ["louder and softer", "AM"], ["higher and lower", "FM"], ["the clock hand's positions", "symbols (PSK, QAM)"], ["the noisy playground", "noise (signal-to-noise)"], ["a wider road", "bandwidth"]],
+    "steps": {
+      "2": { "ask": { "q": "The clock hand can point up, right, down or left. How many bits does each point send?", "choices": ["1", "2", "4"], "answer": 1, "why": "Four positions are four patterns, and 2 bits make 4 patterns: log₂ 4 = 2." } },
+      "3": { "ask": { "q": "Noise jiggles the hand. Which choices survive better?", "choices": ["Positions far apart", "Positions close together"], "answer": 0, "why": "Far-apart symbols need a big jiggle to be misread; packing more in needs a cleaner signal." } },
+      "7": { "live": { "vars": [{ "name": "M", "label": "Positions (M)", "min": 2, "max": 4096, "value": 16, "log": true }], "lines": ["bits per symbol = log₂ M", "M = {M}: log₂ {M} = {log2(M)} bits"] } },
+      "8": { "live": { "vars": [{ "name": "s", "label": "Signal-to-noise (S/N)", "min": 1, "max": 10000, "value": 100, "log": true }, { "name": "B", "label": "Bandwidth (MHz)", "min": 1, "max": 160, "value": 20, "int": true }], "lines": ["C = B × log₂(1 + S/N)", "= {B} MHz × log₂(1 + {s}) = {B} × {log2(1 + s)} ≈ {B * log2(1 + s)} Mbit/s"] } }
+    }
+  },
+  "silicon-to-software/w3": {
+    "names": [["listen before you talk", "CSMA/CA"], ["speaking in a chorus", "OFDM subcarriers"], ["neighbourhoods with towers", "cells"], ["passing the baton", "handover"], ["hopping between 79 rooms", "Bluetooth frequency hopping"], ["the napping cat", "Bluetooth Low Energy"], ["ten kids, one slide", "shared airtime"]],
+    "steps": {
+      "1": { "ask": { "q": "Two kids both hear silence. Why don't they usually start talking together?", "choices": ["Each waits a random small count first", "They take turns by name"], "answer": 0, "why": "Wi-Fi's random back-off makes two devices unlikely to transmit at the same instant." } },
+      "4": { "ask": { "q": "One kid climbs the slide very slowly. Who waits?", "choices": ["Only that kid", "Everyone"], "answer": 1, "why": "Airtime is shared, so a slow, far device takes long turns that everyone waits through." } },
+      "10": { "live": { "vars": [{ "name": "r", "label": "Link rate (Mbit/s)", "min": 1, "max": 1000, "value": 6, "log": true }], "lines": ["1 MB = 8,000,000 bits", "at {r} Mbit/s: 8 ÷ {r} s = {8000 / r} ms of airtime"] } }
+    }
+  },
+  "silicon-to-software/gps1": {
+    "names": [["the shouting friends", "GPS satellites"], ["the time they shout", "the signal's timestamp"], ["your slightly wrong watch", "the receiver's clock error"], ["the perfect clocks", "atomic clocks"], ["the cheat sheet", "A-GPS"], ["the friend at a known spot", "RTK correction"]],
+    "steps": {
+      "1": { "ask": { "q": "You hear one friend shout. What do you know?", "choices": ["Exactly where you are", "How far away you are, not which way"], "answer": 1, "why": "One delay gives one distance: you are somewhere on a sphere around that satellite." } },
+      "2": { "ask": { "q": "Your watch is slightly off. Why do you listen to a fourth friend?", "choices": ["To work out the watch's error too", "As a spare"], "answer": 0, "why": "Three distances fix where you are in space; the fourth solves for the receiver's clock error." } },
+      "8": { "live": { "vars": [{ "name": "e", "label": "Clock error (µs)", "min": 0, "max": 1000, "value": 1, "int": true }], "lines": ["light goes 300 m in a microsecond", "distance error = {e} µs × 300 m = {300 * e} m"] } }
+    }
+  },
+  "silicon-to-software/rf2": {
+    "names": [["the right-sized catcher", "an antenna"], ["the sieve", "a band-pass filter"], ["the megaphone", "a low-noise amplifier"], ["counting with tens", "decibels (dB)"], ["two ears, two voices", "MIMO"]],
+    "steps": {
+      "1": { "ask": { "q": "A swing goes highest when you push…", "choices": ["At just the right moment", "As often as you can"], "answer": 0, "why": "An antenna sized to the wave resonates with it, like a swing pushed in time." } },
+      "3": { "ask": { "q": "The power is divided by ten 8 times on the way. How many dB weaker is it?", "choices": ["8 dB", "80 dB", "800 dB"], "answer": 1, "why": "Each factor of ten in power is 10 dB, so 10⁸ weaker is 80 dB." } },
+      "8": { "live": { "vars": [{ "name": "f", "label": "Frequency (MHz)", "min": 1, "max": 100000, "value": 100, "log": true }], "lines": ["λ = 300 ÷ {f} = {300 / f} m", "quarter-wave antenna = {75 / f} m = {7500 / f} cm"] } },
+      "10": { "live": { "vars": [{ "name": "d", "label": "Decibels", "min": 0, "max": 120, "value": 80, "int": true }], "lines": ["{d} dB → 10^({d} ÷ 10) = {10^(d / 10)}× in power"] } }
+    }
+  }
+}

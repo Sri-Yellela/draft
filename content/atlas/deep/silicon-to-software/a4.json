@@ -3,6 +3,7 @@
   "lesson": "a4",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a2", "silicon-to-software/a3", "silicon-to-software/f1"],
+  "names": [["the town in one building","a system on a chip (SoC)"],["the shared kitchen","shared memory"],["the sprinters","performance cores"],["the walkers","efficiency cores"],["the garlic press","an accelerator (NPU, TPU)"],["many small biscuits","chiplets"]],
   "steps": [
     {
       "title": "A town in one building",
@@ -33,6 +34,7 @@
         "You do not sprint to the letterbox. Sprinting is fast but leaves you tired and hungry.",
         "So the building keeps two kinds of worker. Sprinters wake up for a big rush, and calm walkers handle the small jobs all day on very little food."
       ],
+      "ask": {"q":"You only need to post a letter at the end of the road. Do you sprint?","choices":["Yes","No, walking does it on far less energy"],"answer":1,"why":"Small jobs go to efficiency cores, which do them on far less power than a performance core."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "boss", "label": "the manager", "col": 2, "row": 0 }, { "id": "mail", "label": "check the post", "col": 0, "row": 1 }, { "id": "rush", "label": "open a big game", "col": 4, "row": 1 }, { "id": "walk", "label": "walkers", "col": 0, "row": 3 }, { "id": "sprint", "label": "sprinters", "col": 4, "row": 3 }], "edges": [["boss", "mail"], ["boss", "rush"], ["mail", "walk", "small job"], ["rush", "sprint", "big rush"]], "lit": ["mail>walk", "rush>sprint"], "kicker": "Each job to the right worker" } }
     },
     {
@@ -53,6 +55,7 @@
         "Imagine baking on a tray where a few crumbs of grit land at random. A giant biscuit is likely to catch one, and the whole thing goes in the bin.",
         "Bake many small biscuits instead and only the few with grit are lost. Then you can glue good small ones together into one big treat."
       ],
+      "ask": {"q":"Grit lands at random on the tray. Which loses less?","choices":["One giant biscuit","Many small biscuits"],"answer":1,"why":"A bigger die is likelier to catch a defect and be thrown away; small chiplets lose only the few that are hit."},
       "scene": { "primitive": "grid", "state": { "rows": [["ok", "ok", "grit", "ok"], ["ok", "ok", "ok", "ok"], ["ok", "grit", "ok", "ok"]], "lit": [[0, 2], [2, 1]], "kicker": "Two bad pieces, ten good ones" } }
     },
     {
@@ -129,6 +132,7 @@
         "A simple model of yield, the share of dies that come out working, is Y = e^(−D × A), where D is defects per square centimetre and A is the die's area.",
         "Take an illustrative D of 0.1 per cm². A big 8 cm² die works less than half the time; a 1 cm² chiplet works about nine times in ten."
       ],
+      "live": {"vars":[{"name":"D","label":"Defects per cm²","min":0.01,"max":1,"value":0.1},{"name":"A","label":"Die area (cm²)","min":0.1,"max":10,"value":8}],"lines":["Y = e^(−D × A)","Y = e^(−{D} × {A}) = {100 * 2.718281828^(-D * A)} % of dies work"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "8 cm² die", "value": 45 }, { "label": "1 cm² chiplet", "value": 90 }], "lit": ["1 cm² chiplet"], "kicker": "% of dies that work (D = 0.1 / cm²)" } },
       "math": { "lines": ["Y = e^(−D × A)", "big die: e^(−0.1 × 8) = e^(−0.8) ≈ 0.449 → 45 %", "chiplet: e^(−0.1 × 1) = e^(−0.1) ≈ 0.905 → 90 %", "a defect wastes 8 cm² of big die, but only 1 cm² of chiplet"] }
     },

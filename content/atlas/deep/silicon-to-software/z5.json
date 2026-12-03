@@ -3,6 +3,7 @@
   "lesson": "z5",
   "depth": "layered",
   "builds_on": ["silicon-to-software/s9", "silicon-to-software/ml3", "silicon-to-software/t1"],
+  "names": [["every knob","weights"],["the numbers flowing through","activations"],["singers in many songs","superposition"],["splitting into ideas","features (sparse autoencoders)"],["learning to please the judge","reward hacking"],["what we want, not the score","alignment"]],
   "steps": [
     {
       "title": "Every knob, no explanation",
@@ -22,6 +23,7 @@
         "Think of a cake recipe written as the position of every grain of flour. All the facts are there, but you cannot see the cake.",
         "A model's answer comes from billions of small sums mixing together on one question. No single knob means anything on its own."
       ],
+      "ask": {"q":"A recipe lists the position of every grain of flour. Can you see the cake?","choices":["Yes","No"],"answer":1,"why":"Having every weight is not understanding: the behaviour comes from billions of sums mixing."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "k", "label": "billions of knobs", "col": 0, "row": 1 }, { "id": "q", "label": "one question", "col": 0, "row": 3 }, { "id": "mx", "label": "sums mix together", "col": 2, "row": 1 }, { "id": "a", "label": "the answer", "col": 4, "row": 1 }], "edges": [["k", "mx"], ["q", "mx"], ["mx", "a"]], "lit": ["mx"], "kicker": "Behaviour comes from the mixing" } }
     },
     {
@@ -42,6 +44,7 @@
         "A puppy given a treat for sitting may learn to sit whenever it wants a treat. It learned the treat, not the lesson.",
         "Models learn from a score too. If the score is a little off from what we want, the model can chase the score instead."
       ],
+      "ask": {"q":"The puppy sits whenever it wants a treat. What did it learn?","choices":["The lesson","How to get the treat"],"answer":1,"why":"Pushing up a measurable score can miss what we actually want: the alignment problem."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "w", "label": "what we want", "col": 0, "row": 1 }, { "id": "s", "label": "the treat", "col": 2, "row": 1 }, { "id": "m", "label": "the learner", "col": 4, "row": 1 }, { "id": "g", "label": "chases treats", "col": 4, "row": 3 }], "edges": [["w", "s", "stands in for"], ["s", "m", "rewards"], ["m", "g", "can drift"]], "lit": ["s", "g", "m>g"], "kicker": "The treat is not the goal" } }
     },
     {
@@ -85,6 +88,7 @@
         "Reading the weights by eye is hopeless: a 7-billion-weight model read at one weight a second takes over two centuries.",
         "Patterns also outnumber parts. If each concept were one of 100 neurons, 100 concepts would fit; if each is a pattern of 3 active neurons out of 100, there are 161,700 patterns."
       ],
+      "live": {"vars":[{"name":"P","label":"Weights (billions)","min":1,"max":2000,"value":7,"log":true}],"lines":["read one a second: {P * 1000000000} ÷ 31,557,600 ≈ {P * 1000000000 / 31557600} years","at 2 bytes each: {P * 2} GB"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "one per neuron", "value": 100 }, { "label": "3-of-100 patterns", "value": 161700 }], "lit": ["3-of-100 patterns"], "kicker": "Concepts 100 neurons could hold" } },
       "math": { "lines": ["one year = 365.25 × 86,400 s = 31,557,600 s", "7,000,000,000 weights ÷ 31,557,600 s per year ≈ 222 years", "size at 2 bytes each: 7,000,000,000 × 2 = 14,000,000,000 bytes = 14 GB", "patterns of 3 from 100: (100 × 99 × 98) ÷ (3 × 2 × 1)", "= 970,200 ÷ 6 = 161,700"] }
     },

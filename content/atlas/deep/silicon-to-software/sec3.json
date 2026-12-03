@@ -3,6 +3,7 @@
   "lesson": "sec3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/sec1", "silicon-to-software/k1", "silicon-to-software/w2"],
+  "names": [["the label on the box","metadata"],["numbered stickers on your coat","trackers"],["three wrappers","onion routing (Tor)"],["the unlisted papers","the deep web"],["the secret room","the dark web"]],
   "steps": [
     {
       "title": "A locked box still has a label",
@@ -23,6 +24,7 @@
         "The postman never opens your boxes. But he sees you send one to a doctor at 2 a.m., then one to a lawyer the next morning.",
         "He can guess a lot without reading a single word. Who, when, where and how often can be as telling as what you said."
       ],
+      "ask": {"q":"The postman never opens a box. What can he still learn?","choices":["Nothing","Who you send to, and when"],"answer":1,"why":"Metadata (who, when, how big) tells a story without the contents."},
       "scene": { "primitive": "grid", "state": { "rows": [["when", "to", "seen?"], ["2:00", "clinic", "yes"], ["9:10", "lawyer", "yes"], ["words", "—", "no"]], "lit": [[1, 1], [2, 1]], "kicker": "No words read, story still told" } }
     },
     {
@@ -44,6 +46,7 @@
         "The first friend knows it came from you, but not where it ends. The last friend knows where it ends, but not that it came from you.",
         "The friend in the middle knows neither. No single friend can tell who sent what to whom."
       ],
+      "ask": {"q":"In pass-the-parcel, the first friend knows…","choices":["Who sent it, not where it ends","Where it ends, not who sent it","Both"],"answer":0,"why":"Each relay sees only its neighbours, so no single one sees both ends."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 1 }, { "id": "f1", "label": "friend 1: knows you", "col": 1, "row": 0 }, { "id": "f2", "label": "friend 2: knows nothing", "col": 2, "row": 2 }, { "id": "f3", "label": "friend 3: knows shop", "col": 3, "row": 0 }, { "id": "shop", "label": "shop", "col": 4, "row": 1 }], "edges": [["you", "f1", "3 wrappers"], ["f1", "f2", "2 left"], ["f2", "f3", "1 left"], ["f3", "shop", "note"]], "lit": ["f2"], "kicker": "Each friend peels one wrapper" } }
     },
     {
@@ -108,6 +111,7 @@
         "Suppose an attacker runs 10 % of the entry relays and 10 % of the exit relays. One route is exposed only if both ends are theirs.",
         "That is 1 in 100 for one route, but routes change often. Over 100 fresh routes the chance at least one is exposed rises to about 63 %, which is why Tor keeps the same entry relay, a guard, for months."
       ],
+      "live": {"vars":[{"name":"w","label":"Share of relays watched (%)","min":1,"max":50,"value":10,"int":true},{"name":"r","label":"Routes used","min":1,"max":100,"value":10,"int":true}],"lines":["P(both ends watched) = {w / 100} × {w / 100} = {(w / 100)^2}","P(at least one of {r} routes watched) = 1 − (1 − {(w / 100)^2})^{r} = {100 * (1 - (1 - (w / 100)^2)^r)} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "1 route %", "value": 1 }, { "label": "10 routes %", "value": 9.6 }, { "label": "100 routes %", "value": 63.4 }], "lit": ["100 routes %"], "kicker": "Chance at least one route is watched" } },
       "math": { "lines": ["P(both ends watched) = 0.1 × 0.1 = 0.01", "P(safe, one route) = 1 − 0.01 = 0.99", "10 routes: 1 − 0.99¹⁰ = 1 − 0.904 = 0.096", "100 routes: 1 − 0.99¹⁰⁰ = 1 − 0.366 = 0.634", "→ a fixed guard relay stops the odds climbing with every route"] }
     },
@@ -119,6 +123,7 @@
         "Each fact about you cuts the crowd. To single out one person among N you need about log₂ N bits of facts.",
         "In a 2000 study, Latanya Sweeney found about 87 % of Americans were unique by ZIP code, birth date and sex alone. Count the bits and you can see why."
       ],
+      "live": {"vars":[{"name":"N","label":"People to pick from","min":2,"max":8000000000,"value":330000000,"log":true}],"lines":["bits to pick 1 of N = log₂ N","N = {N}: log₂ {N} = {log2(N)} bits"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "ZIP bits", "value": 15.4 }, { "label": "birth date bits", "value": 14.8 }, { "label": "sex bits", "value": 1 }, { "label": "needed (US)", "value": 28.3 }], "lit": ["needed (US)"], "kicker": "31.2 bits of facts vs 28.3 needed" } },
       "math": { "lines": ["bits to pick 1 of N = log₂ N", "US people ≈ 330,000,000 → log₂ ≈ 28.3 bits", "ZIP codes ≈ 42,000 → log₂ ≈ 15.4 bits", "birth dates ≈ 365 × 80 = 29,200 → log₂ ≈ 14.8 bits", "sex → 1 bit", "15.4 + 14.8 + 1 = 31.2 bits > 28.3 → usually unique"] }
     },

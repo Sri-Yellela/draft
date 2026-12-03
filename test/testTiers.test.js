@@ -86,7 +86,9 @@ test("R2: no test runs fidelityShots --styles itself; every probe it asks for is
   const callers = testFiles().filter(f => read(f).includes("fidelityProbe("));
   // 47j R2: 13 → 9 — the classic market's five probe callers (d152Home's and d156Home's real-Chrome halves, d163UseTheSpace,
   // fidelity, fidelityFullHouse) retired with it; the floor still catches a test quietly going back to its own script run
-  assert.ok(callers.length >= 9, `${callers.length} callers`);
+  // ⛔ 47t (changed on purpose): 9 → 8 — d168OneWayToOpen and d196MarketLiveBehaviour's deck walks retired with the deck the
+  // owner removed (12-02), d210PresentP6Chrome (the lesson walk) added
+  assert.ok(callers.length >= 8, `${callers.length} callers`);
   const keys = new Set(PROBES.map(keyOf));
   for (const f of testFiles()) {
     const s = read(f);

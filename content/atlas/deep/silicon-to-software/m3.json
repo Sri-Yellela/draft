@@ -3,6 +3,7 @@
   "lesson": "m3",
   "depth": "layered",
   "builds_on": ["silicon-to-software/a2", "silicon-to-software/m2"],
+  "names": [["the flip book drawn fast","frames per second"],["flat triangles","a mesh"],["the corners","vertices"],["colouring squares under the triangle","rasterisation"],["following the light backwards","ray tracing"],["the little programs","shaders"]],
   "steps": [
     {
       "title": "A flip book drawn very fast",
@@ -33,6 +34,7 @@
         "Lay a paper triangle on squared paper. Colour every square whose middle sits inside the triangle. That is how the triangle lands on the screen.",
         "When two shapes overlap, keep whichever is closer to you. A wall in front hides the room behind it."
       ],
+      "ask": {"q":"Which squares do you colour for a triangle?","choices":["Every square it touches","Every square whose middle sits inside it"],"answer":1,"why":"Rasterisation tests each pixel's centre against the triangle."},
       "scene": { "primitive": "grid", "state": { "rows": [[".", ".", ".", ".", ".", ".", ".", ".", ".", "."], [".", ".", ".", ".", "#", ".", ".", ".", ".", "."], [".", ".", ".", "#", "#", "#", ".", ".", ".", "."], [".", ".", ".", "#", "#", "#", "#", ".", ".", "."], [".", ".", "#", "#", "#", "#", "#", "#", ".", "."], [".", "#", "#", "#", "#", "#", "#", "#", "#", "."], [".", ".", ".", ".", ".", ".", ".", ".", ".", "."]], "lit": [[1, 4], [2, 3], [2, 4], [2, 5], [3, 3], [3, 4], [3, 5], [3, 6]], "kicker": "Squares whose middles fall inside the triangle" } }
     },
     {
@@ -43,6 +45,7 @@
         "Here is another way. Stand at the camera and point a laser through one square of the screen. What does it hit first?",
         "From that spot, point toward the lamp. If something blocks the way, the spot is in shadow. If the spot is shiny, bounce the laser and look again."
       ],
+      "ask": {"q":"Point a laser from the camera through one square. What colours that square?","choices":["The first thing it hits","The last thing it hits"],"answer":0,"why":"Ray tracing finds the nearest surface along the ray, then follows the light from there."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "cam", "label": "camera", "col": 0, "row": 1 }, { "id": "px", "label": "one square", "col": 1, "row": 1 }, { "id": "ball", "label": "red ball", "col": 3, "row": 1 }, { "id": "light", "label": "lamp", "col": 4, "row": 0 }], "edges": [["cam", "px", "laser"], ["px", "ball", "hits"], ["ball", "light", "can it see the lamp?"]], "lit": ["px", "ball", "light"], "kicker": "Point, hit, check the lamp" } }
     },
     {
@@ -98,6 +101,7 @@
         "Good-looking ray tracing needs many rays per pixel and several bounces each, far too much for 16.7 ms. Animated films can spend hours of computer time on one frame.",
         "Games mix the two: rasterize most of the picture, trace a few rays for shadows or reflections, and use a denoising filter to clean up the grainy result."
       ],
+      "live": {"vars":[{"name":"r","label":"Rays per pixel","min":1,"max":64,"value":4,"int":true},{"name":"b","label":"Bounces","min":1,"max":10,"value":3,"int":true}],"lines":["rays per frame = 2,073,600 × {r} × {b} = {2073600 * r * b}","per second at 60 frames = {2073600 * r * b * 60}"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "game frame", "value": 0.017 }, { "label": "film frame", "value": 3600 }], "lit": ["film frame"], "kicker": "Seconds per frame, roughly: a game versus a film" } },
       "math": { "lines": ["rays per frame = pixels × rays per pixel × bounces", "= 2,073,600 × 4 × 3 = 24,883,200", "rays per second at 60 frames = 24,883,200 × 60 = 1,492,992,000 ≈ 1.5 billion", "a film frame at 1 hour = 3600 s; a game frame ≈ 0.0167 s", "3600 ÷ 0.0167 ≈ 216,000 × longer per frame"] },
       "callout": { "kicker": "THE CATCH", "text": "Rasterization is fast because it ignores how light really travels. Every realistic effect it shows is a trick added on top." }

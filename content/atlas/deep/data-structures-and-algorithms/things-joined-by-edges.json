@@ -3,6 +3,7 @@
   "lesson": "things-joined-by-edges",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/roots-children-and-leaves", "data-structures-and-algorithms/nodes-and-next-pointers", "data-structures-and-algorithms/walking-a-grid"],
+  "names": [["the places","nodes (vertices)"],["the roads","edges"],["one way or both ways","directed or undirected"],["numbers on the roads","weights"],["going round in circles","a cycle"],["roads out of a town","its degree"]],
   "steps": [
     {
       "title": "Anything joined to anything",
@@ -32,6 +33,7 @@
         "Friendship goes both ways: if Sam is your friend, you are Sam's friend. A one-way street only lets you drive in one direction.",
         "Following someone online is one way too. They do not have to follow you back."
       ],
+      "ask": {"q":"Following someone online: one way or both ways?","choices":["One way","Both ways"],"answer":0,"why":"Following is a directed edge; friendship is undirected."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "you", "label": "you", "col": 0, "row": 0 }, { "id": "sam", "label": "Sam", "col": 2, "row": 0 }, { "id": "you2", "label": "you", "col": 0, "row": 2 }, { "id": "star", "label": "a famous singer", "col": 3, "row": 2 }], "edges": [["you", "sam", "friends, both ways"], ["you2", "star", "follows, one way"]], "lit": ["you2>star"], "kicker": "Both ways (top) · one way (bottom)" } }
     },
     {
@@ -42,6 +44,7 @@
         "Some roads are long and some are short. We can write a number on each road: how many minutes it takes to drive.",
         "Now the road with the fewest lines is not always the fastest. From A, going through C to B takes 1 + 2 = 3 minutes, faster than the direct 4."
       ],
+      "ask": {"q":"With minutes written on the roads, is the route with the fewest roads always fastest?","choices":["Yes","No"],"answer":1,"why":"On a weighted graph the shortest path adds up the weights, not the number of edges."},
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "a", "label": "A", "col": 0, "row": 1 }, { "id": "b", "label": "B", "col": 1, "row": 0 }, { "id": "c", "label": "C", "col": 1, "row": 2 }, { "id": "d", "label": "D", "col": 3, "row": 0 }, { "id": "e", "label": "E", "col": 3, "row": 2 }, { "id": "f", "label": "F", "col": 4, "row": 1 }], "edges": [["a", "b", "4"], ["a", "c", "1"], ["c", "b", "2"], ["b", "d", "5"], ["c", "e", "8"], ["d", "f", "3"], ["e", "f", "1"]], "lit": ["a>c", "c>b"], "kicker": "Minutes on each road · A to B via C = 3" } }
     },
     {
@@ -106,6 +109,7 @@
         "Big real graphs use only a tiny share of their possible edges. A network of a million people, each with about 200 friends, is a good example.",
         "That tiny share decides how we should store a graph in memory."
       ],
+      "live": {"vars":[{"name":"n","label":"People (n)","min":10,"max":10000000000,"value":1000000,"log":true},{"name":"d","label":"Friends each","min":1,"max":5000,"value":200,"log":true}],"lines":["edges = {n} × {d} ÷ 2 = {n * d / 2}","possible pairs = {n} × {n - 1} ÷ 2 = {n * (n - 1) / 2}","share used = {100 * d / (n - 1)} %"]},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "possible pairs", "value": 499999500000 }, { "label": "friendships", "value": 100000000 }], "lit": ["friendships"], "kicker": "1,000,000 people, 200 friends each" } },
       "math": { "lines": ["n = 1,000,000 people, degree ≈ 200 each", "edges = 1,000,000 × 200 ÷ 2 = 100,000,000", "(÷ 2 because each friendship is counted by both friends)", "possible = 1,000,000 × 999,999 ÷ 2 = 499,999,500,000", "share used = 100,000,000 ÷ 499,999,500,000 ≈ 0.0002 = 0.02 %"] }
     },
