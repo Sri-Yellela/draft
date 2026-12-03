@@ -15,7 +15,7 @@
           "title": "Caches and the memory hierarchy",
           "minutes": 10,
           "teaches": ["cache-coherence", "cache-line", "cpu-cache", "l1-l2-and-l3-cache", "numa"],
-          "playground": [],
+          "playground": ["the-photo-thumbnail-cache", "cache-with-an-expiry", "cache-that-keeps-the-favourites", "the-cache-that-forgets-by-address"],
           "steps": [
             {
               "title": "Same sum, two speeds",

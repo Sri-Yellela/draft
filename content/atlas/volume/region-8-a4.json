@@ -15,7 +15,7 @@
           "title": "Reinforcement learning",
           "minutes": 10,
           "teaches": ["reinforcement-learning"],
-          "playground": [],
+          "playground": ["values-along-the-corridor"],
           "steps": [
             {
               "title": "An agent acts and the world answers",

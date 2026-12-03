@@ -15,7 +15,7 @@
      "title": "SQL and the relational model",
      "minutes": 9,
      "teaches": ["nosql", "sql-and-relational-databases"],
-     "playground": [],
+     "playground": ["customers-who-never-bought", "one-row-per-email", "warmer-than-yesterday", "nth-highest-pay", "top-three-in-each-team"],
      "steps": [
       {
        "title": "Data in tables",

@@ -29,34 +29,34 @@
 | `graph-structure` | DSA | Graph structure (components, bridges, cycles) | #223, #224, #227, #73, #115, #135 | 13 / 13 | ⭐ deep |
 | `segment-trees-and-fenwick-trees` | DSA | Segment trees and Fenwick trees | #76, #116, #136, #199, #200 | 112 / 112 | ⭐ deep |
 | `tries` | DSA | Tries | #228, #67, #94, #118, #198 | 63 / 63 | ⭐ deep |
-| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #229, #63, #117, #142, #212, #213 | 52 / 52 | ⭐ deep |
-| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #64, #91, #104, #107, #128, #176, #177 | 169 / 169 | ⭐ deep |
-| `queues-and-ring-buffers` | DSA | Queues and ring buffers | #236, #237, #57, #92, #108, #168, #169, #178, #179 | 46 / 46 | ⭐ deep |
-| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #61, #65, #66, #93, #119, #124, #145, #166, #196, #197 | 145 / 145 | ⭐ deep |
+| `string-matching-and-rolling-hashes` | DSA | String matching and rolling hashes | #229, #253, #256, #63, #117, #142, #212, #213 | 51 / 51 | ⭐ deep |
+| `stacks-and-monotonic-stacks` | DSA | Stacks and monotonic stacks | #64, #91, #104, #107, #128, #176, #177 | 168 / 168 | ⭐ deep |
+| `queues-and-ring-buffers` | DSA | Queues and ring buffers | #236, #237, #250, #57, #92, #108, #168, #169, #178, #179 | 45 / 45 | ⭐ deep |
+| `heaps-and-priority-queues` | DSA | Heaps and priority queues | #259, #263, #61, #65, #66, #93, #119, #124, #145, #166, #196, #197 | 140 / 140 | ⭐ deep |
 | `binary-search-trees-and-balanced-trees` | DSA | Binary search trees and balanced trees | #77, #97, #120, #139, #194, #195 | 50 / 50 | ⭐ deep |
 | `linked-lists-and-fast-slow-pointers` | DSA | Linked lists and fast/slow pointers | #78, #95, #121, #146, #182, #183 | 57 / 57 | ⭐ deep |
-| `designing-data-structures` | OOD / low-level design | Designing data structures | #221, #235, #79, #137, #146, #164, #165, #167, #169, #217, #218 | 48 / 48 | ⭐ deep |
+| `designing-data-structures` | OOD / low-level design | Designing data structures | #221, #235, #257, #79, #137, #146, #164, #165, #167, #169, #217, #218 | 45 / 45 | ⭐ deep |
 | `game-theory` | Math & probability | Game theory | #230, #231, #70, #106, #122 | 28 / 28 | ⭐ deep |
-| `backtracking` | DSA | Backtracking | #80, #118, #134, #138, #201, #202 | 100 / 100 | ⭐ deep |
-| `dynamic-programming` | DSA | Dynamic programming | #225, #228, #230, #233, #234, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164, #209 | 546 / 546 | ⭐ deep |
-| `sliding-window` | DSA | Sliding window | #57, #89, #92, #109, #120, #151, #174, #175 | 124 / 124 | ⭐ deep |
-| `prefix-sums` | DSA | Prefix sums | #220, #64, #84, #90, #127, #136, #180, #181 | 160 / 160 | ⭐ deep |
-| `two-pointers` | DSA | Two pointers | #64, #88, #95, #110, #172, #173 | 167 / 167 | ⭐ deep |
-| `binary-search` | DSA | Binary search | #229, #79, #81, #98, #123, #184, #185 | 131 / 131 | ⭐ deep |
+| `backtracking` | DSA | Backtracking | #80, #118, #134, #138, #201, #202 | 99 / 99 | ⭐ deep |
+| `dynamic-programming` | DSA | Dynamic programming | #225, #228, #230, #233, #234, #269, #62, #63, #69, #70, #102, #105, #114, #122, #125, #127, #147, #164, #209 | 546 / 546 | ⭐ deep |
+| `sliding-window` | DSA | Sliding window | #57, #89, #92, #109, #120, #151, #174, #175 | 123 / 123 | ⭐ deep |
+| `prefix-sums` | DSA | Prefix sums | #220, #250, #261, #64, #84, #90, #127, #136, #180, #181 | 160 / 160 | ⭐ deep |
+| `two-pointers` | DSA | Two pointers | #258, #64, #88, #95, #110, #172, #173 | 168 / 168 | ⭐ deep |
+| `binary-search` | DSA | Binary search | #229, #79, #81, #98, #123, #184, #185 | 130 / 130 | ⭐ deep |
 | `intervals` | DSA | Intervals | #65, #100, #124, #188, #189 | 18 / 18 | ⭐ deep |
-| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #77, #82, #96, #125, #161, #162, #192, #193 | 125 / 125 | ⭐ deep |
+| `trees-and-tree-traversal` | DSA | Trees and tree traversal | #77, #82, #96, #125, #161, #162, #192, #193 | 124 / 124 | ⭐ deep |
 | `graphs-bfs-and-dfs` | DSA | Graphs: BFS and DFS | #226, #58, #59, #73, #74, #115, #133, #141, #143, #205 | 77 / 77 | ⭐ deep |
-| `divide-and-conquer` | DSA | Divide and conquer | #83, #114, #139, #203, #204 | 42 / 42 | ⭐ deep |
-| `greedy-algorithms` | DSA | Greedy algorithms | #84, #99, #108, #126, #210, #211 | 237 / 237 | ⭐ deep |
-| `bit-manipulation` | DSA | Bit manipulation | #231, #85, #111, #138, #147, #190, #191 | 92 / 92 | ⭐ deep |
-| `number-theory` | Math & probability | Number theory | #232, #68, #86, #106, #112 | 63 / 63 | ⭐ deep |
+| `divide-and-conquer` | DSA | Divide and conquer | #83, #114, #139, #203, #204 | 38 / 38 | ⭐ deep |
+| `greedy-algorithms` | DSA | Greedy algorithms | #259, #84, #99, #108, #126, #210, #211 | 239 / 239 | ⭐ deep |
+| `bit-manipulation` | DSA | Bit manipulation | #231, #240, #241, #242, #243, #244, #245, #246, #247, #248, #251, #252, #253, #260, #263, #85, #111, #138, #147, #190, #191 | 96 / 96 | ⭐ deep |
+| `number-theory` | Math & probability | Number theory | #232, #243, #247, #249, #251, #252, #68, #86, #106, #112 | 64 / 64 | ⭐ deep |
 | `combinatorics-and-probability` | Math & probability | Combinatorics and probability | #233, #234, #69, #105, #127 | 33 / 33 | ⭐ deep |
-| `math-and-geometry` | Math & probability | Math and geometry | #232, #86, #103, #113, #216 | 238 / 238 | ⭐ deep |
-| `sorting` | DSA | Sorting | #219, #220, #65, #66, #83, #88, #110, #124, #130, #149, #150, #156, #160, #163, #186, #187 | 85 / 85 | ⭐ deep |
-| `matrix-and-grids` | DSA | Matrices and grids | #238, #58, #59, #69, #72, #101, #118, #128, #144, #145, #157 | 59 / 59 | ⭐ deep |
-| `simulation` | DSA | Simulation | #222, #71, #99, #104, #107, #108, #113, #116, #129, #155, #166 | 68 / 68 | ⭐ deep |
-| `state-machines-and-parsing` | DSA | State machines and parsing | #71, #129, #140, #158, #214, #215 | 7 / 7 | ⭐ deep |
-| `arrays-and-hashing` | DSA | Arrays and hashing | #219, #232, #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163, #170, #171 | 362 / 362 | ⭐ deep |
+| `math-and-geometry` | Math & probability | Math and geometry | #232, #240, #249, #254, #262, #264, #265, #266, #267, #268, #86, #103, #113, #216 | 243 / 243 | ⭐ deep |
+| `sorting` | DSA | Sorting | #219, #220, #259, #266, #268, #65, #66, #83, #88, #110, #124, #130, #149, #150, #156, #160, #163, #186, #187 | 88 / 88 | ⭐ deep |
+| `matrix-and-grids` | DSA | Matrices and grids | #238, #264, #58, #59, #69, #72, #101, #118, #128, #144, #145, #157 | 56 / 56 | ⭐ deep |
+| `simulation` | DSA | Simulation | #222, #242, #244, #245, #248, #255, #256, #261, #263, #265, #269, #71, #99, #104, #107, #108, #113, #116, #129, #155, #166 | 74 / 74 | ⭐ deep |
+| `state-machines-and-parsing` | DSA | State machines and parsing | #241, #246, #248, #260, #262, #71, #129, #140, #158, #214, #215 | 6 / 6 | ⭐ deep |
+| `arrays-and-hashing` | DSA | Arrays and hashing | #219, #232, #250, #254, #255, #257, #258, #266, #267, #66, #87, #109, #111, #120, #130, #131, #146, #150, #152, #153, #156, #159, #160, #163, #170, #171 | 363 / 363 | ⭐ deep |
 | `data-wrangling` | Data | Data wrangling (data frames) | #220, #238, #239, #159, #160 | 15 / 15 | ⭐ deep |
 | `functions-and-closures` | Language fundamentals | Functions, closures and objects | #221, #222, #161, #162, #163, #164, #165, #166 | 67 / 67 | ⭐ deep |
 | `complexity-and-big-o` | DSA | Complexity and Big O | — | 0 | 📘 course, not runnable |
@@ -75,9 +75,9 @@
 |---|---|---|---|---|
 | Databases & storage | 1 | 1 | 9 | 323 / 323 |
 | Operating systems & concurrency | 2 | 2 | 10 | 14 / 14 |
-| DSA | 31 | 30 | 167 | 3299 / 3299 |
-| OOD / low-level design | 1 | 1 | 11 | 48 / 48 |
-| Math & probability | 4 | 4 | 17 | 362 / 362 |
+| DSA | 31 | 30 | 196 | 3296 / 3296 |
+| OOD / low-level design | 1 | 1 | 12 | 45 / 45 |
+| Math & probability | 4 | 4 | 30 | 368 / 368 |
 | Data | 1 | 1 | 5 | 15 / 15 |
 | Language fundamentals | 1 | 1 | 8 | 67 / 67 |
 | System design | 2 | 0 | 0 | 0 / 0 |
@@ -115,12 +115,12 @@ Generated (47s, 12-02): a role's concepts are its upskilling path's stops (conte
 <!-- coverage:paths -->
 | Path | Kind | Stops | Stops with an item | Items |
 |---|---|---|---|---|
-| FAAMG superset (`faamg-superset`) | tier | 25 | 25 | 153 |
-| Backend engineer (`backend`) | role | 16 | 16 | 111 |
-| Data engineer (`data`) | role | 12 | 12 | 88 |
-| Machine learning engineer (`ml`) | role | 11 | 11 | 88 |
-| Infrastructure / SRE (`infra`) | role | 13 | 13 | 77 |
-| Systems engineer (`systems`) | role | 11 | 11 | 64 |
+| FAAMG superset (`faamg-superset`) | tier | 25 | 25 | 181 |
+| Backend engineer (`backend`) | role | 16 | 16 | 132 |
+| Data engineer (`data`) | role | 12 | 12 | 102 |
+| Machine learning engineer (`ml`) | role | 11 | 11 | 105 |
+| Infrastructure / SRE (`infra`) | role | 13 | 13 | 99 |
+| Systems engineer (`systems`) | role | 11 | 11 | 83 |
 <!-- /coverage:paths -->
 
 ## 3c · The course library (content/atlas/courses + content/atlas/library-groups.json — the fan-out, P2)
@@ -159,34 +159,34 @@ Generated (47s, 12-02): a skill is a §1 concept; the served scenario items per 
 | Graph structure (components, bridges, cycles) | `graph-structure` | 1 | 3 | 2 | 5 | ⭐ deep |
 | Segment trees and Fenwick trees | `segment-trees-and-fenwick-trees` | 2 | 2 | 1 | 2 | ⭐ deep |
 | Tries | `tries` | 2 | 2 | 1 | 2 | ⭐ deep |
-| String matching and rolling hashes | `string-matching-and-rolling-hashes` | 2 | 2 | 2 | 2 | ⭐ deep |
+| String matching and rolling hashes | `string-matching-and-rolling-hashes` | 2 | 4 | 2 | 4 | ⭐ deep |
 | Stacks and monotonic stacks | `stacks-and-monotonic-stacks` | 3 | 2 | 2 | 4 | ⭐ deep |
-| Queues and ring buffers | `queues-and-ring-buffers` | 3 | 4 | 2 | 7 | ⭐ deep |
-| Heaps and priority queues | `heaps-and-priority-queues` | 2 | 5 | 3 | 6 | ⭐ deep |
+| Queues and ring buffers | `queues-and-ring-buffers` | 4 | 4 | 2 | 8 | ⭐ deep |
+| Heaps and priority queues | `heaps-and-priority-queues` | 2 | 7 | 3 | 8 | ⭐ deep |
 | Binary search trees and balanced trees | `binary-search-trees-and-balanced-trees` | 3 | 2 | 1 | 3 | ⭐ deep |
 | Linked lists and fast/slow pointers | `linked-lists-and-fast-slow-pointers` | 2 | 2 | 2 | 2 | ⭐ deep |
-| Designing data structures | `designing-data-structures` | 4 | 5 | 2 | 8 | ⭐ deep |
+| Designing data structures | `designing-data-structures` | 5 | 5 | 2 | 9 | ⭐ deep |
 | Game theory | `game-theory` | 2 | 2 | 1 | 5 | ⭐ deep |
 | Backtracking | `backtracking` | 3 | 2 | 1 | 3 | ⭐ deep |
-| Dynamic programming | `dynamic-programming` | 4 | 9 | 5 | 15 | ⭐ deep |
+| Dynamic programming | `dynamic-programming` | 4 | 10 | 5 | 16 | ⭐ deep |
 | Sliding window | `sliding-window` | 3 | 3 | 2 | 5 | ⭐ deep |
-| Prefix sums | `prefix-sums` | 3 | 2 | 3 | 5 | ⭐ deep |
-| Two pointers | `two-pointers` | 3 | 2 | 1 | 4 | ⭐ deep |
+| Prefix sums | `prefix-sums` | 5 | 2 | 3 | 7 | ⭐ deep |
+| Two pointers | `two-pointers` | 4 | 2 | 1 | 5 | ⭐ deep |
 | Binary search | `binary-search` | 2 | 3 | 2 | 2 | ⭐ deep |
 | Intervals | `intervals` | 2 | 2 | 1 | 2 | ⭐ deep |
 | Trees and tree traversal | `trees-and-tree-traversal` | 2 | 5 | 1 | 4 | ⭐ deep |
 | Graphs: BFS and DFS | `graphs-bfs-and-dfs` | 2 | 5 | 3 | 9 | ⭐ deep |
 | Divide and conquer | `divide-and-conquer` | 2 | 2 | 1 | 3 | ⭐ deep |
-| Greedy algorithms | `greedy-algorithms` | 2 | 3 | 1 | 3 | ⭐ deep |
-| Bit manipulation | `bit-manipulation` | 4 | 2 | 1 | 4 | ⭐ deep |
-| Number theory | `number-theory` | 2 | 2 | 1 | 3 | ⭐ deep |
+| Greedy algorithms | `greedy-algorithms` | 2 | 4 | 1 | 4 | ⭐ deep |
+| Bit manipulation | `bit-manipulation` | 9 | 11 | 1 | 18 | ⭐ deep |
+| Number theory | `number-theory` | 4 | 5 | 1 | 8 | ⭐ deep |
 | Combinatorics and probability | `combinatorics-and-probability` | 2 | 2 | 1 | 5 | ⭐ deep |
-| Math and geometry | `math-and-geometry` | 2 | 2 | 1 | 3 | ⭐ deep |
-| Sorting | `sorting` | 3 | 7 | 6 | 14 | ⭐ deep |
-| Matrices and grids | `matrix-and-grids` | 1 | 6 | 4 | 9 | ⭐ deep |
-| Simulation | `simulation` | 2 | 7 | 2 | 11 | ⭐ deep |
-| State machines and parsing | `state-machines-and-parsing` | 3 | 2 | 1 | 3 | ⭐ deep |
-| Arrays and hashing | `arrays-and-hashing` | 6 | 8 | 5 | 16 | ⭐ deep |
+| Math and geometry | `math-and-geometry` | 9 | 4 | 1 | 12 | ⭐ deep |
+| Sorting | `sorting` | 4 | 9 | 6 | 17 | ⭐ deep |
+| Matrices and grids | `matrix-and-grids` | 2 | 6 | 4 | 10 | ⭐ deep |
+| Simulation | `simulation` | 7 | 12 | 2 | 21 | ⭐ deep |
+| State machines and parsing | `state-machines-and-parsing` | 5 | 5 | 1 | 8 | ⭐ deep |
+| Arrays and hashing | `arrays-and-hashing` | 11 | 10 | 5 | 23 | ⭐ deep |
 | Data wrangling (data frames) | `data-wrangling` | 2 | 2 | 1 | 5 | ⭐ deep |
 | Functions, closures and objects | `functions-and-closures` | 1 | 6 | 1 | 8 | ⭐ deep |
 | Complexity and Big O | `complexity-and-big-o` | 0 | 0 | 0 | 0 | 📘 course, not runnable |
@@ -199,7 +199,7 @@ Generated (47s, 12-02): a skill is a §1 concept; the served scenario items per 
 ## 5 · draft items (the problems we serve)
 
 <!-- coverage:items -->
-239 items in 11 batches (v1 ✅ owner · v10 ✅ agent · v11 ✅ agent · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent · v7 ✅ agent · v8 ✅ agent · v9 ✅ agent); 56 v1 items superseded by their scenario rewrite (listed, not served in the list).
+269 items in 12 batches (v1 ✅ owner · v10 ✅ agent · v11 ✅ agent · v12 ✅ agent · v2 ✅ agent · v3 ✅ agent · v4 ✅ agent · v5 ✅ agent · v6 ✅ agent · v7 ✅ agent · v8 ✅ agent · v9 ✅ agent); 56 v1 items superseded by their scenario rewrite (listed, not served in the list).
 
 | # | draft id | Concepts | Diff | Primary reference | Covers | Format | Batch |
 |---|---|---|---|---|---|---|---|
@@ -280,6 +280,36 @@ Generated (47s, 12-02): a skill is a §1 concept; the served scenario items per 
 | 237 | `the-last-few-errors` | `shell-scripting` `queues-and-ring-buffers` | easy | `tenth-line` | 2 | scenario | v11 ✅ |
 | 238 | `months-across-to-rows` | `data-wrangling` `matrix-and-grids` | medium | `reshape-data-melt` | 2 | scenario | v11 ✅ |
 | 239 | `stack-the-exports-then-label` | `data-wrangling` `sql-and-databases` | easy | `reshape-data-concatenate` | 3 | scenario | v11 ✅ |
+| 240 | `the-sensor-byte-that-went-negative` | `bit-manipulation` `math-and-geometry` | easy | `convert-a-number-to-hexadecimal` | 2 | scenario | v12 ✅ |
+| 241 | `the-euro-sign-on-the-wire` | `bit-manipulation` `state-machines-and-parsing` | medium | `utf-8-validation` | 2 | scenario | v12 ✅ |
+| 242 | `the-eight-bit-adder-on-the-breadboard` | `bit-manipulation` `simulation` | easy | `add-binary` | 2 | scenario | v12 ✅ |
+| 243 | `the-flipped-bit-in-the-memory-word` | `bit-manipulation` `number-theory` | medium | `hamming-distance` | 2 | scenario | v12 ✅ |
+| 244 | `the-cache-that-forgets-by-address` | `simulation` `bit-manipulation` | medium | `design-hashmap` | 1 | scenario | v12 ✅ |
+| 245 | `the-chip-built-from-nand` | `simulation` `bit-manipulation` | easy | `evaluate-boolean-binary-tree` | 2 | scenario | v12 ✅ |
+| 246 | `the-router-picks-the-longest-prefix` | `bit-manipulation` `state-machines-and-parsing` | medium | `ip-to-cidr` | 2 | scenario | v12 ✅ |
+| 247 | `the-ip-header-checksum` | `bit-manipulation` `number-theory` | easy | `sum-of-two-integers` | 3 | scenario | v12 ✅ |
+| 248 | `the-firewall-reads-its-rules-in-order` | `simulation` `bit-manipulation` `state-machines-and-parsing` | medium | `validate-ip-address` | 2 | scenario | v12 ✅ |
+| 249 | `the-tone-that-folds-back` | `math-and-geometry` `number-theory` | easy | `angle-between-hands-of-a-clock` | 1 | scenario | v12 ✅ |
+| 250 | `smoothing-the-sensor-readings` | `prefix-sums` `queues-and-ring-buffers` `arrays-and-hashing` | easy | `moving-average-from-data-stream` | 2 | scenario | v12 ✅ |
+| 251 | `the-crc-on-the-bus` | `bit-manipulation` `number-theory` | medium | `binary-prefix-divisible-by-5` | 2 | scenario | v12 ✅ |
+| 252 | `the-toy-rsa-round-trip` | `number-theory` `bit-manipulation` | medium | `super-pow` | 2 | scenario | v12 ✅ |
+| 253 | `the-repeating-key-xor-leak` | `bit-manipulation` `string-matching-and-rolling-hashes` | medium | `decode-xored-array` | 2 | scenario | v12 ✅ |
+| 254 | `the-card-numbers-last-digit` | `math-and-geometry` `arrays-and-hashing` | easy | `alternating-digit-sum` | 2 | scenario | v12 ✅ |
+| 255 | `the-journal-that-must-balance` | `arrays-and-hashing` `simulation` | easy | `optimal-account-balancing` | 2 | scenario | v12 ✅ |
+| 256 | `the-first-broken-block` | `string-matching-and-rolling-hashes` `simulation` | medium | `find-substring-with-given-hash-value` | 1 | scenario | v12 ✅ |
+| 257 | `the-retry-that-must-not-charge-twice` | `arrays-and-hashing` `designing-data-structures` | easy | `logger-rate-limiter` | 2 | scenario | v12 ✅ |
+| 258 | `runs-of-pixels-in-a-scanline` | `two-pointers` `arrays-and-hashing` | easy | `string-compression` | 2 | scenario | v12 ✅ |
+| 259 | `bits-for-the-best-prefix-code` | `greedy-algorithms` `heaps-and-priority-queues` `sorting` | medium | `minimum-cost-to-connect-sticks` | 2 | scenario | v12 ✅ |
+| 260 | `bytes-into-email-safe-text` | `bit-manipulation` `state-machines-and-parsing` | easy | `encode-and-decode-strings` | 2 | scenario | v12 ✅ |
+| 261 | `the-thermostat-that-learns-its-error` | `simulation` `prefix-sums` | easy | `find-the-highest-altitude` | 2 | scenario | v12 ✅ |
+| 262 | `how-far-the-cutter-travels` | `math-and-geometry` `state-machines-and-parsing` | easy | `minimum-time-visiting-all-points` | 2 | scenario | v12 ✅ |
+| 263 | `who-wins-the-can-bus` | `simulation` `bit-manipulation` `heaps-and-priority-queues` | medium | `merge-k-sorted-lists` | 2 | scenario | v12 ✅ |
+| 264 | `shear-then-rotate-the-sprite` | `math-and-geometry` `matrix-and-grids` | easy | `sparse-matrix-multiplication` | 3 | scenario | v12 ✅ |
+| 265 | `the-learning-rate-walk` | `math-and-geometry` `simulation` | easy | `sqrtx` | 1 | scenario | v12 ✅ |
+| 266 | `label-by-the-nearest-neighbours` | `sorting` `math-and-geometry` `arrays-and-hashing` | medium | `find-k-closest-elements` | 3 | scenario | v12 ✅ |
+| 267 | `one-row-of-attention` | `math-and-geometry` `arrays-and-hashing` | medium | `random-pick-with-weight` | 1 | scenario | v12 ✅ |
+| 268 | `the-closest-passages` | `sorting` `math-and-geometry` | easy | `top-k-frequent-elements` | 2 | scenario | v12 ✅ |
+| 269 | `values-along-the-corridor` | `dynamic-programming` `simulation` | medium | `number-of-ways-to-stay-in-the-same-place-after-some-steps` | 2 | scenario | v12 ✅ |
 | 57 | `worst-delay-each-hour` | `queues-and-ring-buffers` `sliding-window` | hard | `sliding-window-maximum` | 3 | scenario | v2 ✅ |
 | 58 | `warehouse-robot` | `graphs-bfs-and-dfs` `matrix-and-grids` | medium | `shortest-path-in-binary-matrix` | 5 | scenario | v2 ✅ |
 | 59 | `dry-land-after-the-flood` | `graphs-bfs-and-dfs` `matrix-and-grids` | medium | `number-of-islands` | 6 | scenario | v2 ✅ |
@@ -453,7 +483,7 @@ The LeetCode problems are the **reference list** that every concept and variant 
 |---|---|
 | Reference problems in the snapshot | 4128 (fetched 2026-12-01; 792 Premium; 3563 with a walkccc reference) |
 | Landed on a draft item | 4128 (100 %) |
-| …named directly by an item's `covers` | 464 |
+| …named directly by an item's `covers` | 496 |
 | …landed on a scenario-format item | 4128 (100 %) |
 | Gaps (concept has no served item) | 0 —  |
 | By difficulty (landed / total) | easy 979 / 979 · medium 2154 / 2154 · hard 995 / 995 |

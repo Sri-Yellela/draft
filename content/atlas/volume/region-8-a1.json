@@ -15,7 +15,7 @@
           "title": "Linear algebra as geometry",
           "minutes": 9,
           "teaches": ["vector-and-matrix"],
-          "playground": [],
+          "playground": ["both-diagonals", "turn-the-table-sideways", "shear-then-rotate-the-sprite"],
           "steps": [
             {
               "title": "A vector is an arrow",
@@ -153,7 +153,7 @@
           "title": "Calculus and optimization",
           "minutes": 9,
           "teaches": ["derivative-and-gradient"],
-          "playground": [],
+          "playground": ["the-learning-rate-walk"],
           "steps": [
             {
               "title": "Find the bottom of the valley",

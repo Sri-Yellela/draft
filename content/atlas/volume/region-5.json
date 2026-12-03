@@ -21,7 +21,7 @@
       "public-key-cryptography-rsa-elliptic-curves",
       "symmetric-and-asymmetric-encryption"
      ],
-     "playground": [],
+     "playground": ["biggest-square-tiles", "prime-locker-codes", "the-number-game", "the-toy-rsa-round-trip", "the-repeating-key-xor-leak"],
      "steps": [
       {
        "title": "Strangers on a public wire",
@@ -501,7 +501,7 @@
       "wireshark",
       "zero-trust"
      ],
-     "playground": [],
+     "playground": ["the-firewall-reads-its-rules-in-order"],
      "steps": [
       {
        "title": "Every packet has an envelope",
@@ -2362,7 +2362,7 @@
       "payment-tokenization",
       "swift"
      ],
-     "playground": [],
+     "playground": ["change-at-the-stall", "replay-the-ledger", "the-card-numbers-last-digit", "the-journal-that-must-balance"],
      "steps": [
       {
        "title": "Tap, beep, approved",
@@ -2825,7 +2825,7 @@
       "crypto-wallet-and-private-key",
       "proof-of-work-and-proof-of-stake"
      ],
-     "playground": [],
+     "playground": ["the-first-broken-block"],
      "steps": [
       {
        "title": "A ledger nobody owns",
@@ -3157,7 +3157,7 @@
       "order-book-and-matching-engine",
       "pci-dss"
      ],
-     "playground": [],
+     "playground": ["replay-the-ledger", "revenue-with-running-totals", "the-retry-that-must-not-charge-twice"],
      "steps": [
       {
        "title": "The double charge",

@@ -6,7 +6,7 @@
  "sections": [ { "n": 1, "id": "region-6", "title": "Languages and media", "line": "How code turns into running programs, how teams keep big software working, and how pictures, sound and video are stored and drawn.",
   "lessons": [
   { "id": "m1", "title": "Information and compression", "minutes": 10,
-    "teaches": ["entropy-information", "huffman-coding", "lossless-and-lossy-compression"], "playground": [],
+    "teaches": ["entropy-information", "huffman-coding", "lossless-and-lossy-compression"], "playground": ["runs-of-pixels-in-a-scanline", "bits-for-the-best-prefix-code"],
     "steps": [
     { "title": "How much does a message tell you?", "tag": "setup",
       "say": ["A fair coin flip tells you exactly 1 bit: one yes-or-no answer. Learning that it snowed in July tells you far more than learning it was warm, because it was far less likely.", "Information theory measures this: the rarer the news, the more bits it carries."],
@@ -35,7 +35,7 @@
       "code": { "lines": ["1. count how often each symbol appears", "2. make each symbol its own little tree, weighted by its count", "3. join the two lightest trees under a new node", "4. repeat until one tree is left", "5. read each code from the root: left = 0, right = 1", "6. replace each symbol in the message with its code"], "lit": [1, 2, 3, 4, 5, 6] } }
     ] },
   { "id": "m2", "title": "Images, audio and video formats", "minutes": 10,
-    "teaches": ["codec-h-264-av1-mp3"], "playground": [],
+    "teaches": ["codec-h-264-av1-mp3"], "playground": ["bytes-into-email-safe-text"],
     "steps": [
     { "title": "Raw video is enormous", "tag": "setup",
       "say": ["One 1920 × 1080 frame at 3 bytes per pixel is about 6.2 MB; at 30 frames a second that is roughly 1,500 megabits every second. A 1080p stream arrives at around 5 megabits per second.", "A codec (coder-decoder) such as H.264, AV1 or MP3 closes that gap of about 300 times, mostly by throwing away what you won't notice."],

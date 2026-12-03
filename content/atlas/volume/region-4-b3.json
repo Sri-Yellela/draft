@@ -486,7 +486,7 @@
       "submarine-cable",
       "wavelength-division-multiplexing-wdm"
      ],
-     "playground": [],
+     "playground": ["the-crc-on-the-bus"],
      "steps": [
       {
        "title": "Light in a glass thread",

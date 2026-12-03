@@ -22,7 +22,7 @@
       "interrupt",
       "pwm"
      ],
-     "playground": [],
+     "playground": ["switches-to-flip", "the-fixed-size-sensor-buffer"],
      "steps": [
       {
        "title": "No library, just addresses",
@@ -610,7 +610,7 @@
       "internet-of-things-iot",
       "uart-i2c-and-spi"
      ],
-     "playground": [],
+     "playground": ["the-fixed-size-sensor-buffer", "the-ticket-counter", "the-crc-on-the-bus"],
      "steps": [
       {
        "title": "Chips need a shared language",
@@ -1087,7 +1087,7 @@
       "priority-inversion",
       "rtos"
      ],
-     "playground": [],
+     "playground": ["at-most-n-downloads-at-once", "philosophers-and-forks", "a-queue-that-makes-you-wait"],
      "steps": [
       {
        "title": "Fast on average isn't enough",
@@ -1370,7 +1370,7 @@
       "openwrt",
       "u-boot"
      ],
-     "playground": [],
+     "playground": ["the-last-few-errors", "busiest-visitors-each-hour"],
      "steps": [
       {
        "title": "A router is a Linux computer",
@@ -1887,7 +1887,7 @@
       "ros-robot-operating-system",
       "stepper-motor-and-servo"
      ],
-     "playground": [],
+     "playground": ["the-thermostat-that-learns-its-error"],
      "steps": [
       {
        "title": "Open loop and closed loop",

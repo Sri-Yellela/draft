@@ -15,7 +15,7 @@
      "title": "Language processing and its bottlenecks",
      "minutes": 9,
      "teaches": ["embedding", "rnn-and-lstm"],
-     "playground": [],
+     "playground": ["find-the-phrase", "did-you-mean", "repeated-gene-fragments"],
      "steps": [
       {
        "title": "Words are not numbers",
@@ -84,7 +84,7 @@
      "title": "Transformers, attention and LLMs",
      "minutes": 11,
      "teaches": ["attention", "transformer"],
-     "playground": [],
+     "playground": ["one-row-of-attention"],
      "steps": [
       {
        "title": "What does \"it\" mean?",

@@ -22,7 +22,7 @@
       "obd-ii",
       "over-the-air-update"
      ],
-     "playground": [],
+     "playground": ["the-fixed-size-sensor-buffer", "who-wins-the-can-bus"],
      "steps": [
       {
        "title": "A network on wheels",

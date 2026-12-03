@@ -15,7 +15,7 @@
      "title": "Discrete math for computer science",
      "minutes": 10,
      "teaches": [],
-     "playground": [],
+     "playground": ["row-of-the-number-triangle", "routes-through-the-grid-city", "the-number-game", "prime-locker-codes"],
      "steps": [
       {
        "title": "Five people, every handshake",

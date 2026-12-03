@@ -84,7 +84,7 @@
      "title": "Running models: inference and efficiency",
      "minutes": 10,
      "teaches": ["kv-cache", "mixture-of-experts", "quantization"],
-     "playground": [],
+     "playground": ["the-photo-thumbnail-cache", "cache-with-an-expiry"],
      "steps": [
       {
        "title": "Every token reads the whole model",

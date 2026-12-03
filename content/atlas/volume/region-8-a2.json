@@ -15,7 +15,7 @@
           "title": "Probability and statistics",
           "minutes": 10,
           "teaches": ["bayes-theorem"],
-          "playground": [],
+          "playground": ["routes-through-the-grid-city", "row-of-the-number-triangle", "line-ups-with-k-swaps-out-of-order"],
           "steps": [
             {
               "title": "A distribution lists every outcome and its chance",
@@ -151,7 +151,7 @@
           "title": "Classical machine learning",
           "minutes": 11,
           "teaches": ["machine-learning", "overfitting", "supervised-and-unsupervised-learning"],
-          "playground": [],
+          "playground": ["label-by-the-nearest-neighbours"],
           "steps": [
             {
               "title": "Learning from examples, with or without answers",

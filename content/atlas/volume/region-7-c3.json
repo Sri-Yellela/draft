@@ -610,7 +610,7 @@
       "hl7-fhir",
       "pulse-oximeter"
      ],
-     "playground": [],
+     "playground": ["calls-in-the-last-three-seconds", "running-middle-reading", "worst-delay-each-hour"],
      "steps": [
       {
        "title": "The body gives off signals",

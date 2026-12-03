@@ -19,7 +19,7 @@
       "boolean-logic",
       "logic-gate"
      ],
-     "playground": [],
+     "playground": ["switches-to-flip", "the-unpaired-sock"],
      "steps": [
       {
        "title": "A light that means something",
@@ -859,7 +859,7 @@
      "teaches": [
       "alu"
      ],
-     "playground": [],
+     "playground": ["multiply-on-paper", "switches-to-flip", "the-unpaired-sock", "the-eight-bit-adder-on-the-breadboard"],
      "steps": [
       {
        "title": "Adding two single bits",
@@ -1388,7 +1388,7 @@
       "twos-complement",
       "unicode-and-utf-8"
      ],
-     "playground": [],
+     "playground": ["switches-to-flip", "times-on-the-led-clock", "the-unpaired-sock", "the-odd-one-in-threes", "the-sensor-byte-that-went-negative", "the-euro-sign-on-the-wire"],
      "steps": [
       {
        "title": "Everything is a number in binary",
@@ -1749,7 +1749,7 @@
      "title": "Your first real programs",
      "minutes": 10,
      "teaches": [],
-     "playground": [],
+     "playground": ["change-at-the-stall", "the-scorekeepers-sheet", "capitals-done-right"],
      "steps": [
       {
        "title": "Named boxes for values",
@@ -2088,7 +2088,7 @@
       "segmentation-fault",
       "stack-and-heap-memory"
      ],
-     "playground": [],
+     "playground": ["play-the-chain-backwards", "merge-two-queues-of-orders", "remove-the-nth-from-last", "both-ends-playlist"],
      "steps": [
       {
        "title": "Memory is a long numbered row",
@@ -2455,7 +2455,7 @@
      "teaches": [
       "library-and-framework"
      ],
-     "playground": [],
+     "playground": ["clean-the-signup-export", "words-that-come-up-most", "the-raffle-ticket-tally"],
      "steps": [
       {
        "title": "Same ideas, fewer lines",
@@ -2737,7 +2737,7 @@
       "open-source",
       "shell-terminal-and-command-line"
      ],
-     "playground": [],
+     "playground": ["the-last-few-errors", "words-that-come-up-most", "lines-that-are-phone-numbers"],
      "steps": [
       {
        "title": "The shell, and a commit",
@@ -3208,7 +3208,7 @@
       "assembly-language",
       "machine-code"
      ],
-     "playground": [],
+     "playground": ["the-chip-built-from-nand"],
      "steps": [
       {
        "title": "Start from one gate",
@@ -3633,7 +3633,7 @@
      "title": "Nand2Tetris Part II: the software stack",
      "minutes": 12,
      "teaches": [],
-     "playground": [],
+     "playground": ["read-the-quantity-field", "back-to-the-dock"],
      "steps": [
       {
        "title": "From one line to machine code",

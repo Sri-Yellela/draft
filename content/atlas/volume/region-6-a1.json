@@ -6,7 +6,7 @@
  "sections": [ { "n": 1, "id": "region-6", "title": "Languages and media", "line": "How code turns into running programs, how teams keep big software working, and how pictures, sound and video are stored and drawn.",
   "lessons": [
   { "id": "l1", "title": "How code becomes a running program", "minutes": 10,
-    "teaches": ["compiler", "garbage-collection", "interpreter", "jit-compilation", "static-and-dynamic-typing", "webassembly"], "playground": [],
+    "teaches": ["compiler", "garbage-collection", "interpreter", "jit-compilation", "static-and-dynamic-typing", "webassembly"], "playground": ["back-to-the-dock", "read-the-quantity-field", "unpack-the-nested-boxes"],
     "steps": [
     { "title": "Text in, behavior out", "tag": "setup",
       "say": ["A program starts as plain text, like x = 1 + 2 * 3. The processor cannot read text; it only runs numbered machine instructions.", "Every language therefore has a chain of tools that reads the text, works out its structure and then runs it."],
@@ -47,7 +47,7 @@
       "code": { "lines": ["1. scan: split the text into tokens", "2. parse: arrange the tokens into a syntax tree", "3. check: a static type checker looks for type errors before running", "4. run: walk the tree (interpreter) or translate it to machine code (compiler)", "5. JIT: while running, compile the busiest parts to machine code", "6. GC mark: from the roots, mark every object the program can still reach", "7. GC sweep: free every object left unmarked"], "lit": [1, 2, 3, 4, 5, 6, 7] } }
     ] },
   { "id": "l2", "title": "Software engineering", "minutes": 9,
-    "teaches": ["technical-debt", "unit-test"], "playground": [],
+    "teaches": ["technical-debt", "unit-test"], "playground": ["same-settings-file", "merge-two-exports-by-id", "remember-the-answers"],
     "steps": [
     { "title": "Many hands, one codebase", "tag": "setup",
       "say": ["A large product can have millions of lines of code changed by hundreds of people every day. Any change can quietly break something someone else wrote months ago.", "Software engineering is the set of habits that keeps that from happening: version control, automated tests, review and design."],

@@ -21,7 +21,7 @@
       "system-call",
       "virtual-memory"
      ],
-     "playground": [],
+     "playground": ["the-ticket-counter", "rooms-for-the-day", "at-most-n-downloads-at-once"],
      "steps": [
       {
        "title": "Hundreds of programs, a few cores",
@@ -893,7 +893,7 @@
       "mutex-and-lock",
       "race-condition"
      ],
-     "playground": [],
+     "playground": ["stages-in-order", "two-and-one-make-water", "philosophers-and-forks", "wait-until-the-team-is-here", "a-queue-that-makes-you-wait"],
      "steps": [
       {
        "title": "Two threads, one counter",
@@ -1192,7 +1192,7 @@
       "package-manager",
       "systemd"
      ],
-     "playground": [],
+     "playground": ["the-last-few-errors", "lines-that-are-phone-numbers", "words-that-come-up-most", "turn-the-table-sideways", "busiest-visitors-each-hour"],
      "steps": [
       {
        "title": "The parts of a Linux system",
@@ -2235,7 +2235,7 @@
       "router-and-switch",
       "tcp-and-udp"
      ],
-     "playground": [],
+     "playground": ["cheapest-delivery", "the-router-picks-the-longest-prefix", "the-ip-header-checksum"],
      "steps": [
       {
        "title": "Sending a photo across the world",

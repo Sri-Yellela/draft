@@ -19,7 +19,7 @@
       "fourier-transform",
       "sampling-rate-and-nyquist"
      ],
-     "playground": [],
+     "playground": ["the-tone-that-folds-back", "smoothing-the-sensor-readings"],
      "steps": [
       {
        "title": "A sound is a wiggle in time",

@@ -15,7 +15,7 @@
      "title": "Embeddings, retrieval and agents",
      "minutes": 10,
      "teaches": ["ai-agent-and-tool-use", "mcp-model-context-protocol", "rag-retrieval-augmented-generation", "vector-database"],
-     "playground": [],
+     "playground": ["the-nearest-shops", "top-searches-today", "the-closest-passages"],
      "steps": [
       {
        "title": "Keywords miss meaning",

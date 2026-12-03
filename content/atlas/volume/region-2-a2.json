@@ -450,7 +450,7 @@
       "flash-memory-and-ssd",
       "ram-dram-and-sram"
      ],
-     "playground": [],
+     "playground": ["the-flipped-bit-in-the-memory-word"],
      "steps": [
       {
        "title": "Holding a bit, then letting go",

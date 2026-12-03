@@ -54,6 +54,11 @@
       "by": "agent",
       "at": "2026-12-02",
       "checks": "scripts/playground/checkProblems.mjs: 3 items, every JS + Python solution passes every test; every expected answer from a written oracle; no scenario names its idea"
+    },
+    "12": {
+      "by": "agent",
+      "at": "2026-12-02",
+      "checks": "scripts/playground/checkProblems.mjs: 30 items, every JS + Python solution passes every test; every expected answer from a written oracle; no scenario names its idea; scenario facts checked against reference values (RFC 1071 checksum, CRC-8 0xF4, RSA 61/53/17/2753, Base64)"
     }
   }
 }
