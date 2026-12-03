@@ -362,6 +362,8 @@ button.co-outline__row[data-open] { background: var(--pl-r3-tint); border-left: 
 /* ══ ⭐ D210 P6 (47t, owner 12-03) · THE PRESENTATION of a layered lesson (the block above StepPlayer in AtlasCourses.jsx) ══ */
 /* idea 1 · the zoom ladder over the scene, and the plain words that slide open to their real names */
 .co-scene-card[data-moving] { display: flex; flex-direction: column; gap: 8px; }
+.co-scene-card[data-moving] > .co-zoom { padding: 10px 12px 0; }
+.co-scene-card[data-moving] > .co-names { padding: 0 14px 12px; }
 .co-zoom { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex-wrap: wrap; }
 .co-zoom__rung { flex: 1 1 0; min-width: 96px; text-align: center; padding: 4px 6px; border-radius: 6px; border: 1.5px dashed var(--pl-rule-2); color: var(--pl-muted); font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; letter-spacing: .08em; }
 .co-zoom__rung[data-s="walked"] { border-style: solid; border-color: var(--pl-ink); color: var(--pl-ink); }

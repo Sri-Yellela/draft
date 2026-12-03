@@ -254,7 +254,65 @@ const deckSwipeProbe = async (page) => {
     const said = await passedLine();
     return { swipe: { before, after, passed: said !== saidBefore && /^Passed /.test(said), stampShown: stamp > 0.5, grabbed: r.on || null } };
   };
+// ⭐ D210 P6 (47t) · THE LAYERED LESSON'S SIX IDEAS, in real Chrome (test/d210PresentP6Chrome.test.js): the real lesson and the
+// real A–Z map, read from the same files the API serves (signed out: no progress), so the probe walks what people get.
+const { findCourse: findCourse210, courseLesson: courseLesson210, courseOutline: courseOutline210 } = await import("../services/learn/atlasCourses.js");
+const { atlasMap: atlasMap210 } = await import("../services/learn/atlasMap.js");
+const L210 = ["data-structures-and-algorithms", "an-array-in-memory"];
+const LESSON210 = (() => {
+  const e = findCourse210(L210[0], { drafts: true });
+  if (!e) return {};
+  return { [`/api/atlas/courses/${L210[0]}/${L210[1]}`]: { ...courseLesson210(null, null, e, L210[1]), teachLinks: {} },
+    [`/api/atlas/courses/${L210[0]}`]: { course: courseOutline210(null, null, e), teachLinks: {} }, "/api/atlas/map": atlasMap210(null, null) };
+})();
+
 const SCREENS = {
+  // ⭐ D210 P6 · the layered lesson (an-array-in-memory, written with names / ask / live) walked with motion ON: the zoom ladder,
+  // Remember…, the question that holds the words back, the real names opening, the math blank typed, a live slider, side by
+  // side, then the A–Z map (244 stations; pointing at one draws its lines back). nodeProbe clicks with puppeteer's own mouse.
+  lesson210: { sketch: null, app: `/app/atlas/courses/${L210[0]}/${L210[1]}`, fixtures: LESSON210, ready: "[data-moving]", motion: true, shoot: true,
+    sizes: { "1440": [1440, 900], phone: [390, 844] },
+    nodeProbe: async (page, size) => {
+      const q = (fn, ...a) => page.evaluate(fn, ...a);
+      const stepTo = async (k) => { await q((n) => document.querySelectorAll(".co-strip__step")[n]?.click(), k); await sleep(650); };
+      const out = { size };
+      out.phone = await q(() => !!document.querySelector(".co-page--reel"));
+      if (out.phone) return out;   // a phone plays the lesson as its short video (LessonReel) — P6's pieces are the desktop player's
+      out.first = await q(() => ({
+        rungs: [...document.querySelectorAll(".co-zoom__rung")].map((e) => e.dataset.s || ""),
+        remember: document.querySelectorAll("[data-remember] .co-remember__card").length,
+        names: !!document.querySelector("[data-names]"), real: !!document.querySelector("[data-names][data-real]"),
+        modes: document.querySelectorAll(".co-modes button").length, read: !!document.querySelector(".co-read"),
+        move: getComputedStyle(document.querySelector(".co-move") || document.body).transitionProperty,
+        sideScroll: document.documentElement.scrollWidth > window.innerWidth + 1 }));
+      await stepTo(1);
+      out.asked = await q(() => ({ card: !!document.querySelector("[data-ask]"), say: document.querySelectorAll(".co-step__say").length, remember: document.querySelectorAll("[data-remember]").length }));
+      await q(() => document.querySelectorAll(".co-ask__choice")[1]?.click()); await sleep(400);
+      out.answered = await q(() => ({ why: document.querySelector(".co-ask__why")?.textContent || "", say: document.querySelectorAll(".co-step__say").length }));
+      await stepTo(4);
+      out.science = await q(() => ({ real: !!document.querySelector("[data-names][data-real]"), here: document.querySelector('.co-zoom__rung[data-s="here"]')?.dataset.layer || "" }));
+      await stepTo(7);
+      out.blank = await q(() => ({ input: !!document.querySelector("[data-math-blank] input"), ahead: document.querySelectorAll('.co-math .co-code__line[data-s="ahead"]').length, live: !!document.querySelector("[data-live]") }));
+      await page.type("[data-math-blank] input", "1012").catch(() => {}); await page.keyboard.press("Enter").catch(() => {}); await sleep(300);
+      out.solved = await q(() => ({ input: !!document.querySelector("[data-math-blank]"), lit: document.querySelectorAll('.co-math .co-code__line[data-s="lit"]').length }));
+      const liveLine = () => q(() => document.querySelectorAll("[data-live] .co-code__line")[1]?.textContent || "");
+      out.liveBefore = await liveLine();
+      await q(() => { const r = document.querySelector("[data-live] input[type=range]"); const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value").set; set.call(r, "500"); r.dispatchEvent(new Event("input", { bubbles: true })); });
+      await sleep(300);
+      out.liveAfter = await liveLine();
+      await stepTo(9);
+      out.bars = await q(() => [...document.querySelectorAll("[data-scene=bars] [data-bar]")].map((e) => e.getAttribute("data-bar")));
+      await q(() => document.querySelectorAll(".co-modes button")[1]?.click()); await sleep(400);
+      out.review = await q(() => ({ rows: document.querySelectorAll("[data-review] .co-review__row").length, whole: document.querySelectorAll("[data-review] .co-review__whole").length, sideScroll: document.documentElement.scrollWidth > window.innerWidth + 1 }));
+      await q(() => { window.history.pushState({}, "", "/app/atlas/courses/map"); window.dispatchEvent(new PopStateEvent("popstate")); });
+      await page.waitForSelector("[data-map] [data-station]", { timeout: 20000 }).catch(() => {});
+      await sleep(500);
+      out.map = await q(() => ({ stations: document.querySelectorAll("[data-map] [data-station]").length, courses: document.querySelectorAll("[data-map-course]").length }));
+      const st = await page.$('[data-station="data-structures-and-algorithms/an-array-in-memory"]');
+      if (st) { await st.hover(); await sleep(300); }
+      out.mapFocus = await q(() => ({ back: document.querySelectorAll(".co-map__back").length, card: document.querySelector("[data-map-focus]")?.getAttribute("data-map-focus") || "", sideScroll: document.documentElement.scrollWidth > window.innerWidth + 1 }));
+      return out;
+    } },
   // ⭐ 47g R1 · THE PLATE MARKET'S DECK, LIVE (STYLE_PROBES.plate156, and deckSwipeProbe) on the page people use, /app/jobs —
   // test/d196MarketLiveBehaviour.test.js reads it: the turn, J / K / › / ‹, the wheel, the swipe, the opening sheet (47j), the
   // area nav's views, Import, the sort.
@@ -1026,6 +1084,7 @@ const STYLE_PROBES = {
   dock167place: () => ({ vw: window.innerWidth, vh: window.innerHeight }),
   ask200: () => ({ vw: window.innerWidth, vh: window.innerHeight }),
   shrink201: () => ({}),
+  lesson210: () => ({}),   // ⭐ D210 P6: measured from the node side (SCREENS.lesson210.nodeProbe)
   // ⭐ D168 · ONE WAY TO OPEN, on the D199 market (47j, re-pointed — D199 C7): the deck's title and an Index row open the
   // OPENING SHEET (/app/jobs/<id>, over the market); Back (Esc) returns to the same card, tab and scroll. Measured: the open
   // and Back from the deck and from an Index row, fifty fast presses and Backs, then ten slower ones.

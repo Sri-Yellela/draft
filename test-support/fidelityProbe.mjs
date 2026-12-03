@@ -21,8 +21,8 @@ export const PROBES = [
   // ⛔ 47j R2: deck · fullhouse · home · home156 · home163 retired with the classic market (their pages are deleted)
   // ⛔ 47j R3 (w1-retire): tracker retired with the classic Home (fidelityTracker.test.js deleted)
   { id: "settings" },
-  { id: "home168" }, { id: "plate156" },
-  { id: "dock167" }, { id: "dock167place" }, { id: "posting-facts" }, { id: "ask200" }, { id: "a238" },
+  // ⛔ 47t: home168 · plate156 retired — the market's deck they measured was removed by the owner (12-02); their tests went with it
+  { id: "dock167" }, { id: "dock167place" }, { id: "posting-facts" }, { id: "ask200" }, { id: "a238" }, { id: "lesson210" },
   { id: "screens163" }, { id: "shrink201", routes: "draft-held,board,profile", sizes: "768,390" },
 ];
 export const keyOf = (p) => [p.id, p.routes || "", p.sizes || ""].join("|");

@@ -1510,7 +1510,7 @@ button.pl-logdays__day[aria-pressed="true"] { outline: var(--pl-line) solid var(
 .pl-market-split { --pl-split-band: 0px; display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; max-width: var(--pl-page-gz); margin: 0 auto 16px; padding: 0 24px 16px; box-sizing: border-box;
   border-bottom: var(--pl-line-thin) solid var(--pl-rule); }
 .pl-marketpage .pl-finder-section { gap: 16px; }
-@media (max-width: 720px) { .pl-market-split { padding: 0 16px 12px; } }
+@media (max-width: 720px) { .pl-market-split { padding: 0 16px 12px; margin-inline: 8px; } }   /* ⛔ 47t: d163 — at 390 the split (and its rule) ran 0–390, flush to both edges; 8 px each side */
 :root[data-dock-place="top"] .pl-market-split { --pl-split-band: 84px; }
 .pl-market-split__mapcol { display: flex; align-items: flex-start; gap: 10px; min-width: 0; }
 .pl-market-split__mapcol > .pl-finder { flex: 1 1 auto; min-width: 0; }

@@ -168,4 +168,4 @@ test("d156BubbleD1Growth → 47j R2 (pure): the bubble pair is deleted with the 
 
 // ── real Chrome ───────────────────────────────────────────────────────────────────────────────────────────────────
 // ⛔ 47j R2: the real-Chrome half (probe `home156`, the classic market) is retired with it — its carry-overs are measured on the
-// plate market by d196MarketLiveBehaviour (probe `plate156`).
+// plate market by d196MarketLiveBehaviour (probe `plate156`) — ⛔ 47t: that file is retired too, with the deck the owner removed (12-02).

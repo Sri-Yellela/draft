@@ -154,8 +154,10 @@ test("d197ShellRail (real Chrome): the places in order, the board's rule and Ask
     assert.ok(Math.abs(r.rail.left + r.rail.right - r.vw) <= 2, `${s}: centred (${r.rail.left} / ${r.rail.right} / ${r.vw})`);
     assert.match(r.border, /^1(\.5)?px$/, "1.5 px (Chrome computes 1 px at DPR 1, as on the board)"); assert.equal(r.radius, "20px"); assert.match(r.shadow, /4px 4px 0px/);
     assert.equal(r.current.id, "today", `${s}: the market is current (the /d tile)`);
-    assert.equal(r.logo.w, 38); assert.equal(r.logo.h, 38);   // ⛔ D204: the top dock's /d tile is 38 (the side strip / bar keep 44 / 40)
-    assert.equal(r.logo.text, "/d"); assert.match(r.logo.border, /^1(\.5)?px$/);
+    // ⛔ 47t (changed on purpose): owner 12-02 "when its on the top or bottom let it read draft not just the short logo" — the
+    // top dock draws the whole /draft wordmark in the /d tile's place, so the tile is not drawn (0 × 0; it was 38, D204)
+    assert.equal(r.logo.w, 0, `${s}: the /d tile gives way to the wordmark`); assert.equal(r.logo.h, 0);
+    assert.equal(r.logo.text, "/d");
     assert.equal(Math.round(out[s].dock.hoverWidth), Math.round(r.rail.width), `${s}: hovering never widens the top dock`);
   }
 });
