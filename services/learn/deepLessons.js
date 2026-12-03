@@ -26,6 +26,10 @@ const KEY = /^[a-z0-9-]+\/[a-z0-9-]+$/i;
 let cache = null;
 const safe = (fn, dflt) => { try { return fn(); } catch { return dflt; } };
 
+// ⭐ D210 P6 (idea 1, "one picture that zooms in"): a lesson may pair its plain words with the real names they become —
+// names: [["seat", "index"], ["where the row starts", "base address"]] — the player shows the pair as the layer deepens
+const namesOf = (x) => (Array.isArray(x) ? x.filter((p) => Array.isArray(p) && p.length === 2 && p.every((w) => typeof w === "string" && w.trim())).slice(0, 8) : []);
+
 /** Every layered lesson on disk → Map("<course>/<lesson>" → { builds_on, steps }). */
 export function deepLessons({ dir = DEEP_DIR } = {}) {
   if (cache && cache.dir === dir) return cache.map;
@@ -34,7 +38,7 @@ export function deepLessons({ dir = DEEP_DIR } = {}) {
     for (const f of safe(() => fs.readdirSync(path.join(dir, course)).filter((x) => x.endsWith(".json")).sort(), [])) {
       const doc = safe(() => JSON.parse(fs.readFileSync(path.join(dir, course, f), "utf8")), null);
       if (!doc || doc.course !== course || `${doc.lesson}.json` !== f || !Array.isArray(doc.steps) || !doc.steps.length) continue;
-      map.set(`${course}/${doc.lesson}`, { builds_on: (doc.builds_on || []).filter((k) => KEY.test(k)), steps: doc.steps });
+      map.set(`${course}/${doc.lesson}`, { builds_on: (doc.builds_on || []).filter((k) => KEY.test(k)), steps: doc.steps, names: namesOf(doc.names) });
     }
   }
   cache = { dir, map };
@@ -44,7 +48,7 @@ export function deepLessons({ dir = DEEP_DIR } = {}) {
 /** A lesson with its layered version laid over it (the same object when there is none). */
 export function withDeepLesson(courseId, lesson, opts) {
   const d = lesson?.id ? deepLessons(opts).get(`${courseId}/${lesson.id}`) : null;
-  return d ? { ...lesson, depth: "layered", builds_on: d.builds_on, steps: d.steps } : lesson;
+  return d ? { ...lesson, depth: "layered", builds_on: d.builds_on, steps: d.steps, names: d.names } : lesson;
 }
 
 /** A whole course (D204 shape) with every layered lesson laid over it. */
@@ -81,7 +85,18 @@ export function buildsOnOf(keys = [], { coursesDir = path.resolve("content/atlas
       for (const s of c?.sections || []) for (const l of s.lessons || []) titles.set(`${id}/${l.id}`, l.title);
     }
   }
-  return (keys || []).filter((k) => titles.has(k)).map((key) => ({ key, title: titles.get(key) }));
+  // ⭐ D210 P6 (idea 3, "Remember…"): each earlier lesson's one-line reminder — the first sentence of its "whole" step
+  return (keys || []).filter((k) => titles.has(k)).map((key) => ({ key, title: titles.get(key), recall: recallOf(key) }));
+}
+
+/** The first sentence of a layered lesson's "Putting it together" step (null when the lesson is not layered). */
+export function recallOf(key, opts) {
+  const whole = deepLessons(opts).get(key)?.steps?.find((st) => st.layer === "whole");
+  const t = String(whole?.say?.[0] || "").trim();
+  if (!t) return null;
+  const m = t.match(/^.+?[.!?](?=\s+[A-Z(“"]|$)/);   // a full stop followed by a new sentence (not "2.58" or "e.g.")
+  const one = m ? m[0] : t;
+  return one.length <= 240 ? one : `${one.slice(0, one.lastIndexOf(" ", 236))} …`;
 }
 
 export const _resetDeep = () => { cache = null; titles = null; };

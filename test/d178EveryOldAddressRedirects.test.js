@@ -60,7 +60,8 @@ test("d178EveryOldAddressRedirects: today, every old address still resolves to i
   // Volume I for everyone (it returns before the panel rule below, which still lights Your map for a panel-less address).
   // ⭐ D201 (47m, changed on purpose): the mount still opens Volume I; a query (?q=) forwards into the Gazetteer (forwardOf), and
   // /atlas/gazetteer(/…) · /atlas/routes(/…) · /atlas/<term> are the Gazetteer's plate pages.
-  assert.ok(page.includes('const plateView = !slug ? "home" : co ? (co.lesson ? "lesson" : co.course ? "course" : "courses") : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;'), "the mount opens Volume I");
+  // ⛔ D210 P6 (changed on purpose): /atlas/courses/map is the A–Z map
+  assert.ok(page.includes('const plateView = !slug ? "home" : co ? (co.lesson ? "lesson" : co.course === "map" ? "courses-map" : co.course ? "course" : "courses") : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;'), "the mount opens Volume I");
   assert.ok(page.includes('const panel = panelFor(slug, q) === "overview" && signedIn ? "your-map" : panelFor(slug, q);'));
   // ⭐ D197 #6 (47h, changed on purpose): the rule also admits /app/atlas/region/<n>
   const route = /^atlas(?:\/(?:family|library|region|gazetteer|routes))?(?:\/[^/]+)?$/;   // ⭐ #8 (47m): + gazetteer, routes

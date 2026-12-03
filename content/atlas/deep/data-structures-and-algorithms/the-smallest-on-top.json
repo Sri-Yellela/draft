@@ -3,6 +3,7 @@
   "lesson": "the-smallest-on-top",
   "depth": "layered",
   "builds_on": ["data-structures-and-algorithms/roots-children-and-leaves", "data-structures-and-algorithms/first-in-first-out", "data-structures-and-algorithms/how-deep-is-a-tree"],
+  "names": [["a patient's number","a priority (the key)"],["a family tree","a binary tree"],["each parent beats its children","the heap property"],["the top","the root, h[0]"],["most urgent goes next","a priority queue"]],
   "steps": [
     {
       "title": "Who's next in A&E?",
@@ -23,6 +24,7 @@
         "Arrange the numbers as a family tree with one simple rule. Every parent's number is no bigger than its children's numbers.",
         "Look at 3: its children are 7 and 4, and both are bigger. Look at 2: its child is 5, also bigger. The rule holds everywhere."
       ],
+      "ask": {"q":"3's children are 7 and 4. Could one of 3's children be 2?","choices":["Yes","No"],"answer":1,"why":"The rule says a parent is no bigger than its children, so every child of 3 is 3 or more."},
       "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 2, 7, 4, 5], "lit": [1, 3, 4], "kicker": "3 ≤ 7 and 3 ≤ 4" } }
     },
     {
@@ -54,6 +56,7 @@
         "If the top patient is treated, who is next? It must be one of the top's two children, because everyone else has a smaller number above them.",
         "So we only compare 3 and 2. Two looks, not a search through everybody."
       ],
+      "ask": {"q":"The top patient (1) is treated. Who could be next?","choices":["Any patient at all","One of the top's two children","Whoever came last"],"answer":1,"why":"Everyone else has a smaller number above them, so the next smallest must sit just under the top."},
       "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 2, 7, 4, 5], "lit": [1, 2], "kicker": "2nd smallest: 3 or 2" } }
     },
     {
@@ -64,6 +67,7 @@
         "This tree is a binary min-heap, and the rule is the heap property: h[parent(i)] ≤ h[i]. Flip the rule to ≥ and you get a max-heap, with the largest on top.",
         "A heap is also complete: every level is full except possibly the last, which fills from the left. J. W. J. Williams introduced the binary heap in 1964, as the engine of heapsort."
       ],
+      "pairs_with": 1,
       "scene": { "primitive": "heap", "state": { "nodes": [1, 3, 2, 7, 4, 5], "lit": [0, 1, 2], "kicker": "Complete, and each parent ≤ its children" } },
       "code": { "lines": ["peek(): return h[0]        # always the smallest", "rule: h[parent(i)] ≤ h[i]"], "lit": [1, 2] }
     },
@@ -75,6 +79,7 @@
         "The emergency room needs a priority queue: an abstract type with insert, peek-min and pop-min. A heap is the usual way to build one.",
         "Peek is O(1), and insert and pop are O(log n), as the next lesson shows. A sorted array kept largest first gives O(1) peek and pop from its end, but each insert must shift up to n items."
       ],
+      "pairs_with": 0,
       "scene": { "primitive": "grid", "state": { "rows": [["job", "heap", "sorted", "list"], ["peek", "1", "1", "n"], ["insert", "log n", "n", "1"], ["pop", "log n", "1", "n"]], "lit": [[1, 1], [2, 1], [3, 1]], "kicker": "Steps per job, by structure" } }
     },
     {
@@ -85,6 +90,7 @@
         "Operating-system schedulers pick the next task by priority. Dijkstra's shortest-path algorithm (1959) repeatedly takes the closest unvisited place, and a heap hands it over fast.",
         "Heaps also keep the top k items of a stream and merge many sorted streams, taking the smallest head each time."
       ],
+      "pairs_with": 0,
       "scene": { "primitive": "graph", "state": { "nodes": [{ "id": "h", "label": "min-heap", "col": 2, "row": 0 }, { "id": "s", "label": "task scheduler", "col": 0, "row": 2 }, { "id": "d", "label": "Dijkstra", "col": 1, "row": 3 }, { "id": "k", "label": "top k", "col": 3, "row": 3 }, { "id": "m", "label": "merge streams", "col": 4, "row": 2 }], "edges": [["h", "s", "next task"], ["h", "d", "closest"], ["h", "k", "keep k"], ["h", "m", "smallest head"]], "lit": ["h"], "kicker": "One promise, many uses" } }
     },
     {
@@ -94,6 +100,8 @@
       "say": [
         "Because a heap is complete, level d holds up to 2ᵈ items, and the levels fill before the next begins. So n items need only ⌊log₂ n⌋ + 1 levels."
       ],
+      "pairs_with": 2,
+      "live": {"vars":[{"name":"n","label":"Items in the heap","min":1,"max":1000000000,"value":1000000,"log":true}],"lines":["levels = ⌊log₂ n⌋ + 1","n = {n}: ⌊log₂ {n}⌋ + 1 = {floor(log2(n)) + 1} levels","a push or a pop climbs at most {floor(log2(n))} steps, against {n} looks in an unsorted list"],"bars":[{"label":"levels","expr":"floor(log2(n)) + 1"},{"label":"log₂ n","expr":"log2(n)"}],"kicker":"How tall a heap of n items is"},
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "n = 6", "value": 3 }, { "label": "n = 1,000", "value": 10 }, { "label": "n = 1,000,000", "value": 20 }], "lit": ["n = 1,000,000"], "kicker": "Levels in a heap of n items" } },
       "math": { "lines": ["levels 0, 1, 2 hold 1 + 2 + 4 = 7 items", "n = 6: ⌊log₂ 6⌋ = ⌊2.58⌋ = 2 → 2 + 1 = 3 levels", "n = 1,000: ⌊log₂ 1,000⌋ = ⌊9.97⌋ = 9 → 10 levels", "n = 1,000,000: ⌊log₂ 1,000,000⌋ = ⌊19.93⌋ = 19 → 20 levels"] }
     },
@@ -104,6 +112,7 @@
       "say": [
         "With an unsorted list, finding the smallest means looking at every item. The heap answers with one look, and the runner-up with two more."
       ],
+      "pairs_with": 4,
       "scene": { "primitive": "bars", "state": { "items": [{ "label": "unsorted list", "value": 1000000 }, { "label": "heap peek", "value": 1 }], "lit": ["heap peek"], "kicker": "Looks to find the minimum of 1,000,000" } },
       "math": { "lines": ["unsorted list of n = 1,000,000: n − 1 = 999,999 comparisons", "heap: read h[0] → 1 look", "runner-up: compare the top's 2 children → 1 comparison", "our heap: children of 1 are 3 and 2 → 2 < 3, so 2 is next", "check: sorted, the items are 1, 2, 3, 4, 5, 7"] }
     },

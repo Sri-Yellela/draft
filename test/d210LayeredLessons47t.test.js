@@ -50,7 +50,10 @@ test("d210LayeredSequence · the A–Z sequence is Volume I then the six courses
   assert.deepEqual(deepProblems(doc, { sequence: seq, base: { title: "o3" } }), []);
   assert.ok(deepProblems({ ...doc, builds_on: [`${VOLUME_COURSE_ID}/z1`] }, { sequence: seq, base: {} }).some((p) => /EARLIER lesson/.test(p)), "a later lesson is refused");
   assert.ok(deepProblems({ ...doc, builds_on: [] }, { sequence: seq, base: {} }).some((p) => /at least one earlier lesson/.test(p)));
-  assert.deepEqual(buildsOnOf([`${VOLUME_COURSE_ID}/o1`]), [{ key: `${VOLUME_COURSE_ID}/o1`, title: "Processes, scheduling and virtual memory" }]);
+  // ⛔ D210 P6 (changed on purpose): each link carries its "Remember…" line (the lesson's first whole sentence)
+  const [o1] = buildsOnOf([`${VOLUME_COURSE_ID}/o1`]);
+  assert.deepEqual({ key: o1.key, title: o1.title }, { key: `${VOLUME_COURSE_ID}/o1`, title: "Processes, scheduling and virtual memory" });
+  assert.match(o1.recall, /^One cook juggling orders is one CPU core/);
 });
 
 test("d210LayeredOnDisk · every layered lesson passes and replaces the steps of the lesson it names", () => {
@@ -87,8 +90,9 @@ test("d210LayeredPlayer · the step names its layer, the math has its own panel,
   assert.match(src, /data-layer=\{st\.layer \|\| undefined\}>\{LAYER_WORD\[st\.layer\] \|\| st\.tag\}/);
   assert.match(src, /aria-label="The math"/);
   assert.match(src, /\{st\.code\?\.lines\?\.length \? <div className="co-pair">/, "the pseudocode panel only when the step has code");
-  assert.match(src, /<BuildsOn base=\{base\} items=\{l\.builds_on\}\/>/, "a course lesson links what it builds on");
-  assert.match(src, /<BuildsOn base=\{base\} items=\{walk\.builds_on\}\/>/, "a Volume lesson's walk links what it builds on");
+  // ⛔ D210 P6 (changed on purpose): `open` — on the lesson's first step the links are "Remember…" cards
+  assert.match(src, /<BuildsOn base=\{base\} items=\{l\.builds_on\} open=\{i === 0\}\/>/, "a course lesson links what it builds on");
+  assert.match(src, /<BuildsOn base=\{base\} items=\{walk\.builds_on\} open=\{i === 0\}\/>/, "a Volume lesson's walk links what it builds on");
   assert.match(read("client/src/plate/coursePlate.css"), /\.co-step__tag\[data-layer="math"\]/);
 });
 

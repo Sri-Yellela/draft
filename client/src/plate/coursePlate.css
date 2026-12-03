@@ -358,3 +358,89 @@ button.co-outline__row[data-open] { background: var(--pl-r3-tint); border-left: 
 .co-math .co-code__line { white-space: pre-wrap; }
 .co-builds-on { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: baseline; }
 .co-builds-on .co-k { margin-right: 4px; }
+
+/* ══ ⭐ D210 P6 (47t, owner 12-03) · THE PRESENTATION of a layered lesson (the block above StepPlayer in AtlasCourses.jsx) ══ */
+/* idea 1 · the zoom ladder over the scene, and the plain words that slide open to their real names */
+.co-scene-card[data-moving] { display: flex; flex-direction: column; gap: 8px; }
+.co-zoom { list-style: none; margin: 0; padding: 0; display: flex; gap: 4px; flex-wrap: wrap; }
+.co-zoom__rung { flex: 1 1 0; min-width: 96px; text-align: center; padding: 4px 6px; border-radius: 6px; border: 1.5px dashed var(--pl-rule-2); color: var(--pl-muted); font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; letter-spacing: .08em; }
+.co-zoom__rung[data-s="walked"] { border-style: solid; border-color: var(--pl-ink); color: var(--pl-ink); }
+.co-zoom__rung[data-s="here"][data-layer="plain"] { border-style: solid; color: var(--pl-r6); background: var(--pl-r6-tint); border-color: var(--pl-r6); }
+.co-zoom__rung[data-s="here"][data-layer="science"] { border-style: solid; color: var(--pl-r3); background: var(--pl-r3-tint); border-color: var(--pl-r3); }
+.co-zoom__rung[data-s="here"][data-layer="math"] { border-style: solid; color: var(--pl-r5); background: var(--pl-r5-tint); border-color: var(--pl-r5); }
+.co-zoom__rung[data-s="here"][data-layer="whole"] { border-style: solid; color: var(--pl-r4); background: var(--pl-r4-tint); border-color: var(--pl-r4); }
+.co-names { margin: 0; display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; font-size: var(--pl-t-pg-13); }
+.co-names .co-k { margin-right: 2px; }
+.co-names__pair { white-space: nowrap; }
+.co-names__plain { font-weight: 700; color: var(--pl-ink); }
+.co-names__real { display: inline-block; vertical-align: bottom; max-width: 0; opacity: 0; overflow: hidden; white-space: nowrap; color: var(--pl-r3); font-family: var(--pl-mono); font-weight: 700; transition: max-width .55s cubic-bezier(.2, .7, .2, 1), opacity .4s ease; }
+.co-names[data-real] .co-names__real { max-width: 32ch; opacity: 1; }
+/* idea 4 · moving pictures: a value slides to its new place; a new drawing fades in */
+.co-move { transition: transform .45s cubic-bezier(.2, .7, .2, 1); }
+.co-move .co-g-node { transition: fill .3s ease, stroke-width .3s ease; }
+.co-scene-swap { animation: co-scene-in .35s ease both; }
+@keyframes co-scene-in { from { opacity: 0; } to { opacity: 1; } }
+.co-read { margin-left: auto; }
+.co-read[aria-pressed="true"] { background: var(--pl-ink); color: var(--pl-on-ink); }
+@media (prefers-reduced-motion: reduce) {
+  .co-move, .co-move .co-g-node, .co-names__real { transition: none; }
+  .co-scene-swap { animation: none; }
+}
+/* idea 2 · guess first: the question card, the math blank */
+.co-ask { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; border: 1.5px dashed var(--pl-ink); border-radius: 12px; background: var(--pl-paper-warm); }
+.co-ask__q { margin: 0; font-weight: 700; color: var(--pl-ink); }
+.co-ask__choices { display: flex; flex-wrap: wrap; gap: 6px; }
+.co-ask__choice[data-s="answer"] { border-color: var(--pl-r4); background: var(--pl-r4-tint); color: var(--pl-ink); opacity: 1; }
+.co-ask__choice[data-s="picked"] { text-decoration: line-through; opacity: 1; }
+.co-ask__why { margin: 0; color: var(--pl-ink); }
+.co-ask__skip { all: unset; cursor: pointer; align-self: flex-start; color: var(--pl-ink); text-decoration: underline dotted; text-underline-offset: 3px; font-size: var(--pl-t-pg-12); }
+.co-ask__skip:focus-visible, .co-review__t:focus-visible, .co-math__acts .co-dotted:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.co-math__blank { display: block; }
+.co-math__input { font: inherit; width: auto; padding: 0 4px; margin: 0 2px; border: 0; border-bottom: 2px solid var(--pl-r5); background: var(--pl-r5-tint); color: var(--pl-ink); border-radius: 0; }
+.co-math__input:focus-visible { outline: 2px solid var(--pl-clay); outline-offset: 2px; }
+.co-math__acts { display: inline-flex; gap: 8px; align-items: center; margin-left: 10px; white-space: nowrap; }
+.co-math__acts .co-dotted { all: unset; cursor: pointer; text-decoration: underline dotted; text-underline-offset: 3px; }
+.co-math__miss { color: var(--pl-r5); font-weight: 700; }
+/* idea 6 · live numbers */
+.co-live__vars { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px 0; }
+.co-live__var { display: grid; grid-template-columns: minmax(120px, 1fr) minmax(140px, 2fr) auto; gap: 10px; align-items: center; }
+.co-live__var input[type="range"] { width: 100%; accent-color: var(--pl-r5); }
+.co-live__val { font-family: var(--pl-mono); font-weight: 700; color: var(--pl-ink); min-width: 12ch; text-align: right; }
+/* idea 5 · side by side */
+.co-modes { display: flex; gap: 6px; }
+.co-modes .co-btn[aria-pressed="true"] { background: var(--pl-ink); color: var(--pl-on-ink); }
+.co-review { display: flex; flex-direction: column; gap: 10px; }
+.co-review__head, .co-review__row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 14px; }
+.co-review__row { padding-top: 10px; border-top: 1.5px solid var(--pl-rule-2); }
+.co-review__deep { display: flex; flex-direction: column; gap: 10px; }
+.co-review__bit { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.co-review__t { all: unset; cursor: pointer; font-weight: 800; color: var(--pl-ink); }
+.co-review__say { margin: 0; }
+.co-review__math { margin: 0; font-family: var(--pl-mono); font-size: var(--pl-t-pg-12); white-space: pre-wrap; color: var(--pl-ink); }
+.co-review__whole { padding-top: 10px; border-top: 1.5px solid var(--pl-ink); }
+@media (max-width: 720px) { .co-review__head, .co-review__row, .co-live__var { grid-template-columns: minmax(0, 1fr); } }
+/* idea 3 · Remember…, and the A–Z map */
+.co-remember { display: flex; flex-direction: column; gap: 6px; }
+.co-remember__row { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-remember__card { flex: 1 1 220px; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1.5px dashed var(--pl-ink); border-radius: 12px; background: var(--pl-card); color: var(--pl-ink); text-decoration: none; }
+.co-remember__line { font-size: var(--pl-t-pg-13); }
+.co-map-link { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0 0 14px; padding: 12px 14px; border: 1.5px solid var(--pl-ink); border-radius: 14px; background: var(--pl-card); box-shadow: var(--pl-s4); color: var(--pl-ink); text-decoration: none; }
+.co-map-link .co-onward__go { margin-left: auto; }
+.co-map-page { display: flex; flex-direction: column; gap: 12px; }
+.co-map__head { display: flex; flex-direction: column; gap: 6px; }
+.co-map__title { margin: 0; }
+.co-map__acts { display: flex; flex-wrap: wrap; gap: 8px; }
+.co-map__card { position: sticky; top: 8px; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--pl-ink); border-radius: 12px; background: var(--pl-card); min-height: 62px; box-sizing: border-box; }
+.co-map__card-title { font-weight: 800; color: var(--pl-ink); }
+.co-map { width: 100%; height: auto; display: block; }
+.co-map__course { font-family: var(--pl-mono); font-size: var(--pl-t-pg-12); font-weight: 700; letter-spacing: .08em; fill: var(--pl-ink); }
+.co-map__count { font-family: var(--pl-mono); font-size: var(--pl-t-pg-11); font-weight: 700; fill: var(--pl-muted); text-anchor: end; }
+.co-map__line { fill: none; stroke: var(--pl-rule-2); stroke-width: 5; stroke-linecap: round; }
+.co-map__back { fill: none; stroke: var(--pl-r3); stroke-width: 2; stroke-dasharray: 4 3; }
+.co-map__stop { cursor: pointer; outline: none; }
+.co-map__dot { fill: var(--pl-card); stroke: var(--pl-ink); stroke-width: 2; }
+.co-map__stop[data-done] .co-map__dot { fill: var(--pl-lit); }
+.co-map__stop[data-s="back"] .co-map__dot { fill: var(--pl-r3-tint); stroke: var(--pl-r3); stroke-width: 3; }
+.co-map__stop[data-s="focus"] .co-map__dot, .co-map__stop:focus-visible .co-map__dot { fill: var(--pl-ink); stroke-width: 4; }
+.co-map__here { fill: none; stroke: var(--pl-clay); stroke-width: 3; }
+.co-map__here-word { font-family: var(--pl-mono); font-size: var(--pl-t-pg-10); font-weight: 700; fill: var(--pl-clay); text-anchor: middle; }

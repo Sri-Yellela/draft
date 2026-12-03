@@ -37,6 +37,8 @@ const PUBLIC = new Set([
   "GET /api/playground/lesson/:id",
   // 47t D210 P4: a Volume I lesson's walk-through — written content, readable signed out like the courses
   "GET /api/atlas/volume/:lesson/walk",
+  // 47t D210 P6: the A–Z map — the lesson order is public like the courses; signed out it lights nothing (no "you are here")
+  "GET /api/atlas/map",
   "GET /api/atlas/courses",
   "GET /api/atlas/courses/:course",
   "GET /api/atlas/courses/:course/:lesson",
@@ -672,6 +674,7 @@ const AUTHENTICATED = new Set([
   "GET /api/profile/skills/added",   // 47q cdx-06: the caller's own skill log
   "POST /api/profile/skills/questionnaire",
   "POST /api/atlas/courses/:course/:lesson/progress",
+  "POST /api/atlas/volume/:lesson/walk/progress",   // 47t D210 P6: the caller's own place in a Volume walk (the map lights it)
   // D113: the picks API for the Draft House tree — the caller's own picks and runs only (routes/picksConfirm.js; the
   // signed-out confirm page is /p/confirm/<token>, outside /api). U4 "Make it now": the caller's own offered pick's résumé.
   "GET /api/picks/state",

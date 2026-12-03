@@ -5,10 +5,13 @@
 // GET  /api/atlas/courses/:course/:lesson          the lesson's steps, the lessons either side, your place
 // POST /api/atlas/courses/:course/:lesson/progress { step } → { progress } (done when the last step is reached)
 // GET  /api/atlas/volume/:lesson/walk              ⭐ D210 P4 { walk: { id, title, minutes, teaches, playground, steps }, teachLinks } | 404
+// POST /api/atlas/volume/:lesson/walk/progress     ⭐ D210 P6 { step } → { progress } (a Volume walk's place, so the A–Z map lights it)
+// GET  /api/atlas/map                              ⭐ D210 P6 { courses, stations: [{ key, course, lesson, title, layered, builds_on, done }], here }
 import { visibleCourses, findCourse, courseOutline, courseLesson, recordStep, libraryGroups } from "../services/learn/atlasCourses.js";
 import { teachLinks } from "../services/atlas/atlasTeachLinks.js";
 import { resolveTerms } from "../services/atlas/atlasStore.js";
 import { volumeWalk } from "../services/learn/volumeWalks.js";   // ⭐ D210 P4: Volume I's written walk-throughs
+import { atlasMap, recordWalkStep } from "../services/learn/atlasMap.js";   // ⭐ D210 P6: the A–Z map
 
 const drafts = (req) => ({ drafts: !!req.user?.isAdmin });
 // ⭐ 47s coverage: where each "teaches" word lives in the Atlas (a pattern page, a published term, or null = no link) — the page
@@ -23,6 +26,19 @@ export default function atlasCourseRoutes(app, db, requireAuth) {
       if (!walk) return res.status(404).json({ error: "no_walk", message: "This lesson's walk-through isn't written yet." });
       res.json({ walk, teachLinks: linksFor(db, walk.teaches) });
     } catch { res.status(500).json({ error: "read_failed", message: "The walk-through could not be read." }); }
+  });
+
+  // ⭐ D210 P6 (idea 3): the A–Z map — public (signed out: nothing lit, no "you are here")
+  app.get("/api/atlas/map", (req, res) => {
+    try { res.json(atlasMap(db, req.user?.id ?? null)); } catch { res.status(500).json({ error: "read_failed", message: "The map could not be read." }); }
+  });
+
+  app.post("/api/atlas/volume/:lesson/walk/progress", requireAuth, (req, res) => {
+    try {
+      const r = recordWalkStep(db, req.user.id, String(req.params.lesson || "").slice(0, 40), Number(req.body?.step));
+      if (r.error) return res.status(r.error === "no_lesson" ? 404 : 400).json({ error: r.error });
+      res.json(r);
+    } catch { res.status(500).json({ error: "save_failed", message: "Your place could not be saved." }); }
   });
 
   app.get("/api/atlas/courses", (req, res) => {

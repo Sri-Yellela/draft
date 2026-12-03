@@ -33,7 +33,7 @@ export function volumeWalk(id, opts) {
     for (const { course } of docs) for (const s of course.sections) for (const l of s.lessons || []) if (l?.id && Array.isArray(l.steps) && l.steps.length && !cache.byId.has(l.id)) cache.byId.set(l.id, l);
   }
   const l = withDeepLesson(VOLUME_COURSE_ID, cache.byId.get(String(id || "")));
-  return l ? { id: l.id, title: l.title, minutes: l.minutes, teaches: l.teaches || [], playground: l.playground || [], depth: l.depth || null, builds_on: buildsOnOf(l.builds_on), steps: l.steps } : null;
+  return l ? { id: l.id, title: l.title, minutes: l.minutes, teaches: l.teaches || [], playground: l.playground || [], depth: l.depth || null, builds_on: buildsOnOf(l.builds_on), names: l.names || [], steps: l.steps } : null;
 }
 
 /** How many Volume lessons have a written walk-through (Admin / the page's own count). */

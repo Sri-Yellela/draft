@@ -75,7 +75,7 @@ export function courseLesson(db, userId, entry, lessonId) {
   const { s, l } = flat[i], mine = courseProgress(db, userId, c.id)[l.id];
   const near = (x) => x ? { id: x.l.id, title: x.l.title, ready: (x.l.steps || []).length > 0 } : null;
   return { course: { id: c.id, title: c.title, region: c.region || null }, section: { n: s.n, id: s.id, title: s.title },
-    lesson: { ...lessonRow(l, mine), depth: l.depth || null, builds_on: buildsOnOf(l.builds_on), steps: l.steps || [] }, prev: near(flat[i - 1]), next: near(flat[i + 1]), draft: !entry.approved };
+    lesson: { ...lessonRow(l, mine), depth: l.depth || null, builds_on: buildsOnOf(l.builds_on), names: l.names || [], steps: l.steps || [] }, prev: near(flat[i - 1]), next: near(flat[i + 1]), draft: !entry.approved };
 }
 
 /** A step walked: the furthest step reached only grows; reaching the last step marks the lesson done (idempotent). */

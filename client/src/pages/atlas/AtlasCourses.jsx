@@ -22,6 +22,8 @@ import { useVolume } from "./AtlasVolume.jsx";   // ⭐ D210 P1: Volume I's cour
 import { volumeLessonOf, VOLUME, volumeOf, libraryOf, courseShelf, groupCourses, COURSE_GROUPINGS } from "./volumeModel.js";
 import { CoursesShelf } from "../../plate/AtlasLibrary.jsx";   // ⭐ D210 P5: the one Courses page draws the catalogue cards
 import { useLearnThumbs } from "../../components/ResourceTile.jsx";
+// ⭐ D210 P6 (47t, owner 12-03): the presentation's pure parts — the math blank, live numbers, the side-by-side rows
+import { mathBlank, blankLineOf, sameAnswer, evalExpr, fillTemplate, fmtNum, sliderToValue, valueToSlider, reviewRows } from "../../../../shared/lessonPlay.js";
 
 const two = (n) => String(n).padStart(2, "0");
 export { coursesOf } from "./atlasPanels.js";   // ⭐ D208 L1: the pure address reader lives in atlasPanels.js (AtlasPage reads it before this chunk loads)
@@ -165,20 +167,24 @@ export function GraphScene({ state }) {
 const cellText = (v) => (v == null ? "" : typeof v === "object" ? JSON.stringify(v) : String(v));
 // the width a grid label needs at the 11px mono label (≈ 7px a character + padding); scripts/atlas/checkCourses.mjs uses the same sum
 export const GRID_CELL_PX = (chars) => chars * 7 + 8;
+// ⭐ D210 P6 · IDEA 4 · MOVING PICTURES: a value keeps its identity from one step to the next (its text + which copy it is), and
+// sits at its place by a CSS transform, so when a step inserts at the front the values SLIDE right instead of the picture
+// jumping (coursePlate.css: the transition; none under prefers-reduced-motion). The position numbers stay where they are.
+export const identityKeys = (items) => { const seen = {}; return items.map((v) => { const t = cellText(v); seen[t] = (seen[t] || 0) + 1; return `${t}#${seen[t]}`; }); };
 function Cells({ items, lit, x0, y0, w, h, vertical = false, pointers = {}, kicker, label }) {
-  const on = new Set(lit || []);
+  const on = new Set(lit || []), keys = identityKeys(items);
   const at = (i) => (vertical ? [x0, y0 - (i + 1) * h] : [x0 + i * w, y0]);
   return (
     <svg className="co-scene" role="img" viewBox="0 0 640 400" data-scene={label}
       aria-label={`${kicker}: ${items.map((v, i) => `${cellText(v)}${on.has(i) ? " (this step)" : ""}`).join(", ") || "empty"}.`}>
       <rect width="640" height="400" className="co-scene-ground"/>
+      {vertical ? null : items.map((v, i) => { const [x, y] = at(i); return <text key={`n${i}`} className="co-iso-n" x={x + (w - 6) / 2} y={y + h + 12}>{i}</text>; })}
       {items.map((v, i) => {
         const [x, y] = at(i);
         return (
-          <g key={i} data-cell={i} data-lit={on.has(i) ? "" : undefined}>
-            <rect className={on.has(i) ? "co-g-node co-g-node--lit" : "co-g-node"} x={x} y={y} width={w - 6} height={h - 6} rx="6"/>
-            <text className="co-g-label" x={x + (w - 6) / 2} y={y + (h - 6) / 2 + 4}>{cellText(v)}</text>
-            {vertical ? null : <text className="co-iso-n" x={x + (w - 6) / 2} y={y + h + 12}>{i}</text>}
+          <g key={keys[i]} data-cell={i} data-lit={on.has(i) ? "" : undefined} className="co-move" style={{ transform: `translate(${x}px, ${y}px)` }}>
+            <rect className={on.has(i) ? "co-g-node co-g-node--lit" : "co-g-node"} x={0} y={0} width={w - 6} height={h - 6} rx="6"/>
+            <text className="co-g-label" x={(w - 6) / 2} y={(h - 6) / 2 + 4}>{cellText(v)}</text>
           </g>
         );
       })}
@@ -205,7 +211,7 @@ export function QueueScene({ state }) {
 }
 /** A binary tree in level order (index i's children at 2i + 1, 2i + 2), up to 4 levels — the heap's own layout too. */
 export function TreeScene({ state, heap = false }) {
-  const nodes = (state?.nodes || []).slice(0, 15), on = new Set(state?.lit || []);
+  const nodes = (state?.nodes || []).slice(0, 15), on = new Set(state?.lit || []), keys = identityKeys(nodes);
   const pos = (i) => { const lvl = Math.floor(Math.log2(i + 1)), first = 2 ** lvl - 1, n = 2 ** lvl; return [40 + ((i - first + 0.5) * 560) / n, 70 + lvl * 80]; };
   const kicker = state?.kicker || (heap ? "The heap · every parent beats its children" : "The tree");
   return (
@@ -222,10 +228,11 @@ export function TreeScene({ state, heap = false }) {
       {nodes.map((v, i) => {
         if (v == null) return null;
         const [x, y] = pos(i);
+        // ⭐ D210 P6 idea 4: keyed by the value, so a heap's swap slides the two circles past each other
         return (
-          <g key={i} data-node={i} data-lit={on.has(i) ? "" : undefined}>
-            <circle className={on.has(i) ? "co-g-node co-g-node--lit" : "co-g-node"} cx={x.toFixed(1)} cy={y} r="18"/>
-            <text className="co-g-label" x={x.toFixed(1)} y={y + 4}>{cellText(v)}</text>
+          <g key={keys[i]} data-node={i} data-lit={on.has(i) ? "" : undefined} className="co-move" style={{ transform: `translate(${x.toFixed(1)}px, ${y}px)` }}>
+            <circle className={on.has(i) ? "co-g-node co-g-node--lit" : "co-g-node"} cx={0} cy={0} r="18"/>
+            <text className="co-g-label" x={0} y={4}>{cellText(v)}</text>
           </g>
         );
       })}
@@ -301,12 +308,112 @@ export function CoursesPage({ base, signedIn = true }) {
   return (
     <PlateRoot region="I" className="pl-at-page" data-plate-page="courses">
       <main className="pl-at-lmain" data-courses-page="">
+        {/* ⭐ D210 P6 idea 3: the A–Z map of every lesson */}
+        <Link className="co-map-link" to={`${base}/courses/map`} data-map-link=""><span className="co-k co-k--ink">The A–Z map</span><span className="co-line">Every lesson from Volume I to the last course as one route — what each builds on, and where you are.</span><span aria-hidden="true" className="co-onward__go">GO →</span></Link>
         <CoursesShelf kicker="Atlas" note="Start any lesson, nothing is locked. Atlas’s own courses open here; outside courses open on their own site."
           groupings={COURSES_GROUPINGS} by={by} onBy={setBy} groups={coursesPageGroups({ items, by })} onGo={(href) => navigate(href)}/>
       </main>
     </PlateRoot>
   );
 }
+
+// ── ⭐ D210 P6 · IDEA 3 · /atlas/courses/map — THE A–Z MAP ─────────────────────────────────────────────────────────────
+// Every lesson of the A–Z sequence (GET /api/atlas/map) as a station on its course's line: Volume I first, then the six
+// courses in order. A line runs left to right, then back (a snake of MAP_PER_ROW stations a row), so the whole order reads
+// as one route. A walked station is filled; "you are here" rings the first one you have not walked. Point at (or tab to) a
+// station and the lessons it builds on light, with lines drawn back to them, and the card under the title names them.
+export const MAP_PER_ROW = 14;
+const MAP_DX = 42, MAP_X0 = 47, MAP_ROW = 44, MAP_HEAD = 34, MAP_GAP = 18;
+/** Where every station sits: { pos: Map(key → [x, y]), heads: [{ id, title, y, count, done }], height }. */
+export function mapLayout(courses = [], stations = []) {
+  const pos = new Map(), heads = [];
+  let y = 12;
+  for (const c of courses) {
+    const of = stations.filter((s) => s.course === c.id);
+    heads.push({ ...c, y: y + 14 });
+    y += MAP_HEAD;
+    of.forEach((s, k) => {
+      const row = Math.floor(k / MAP_PER_ROW), col = k % MAP_PER_ROW;
+      pos.set(s.key, [MAP_X0 + (row % 2 ? MAP_PER_ROW - 1 - col : col) * MAP_DX, y + row * MAP_ROW + 10]);
+    });
+    y += Math.ceil(of.length / MAP_PER_ROW) * MAP_ROW + MAP_GAP;
+  }
+  return { pos, heads, height: y };
+}
+/** A course's line through its stations in order, turning at each row's end. */
+const linePath = (pts) => pts.map(([x, y], k) => {
+  if (!k) return `M${x} ${y}`;
+  const [px, py] = pts[k - 1];
+  if (py === y) return `L${x} ${y}`;
+  const side = x > 320 ? 1 : -1, r = (y - py) / 2;
+  return `C${px + side * r * 1.3} ${py} ${x + side * r * 1.3} ${y} ${x} ${y}`;
+}).join(" ");
+
+export function CoursesMap({ base, signedIn = true }) {
+  const { data, err, retry } = useApi("/api/atlas/map");
+  const navigate = useNavigate();
+  const [focus, setFocus] = useState(null);
+  const lay = useMemo(() => mapLayout(data?.courses, data?.stations), [data]);
+  const byKey = useMemo(() => new Map((data?.stations || []).map((s, k) => [s.key, { ...s, n: k + 1 }])), [data]);
+  if (err) return <PlateRoot className="co-page"><ErrorLine text={err} onRetry={retry}/></PlateRoot>;
+  if (!data) return <PlateRoot className="co-page"><Skeleton label="Loading the map" lines={8}/></PlateRoot>;
+  const href = (s) => `${base}/courses/${s.course}/${s.lesson}`;
+  const f = focus ? byKey.get(focus) : data.here ? byKey.get(data.here) : null;
+  const back = new Set(f?.builds_on || []);
+  const total = data.stations.length, walked = data.stations.filter((s) => s.done).length;
+  return (
+    <PlateRoot region="I" className="pl-at-page co-page" data-plate-page="courses-map">
+      <main className="pl-at-lmain co-map-page" data-courses-map="">
+        <header className="co-map__head">
+          <span className="co-k co-k--region co-k--10">Atlas · Courses</span>
+          <h1 className="co-map__title">From A to Z — the map</h1>
+          <p className="co-line">{total} lessons in the order they are meant to be taken. Each line is a course; a station fills when you have walked its steps.{signedIn ? ` You have walked ${walked} of ${total}.` : " Sign in and the stations you walk light up."}</p>
+          <div className="co-map__acts">
+            <Link className="pl-btn co-btn" to={`${base}/courses`}>← Every course</Link>
+            {data.here ? <Link className="co-next" to={href(byKey.get(data.here))}>Continue: {byKey.get(data.here).title} <span aria-hidden="true">→</span></Link> : null}
+          </div>
+        </header>
+        <div className="co-map__card" aria-live="polite" data-map-focus={f?.key || undefined}>
+          {f ? <>
+            <span className="co-k co-k--ink">{f.key === data.here && !focus ? "You are here" : `Lesson ${f.n} of ${total}`}</span>
+            <Link className="co-map__card-title" to={href(f)}>{f.title}</Link>
+            <span className="co-line">{f.builds_on.length ? <>Builds on {f.builds_on.map((k, j) => <span key={k}>{j ? " · " : ""}{byKey.get(k)?.title}</span>)}</> : "The first lesson — it builds on nothing."}</span>
+          </> : <span className="co-line">Point at a station to see what it builds on.</span>}
+        </div>
+        <svg className="co-map" role="group" aria-label="Every lesson, in order" viewBox={`0 0 640 ${lay.height}`} data-map="">
+          {lay.heads.map((h) => (
+            <g key={h.id} data-map-course={h.id}>
+              <text className="co-map__course" x="20" y={h.y}>{h.title}</text>
+              <text className="co-map__count" x="620" y={h.y}>{signedIn ? `${h.done} / ${h.count}` : `${h.count} lessons`}</text>
+              <path className="co-map__line" data-course={h.id} d={linePath(data.stations.filter((s) => s.course === h.id).map((s) => lay.pos.get(s.key)))}/>
+            </g>
+          ))}
+          {f ? f.builds_on.map((k) => {
+            const [x1, y1] = lay.pos.get(k) || [], [x2, y2] = lay.pos.get(f.key) || [];
+            if (x1 == null || x2 == null) return null;
+            return <path key={k} className="co-map__back" d={`M${x1} ${y1} Q${(x1 + x2) / 2} ${Math.min(y1, y2) - 30} ${x2} ${y2}`}/>;
+          }) : null}
+          {data.stations.map((s, k) => {
+            const [x, y] = lay.pos.get(s.key) || [0, 0];
+            const here = s.key === data.here, on = f?.key === s.key;
+            return (
+              <g key={s.key} className="co-map__stop" role="link" tabIndex={0} data-station={s.key} data-done={s.done ? "" : undefined} data-here={here ? "" : undefined}
+                data-s={on ? "focus" : back.has(s.key) ? "back" : undefined} aria-label={`${k + 1}. ${s.title}${s.done ? " — walked" : ""}${here ? " — you are here" : ""}`}
+                onMouseEnter={() => setFocus(s.key)} onFocus={() => setFocus(s.key)} onMouseLeave={() => setFocus(null)} onBlur={() => setFocus(null)}
+                onClick={() => navigate(href(s))} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); navigate(href(s)); } }}>
+                <title>{`${k + 1}. ${s.title}`}</title>
+                {here ? <circle className="co-map__here" cx={x} cy={y} r="12"/> : null}
+                <circle className="co-map__dot" cx={x} cy={y} r="7"/>
+                {here ? <text className="co-map__here-word" x={x} y={y - 16}>you are here</text> : null}
+              </g>
+            );
+          })}
+        </svg>
+      </main>
+    </PlateRoot>
+  );
+}
+
 
 // ── /atlas/courses/<course> — the contents, built to the approved board AtlasCourse ───────────────────────────────────
 // The header (the course, the map of every lesson as squares, where you are, Continue / Every course), the contents (twelve
@@ -557,17 +664,205 @@ function TableSoFar({ state }) {
 
 const sayWords = (t) => String(t).split(/(\*\*[^*]+\*\*)/).map((x, k) => (x.startsWith("**") ? <b key={k}>{x.slice(2, -2)}</b> : x));
 
-/** The lesson, stateless — LessonPage feeds it; the F5 fixture (plate/courseFixtures.jsx) draws it with the board's data. */
-/** ⭐ D210 P4 (47t) · THE STEP PLAYER — the scene, the step strip, the step's words and its pseudocode: a D204 lesson's middle,
- *  shared by the course lesson (LessonView) and the Volume I lesson's walk-through (VolumeWalk). \`last\` is the last step's button. */
-// ⭐ D210 P5 · a layered lesson's four layers (services/learn/deepLessons.js), named where the step's tag would be
 export const LAYER_WORD = Object.freeze({ plain: "In plain words", science: "The science", math: "The math", whole: "Putting it together" });
-export function StepPlayer({ steps, i, onStep, onBack, last }) {
+export const LAYER_ORDER = Object.freeze(["plain", "science", "math", "whole"]);
+
+// ══ ⭐ D210 P6 (47t, owner 12-03: "build steps 1 through 6") · THE PRESENTATION ═══════════════════════════════════════════
+// A layered lesson (depth "layered") reads in six new ways, each from its own written content (no model, D190):
+//   1 · ONE PICTURE THAT ZOOMS IN — the zoom ladder (plain → science → math → whole, this step's rung lit) over the scene,
+//       and the lesson's `names` ([plain word, real name]) under it: in a plain step the plain words; from the science on,
+//       each slides open to its real name ("seat → index"). With idea 4 the scene itself moves rather than jumps.
+//   2 · GUESS FIRST, THEN SEE — a step's `ask` (a question, 2–4 choices, why) is asked before its words show; a math step's
+//       first worked line hides its result as a blank to type (shared/lessonPlay.js mathBlank), "Show me" reveals it.
+//   3 · THE A–Z MAP (CoursesMap, /atlas/courses/map) and, on a lesson's first step, "Remember…" — each earlier lesson it
+//       builds on with its one-line reminder (the first sentence of that lesson's "Putting it together").
+//   4 · MOVING PICTURES — a value keeps its identity between steps and slides (Cells / TreeScene); the scene fades in when
+//       the drawing changes; "Read aloud" speaks the step's words with the browser's own voice (the words are the captions).
+//   5 · SIDE BY SIDE — "Side by side" lays the plain steps beside the science and math that explain them (reviewRows).
+//   6 · LIVE NUMBERS — a math step's `live` (1–3 sliders, lines with {expressions}, optional bars) recomputes as you drag.
+// A lesson that is not layered draws exactly as before (the F5 fixture's lesson is one).
+
+/** Idea 1 · the zoom ladder: how deep this step goes. */
+export function ZoomLadder({ layer }) {
+  const at = LAYER_ORDER.indexOf(layer);
+  if (at < 0) return null;
+  return (
+    <ol className="co-zoom" aria-label="How deep this step goes">
+      {LAYER_ORDER.map((x, k) => (
+        <li key={x} className="co-zoom__rung" data-layer={x} data-s={k < at ? "walked" : k === at ? "here" : undefined} aria-current={k === at ? "step" : undefined}>{LAYER_WORD[x]}</li>
+      ))}
+    </ol>
+  );
+}
+
+/** Idea 1 · the same picture's plain words and, from the science on, their real names. */
+export function SameNames({ names = [], layer }) {
+  if (!names?.length || !LAYER_ORDER.includes(layer)) return null;
+  const real = layer !== "plain";
+  return (
+    <p className="co-names" data-real={real ? "" : undefined} data-names="">
+      <span className="co-k">{real ? "Same picture, real names" : "In this picture"}</span>
+      {names.map(([plain, name]) => (
+        <span key={plain} className="co-names__pair">
+          <span className="co-names__plain">{plain}</span>
+          <span className="co-names__real" aria-hidden={real ? undefined : "true"}><span aria-hidden="true"> → </span>{name}</span>
+        </span>
+      ))}
+    </p>
+  );
+}
+
+/** Idea 2 · guess first: the step's question; `picked` = the choice's index, −1 = "just show me", null = not yet. */
+export function AskCard({ ask, picked = null, onPick }) {
+  const done = picked != null, right = picked === ask.answer;
+  return (
+    <div className="co-ask" data-ask="" data-s={done ? (right ? "right" : "wrong") : undefined}>
+      <span className="co-k co-k--ink">Guess first</span>
+      <p className="co-ask__q">{ask.q}</p>
+      <div className="co-ask__choices" role="group" aria-label="Your guess">
+        {ask.choices.map((c, k) => (
+          <button key={c} type="button" className="pl-btn co-btn co-ask__choice" disabled={done} aria-pressed={k === picked}
+            data-s={done ? (k === ask.answer ? "answer" : k === picked ? "picked" : undefined) : undefined} onClick={() => onPick(k)}>{c}</button>
+        ))}
+      </div>
+      {done ? (
+        <p className="co-ask__why" role="status"><b>{right ? "Right." : picked < 0 ? `The answer: ${ask.choices[ask.answer]}.` : `Not quite — it’s ${ask.choices[ask.answer]}.`}</b> {ask.why}</p>
+      ) : <button type="button" className="co-dotted co-ask__skip" onClick={() => onPick(-1)}>Just show me</button>}
+    </div>
+  );
+}
+
+/** Idea 2 · the math panel: the first worked line's result is a blank until it is typed (or shown); the lines after it wait. */
+export function MathPanel({ lines, solved = null, onSolve }) {
+  const b = blankLineOf(lines), blank = b >= 0 ? mathBlank(lines[b]) : null;
+  const [typed, setTyped] = useState(""), [miss, setMiss] = useState(false);
+  useEffect(() => { setTyped(""); setMiss(false); }, [lines]);
+  const open = !!blank && !solved;
+  const check = () => { if (sameAnswer(typed, blank.answer)) onSolve("right"); else setMiss(true); };
+  return (
+    <section className="co-panel co-code co-math" aria-label="The math">
+      <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">The math</span><span className="co-k">{open ? "Work out the blank, then check" : solved === "right" ? "You worked it out" : "Worked through with real numbers"}</span></div>
+      <pre className="co-code__pre">{lines.map((line, k) => (k === b && open ? (
+        <span key={k} className="co-code__line co-math__blank" data-math-blank="">
+          <span className="co-code__n">{k + 1}</span>{blank.before}
+          <input className="co-math__input" aria-label="The missing number" inputMode="decimal" autoComplete="off" value={typed} size={Math.max(4, blank.answer.length + 1)}
+            onChange={(e) => { setTyped(e.target.value); setMiss(false); }} onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); check(); } }}/>
+          {blank.after}
+          <span className="co-math__acts">
+            <button type="button" className="pl-btn co-btn" onClick={check}>Check</button>
+            <button type="button" className="co-dotted" onClick={() => onSolve("shown")}>Show me</button>
+            {miss ? <span className="co-math__miss" role="status">Not yet — try again</span> : null}
+          </span>
+        </span>
+      ) : (
+        <span key={k} className="co-code__line" data-s={k === b && solved === "right" ? "lit" : open && k > b ? "ahead" : undefined}><span className="co-code__n">{k + 1}</span>{line}</span>
+      )))}</pre>
+    </section>
+  );
+}
+
+/** Idea 6 · live numbers: the step's sliders, its lines recomputed from them. */
+export const liveStart = (live) => Object.fromEntries((live?.vars || []).map((v) => [v.name, v.value]));
+export function liveScene(live, vals, scene) {
+  if (!live?.bars?.length) return scene;
+  const items = live.bars.map((bar) => { let v = 0; try { v = evalExpr(bar.expr, vals); } catch { v = 0; } return { label: fillTemplate(bar.label, vals), value: Number.isFinite(v) ? Math.round(Math.max(0, v) * 100) / 100 : 0 }; });
+  return { primitive: "bars", state: { items, lit: [], kicker: live.kicker || scene?.state?.kicker } };
+}
+export function LivePanel({ live, vals, onVals }) {
+  return (
+    <section className="co-panel co-live" aria-label="Try the numbers" data-live="">
+      <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Try the numbers</span><span className="co-k">Move a slider — every line follows</span></div>
+      <div className="co-live__vars">
+        {live.vars.map((v) => (
+          <label key={v.name} className="co-live__var">
+            <span className="co-k">{v.label}</span>
+            <input type="range" min="0" max="1000" step="1" value={valueToSlider(v, vals[v.name])} aria-valuetext={`${v.name} = ${fmtNum(vals[v.name])}`}
+              onChange={(e) => onVals({ ...vals, [v.name]: sliderToValue(v, Number(e.target.value)) })}/>
+            <output className="co-live__val">{v.name} = {fmtNum(vals[v.name])}</output>
+          </label>
+        ))}
+      </div>
+      <pre className="co-code__pre">{live.lines.map((t, k) => <span key={k} className="co-code__line"><span className="co-code__n">{k + 1}</span>{fillTemplate(t, vals)}</span>)}</pre>
+    </section>
+  );
+}
+
+/** Idea 4 · the step's words read aloud by the browser's own voice (no model, no audio file); stops when the step changes. */
+export function ReadAloud({ text }) {
+  const can = typeof window !== "undefined" && "speechSynthesis" in window && typeof window.SpeechSynthesisUtterance === "function";
+  const [on, setOn] = useState(false);
+  useEffect(() => { setOn(false); return () => { if (can) window.speechSynthesis.cancel(); }; }, [text, can]);
+  if (!can) return null;
+  const go = () => {
+    const s = window.speechSynthesis;
+    s.cancel();
+    if (on) { setOn(false); return; }
+    const u = new window.SpeechSynthesisUtterance(text);
+    u.rate = 0.95; u.onend = () => setOn(false); u.onerror = () => setOn(false);
+    s.speak(u); setOn(true);
+  };
+  return <button type="button" className="pl-btn co-btn co-read" aria-pressed={on} onClick={go}>{on ? "Stop reading" : "Read aloud"}</button>;
+}
+
+/** Idea 5 · the lesson side by side: each plain step beside the science and math that explain it, the whole at the foot. */
+export function ReviewSheet({ steps, onOpen }) {
+  const rows = reviewRows(steps), whole = steps.map((st, k) => [st, k]).filter(([st]) => st.layer === "whole");
+  const Bit = ({ k }) => {
+    const st = steps[k];
+    return (
+      <div className="co-review__bit" data-layer={st.layer}>
+        <span className="co-step__tag" data-layer={st.layer}>{LAYER_WORD[st.layer]}</span>
+        <button type="button" className="co-review__t" onClick={() => onOpen(k)}>{st.title}</button>
+        {st.say.map((t) => <p key={t} className="co-review__say">{sayWords(t)}</p>)}
+        {st.math?.lines?.length ? <pre className="co-review__math">{st.math.lines.join("\n")}</pre> : null}
+      </div>
+    );
+  };
+  return (
+    <section className="co-review" aria-label="The lesson side by side" data-review="">
+      <div className="co-review__head"><span className="co-k co-k--ink">In plain words</span><span className="co-k co-k--ink">The science and the math</span></div>
+      {rows.map((r) => (
+        <div key={r.plain} className="co-review__row">
+          <div className="co-review__plain"><Bit k={r.plain}/></div>
+          <div className="co-review__deep">{r.deeper.map((k) => <Bit key={k} k={k}/>)}</div>
+        </div>
+      ))}
+      {whole.map(([, k]) => <div key={k} className="co-review__whole"><Bit k={k}/></div>)}
+    </section>
+  );
+}
+
+/** ⭐ D210 P4 (47t) · THE STEP PLAYER — the scene, the step strip, the step's words and its pseudocode: a D204 lesson's middle,
+ *  shared by the course lesson (LessonView) and the Volume I lesson's walk-through (VolumeWalk). `last` is the last step's
+ *  button. ⭐ D210 P6: `lesson` ({ depth, names }) turns on the presentation for a layered lesson (the block above). */
+export function StepPlayer({ steps, i, onStep, onBack, last, lesson = null }) {
+  const layered = lesson?.depth === "layered";
+  const [mode, setMode] = useState("steps");
+  const [picked, setPicked] = useState({}), [solved, setSolved] = useState({}), [vals, setVals] = useState({});
+  useEffect(() => { setPicked({}); setSolved({}); setVals({}); setMode("steps"); }, [steps]);
   const st = steps[i], isLast = i === steps.length - 1;
   const maxLit = Math.max(0, ...(st.code?.lit || []));
+  const asking = layered && st.ask && picked[i] == null;
+  const live = layered && st.live ? { ...liveStart(st.live), ...(vals[i] || {}) } : null;
+  const scene = live ? liveScene(st.live, live, st.scene) : st.scene;
+  const spoken = [st.title, ...(asking ? [st.ask.q] : st.say), !asking && st.callout ? st.callout.text : null].filter(Boolean).join(" ").replace(/\*\*/g, "");
+  const modes = layered ? (
+    <div className="co-modes" role="group" aria-label="How to read this lesson">
+      <button type="button" className="pl-btn co-btn" aria-pressed={mode === "steps"} onClick={() => setMode("steps")}>Step by step</button>
+      <button type="button" className="pl-btn co-btn" aria-pressed={mode === "side"} onClick={() => setMode("side")}>Side by side</button>
+    </div>
+  ) : null;
+  if (layered && mode === "side") return <>{modes}<ReviewSheet steps={steps} onOpen={(k) => { setMode("steps"); onStep(k); }}/></>;
   return (
     <>
-        <section className="co-scene-card" aria-label="The scene"><Scene scene={st.scene}/></section>
+        {modes}
+        {layered ? (
+          <section className="co-scene-card" aria-label="The scene" data-moving="">
+            <ZoomLadder layer={st.layer}/>
+            <div key={scene?.primitive || "none"} className="co-scene-swap"><Scene scene={scene}/></div>
+            <SameNames names={lesson.names} layer={st.layer}/>
+          </section>
+        ) : <section className="co-scene-card" aria-label="The scene"><Scene scene={st.scene}/></section>}
         <nav className="co-strip" aria-label="This lesson's steps">
           <span className="co-k co-strip__k">In this lesson</span>
           {steps.map((x, k) => (
@@ -577,22 +872,24 @@ export function StepPlayer({ steps, i, onStep, onBack, last }) {
           ))}
         </nav>
         <section className="co-step" aria-label={`Step ${i + 1} of ${steps.length}`} aria-live="polite">
-          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">Step {i + 1} of {steps.length}</span><span className="co-step__tag" data-layer={st.layer || undefined}>{LAYER_WORD[st.layer] || st.tag}</span></div>
+          <div className="co-step__top"><span className="co-k co-k--ink co-k--lg">Step {i + 1} of {steps.length}</span><span className="co-step__tag" data-layer={st.layer || undefined}>{LAYER_WORD[st.layer] || st.tag}</span>{layered ? <ReadAloud text={spoken}/> : null}</div>
           <h2 className="co-step__title">{st.title}</h2>
-          {st.say.map((t) => <p key={t} className="co-step__say">{sayWords(t)}</p>)}
-          {st.callout ? <div className="co-callout"><span aria-hidden="true" className="co-callout__mark">!</span><span className="co-callout__body"><span className="co-k">{st.callout.kicker}</span><span className="co-callout__text">{st.callout.text}</span></span></div> : null}
+          {layered && st.ask ? <AskCard ask={st.ask} picked={picked[i] ?? null} onPick={(k) => setPicked({ ...picked, [i]: k })}/> : null}
+          {asking ? null : st.say.map((t) => <p key={t} className="co-step__say">{sayWords(t)}</p>)}
+          {!asking && st.callout ? <div className="co-callout"><span aria-hidden="true" className="co-callout__mark">!</span><span className="co-callout__body"><span className="co-k">{st.callout.kicker}</span><span className="co-callout__text">{st.callout.text}</span></span></div> : null}
           <div className="co-step__nav">
             <button type="button" className="pl-btn co-btn" disabled={i === 0} onClick={onBack}>← Back</button>
             {isLast ? last
               : <button type="button" className="co-next" onClick={() => onStep(i + 1)}>Next: {steps[i + 1].title} <span aria-hidden="true">→</span></button>}
           </div>
         </section>
-        {st.math?.lines?.length ? (
+        {st.math?.lines?.length ? (layered ? <MathPanel lines={st.math.lines} solved={solved[i] || null} onSolve={(how) => setSolved({ ...solved, [i]: how })}/> : (
           <section className="co-panel co-code co-math" aria-label="The math">
             <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">The math</span><span className="co-k">Worked through with real numbers</span></div>
             <pre className="co-code__pre">{st.math.lines.map((line, k) => <span key={k} className="co-code__line"><span className="co-code__n">{k + 1}</span>{line}</span>)}</pre>
           </section>
-        ) : null}
+        )) : null}
+        {live ? <LivePanel live={st.live} vals={live} onVals={(v) => setVals({ ...vals, [i]: v })}/> : null}
         {st.code?.lines?.length ? <div className="co-pair">
           <section className="co-panel co-code" aria-label="Pseudocode">
             <div className="co-panel__strip co-panel__strip--split"><span className="co-k co-k--ink">Pseudocode</span><span className="co-k">This step’s lines are highlighted</span></div>
@@ -608,9 +905,25 @@ export function StepPlayer({ steps, i, onStep, onBack, last }) {
   );
 }
 
-/** ⭐ D210 P5 · "Builds on": the earlier lessons in the A–Z sequence this one stands on ([{ key: "<course>/<lesson>", title }]). */
-export function BuildsOn({ base, items = [] }) {
+/** ⭐ D210 P5 · "Builds on": the earlier lessons in the A–Z sequence this one stands on ([{ key: "<course>/<lesson>", title, recall }]).
+ *  ⭐ D210 P6 idea 3: on the lesson's first step (`open`) each is a "Remember…" card with its one-line reminder. */
+export function BuildsOn({ base, items = [], open = false }) {
   if (!items?.length) return null;
+  if (open && items.some((x) => x.recall)) {
+    return (
+      <section className="co-remember" aria-label="Remember" data-builds-on="" data-remember="">
+        <span className="co-k co-k--ink">Before you start, remember</span>
+        <div className="co-remember__row">
+          {items.map((x) => (
+            <Link key={x.key} className="co-remember__card" to={`${base}/courses/${x.key}`}>
+              <span className="co-k">{x.title}</span>
+              {x.recall ? <span className="co-remember__line">{x.recall}</span> : null}
+            </Link>
+          ))}
+        </div>
+      </section>
+    );
+  }
   return (
     <p className="co-line co-builds-on" data-builds-on="">
       <span className="co-k">Builds on</span>{" "}
@@ -619,6 +932,8 @@ export function BuildsOn({ base, items = [] }) {
   );
 }
 
+
+/** The lesson, stateless — LessonPage feeds it; the F5 fixture (plate/courseFixtures.jsx) draws it with the board's data. */
 export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesson }) {
   const { lesson: l, section: s, prev, next } = data, steps = l.steps;
   const lessonHref = (x) => `${base}/courses/${data.course.id}/${x.id}`;
@@ -643,8 +958,8 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
             {next ? <Link className="pl-btn co-btn" to={lessonHref(next)}>Lesson {nth + 1} →</Link> : null}
           </div>
         </header>
-        <BuildsOn base={base} items={l.builds_on}/>
-        <StepPlayer steps={steps} i={i} onStep={onStep} onBack={onBack}
+        <BuildsOn base={base} items={l.builds_on} open={i === 0}/>
+        <StepPlayer steps={steps} i={i} onStep={onStep} onBack={onBack} lesson={l}
           last={<button type="button" className="co-next" onClick={onNextLesson}>{next ? `Next lesson: ${next.title}` : "Done · the contents"} <span aria-hidden="true">→</span></button>}/>
         <section className="co-onward" aria-label="Onward">
           <span className="co-k co-k--ink">ONWARD</span>
@@ -797,15 +1112,20 @@ function useWalkFor(slugs) {
 
 /** ⭐ D210 P4 (47t) · A VOLUME LESSON'S OWN WALK-THROUGH — the D204 player (StepPlayer) over the lesson's written steps
  *  (content/atlas/volume/region-<n>.json); ← / → walk it, the last step hands on to the next lesson. */
-export function VolumeWalk({ walk, next = null, base = "/atlas" }) {
+export function VolumeWalk({ walk, next = null, base = "/atlas", signedIn = false }) {
   const [i, setI] = useState(0);
   const steps = walk.steps;
   useEffect(() => { setI(0); }, [walk.id]);
+  // ⭐ D210 P6 idea 3: a walked step is recorded like a course lesson's, so the A–Z map lights the station
+  const walkTo = useCallback((n) => {
+    setI(n);
+    if (signedIn) api(`/api/atlas/volume/${encodeURIComponent(walk.id)}/walk/progress`, { method: "POST", body: JSON.stringify({ step: n + 1 }) }).catch(() => {});
+  }, [walk.id, signedIn]);
   return (
     <section className="co-vl-walkthrough" aria-label="Walk through it" data-volume-walk={walk.id}>
       <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">Walk through it · step by step</span><span className="co-vl-steps__count">{steps.length} steps · about {walk.minutes} min</span></div>
-      <BuildsOn base={base} items={walk.builds_on}/>
-      <StepPlayer steps={steps} i={i} onStep={setI} onBack={() => setI(Math.max(0, i - 1))}
+      <BuildsOn base={base} items={walk.builds_on} open={i === 0}/>
+      <StepPlayer steps={steps} i={i} onStep={walkTo} onBack={() => setI(Math.max(0, i - 1))} lesson={walk}
         last={next ? <Link className="co-next" to={next.href}>Next lesson: {next.title} <span aria-hidden="true">→</span></Link>
           : <span className="co-next" aria-disabled="true">The end of Volume I</span>}/>
     </section>
@@ -859,7 +1179,7 @@ export function VolumeLessonView({ base, v, checks = [], walk = null, own = null
             {v.opens.length ? <div className="co-vl-sits__col co-vl-sits__col--wide"><span className="co-k">Opens · it leads to</span><div className="co-vl-sits__row">{v.opens.map((x) => <LessonCardLink key={x.id} x={x}/>)}</div></div> : null}
           </section>
         ) : null}
-        {own?.steps?.length ? <VolumeWalk walk={own} next={v.next} base={base}/> : null}
+        {own?.steps?.length ? <VolumeWalk walk={own} next={v.next} base={base} signedIn={signedIn}/> : null}
         <section className="co-vl-steps" aria-label={own?.steps?.length ? "Read and watch" : "The lesson"}>
           <div className="co-vl-steps__head"><span className="co-k co-k--ink co-k--lg">{own?.steps?.length ? "Read and watch · in order" : "The lesson · in order"}</span>{v.steps.length ? <span className="co-vl-steps__count">{v.opened} of {v.steps.length} opened</span> : null}</div>
           <ol className="co-vl-steps__list">

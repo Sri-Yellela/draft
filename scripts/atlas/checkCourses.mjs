@@ -3,6 +3,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
+import { askProblems, liveProblems } from "../../shared/lessonPlay.js";   // ⭐ D210 P6: a step's question and live numbers
 
 const PRIMITIVES = ["slots", "array", "stack", "queue", "tree", "heap", "graph", "grid", "bars"];
 const TAGS = ["setup", "idea", "step", "catch", "recap"];
@@ -109,6 +110,22 @@ export function deepProblems(doc, { file = "", sequence = [], base = null } = {}
   for (const b of doc?.builds_on || []) { const j = sequence.indexOf(b); need(j >= 0 && j < me, `builds_on ${b} is an EARLIER lesson in the sequence`); }
   const lesson = { id: doc?.lesson, title: base?.title || "x", minutes: base?.minutes || 1, teaches: base?.teaches || [], playground: base?.playground || [], depth: "layered", steps: doc?.steps || [] };
   for (const x of courseProblems({ id: "deep", title: "deep", sections: [{ n: 1, id: "s", lessons: [lesson] }] })) p.push(`${at}: ${x.replace(/^s\//, "")}`);
+  // ⭐ D210 P6 · the presentation's optional fields: names (idea 1), ask (idea 2), live (idea 6), pairs_with (idea 5)
+  if (doc?.names !== undefined) {
+    need(Array.isArray(doc.names) && doc.names.length >= 1 && doc.names.length <= 8, "names is a list of 1–8 [plain word, real name] pairs");
+    for (const n of Array.isArray(doc.names) ? doc.names : []) need(Array.isArray(n) && n.length === 2 && n.every((w) => typeof w === "string" && w.trim() && w.length <= 40), `names pair ${JSON.stringify(n)} is [plain word, real name], each ≤ 40 characters`);
+  }
+  (doc?.steps || []).forEach((st, k) => {
+    if (st?.ask !== undefined) {
+      need(st.layer === "plain" || st.layer === "science", `step ${k + 1}: a question (ask) goes on a plain or science step`);
+      for (const x of askProblems(st.ask)) need(false, `step ${k + 1}: ${x}`);
+    }
+    if (st?.live !== undefined) {
+      need(st.layer === "math", `step ${k + 1}: live numbers go on a math step`);
+      for (const x of liveProblems(st.live)) need(false, `step ${k + 1}: ${x}`);
+    }
+    if (st?.pairs_with !== undefined) need(Number.isInteger(st.pairs_with) && doc.steps[st.pairs_with]?.layer === "plain" && st.pairs_with < k, `step ${k + 1}: pairs_with names an earlier plain step's index`);
+  });
   return p;
 }
 

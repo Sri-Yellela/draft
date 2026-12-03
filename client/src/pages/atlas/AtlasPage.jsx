@@ -49,6 +49,7 @@ const CoursesPage = pick(loadCourses, "CoursesPage");
 const CoursePage = pick(loadCourses, "CoursePage");
 const LessonPage = pick(loadCourses, "LessonPage");
 const VolumeLessonPage = pick(loadCourses, "VolumeLessonPage");   // ⭐ D210 P1
+const CoursesMap = pick(loadCourses, "CoursesMap");   // ⭐ D210 P6: the A–Z map (/atlas/courses/map)
 const SkillMap = pick(loadYourMap, "default", 0);
 const StackOnTheBoard = pick(loadYourMap, "StackOnTheBoard", 1);
 const TrackBoard = pick(loadYourMap, "default", 2);
@@ -145,11 +146,12 @@ export default function AtlasPage({ base = "/atlas", publicChrome = false }) {
 
   // ⭐ D197 Wave 1 #5–#8: the plate pages — Volume I, a region, the Library, the Gazetteer (index + entries) and Routes. Their
   // navigation is the area nav (the shell's signed in; its plate twin public), so they draw no PlaceNav.
-  const plateView = !slug ? "home" : co ? (co.lesson ? "lesson" : co.course ? "course" : "courses") : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;
+  const plateView = !slug ? "home" : co ? (co.lesson ? "lesson" : co.course === "map" ? "courses-map" : co.course ? "course" : "courses") : regionN ? "region" : slug === "library" ? "library" : gz ? `${gz.page}${gz.id ? "-one" : ""}` : termSlug ? "entry" : null;
   if (plateView) {
     const page = plateView === "home" ? <AtlasVolumeHome base={base} signedIn={signedIn} compete={compete}/>
       : plateView === "region" ? <AtlasRegionPage base={base} n={regionN} signedIn={signedIn}/>
       : plateView === "courses" ? <CoursesPage base={base} signedIn={signedIn}/>
+      : plateView === "courses-map" ? <CoursesMap base={base} signedIn={signedIn}/>
       : plateView === "course" ? <CoursePage key={co.course} base={base} id={co.course}/>
       : plateView === "lesson" && co.course === VOLUME_COURSE ? <VolumeLessonPage key={co.lesson} base={base} id={co.lesson} signedIn={signedIn}/>
       : plateView === "lesson" ? <LessonPage key={`${co.course}/${co.lesson}`} base={base} course={co.course} id={co.lesson} signedIn={signedIn}/>
