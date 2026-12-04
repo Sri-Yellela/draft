@@ -3066,7 +3066,7 @@ export default function JobsPanel({ user, onUserChange, refreshKey = 0, isActive
   // ⭐ D190 · ASK DRAFT reaches the board's OWN calls (lib/assistantBridge.js): the open posting, Draft / Save / Pass through
   // decideJob (the same one the buttons use), Undo through the toast's undo, and the sentence's own setters.
   const assistantStateRef = useRef({});
-  assistantStateRef.current = { selectedJob, experienceLevels, workModels, places, localSearch };
+  assistantStateRef.current = { selectedJob, experienceLevels, workModels, places, localSearch, sortBy, atsSortAvailable };
   useEffect(() => registerAssistantActions("board", {
     currentJob: () => assistantStateRef.current.selectedJob || null,   // 47m: the opening sheet's job
     boardOpenSheet: (id) => sheetCallsRef.current.openOnSheet(id),
@@ -3083,8 +3083,9 @@ export default function JobsPanel({ user, onUserChange, refreshKey = 0, isActive
       await undoLastDecisionRef.current?.(t);
       lastDecisionRef.current = null;
     },
-    getFilters: () => { const st = assistantStateRef.current; return { experience_levels: st.experienceLevels, work_models: st.workModels, places: st.places, search: st.localSearch }; },
-    setFilters: (f) => { setExperienceLevels(f.experience_levels || []); setWorkModels(f.work_models || []); setPlaces(f.places || []); setLocalSearch(f.search || ""); },
+    getFilters: () => { const st = assistantStateRef.current; return { experience_levels: st.experienceLevels, work_models: st.workModels, places: st.places, search: st.localSearch, sort: st.sortBy || "", fitSortAvailable: st.atsSortAvailable !== false }; },
+    // ⭐ 47t: Ask draft's sentence may also name the ORDER ("… best fit first") — set only when it says one
+    setFilters: (f) => { setExperienceLevels(f.experience_levels || []); setWorkModels(f.work_models || []); setPlaces(f.places || []); setLocalSearch(f.search || ""); if (typeof f.sort === "string") setSortBy(f.sort); },
   }), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {

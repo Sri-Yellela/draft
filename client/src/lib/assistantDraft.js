@@ -21,11 +21,23 @@ export const PLACES = Object.freeze({
 const LEVELS = Object.freeze({ intern: "intern", internship: "intern", entry: "entry", junior: "entry", "entry-level": "entry", "entry level": "entry",
   mid: "mid", "mid-level": "mid", "mid level": "mid", senior: "senior", sr: "senior", lead: "lead", staff: "lead", principal: "lead", executive: "executive", director: "executive" });
 const WHERE = Object.freeze({ remote: "remote", hybrid: "hybrid", onsite: "onsite", "on-site": "onsite", "in-office": "onsite", "in office": "onsite" });
+// ⭐ 47t (owner 12-04: "try to do a ats fit wise sort along with other instructions in ask draft so that we can show the best
+// fitting jobs on the page") · the board's ORDER, said in the same sentence as its filters — the values are SORT_PANEL's
+// (shared/filterSentence.js). Longest phrase first; each is taken out of the words left for the search.
+export const SORT_WORDS = Object.freeze([
+  [/ (?:sorted |ordered |ranked )?by (?:best |my |ats )?(?:fit|match)(?: first)? /, "atsScore"],
+  [/ (?:with )?(?:the )?(?:best|strongest|closest) (?:fit|fitting|match|matching|matches)(?: ones)?(?: first)? /, "atsScore"],
+  [/ (?:sorted |ordered )?(?:by )?(?:newest|latest|most recent)(?: ones)?(?: first)? /, "dateDesc"],
+  [/ (?:sorted |ordered )?(?:by )?(?:highest|best) (?:pay|paid|salary)(?: first)? /, "compHigh"],
+  [/ (?:sorted |ordered )?by (?:pay|salary)(?: first)? /, "compHigh"],
+]);
 
-/** "backend senior remote in Boston" → the board's clause params + the words left for its search. Pure. */
+/** "backend senior remote in Boston, best fit first" → the board's clause params + the words left for its search (+ `sort`
+ *  only when the sentence names an order). Pure. */
 export function sentenceToFilters(sentence) {
   let s = ` ${String(sentence || "").toLowerCase().replace(/[,.;]/g, " ").replace(/\s+/g, " ").trim()} `;
   const out = { experience_levels: [], work_models: [], places: [], search: "" };
+  for (const [re, v] of SORT_WORDS) if (re.test(s)) { if (!out.sort) out.sort = v; s = s.replace(re, " "); }
   let place = null;
   const m = / (?:in|near|around|at) ([a-z .'-]+?)(?= (?:remote|hybrid|on-?site|senior|junior|mid|entry|lead|staff|intern) |\s*$)/.exec(s);
   if (m) { place = resolvePlaceText(m[1].trim()) || null; if (place) s = s.replace(m[0], " "); }
@@ -51,8 +63,16 @@ export function sentenceToFilters(sentence) {
 export function mergeFilters(before, f) {
   const b = before || {};
   const pick = (k) => (f[k] && f[k].length ? f[k] : (Array.isArray(b[k]) ? b[k] : []));
-  return { experience_levels: pick("experience_levels"), work_models: pick("work_models"), places: pick("places"), search: f.search || b.search || "" };
+  const out = { experience_levels: pick("experience_levels"), work_models: pick("work_models"), places: pick("places"), search: f.search || b.search || "" };
+  if (f.sort) out.sort = f.sort;   // 47t: an order is set only when the sentence names one — the board keeps its own otherwise
+  return out;
 }
+/** "best fit first", "sorted by fit", "newest first" — an order and nothing else (47t). Pure. */
+export function isOrderOnly(text) {
+  const f = sentenceToFilters(text);
+  return !!f.sort && !f.search && !f.experience_levels.length && !f.work_models.length && !f.places.length;
+}
+const SORT_SAID = Object.freeze({ atsScore: "best fit first", dateDesc: "newest first", compHigh: "highest pay first" });
 
 const verbFor = { drafted: "Drafted", saved: "Saved", passed: "Passed" };
 
@@ -121,14 +141,23 @@ export function createDraftHandlers({ navigate, api, action, counts = () => null
     const where = opened ? " I opened the board for you." : "";
     if (/^clear/i.test(ctx?.said || "")) { set({ experience_levels: [], work_models: [], places: [], search: "" }); return { text: `Cleared the filters.${where}`, undo: before ? () => { set(before); return { text: "The filters are back." }; } : null }; }
     let f = sentenceToFilters(a.sentence);
-    if (!f.experience_levels.length && !f.work_models.length && !f.places.length && !f.search) return { ask: "Which jobs? Say it like “senior backend, remote, in Boston”." };
+    if (!f.experience_levels.length && !f.work_models.length && !f.places.length && !f.search && !f.sort) return { ask: "Which jobs? Say it like “senior backend, remote, in Boston, best fit first”." };
     const said = f;
     f = mergeFilters(before, said);   // A213: only the clauses the sentence names change
+    // 47t: Best fit needs a base résumé to rank by (the sort panel hides it without one) — say so, never a silent order
+    const noFit = f.sort === "atsScore" && before && before.fitSortAvailable === false;
+    if (noFit) delete f.sort;
     set(f);
     // "senior remote “data analyst” jobs in Boston" — the board as it now reads, kept clauses included
     const bits = [f.experience_levels.length && f.experience_levels.join(" / "), f.work_models.length && f.work_models.join(" / "), f.search && `“${f.search}”`].filter(Boolean);
-    const placeName = said.places.length ? (String(a.sentence).match(/(?:in|near|around|at) ([^,]+?)$/i)?.[1] || "that place") : "";
-    return { text: `The board now shows ${bits.length ? `${bits.join(" ")} ` : ""}jobs${placeName ? ` in ${placeName}` : ""}.${where}`, undo: before ? () => { set(before); return { text: "The filters are back as they were." }; } : null };
+    // the place as said, with any order phrase taken off first ("… in New York, best fit first" → "New York")
+    const sansOrder = SORT_WORDS.reduce((t, [re]) => ` ${t.replace(/,/g, " ").replace(/\s+/g, " ")} `.replace(new RegExp(re.source, "i"), " ").trim(), String(a.sentence));
+    const placeName = said.places.length ? (sansOrder.match(/\b(?:in|near|around|at) ([^,]+?)$/i)?.[1] || "that place") : "";
+    const order = said.sort && SORT_SAID[said.sort] && !noFit ? `, ${SORT_SAID[said.sort]}` : "";
+    // an order alone ("best fit first") reports the order, not a restatement of the whole board
+    if (said.sort && !said.search && !said.experience_levels.length && !said.work_models.length && !said.places.length)
+      return { text: noFit ? "Best fit needs your base résumé to rank by — add one in Profile." : `Sorted: ${SORT_SAID[said.sort]}.${where}`, undo: before ? () => { set(before); return { text: "The order is back as it was." }; } : null };
+    return { text: `The board now shows ${bits.length ? `${bits.join(" ")} ` : ""}jobs${placeName ? ` in ${placeName}` : ""}${order}.${noFit ? " Best fit needs your base résumé to rank by — add one in Profile." : ""}${where}`, undo: before ? () => { set(before); return { text: "The filters are back as they were." }; } : null };
   }
   return {
     help: () => ({ text: "I act on draft without AI: “draft this job”, “save this”, “pass”, “cancel that draft”, “open my profile”, “go to Atlas”, “show me senior remote jobs in Boston”, “find data analyst jobs”, “open my held questions” — and I answer from your own data: “how many need me?”, “what's my match?”, “which keywords am I missing?”, “does Kestrel sponsor?”, “what skills have I proven?”, or anything Atlas and draft's help cover." }),
@@ -143,6 +172,8 @@ export function createDraftHandlers({ navigate, api, action, counts = () => null
       const to = PLACES[key] || PLACES[`my ${key}`];
       // "show me senior remote jobs in Boston" reads as "show me {place}" — a place that asks for jobs is the board's search
       if (!to && looksLikeJobSearch(key)) return setFilter({ sentence: a.place }, { said: "" });
+      // ⭐ 47t: "…, best fit first" — the engine splits at the comma and lends the part "show me"; an ORDER alone is the board's sort
+      if (!to && isOrderOnly(key)) return setFilter({ sentence: a.place }, { said: "" });
       if (!to) return { ask: `I can open draft (the jobs), Home (your applications), Profile, Settings, Appearance, Saved answers, Privacy, Atlas or Interview — which one?` };
       const from = typeof window !== "undefined" ? window.location.pathname + window.location.search : null;
       navigate(to);
