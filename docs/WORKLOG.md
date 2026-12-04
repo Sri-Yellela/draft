@@ -58,7 +58,7 @@
     - **verified:** `checkCourses` 233 all ok (the new fields validated) · `test/d210PresentP6.test.js` 6 / 6 · the fast tier on this tree **6,418 — 6,412 / 5 + 1 skip → all 5 cleared**: 3 pins P6 moved on purpose (`authRouteGuardManifest` — the map PUBLIC with its reason, the walk's progress AUTHENTICATED; `d178EveryOldAddressRedirects` — the plate view's `courses-map`; `d210LayeredSequence` — Builds on carries `recall`) and 2 real-Chrome walks that pass alone (`a186LiveCheck`, `a187AshbySpamFlags`: `browser_launch_failed` under the tier's load) — the six files 33 / 33. The browser tier and F5 run at the end of the open items (owner 12-03).
     - **unknown:**
       - Nothing is walked in a browser yet: the slide's feel, the map at 390 px, and speechSynthesis voices on the owner's machine.
-      - The phone's short-video form (LessonReel) shows none of the six.
+      - ~~The phone's short-video form (LessonReel) shows none of the six.~~ ✅ 12-03 (see the P6 on a phone line).
       - The map's lines have no per-course colour.
 - ✅ **Round 5 (12-03, owner: *"/loop to finish all open items after the 1-6 are pushed"*) — browser batch 2's 10 reds.** TECH:
   - **wrong / mechanism:** all 10 came from the 12-02 pushes (`f4237453`, `ecd7fa23`), not from P5 / P6:
@@ -122,6 +122,17 @@
     - No Admin screen for keys (the env var is the store).
     - Getting a key is the owner's: an employer's admin creates it (Greenhouse: API Credentials, Job Board key; Ashby: Admin → API keys with `candidatesWrite` + `jobsRead`).
     - Turning on `ATS_KEYED_SUBMIT=1` is the owner's call.
+- ✅ **D210 P6 on a phone (12-03, owner: *"do it and push and continue with open items, run tests at the end"*; the open item "the phone's short-video form shows none of the six").** TECH:
+  - **wrong:** a lesson on a phone (≤ 720 px) plays as LessonReel, which drew only the scene and the captions. The zoom ladder, the names, the guess-first question and the live sliders appeared only in the desktop StepPlayer.
+  - **mechanism:** the reel now reads the same fields the desktop does, using the same components (ZoomLadder, SameNames, AskCard, LivePanel, liveScene — A93: nothing built twice). `lessonScript` now carries each beat's `layer`.
+  - **change:**
+    - For a layered lesson, the ladder sits over the stage and the names under it.
+    - A step's question replaces its captions until a guess or "Just show me". The reel pauses on the question and plays on after the pick.
+    - The sliders sit under the captions and redraw the scene's bars; moving one pauses the reel.
+    - Side by side and the typed math blank stay desktop-only, because a 390 px column has no room for either.
+    - A lesson that isn't layered keeps the plain reel.
+  - **verified:** `test/openItems47s.test.js` +1, server-rendered: the ladder, the names, the question before the words, the live lines at their start values (`bytes = 8 × 8 = 64`), the real names past the plain step, and nothing extra on a flat lesson. With d210PresentP6 + d210LayeredLessons47t: 16 / 16.
+  - **unknown:** not walked in a real phone-width Chrome yet; that walk belongs to the end-of-items browser tier.
 - ✅ **D210 P6 (cont.) — names, questions and live numbers for all 233 lessons** (owner 12-03: *"cotinue"*, after *"build steps 1 through 6"*; the open item was "names / ask / live for the other 230 lessons"). TECH:
   - **wrong:** only the three model lessons carried P6's written fields.
     - The other 230 showed the zoom ladder without the plain-word → real-name strip.
@@ -148,7 +159,7 @@
     - Where a lesson's numbers are its own example rates, the slider moves those example numbers, not measured ones.
 
 **OPEN — still to do (nothing here is finished):**
-0. **D210 next:** ~~P4's walk-throughs~~ ✅ (97 written, see the P4 line above) · ~~the board's outline column → the drop-down~~ ✅ (canvas v89) · ~~coding problems for the regions with none~~ ✅ (Playground v12, 30 problems; 45 lessons list their practice) · still open: a read of the 97 walk-throughs by the owner (the agents' "less sure" figures are listed in the P4 line), the browser walk of a lesson + its walk-through + the bar's Courses menu, the F5 pair for the new page once the owner approves its board. · ⭐ 12-03: P5 (every lesson layered) ✅ `80d669eb` and P6 (the presentation, ideas 1–6) ✅ `fb5c3b1b`; ~~names / ask / live for the other 230 lessons~~ ✅ (12-03, all 233: 467 questions, 280 live steps — see the P6 (cont.) line), still open: the phone's short-video form showing P6's pieces, an owner read of the 233.
+0. **D210 next:** ~~P4's walk-throughs~~ ✅ (97 written, see the P4 line above) · ~~the board's outline column → the drop-down~~ ✅ (canvas v89) · ~~coding problems for the regions with none~~ ✅ (Playground v12, 30 problems; 45 lessons list their practice) · still open: a read of the 97 walk-throughs by the owner (the agents' "less sure" figures are listed in the P4 line), the browser walk of a lesson + its walk-through + the bar's Courses menu, the F5 pair for the new page once the owner approves its board. · ⭐ 12-03: P5 (every lesson layered) ✅ `80d669eb` and P6 (the presentation, ideas 1–6) ✅ `fb5c3b1b`; ~~names / ask / live for the other 230 lessons~~ ✅ (12-03, all 233: 467 questions, 280 live steps — see the P6 (cont.) line), ~~the phone's short-video form showing P6's pieces~~ ✅ (12-03, P6 on a phone), still open: an owner read of the 233.
 1. **Runs the owner skipped this session:** ~~the fast tier (whole)~~ ✅ (6,407 — 6,405 / 1 + 1 skip on P4's tree, the 1 fixed — see the v12 line), the browser tier batches 1–6, the F5 gate, the Home walk (47t item 3), the search re-walk (item 5), the D209 bar in real Chrome (hover / click / leave), then CLAUDE.md's count. · ⭐ 12-03: the fast tier ✅ twice (P5 6,410 / 1 → fixed; P6 6,412 / 5 → all cleared, see P6's TECH); browser batch 1 ✅ 40 / 0, batch 2 36 / 10 → the 10 fixed in Round 5 (below), batches 3–6 + F5 + the walks run at the end of the open items (owner 12-03: *"push it now and run the rest at the end of all open items"*).
 2. ~~**D209 (c) in full**~~ — ✅ built `58bd419c` + `52ed73df` (picks above); unwalked.
 3. **D209, not yet ticked by the owner:** merging the Atlas tabs as listed · removing market copies from Atlas. ⛔ Kept open on purpose: the owner's own D209 rule is *"nothing is built from D209 until the owner ticks them"* — the standing order covers reviews of agent picks, not a removal the owner left unticked.

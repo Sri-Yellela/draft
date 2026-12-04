@@ -987,18 +987,28 @@ export function LessonView({ base, data, outline, i, onStep, onBack, onNextLesso
 /** A lesson → an explainer script: one beat per step, its words the step's `say` (and its callout), its title the kicker. */
 export function lessonScript(lesson) {
   return { id: lesson?.id || "lesson", title: lesson?.title || "", aspect: "9:16",
-    beats: (lesson?.steps || []).map((st) => ({ kicker: st.title, say: [...(st.say || []), st.callout ? `${st.callout.text}` : null].filter(Boolean).join(" "), scene: st.scene, ...(Number.isFinite(st.audioMs) ? { audioMs: st.audioMs } : {}) })) };
+    beats: (lesson?.steps || []).map((st) => ({ kicker: st.title, say: [...(st.say || []), st.callout ? `${st.callout.text}` : null].filter(Boolean).join(" "), scene: st.scene, ...(st.layer ? { layer: st.layer } : {}), ...(Number.isFinite(st.audioMs) ? { audioMs: st.audioMs } : {}) })) };
 }
 const REDUCE_Q = "(prefers-reduced-motion: reduce)";
+// ⭐ D210 P6 on a phone (47t, the open item "the phone's short-video form shows none of the six"): a LAYERED lesson's reel
+// carries the zoom ladder over the stage, the plain-word → real-name strip under it, the step's question BEFORE its words
+// (the reel holds on it until a guess or "Just show me", then plays on), and the live sliders under the captions (moving one
+// pauses the reel). Side by side and the typed math blank stay desktop-only — a 390 px column has no room for either.
 export function LessonReel({ lesson, startAt = 0, onBeat, still = false }) {
   const script = useMemo(() => lessonScript(lesson), [lesson]);
   const tl = useMemo(() => timeline(script), [script]);
   const reduce = typeof window !== "undefined" && window.matchMedia ? window.matchMedia(REDUCE_Q).matches : false;
   const [ms, setMs] = useState(() => tl[Math.min(startAt, Math.max(tl.length - 1, 0))]?.start || 0);
   const [playing, setPlaying] = useState(!still);
+  const [picked, setPicked] = useState({}), [vals, setVals] = useState({});
   const f = frameAt(script, ms, { reduce });
   const seen = useRef(-1);
   useEffect(() => { if (f.i !== seen.current) { seen.current = f.i; onBeat?.(f.i); } }, [f.i, onBeat]);
+  const layered = lesson?.depth === "layered";
+  const st = lesson?.steps?.[f.i] || {};
+  const asking = layered && !!st.ask && picked[f.i] == null;
+  useEffect(() => { if (asking) setPlaying(false); }, [asking, f.i]);
+  const live = layered && st.live ? { ...liveStart(st.live), ...(vals[f.i] || {}) } : null;
   useEffect(() => {
     if (!playing || f.done) return undefined;
     let last = performance.now(), raf = 0;
@@ -1012,11 +1022,15 @@ export function LessonReel({ lesson, startAt = 0, onBeat, still = false }) {
   return (
     <section className="co-reel" aria-label={`${lesson.title} — a short video`} data-lesson-reel="" data-beat={f.i}>
       <div className="co-reel__bar" aria-hidden="true">{script.beats.map((_, k) => <span key={k} className="co-reel__sq" data-s={k < f.i ? "done" : k === f.i ? "here" : "ahead"}/>)}</div>
+      {layered ? <ZoomLadder layer={st.layer}/> : null}
       <button type="button" className="co-reel__stage" onClick={() => setPlaying((p) => !p)} aria-label={playing && !f.done ? "Pause" : "Play"} data-reel-toggle="">
-        <Scene scene={beat.scene}/>
+        <Scene scene={live ? liveScene(st.live, live, beat.scene) : beat.scene}/>
       </button>
+      {layered ? <SameNames names={lesson.names} layer={st.layer}/> : null}
       <p className="co-reel__kicker">{beat.kicker}</p>
-      <p className="co-reel__words" aria-live="polite">{words.map((w, k) => <span key={k} data-spoken={k < f.w ? "" : undefined}>{w} </span>)}</p>
+      {layered && st.ask ? <AskCard ask={st.ask} picked={picked[f.i] ?? null} onPick={(k) => { setPicked({ ...picked, [f.i]: k }); setPlaying(true); }}/> : null}
+      {asking ? null : <p className="co-reel__words" aria-live="polite">{words.map((w, k) => <span key={k} data-spoken={k < f.w ? "" : undefined}>{w} </span>)}</p>}
+      {live ? <LivePanel live={st.live} vals={live} onVals={(v) => { setVals({ ...vals, [f.i]: v }); setPlaying(false); }}/> : null}
       <div className="co-reel__nav">
         <button type="button" className="pl-btn" onClick={() => go(f.i - 1)} disabled={f.i === 0} aria-label="The step before">‹</button>
         <span className="co-k co-k--tight">{f.i + 1} of {script.beats.length}{f.done ? " · the end" : playing ? "" : " · paused"}</span>

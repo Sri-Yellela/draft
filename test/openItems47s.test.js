@@ -83,6 +83,29 @@ test("47s · on a phone a lesson is a short video: the explainer's clock over it
   assert.match(src, /const PHONE_Q = "\(max-width: 720px\)"/);
 });
 
+test("47t · D210 P6 on a phone: a layered lesson's reel carries the ladder, the names, the question before the words, the sliders", async () => {
+  const B = await load();
+  const lesson = { id: "l", title: "L", depth: "layered", names: [["the shelf", "an array"]], steps: [
+    { title: "Plain", layer: "plain", say: ["A shelf of boxes."], scene: { primitive: "array", state: { items: [1, 2] } },
+      ask: { q: "Which box is first?", choices: ["The left one", "The right one"], answer: 0, why: "Index 0." } },
+    { title: "Math", layer: "math", say: ["Count them."], scene: { primitive: "array", state: { items: [1] } },
+      live: { vars: [{ name: "n", label: "Boxes", min: 1, max: 100, value: 8, int: true }], lines: ["bytes = {n} × 8 = {n * 8}"] } },
+  ] };
+  const first = B.draw("LessonReel", { lesson, still: true });
+  assert.match(first, /class="co-zoom"/, "the zoom ladder");
+  assert.match(first, /data-names=""/, "the plain word → real name strip");
+  assert.match(first, /data-ask=""/, "the question first");
+  assert.doesNotMatch(first, /co-reel__words/, "its words wait for a guess");
+  const second = B.draw("LessonReel", { lesson, still: true, startAt: 1 });
+  assert.match(second, /data-live=""/);
+  assert.match(second, /bytes = 8 × 8 = 64/, "the live lines, filled at their start values");
+  assert.match(second, /co-reel__words/);
+  assert.match(second, /Same picture, real names/, "past the plain step the real names show");
+  // a lesson that is not layered keeps the plain reel
+  const flat = B.draw("LessonReel", { lesson: { ...lesson, depth: undefined }, still: true });
+  assert.doesNotMatch(flat, /co-zoom|data-ask|data-names/);
+});
+
 test("47s · a checkpoint takes a short answer (3 words); the paste guard is its own number (25+)", () => {
   assert.equal(EXPLAIN_MIN_WORDS, 3);
   assert.equal(PASTE_REFUSE_WORDS, 25);
