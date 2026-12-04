@@ -122,6 +122,18 @@
     - No Admin screen for keys (the env var is the store).
     - Getting a key is the owner's: an employer's admin creates it (Greenhouse: API Credentials, Job Board key; Ashby: Admin → API keys with `candidatesWrite` + `jobsRead`).
     - Turning on `ATS_KEYED_SUBMIT=1` is the owner's call.
+- 🟡 **The end-of-items tests (12-04, owner: *"memory freed, run the tests and push"*, then *"push when green"*) — NOT pushed: the F5 gate is red.** TECH:
+  - **measured:**
+    - Fast tier on `9325af51`: 6,432 — 6,429 / 2 + 1 skip. The 2 are the a186 / a187 real-Chrome launches under the tier's load; alone 19 / 19.
+    - Probes refilled in the foreground (9 / 9), twice: the second after the d163 measure fix below.
+    - Browser tier, 273 tests: batch 1 39 / 0 · batch 2 37 / 2 (D100 (a) ×2, a detached Chrome frame under load; the file 6 / 6 alone) · batch 3 37 / 1 · batch 4 62 / 0 · batch 5 54 / 0 · batch 6 41 / 0.
+  - **d163 (fixed):** the tracker's tab row on a phone is a horizontal scroller, and the probe counted tabs scrolled out of view as flush to the edge. `screens163` now clips each box to its clipping ancestors, the same rule the script's `past` check already uses. Measure only, no threshold change; batch 2 re-run, d163 green.
+  - **⛔ STILL RED — the F5 gate:** 36 pairs over 2 %.
+    - Which pairs: the Playground (play-*), the lesson (co-*), the market (final-market-*, market-finder-sentence), the posting (op-*), the survey sheets (survey-*), the ledger (ledger-*), Your survey (ys-*), gzi-filters, shell-phonebar.
+    - **mechanism:** the BOARDS predate the owner's 12-01 to 12-03 decisions. The numbered sections scrapped (`b25e5305`; e.g. survey-tickets' board still draws "05"), the Playground minimal (`d18ea932`), the shorter posting (D206 `2e35169a`), Home's passes, the layered lessons (P5 / P6). The build follows the owner's later word; the gate had not run since 47r (11-30), and production carries the same drift since 12-02.
+    - **not caused by 12-03 / 12-04's commits:** A257 is server-only; the reel is phone-only.
+    - **next:** bring each board to the owner's decision (as 47r did on the owner's word), never the threshold, never a LOOK exemption.
+  - Local, unpushed: `9325af51` (the reel) + this commit. Push on the owner's word, or after the boards are brought up to date and the gate is green.
 - ✅ **D210 P6 on a phone (12-03, owner: *"do it and push and continue with open items, run tests at the end"*; the open item "the phone's short-video form shows none of the six").** TECH:
   - **wrong:** a lesson on a phone (≤ 720 px) plays as LessonReel, which drew only the scene and the captions. The zoom ladder, the names, the guess-first question and the live sliders appeared only in the desktop StepPlayer.
   - **mechanism:** the reel now reads the same fields the desktop does, using the same components (ZoomLadder, SameNames, AskCard, LivePanel, liveScene — A93: nothing built twice). `lessonScript` now carries each beat's `layer`.

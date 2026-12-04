@@ -1056,8 +1056,21 @@ const STYLE_PROBES = {
     // ⭐ D167 (the dock goes where the space is): free space from the VIEWPORT's edges; nothing within 8 px of a SIDE dock.
     const place = document.documentElement.getAttribute("data-dock-place");
     const dockRight = place === "side" && dock ? dock.right : 0;
+    // ⭐ 47t: what a horizontal SCROLLER (overflow-x auto / scroll / hidden — the ledger's tab row on a phone) holds past its
+    // own box is scrolled out of view, not drawn at the screen's edge — each box is clipped to its clipping ancestors (the
+    // same rule as the `past` check above: "not inside a scroller / clipper that itself fits"); the scroller itself still counts
+    const clipped = (e, b) => {
+      if (!b) return b;
+      let c = { ...b };
+      for (let p = e.parentElement; p && p !== root.parentElement; p = p.parentElement) {
+        if (getComputedStyle(p).overflowX === "visible") continue;
+        const r = p.getBoundingClientRect();
+        c = { ...c, left: Math.max(c.left, Math.round(r.left)), right: Math.min(c.right, Math.round(r.right)) };
+      }
+      return c.right - c.left > 0 ? { ...c, width: c.right - c.left } : null;
+    };
     const els = qa("*", root).filter(e => !e.closest("[data-nav-dock]") && getComputedStyle(e).position !== "fixed" && drawn(e) && visible(e))
-      .map(e => ({ e, b: ink(e) })).filter(({ b }) => b && b.top < vh && b.bottom > 0);
+      .map(e => ({ e, b: clipped(e, ink(e)) })).filter(({ b }) => b && b.top < vh && b.bottom > 0);
     const g = union(els.map(x => x.b));
     const leaves = union(els.filter(({ e }) => e.children.length === 0 || e.matches("svg, img, canvas, input, textarea, select, button")).map(x => x.b));
     // owner-named exceptions (arg.flushExempt — each with its reason): out of the flush list and the edge margins only
