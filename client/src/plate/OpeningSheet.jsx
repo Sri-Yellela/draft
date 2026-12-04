@@ -292,6 +292,7 @@ export default function OpeningSheet({ jobId }) {
   const [company, setCompany] = useState(null);
   const [fit, setFit] = useState(null);   // the FitCard's one read (shared cache): the card, 01's duty lines and 03's marks
   const [said, setSaid] = useState("");
+  const [notice, setNotice] = useState(null);   // ⭐ 47t: { decision, fn } while a second-role notice waits for "Draft anyway"
   const [picking, setPicking] = useState(null);
   const [networkOn, setNetworkOn] = useState(false);
   const scroller = useRef(null);
@@ -374,9 +375,21 @@ export default function OpeningSheet({ jobId }) {
     const onDeck = !!front && String(front.jobId ?? front.id) === String(job?.jobId ?? job?.id);
     const fn = onDeck ? assistantAction("deckDecide") : assistantAction("boardDecide");
     if (!fn) { setSaid("Open the market to decide on this one."); return; }
+    setNotice(null);
     try { await fn(job, decision); back(); }
-    catch (e) { setSaid(e?.message || "That didn’t go through."); }
+    catch (e) {
+      // ⭐ 47t: a second role at one company (D54) — said HERE with its own Draft anyway; the board's toast carrying that
+      // button sits under this sheet's sticky bar, and the line used to send the person "to the board" they couldn't reach
+      if (e?.notice) { setSaid(String(e.notice).replace(/\s*Draft this one too\?$/, "")); setNotice({ decision, fn }); return; }
+      setSaid(e?.message || "That didn’t go through.");
+    }
   }, [job, back]);
+  const confirmNotice = useCallback(async () => {
+    if (!notice) return;
+    const { decision, fn } = notice; setNotice(null);
+    try { await fn(job, decision, { companyOk: true }); setSaid(""); back(); }
+    catch (e) { setSaid(e?.message || "That didn’t go through."); }
+  }, [notice, job, back]);
   decideRef.current = job ? decide : null;
   const send = useCallback(async () => {
     if (!job) return;
@@ -405,7 +418,10 @@ export default function OpeningSheet({ jobId }) {
               {job.applicantCount != null ? <p className="pl-op__quiet" data-applicant-count="">{job.applicantCount > 200 ? "200+" : job.applicantCount} applicants</p> : null}
             </>}
             application={<SheetResume job={onBoard || null} meta={meta}/>}/>}
-      {said ? <p className="pl-op__said" role="status">{said}</p> : null}
+      {/* ⭐ 47t: `plate` — the line sits on the overlay, OUTSIDE the sheet's plate root, so --pl-ink / --pl-border were
+          undefined there and it drew as bare text over the posting */}
+      {said ? <p className="plate pl-op__said" role="status" data-opening-said="">{said}
+        {notice ? <button type="button" className="pl-op__saidact" data-opening-draft-anyway="" onClick={confirmNotice}>Draft anyway</button> : null}</p> : null}
       {picking ? <SendJobPicker job={picking} onClose={() => setPicking(null)}/> : null}
     </div>
   );

@@ -863,7 +863,11 @@ button.pl-dock__item[aria-expanded="true"] { background: var(--pl-card); border:
 .pl-op__barname { flex: 1 1 240px; min-width: 0; font-size: var(--pl-t-ui-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* ⭐ 47t: one line, as D206's board */
 .pl-op__barin .pl-tbtn__gap { display: none; }
 .pl-op__barin .pl-tbtn { min-height: 46px; }   /* 47t: D206's board */
-.pl-op__said { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 61; margin: 0; padding: 8px 14px; border: var(--pl-border); border-radius: var(--pl-r-btn); background: var(--pl-ink); color: var(--pl-on-ink); font-size: var(--pl-t-13); }
+.plate.pl-op__said, .pl-op__said { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 61; margin: 0; padding: 8px 14px; border: var(--pl-border); border-radius: var(--pl-r-btn); background: var(--pl-ink); color: var(--pl-on-ink); font-size: var(--pl-t-13); }
+/* ⭐ 47t: the line's own Draft anyway (a second role at one company, D54) — a link on the ink, never a pill */
+.pl-op__said { display: flex; align-items: center; gap: 12px; max-width: calc(100vw - 32px); }
+.pl-op__saidact { all: unset; cursor: pointer; font-weight: 800; color: var(--pl-on-ink); text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.pl-op__saidact:focus-visible { outline: var(--pl-line-mark) solid var(--pl-clay); outline-offset: 3px; }
 /* ⭐ 47m · the sheet's 06, YOUR APPLICATION (plate/SheetResume.jsx): the résumé for this job + SandboxPanel's live view, History,
    More — the posting's old controls, each in a plate card; the read-only preview is one framed page (the PDF keeps A4). */
 .pl-opr { margin-top: 20px; display: flex; flex-direction: column; gap: 20px; max-width: 820px; }

@@ -3071,10 +3071,12 @@ export default function JobsPanel({ user, onUserChange, refreshKey = 0, isActive
     currentJob: () => assistantStateRef.current.selectedJob || null,   // 47m: the opening sheet's job
     boardOpenSheet: (id) => sheetCallsRef.current.openOnSheet(id),
     boardCloseSheet: (id) => sheetCallsRef.current.closeOnSheet(id),
-    boardDecide: async (job, decision) => {
-      const r = await decideJobRef.current?.(job, decision);
+    // ⭐ 47t: `opts` carries { companyOk } — the opening sheet's own "Draft anyway" (the board's toast with that button is
+    // drawn UNDER the sheet's sticky bar, so a person could not reach it). The error keeps the notice for the sheet.
+    boardDecide: async (job, decision, opts) => {
+      const r = await decideJobRef.current?.(job, decision, opts);
       if (r?.error) throw new Error(r.error);
-      if (r?.notice) throw new Error(`${r.notice} — press Draft anyway on the board if you still want it.`);
+      if (r?.notice) throw Object.assign(new Error(`${r.notice} — press Draft anyway if you still want it.`), { notice: r.notice });
       return r;
     },
     boardUndo: async (job) => {

@@ -362,6 +362,7 @@ test("D199 C7 (47h) · the deck's card, an Index row and the field card's link o
   const a = app();
   assert.match(a, /: openingRoute \|\| routeKey === CONSOLE_ROUTE \|\| LEGACY_CONSOLE_ROUTES\.has\(routeKey\)\n\s*\? "console"/);
   assert.match(a, /const home = activeTab === "today" \|\| activeTab === "console";/);
-  assert.match(jp, /boardDecide: async \(job, decision\) => \{\n\s*const r = await decideJobRef\.current\?\.\(job, decision\);/);
+  // ⭐ 47t: the bridge passes the sheet's { companyOk } through (its own Draft anyway — the board's toast is under the sheet)
+  assert.match(jp, /boardDecide: async \(job, decision, opts\) => \{\n\s*const r = await decideJobRef\.current\?\.\(job, decision, opts\);/);
   assert.match(jp, /const jobId = job\?\.jobId \|\| job\?\.id;/, "the sheet's job (by id, `id`) is decided like a board row");
 });
