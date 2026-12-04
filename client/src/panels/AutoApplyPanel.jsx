@@ -766,6 +766,19 @@ export function AutoApplyPanel({ user = null } = {}) {
   const periodDays = TRACKER_PERIODS.find(p => p[0] === period)?.[2] ?? null;
   const dayOf = (ms) => { if (!ms) return ""; const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
   const shownRows = sortRows(trackerView(rows, { filter, q, periodDays, now }), sort).filter(r => !onDate || dayOf(r.at) === onDate);
+  // ⭐ 47t (owner 12-04): each row's logo is the market's own for that job (GET /api/applications/logos, by job id) —
+  // asked once per id; a row whose job has none keeps its letter tile.
+  const [rowLogos, setRowLogos] = useState({});
+  const askedLogos = useRef(new Set());
+  const logoIds = rows.map(r => r.jobId).filter(id => id != null && !askedLogos.current.has(String(id))).map(String);
+  const logoKey = logoIds.join(",");
+  useEffect(() => {
+    if (!logoKey) return;
+    const ids = logoKey.split(",").slice(0, 300);
+    for (const id of ids) askedLogos.current.add(id);
+    api(`/api/applications/logos?ids=${encodeURIComponent(ids.join(","))}`)
+      .then(d => { if (d?.logos && Object.keys(d.logos).length) setRowLogos(m => ({ ...m, ...d.logos })); }).catch(() => {});
+  }, [logoKey]);
   const dateMarkers = {};
   for (const r of rows) { const k = dayOf(r.at); if (k) dateMarkers[k] = (dateMarkers[k] || 0) + 1; }
   const fcounts = filterCounts(rows);
@@ -1605,6 +1618,7 @@ export function AutoApplyPanel({ user = null } = {}) {
     : { state: "running", line: `Running${autoLine}`, sub: "If it stops, this turns red and drafts say so." };
   // 02 · the register: Home's tabs, filters and find over the board's register; a row opens IN PLACE (the same RowOpen)
   const lgRows = shownRows.map(r => ({ id: r.key, row: r, company: companyLabel(r.company), role: r.title, region: sectorRegion(r.title),
+    logo: (r.jobId != null && rowLogos[String(r.jobId)]) || r.hist?.companyIconUrl || null,
     steps: squaresOf(r, r.node ? runStops(lgStepsOf(r.node)) : []),
     where: r.headline || r.status, status: tagOf(r), ...lgBubbleButtons(r),
     action: lgActOf(r), attrs: { "data-row": r.key } }));

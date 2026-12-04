@@ -537,15 +537,22 @@ export default function AppNav({ tabs = [], activeTab, hrefForTab, onTabChange, 
   const dockRef = useRef(null);
   const profRef = useRef(null), peekRef = useRef(null), askRef = useRef(null), askBtnRef = useRef(null), peekTimer = useRef(null);
   const closePeek = useCallback(() => { clearTimeout(peekTimer.current); setPeekOpen(false); }, []);
+  // ⭐ 47t (owner 12-04: "the dock opens automatically when i switch to home … and it stays open until clicked somewhere
+  // outside"): a pressed item kept the focus, and on the next area the side strip opens on :focus-within. A press by the
+  // pointer lets the focus go; a keyboard press (:focus-visible) keeps it, so the keyboard stays in the dock.
+  const releasePointerFocus = useCallback(() => {
+    const el = document.activeElement;
+    if (el && dockRef.current?.contains(el) && !el.matches(":focus-visible")) el.blur();
+  }, []);
   const go = useCallback((id, href) => {
-    setWide(false); closePeek();
+    setWide(false); closePeek(); releasePointerFocus();
     if (id === "interview" && !hrefForTab?.(id)) { navigate(href || INTERVIEW_PATH); return; }
     if (id === "playground") { navigate(href || PLAYGROUND_PATH); return; }   // ⭐ 47q
     if (id === "network") { navigate(href || NETWORK_PATH); return; }   // D180 P1
     if (id === "feed" || id === "messages") { navigate(href || (id === "feed" ? FEED_PATH : MESSAGES_PATH)); return; }   // 46f
     onTabChange?.(id);
-  }, [onTabChange, hrefForTab, navigate, closePeek]);
-  const goPath = useCallback((path) => { setWide(false); closePeek(); navigate(path); }, [navigate, closePeek]);
+  }, [onTabChange, hrefForTab, navigate, closePeek, releasePointerFocus]);
+  const goPath = useCallback((path) => { setWide(false); closePeek(); releasePointerFocus(); navigate(path); }, [navigate, closePeek, releasePointerFocus]);
 
   // A touch screen has no hover: a tap goes straight to the page (the icons carry their names for assistive tech).
   const canHover = typeof window === "undefined" || !window.matchMedia || window.matchMedia("(hover: hover)").matches;

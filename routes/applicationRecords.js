@@ -8,6 +8,7 @@ import {
 } from "../services/applicationRecords.js";
 import { draftSlots } from "../services/draftSlots.js";
 import { importApplications } from "../services/applicationImport.js";
+import { getKnownLogoUrl } from "../shared/companyLogos.js";
 
 export default function applicationRecordRoutes(app, db, requireAuth, { capturedAtsAtApply }) {
   const fail = (res, e) => res.status(e.status || 500).json({ error: e.code || "error", message: e.message });
@@ -34,6 +35,29 @@ export default function applicationRecordRoutes(app, db, requireAuth, { captured
   app.get("/api/applications/history", requireAuth, (req, res) => {
     const q = String(req.query.q ?? "").slice(0, 200);
     res.json({ rows: listHistory(db, req.user.id, { q }), q });
+  });
+
+  /**
+   * ⭐ 47t (owner 12-04: "the home panel postings are not loading the appropriate thumbnails … not linked to their
+   * counterparts on the market screen"): Home's rows carry no logo — the runs and the history never read the posting's
+   * icon. This answers each job id with the SAME logo the market draws for it (scraped_jobs.company_icon_url, the
+   * market's companyIconUrl), else the known-logo store by company name. Public posting data only; ≤ 300 ids, by key.
+   * GET ?ids=1,2,3 → { logos: { "<jobId>": url } }
+   */
+  app.get("/api/applications/logos", requireAuth, (req, res) => {
+    const ids = [...new Set(String(req.query.ids ?? "").split(",").map(x => x.trim()).filter(Boolean))].slice(0, 300);
+    const logos = {};
+    if (ids.length) {
+      let found = [];
+      try {
+        found = db.prepare(`SELECT job_id, company, company_icon_url FROM scraped_jobs WHERE job_id IN (${ids.map(() => "?").join(",")})`).all(...ids);
+      } catch { /* an older schema: no logos, the rows keep their letter */ }
+      for (const j of found) {
+        const url = j.company_icon_url || getKnownLogoUrl(j.company || "") || null;
+        if (url) logos[String(j.job_id)] = url;
+      }
+    }
+    res.json({ logos });
   });
 
   /**
