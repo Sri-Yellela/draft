@@ -103,7 +103,7 @@ test("D206 · d206CompanyFolded — More about <company> is folded: what they do
   const html = B.sheet({ data: B.BOARD_OPENING, company: { ...B.BOARD_COMPANY, about: { line: "Payment software for online marketplaces" }, hiringTrend: [{ month: "2026-06", postings: 4 }, { month: "2026-07", postings: 6 }, { month: "2026-11", postings: 9 }] }, fit: B.BOARD_FIT, still: true });
   const more = html.slice(at(html, 'data-opening-company=""'));
   assert.match(more, /^data-opening-company="">/);
-  assert.match(html, /<details class="pl-op__more" id="company" data-opening-company=""><summary><b>More about Kestrel Payments<\/b><\/summary>/, "closed by default (a details with no open)");
+  assert.match(html, /<details class="pl-op__more" id="company" data-opening-company=""><summary><b>More about Kestrel Payments<\/b>(<span aria-hidden="true" class="pl-op__plus">\+<\/span>)?<\/summary>/, "closed by default (a details with no open)");   // ⭐ 47t: the board's "+" mark (f7eaff37) may follow the name
   const t = text(more);
   for (const w of ["Payment software for online marketplaces · 38 open jobs, up since June.", "What they build with: TypeScript, React, Next.js, Playwright, Datadog RUM", "Visa sponsorship:", "214", "Kestrel Payments’ company page →"]) assert.ok(t.includes(w), w);
   assert.equal(B.trendWords([{ month: "2026-06", postings: 9 }, { month: "2026-07", postings: 3 }, { month: "2026-08", postings: 2 }]), "down since June");

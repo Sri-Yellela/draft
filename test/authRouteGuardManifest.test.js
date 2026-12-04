@@ -564,6 +564,7 @@ const AUTHENTICATED = new Set([
   "GET /api/draft/slots",
   "GET /api/applications/pending",
   "GET /api/applications/history",
+  "GET /api/applications/logos",   // ⭐ 47t: Home's rows take the market's own logos (requireAuth; a user's job ids)
   "POST /api/applications/import",
   "POST /api/applications/pending",
   "POST /api/applications/pending/:jobId/record",
