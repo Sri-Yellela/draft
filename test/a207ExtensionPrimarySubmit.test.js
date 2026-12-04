@@ -149,7 +149,9 @@ test("a207NoSubmitWithoutPress (a): the only send is the panel's trusted press �
       assert.equal(uses, 2, "background: twice — inside GATE_SEND and inside A211's RUNNER_SEND");
       const runner = s.slice(at(s, "if (msg.type === 'RUNNER_SEND') {"));
       assert.match(runner, /msg\.trusted !== true \|\| !runnerTabs\.has\(tabId\)/, "RUNNER_SEND: the press, on a runner tab");
-      assert.ok(at(runner, "if (!isExtensionSubmitPacket(held?.packet))") < at(runner, "return sendWithPress("), "RUNNER_SEND: an extension-submit packet only");
+      // ⛔ 47t (changed on purpose): A258 (owner 12-04, "okay do the suggested route") — the runner sends any application handed
+      // to the extension, still only on the person's press, and only the one its tab holds
+      assert.ok(at(runner, "!== String(msg.packetId)) return { ok: false, outcome: 'refused'") < at(runner, "return sendWithPress("), "RUNNER_SEND: the tab's own packet only");
       assert.match(s, /if \(!fromRunner\(sender\)\) \{ sendResponse\(\{ ok: false/, "RUNNER_*: from runner.html only");
     }
     else assert.equal(uses, 0, `${f} never presses Submit`);

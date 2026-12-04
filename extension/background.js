@@ -25,7 +25,7 @@ import { toolbarPress, renderRelay, fillRelay, dockStateInPage, collapseDockInPa
 import { extractJobPayload, showCaptureToast } from './extractor.js';
 import { lookupBoardJob, companyFacts } from './boardJob.js';
 import { isExtensionSubmitPacket, sendWithPress } from './extensionSubmit.js';   // ⭐ A207 (a)
-import { runnablePage } from './runnerModel.js';   // ⭐ A211 (1a)
+import { runnablePage, runnerPacket } from './runnerModel.js';   // ⭐ A211 (1a) · A258
 // ⭐ BINDING FIRST (owner 10-15): every press on a page draft has not seen identifies the page and binds the tab first.
 import { identifyAndBind, identityView, STOPS as IDENTITY_STOPS } from './identify.js';
 // ⭐ One job per tab across every stage of its application, and the Copy sheet as an in-page panel (owner, 10-12).
@@ -1230,7 +1230,8 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
       if (!r || r.status === 401) return { ok: false, message: 'Sign in to draft in this browser, then Refresh.' };
       const body = r.ok ? await r.json().catch(() => null) : null;
       if (!body) return { ok: false, message: 'draft could not list your applications just now — Refresh in a moment.' };
-      return { ok: true, packets: (body.packets || []).filter(isExtensionSubmitPacket) };
+      // ⭐ A258 (owner 12-04, "do the suggested route"): every application handed to the extension, not only A207's families
+      return { ok: true, packets: (body.packets || []).filter(runnerPacket) };
     }
     if (msg.type === 'RUNNER_FOCUS') {
       const tabId = Number(msg.tabId);
@@ -1252,10 +1253,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     }
     if (msg.type === 'RUNNER_SEND') {
       const tabId = Number(msg.tabId);
-      // ⛔ the person's press, from the runner page, on a tab this runner filled, holding an extension-submit packet
+      // ⛔ the person's press, from the runner page, on a tab this runner filled, holding THAT row's packet
+      // (⭐ A258: any application handed to the extension — A207's family limit lifted on the owner's 12-04 word)
       if (msg.trusted !== true || !runnerTabs.has(tabId)) return { ok: false, outcome: 'refused', message: 'Press Send all in the runner.' };
       const held = await loadPacketForTab(tabId).catch(() => null);
-      if (!isExtensionSubmitPacket(held?.packet)) return { ok: false, outcome: 'refused', message: 'This one is sent with the Submit button on the form itself.' };
+      if (!held?.packet || String(held.packetId ?? held.packet.packetId) !== String(msg.packetId)) return { ok: false, outcome: 'refused', message: 'This tab no longer holds that application — Fill it again.' };
       return sendWithPress({
         tabId, frameId: formFrameOf(tabId),
         executeScript: async ({ tabId: t, frameId: f, func, args }) => {

@@ -122,6 +122,28 @@
     - No Admin screen for keys (the env var is the store).
     - Getting a key is the owner's: an employer's admin creates it (Greenhouse: API Credentials, Job Board key; Ashby: Admin → API keys with `candidatesWrite` + `jobsRead`).
     - Turning on `ATS_KEYED_SUBMIT=1` is the owner's call.
+- ✅ **A258 — the batch send: one press sends every Ready application from the person's own browser** (owner 12-04, after asking for a script that uses *"the users own device … and its ip but automate the process"*. The agent advised the extension, not a local driven browser, because a script-driven Chrome reports itself as automated and hiding that is the declined stealth. The owner then asked for stealth and phones; the agent declined stealth. Then *"okay do the suggested route"*, *"start the batch send"*). TECH:
+  - **wrong:** A211's runner tab (Fill all → Send all N ready, on the person's one press) listed and sent only A207's families (Ashby, or an ATS after a spam flag). Every other application handed to the extension still needed one press per application on the form, and a run went on past a send that didn't confirm.
+  - **mechanism:** the runner already had the whole route — the person's own Chrome, their session and IP, background tabs filled from the stored answers, `sendWithPress` pressing the form's own Submit and reading the confirmation. Only its scope and its stopping were missing.
+  - **change:**
+    - `runnerModel.js`: `rowsFromPackets` lists every fresh application with an address (`runnerPacket`). `continueAfter(result)` goes on only after a confirmed send. `SEND_PAUSE_MS` = 6 s, fixed and shown on the page — not a random delay.
+    - `runner.js`: Send all sends one at a time with the shown pause between sends. It stops at the first send that isn't `sent` (on_form / flagged / unknown / no_button / refused), and the rest stay Ready. A Stop button ends it before the next send. A second press is ignored while a run is going.
+    - `runner.html`: says so ("one at a time, a few seconds apart; it stops at the first one that does not confirm, and Stop ends it any time").
+    - `background.js` RUNNER_LIST: every fresh packet. RUNNER_SEND: still only the person's trusted press, on a runner tab, and now only when the tab holds THAT row's packet (was: an extension-submit packet).
+    - Unchanged:
+      - GATE_SEND (the panel's single Submit application) and A207's family rule.
+      - Nothing hides or disguises the browser: no stealth, no webdriver, no CAPTCHA solving.
+      - A check the site shows stops that application at Needs you.
+    - The v1.7.0 zip was rebuilt (554,410 bytes, no version bump, as 47r did).
+  - **verified:**
+    - `a211Runner` 8 / 8 (+1: the stop rule, the fixed pause, Stop).
+    - a207 / d173 / d191 / extensionSubmission / a187: 42 / 1 → 43 / 0 after the zip rebuild.
+    - `realExtensionWalks` 6 / 6 in real Chrome, including the A211 runner walk.
+    - Two guards changed on purpose, each with the owner's words: a211's rows / worker pins and a207's RUNNER_SEND pin.
+  - **unknown / not done:**
+    - No real-Chrome walk yet of a run that STOPS mid-batch (the stop rule is tested pure, and the runner page is pinned).
+    - Phones: Chrome on a phone runs no extension. A phone hand-off (copy-ready answers beside the employer's form) was offered and is not built.
+    - Live employer forms are the owner's to try; the agent fills none.
 - 🟡 **The end-of-items tests (12-04, owner: *"memory freed, run the tests and push"*, then *"push when green"*) — NOT pushed: the F5 gate is red.** TECH:
   - **measured:**
     - Fast tier on `9325af51`: 6,432 — 6,429 / 2 + 1 skip. The 2 are the a186 / a187 real-Chrome launches under the tier's load; alone 19 / 19.

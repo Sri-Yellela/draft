@@ -38,16 +38,18 @@
 <body>
   <header class="head">
     <span class="face" id="runner-face" aria-hidden="true"></span>
-    <div><h1>Apply while this is open</h1><p class="lead">The applications draft sends from your own browser — on sites that flag draft's servers.</p></div>
+    <div><h1>Apply while this is open</h1><p class="lead">The applications draft hands to your own browser — filled here, sent from here on your press.</p></div>
   </header>
   <ul class="promise" id="runner-promise">
     <li>draft fills each one from your saved answers in a background tab.</li>
     <li>Nothing is sent until you press Send all — and then only the ones that read Ready, each from your own browser.</li>
     <li>A bot check or a question only you can answer waits for you.</li>
+    <li>One at a time, a few seconds apart; it stops at the first one that does not confirm, and Stop ends it any time.</li>
   </ul>
   <div class="bar">
     <button class="btn" id="runner-fill" type="button">Fill all</button>
     <button class="btn btn-primary" id="runner-send" type="button" disabled>Send all ready</button>
+    <button class="btn" id="runner-stop" type="button" hidden>Stop</button>
     <button class="btn" id="runner-refresh" type="button">Refresh</button>
     <span class="sum" id="runner-sum" aria-live="polite"></span>
   </div>
