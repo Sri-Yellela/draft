@@ -211,41 +211,45 @@ const simMark = () => page.evaluate(() => { if (document.getElementById("demo-si
 // the plate market and its opening sheet, Home and the extension's batch send, a SIMULATED week after it (made-up
 // companies, answered in this browser only — see SIM below), Ask draft, Atlas, Your map, a course and a lesson, the
 // Gazetteer, the Playground and interview practice.
+// ⭐ 47t take 4 (owner 12-04: "you took 25s even before you logged in and the rushed the atlas part … the narration is very generic
+// and doesnt explain how we solve the problem and what we are trying to acheive … ats fit wise sort … in ask draft … show the full
+// ats card inside the job posting … the library with all the different sources and courses were not given time, each part needs a
+// good explanation of why they are there and how they help"): one landing line; each line says the problem and how the part
+// helps; Ask draft sets the filters AND Best fit; the ATS card turned over; the Library's collections; a Playground problem opened.
+// The Gazetteer beat is dropped for time (the agent's pick — the Library and the lesson took its seconds).
 export const LINES = {
-  landing: ["draft: up to ten jobs a day that fit you, from employers' own career pages",
-    "This is draft. Every morning it reads open jobs straight from employers' own career pages, and deals you the ones that fit your résumé."],
-  shelf: ["Everything in draft, on one shelf",
-    "Everything else sits on one shelf: applying, Atlas, interview practice, the Playground, and the browser extension."],
-  promises: ["What draft does — and never does",
-    "And it says plainly what it never does: send an application before you approve it, guess an eligibility answer, or train on your résumé."],
-  market: ["The market: every posting for your aim, scored against your résumé",
-    "Signed in, this is the market: every open posting for your aim, in one sentence you can change, each one scored against your résumé."],
-  opening: ["Open one: pay, workstyle, visa — and exactly what fits, counted, no AI guess",
-    "Open one: the pay, the workstyle, visa sponsorship, and a field card that counts what it asks for that's on your résumé, and what's missing."],
-  draft: ["Draft this job: a tailored résumé and a filled form — nothing is sent",
-    "Press Draft, and draft tailors your résumé to this one job, without inflating your years or level, fills in the employer's form, and stops."],
-  home: ["Home: every application — Send all hands the ready ones to the extension",
-    "Home holds every application. These four are filled and ready. Send all hands them to the browser extension, which sends them one at a time in your own Chrome, and stops at anything it can't confirm."],
+  landing: ["Job hunting: hundreds of applications, filtered out unread. draft finds the jobs that fit you — and applies only when you say so",
+    "Job hunting means hundreds of applications filtered out unread, then silence. draft finds the jobs that truly fit you, and applies only when you say so."],
+  market: ["The market: every posting from employers' own career pages, each scored against your résumé",
+    "Signed in, this is the market: every posting straight from employers' own career pages, nothing stale or reposted, each one scored against your résumé."],
+  ask: ["Ask draft: filters and order in plain words — “remote jobs in New York, best fit first”",
+    "Filters shouldn't take ten clicks. Just ask draft: remote jobs in New York, best fit first. It sets the filters, and ranks the page by how well your résumé fits."],
+  opening: ["Open one: pay, workstyle and visa first — they decide if it's worth your time",
+    "Open one. Pay, workstyle and visa sponsorship come first, since those decide whether it's worth your time."],
+  ats: ["The full ATS card: every keyword the posting asks for — what's on your résumé, what's missing",
+    "The fit card counts what this posting asks for that's on your résumé. Turn it over for the full ATS card: every keyword, grouped, the missing ones marked. It's the same check employers' tracking systems run, so you see what would filter you out, and what to fix."],
+  draft: ["Draft this job: a résumé tailored truthfully and the employer's form filled — then it stops for you",
+    "Press Draft. It tailors your résumé to this one job, truthfully, never inflating your experience, fills in the employer's form, and stops for you."],
+  home: ["Home: every application in one place — Send all hands the ready ones to the extension",
+    "Home keeps every application in one place. When drafts are ready, Send all hands them to the browser extension, which submits them one by one in your own Chrome."],
   sim: ["SIMULATED for this demo — made-up companies, nothing was sent",
-    "Here's a week later, simulated with made-up companies: every application sent, and each reply filed on its own application. An interview, an assessment, an offer, and a no."],
-  never: ["Ask me first: nothing goes until you approve — and these never go on their own",
-    "In Ask me first, nothing is sent until you approve it. And some things never go out on their own: a human check, or an eligibility question you haven't answered."],
-  tiny: ["Ask draft: the /d on every page — plain words, from your own data",
-    "Ask draft lives behind the slash d on every page. Ask in plain words, and it sets the filters, or counts what needs you, from your own data."],
-  atlas: ["Atlas: computing as eight regions and 108 lessons",
-    "Atlas is where you grow. It lays computing out as eight regions and a hundred and eight lessons, from the first transistor to the cloud."],
-  map: ["Your map: the jobs you can apply for today — counted, never a model's guess",
-    "Your map counts the jobs you can apply for today, from live postings and your résumé, never a model's guess, and sizes each skill by how many jobs ask for it."],
-  lesson: ["A course is a route; a lesson goes plain words → science → math",
-    "Courses run across the map, lesson by lesson. Each lesson walks one idea step by step: plain words first, then the science, then the math."],
-  gazetteer: ["The Gazetteer: nearly two thousand terms, A to Z",
-    "The Gazetteer looks up any of nearly two thousand terms, and shows where each one sits on the map."],
-  playground: ["The Playground: coding problems written as real work",
-    "The Playground has coding problems written as real work, run in your browser, with your progress kept by skill."],
-  interview: ["Interview practice: every line on your résumé, asked about",
-    "And interview practice asks about every line on your résumé, the way an interviewer would, with an honesty check."],
-  close: ["draft — find the job, fit the résumé, apply when you say so.  jobsviadraft.com",
-    "draft. Find the right jobs, fit your résumé to each one, and apply when you say so. jobs via draft dot com."],
+    "Here's a week later, simulated with made-up companies. Everything went out, and each reply, an interview, an assessment, an offer, a rejection, is filed on its own application automatically."],
+  never: ["Ask me first: nothing is sent until you approve it — an eligibility answer is never guessed",
+    "You stay in charge: nothing is sent until you approve it, and an eligibility answer is never guessed."],
+  atlas: ["Atlas closes the skill gap: all of computing as eight regions, transistors to the cloud",
+    "Landing the interview is half of it. Atlas closes the skill gap: all of computing as eight regions, from transistors to the cloud."],
+  map: ["Your map: what the jobs you want actually ask for — counted from live postings",
+    "Your map counts what the jobs you want actually ask for, from live postings, so you learn what moves your chances, not what's trending."],
+  library: ["The Library: videos, lectures, papers, essays, practice sites and books — each picked for a lesson",
+    "The Library gathers the best outside material: short videos, lectures, papers, essays, practice sites and the classic books, each picked for a lesson and filed by region, so you always know what to read next. And the courses string it all into paths, from computing fundamentals to system design."],
+  lesson: ["A lesson: plain words → the science → the math, and a guess before each explanation",
+    "A lesson teaches one idea the way it sticks: plain words, then the science, then the math, and it asks you to guess before it explains, so you think instead of skim. Every step has a picture that moves with the idea, like this switch and bulb."],
+  playground: ["The Playground: problems written as real work — the pattern is never named",
+    "The Playground turns that into practice. Problems read like real work, like this rail operator's delay board, and never name the pattern, so you learn to spot which tool fits: the skill interviews actually test. Your progress is kept by skill, and a problem comes back when it's due for review."],
+  interview: ["Interview practice: every line on your résumé, asked about the way an interviewer would",
+    "Interview practice asks about every line on your résumé, the way a real interviewer would, so nothing on it catches you off guard."],
+  close: ["draft — find the jobs that fit, apply with confidence, grow into the next role.  jobsviadraft.com",
+    "draft. Find the jobs that fit, apply with confidence, and grow into the next role. jobs via draft dot com."],
 };
 
 // the clips, made BEFORE the browser opens (cached by voice + text), with their lengths
@@ -280,6 +284,8 @@ const lsBefore = await page.evaluate(() => JSON.stringify(Object.entries(localSt
 const LWEBM = OUT.replace(/\.mp4$/i, "") + ".landing.webm";
 page = guest;
 await go("/");
+// ⭐ 47t take 8: the deck card loads after the page — take 7 opened on its "Today's picks are on their way" state
+await page.waitForFunction(() => !/on their way/i.test(document.body.innerText.slice(0, 4000)), { timeout: 8000 }).catch(() => {}); await sleep(600);
 const lrec = await page.screencast({ path: LWEBM });
 const l0 = Date.now();
 const lspoken = [];
@@ -290,11 +296,8 @@ const lbeat = async (id, fn = async () => {}, { min = 0, tail = 350 } = {}) => {
 };
 const lsteps = [];
 try {
-  await lbeat("landing", async () => { await page.mouse.move(8, 8); await sleep(1200); });
-  await lbeat("shelf", async () => { await scrollToSel("[data-landing-shelf]"); await hover("[data-landing-book] button", { nth: 1, hold: 900 });
-    await page.evaluate(() => document.querySelectorAll("[data-landing-book] button")[1]?.click()); await sleep(1300);
-    await hover("[data-landing-book] button", { nth: 2, hold: 700 }); await page.evaluate(() => document.querySelectorAll("[data-landing-book] button")[2]?.click()); await sleep(1100); });
-  await lbeat("promises", async () => { await scrollToSel("[data-landing-promises]"); await sleep(600); await hover("[data-landing-promises] .tb-prom__i", { nth: 2, hold: 1600 }); });
+  // ⭐ 47t take 4 (owner 12-04: "you took 25s even before you logged in"): ONE line on the signed-out landing — the deck, then the shelf
+  await lbeat("landing", async () => { await page.mouse.move(8, 8); await sleep(3800); await scrollToSel("[data-landing-shelf]"); await hover("[data-landing-book] button", { nth: 1, hold: 1400 }); }, { tail: 150 });
   lsteps.push({ name: "landing", ok: true });
 } catch (e) { lsteps.push({ name: "landing", ok: false, error: e.message.slice(0, 160) }); }
 await lrec.stop().catch(() => {});
@@ -320,8 +323,22 @@ const beat = async (id, fn = async () => {}, { min = 0, tail = 350 } = {}) => {
 const at = async (id, p, ready = null) => { await go(p, ready); await caption(LINES[id][0]); };
 try {
   await step("market", async () => {
-    await beat("market", async () => { await at("market", "/app/jobs", "[data-bubble]"); await hover("[data-finder-sentence], [data-board-headline]", { hold: 2200 });
-      await hover("[data-bubble]", { nth: 0, hold: 1600 }); await smoothScroll(420, 1500); await sleep(600); await smoothScroll(-420, 1000); });
+    await beat("market", async () => { await at("market", "/app/jobs", "[data-bubble]"); await hover("[data-finder-sentence], [data-board-headline]", { hold: 2000 });
+      await hover("[data-bubble]", { nth: 0, hold: 1500 }); });
+  });
+  // ⭐ 47t take 4 (owner 12-04: "try to do a ats fit wise sort along with other instructions in ask draft so that we can show the
+  // best fitting jobs on the page") — one sentence sets the filters AND Best fit (88251244); the board re-reads (GETs only)
+  await step("ask", async () => {
+    await beat("ask", async () => {
+      await page.evaluate(() => scrollTo({ top: 0 })); await sleep(200);
+      if (!(await page.$("[data-ask-draft][data-open='true']"))) await page.click("[data-tiny-launch]");
+      const INPUT = "[data-ask-draft][data-open='true'] [data-ask-input]";
+      await page.waitForSelector(INPUT, { visible: true, timeout: 10000 }); await sleep(300);
+      await typeSlow(INPUT, "show me remote jobs in New York, best fit first"); await enterIn(INPUT); await sleep(2300);
+      await page.click("[data-ask-close]").catch(() => {}); await sleep(700);
+      await page.waitForSelector("[data-bubble]", { visible: true, timeout: 8000 }).catch(() => {});
+      await hover("[data-bubble]", { nth: 0, hold: 1300 }); await hover("[data-bubble]", { nth: 1, hold: 800 });
+    });
   });
   await step("opening", async () => {
     await beat("opening", async () => {
@@ -330,24 +347,54 @@ try {
       // (the bubble's own state is the session's — an earlier take's Draft is read from Home's feeds, by job id; reads only)
       const taken = await page.evaluate(async () => { const ids = new Set(); const rd = async (u) => { try { return await (await fetch(u)).json(); } catch { return {}; } };
         for (const r of [...((await rd("/api/pipeline")).rows || []), ...((await rd("/api/pipeline?surface=table")).rows || [])]) ids.add(String(r.jobId));
-        for (const r of (await rd("/api/apply/pending")).pending || []) ids.add(String(r.jobId)); return [...ids]; });
-      const fresh = await page.$$eval("[data-bubble]", (bs, taken) => bs.findIndex(b => !taken.includes(String(b.getAttribute("data-bubble")))
-        && !/^draft(ed|ing)$/.test(b.querySelector("[data-draft-state]")?.getAttribute("data-draft-state") || "")), taken);
+        for (const r of (await rd("/api/apply/pending")).pending || []) ids.add(String(r.jobId));
+        // ⭐ 47t take 6: a job already APPLIED (history) or in any run list — take 5 opened one, and its Draft did nothing
+        // ⭐ 47t take 7: and a COMPANY already on Home — Draft asks first ("You already have 1 role at Clera … Draft anyway"), takes 5 / 6
+        const cos = new Set(); const add = (r) => { if (r?.company) cos.add(String(r.company).toLowerCase()); };
+        for (const r of (await rd("/api/applications/history")).rows || []) { ids.add(String(r.jobId ?? r.job_id)); add(r); }
+        const runs = await rd("/api/apply/runs"); for (const k of ["submitted", "review", "gated", "inFlight", "stopped"]) for (const r of runs[k] || []) { ids.add(String(r.jobId)); add(r); }
+        for (const r of (await rd("/api/pipeline")).rows || []) add(r);
+        return { ids: [...ids], cos: [...cos] }; });
+      // ⭐ 47t take 11: of the postings not drafted / applied yet, the one with the HIGHEST fit on the page (each take drafts one,
+      // so the top of the reviewer's remote-New-York list is used up — take 10 opened a 19 % match)
+      const fresh = await page.$$eval("[data-bubble]", (bs, taken) => { let best = -1, bestPct = -1;
+        bs.forEach((b, i) => { if (taken.ids.includes(String(b.getAttribute("data-bubble")))) return;
+          if (/^draft(ed|ing)$/.test(b.querySelector("[data-draft-state]")?.getAttribute("data-draft-state") || "")) return;
+          const pct = Number(((b.textContent || "").match(/(\d{1,3})%/g) || []).pop()?.replace("%", "") ?? -1);
+          if (pct > bestPct) { bestPct = pct; best = i; } });
+        return best; }, taken);
       const bubble = (await page.$$("[data-bubble]"))[Math.max(0, fresh)]; await bubble.evaluate(b => b.scrollIntoView({ block: "center" })); await bubble.click(); await sleep(1800); await caption(LINES.opening[0]);
-      await hover("[data-opening-facts], [data-opening-stats]", { hold: 2000 }); await hover("[data-fit-face]", { hold: 2600 });
+      await hover("[data-opening-facts], [data-opening-stats]", { hold: 2600 });
+    });
+  });
+  // ⭐ 47t take 4 (owner 12-04: "also show the full ats card inside the job posting for a bit which was skipped last time")
+  await step("ats", async () => {
+    await beat("ats", async () => {
+      await hover("[data-fit-face]", { hold: 1800 });
+      await page.evaluate(() => document.querySelector("[data-fit-turn]")?.scrollIntoView({ block: "center", behavior: "smooth" })); await sleep(700);
+      await hover("[data-fit-turn]", { hold: 600 }); await page.click("[data-fit-turn]"); await sleep(1400);
+      await page.evaluate(() => document.querySelector("[data-opening-fit]")?.scrollIntoView({ block: "start", behavior: "smooth" })); await sleep(1100);
+      await hover("[data-fit-group]", { nth: 0, hold: 1400 }); await hover("[data-fit-group]", { nth: 2, hold: 1400 });
+      if (await clickText(/^Missing\s*·/, "[data-fit-filter], button")) await sleep(1800);
+      await hover("[data-fit-word]", { nth: 0, hold: 1200 });
     });
   });
   await step("draft", async () => {
     await beat("draft", async () => {
-      await page.evaluate(() => scrollTo({ top: 0, behavior: "smooth" })); await sleep(700);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "smooth" })); await sleep(800);
       await hover("[data-opening-top] button, [data-opening-match] button", { hold: 900 });
       if (!NO_DRAFT && !(await clickText(/^Draft this job$/))) throw new Error("no Draft this job button on screen");
       await sleep(1500);
+      // ⭐ 47t take 9: a company already on Home — draft asks first ("You already have 1 role at … Draft anyway"); the same ONE Draft
+      // (01307ac5: the posting says it on ink with its OWN Draft anyway — the caption steps aside for it, 2 s)
+      if (!NO_DRAFT && !allowed.length && (await page.$("[data-opening-draft-anyway]"))) {
+        await caption(""); await hover("[data-opening-draft-anyway]", { hold: 2000 }); await page.click("[data-opening-draft-anyway]"); await sleep(1300); await caption(LINES.draft[0]);
+      }
     });
   });
   await step("home", async () => {
     await beat("home", async () => { await at("home", "/app/auto-apply", "[data-row]"); await hover("[data-row]", { nth: 0, hold: 1600 });
-      await hover("[data-ledger-bubbles]", { hold: 1500 }); await hover("[data-send-all-ready]", { hold: 3200 }); });   // ⛔ never pressed
+      await hover("[data-send-all-ready]", { hold: 2400 }); });   // ⛔ never pressed
   });
   // ⭐ 47t · THE SIMULATED WEEK (owner 12-04): from here until the next beat, Home's reads are answered in THIS browser with
   // made-up companies (simFor below) and the page wears a "Simulated for this demo" mark. Nothing is written to the account.
@@ -356,10 +403,10 @@ try {
     SIM.on = true;
     await beat("sim", async () => {
       await at("sim", "/app/auto-apply", "[data-row]"); await simMark();
-      for (const n of [0, 2, 3]) await hover("[data-row]", { nth: n, hold: 1300 });
-      await page.evaluate(() => document.querySelectorAll("[data-row]")[0]?.click()); await sleep(2200);
+      for (const n of [0, 2]) await hover("[data-row]", { nth: n, hold: 1000 });
+      await page.evaluate(() => document.querySelectorAll("[data-row]")[0]?.click()); await sleep(1600);
       await page.mouse.move(8, 8);
-      if (await clickText(/inbox/i, "[data-home-tab], [role=tab], button")) { await sleep(800); await simMark(); await sleep(1800); }
+      if (await clickText(/inbox/i, "[data-home-tab], [role=tab], button")) { await sleep(600); await simMark(); await sleep(1400); }
     });
     SIM.on = false;
   });
@@ -367,49 +414,51 @@ try {
     await beat("never", async () => {
       await at("never", "/app/auto-apply", "[data-settings-open]");
       if (!(await page.$("[data-settings-open]"))) return;
-      await page.click("[data-settings-open]"); await sleep(900);
-      await page.click('[data-fold-top="jobs"]').catch(() => {}); await sleep(700);
-      await page.evaluate(() => document.querySelector("[data-never-sent]")?.scrollIntoView({ block: "center", behavior: "smooth" })); await sleep(900);
-      await hover("[data-never-sent] li", { nth: 2, hold: 1800 });
+      await page.click("[data-settings-open]"); await sleep(600);
+      await page.click('[data-fold-top="jobs"]').catch(() => {}); await sleep(500);
+      await page.evaluate(() => document.querySelector("[data-never-sent]")?.scrollIntoView({ block: "center", behavior: "smooth" })); await sleep(600);
+      await hover("[data-never-sent] li", { nth: 2, hold: 1000 });
     });
   });
-  await step("tiny", async () => {
-    await beat("tiny", async () => {
-      await at("tiny", "/app/jobs", "[data-tiny-launch]"); await sleep(300);
-      // the card's open state survives a reload — press the /d only when it is shut (a press on an open one closes it)
-      if (!(await page.$("[data-ask-draft][data-open='true']"))) await page.click("[data-tiny-launch]");
-      const INPUT = "[data-ask-draft][data-open='true'] [data-ask-input]";
-      await page.waitForSelector(INPUT, { visible: true, timeout: 10000 }); await sleep(400);
-      await typeSlow(INPUT, "show remote jobs in New York"); await enterIn(INPUT); await sleep(2200);
-      await typeSlow(INPUT, "how many need me?"); await enterIn(INPUT); await sleep(1600);
-    });
-    await page.click("[data-ask-close]").catch(() => {}); await sleep(300);
-  });
-  // Atlas — reads only: hovers, page turns and the lesson's own tabs; "Aim for this", an answer, Submit are never pressed.
+  // Atlas — reads only: hovers, page turns and the lesson's own tabs; "Aim for this", an answer, Submit, Run are never pressed.
   await step("atlas", async () => {
-    await beat("atlas", async () => { await at("atlas", "/app/atlas", "[data-atlas-volume]"); await hover("[data-atlas-volume]", { hold: 2200 });
-      await scrollToSel("[data-atlas-region]"); await hover("[data-atlas-region]", { nth: 1, hold: 1400 }); await hover("[data-atlas-region]", { nth: 6, hold: 1400 }); });
+    await beat("atlas", async () => { await at("atlas", "/app/atlas", "[data-atlas-volume]"); await hover("[data-atlas-volume]", { hold: 1400 });
+      await scrollToSel("[data-atlas-region]"); await hover("[data-atlas-region]", { nth: 1, hold: 1300 }); });
   });
   await step("map", async () => {
-    await beat("map", async () => { await at("map", "/app/atlas/your-map", "[data-skm-applicable]"); await hover("[data-skm-applicable]", { hold: 2200 });
-      await hover("[data-skm-levels] > div", { nth: 1, hold: 1600 }); await scrollToSel("[data-skm-section=wants]");
-      await hover("[data-skm-tile] rect, [data-skm-tile]", { nth: 0, hold: 1800 }); await hover("[data-skm-tile] rect, [data-skm-tile]", { nth: 4, hold: 1500 }); });
+    await beat("map", async () => { await at("map", "/app/atlas/your-map", "[data-skm-applicable]"); await hover("[data-skm-applicable]", { hold: 1600 });
+      await scrollToSel("[data-skm-section=wants]");
+      await hover("[data-skm-tile] rect, [data-skm-tile]", { nth: 0, hold: 1600 }); });
     await page.mouse.move(8, 8);
+  });
+  // ⭐ 47t take 4 (owner 12-04: "the library with all the different sources and courses were not given time")
+  await step("library", async () => {
+    await beat("library", async () => {
+      await at("library", "/app/atlas/library", "[data-collection]");
+      await hover("[data-collection]", { nth: 0, hold: 900 }); await hover("[data-kind]", { nth: 0, hold: 1300 });
+      for (const re of [/^Lectures/, /^Books/]) {
+        if (await clickText(re, "[data-collection], [data-collection] button, [data-collection] a")) { await sleep(1100); await page.mouse.move(8, 8); await hover("[data-kind]", { nth: 1, hold: 1700 }); }
+      }
+      // the Courses collection opens the course library (the paths: silicon to software, DSA, OOD, system design …)
+      if (await clickText(/^Courses/, "[data-collection], [data-collection] button, [data-collection] a")) { await sleep(1600); await hover("h3, h2", { nth: 3, hold: 1600 }); await hover("h3, h2", { nth: 6, hold: 1500 }); }
+    });
   });
   await step("lesson", async () => {
     await beat("lesson", async () => {
-      await at("lesson", "/app/atlas/courses/silicon-to-software/s1", "[data-lesson-jump]"); await hover("[data-lesson-jump]", { hold: 1600 });
-      await smoothScroll(560, 1500); await sleep(500);
-      await clickText(/^The science$/, "button, [role=tab]"); await sleep(1300); await clickText(/^The math$/, "button, [role=tab]"); await sleep(1200);
+      await at("lesson", "/app/atlas/courses/silicon-to-software/s1", "[data-lesson-jump]"); await hover("[data-lesson-jump]", { hold: 1200 });
+      await smoothScroll(560, 1300); await sleep(500);
+      await sleep(1600); await clickText(/^The science$/, "button, [role=tab]"); await sleep(2200); await clickText(/^The math$/, "button, [role=tab]"); await sleep(2200);
     });
   });
-  await step("gazetteer", async () => {
-    await beat("gazetteer", async () => { await at("gazetteer", "/app/atlas/gazetteer", "[data-gazetteer-entry]"); await hover("[data-gazetteer-entry]", { nth: 0, hold: 1400 });
-      await hover("[data-gazetteer-entry]", { nth: 2, hold: 1400 }); await clickText(/^H$/); await sleep(1500); });
-  });
   await step("playground", async () => {
-    await beat("playground", async () => { await at("playground", "/app/playground", "[data-discover]"); await hover("[data-discover]", { nth: 1, hold: 1300 });
-      await page.evaluate(() => document.querySelector("[data-discover]")?.click()); await sleep(2200); await caption(LINES.playground[0]); await smoothScroll(300, 1000); });
+    await beat("playground", async () => {
+      await at("playground", "/app/playground", "[data-discover]"); await hover("[data-discover]", { nth: 1, hold: 900 });
+      const a = await page.$("a[data-discover][href$='/worst-delay-each-hour']");
+      if (a) { await a.evaluate(e => e.scrollIntoView({ block: "center" })); await a.click(); } else await go("/app/playground/worst-delay-each-hour", "[data-problem]");
+      await page.waitForSelector("[data-problem]", { visible: true, timeout: 8000 }).catch(() => {}); await sleep(600); await caption(LINES.playground[0]);
+      await hover("[data-problem] p", { nth: 0, hold: 2000 }); await smoothScroll(330, 1200); await sleep(1200); await smoothScroll(260, 900); await sleep(1400);
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "smooth" })); await sleep(600); await clickText(/^Your progress$/, "a, button"); await sleep(2200);
+    });
   });
   await step("interview", async () => {
     await beat("interview", async () => { await at("interview", "/app/interview/practise", "h2"); await hover("h2, h3", { nth: 2, hold: 2400 }); });
