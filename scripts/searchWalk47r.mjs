@@ -39,7 +39,7 @@ let log = "";
 server.stdout.on("data", (d) => { log += d; if (log.length > 2e6) log = log.slice(-1e6); });
 server.stderr.on("data", (d) => { log += d; if (log.length > 2e6) log = log.slice(-1e6); });
 const kill = () => { try { process.kill(server.pid, "SIGKILL"); } catch { /* gone */ } try { execFileSync("taskkill", ["/PID", String(server.pid), "/T", "/F"], { stdio: "ignore" }); } catch { /* gone */ } };
-process.on("exit", kill);
+process.on("exit", () => { try { fs.writeFileSync(path.join(OUT, "server.log"), log); } catch { /* best effort */ } kill(); });   // ⭐ 47t: keep the server log (a slow read needs it)
 
 let browser = null;
 try {
@@ -71,13 +71,15 @@ try {
   page.on("pageerror", (e) => errors.push(e.message));
   // every board read, with what it asked and what came back
   const reads = [], apiSeen = {};
+  const sent = new WeakMap();   // ⭐ 47t: when each board read LEFT the page (a slow answer vs a late ask)
+  page.on("request", (rq) => { sent.set(rq, Date.now()); });
   page.on("response", async (res) => {
     const u = new URL(res.url());
     if (u.pathname.startsWith("/api/")) apiSeen[u.pathname] = (apiSeen[u.pathname] || 0) + 1;
     if (u.pathname !== "/api/jobs") return;
     let n = null, total = null;
     try { const j = await res.json(); const rows = j.jobs || j.rows || j.items || (Array.isArray(j) ? j : null); n = rows ? rows.length : null; total = j.total ?? j.count ?? null; } catch { /* not json */ }
-    reads.push({ at: Date.now(), search: u.searchParams.get("role") ?? u.searchParams.get("localSearch") ?? u.searchParams.get("search"), params: u.search, status: res.status(), n, total });
+    reads.push({ at: Date.now(), sentAt: sent.get(res.request()) ?? null, search: u.searchParams.get("role") ?? u.searchParams.get("localSearch") ?? u.searchParams.get("search"), params: u.search, status: res.status(), n, total });
   });
   const api = (url, method = "GET", body = null) => page.evaluate(async (u, m, b) => {
     const r = await fetch(u, { method: m, credentials: "include", headers: { "content-type": "application/json" }, body: b ? JSON.stringify(b) : undefined });
@@ -191,11 +193,13 @@ try {
   // 6 · the market's own lane search
   await page.goto(`${BASE}/app/jobs`, { waitUntil: "networkidle2", timeout: 90000 }); await waitRows((x) => x.rows.length > 0, 30000);
   t = Date.now();
-  const laneBtn = await page.$(".pl-lane [aria-label='Search the postings'], .pl-lane button[aria-label*='earch']");
+  // ⭐ 47t: the lane's search button was removed in 47s (48d5135c) — ONE market search under the sentence ([data-market-search]),
+  // the postings' words and the role finder in one bar; Enter with no role row chosen keeps the words as the search.
+  const laneBtn = await page.$("[data-market-search] input[type=search]");
   if (laneBtn) {
     await laneBtn.click(); await sleep(400);
-    const field = await page.$(".pl-lane__field input, input[aria-label='Search the postings']");
-    await field.type("Site Reliability", { delay: 25 });
+    const field = laneBtn;
+    await field.type("Site Reliability", { delay: 25 }); await page.keyboard.press("Enter");
     b = await waitRows((x) => x.rows.length > 0 && x.rows.every((r) => /site reliability/i.test(r.t)), 20000);
     rd = lastRead(t);
     say("lane · 'Site Reliability'", b.rows.length > 0 && b.rows.every((r) => /site reliability/i.test(r.t)), `read search=${JSON.stringify(rd?.search)} → ${rd?.n} · on screen ${b.rows.length}: ${b.rows.slice(0, 3).map((r) => r.t).join(" | ")}`);
@@ -204,7 +208,7 @@ try {
     b = await waitRows((x) => x.rows.length > 0 && !x.rows.every((r) => /site reliability/i.test(r.t)), 15000);
     say("lane · Esc clears", !b.rows.every((r) => /site reliability/i.test(r.t)), `on screen ${b.rows.length}: ${b.rows.slice(0, 3).map((r) => r.t).join(" | ")} · lane ${JSON.stringify(b.lane)}`);
     await shot("6b-lane-cleared");
-  } else say("lane · search", false, "no lane search button found");
+  } else say("lane · search", false, "no market search field found");
 
   // 7 · a word nothing matches: the board says so (never a blank page)
   t = Date.now();
