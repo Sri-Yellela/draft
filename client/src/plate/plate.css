@@ -75,6 +75,7 @@
 .pl-btn--paper { background: var(--pl-paper); padding: 0 14px; }
 .pl-btn--dashed { border: var(--pl-border-dashed); background: transparent; font-weight: 600; padding: 0 14px; }
 .pl-btn--ink { background: var(--pl-ink); color: var(--pl-on-ink); font-weight: 800; box-shadow: var(--pl-s3-region); }
+.plate a.pl-btn--ink { color: var(--pl-on-ink); }   /* ⭐ 47t: a LINK ink button took `.plate a.pl-btn`'s ink text — a blank black bar (the landing's Draft, a route's Continue at) */
 .pl-btn--icon { width: var(--pl-target); height: var(--pl-target); padding: 0; box-shadow: var(--pl-s3); }
 .pl-btn[disabled], .pl-btn[aria-disabled="true"] { cursor: not-allowed; border-style: dashed; color: var(--pl-muted); box-shadow: none; }
 .pl-btn--primary:hover { background: var(--pl-clay-hover); color: var(--pl-on-clay); }

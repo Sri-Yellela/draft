@@ -5,7 +5,8 @@
  * product as it is now — ⭐ 46v: the signed-out landing first (a private window, no account), then the signed-in walk: today's
  * picks, a posting, Draft, Applications and what never goes automatically, Ask draft, Atlas and its learning —
  * in a real Chrome on an ALREADY SIGNED-IN profile (the owner signs in once; this script never sees a password), records
- * the tab with puppeteer's screencast (ffmpeg) and writes an mp4.
+ * the tab with puppeteer's screencast (ffmpeg) and writes an mp4. ⭐ 47t: the whole site as it is after 47m–47t (LINES), and a
+ * SIMULATED week on Home — made-up companies answered in this browser only, marked on screen (SIM below).
  *
  *   node scripts/demoVideo.mjs --profile "C:\Users\<you>\.draft-yc-profile" [--base https://jobsviadraft.com]
  *        [--out C:\Users\<you>\Videos\draft-demo-<date>.mp4] [--size 1600x900] [--no-draft]
@@ -22,6 +23,7 @@ import os from "node:os";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import puppeteer from "puppeteer-core";
+import { buildHistory } from "../shared/applicationHistory.js";
 
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const flag = (k) => process.argv.includes(k);
@@ -57,6 +59,73 @@ export const ALLOWED_WRITES = [
 ];
 export const NEVER = /approve|submit|send|run-now|release|handoff|confirm|\/answers|mark-applied|sent\b/i;
 
+// ⭐ 47t · THE SIMULATED WEEK (owner 12-04: "simulate the autoapply as complete sent and replies received just for the
+// demo"). While SIM.on, Home's GETs are ANSWERED IN THIS BROWSER with made-up companies (no real employer is shown
+// replying), built by the site's own buildHistory so the rows read as real ones would; the page wears a visible
+// "Simulated for this demo" mark. ⛔ A mocked READ only — nothing is written, the allow-list and NEVER are unchanged.
+export const SIM_COMPANIES = [
+  ["Kestrel Payments", "Software Engineer, Payments Platform", "interview", 3, "14:00"],
+  ["Larkspur Health", "Full Stack Engineer", "assessment", null, null],
+  ["Quillfeather Labs", "Frontend Engineer", "offer", null, null],
+  ["Brightwater Logistics", "Software Engineer II", "rejected", null, null],
+  ["Juniper Freight", "Software Engineer, Routing", "interview", 5, "10:30"],
+  ["Copperleaf Analytics", "Backend Engineer", "submitted", null, null],
+  ["Halcyon Grid", "Software Engineer, Platform", "submitted", null, null],
+  ["Tamarack Robotics", "Software Engineer, Fleet Tools", "submitted", null, null],
+];
+const SIM = { on: false, real: null };
+const OUTCOME_OF = { interview: "interview", assessment: "screen", offer: "offer", rejected: "rejected", submitted: null };
+const INBOX_OF = { interview: ["interview", "Next steps: a conversation with the team"], assessment: ["assessment", "Your online assessment"],
+  offer: ["offer", "Your offer"], rejected: ["rejection", "An update on your application"], submitted: ["applied", "Thank you for applying"] };
+function simFor(pathname) {
+  const now = Math.floor(Date.now() / 1000), day = 86400;
+  const ymd = (d) => new Date((now + d * day) * 1000).toISOString().slice(0, 10);
+  const jobs = SIM_COMPANIES.map(([company, title, status, inDays, time], i) => {
+    const slug = company.toLowerCase().replace(/[^a-z]+/g, "-");
+    return { i, company, title, status, slug, jobId: `demo::${slug}`, url: `https://careers.${slug}.example/jobs/${1000 + i}`,
+      sentAt: now - (6 - Math.min(i, 5)) * day - 3600 * (i + 1), repliedAt: now - (i % 3) * day - 1800 * (i + 2),
+      interview: inDays != null ? { ymd: ymd(inDays), time } : null };
+  });
+  const runId = 9001;
+  if (pathname === "/api/apply/pending") return { approvalCap: { limit: 30, approvedLast24h: jobs.length, remaining: 30 - jobs.length }, pending: [] };
+  if (pathname === "/api/apply/runs") {
+    const real = SIM.real || {};
+    return { ...real, review: [], gated: [], inFlight: [], stopped: [], line: { waiting: [], held: null }, heldBeforeUpdate: 0,
+      runs: [{ id: runId, mode: "auto", toolType: "a_plus_resume", approvalMode: "required", status: "completed", totalJobs: jobs.length,
+        submittedCount: jobs.length, heldCount: 0, failedCount: 0, createdAt: (now - 7 * day) * 1000, startedAt: (now - 7 * day) * 1000,
+        finishedAt: (now - 6 * day) * 1000, startedBy: "user" }],
+      submitted: jobs.map(j => ({ id: 9100 + j.i, runId, jobId: j.jobId, title: j.title, company: j.company, applyUrl: j.url, mode: "auto",
+        status: "submitted", reasonCode: null, atsScore: 78 + (j.i % 4) * 3, fill: { filled: 6 + (j.i % 3), discovered: null }, baseAtsScore: 74,
+        resumeAvailable: true, screenshotAvailable: false, missingRequired: [], fillLogAvailable: false, submitVerified: true,
+        submitEvidence: "simulated for the demo", startedAt: j.sentAt * 1000, finishedAt: j.sentAt * 1000 + 40000, createdAt: j.sentAt * 1000 })) };
+  }
+  if (pathname === "/api/pipeline") return { surface: "table", rows: jobs.map(j => ({ id: 9200 + j.i, jobId: j.jobId, status: j.status,
+    statusLabel: j.status[0].toUpperCase() + j.status.slice(1), surface: "table", closedByCandidate: false, company: j.company, title: j.title,
+    url: j.url, reasonCode: null, rejection: null, interview: j.interview, updatedAt: j.status === "submitted" ? j.sentAt : j.repliedAt })) };
+  if (pathname === "/api/applications/history") {
+    const rows = buildHistory({
+      applications: jobs.map(j => ({ id: 9300 + j.i, job_id: j.jobId, applied_at: j.sentAt, company: j.company, role: j.title, job_url: j.url,
+        response_outcome: OUTCOME_OF[j.status], furthest_stage: OUTCOME_OF[j.status], first_response_at: OUTCOME_OF[j.status] ? j.repliedAt : null,
+        outcome_at: OUTCOME_OF[j.status] ? j.repliedAt : null, apply_mode: "AUTO", auto_status: "submitted" })),
+      jobs: jobs.map(j => ({ job_id: j.jobId, title: j.title, company: j.company, apply_url: j.url })),
+    }, { now });
+    for (const r of rows) { r.companyKey = `n:${String(r.company).toLowerCase()}`; r.companyName = r.company; }
+    return { rows, q: "" };
+  }
+  if (pathname === "/api/inbox") return { intake: true, categories: ["applied", "verification", "interview", "assessment", "recruiter", "reminder", "offer", "rejection", "other"],
+    messages: jobs.flatMap(j => {
+      const [cat, subj] = INBOX_OF[j.status], from = `talent@${j.slug}.example`;
+      const sent = { id: 9500 + j.i, from, subject: `Thank you for applying to ${j.company}`, receivedAt: j.sentAt + 60, category: "applied",
+        categorySource: "rule", code: null, applicationId: 9300 + j.i, preview: `We received your application for ${j.title}. (Simulated for the demo.)`, source: "forward" };
+      return j.status === "submitted" ? [sent] : [{ id: 9600 + j.i, from, subject: `${subj} — ${j.title}`, receivedAt: j.repliedAt, category: cat,
+        categorySource: "rule", code: null, applicationId: 9300 + j.i, preview: `A made-up reply from ${j.company}, simulated for the demo.`, source: "forward" }, sent];
+    }).sort((a, b) => b.receivedAt - a.receivedAt) };
+  if (pathname === "/api/applications/logos") return { logos: {} };
+  if (/^\/api\/apply\/(questions|gate-packets)$/.test(pathname)) return pathname.endsWith("questions")
+    ? { questions: [], eligibilityCount: 0, ownWordsCount: 0, blockedJobs: 0 } : { origin: null, total: 0, returned: 0, truncated: false, limit: 100, portals: [], packets: [] };
+  return null;
+}
+
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 const aborted = [], allowed = [];
 const browser = await puppeteer.launch({ executablePath: CHROME, headless: true, userDataDir: PROFILE,
@@ -76,6 +145,7 @@ await pg.evaluateOnNewDocument(() => {
 });
 pg.on("request", (req) => {
   const u = new URL(req.url()), m = req.method();
+  if (SIM.on && m === "GET" && u.origin === host.origin) { const body = simFor(u.pathname); if (body) return req.respond({ status: 200, contentType: "application/json", body: JSON.stringify(body) }); }
   if (THEME && m === "GET" && u.origin === host.origin && u.pathname === "/api/settings/appearance")
     return req.respond({ status: 200, contentType: "application/json", body: JSON.stringify({ theme: THEME, cues: false }) });
   if (m === "GET" || m === "HEAD" || m === "OPTIONS" || u.origin !== host.origin) return req.continue();
@@ -103,7 +173,11 @@ const caption = (text) => page.evaluate((t, css) => {
   let c = document.getElementById("demo-cap"); if (!c) { c = document.createElement("div"); c.id = "demo-cap"; document.body.appendChild(c); }
   c.textContent = t; c.style.opacity = t ? "1" : "0";
 }, text, CAPTION_CSS).catch(() => {});
-const go = async (p) => { await page.goto(BASE + p, { waitUntil: "networkidle2", timeout: 45000 }).catch(() => {}); await sleep(800); };
+// ⭐ 47t: networkidle2 held some areas' pages for 5–10 s (the first 47t take ran 186 s, the lesson page never showed) —
+// the DOM, then at most 3 s of quiet, then the beat waits for its own element (`ready`).
+const go = async (p, ready = null) => { await page.goto(BASE + p, { waitUntil: "domcontentloaded", timeout: 45000 }).catch(() => {});
+  await page.waitForNetworkIdle({ idleTime: 400, timeout: 3000 }).catch(() => {});
+  if (ready) await page.waitForSelector(ready, { visible: true, timeout: 8000 }).catch(() => {}); await sleep(400); };
 const smoothScroll = (px, ms = 1800) => page.evaluate((px, ms) => new Promise(r => { const y0 = scrollY, t0 = performance.now(); const f = (t) => { const k = Math.min(1, (t - t0) / ms); scrollTo(0, y0 + px * (k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2)); k < 1 ? requestAnimationFrame(f) : r(); }; requestAnimationFrame(f); }), px, ms);
 const clickText = (re, sel = "button, a, [role=button]") => page.evaluate((src, sel) => { const re = new RegExp(src, "i"); const el = [...document.querySelectorAll(sel)].find(e => re.test((e.textContent || "").trim()) && e.offsetParent); if (el) { el.scrollIntoView({ block: "center" }); el.click(); return true; } return false; }, re.source, sel);
 // Types into ONE element only: it must hold the focus first — stray keys would reach the board's shortcuts (Enter opens a
@@ -125,53 +199,51 @@ const hover = async (sel, { nth = 0, hold = 2200 } = {}) => {
 };
 const scrollToSel = async (sel) => { await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: "start", behavior: "smooth" }), sel); await sleep(1200); };
 const enterIn = async (sel) => { const el = await page.$(sel); if (await el?.evaluate(e => e === document.activeElement)) await el.press("Enter"); else throw new Error(`${sel} lost the focus`); };
+// ⭐ 47t: the simulated week's mark — on the page while SIM is on, so no viewer can take it for the account's own
+const simMark = () => page.evaluate(() => { if (document.getElementById("demo-sim")) return; const d = document.createElement("div"); d.id = "demo-sim";
+  d.textContent = "SIMULATED FOR THIS DEMO · made-up companies · nothing was sent";
+  d.style.cssText = "position:fixed;top:14px;right:18px;z-index:2147483647;padding:8px 14px;border-radius:8px;background:#b4231a;color:#fff;font:600 14px/1.2 system-ui,sans-serif;letter-spacing:.04em;box-shadow:0 4px 16px rgba(0,0,0,.25);pointer-events:none";
+  document.body.appendChild(d); }).catch(() => {});
 
 /** The script: [id, caption, narration]. The narration says how draft works; the caption names the step. */
+// ⭐ 47t (owner 12-04: "redo the demo with the narration again since we have updates in the site, use the full 180 s
+// properly covering everything we offer, simulate the autoapply as complete sent and replies received just for the demo"):
+// the plate market and its opening sheet, Home and the extension's batch send, a SIMULATED week after it (made-up
+// companies, answered in this browser only — see SIM below), Ask draft, Atlas, Your map, a course and a lesson, the
+// Gazetteer, the Playground and interview practice.
 export const LINES = {
   landing: ["draft: up to ten jobs a day that fit you, from employers' own career pages",
-    "This is draft. Every day it reads open jobs straight from employers' own career pages, on Greenhouse, Lever, Ashby and Workday, and deals you the ones that fit your résumé, as cards."],
-  shelf: ["Everything else, on one shelf",
-    "Everything else sits on one shelf: your applications, Atlas, interview practice, the browser extension, and Ask draft."],
+    "This is draft. Every morning it reads open jobs straight from employers' own career pages, and deals you the ones that fit your résumé."],
+  shelf: ["Everything in draft, on one shelf",
+    "Everything else sits on one shelf: applying, Atlas, interview practice, the Playground, and the browser extension."],
   promises: ["What draft does — and never does",
     "And it says plainly what it never does: send an application before you approve it, guess an eligibility answer, or train on your résumé."],
-  intro: ["Today's picks, each scored against your résumé",
-    "Signed in, these are your picks for today, each one scored against your résumé the way an applicant tracking system would."],
-  posting: ["Open a job: pay, workstyle, sponsorship and your match, at a glance",
-    "Open one: the pay, the workstyle, visa sponsorship, and how your résumé scores against it."],
-  draft: ["Draft: a tailored résumé and a filled form — nothing is sent until you say so",
-    "Press Draft, and draft tailors your résumé to this one job, without inflating your years or your level, then fills in the employer's form and stops. Nothing is sent without you."],
-  home: ["Applications: every one, and what each needs from you",
-    "Applications holds every one in one place, and what each one needs from you."],
-  review: ["Review, answer what only you can, and send it yourself",
-    "Check the résumé and the answers, fill in what only you can, and send it yourself."],
+  market: ["The market: every posting for your aim, scored against your résumé",
+    "Signed in, this is the market: every open posting for your aim, in one sentence you can change, each one scored against your résumé."],
+  opening: ["Open one: pay, workstyle, visa — and exactly what fits, counted, no AI guess",
+    "Open one: the pay, the workstyle, visa sponsorship, and a field card that counts what it asks for that's on your résumé, and what's missing."],
+  draft: ["Draft this job: a tailored résumé and a filled form — nothing is sent",
+    "Press Draft, and draft tailors your résumé to this one job, without inflating your years or level, fills in the employer's form, and stops."],
+  home: ["Home: every application — Send all hands the ready ones to the extension",
+    "Home holds every application. These four are filled and ready. Send all hands them to the browser extension, which sends them one at a time in your own Chrome, and stops at anything it can't confirm."],
+  sim: ["SIMULATED for this demo — made-up companies, nothing was sent",
+    "Here's a week later, simulated with made-up companies: every application sent, and each reply filed on its own application. An interview, an assessment, an offer, and a no."],
   never: ["Ask me first: nothing goes until you approve — and these never go on their own",
-    "In Ask me first, nothing is sent until you approve it. And some things never go out on their own: a human check, an eligibility question you haven't answered, a job past your limits."],
+    "In Ask me first, nothing is sent until you approve it. And some things never go out on their own: a human check, or an eligibility question you haven't answered."],
   tiny: ["Ask draft: the /d on every page — plain words, from your own data",
-    "Ask draft lives on every page, behind the slash d. Ask in plain words: it sets the board's filters, or counts what needs you, from your own data."],
-  atlas: ["Atlas: how many jobs you can apply for today — counted, never a model's guess",
-    "Now Atlas: where you stand in the market. The big number is counted from live postings and your résumé, never a model's guess: the jobs you can apply for today, split by level."],
-  histogram: ["Every open job for your aim, by how much of it you already have",
-    "This is every open job for your aim, placed by how much of it you already have. Right of the line, sixty percent or more, you can apply."],
-  map: ["Your skill map: each square is a skill, sized by how many jobs want it",
-    "Your skill map: each square is a skill these jobs ask for, sized by how many ask."],
-  states: ["Solid: proven · striped: on your résumé · outlined: a gap",
-    "Solid is proven, striped is on your résumé, and an outline is a gap the market wants."],
-  role: ["Switch the job and the same map redraws for what that role wants",
-    "Switch roles, and the same map redraws for what that job wants."],
-  learn: ["Learn next: the skills that open the most jobs per hour, with who is hiring",
-    "Learn next turns your gaps into a plan: the skills that open the most jobs per hour of study, with the companies hiring for each."],
-  move: ["Jobs you could move to: further right, the more of it you already have",
-    "And the roles you could move to: further right, the more you already have; higher, the more are open."],
-  run: ["Your run: a plan for today, and points only from proof",
-    "Atlas also teaches. Your run sets today's plan, about nine minutes, and points come only from proof: a check passed, an idea explained, a build finished."],
-  library: ["The library: guides by level, courses and pathways",
-    "The library holds guides by level, full courses, and a pathway for each kind of engineering role."],
-  course: ["A course is one circle: 108 lessons, from silicon to software",
-    "A course is one circle: a hundred and eight lessons, from the first transistor to the cloud. Each lesson links the best material we found, and ends with a quick check in your own words."],
-  deck: ["A guide is a short deck — five minutes to read",
-    "Guides are short decks you can read in five minutes."],
-  question: ["One question a day, picked from your gaps and the jobs you saved",
-    "And one question a day, picked from the gaps on your map and the skills your saved jobs ask for."],
+    "Ask draft lives behind the slash d on every page. Ask in plain words, and it sets the filters, or counts what needs you, from your own data."],
+  atlas: ["Atlas: computing as eight regions and 108 lessons",
+    "Atlas is where you grow. It lays computing out as eight regions and a hundred and eight lessons, from the first transistor to the cloud."],
+  map: ["Your map: the jobs you can apply for today — counted, never a model's guess",
+    "Your map counts the jobs you can apply for today, from live postings and your résumé, never a model's guess, and sizes each skill by how many jobs ask for it."],
+  lesson: ["A course is a route; a lesson goes plain words → science → math",
+    "Courses run across the map, lesson by lesson. Each lesson walks one idea step by step: plain words first, then the science, then the math."],
+  gazetteer: ["The Gazetteer: nearly two thousand terms, A to Z",
+    "The Gazetteer looks up any of nearly two thousand terms, and shows where each one sits on the map."],
+  playground: ["The Playground: coding problems written as real work",
+    "The Playground has coding problems written as real work, run in your browser, with your progress kept by skill."],
+  interview: ["Interview practice: every line on your résumé, asked about",
+    "And interview practice asks about every line on your résumé, the way an interviewer would, with an honesty check."],
   close: ["draft — find the job, fit the résumé, apply when you say so.  jobsviadraft.com",
     "draft. Find the right jobs, fit your résumé to each one, and apply when you say so. jobs via draft dot com."],
 };
@@ -183,11 +255,13 @@ if (VOICE) {
   for (const [id, [, text]] of Object.entries(LINES)) {
     const f = path.join(CLIPS, `${VOICE}-${createHash("sha1").update(text).digest("hex").slice(0, 12)}.mp3`);
     // edge-tts can exit 0 with an EMPTY file (a dropped connection, 46t): retry, and never keep a 0-byte clip in the cache
-    for (let i = 0; i < 3 && !(fs.existsSync(f) && fs.statSync(f).size > 0); i++) {
+    // ⭐ 47t: the service also refuses bursts for a minute or so (NoAudioReceived on any text) — 6 tries, 20 s apart
+    for (let i = 0; i < 6 && !(fs.existsSync(f) && fs.statSync(f).size > 0); i++) {
+      if (i) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20000);
       fs.rmSync(f, { force: true });
       try { execFileSync("python", ["-m", "edge_tts", "--voice", VOICE, "--rate", "+8%", "--text", text, "--write-media", f], { stdio: "inherit" }); } catch { /* retried */ }
     }
-    if (!(fs.existsSync(f) && fs.statSync(f).size > 0)) { fs.rmSync(f, { force: true }); throw new Error(`no voice for "${id}" after 3 tries`); }
+    if (!(fs.existsSync(f) && fs.statSync(f).size > 0)) { fs.rmSync(f, { force: true }); throw new Error(`no voice for "${id}" after 6 tries`); }
     const sec = Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString().trim());
     clip[id] = { f, ms: Math.round(sec * 1000) };
   }
@@ -199,6 +273,8 @@ if (flag("--voice-only")) { await browser.close(); process.exit(0); }
 await go("/app");
 const me = await page.evaluate(async () => (await fetch("/api/auth/me")).json()).catch(() => ({}));
 if (!me.authenticated) { console.error("REFUSING: the profile is signed out — sign in once in that profile, then run again"); await browser.close(); process.exit(3); }
+// ⭐ 47t: the profile's own browser state (board filters Ask draft sets, open cards) is put back after the take
+const lsBefore = await page.evaluate(() => JSON.stringify(Object.entries(localStorage))).catch(() => null);
 
 // ⭐ 46v · PART 1, signed out: the landing — the deck dealing, the shelf, what draft never does
 const LWEBM = OUT.replace(/\.mp4$/i, "") + ".landing.webm";
@@ -240,32 +316,56 @@ const beat = async (id, fn = async () => {}, { min = 0, tail = 350 } = {}) => {
     if (need > 0) await sleep(need);
   }
 };
-const roleBtns = () => page.evaluate(() => [...document.querySelectorAll("[data-skm-role-btn]")].map(s => s.closest("button")).filter(Boolean).length);
+// ⭐ 47t: each beat navigates UNDER its own line (the voice runs on while the page loads), then puts the caption back.
+const at = async (id, p, ready = null) => { await go(p, ready); await caption(LINES[id][0]); };
 try {
-  await step("today", async () => {
-    await go("/app/today");
-    await beat("intro", async () => { await sleep(2400); for (let i = 0; i < 2; i++) { await clickText(/^›$/); await sleep(1400); } });
+  await step("market", async () => {
+    await beat("market", async () => { await at("market", "/app/jobs", "[data-bubble]"); await hover("[data-finder-sentence], [data-board-headline]", { hold: 2200 });
+      await hover("[data-bubble]", { nth: 0, hold: 1600 }); await smoothScroll(420, 1500); await sleep(600); await smoothScroll(-420, 1000); });
   });
-  await step("posting", async () => {
-    await beat("posting", async () => {
-      await page.evaluate(() => document.querySelector("[data-jb-row], .jb, [data-job-row]")?.click()); await sleep(2600);
-      await smoothScroll(380, 1400); await sleep(900); await smoothScroll(-380, 900);
+  await step("opening", async () => {
+    await beat("opening", async () => {
+      await page.mouse.move(8, 8);
+      // a posting not drafted yet (an earlier take's Draft stays on the account): its Draft is the one this take presses
+      // (the bubble's own state is the session's — an earlier take's Draft is read from Home's feeds, by job id; reads only)
+      const taken = await page.evaluate(async () => { const ids = new Set(); const rd = async (u) => { try { return await (await fetch(u)).json(); } catch { return {}; } };
+        for (const r of [...((await rd("/api/pipeline")).rows || []), ...((await rd("/api/pipeline?surface=table")).rows || [])]) ids.add(String(r.jobId));
+        for (const r of (await rd("/api/apply/pending")).pending || []) ids.add(String(r.jobId)); return [...ids]; });
+      const fresh = await page.$$eval("[data-bubble]", (bs, taken) => bs.findIndex(b => !taken.includes(String(b.getAttribute("data-bubble")))
+        && !/^draft(ed|ing)$/.test(b.querySelector("[data-draft-state]")?.getAttribute("data-draft-state") || "")), taken);
+      const bubble = (await page.$$("[data-bubble]"))[Math.max(0, fresh)]; await bubble.evaluate(b => b.scrollIntoView({ block: "center" })); await bubble.click(); await sleep(1800); await caption(LINES.opening[0]);
+      await hover("[data-opening-facts], [data-opening-stats]", { hold: 2000 }); await hover("[data-fit-face]", { hold: 2600 });
     });
   });
   await step("draft", async () => {
     await beat("draft", async () => {
-      // the open posting takes the deck's place — fold it back, then the deck card's Draft
-      await clickText(/^Fold it back$/); await sleep(1100);
-      if (!NO_DRAFT && !(await clickText(/^Draft$/))) throw new Error("no Draft button on screen");
+      await page.evaluate(() => scrollTo({ top: 0, behavior: "smooth" })); await sleep(700);
+      await hover("[data-opening-top] button, [data-opening-match] button", { hold: 900 });
+      if (!NO_DRAFT && !(await clickText(/^Draft this job$/))) throw new Error("no Draft this job button on screen");
+      await sleep(1500);
     });
   });
   await step("home", async () => {
-    await go("/app/auto-apply");
-    await beat("home");
-    await beat("review", async () => { await page.evaluate(() => document.querySelector("[data-tracker-table] tbody tr")?.click()); });
-    // ⭐ 46v: Settings → Which jobs — the "Never sent automatically" list (reading: the drawer and a fold open, nothing saved)
+    await beat("home", async () => { await at("home", "/app/auto-apply", "[data-row]"); await hover("[data-row]", { nth: 0, hold: 1600 });
+      await hover("[data-ledger-bubbles]", { hold: 1500 }); await hover("[data-send-all-ready]", { hold: 3200 }); });   // ⛔ never pressed
+  });
+  // ⭐ 47t · THE SIMULATED WEEK (owner 12-04): from here until the next beat, Home's reads are answered in THIS browser with
+  // made-up companies (simFor below) and the page wears a "Simulated for this demo" mark. Nothing is written to the account.
+  await step("sim", async () => {
+    SIM.real = await page.evaluate(async () => (await fetch("/api/apply/runs")).json()).catch(() => null);
+    SIM.on = true;
+    await beat("sim", async () => {
+      await at("sim", "/app/auto-apply", "[data-row]"); await simMark();
+      for (const n of [0, 2, 3]) await hover("[data-row]", { nth: n, hold: 1300 });
+      await page.evaluate(() => document.querySelectorAll("[data-row]")[0]?.click()); await sleep(2200);
+      await page.mouse.move(8, 8);
+      if (await clickText(/inbox/i, "[data-home-tab], [role=tab], button")) { await sleep(800); await simMark(); await sleep(1800); }
+    });
+    SIM.on = false;
+  });
+  await step("never", async () => {
     await beat("never", async () => {
-      await go("/app/auto-apply");
+      await at("never", "/app/auto-apply", "[data-settings-open]");
       if (!(await page.$("[data-settings-open]"))) return;
       await page.click("[data-settings-open]"); await sleep(900);
       await page.click('[data-fold-top="jobs"]').catch(() => {}); await sleep(700);
@@ -274,55 +374,53 @@ try {
     });
   });
   await step("tiny", async () => {
-    await go("/app/today"); await sleep(400);
     await beat("tiny", async () => {
+      await at("tiny", "/app/jobs", "[data-tiny-launch]"); await sleep(300);
       // the card's open state survives a reload — press the /d only when it is shut (a press on an open one closes it)
       if (!(await page.$("[data-ask-draft][data-open='true']"))) await page.click("[data-tiny-launch]");
       const INPUT = "[data-ask-draft][data-open='true'] [data-ask-input]";
-      await page.waitForSelector(INPUT, { visible: true, timeout: 10000 }); await sleep(500);
-      await typeSlow(INPUT, "show remote jobs in New York"); await enterIn(INPUT); await sleep(2400);
-      await typeSlow(INPUT, "how many need me?"); await enterIn(INPUT); await sleep(2000);
+      await page.waitForSelector(INPUT, { visible: true, timeout: 10000 }); await sleep(400);
+      await typeSlow(INPUT, "show remote jobs in New York"); await enterIn(INPUT); await sleep(2200);
+      await typeSlow(INPUT, "how many need me?"); await enterIn(INPUT); await sleep(1600);
     });
-    await page.click("[data-ask-close]").catch(() => {}); await sleep(400);
+    await page.click("[data-ask-close]").catch(() => {}); await sleep(300);
   });
-  // ⭐ 46s / 46t (owner 11-17: "showing atlas properly … hovering over the map explaining how it works"): A228's skill map,
-  // walked with the pointer — every hover opens the mark's own tooltip. Reads only: the role buttons fetch or redraw;
-  // "Aim for this" (a write) is never pressed.
+  // Atlas — reads only: hovers, page turns and the lesson's own tabs; "Aim for this", an answer, Submit are never pressed.
   await step("atlas", async () => {
-    await go("/app/atlas/your-map"); await sleep(700);
-    await beat("atlas", async () => { await hover("[data-skm-applicable]", { hold: 2600 }); await hover("[data-skm-levels] > div", { nth: 1, hold: 2200 }); });
-    // 46v: the histogram and the role switch left the take to make room for the landing (≤ 180 s)
-    await scrollToSel("[data-skm-section=wants]");
-    await beat("map", async () => { await hover("[data-skm-tile] rect", { nth: 0, hold: 2200 }); });
-    // back to the aim, so Learn next and the moves read for the job the person is aiming at
-    await page.evaluate(() => [...document.querySelectorAll("[data-skm-role-btn]")].map(s => s.closest("button")).find(b => /your aim/i.test(b?.textContent || ""))?.click()); await sleep(1200);
-    await scrollToSel("[data-skm-section=learn]");
-    await beat("learn", async () => { await hover("[data-skm-point]", { nth: 1, hold: 1900 }); await hover("[data-skm-step]", { nth: 0, hold: 2000 }); });
+    await beat("atlas", async () => { await at("atlas", "/app/atlas", "[data-atlas-volume]"); await hover("[data-atlas-volume]", { hold: 2200 });
+      await scrollToSel("[data-atlas-region]"); await hover("[data-atlas-region]", { nth: 1, hold: 1400 }); await hover("[data-atlas-region]", { nth: 6, hold: 1400 }); });
+  });
+  await step("map", async () => {
+    await beat("map", async () => { await at("map", "/app/atlas/your-map", "[data-skm-applicable]"); await hover("[data-skm-applicable]", { hold: 2200 });
+      await hover("[data-skm-levels] > div", { nth: 1, hold: 1600 }); await scrollToSel("[data-skm-section=wants]");
+      await hover("[data-skm-tile] rect, [data-skm-tile]", { nth: 0, hold: 1800 }); await hover("[data-skm-tile] rect, [data-skm-tile]", { nth: 4, hold: 1500 }); });
     await page.mouse.move(8, 8);
   });
-  // ⭐ 46t (owner 11-17: "none of the courses and learning material is covered. distribute to accommodate"): Your run, the
-  // library, a course's circle, a guide deck, Today's question — reads only (a deck's Next is a page turn; an answer to
-  // Today's question would be a write and is never pressed).
-  await step("learning", async () => {
-    await go("/app/atlas/your-run");
-    await beat("run", async () => { await hover("[data-run-total], [data-run-level]", { hold: 2200 }); await hover("[data-quest]", { hold: 2400 }); await hover("[data-run-week], [data-run-weekdays]", { hold: 1800 }); });
-    await go("/app/atlas/library");
-    await beat("library", async () => { await hover("[data-guide]", { nth: 0, hold: 1600 }); await hover("[data-course]", { nth: 0, hold: 1600 }); await smoothScroll(700, 1600); await sleep(700); });
-    await go("/app/atlas/library/silicon-to-software");
-    await beat("course", async () => {
-      await scrollToSel("[data-learn-circle]");
-      for (const n of [4, 30, 70]) await hover("[data-learn-piece]", { nth: n, hold: 1700 });
-      await hover("[data-resource-tile]", { nth: 0, hold: 1800 });
+  await step("lesson", async () => {
+    await beat("lesson", async () => {
+      await at("lesson", "/app/atlas/courses/silicon-to-software/s1", "[data-lesson-jump]"); await hover("[data-lesson-jump]", { hold: 1600 });
+      await smoothScroll(560, 1500); await sleep(500);
+      await clickText(/^The science$/, "button, [role=tab]"); await sleep(1300); await clickText(/^The math$/, "button, [role=tab]"); await sleep(1200);
     });
-    await go("/app/atlas/todays-question");
-    await beat("question", async () => { await hover("[data-daily-question]", { hold: 2200 }); });
-    await page.mouse.move(8, 8);
+  });
+  await step("gazetteer", async () => {
+    await beat("gazetteer", async () => { await at("gazetteer", "/app/atlas/gazetteer", "[data-gazetteer-entry]"); await hover("[data-gazetteer-entry]", { nth: 0, hold: 1400 });
+      await hover("[data-gazetteer-entry]", { nth: 2, hold: 1400 }); await clickText(/^H$/); await sleep(1500); });
+  });
+  await step("playground", async () => {
+    await beat("playground", async () => { await at("playground", "/app/playground", "[data-discover]"); await hover("[data-discover]", { nth: 1, hold: 1300 });
+      await page.evaluate(() => document.querySelector("[data-discover]")?.click()); await sleep(2200); await caption(LINES.playground[0]); await smoothScroll(300, 1000); });
+  });
+  await step("interview", async () => {
+    await beat("interview", async () => { await at("interview", "/app/interview/practise", "h2"); await hover("h2, h3", { nth: 2, hold: 2400 }); });
   });
   await step("close", async () => {
-    await go("/app/today"); await beat("close", async () => {}, { tail: 1200 });
+    await beat("close", async () => { await at("close", "/app/jobs", "[data-bubble]"); }, { tail: 1200 });
   });
 } finally {
   await rec.stop().catch(() => {});
+  SIM.on = false;
+  if (lsBefore) await page.evaluate((s) => { const keep = new Map(JSON.parse(s)); for (const k of Object.keys(localStorage)) if (!keep.has(k)) localStorage.removeItem(k); for (const [k, v] of keep) localStorage.setItem(k, v); }, lsBefore).catch(() => {});
   await browser.close();
 }
 const seconds = Math.round((Date.now() - t0 + landingMs) / 1000);

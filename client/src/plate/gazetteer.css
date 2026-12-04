@@ -148,8 +148,7 @@
 .pl-gz-rail__lead { margin: 0 0 4px; font-size: var(--pl-t-meta); color: var(--pl-ink-soft); line-height: 1.45; }
 .pl-gz-acts { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
 .pl-gz-acts--tight { margin-top: 8px; }
-.pl-gz-acts .pl-btn--ink, .plate .pl-gz-acts a.pl-btn--ink { background: var(--pl-ink); color: var(--pl-paper); }
-.pl-gz-acts .pl-btn { min-height: 40px; height: 40px; padding: 0 12px; font-size: var(--pl-t-meta); font-weight: 800; }   /* 47p: the board's rail actions */
+.pl-gz-acts .pl-btn--ink, .plate .pl-gz-acts a.pl-btn--ink { background: var(--pl-ink); color: var(--pl-paper); }.pl-gz-acts .pl-btn { min-height: 40px; height: 40px; padding: 0 12px; font-size: var(--pl-t-meta); font-weight: 800; }   /* 47p: the board's rail actions */
 .pl-gz-rail .pl-gz-card__strip { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }   /* 47p: the rail's strips are rows (the board) */
 .pl-gz-due, .plate a.pl-gz-due { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; min-height: 44px; padding: 6px 0; border-top: var(--pl-border-rule); text-decoration: none; color: var(--pl-ink); }
 .pl-gz-due__w { font-family: var(--pl-serif); font-size: var(--pl-t-19); flex: 1 1 auto; }
