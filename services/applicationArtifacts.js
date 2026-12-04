@@ -208,6 +208,29 @@ export function readResumeArtifact(db, userId, recordId) {
   return { found: true, record, artifact: null };
 }
 
+/**
+ * ⭐ A257: a file as an ATS's documented API takes it — Greenhouse's Job Board API accepts `resume_content` (base64)
+ * + `resume_content_filename` in a JSON body, so nothing here (or in services/atsSubmit/) builds a multipart body by
+ * hand. Refuses an empty file, a type other than PDF / Word, and anything over the artifact cap.
+ * @returns {{ ok: true, filename, mediaType, size, sha256, base64 } | { ok: false, reason }}
+ */
+export const ATS_FILE_TYPES = Object.freeze({
+  "application/pdf": "pdf",
+  "application/msword": "doc",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": "docx",
+});
+export function artifactForAtsSubmit(file) {
+  const bytes = file?.bytes;
+  if (!Buffer.isBuffer(bytes) || !bytes.length) return { ok: false, reason: "empty_file" };
+  const mediaType = String(file.mediaType || "");
+  const ext = ATS_FILE_TYPES[mediaType];
+  if (!ext) return { ok: false, reason: "unsupported_file_type" };
+  if (bytes.length > MAX_ARTIFACT_RAW_BYTES) return { ok: false, reason: "too_large" };
+  const base = String(file.filename || "resume").replace(/\.[a-z0-9]{1,5}$/i, "");
+  const filename = `${base.replace(/[^\w.-]+/g, "-").slice(0, 80) || "resume"}.${ext}`;
+  return { ok: true, filename, mediaType, size: bytes.length, sha256: sha256(bytes), base64: bytes.toString("base64") };
+}
+
 /** "resume-acme-staff-engineer" — ASCII only, for a Content-Disposition filename. */
 export function artifactFilename({ company, role } = {}, ext = "html") {
   const slug = [company, role].filter(Boolean).join(" ")

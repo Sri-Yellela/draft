@@ -140,6 +140,48 @@ export function normalizeGreenhouseQuestions(body) {
   return fields;
 }
 
+// ⭐ A257 (owner 12-03, "build it with the keys"): Ashby's form definition, read ONLY through the employer's own API key
+// (POST https://api.ashbyhq.com/jobPosting.info, permission jobsRead; docs read 12-03). Its custom questions are keyed
+// by a UUID `path`, never by a name, so the label (`title`) is what a person's saved answer matches — exactly.
+// The keyed read lives in services/atsSubmit/ashbyChannel.js; DOCUMENTED_SCHEMA_ATS stays Greenhouse-only, because
+// Ashby's PUBLIC posting API publishes no form.
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+export const isAshbyCustomPath = (p) => UUID_RE.test(String(p || ''));
+/** The system paths whose meaning is fixed (measured on the hosted form 12-03: name, email, résumé). */
+export const ASHBY_SYSTEM_HANDLER = Object.freeze({
+  _systemfield_name: 'full-name', _systemfield_email: 'email', _systemfield_resume: null,
+});
+const ASHBY_TYPE = Object.freeze({
+  String: 'text', LongText: 'textarea', Email: 'text', Phone: 'text', File: 'file', ValueSelect: 'select',
+  MultiValueSelect: 'multiselect', Boolean: 'boolean', Date: 'date', Number: 'number', Location: 'text',
+});
+
+/** jobPosting.info's `results.applicationFormDefinition` → discoverFields()-shaped fields (the same dialect). Pure. */
+export function normalizeAshbyFormDefinition(def) {
+  const fields = [];
+  for (const section of Array.isArray(def?.sections) ? def.sections : []) {
+    for (const entry of Array.isArray(section?.fields) ? section.fields : []) {
+      const f = entry?.field;
+      if (!f?.path) continue;
+      const path = String(f.path);
+      fields.push({
+        field_id: `ab_${path}`,
+        name: path,
+        label: String(f.title || f.humanReadablePath || path).trim(),
+        type: ASHBY_TYPE[f.type] || 'unknown',
+        ats_type: f.type ? String(f.type) : null,
+        handler_type: Object.prototype.hasOwnProperty.call(ASHBY_SYSTEM_HANDLER, path) ? ASHBY_SYSTEM_HANDLER[path] : null,
+        is_required: !!entry.isRequired,
+        options: Array.isArray(f.selectableValues) ? f.selectableValues.map(v => ({ label: String(v?.label ?? ''), value: String(v?.value ?? '') })) : [],
+        description: entry.descriptionPlain ? String(entry.descriptionPlain).replace(/\s+/g, ' ').trim().slice(0, 500) : null,
+        group: 'application',
+        custom: isAshbyCustomPath(path),
+      });
+    }
+  }
+  return fields;
+}
+
 /** Read one posting's schema from its ATS. Never throws: the status says what happened. */
 export async function readApplicationSchema(ref, { http = axios, timeoutMs = 8000 } = {}) {
   if (!ref?.ats || !DOCUMENTED_SCHEMA_ATS.has(ref.ats)) return { status: 'unsupported', ats: ref?.ats || null, fields: [] };

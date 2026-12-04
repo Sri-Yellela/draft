@@ -127,7 +127,10 @@ test("a187NoProxyOrEvasionDeps: no proxy services, stealth plugins or fingerprin
   const pkg = JSON.parse(read("package.json"));
   const deps = Object.keys({ ...(pkg.dependencies || {}), ...(pkg.devDependencies || {}) });
   for (const d of deps) assert.doesNotMatch(d, /stealth|proxy-chain|puppeteer-extra|fingerprint|undetected|rotating-proxy|residential/i, d);
-  for (const f of ["services/applyAutomation.js", "services/browserLauncher.js", "services/submitFamilies.js", "services/liveChallenge.js"]) {
+  // ⭐ A257: the keyed ATS submit channel (services/atsSubmit/**) is held to the same ban list — every file in it
+  const atsSubmit = fs.readdirSync("services/atsSubmit", { recursive: true }).filter(f => /\.m?js$/.test(f)).map(f => `services/atsSubmit/${f.replace(/\\/g, "/")}`);
+  assert.ok(atsSubmit.length >= 6, `services/atsSubmit scanned (${atsSubmit.length} files)`);
+  for (const f of ["services/applyAutomation.js", "services/browserLauncher.js", "services/submitFamilies.js", "services/liveChallenge.js", ...atsSubmit]) {
     const s = read(f).split("\n").filter(l => !/^\s*(\/\/|\*)/.test(l)).join("\n");   // code, not the comments that name what is declined
     assert.doesNotMatch(s, /--proxy-server|puppeteer-extra|stealth/i, f);
   }

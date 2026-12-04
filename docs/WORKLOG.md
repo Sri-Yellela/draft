@@ -78,6 +78,50 @@
   - **verified:** NOT yet — these are real-Chrome checks; they run in the end-of-items browser tier (the 12-03 probe refill was stopped twice by Claude Code for low memory, 1.6 GB free of 7.7; pushed unrun on the owner's word: *"push it now and run the rest at the end"*). ⭐ New: **SCREENS.lesson210 + test/d210PresentP6Chrome.test.js** — P6 walked in real Chrome with motion on (the real lesson + the real map); the probe alone read every check right (ladder, Remember 3 cards, the question holding the words, Right + why, real names on the science step, the blank typed 1012 + Enter, the slider 1,012 → 3,000, the live bars, side by side 4 rows + the whole, the map 244 stations / 7 lines / 3 lines back, no sideways scroll); then the ladder and names got padding in the scene card (seen in the 1440 shot).
   - **unknown:** whether 8 px clears the d163 probe (the split's range, not its border, may be what touched the edge).
 
+- ✅ **A257 — the keyed ATS submit channel, Greenhouse + Ashby through the EMPLOYER'S API key** (owner 12-03: the pasted ATS-channel task; after the agent stopped on its own rule — both hosted forms run reCAPTCHA Enterprise invisible, so a token cannot be avoided there — the owner asked *"whats the advantage with key"*, then *"build it with the keys"*). TECH:
+  - **wrong:** the brief asked for a server-side submit to Greenhouse / Ashby without a browser. Both HOSTED forms carry invisible reCAPTCHA Enterprise (the owner's measurement: Ashby site key `6LezdY0t…`, Greenhouse `6LfmcbcpA…`). A server POST to them needs a token minted in the person's browser, and relaying it would get round the employer's bot check — the same reason A187 sent submits to the person's own browser. Declined, per the brief's own stop rule.
+  - **mechanism:** each vendor documents a server-side submit for keys the EMPLOYER issues. The key is the employer's consent, and those APIs have no CAPTCHA:
+    - Greenhouse Job Board API: `POST boards-api.greenhouse.io/v1/boards/{board}/jobs/{id}`, HTTP Basic with the key as username, JSON body, résumé as `resume_content` (base64) + `resume_content_filename`, answers `question_<id>`, GDPR `data_compliance[…_given]`.
+    - Ashby: `POST api.ashbyhq.com/applicationForm.submit` (permission `candidatesWrite`) and `jobPosting.info` (`jobsRead`) for the form, Basic with the key as username and a blank password.
+  - **change:** `services/atsSubmit/`:
+    - `index.js`: `createChannel(atsType)` → `describe` / `inspect` / `submit`.
+    - `greenhouseChannel.js`, `ashbyChannel.js`.
+    - `channelCore.js`: the refusals, the dry run, the hold at review, the one send.
+    - `mapAnswers.js`: exact or normalised matches only; ambiguous → `unresolved`.
+    - `employerKeys.js`: keys from the Railway secret `ATS_EMPLOYER_KEYS`, `{greenhouse:{board:key}, ashby:{org:key}}`; never in the DB, the repo, a log, `describe()` or a dry run.
+    - `sendCapability.js`: the one door to a real send.
+    - The rules:
+      - `requiresHumanToken` is true unless that board has an employer key. With no key, submit refuses `requires_human_token` and returns `fallback: extension_handoff` (A187-1).
+      - A call carrying ANY CAPTCHA token is refused (`token_not_accepted`).
+      - `dryRun` is the default: the exact request (method, URL, headers with the key redacted, body, file sizes + sha256), with NO outbound request.
+      - `dryRun:false` is refused (`real_submit_via_records_only`); the only real send is `applicationRecords.submitThroughAtsChannel`. It is OFF unless `ATS_KEYED_SUBMIT=1`, refuses an application already verified, and records method `draft` with `submitEvidence` (`ats_api_accepted:greenhouse:http_<status>` / `ats_api_accepted:ashby:form_instance:<id>`) as the evidence text.
+    - `applicationSchema.js` gained `normalizeAshbyFormDefinition` (UUID-keyed paths → the same field dialect, `custom: true`) and `ASHBY_SYSTEM_HANDLER`.
+    - `applicationArtifacts.js` gained `artifactForAtsSubmit` (PDF / Word only, ≤ 2 MB, base64 + sha256 — no multipart is built).
+    - `test/a187AshbySpamFlags.test.js`'s ban-list scan now also walks every file in `services/atsSubmit/**` (nothing in it was weakened).
+  - **endpoints — confirmed / inferred / unknown** (nothing was called live; the docs were read 12-03, partly through a fetch summary):
+    - CONFIRMED from the docs:
+      - Greenhouse: the submit URL, Basic auth with the key as username, JSON accepted, `resume_content` / `_filename`, `question_<id>`, multi-select as an array, the GDPR field names, the public `?questions=true` read.
+      - Ashby: the `applicationForm.submit` URL, `candidatesWrite`, the JSON body `{jobPostingId, applicationForm:{fieldSubmissions:[{path,value}]}, allowSubmissionForUnpublishedJobPosting}`, the success / error shapes, `jobPosting.info` + `jobsRead`, `applicationFormDefinition.sections[].fields[].field`.
+    - INFERRED:
+      - Greenhouse's success body (the docs don't state it), so a 2xx counts as accepted.
+      - Greenhouse's Basic password is empty (the docs say username = key).
+      - Ashby's field `type` names beyond `String` (LongText / ValueSelect / … mapped; any other type → `unknown`, held if required).
+      - That `_systemfield_email` / `_systemfield_resume` exist (the owner's hosted-form measurement; the API docs show only `_systemfield_name`).
+    - UNKNOWN:
+      - How Ashby's JSON submit references a FILE. A required résumé on Ashby is `unresolved: upload_mechanism_unconfirmed` and holds at review, never a guessed body.
+      - Greenhouse's hosted Remix submit action: not looked for, because it sits behind the reCAPTCHA (the brief's "do not guess").
+      - Whether an employer will issue draft a key.
+  - **verified:**
+    - `test/atsSubmitChannel.test.js` 12 / 12. Fixture-driven, zero network: every http is a fake that throws on an unrouted call; the dry runs leave it untouched.
+    - The real-send path ran against a fake ATS: off → nothing sent; on → recorded `verified`; a second send was refused; an ATS refusal was not recorded.
+    - Two guards: only applicationRecords calls the capability, and the directory has no `fetch` / node http, no multipart and no CAPTCHA names.
+    - a187's scan: 1 / 1 with the new directory.
+    - No real application was submitted; no employer was contacted.
+  - **not built / owner:**
+    - No route or UI calls `submitThroughAtsChannel` yet (the apply pipeline still holds Greenhouse / Ashby for the hand-off).
+    - No Admin screen for keys (the env var is the store).
+    - Getting a key is the owner's: an employer's admin creates it (Greenhouse: API Credentials, Job Board key; Ashby: Admin → API keys with `candidatesWrite` + `jobsRead`).
+    - Turning on `ATS_KEYED_SUBMIT=1` is the owner's call.
 - ✅ **D210 P6 (cont.) — names, questions and live numbers for all 233 lessons** (owner 12-03: *"cotinue"*, after *"build steps 1 through 6"*; the open item was "names / ask / live for the other 230 lessons"). TECH:
   - **wrong:** only the three model lessons carried P6's written fields.
     - The other 230 showed the zoom ladder without the plain-word → real-name strip.

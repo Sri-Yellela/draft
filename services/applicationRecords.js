@@ -46,6 +46,7 @@ import { snapshotResumeForRecord } from "./applicationArtifacts.js";
 import { buildHistory, matchesSearch } from "../shared/applicationHistory.js";
 import { groupCompanies, companyNameKey } from "../shared/companyIdentity.js";
 import { recordApplicationSignals } from "./bestBets.js";
+import { SEND_FOR_RECORD } from "./atsSubmit/sendCapability.js";
 
 /** "Northwind, Inc." and "NORTHWIND" match; "the confirmation for Northwind Traders" contains it. */
 export function normaliseCompanyForMatch(s) {
@@ -329,6 +330,32 @@ export function recordSubmissionFromPipeline(db, { userId, jobId, runJobId, capt
   const job = readJob(db, jobId);
   const verification = verifyEvidence({ job: job || {}, record: { ...fields, automation_verified: rj.submit_verified === 1 } });
   return persist(db, userId, jobId, "draft", fields, verification, capturedAtsAtApply, job);
+}
+
+/**
+ * ⭐ A257 · THE ONLY REAL SEND of a keyed ATS channel (services/atsSubmit/). The channel's own submit() is a dry run;
+ * this calls its SEND_FOR_RECORD and records what came back, the same evidence shape as the pipeline's
+ * (method 'draft', evidence_text = submitEvidence, automation_verified only on the ATS API accepting it).
+ * ⛔ Off unless ATS_KEYED_SUBMIT=1 — no real application leaves draft until the owner turns it on, after an employer
+ * has given a key. Refuses an application already verified. Never throws for an ATS answer; the result says it.
+ */
+export async function submitThroughAtsChannel(db, { userId, jobId, channel, jobUrl, questions, answers, artifacts,
+  capturedAtsAtApply, env = process.env, now = nowSec() } = {}) {
+  if (env.ATS_KEYED_SUBMIT !== "1") return { status: "refused", reasonCode: "keyed_submit_off", submitVerified: false, submitEvidence: null };
+  if (!jobId || typeof channel?.[SEND_FOR_RECORD] !== "function") {
+    return { status: "refused", reasonCode: "invalid_call", submitVerified: false, submitEvidence: null };
+  }
+  const existing = readRecord(db, userId, jobId);
+  if (existing?.state === "verified" || alreadySubmitted(db, userId, jobId)) {
+    return { status: "refused", reasonCode: "already_verified", submitVerified: false, submitEvidence: null };
+  }
+  const result = await channel[SEND_FOR_RECORD]({ jobUrl, questions, answers, artifacts });
+  if (result.status !== "submitted") return result;
+  const fields = { submitted_at: now, method: "draft", reference: null, evidence_text: clip(result.submitEvidence, 2000), evidence_url: null };
+  const job = readJob(db, jobId);
+  const verification = verifyEvidence({ job: job || {}, record: { ...fields, automation_verified: result.submitVerified === true }, now });
+  const recorded = persist(db, userId, jobId, existing?.origin || "draft", fields, verification, capturedAtsAtApply, job);
+  return { ...result, record: recorded.record, state: recorded.state };
 }
 
 /** "I did not apply." Only from pending or recorded; a verified one is history. */
