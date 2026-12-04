@@ -330,7 +330,9 @@ export function MarketSectionFinal() {
   useLayoutEffect(() => { let live = true; globalThis.document?.fonts?.ready?.then(() => { if (live) { tries.current = 0; setFontsIn((n) => n + 1); } }); return () => { live = false; }; }, []);
   useLayoutEffect(() => {
     const qq = q(), sel = qq.get("sel");
-    if (!sel || (globalThis.innerWidth || 1280) >= 980 || tries.current >= 4) return;
+    // ⭐ 47t: at every width — the section header lost its 70.4 px numeral (owner 12-01, b25e5305), so the parts above the
+    // compared piece no longer land it on the board's own fraction at 1280 either
+    if (!sel || tries.current >= 4) return;
     const el = document.querySelector(sel); if (!el) return;
     const r = el.getBoundingClientRect(), fr = (v) => v - Math.floor(v);
     const up = (v) => (v < 0 ? v + 1 : v);   // only ever forward: a padding can't be negative

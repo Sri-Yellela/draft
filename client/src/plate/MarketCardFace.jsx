@@ -80,19 +80,16 @@ export function pickStack(stack, max) {
   return [...head, gap];
 }
 
-/** The board's foot: Save, a spacer, Draft this job. `tab` = -1 on a card that isn't on top. (⛔ owner 11-30: Pass and Send are obsolete on a posting — removed site-wide.) */
-export function TicketActions({ onDecide, tab, title = "" }) {
+/** The board's foot: Save, a spacer, Draft this job. `tab` = -1 on a card that isn't on top. (⛔ owner 11-30: Pass and Send are obsolete on a posting — removed site-wide.)
+ *  ⭐ 47t: `draftFirst` — the posting's top card (D206's ShortPosting board, "match + Draft first"): Draft this job, then Save. */
+export function TicketActions({ onDecide, tab, title = "", draftFirst = false }) {
   const act = (fn) => (e) => { stop(e); fn?.(); };
   const on = title ? ` ${title}` : "";
-  return (
-    <>
-      <button type="button" className="pl-tbtn" data-deck-action="save" aria-keyshortcuts="S" tabIndex={tab}
-        aria-label={`Save${on}`} onClick={act(() => onDecide?.(DECISIONS.SAVED))}>Save</button>
-      <span className="pl-tbtn__gap"/>
-      <button type="button" className="pl-tbtn pl-tbtn--draft" data-deck-action="draft" aria-keyshortcuts="D ArrowRight" tabIndex={tab}
-        aria-label={`Draft${on}`} onClick={act(() => onDecide?.(DECISIONS.DRAFTED))}>Draft this job</button>
-    </>
-  );
+  const save = <button key="save" type="button" className="pl-tbtn" data-deck-action="save" aria-keyshortcuts="S" tabIndex={tab}
+    aria-label={`Save${on}`} onClick={act(() => onDecide?.(DECISIONS.SAVED))}>Save</button>;
+  const draft = <button key="draft" type="button" className="pl-tbtn pl-tbtn--draft" data-deck-action="draft" aria-keyshortcuts="D ArrowRight" tabIndex={tab}
+    aria-label={`Draft${on}`} onClick={act(() => onDecide?.(DECISIONS.DRAFTED))}>Draft this job</button>;
+  return draftFirst ? <>{draft}{save}</> : <>{save}<span className="pl-tbtn__gap"/>{draft}</>;
 }
 
 export default function MarketCardFace({ card, headingRef, isFront, onSignal, onOpenPost, onDecide, onSend, size, bare = false }) {

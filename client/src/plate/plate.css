@@ -809,6 +809,7 @@ button.pl-dock__item[aria-expanded="true"] { background: var(--pl-card); border:
 .pl-op__back, .plate a.pl-op__back { font-size: var(--pl-t-145); font-weight: 700; color: var(--pl-ink); }
 /* ⭐ D206 (owner 11-30, board ShortPosting) — ONE short page: the top card, the posting beside one fit card, the bar */
 .pl-op__wrap { max-width: var(--pl-page); margin: 0 auto; padding: 28px var(--pl-gutter) 120px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px; }
+.pl-op--short .pl-op__wrap { max-width: var(--pl-page-bar); }   /* ⭐ 47t: D206's ShortPosting board — the page and its bar on one 1180 px measure */
 .pl-op__backrow { display: flex; }
 .pl-op__top { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; padding: 22px 24px; background: var(--pl-card); border: var(--pl-border); border-radius: var(--pl-r-hero); box-shadow: var(--pl-s6); }
 .pl-op__head { flex: 999 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -835,6 +836,9 @@ button.pl-dock__item[aria-expanded="true"] { background: var(--pl-card); border:
 .pl-op__fit > * { flex: 1 1 auto; min-width: 0; }
 .pl-op__more, .pl-op__apply { background: var(--pl-card); border: var(--pl-border); border-radius: var(--pl-r-plate); overflow: hidden; }
 .pl-op__more > summary, .pl-op__apply > summary { cursor: pointer; min-height: 52px; padding: 0 16px; display: flex; align-items: center; gap: 6px; font-size: var(--pl-t-pg-15); }
+.pl-op__more > summary b { font-size: var(--pl-t-pg-16); font-weight: 700; line-height: normal; }   /* 47t: D206's board */
+.pl-op__plus { margin-left: auto; font-size: var(--pl-t-pg-18); line-height: 1; }   /* ⭐ 47t: D206's board marks the fold with + */
+.pl-op__more[open] .pl-op__plus { visibility: hidden; }
 .pl-op__morein { padding: 0 16px 16px; display: flex; flex-direction: column; gap: 10px; font-size: var(--pl-t-pg-14); line-height: 1.5; }
 .pl-op__apply > :not(summary) { margin: 0 16px 16px; }
 .pl-op__muted { color: var(--pl-muted); }
@@ -849,15 +853,15 @@ button.pl-dock__item[aria-expanded="true"] { background: var(--pl-card); border:
 .pl-op__block { padding: 16px 0; border-top: var(--pl-border-rule); }
 .pl-op__h3 { margin: 0 0 8px; font-family: var(--pl-sans); font-weight: 700; font-size: var(--pl-t-18); }
 .pl-op__p { margin: 0 0 6px; font-size: var(--pl-t-pg-16); line-height: 1.6; color: var(--pl-ink-soft); overflow-wrap: anywhere; }
-.pl-op__tail { padding-top: 10px; border-top: var(--pl-border-rule); }
+.pl-op__tail { padding-top: 12px; border-top: var(--pl-border-rule); }   /* 47t: D206's board */
 .pl-op__tail > summary { cursor: pointer; font-weight: 700; font-size: var(--pl-t-ui-lg); min-height: 44px; display: flex; align-items: center; }
-.pl-op__orig, .plate a.pl-op__orig { display: inline-block; margin-top: 10px; font-size: var(--pl-t-small); font-weight: 700; }
+.pl-op__orig, .plate a.pl-op__orig { display: inline-block; margin-top: 12px; font-size: var(--pl-t-ui); font-weight: 700; }   /* 47t: D206's board — 12 px, 14.5 px */
 .pl-op__note { margin: 6px 0 0; font-size: var(--pl-t-tiny); color: var(--pl-muted); }
 .pl-op__bar { position: sticky; bottom: 0; z-index: 40; background: var(--pl-paper-veil); border-top: var(--pl-border); }
-.pl-op__barin { max-width: var(--pl-page-bar); margin: 0 auto; padding: 12px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.pl-op__barname { flex: 1 1 260px; min-width: 0; display: flex; flex-direction: column; }
-.pl-op__barname b { font-size: var(--pl-t-ui-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl-op__barin { max-width: var(--pl-page-bar); margin: 0 auto; padding: 10px 24px; box-sizing: border-box; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pl-op__barname { flex: 1 1 240px; min-width: 0; font-size: var(--pl-t-ui-lg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }   /* ⭐ 47t: one line, as D206's board */
 .pl-op__barin .pl-tbtn__gap { display: none; }
+.pl-op__barin .pl-tbtn { min-height: 46px; }   /* 47t: D206's board */
 .pl-op__said { position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%); z-index: 61; margin: 0; padding: 8px 14px; border: var(--pl-border); border-radius: var(--pl-r-btn); background: var(--pl-ink); color: var(--pl-on-ink); font-size: var(--pl-t-13); }
 /* ⭐ 47m · the sheet's 06, YOUR APPLICATION (plate/SheetResume.jsx): the résumé for this job + SandboxPanel's live view, History,
    More — the posting's old controls, each in a plate card; the read-only preview is one framed page (the PDF keeps A4). */

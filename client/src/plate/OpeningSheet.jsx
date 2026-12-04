@@ -176,7 +176,7 @@ export function OpeningSheetView({ data, company = null, fit = null, fitFront = 
             <div className="pl-op__pct"><span className="pl-op__pctn">{m.score != null ? `${m.score}%` : "—"}</span><span className="pl-op__pctw">match</span></div>
             <span className="pl-op__asks">{asks.total ? `You have ${askCountWords(asks.matched, asks.total)}.` : m.score != null ? "Your résumé against this posting." : "Not scored yet — add a résumé to see your match."}</span>
             <span aria-hidden="true" className="pl-op__mbar"><span style={{ width: `${asks.total ? (100 * asks.matched) / asks.total : m.score || 0}%` }}/></span>
-            <div className="pl-op__acts"><TicketActions onDecide={onDecide} title={o.title}/></div>
+            <div className="pl-op__acts"><TicketActions onDecide={onDecide} title={o.title} draftFirst/></div>
           </div>
         </section>
 
@@ -198,7 +198,7 @@ export function OpeningSheetView({ data, company = null, fit = null, fitFront = 
                   o.live ? { label: "Live check", text: `${String(o.live).replace(/^LIVE\s*·?\s*/i, "").toLowerCase() || "the posting is up"}.` } : null].filter(Boolean)}/>
             </div>
             <details className="pl-op__more" id="company" data-opening-company="">
-              <summary><b>More about {o.company || "the company"}</b></summary>
+              <summary><b>More about {o.company || "the company"}</b><span aria-hidden="true" className="pl-op__plus">+</span></summary>
               <div className="pl-op__morein">
                 {company?.about?.line || m.openRoles != null ? <span>{[company?.about?.line, m.openRoles != null ? `${m.openRoles} open job${m.openRoles === 1 ? "" : "s"}${trend ? `, ${trend}` : ""}` : null].filter(Boolean).join(" · ")}.</span> : null}
                 {m.stack.length ? <span data-opening-stack=""><b>What they build with:</b> {m.stack.map((t) => t.name).join(", ")}{yours.length ? <span className="pl-op__muted"> (you have {yours.join(" and ")})</span> : null}</span>

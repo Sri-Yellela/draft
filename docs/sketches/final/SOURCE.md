@@ -43,3 +43,16 @@ A re-read of the artifact would undo these — re-apply them, or ask the owner t
 **⭐ 47s (owner 12-01: "tighten the gap above the postings … each section on the market page in different sizes and disoriented, remove the deck entirely may be use the stats on the cards on the field card … lets do a sketch first"): `MarketOneBand` drawn by `scripts/sketches47l/market3.mjs`** and published to the canvas artifact (version 1796184559-bf63, row 1 at x 14380) — no map, no deck, one measure; A = the stats card beside the sentence, B = the stats on the posting cards (a field-card line). In `PENDING_LOOK` until the owner picks.
 
 **⭐ 47t D210 P1: `AtlasVolumeLesson` generated from `scripts/sketches47l/volumeLesson.mjs`** (real data: lesson o3 of From silicon to software) — a Volume I lesson in the course lesson's frame; published to the canvas artifact (version 87). Pending the owner's look (`PENDING_LOOK`). The owner's word on it (12-02): the mock-up is liked; lessons live in their courses, the lesson navigation is a drop-down, Courses is in the top bar.
+
+
+**⭐ 47t (owner 12-04, "fix the boards after"): the boards brought to the owner's 12-01 to 12-03 decisions, edited here, not re-read from the artifact** (a re-read would undo them, as 47r's). Each edit is scoped to the piece its F5 pair crops:
+- Survey · Ledger · YourSurvey · Market: every section header loses its outlined numeral and its mono description line (owner 12-01, `b25e5305`: "remove the numbered section along with their descriptions … scrap them across the site"). Survey's hiring section also takes the build's words ("Climbing every month", "New postings each month…", "NEW POSTINGS BY MONTH", "the job you opened among them").
+- Market: the search field without its magnifier (D149, "the field alone — no magnifier"); 50 per page (owner 11-25, C3).
+- Ledger: the register's bar light, the box alone, the bulk buttons dimmed until something is chosen (owner 12-02, Home's second pass).
+- ShortPosting: the posting's stats box (pay · workstyle · posted · visa · your fit; owner 12-01, the MarketOneBand note "use the stat box used in the previous version … let the stat box stay inside the full posting"), the shared count words ("25 of 38 things"), "More about Kestrel Payments".
+- Shell: the phone bar's tile reads /draft (owner 12-02: "when its on the top or bottom let it read draft not just the short logo").
+- GazetteerIndex: no Due filter (D209 (c): review lives in the Playground's Due again).
+- MarketFinder: the sentence opens on the count (owner 12-01, `7f21d952`: remove "discovering all").
+- AtlasLesson: the course outline column gone, the lesson's drop-down in its header (owner 12-02, D210 P1: "use the drop down menu for the lesson navigation"); D205's plain words (sentence-case labels, "Region III", no dotted link on "collision").
+- AtlasCourse: D205's plain words in the header (no "PL. III ALGORITHMS", "gone through its steps").
+The build was fixed instead where it had drifted from a board with no later decision: D206's top card (Draft this job first), its one-line bar, the 1180 px posting measure, the fold's + and sizes; the Playground's open fold (a wrapping column clipped the walk's names; a 320 px basis stood the Atlas line 320 px tall); the examples' 13 px; the A–Z map's class renamed off the course header's `.co-map`.

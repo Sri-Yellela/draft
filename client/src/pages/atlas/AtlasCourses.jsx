@@ -380,7 +380,7 @@ export function CoursesMap({ base, signedIn = true }) {
             <span className="co-line">{f.builds_on.length ? <>Builds on {f.builds_on.map((k, j) => <span key={k}>{j ? " · " : ""}{byKey.get(k)?.title}</span>)}</> : "The first lesson — it builds on nothing."}</span>
           </> : <span className="co-line">Point at a station to see what it builds on.</span>}
         </div>
-        <svg className="co-map" role="group" aria-label="Every lesson, in order" viewBox={`0 0 640 ${lay.height}`} data-map="">
+        <svg className="co-azmap" role="group" aria-label="Every lesson, in order" viewBox={`0 0 640 ${lay.height}`} data-map="">
           {lay.heads.map((h) => (
             <g key={h.id} data-map-course={h.id}>
               <text className="co-map__course" x="20" y={h.y}>{h.title}</text>

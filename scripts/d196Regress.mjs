@@ -229,23 +229,31 @@ export const PAIRS = {
   // posting in full, "More about" (closed), and the bar that stays. The fit card beside the posting is D202's FitCard, gated on
   // its own board by the fit-* pairs — the ShortPosting board draws a simplified stand-in, so it gets no pair of its own here.
   ...Object.fromEntries([["top", 'section[aria-label="The job"]', 'section[aria-label="The job"]'], ["posting", 'article[aria-label="The posting"]', 'article[aria-label="The posting"]'],
-    ["more", 'aside[aria-label="How you fit"] > div:nth-of-type(2)', "[data-opening-company]"], ["bar", 'div[style*="sticky"]', "[data-opening-actions]"]].map(([k, boardSel, sel]) => [`op-${k}`, {
+    ["more", 'aside[aria-label="How you fit"] > div:nth-of-type(2)', "[data-opening-company]"], ["bar", 'div[style*="sticky"] > div', "[data-opening-actions] > .pl-op__barin"]]   /* ⭐ 47t: the bar's own 1180 px row — the board's bar spans a dockless 1280 page, the build's the content column */.map(([k, boardSel, sel]) => [`op-${k}`, {
     source: "final", board: "ShortPosting", fixture: "OpeningSheetBoard", boardSel, buildSel: sel,
     pad: 0, reduced: true, subpixel: true,
+    // ⭐ 47t: the slim bar is its own pair (op-bar); over the OTHER pieces it is laid on from the viewport's bottom edge, at a
+    // height that depends on the window, not the piece — so for those it is taken out of the overlay on both sides
+    ...(k !== "bar" ? { boardPrep: async (page) => { await page.addStyleTag({ content: 'div[style*="sticky"] { position: static !important; }' }); await new Promise((r) => setTimeout(r, 100)); } }
+      // and the bar's own pair: its veil is see-through, so the page behind it (which depends on the scroll) is hidden on both sides
+      : { boardPrep: async (page) => { await page.addStyleTag({ content: 'section, article, aside, details { visibility: hidden !important; }' }); await new Promise((r) => setTimeout(r, 100)); } }),
     // each piece put at the board piece's own sub-pixel offset after layout — measured, never computed (as ExplainerBoard does)
-    buildPrep: async (page) => { await page.evaluate((s) => {
-      const want = Number(new URLSearchParams(location.hash.slice(1)).get("oy")) || 0;
+    buildPrep: async (page) => { await page.addStyleTag({ content: k !== "bar" ? ".pl-op__bar { position: static !important; }" : ".pl-op__top, .pl-op__body, .pl-op__backrow { visibility: hidden !important; }" }); await page.evaluate((s) => {
+      const hp = new URLSearchParams(location.hash.slice(1));
+      const want = Number(hp.get("oy")) || 0, wantX = Number(hp.get("ox")) || 0;
       const el = document.querySelector(s); const wrap = document.querySelector("[data-opening-fixture]");
       if (!el || !wrap) return;
-      const got = (el.getBoundingClientRect().top + scrollY) % 1;
+      const r = el.getBoundingClientRect(), got = (r.top + scrollY) % 1, gotX = (r.left + scrollX) % 1;
       wrap.style.paddingTop = `${parseFloat(getComputedStyle(wrap).paddingTop) + (((want - got) % 1) + 1) % 1}px`;
+      // ⭐ 47t: and across — a small piece (op-more, 321 px) reads a half-pixel x offset as 2 %+
+      wrap.style.paddingLeft = `${parseFloat(getComputedStyle(wrap).paddingLeft) + (((wantX - gotX) % 1) + 1) % 1}px`;
     }, sel); await new Promise((r) => setTimeout(r, 100)); } }])),
   // ⭐ D197 Wave 1 #4 (47h) · THE SURVEY SHEET, section by section against the final `Survey` board — the page's own
   // component (plate/SurveySheet.jsx) on the board's data, shaped as the API answers (plate/sheetFixtures.jsx).
   ...Object.fromEntries(["hero", "stack", "hiring", "sponsor", "match", "tickets"].map((k, i) => [`survey-${k}`, { source: "final", board: "Survey",
     fixture: "SurveyBoard", subpixel: true, boardSel: `section:nth-of-type(${i + 1})`, buildSel: `.pl-sheetpage > section:nth-of-type(${i + 1})`, pad: 0, reduced: true,
     // 02: the newest open roles under the two figures are the page's own (today's list, kept — D200 Rule 1); the board ends at the figures
-    ...(k === "hiring" ? { cropTo: { 1280: 503, 390: 826 } } : {}),   // 47i: and at 390 (the board ends at the figures there too)
+    ...(k === "hiring" ? { cropTo: { 1280: 479, 390: 826 } } : {}),   // 47i: and at 390 (the board ends at the figures there too); ⭐ 47t: 503 → 479, the board's header lost its numeral + meta line (owner 12-01, b25e5305)
     ...(k !== "stack" ? { lookAt: { 390: SHEET_LOOK_390 } } : {}),   // owner 11-26, decision 3
     // the title block: the board's dock (x 14–98) throws its 4 px shadow into the section's first pixels — the page's frame
     ...(k === "hero" ? { masks: [[0, 0, 6, 420]] } : {}),

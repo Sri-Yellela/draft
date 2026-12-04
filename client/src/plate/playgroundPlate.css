@@ -33,7 +33,7 @@
 .pg-sheet code, .pg-sol code, .pg-teach code { font-family: var(--pl-mono); font-size: var(--pl-t-pg-135); }
 .pg-ex { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; border-top: 1px solid var(--pl-rule); }
 .pg-ex__row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 0; border-bottom: 1px solid var(--pl-rule); }
-.pg-ex__in, .pg-ex__out { font-family: var(--pl-mono); font-size: var(--pl-t-pg-13); overflow-wrap: anywhere; }
+.pg-ex .pg-ex__in, .pg-ex .pg-ex__out { font-family: var(--pl-mono); font-size: var(--pl-t-pg-13); overflow-wrap: anywhere; }   /* 47t: above the plate's own `code` size (13.5 px read on the build; the board's 13) */
 .pg-ex__out { font-weight: 700; }
 .pg-ex__to { color: var(--pl-muted); }
 .pg-ex__why { flex: 1 1 260px; font-size: var(--pl-t-pg-135); color: var(--pl-ink-soft); }
@@ -73,7 +73,8 @@
 /* ⭐ 47s P1 — the solution: one fold under the code (a rule above it, no card) */
 .pg-fold { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between; padding-top: 18px; border-top: 1.5px solid var(--pl-ink); font-size: var(--pl-t-pg-15); }
 .pg-fold > p { margin: 0; flex: 1 1 320px; }
-.pg-fold--open { flex-direction: column; align-items: stretch; gap: 18px; }
+.pg-fold--open > p { flex: 0 0 auto; }   /* 47t: in the open fold's column a 320 px basis is a HEIGHT — the Atlas line stood 320 px tall */
+.pg-fold--open { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 18px; }   /* ⭐ 47t: a WRAPPING column sized each item at its min-content width first — the walk measured at its 640 px minimum (78 px tall) and clipped its names */
 .pg-fold__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; }
 .pg-fold__title { margin: 0; font-family: var(--pl-serif); font-weight: 400; font-size: var(--pl-t-pg-32); color: var(--pl-ink); }
 .pg-fold__meta { font-family: var(--pl-mono); font-size: var(--pl-t-pg-12); font-weight: 700; color: var(--pl-muted); }

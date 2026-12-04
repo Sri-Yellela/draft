@@ -434,7 +434,7 @@ button.co-outline__row[data-open] { background: var(--pl-r3-tint); border-left: 
 .co-map__acts { display: flex; flex-wrap: wrap; gap: 8px; }
 .co-map__card { position: sticky; top: 8px; z-index: 2; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--pl-ink); border-radius: 12px; background: var(--pl-card); min-height: 62px; box-sizing: border-box; }
 .co-map__card-title { font-weight: 800; color: var(--pl-ink); }
-.co-map { width: 100%; height: auto; display: block; }
+.co-azmap { width: 100%; height: auto; display: block; }   /* 47t: was .co-map — it took the course header's own .co-map (the section squares) out of flex, losing their gaps (F5 co-chead) */
 .co-map__course { font-family: var(--pl-mono); font-size: var(--pl-t-pg-12); font-weight: 700; letter-spacing: .08em; fill: var(--pl-ink); }
 .co-map__count { font-family: var(--pl-mono); font-size: var(--pl-t-pg-11); font-weight: 700; fill: var(--pl-muted); text-anchor: end; }
 .co-map__line { fill: none; stroke: var(--pl-rule-2); stroke-width: 5; stroke-linecap: round; }
