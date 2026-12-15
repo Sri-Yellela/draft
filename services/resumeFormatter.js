@@ -1017,6 +1017,10 @@ function parseEntriesFromText(contentText) {
       }
       rest.push(h);
     }
+    // (12-15) A stack line under the role ("Tech: Java, Kafka" / "Java · Spring · Kafka") is the entry's tech line —
+    // the editor's text box writes it back that way, so Apply keeps it in its own muted line, not as loose text.
+    const techAt = rest.findIndex((h, i) => i > 0 && techLineOf(h) != null);
+    const tech = techAt > 0 ? techLineOf(rest.splice(techAt, 1)[0]) : "";
     const header = rest[0] || "";
     const pieces = header.split(/\s+\|\s+|,\s+(?=[A-Z][a-z])/);
     return {
@@ -1024,7 +1028,7 @@ function parseEntriesFromText(contentText) {
       meta: pieces.slice(1).join(" | "),
       date,
       role: rest[1] || "",
-      tech: "",
+      tech,
       bullets: body,
       text: rest.slice(2).join(" "),
     };
@@ -1178,10 +1182,15 @@ function parseHeaderFromText(text) {
   const lines = collapseWhitespace(text).split("\n").map(line => line.trim()).filter(Boolean);
   const stopIndex = lines.findIndex(line => !!sectionHeadingOf(line));
   const headerLines = (stopIndex === -1 ? lines.slice(0, 3) : lines.slice(0, stopIndex)).slice(0, 3);
+  // (12-15) The contact line is the one with an address, a phone or a link — wherever it sits — so "Name / contact"
+  // with no tagline puts the contact in the contact slot, not the tagline's.
+  const looksContact = (l) => /@|https?:|www\.|linkedin|github|\+?\d[\d ().-]{6,}\d/i.test(l);
+  const [name = "", ...rest] = headerLines;
+  const contact = rest.filter(looksContact), tagline = rest.filter(l => !looksContact(l));
   return {
-    name: headerLines[0] || "",
-    tagline: headerLines[1] || "",
-    contact: headerLines[2] || "",
+    name,
+    tagline: tagline.join(" | "),
+    contact: contact.join(" | "),
   };
 }
 
@@ -1351,8 +1360,18 @@ function mergeEntryFragments(entries = [], { projects = false } = {}) {
 
 // CHANGE 6: broadened looksHtml to catch LLM output that uses <ul>, <li>,
 // <span>, <strong>, or <table> without a <div>, <p>, <body>, or <html> wrapper
+// (12-15) Text copied from a PDF or Word keeps the gap between a line's words and its right-aligned date as a run of
+// spaces or a tab ("State University, B.S.    2019"). Once collapsed, a lone year there no longer reads as a date, so
+// the gap becomes " | " first — only where a date ends the line.
+let TRAILING_DATE_GAP = null;
+function markTrailingDateGaps(text) {
+  TRAILING_DATE_GAP ||= new RegExp(`(\\S)(?:\\t+[ \\t]*|[ \\t]{2,})(\\(?(?:${DATE_RANGE_SOURCE}|${DATE_SINGLE}|${DATE_YEAR})\\)?)[ \\t]*$`, "gim");
+  return String(text).replace(TRAILING_DATE_GAP, (_m, before, date) => `${before} | ${date}`);
+}
+
 export function buildStructuredResume(raw) {
-  const normalized = collapseWhitespace(String(raw || ""));
+  const rawText = String(raw || "");
+  const normalized = collapseWhitespace(/<[a-z][\s\S]*>/i.test(rawText) ? rawText : markTrailingDateGaps(rawText));
   if (!normalized) return { header: { name: "", tagline: "", contact: "" }, sections: [] };
   const looksHtml = /<html[\s>]|<body[\s>]|<div[\s>]|<p[\s>]|<section[\s>]|<ul[\s>]|<li[\s>]|<span[\s>]|<strong[\s>]|<table[\s>]/i.test(normalized);
   const structure = looksHtml ? parseResumeFromHtml(normalized) : parseResumeFromText(normalized);
