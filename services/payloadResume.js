@@ -24,7 +24,7 @@ export const RESUME_PARSE_VERSION = 1;
 // ⭐ A255 (owner 11-29): the PARSER's revision, stored inside parsed_json — bump it when buildStructuredResume or the
 // skills split reads a résumé differently, and every stored parse is re-taken the next time its résumé is read.
 // 2 = projects headings with a qualifier, project entries, wrapped bullets, "X and Y" skills.
-export const PARSER_REVISION = 2;
+export const PARSER_REVISION = 3;
 export const PARSE_FAILED_MESSAGE =
   "draft could not read the work history and skills from this résumé, so those sections are left for you to fill.";
 

@@ -78,7 +78,163 @@ const SECTION_ALIASES = new Map([
   ["LEADERSHIP EXPERIENCE", "LEADERSHIP"],
   ["LEADERSHIP & ACTIVITIES", "LEADERSHIP"],
   ["LEADERSHIP AND ACTIVITIES", "LEADERSHIP"],
+  // ⭐ (12-15, the pasted-résumé fix) more of the headings real résumés use. A heading missing here was read as a line
+  // of the section above — "Technical Projects" under EXPERIENCE made its projects into jobs.
+  ["PROFESSIONAL BACKGROUND", "EXPERIENCE"],
+  ["PROFESSIONAL HISTORY", "EXPERIENCE"],
+  ["CAREER EXPERIENCE", "EXPERIENCE"],
+  ["EMPLOYMENT EXPERIENCE", "EXPERIENCE"],
+  ["WORK EXPERIENCES", "EXPERIENCE"],
+  ["PROFESSIONAL EXPERIENCES", "EXPERIENCE"],
+  ["EXPERIENCES", "EXPERIENCE"],
+  ["INTERNSHIP", "EXPERIENCE"],
+  ["INTERNSHIPS", "EXPERIENCE"],
+  ["INTERNSHIP EXPERIENCE", "EXPERIENCE"],
+  ["EXPERIENCE & INTERNSHIPS", "EXPERIENCE"],
+  ["WORK EXPERIENCE & INTERNSHIPS", "EXPERIENCE"],
+  ["RESEARCH EXPERIENCE", "EXPERIENCE"],
+  ["TEACHING EXPERIENCE", "EXPERIENCE"],
+  ["MILITARY EXPERIENCE", "EXPERIENCE"],
+  ["TECHNICAL SKILLS & TOOLS", "TECHNICAL SKILLS"],
+  ["TECHNICAL COMPETENCIES", "TECHNICAL SKILLS"],
+  ["COMPETENCIES", "TECHNICAL SKILLS"],
+  ["AREAS OF EXPERTISE", "TECHNICAL SKILLS"],
+  ["TECHNICAL EXPERTISE", "TECHNICAL SKILLS"],
+  ["TECHNOLOGIES", "TECHNICAL SKILLS"],
+  ["TOOLS & TECHNOLOGIES", "TECHNICAL SKILLS"],
+  ["TECH STACK", "TECHNICAL SKILLS"],
+  ["PROGRAMMING LANGUAGES", "TECHNICAL SKILLS"],
+  ["SKILLS & ABILITIES", "TECHNICAL SKILLS"],
+  ["SKILL SET", "TECHNICAL SKILLS"],
+  ["SKILLSET", "TECHNICAL SKILLS"],
+  ["PROFESSIONAL SKILLS", "TECHNICAL SKILLS"],
+  ["RELEVANT SKILLS", "TECHNICAL SKILLS"],
+  ["COMPUTER SKILLS", "TECHNICAL SKILLS"],
+  ["ADDITIONAL SKILLS", "TECHNICAL SKILLS"],
+  ["EXECUTIVE SUMMARY", "SUMMARY"],
+  ["CAREER SUMMARY", "SUMMARY"],
+  ["SUMMARY OF QUALIFICATIONS", "SUMMARY"],
+  ["PROFESSIONAL PROFILE", "SUMMARY"],
+  ["CAREER PROFILE", "SUMMARY"],
+  ["OBJECTIVE", "SUMMARY"],
+  ["CAREER OBJECTIVE", "SUMMARY"],
+  ["PROFESSIONAL OBJECTIVE", "SUMMARY"],
+  ["ABOUT ME", "SUMMARY"],
+  ["PERSONAL STATEMENT", "SUMMARY"],
+  ["EDUCATIONAL BACKGROUND", "EDUCATION"],
+  ["ACADEMIC HISTORY", "EDUCATION"],
+  ["ACADEMICS", "EDUCATION"],
+  ["ACADEMIC QUALIFICATIONS", "EDUCATION"],
+  ["EDUCATIONAL QUALIFICATIONS", "EDUCATION"],
+  ["EDUCATION & CERTIFICATIONS", "EDUCATION"],
+  ["PROJECT", "PROJECTS"],
+  ["TECHNICAL PROJECTS", "PROJECTS"],
+  ["NOTABLE PROJECTS", "PROJECTS"],
+  ["RELEVANT PROJECTS", "PROJECTS"],
+  ["SOFTWARE PROJECTS", "PROJECTS"],
+  ["PROJECTS & RESEARCH", "PROJECTS"],
+  ["OPEN SOURCE", "PROJECTS"],
+  ["OPEN SOURCE PROJECTS", "PROJECTS"],
+  ["OPEN-SOURCE PROJECTS", "PROJECTS"],
+  ["PORTFOLIO", "PROJECTS"],
+  ["ACADEMIC PROJECT", "ACADEMIC PROJECTS"],
+  ["SCHOOL PROJECTS", "ACADEMIC PROJECTS"],
+  ["STUDENT PROJECTS", "ACADEMIC PROJECTS"],
+  ["RESEARCH & PROJECTS", "ACADEMIC PROJECTS"],
+  ["CERTIFICATIONS & AWARDS", "CERTIFICATIONS"],
+  ["CERTIFICATES & AWARDS", "CERTIFICATIONS"],
+  ["CERTIFICATIONS & TRAINING", "CERTIFICATIONS"],
+  ["CERTIFICATIONS & COURSES", "CERTIFICATIONS"],
+  ["PROFESSIONAL CERTIFICATIONS", "CERTIFICATIONS"],
+  ["LICENSES", "CERTIFICATIONS"],
+  ["LICENSURE", "CERTIFICATIONS"],
+  ["CREDENTIALS", "CERTIFICATIONS"],
+  ["SELECTED PUBLICATIONS", "PUBLICATIONS"],
+  ["PUBLICATIONS & PRESENTATIONS", "PUBLICATIONS"],
+  ["PUBLICATIONS & PATENTS", "PUBLICATIONS"],
+  ["PAPERS", "PUBLICATIONS"],
+  ["VOLUNTEERING EXPERIENCE", "VOLUNTEER"],
+  ["VOLUNTEER ACTIVITIES", "VOLUNTEER"],
+  ["COMMUNITY INVOLVEMENT", "VOLUNTEER"],
+  ["COMMUNITY ENGAGEMENT", "VOLUNTEER"],
+  ["LEADERSHIP & INVOLVEMENT", "LEADERSHIP"],
+  ["LEADERSHIP ACTIVITIES", "LEADERSHIP"],
+  ["LEADERSHIP ROLES", "LEADERSHIP"],
 ]);
+
+/**
+ * Headings that have no canonical section of their own: each becomes a section under its own title, as written
+ * (upper-cased), and renders after the known sections in the order it appeared. Matched exactly, any case.
+ */
+const OWN_TITLE_HEADINGS = new Set([
+  "AWARDS", "AWARD", "HONORS", "HONOURS", "AWARDS & HONORS", "HONORS & AWARDS", "AWARDS & HONOURS", "HONOURS & AWARDS",
+  "ACHIEVEMENTS", "KEY ACHIEVEMENTS", "AWARDS & ACHIEVEMENTS", "ACCOMPLISHMENTS", "RECOGNITION", "AWARDS & RECOGNITION",
+  "SCHOLARSHIPS", "CAREER HIGHLIGHTS",
+  "ACTIVITIES", "EXTRACURRICULAR ACTIVITIES", "EXTRACURRICULARS", "ACTIVITIES & INTERESTS", "INVOLVEMENT",
+  "CAMPUS INVOLVEMENT", "AFFILIATIONS", "PROFESSIONAL AFFILIATIONS", "MEMBERSHIPS", "PROFESSIONAL MEMBERSHIPS",
+  "LANGUAGES", "INTERESTS", "HOBBIES", "HOBBIES & INTERESTS", "INTERESTS & HOBBIES", "PERSONAL INTERESTS",
+  "RELEVANT COURSEWORK", "COURSEWORK", "SELECTED COURSEWORK", "COURSES", "TRAINING", "PROFESSIONAL DEVELOPMENT",
+  "CONFERENCES", "PRESENTATIONS", "PATENTS", "RESEARCH INTERESTS", "REFERENCES", "ADDITIONAL INFORMATION",
+]);
+
+/** An alias lookup that reads "&", "and" and "/" as the same joiner ("Awards/Honors" = "AWARDS & HONORS"). */
+function headingAliasOf(text) {
+  const u = String(text || "").toUpperCase().replace(/\s+/g, " ").trim();
+  const variants = [u, u.replace(/\s+AND\s+/g, " & "), u.replace(/\s*&\s*/g, " AND "), u.replace(/\s*\/\s*/g, " & ")];
+  for (const v of variants) { const t = SECTION_ALIASES.get(v); if (t) return t; }
+  for (const v of variants) if (OWN_TITLE_HEADINGS.has(v.replace(/\s+AND\s+/g, " & "))) return u;
+  return null;
+}
+
+/**
+ * ⭐ (12-15) An ALL-CAPS short line that names a section by its KEYWORD ("KEY PROJECTS", "PROJECTS & RESEARCH",
+ * "CERTIFICATIONS & AWARDS", "EMPLOYMENT", "LEADERSHIP & ACTIVITIES") is a heading even when the alias table does not
+ * know it. First rule that matches wins, so "PROJECT EXPERIENCE" is PROJECTS and "VOLUNTEER EXPERIENCE" is VOLUNTEER.
+ * A rule with no title keeps the line's own words as the title. A WEAK keyword (TOOLS, RESEARCH, LANGUAGES …) counts
+ * only when every other word is a heading word too — "ACME TECHNOLOGIES" is a company, "TOOLS & TECHNOLOGIES" a
+ * heading. Role and company words (MANAGER, ENGINEER, INC, UNIVERSITY …) rule a line out: "PROJECT MANAGER" is a role.
+ * Title-case lines never come here — only an exact alias makes them a heading ("Research Assistant" stays a line).
+ */
+const ACADEMIC_QUALIFIER = /\b(?:ACADEMIC|GRADUATE|COURSE|CLASS|UNIVERSITY|CAPSTONE|RESEARCH|SCHOOL|STUDENT|THESIS)\b/;
+const KEYWORD_HEADINGS = [
+  { re: /\bPROJECTS?\b/, title: (t) => (ACADEMIC_QUALIFIER.test(t) ? "ACADEMIC PROJECTS" : "PROJECTS") },
+  { re: /\bVOLUNTEER(?:ING|S)?\b|\bCOMMUNITY SERVICE\b/, title: "VOLUNTEER" },
+  { re: /\bLEADERSHIP\b/, title: "LEADERSHIP" },
+  { re: /\bPUBLICATIONS?\b/, title: "PUBLICATIONS" },
+  { re: /\bEDUCATION(?:AL)?\b|\bACADEMIC (?:BACKGROUND|HISTORY|QUALIFICATIONS)\b/, title: "EDUCATION" },
+  { re: /\bSKILLS?\b|\bSKILLSET\b|\bCOMPETENC(?:Y|IES)\b|\bPROFICIENC(?:Y|IES)\b|\bEXPERTISE\b/, title: "TECHNICAL SKILLS" },
+  { re: /\bTECHNOLOG(?:Y|IES)\b|\bTOOLS\b|\bTECH STACK\b|\bPROGRAMMING LANGUAGES\b/, title: "TECHNICAL SKILLS", weak: true },
+  { re: /\bCERTIFI(?:CATIONS?|CATES?|ED)\b|\bLICEN[SC](?:ES?|URES?|ING)\b|\bCREDENTIALS\b/, title: "CERTIFICATIONS" },
+  { re: /\bEXPERIENCES?\b|\bEMPLOYMENT\b|\bWORK HISTORY\b|\bCAREER HISTORY\b|\bINTERNSHIPS?\b/, title: "EXPERIENCE" },
+  { re: /\bSUMMARY\b|\bOBJECTIVE\b/, title: "SUMMARY" },
+  { re: /\bPROFILE\b|\bABOUT ME\b|\bOVERVIEW\b/, title: "SUMMARY", weak: true },
+  { re: /\bCAREER\b/, title: "EXPERIENCE", weak: true },
+  { re: /\bAWARDS?\b|\bHONOU?RS\b|\bACHIEVEMENTS?\b|\bACCOMPLISHMENTS?\b|\bSCHOLARSHIPS?\b|\bRECOGNITIONS?\b/ },
+  { re: /\bINVOLVEMENT\b|\bEXTRA-?CURRICULARS?\b|\bCOURSEWORK\b|\bADDITIONAL INFORMATION\b/ },
+  { re: /\bACTIVIT(?:Y|IES)\b|\bAFFILIATIONS?\b|\bMEMBERSHIPS?\b|\bCOURSES\b|\bLANGUAGES\b|\bINTERESTS\b|\bHOBBIES\b/, weak: true },
+  { re: /\bTRAINING\b|\bPROFESSIONAL DEVELOPMENT\b|\bRESEARCH\b|\bPATENTS?\b|\bPRESENTATIONS\b|\bCONFERENCES\b|\bREFERENCES\b/, weak: true },
+];
+const HEADING_FILLER = new Set(("TECHNICAL KEY CORE PROFESSIONAL RELEVANT SELECTED ADDITIONAL OTHER PERSONAL ACADEMIC AND OF " +
+  "WORK AREAS MY NOTABLE RECENT TECH STACK PROGRAMMING SOFTWARE COMPUTER DIGITAL DEVELOPMENT CAMPUS STUDENT COMMUNITY " +
+  "ABOUT ME HISTORY HIGHLIGHTS QUALIFICATIONS SPOKEN FOREIGN CERTIFIED PUBLIC SPEAKING RELATED FRAMEWORKS PLATFORMS " +
+  "METHODOLOGIES INFORMATION").split(" "));
+const HEADING_EXCLUDE = new Set(("MANAGER ENGINEER DIRECTOR LEAD ANALYST COORDINATOR SPECIALIST ASSISTANT ASSOCIATE INTERN " +
+  "CONSULTANT DEVELOPER OFFICER ADMINISTRATOR ARCHITECT SCIENTIST TECHNICIAN SUPERVISOR REPRESENTATIVE PRESIDENT VP HEAD " +
+  "CHAIR MEMBER FELLOW TUTOR INSTRUCTOR PROGRAM INC LLC CORP CORPORATION LTD CO COMPANY GROUP FOUNDATION UNIVERSITY " +
+  "COLLEGE INSTITUTE LABS SYSTEMS SOLUTIONS SERVICES PARTNERS AGENCY").split(" "));
+function headingByKeyword(text) {
+  if (text.length > 48 || text !== text.toUpperCase() || !/[A-Z]{3}/.test(text)) return null;
+  if (!/^[A-Z&/'’ -]+$/.test(text)) return null;   // no digits, no "|", no comma, no colon inside — never a date or a row
+  const words = text.split(/[\s/&-]+/).filter(Boolean);
+  if (!words.length || words.length > 5 || words.some(w => HEADING_EXCLUDE.has(w))) return null;
+  for (const rule of KEYWORD_HEADINGS) {
+    if (!rule.re.test(text)) continue;
+    if (rule.weak && !words.every(w => HEADING_FILLER.has(w) || KEYWORD_HEADINGS.some(r => r.re.test(w)))) continue;
+    const title = typeof rule.title === "function" ? rule.title(text) : (rule.title || text.replace(/\s+/g, " "));
+    return { title, qualifier: "" };
+  }
+  return null;
+}
 
 /** The two projects sections (PROJECTS, ACADEMIC PROJECTS) — their entries are projects, never jobs (A255). */
 export const PROJECT_SECTION_TITLES = Object.freeze(["PROJECTS", "ACADEMIC PROJECTS"]);
@@ -97,23 +253,39 @@ const isProjectsTitle = (title) => PROJECT_SECTION_TITLES.includes(title);
  * @returns {{ title: string, qualifier: string } | null}
  */
 export function sectionHeadingOf(raw) {
-  const text = collapseWhitespace(stripTagsToText(raw)).replace(/^[#*\s]+/, "").replace(/[\s:*]+$/, "");
+  // "Education:" / "Skills ：" / "**EXPERIENCE**" / "— PROJECTS —" / "== SKILLS ==" are the same heading.
+  let text = collapseWhitespace(stripTagsToText(raw)).replace(/^[#*\s]+/, "").replace(/[\s:：*]+$/, "");
+  const deco = /^[=_~\-–—•·]+\s*([^=_~\-–—•·\s].*?)\s*[=_~\-–—•·]+$/.exec(text);
+  if (deco) text = deco[1].replace(/[\s:：*]+$/, "");
   if (!text || text.length > 140 || text.includes("\n")) return null;
-  const whole = SECTION_ALIASES.get(text.toUpperCase());
+  const whole = headingAliasOf(text);
   if (whole) return { title: whole, qualifier: "" };
   const m = /^([A-Za-z][A-Za-z &]*?)\s*(\(|[·•|—–:,]|\s-\s)\s*(.+)$/.exec(text);
-  if (!m) return null;
-  const title = SECTION_ALIASES.get(m[1].trim().toUpperCase());
-  if (!title) return null;
-  const sep = m[2].trim() || "-";
-  const allowed = isProjectsTitle(title) ? "·•|—–-:,("
-    : title === "EXPERIENCE" || title === "EDUCATION" ? "·•|—–-("
-    : "(";
-  if (!allowed.includes(sep)) return null;
-  const qualifier = (sep === "(" ? m[3].replace(/\)\s*$/, "") : m[3]).trim();
-  // A qualifier names a degree, a school, a term or a date range — never a sentence.
-  if (!qualifier || qualifier.length > 110 || /[.!?]$/.test(qualifier) && !/\b[A-Z]\.$/.test(qualifier)) return null;
-  return { title, qualifier };
+  const title = m && SECTION_ALIASES.get(m[1].trim().toUpperCase());
+  if (title) {
+    const sep = m[2].trim() || "-";
+    const allowed = isProjectsTitle(title) ? "·•|—–-:,("
+      : title === "EXPERIENCE" || title === "EDUCATION" ? "·•|—–-("
+      : "(";
+    const qualifier = (sep === "(" ? m[3].replace(/\)\s*$/, "") : m[3]).trim();
+    // A qualifier names a degree, a school, a term or a date range — never a sentence.
+    if (allowed.includes(sep) && qualifier && qualifier.length <= 110
+      && !(/[.!?]$/.test(qualifier) && !/\b[A-Z]\.$/.test(qualifier))) return { title, qualifier };
+  }
+  return headingByKeyword(text);
+}
+
+/**
+ * How a section's lines are read, by its title (12-15): summary prose, skills rows, projects, a LIST (one item per line —
+ * certifications, awards, languages, coursework …) or ENTRIES (header + date + bullets — jobs, schools, activities).
+ */
+const LIST_SECTION_TITLE = /CERTIF|LICEN[SC]|CREDENTIAL|AWARD|HONOU?R|ACHIEVEMENT|ACCOMPLISHMENT|RECOGNITION|SCHOLARSHIP|LANGUAGE|INTEREST|HOBB|COURSE|TRAINING|PATENT|PRESENTATION|CONFERENCE|REFERENCE|MEMBERSHIP|AFFILIATION|ADDITIONAL INFORMATION/;
+export function sectionKindOf(title) {
+  if (title === "SUMMARY") return "summary";
+  if (title === "TECHNICAL SKILLS") return "skills";
+  if (isProjectsTitle(title)) return "projects";
+  if (LIST_SECTION_TITLE.test(String(title || ""))) return "list";
+  return "entries";
 }
 
 // CHANGE 1: .header .name — removed text-transform:uppercase and letter-spacing
@@ -509,7 +681,9 @@ function extractElementsByClass(html, tagName, className) {
 function normalizeSectionName(raw) {
   const heading = sectionHeadingOf(raw);
   if (heading) return heading.title;
-  const key = collapseWhitespace(stripTagsToText(raw)).toUpperCase();
+  // A heading written "Education:" or "Work Experience :" (or with the full-width colon) is the same heading — with
+  // the colon kept, no line of such a résumé matched an alias and the parser returned zero sections (the 11-05 run).
+  const key = collapseWhitespace(stripTagsToText(raw)).replace(/\s*[:：]\s*$/, "").toUpperCase();
   return SECTION_ALIASES.get(key) || key;
 }
 
@@ -588,7 +762,7 @@ function parseSkillsRows(contentHtml) {
 
   return collapseWhitespace(stripTagsToText(contentHtml))
     .split("\n")
-    .map(line => line.trim().replace(/^[-•*·‣▪]\s+/, ""))
+    .map(line => stripBullet(line.trim()))
     .filter(Boolean)
     .map(line => {
       const idx = line.indexOf(":");
@@ -680,11 +854,31 @@ function parseEntriesFromHtml(contentHtml) {
   return parseEntriesFromText(stripTagsToText(contentHtml));
 }
 
-// A date range — "Jan 2021 – Present", "2018 – 2021", "Mar. 2019 - Dec 2020".
-const DATE_RANGE_SOURCE = "(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+)?\\d{4}\\s*[-–—]\\s*(?:Present|Current|Now|(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\\.?\\s+)?\\d{4})";
-const DATE_ONLY_LINE = new RegExp(`^${DATE_RANGE_SOURCE}$`, "i");
-const DATE_IN_HEADER = new RegExp(`\\b${DATE_RANGE_SOURCE}\\b`, "i");
-const BULLET_GLYPH = /^[-•*●▪◦‣]\s+/;
+// A date range — "Jan 2021 – Present", "2018 – 2021", "Mar. 2019 - Dec 2020", and since 12-15 also "01/2020 – 03/2022",
+// "Jan 2020 to Present", "Summer 2021 – Fall 2022", "2020 – Current". A month is a whole month word ("Marketing 2020" is
+// not March). A single date counts on a line of its own ("May 2022", "Summer 2021", "Expected May 2026", "2022") or at
+// the END of a header line ("State University, May 2022", "Acme Corp (2019)").
+const DATE_MONTH = "(?:January|February|March|April|May|June|July|August|September|October|November|December|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sept|Sep|Oct|Nov|Dec)(?![a-z])\\.?";
+const DATE_YEAR = "(?:19|20)\\d{2}";
+const DATE_SEASON = "(?:Spring|Summer|Fall|Autumn|Winter)";
+const DATE_POINT = `(?:(?:${DATE_MONTH}|${DATE_SEASON})\\s*,?\\s*${DATE_YEAR}|\\d{1,2}\\s*/\\s*${DATE_YEAR}|${DATE_YEAR})`;
+const DATE_RANGE_SOURCE = `${DATE_POINT}\\s*(?:[-–—~]+|to|until|through|thru)\\s*(?:Present|Current|Now|Today|Ongoing|Date|${DATE_POINT})(?![\\w])`;
+const DATE_SINGLE = `(?:(?:Expected|Anticipated|Exp\\.)\\s+)?(?:(?:${DATE_MONTH}|${DATE_SEASON})\\s*,?\\s*${DATE_YEAR}|\\d{1,2}\\s*/\\s*${DATE_YEAR})`;
+const DATE_ONLY_LINE = new RegExp(`^\\(?(?:${DATE_RANGE_SOURCE}|${DATE_SINGLE}|${DATE_YEAR})\\)?$`, "i");
+// No lookbehind: resume-master serves this file to the browser editor as-is, and an engine without lookbehind would
+// refuse the whole module. The prefix is consumed instead and dateIn() reports where the date itself starts.
+const DATE_IN_HEADER = new RegExp(`(?:^|[^\\w/])(${DATE_RANGE_SOURCE})|(?:^|[^\\w/])(${DATE_SINGLE})(?=\\s*\\)?\\s*$)|(?:[,|–—(]\\s?|\\s-\\s)(${DATE_YEAR})(?=\\s*\\)?\\s*$)`, "i");
+/** The date a header line holds, shaped like a match ({ index, 0: text }), or null. */
+function dateIn(line) {
+  const m = DATE_IN_HEADER.exec(String(line || ""));
+  if (!m) return null;
+  const text = m[1] || m[2] || m[3];
+  return { index: m.index + m[0].length - text.length, 0: text };
+}
+const hasDate = (line) => DATE_ONLY_LINE.test(line) || DATE_IN_HEADER.test(line);
+// The markers pasted text uses for a bullet (12-15): Word / PDF / LinkedIn glyphs (● ▪ ◦ ‣ · ➢ ✓ …) with or without a
+// space after them; "-", "*", "–", "—", ">", a hollow "o" and "1." / "2)" only with one ("**Acme**" is bold, not a bullet).
+const BULLET_GLYPH = /^(?:[•●○◦▪▫■□‣⁃∙·➢➤►▸▹❖✓✔→»]\s*|[-*–—>]\s+|(?:o|\d{1,2}[.)])\s+)(?=\S)/;
 const isBulletLine = (line) => BULLET_GLYPH.test(line);
 const stripBullet = (line) => line.replace(BULLET_GLYPH, "");
 
@@ -725,51 +919,139 @@ function joinContinuationBullets(bullets) {
   return out;
 }
 
-// F3 (10-03): a block is split into ENTRIES wherever a plain line follows bullets. Entries used to be
-// split only at blank lines, so a pasted résumé with none between jobs became ONE entry — the first
-// job's header, then every later header as loose text, then every job's bullets in one list, so a
-// bullet read as the wrong employer's. "Header / date / bullets, Header / date / bullets" is the
-// shape the site's Format tool invites ("one line per heading, role or bullet").
-function splitEntryRuns(lines) {
-  const runs = [];
-  let current = [];
-  let sawBullet = false;
+// ⭐ (12-15, owner: "three companies became one entry") · WHICH LINE IS A BULLET'S WORDS AND WHICH IS AN ENTRY'S HEADER.
+// F3 (10-03) split entries where a plain line follows bullets — but pasted text often has bullets with a marker
+// isBulletLine never knew, or no marker at all, and no blank line between jobs, so every job after the first was read
+// as more of the first. Each line is now one of:
+//   bullet  — it has a marker (BULLET_GLYPH)
+//   body    — unmarked prose: long (> 90 chars), a sentence (> 50 chars, 8+ words, ends in . ! ? ;), or an action line
+//             ("Reduced build times by 40% using …": a verb in -ed, 5+ words, 2+ of them lower-case). A line with a
+//             date is a header unless it is a long sentence.
+//   header  — everything else: short lines that hold the company, the role, the dates, the place.
+const COMPANY_SUFFIX = /\b(?:Inc|Ltd|LLC|Corp|Co|GmbH|PLC|Pvt)\.?$/;
+const ACTION_START = /^(?:[A-Z][a-z]{2,}ed|Built|Led|Ran|Wrote|Drove|Made|Grew|Won|Taught|Cut|Set|Kept|Brought|Sold|Took|Gave|Rebuilt|Oversaw|Shipped|Spearheaded|Own|Rewrote|Hired|Mentored|Developed|Designed)\b/;
+function textLineKind(line) {
+  if (isBulletLine(line)) return "bullet";
+  const words = line.split(/\s+/);
+  const sentence = /[.!?;]$/.test(line) && !COMPANY_SUFFIX.test(line) && !/\b[A-Z]\.$/.test(line);
+  if (hasDate(line)) return (sentence && line.length > 90) || line.length > 160 ? "body" : "header";
+  if (line.length > 90) return "body";
+  if (sentence && line.length > 50 && words.length >= 8) return "body";
+  if (ACTION_START.test(line) && words.length >= 5 && words.filter(w => /^[a-z]/.test(w)).length >= 2
+    && !/\s[|—–]\s/.test(line)) return "body";
+  return "header";
+}
+/** A short line after a bullet / body line that is really its wrapped tail (the A255 rule, plus a tail of 3+ words after a long line). */
+function continuesBody(prev, line) {
+  if (continuesBullet(prev, line)) return true;
+  if (hasDate(line) || /\s[—–|]\s/.test(line) || COMPANY_SUFFIX.test(line.replace(/[.,]$/, ""))) return false;
+  return !ENDS_SENTENCE.test(prev) && ENDS_SENTENCE.test(line) && prev.length >= 70 && line.split(/\s+/).length >= 3;
+}
+// Where an entry starts: a header line after body lines (F3); a header line after a blank line once the entry has its
+// header and a date or a second header line; a header line once the entry has a date and this line (or one of the
+// next two header lines) carries a date of its own — "School / degree / dates / School / degree / dates" is two schools.
+function splitTextEntries(lines) {
+  const items = [];
   for (const line of lines) {
-    const bullet = isBulletLine(line);
-    if (!bullet && sawBullet) { runs.push(current); current = []; sawBullet = false; }
-    current.push(line);
-    if (bullet) sawBullet = true;
+    if (!line) { if (items.length && items[items.length - 1].kind !== "blank") items.push({ kind: "blank" }); continue; }
+    const kind = textLineKind(line);
+    const prev = items[items.length - 1];
+    if (kind !== "bullet" && prev && (prev.kind === "bullet" || prev.kind === "body") && continuesBody(prev.text, line)) {
+      prev.text = joinLine(prev.text, line);
+      continue;
+    }
+    items.push({ kind, text: kind === "bullet" ? stripBullet(line) : line });
   }
-  if (current.length) runs.push(current);
-  return runs;
+  const entries = [];
+  let cur = null;
+  let afterBlank = false;
+  items.forEach((it, i) => {
+    if (it.kind === "blank") { afterBlank = true; return; }
+    if (it.kind === "header") {
+      const dated = hasDate(it.text);
+      let datedSoon = dated && !DATE_ONLY_LINE.test(it.text);
+      for (let j = i + 1, seen = 0; !datedSoon && j < items.length && seen < 2; j += 1) {
+        if (items[j].kind !== "header") break;
+        seen += 1;
+        if (hasDate(items[j].text)) datedSoon = true;
+      }
+      const startNew = !cur
+        || cur.body.length > 0
+        || (afterBlank && cur.headers.length > 0 && (cur.dated || cur.headers.length >= 2))
+        || (cur.dated && datedSoon);
+      if (startNew) { cur = { headers: [], body: [], dated: false }; entries.push(cur); }
+      cur.headers.push(it.text);
+      if (dated) cur.dated = true;
+    } else {
+      if (!cur) { cur = { headers: [], body: [], dated: false }; entries.push(cur); }
+      cur.body.push(it.text);   // an unmarked body line is a bullet too
+    }
+    afterBlank = false;
+  });
+  return entries;
+}
+/** The line with its date taken out, and the separators the date leaves dangling ("Acme | " → "Acme"). */
+function withoutDate(line, match) {
+  return (line.slice(0, match.index) + " " + line.slice(match.index + match[0].length))
+    .replace(/\(\s*\)/g, " ")
+    .replace(/\s*\|\s*\|\s*/g, " | ")
+    .replace(/\s{2,}/g, " ")
+    .replace(/^[\s|,–—·•:-]+|[\s|,–—·•:(-]+$/g, "")
+    .trim();
 }
 
 function parseEntriesFromText(contentText) {
-  const blocks = joinWrappedBullets(collapseWhitespace(contentText)).split(/\n{2,}/).map(block => block.trim()).filter(Boolean);
-  const runs = blocks.flatMap(block => splitEntryRuns(block.split("\n").map(line => line.trim()).filter(Boolean)));
-  return runs.map(lines => {
-    const bullets = lines.filter(isBulletLine).map(stripBullet);
-    const plain = lines.filter(line => !isBulletLine(line));
-    // A line that is only a date range is the entry's date, not its role.
-    const dateLine = plain.find(line => DATE_ONLY_LINE.test(line));
-    const nonBullet = plain.filter(line => line !== dateLine);
-    const header = nonBullet[0] || "";
-    const role = nonBullet[1] || "";
-    const text = nonBullet.slice(2).join(" ");
-    const dateMatch = dateLine ? null : header.match(DATE_IN_HEADER);
-    const date = dateLine || dateMatch?.[0] || "";
-    const headerWithoutDate = dateMatch ? header.replace(date, "").trim().replace(/[|,–—-]\s*$/, "").trim() : header;
-    const pieces = headerWithoutDate.split(/\s+\|\s+|,\s+(?=[A-Z][a-z])/);
+  const lines = joinWrappedBullets(collapseWhitespace(contentText)).split("\n").map(line => line.trim());
+  return splitTextEntries(lines).map(({ headers, body }) => {
+    // The first line that is only a date, or holds one, gives the entry its date; the line keeps its other words.
+    let date = "";
+    const rest = [];
+    for (const h of headers) {
+      if (!date && DATE_ONLY_LINE.test(h)) { date = h.replace(/^\(|\)$/g, ""); continue; }
+      const m = !date && dateIn(h);
+      if (m) {
+        date = m[0].trim();
+        const left = withoutDate(h, m);
+        if (left) rest.push(left);
+        continue;
+      }
+      rest.push(h);
+    }
+    const header = rest[0] || "";
+    const pieces = header.split(/\s+\|\s+|,\s+(?=[A-Z][a-z])/);
     return {
-      company: pieces[0] || headerWithoutDate,
+      company: pieces[0] || header,
       meta: pieces.slice(1).join(" | "),
       date,
-      role,
+      role: rest[1] || "",
       tech: "",
-      bullets,
-      text,
+      bullets: body,
+      text: rest.slice(2).join(" "),
     };
   }).filter(entry => entry.company || entry.role || entry.bullets.length || entry.text);
+}
+
+/**
+ * (12-15) A LIST section — certifications, awards, languages, coursework: each line is an item of its own (company =
+ * the item, date = its date), never one entry with the rest as its "role" and "text". A bullet under a plain line is
+ * that item's detail when the section mixes the two.
+ */
+function parseListEntriesFromText(contentText) {
+  const lines = joinWrappedBullets(collapseWhitespace(contentText)).split("\n").map(l => l.trim()).filter(Boolean);
+  const hasPlain = lines.some(l => !isBulletLine(l));
+  const out = [];
+  let cur = null;
+  for (const line of lines) {
+    if (isBulletLine(line) && hasPlain && cur) { cur.bullets.push(stripBullet(line)); continue; }
+    const text = stripBullet(line);
+    if (cur && !cur.date && DATE_ONLY_LINE.test(text)) { cur.date = text.replace(/^\(|\)$/g, ""); continue; }
+    const m = dateIn(text);
+    const name = m ? withoutDate(text, m) : text;
+    const pieces = name.split(/\s+\|\s+/);
+    cur = { company: pieces[0] || name, meta: pieces.slice(1).join(" | "), date: m ? m[0].trim() : "", role: "", tech: "", bullets: [], text: "" };
+    out.push(cur);
+  }
+  return out.filter(e => e.company || e.bullets.length);
 }
 
 // ── ⭐ A255 (owner 11-29) · PROJECTS ARE PROJECTS ────────────────────────────────────────────────────────────────
@@ -830,6 +1112,8 @@ export function parseProjectEntriesFromText(contentText) {
   const open = (line) => { cur = { role: "", bullets: [], text: "", ...splitProjectHeader(line) }; out.push(cur); };
   for (const line of lines) {
     if (isBulletLine(line)) { if (!cur) open(""); cur.bullets.push(stripBullet(line)); continue; }
+    // 12-15: an unmarked line of prose (long, or a full sentence) is the project's bullet, never its role or the next project
+    if (cur && textLineKind(line) === "body") { cur.bullets.push(line); continue; }
     if (!cur || cur.bullets.length) { open(line); continue; }
     const tech = techLineOf(line);
     if (tech != null) { cur.tech = cur.tech ? `${cur.tech}, ${tech}` : tech; stackLine.add(cur); continue; }
@@ -869,9 +1153,19 @@ function splitSectionsFromText(text) {
   let current = null;
   for (const line of lines) {
     const heading = sectionHeadingOf(line);   // A255: "Academic Projects · M.S. …" is a heading; the rest its qualifier
-    if (heading && SECTION_ORDER.includes(heading.title)) {
-      current = { title: heading.title, qualifier: heading.qualifier, lines: [] };
-      sections.push(current);
+    // 12-15: ANY heading opens a section — one outside SECTION_ORDER ("HONORS & AWARDS") keeps its own title instead of
+    // running on as lines of the section above. A second heading of the same section ("Work Experience" … "Relevant
+    // Experience") adds to the first, so no reader that looks for one EXPERIENCE misses half the jobs.
+    if (heading) {
+      const same = sections.find(s => s.title === heading.title);
+      if (same) {
+        current = same;
+        if (!current.qualifier && heading.qualifier) current.qualifier = heading.qualifier;
+        current.lines.push("");
+      } else {
+        current = { title: heading.title, qualifier: heading.qualifier, lines: [] };
+        sections.push(current);
+      }
       continue;
     }
     if (!current) continue;
@@ -882,7 +1176,7 @@ function splitSectionsFromText(text) {
 
 function parseHeaderFromText(text) {
   const lines = collapseWhitespace(text).split("\n").map(line => line.trim()).filter(Boolean);
-  const stopIndex = lines.findIndex(line => SECTION_ORDER.includes(sectionHeadingOf(line)?.title));
+  const stopIndex = lines.findIndex(line => !!sectionHeadingOf(line));
   const headerLines = (stopIndex === -1 ? lines.slice(0, 3) : lines.slice(0, stopIndex)).slice(0, 3);
   return {
     name: headerLines[0] || "",
@@ -895,14 +1189,16 @@ function parseResumeFromText(text) {
   const header = parseHeaderFromText(text);
   const sections = splitSectionsFromText(text).map(section => {
     const content = section.lines.join("\n");
-    if (section.title === "SUMMARY") {
+    const kind = sectionKindOf(section.title);
+    if (kind === "summary") {
       return { type: "summary", title: section.title, text: collapseWhitespace(content) };
     }
-    if (section.title === "TECHNICAL SKILLS") {
+    if (kind === "skills") {
       return { type: "skills", title: section.title, rows: parseSkillsRows(content) };
     }
+    const read = kind === "projects" ? parseProjectEntriesFromText : kind === "list" ? parseListEntriesFromText : parseEntriesFromText;
     return { type: "entries", title: section.title, ...(section.qualifier ? { qualifier: section.qualifier } : {}),
-      entries: isProjectsTitle(section.title) ? parseProjectEntriesFromText(content) : parseEntriesFromText(content) };
+      entries: read(content) };
   });
   return { header, sections };
 }
@@ -1003,7 +1299,9 @@ function normalizeStructure(structure = {}) {
           tech: collapseWhitespace(entry.tech || ""),
           text: collapseWhitespace(entry.text || ""),
           bullets: (entry.bullets || []).map(bullet => collapseWhitespace(bullet)).filter(Boolean),
-        })).filter(entry => entry.company || entry.role || entry.date || entry.text || entry.bullets.length), { projects: isProjectsTitle(section.title) })
+        })).filter(entry => entry.company || entry.role || entry.date || entry.text || entry.bullets.length),
+        // a list item (a certificate, an award) is never the "role" of the item above it, any more than a project is
+        { projects: isProjectsTitle(section.title) || sectionKindOf(section.title) === "list" })
           .map(cleanEntryHeaderDupes),
       };
     });
@@ -1107,7 +1405,8 @@ ${section.rows.map(row => `  <li>${row.label ? `<strong>${renderInlineRichText(r
 </ul>`;
   }
   // A255: a heading's qualifier ("· M.S. Computer Science, …") is written back after the heading, so it round-trips.
-  return `<div class="section-title">${section.title}${section.qualifier ? ` · ${renderInlineRichText(section.qualifier)}` : ""}</div>
+  // 12-15: escaped — a section can now carry the résumé's own heading words ("HONORS & AWARDS").
+  return `<div class="section-title">${escapeHtml(section.title)}${section.qualifier ? ` · ${renderInlineRichText(section.qualifier)}` : ""}</div>
 ${section.entries.map(renderEntry).join("\n")}`;
 }
 
@@ -1120,9 +1419,12 @@ function isEmptySection(section) {
 
 export function renderStructuredResume(structure) {
   const normalized = normalizeStructure(structure);
-  const orderedSections = SECTION_ORDER
-    .map(title => normalized.sections.find(section => section.title === title))
-    .filter(Boolean)
+  // 12-15: a section whose title is not in SECTION_ORDER ("HONORS & AWARDS", "LANGUAGES", a heading from pasted HTML) is
+  // KEPT — after the known ones, in the order it appeared. It used to vanish from the document without a trace.
+  const orderedSections = [
+    ...SECTION_ORDER.flatMap(title => normalized.sections.filter(section => section.title === title)),
+    ...normalized.sections.filter(section => !SECTION_ORDER.includes(section.title)),
+  ]
     // A section with nothing in it renders as a title and a rule line over blank space, which is
     // worse than not being there — it reads to a human as a section the candidate forgot to fill
     // in, and to an ATS as an empty field. Absent means ABSENT (AI1 requirement 2), and the
