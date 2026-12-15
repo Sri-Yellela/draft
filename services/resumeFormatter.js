@@ -1000,6 +1000,7 @@ function withoutDate(line, match) {
     .trim();
 }
 
+const ROLE_TITLE = /\b(?:engineer|developer|intern|internship|analyst|scientist|manager|designer|architect|consultant|specialist|associate|assistant|administrator|coordinator|director|lead|programmer|researcher|technician|officer|fellow|founder|co-founder|head of|vp|president|strategist|advisor|contractor|freelancer|tutor|teaching assistant|ta)\b/i;
 function parseEntriesFromText(contentText) {
   const lines = joinWrappedBullets(collapseWhitespace(contentText)).split("\n").map(line => line.trim());
   return splitTextEntries(lines).map(({ headers, body }) => {
@@ -1019,8 +1020,14 @@ function parseEntriesFromText(contentText) {
     }
     // (12-15) A stack line under the role ("Tech: Java, Kafka" / "Java · Spring · Kafka") is the entry's tech line —
     // the editor's text box writes it back that way, so Apply keeps it in its own muted line, not as loose text.
-    const techAt = rest.findIndex((h, i) => i > 0 && techLineOf(h) != null);
+    // a line with " | " is a header ("Northwind Labs | Boston, MA"), never a stack, unless it says "Tech:"
+    const techAt = rest.findIndex((h, i) => i > 0 && techLineOf(h) != null && (!/s|s/.test(h) || TECH_PREFIX.test(h)));
     const tech = techAt > 0 ? techLineOf(rest.splice(techAt, 1)[0]) : "";
+    // (12-15) "Software Engineer / Northwind Labs | Boston" — the role written above the company: when the first line
+    // reads as a job title and the second doesn't, the second is the organisation.
+    if (rest.length >= 2 && ROLE_TITLE.test(rest[0]) && !/\s\|\s/.test(rest[0]) && !ROLE_TITLE.test(rest[1])) {
+      [rest[0], rest[1]] = [rest[1], rest[0]];
+    }
     const header = rest[0] || "";
     const pieces = header.split(/\s+\|\s+|,\s+(?=[A-Z][a-z])/);
     return {
@@ -1113,7 +1120,12 @@ export function parseProjectEntriesFromText(contentText) {
   const out = [];
   const stackLine = new WeakSet();
   let cur = null;
-  const open = (line) => { cur = { role: "", bullets: [], text: "", ...splitProjectHeader(line) }; out.push(cur); };
+  const open = (line) => {
+    cur = { role: "", bullets: [], text: "", ...splitProjectHeader(line) };
+    // 12-15: "LedgerLite | React, Node.js | 2023" — the stack after the name is the tech line, not a plain meta
+    if (!cur.tech && cur.meta && techLineOf(cur.meta) != null) { cur.tech = techLineOf(cur.meta); cur.meta = ""; }
+    out.push(cur);
+  };
   for (const line of lines) {
     if (isBulletLine(line)) { if (!cur) open(""); cur.bullets.push(stripBullet(line)); continue; }
     // 12-15: an unmarked line of prose (long, or a full sentence) is the project's bullet, never its role or the next project
@@ -1366,7 +1378,12 @@ function mergeEntryFragments(entries = [], { projects = false } = {}) {
 let TRAILING_DATE_GAP = null;
 function markTrailingDateGaps(text) {
   TRAILING_DATE_GAP ||= new RegExp(`(\\S)(?:\\t+[ \\t]*|[ \\t]{2,})(\\(?(?:${DATE_RANGE_SOURCE}|${DATE_SINGLE}|${DATE_YEAR})\\)?)[ \\t]*$`, "gim");
-  return String(text).replace(TRAILING_DATE_GAP, (_m, before, date) => `${before} | ${date}`);
+  return String(text).replace(TRAILING_DATE_GAP, (_m, before, date) => `${before} | ${date}`)
+    // a lone year after ONE space ends a header that already has separators ("LedgerLite | React, Node.js 2023") —
+    // never a bullet, never prose
+    .split("\n").map(line => (line.length <= 110 && /[|,·]/.test(line) && !isBulletLine(line.trim())
+      && !/[|]\s*(?:19|20)\d{2}\s*$/.test(line) && !new RegExp(`(?:${DATE_SINGLE}|${DATE_RANGE_SOURCE})\\s*\\)?\\s*$`, "i").test(line)
+      ? line.replace(/([A-Za-z.+#)])\s((?:19|20)\d{2})\s*$/, "$1 | $2") : line)).join("\n");
 }
 
 export function buildStructuredResume(raw) {
