@@ -1025,7 +1025,7 @@ function parseEntriesFromText(contentText) {
     const tech = techAt > 0 ? techLineOf(rest.splice(techAt, 1)[0]) : "";
     // (12-15) "Software Engineer / Northwind Labs | Boston" — the role written above the company: when the first line
     // reads as a job title and the second doesn't, the second is the organisation.
-    if (rest.length >= 2 && ROLE_TITLE.test(rest[0]) && !/\s\|\s/.test(rest[0]) && !ROLE_TITLE.test(rest[1])) {
+    if (rest.length >= 2 && ROLE_TITLE.test(rest[0]) && !/[|—–·,@]|\s-\s|\sat\s/.test(rest[0]) &&!ROLE_TITLE.test(rest[1])) {
       [rest[0], rest[1]] = [rest[1], rest[0]];
     }
     const header = rest[0] || "";
@@ -1208,7 +1208,13 @@ function parseHeaderFromText(text) {
 
 function parseResumeFromText(text) {
   const header = parseHeaderFromText(text);
-  const sections = splitSectionsFromText(text).map(section => {
+  const sections = splitSectionsFromText(text).map(readTextSection);
+  return { header, sections };
+}
+
+/** One section's lines, read by the reader its title calls for. */
+function readTextSection(section) {
+  {
     const content = section.lines.join("\n");
     const kind = sectionKindOf(section.title);
     if (kind === "summary") {
@@ -1220,8 +1226,21 @@ function parseResumeFromText(text) {
     const read = kind === "projects" ? parseProjectEntriesFromText : kind === "list" ? parseListEntriesFromText : parseEntriesFromText;
     return { type: "entries", title: section.title, ...(section.qualifier ? { qualifier: section.qualifier } : {}),
       entries: read(content) };
-  });
-  return { header, sections };
+  }
+}
+
+/**
+ * (12-15) ONE section's text -> that section's body html (no section-title), read as the section `title` names. No
+ * line of it is ever taken for a heading: the résumé editor's per-section text box uses this, so "Project: Inventory
+ * platform" under EXPERIENCE stays a line of EXPERIENCE instead of opening a PROJECTS section (owner 12-15: the box
+ * "leaked" into other sections). Returns "" when nothing renders.
+ */
+export function renderSectionBodyFromText(title, text) {
+  const content = collapseWhitespace(markTrailingDateGaps(String(text || "")));
+  const section = readTextSection({ title: normalizeSectionName(title), lines: content.split("\n") });
+  const norm = normalizeStructure({ header: {}, sections: [section] }).sections[0];
+  if (!norm || isEmptySection(norm)) return "";
+  return renderSection(norm).replace(/^<div class="section-title">[\s\S]*?<\/div>\n?/, "");
 }
 
 function normalizeHeaderComparable(value) {
@@ -1349,9 +1368,11 @@ function mergeEntryFragments(entries = [], { projects = false } = {}) {
       && !current.role
       && !!current.company
       && current.bullets.length > 0;
+    // (12-15) A "role-only fragment" folds in only while the entry above still has no role; once it has one, folding
+    // would drop the fragment's line ("Project: Inventory platform" + its bullets under a job) — it stays an entry.
     const startsNewEntry = !last || (
       (current.company || current.date || (current.meta && current.role))
-      && !looksLikeRoleOnlyFragment
+      && !(looksLikeRoleOnlyFragment && !last.role)
     );
     if (startsNewEntry) {
       merged.push(current);
